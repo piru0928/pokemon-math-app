@@ -1,3 +1,5 @@
+import {portraits} from './portraits.mjs'
+import {weaponIcon,techniqueIcon,gearIcon,menuIcon,setIcon} from './icons.mjs'
 import {bookArt} from './book-art.mjs'
 import * as art from './art.mjs'
 import {soundEngine} from './audio.mjs'
@@ -462,19 +464,24 @@ function startGame({scene,draw,project,portrait}) {
     grid.append(...cards)
     return grid
   }
-  function card(name,detail,icon,illustration,control){
+  function card(name,detail,icon,illustration,control,caption){
     const item=document.createElement('article')
     item.className='panel-card'
     const media=document.createElement(illustration?'img':'div')
-    if(illustration){media.src=illustration;media.alt=name+'の原作挿絵';media.loading='lazy'}
-    else{media.className='card-icon';media.textContent=icon;media.setAttribute('aria-hidden','true')}
+    if(illustration){media.src=illustration;media.alt=caption??name+'のゲーム内モデル';media.loading='lazy'}
+    else{
+      media.className='card-icon'
+      if(icon.startsWith('<svg'))media.innerHTML=icon
+      else media.textContent=icon
+      media.setAttribute('aria-hidden','true')
+    }
     const label=document.createElement('strong')
     label.textContent=name
     item.append(media,label,text(detail))
     if(control)item.append(control)
     return item
   }
-  function friendImage(id){return id>=1&&id<=3?bookArt.sisters:id===4?bookArt['mrs-rabbit']:null}
+  function friendImage(id){return portraits[id+1]}
   function craft() {
     const bag=document.createElement('div')
     bag.className='bag-strip'
@@ -499,8 +506,9 @@ function startGame({scene,draw,project,portrait}) {
         toast(r.name+'が できた！')
         craft()
       },{disabled:made||held<r.cost})
-      const icon=r.kind==='gear'?'🛡':r.kind==='building'?'🏠':r.name.includes('ランプ')?'🏮':'🪑'
-      const tile=card(r.name,materialIcons[r.material]+' '+materials[r.material]+' '+held+' / '+r.cost,icon,null,make)
+      const icon=r.kind==='gear'?gearIcon(r.rank):r.kind==='building'?'🏠':r.name.includes('ランプ')?'🏮':'🪑'
+      const detail=materialIcons[r.material]+' '+materials[r.material]+' '+held+' / '+r.cost+(r.kind==='gear'?' · 強化段階 '+r.rank:'')
+      const tile=card(r.name,detail,icon,null,make)
       if(r.kind!=='gear'&&owned>0)tile.append(button(owned+'こ 所持 · おく',()=>{
         if(mode!=='base'){toast('おうちで おけるよ');return}
         selectedFurniture={name:r.name,rotation:0}
@@ -541,19 +549,26 @@ function startGame({scene,draw,project,portrait}) {
   }
   function collection(){
     const found=collectionEntries.filter(([id])=>state.log.includes(id))
-    const illustrations=panelGrid([
-      card('ピーター','森を ぼうけんする 主人公','🐇',bookArt.peter),
-      card('うさぎの きょうだい','原作「ピーターラビットのおはなし」','🐇',bookArt.sisters),
+    const entries=panelGrid([
+      card('ピーター','森を ぼうけんする 主人公','🐇',portraits[0]),
       ...found.map(([id,name])=>{
-        const image=id.startsWith('friend:')?friendImage(Number(id.split(':')[1])):id==='extra:secret'?bookArt.mcgregor:null
+        const image=id.startsWith('friend:')?friendImage(Number(id.split(':')[1])):null
         const icon=id.startsWith('treasure:')?'✦':id.startsWith('material:')?materialIcons[Number(id.split(':')[1])]:'♧'
         return card(name,'はっけん ずみ',icon,image)
       })
     ])
-    open('ずかん',text(discoveries(state)+' / '+collectionSize+' はっけん'),illustrations,
+    const originals=panelGrid([
+      card('ピーター','原作：マグレガーさんの 畑に 入る場面','',bookArt.peter,null,'畑に入るピーターの原作挿絵'),
+      card('フロプシー・モプシー・カトンテール','原作：木の実を つむ きょうだいの場面','',bookArt.sisters,null,'木の実をつむ3姉妹の原作挿絵'),
+      card('ラビットおくさん','原作：子どもたちに 話す場面','',bookArt['mrs-rabbit'],null,'ラビットおくさんと子どもたちの原作挿絵'),
+      card('マグレガーさん','原作：畑で ピーターを 見つける場面','',bookArt.mcgregor,null,'畑のマグレガーさんとピーターの原作挿絵')
+    ])
+    const chapterLabel=text('原作の えほん')
+    chapterLabel.className='panel-section-label'
+    open('ずかん',text(discoveries(state)+' / '+collectionSize+' はっけん'),entries,
       ...bonuses.map(n=>button(n+'%の ごほうび'+(state.claimed.includes(n)?'　✓':''),()=>{
         if(claim(state,n)){persist();collection();toast('ベルを もらったよ！')}
-      },{disabled:state.claimed.includes(n)||discoveries(state)*100<collectionSize*n})))
+      },{disabled:state.claimed.includes(n)||discoveries(state)*100<collectionSize*n})),chapterLabel,originals)
   }
   function options() {
     const sliders=[['BGM','music'],['こうかおん','effects']].map(([label,key])=>{
@@ -593,11 +608,22 @@ function startGame({scene,draw,project,portrait}) {
     catch {preview.replaceWith(text('3Dプレビューを表示できません。ゲーム画面で装備を確認できます。'))}
   }
   function techniques(){
-    open('ひっさつわざ',...skills.map((skill,i)=>button((state.skill===i?'★ ':'')+skill.name+'　Lv.'+skill.level,()=>{
+    open('ひっさつわざ',...skills.map((skill,i)=>withIcon(button((state.skill===i?'★ ':'')+skill.name+'　Lv.'+skill.level,()=>{
       state.skill=i;persist();close();toast(skill.name+'を えらんだ！')
-    },{disabled:state.level<skill.level})))
+    },{disabled:state.level<skill.level}),techniqueIcon(i))))
   }
-  get('more').onclick=()=>{if(ready())open('メニュー',button('クラフト',craft),button('おみせ',shop),button('なかま',team),button('ずかん',collection),button('ひっさつわざ',techniques),button('装備',wardrobe),button('せってい',options))}
+  function withIcon(control,graphic){
+    const image=document.createElement('span')
+    image.className='menu-button-icon'
+    image.innerHTML=graphic
+    control.prepend?.(image)
+    return control
+  }
+  const illustratedButton=(label,icon,action)=>withIcon(button(label,action),menuIcon(icon))
+  get('more').onclick=()=>{if(ready())open('メニュー',
+    illustratedButton('クラフト','craft',craft),button('おみせ',shop),
+    illustratedButton('なかま','team',team),illustratedButton('ずかん','book',collection),
+    button('ひっさつわざ',techniques),illustratedButton('装備','gear',wardrobe),button('せってい',options))}
   get('camera').onclick=()=>{
     if(!ready())return
     overhead=!overhead
@@ -744,16 +770,22 @@ function startGame({scene,draw,project,portrait}) {
     get('bossbar').hidden=!e||dist(e.model.root.position)>14
     if(e){get('bossname').textContent=e.name;get('bosshp').max=e.max;get('bosshp').value=e.hp}
     get('special').classList.toggle('charged',state.charge>=100)
-    const weaponIcon=get('weapons').querySelector?.('.tool-icon')
-    if(weaponIcon)weaponIcon.textContent=state.weapon==='sword'?'⚔':'✧'
+    const weaponKey=state.weapon+':'+state.gear
+    const weaponArt=weaponIcon(state.weapon,state.gear)
+    setIcon(get('weapons').querySelector?.('.tool-icon'),weaponKey,weaponArt)
+    setIcon(get('attack').querySelector?.('.command-icon'),weaponKey,weaponArt)
+    setIcon(get('special').querySelector?.('.command-icon'),'skill:'+state.skill,techniqueIcon(state.skill))
+    setIcon(get('technique').querySelector?.('.tool-icon'),'skill:'+state.skill,techniqueIcon(state.skill))
     const modeLabel=get('auto').querySelector?.('.tool-label')
     if(modeLabel)modeLabel.textContent=state.automatic?'自動':'手動'
-    get('weapons').setAttribute?.('aria-label',state.weapon==='sword'?'つえに かえる':'けんに かえる')
+    const isSword=state.weapon==='sword'
+    const weaponLabel=get('weapons').querySelector?.('.tool-label')
+    if(weaponLabel)weaponLabel.textContent=isSword?'けん切替':'つえ切替'
+    const attackLabel=get('attack').querySelector?.('.command-label')
+    if(attackLabel)attackLabel.textContent=isSword?'剣で攻撃':'魔法で攻撃'
+    get('weapons').setAttribute?.('aria-label',isSword?'つえに かえる':'けんに かえる')
     get('auto').setAttribute?.('aria-pressed',String(state.automatic))
-    const attack=get('attack')
-    const icon=attack.querySelector?.('.command-icon')
-    if(icon)icon.textContent=state.weapon==='sword'?'⚔':'✧'
-    attack.setAttribute?.('aria-label',state.weapon==='sword'?'けんで こうげき':'まほうを うつ')
+    get('attack').setAttribute?.('aria-label',isSword?'けんで こうげき':'まほうを うつ')
     get('special').title=skills[state.skill].name
     get('special').setAttribute?.('aria-label','ひっさつ '+skills[state.skill].name)
     get('interact').disabled=!pending&&!(mode==='base'&&selectedFurniture)

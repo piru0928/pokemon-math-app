@@ -11,13 +11,13 @@ const names = engine[1].split(',').map(line=>{
   return publicName+':'+internal
 })
 bundle.push('const T=(()=>{'+three.slice(0,engine.index)+'\nreturn {'+names.join(',')+'}})()')
-for(const name of ['world','save','quaternius','monsters','book-art','art','audio','game']){
+for(const name of ['world','save','quaternius','monsters','book-art','portraits','icons','art','audio','game']){
   let module = (await source('src/'+name+'.mjs')).replace(/^import .*\n/gm,'')
   const exports = [...module.matchAll(/^export (?:const|function) (\w+)/gm)].map(m=>m[1])
   module=module.replace(/^export /gm,'')
   const inputs={art:'const {wildlifeMeshes}=quaternius\nconst {monsterMeshes}=monsters\n',save:'const {MAX_HP,clamp,friends,pets,skills,islands}=world\n',
-    game:'const {bookArt}=bookImages\nconst {'+(await source('src/game.mjs')).match(/import \{([^}]+)\} from '\.\/world\.mjs'/)[1]+'}=world\nconst {fresh,load,save}=storage\nconst {soundEngine}=sound\n'}
-  const alias={monsters:'monsters','book-art':'bookImages',quaternius:'quaternius',world:'world',save:'storage',art:'art',audio:'sound',game:'game'}
+    game:'const {portraits}=portraitBundle\nconst {weaponIcon,techniqueIcon,gearIcon,menuIcon,setIcon}=icons\nconst {bookArt}=bookImages\nconst {'+(await source('src/game.mjs')).match(/import \{([^}]+)\} from '\.\/world\.mjs'/)[1]+'}=world\nconst {fresh,load,save}=storage\nconst {soundEngine}=sound\n'}
+  const alias={portraits:'portraitBundle',icons:'icons',monsters:'monsters','book-art':'bookImages',quaternius:'quaternius',world:'world',save:'storage',art:'art',audio:'sound',game:'game'}
   bundle.push('const '+alias[name]+'=(()=>{\n'+(inputs[name]??'')+module+'\nreturn {'+exports.join(',')+'}\n})()')
 }
 const script=('/**\n'+license+'\n*/\n'+bundle.join('\n')).replace(/<\/script/gi,'<\\/script')

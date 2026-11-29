@@ -168,3 +168,12 @@ progress { accent-color:#569363; height:.65em; width:100% }
 @keyframes skill-rays {from{opacity:0;transform:scale(.7) rotate(-12deg)} 35%{opacity:.85} to{opacity:.15;transform:scale(1.2) rotate(8deg)}}
 @keyframes skill-banner {from{opacity:0;transform:translateX(-40%) skewY(-5deg)} to{opacity:1;transform:skewY(-5deg)}}
 @media(prefers-reduced-motion:reduce){#cutin span,.cutin-flare{animation:none}}
+
+.command-icon,.tool-icon {display:grid;place-items:center;}
+.command-icon svg {width:25px;height:25px}
+.tool-icon svg {width:22px;height:22px}
+.panel-card .card-icon svg {width:43px;height:43px;margin:4px}
+.panel-card img {height:100px;object-fit:contain;background:#dce7cc}
+.panel-section-label {padding:9px 0;border-bottom:1px solid #c8b88e;font-weight:900}
+.menu-button-icon {display:inline-grid;vertical-align:middle;margin-right:8px}
+.menu-button-icon svg {width:24px;height:24px}
