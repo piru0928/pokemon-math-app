@@ -64,3 +64,11 @@ Three.js r160 は MIT。公式リポジトリの配布モジュールとライ�
 
 - 公開URLの04版は専用フォルダから全JS・CSSを読み込み、旧版のキャッシュが混在しないようにした。タイトルの版番号と、WebGLを初期化できない場合のキャラクターレンダーを追加。
 - キツネとシカを Quaternius の Ultimate Animated Animal Pack（https://quaternius.com/packs/ultimateanimatedanimals.html、CC0 1.0）から導入。取得元は同パックを収録した https://github.com/gddickinson/llm_RPG の data/creatures/{fox,deer}.glb。Blenderで静止ポーズを焼き付け、地面の高さと縮尺を調整し、頂点と材質をゲーム用モジュールに変換した。現状は各島の風景に配置し、元のアニメーションは未使用。
+
+## 試遊版05
+
+- 図鑑と仲間画面にベアトリクス・ポター『The Tale of Peter Rabbit』（1902年）の原作挿絵を追加した。出典 https://www.gutenberg.org/ebooks/14838 。画像は GITenberg に収録された同書のデジタル版（https://github.com/GITenberg/The-Tale-of-Peter-Rabbit_14838）の peter11、peter16、peter19、peter24。解像度を調整して WebP 化した。絵が未収録の人物は種別アイコンを表示。
+- ピーターなどのモデルに毛並みを表現する細かなバンプテクスチャを追加。装備のティアラ、花冠、眼鏡、雪のマントに個別形状を追加。
+- 通常敵に Quaternius の Low Poly Animated Monsters（https://quaternius.itch.io/lowpoly-animated-monsters、CC0 1.0）のスライムとコウモリを採用。取得元は https://github.com/euuuuuuan/cairnfall-public の assets/vendor/quaternius_monsters/。静止メッシュを書き出してゲーム側の伸縮と浮遊を付けた。元の骨格アニメーションは未使用。
+- 島の門を既存学習サイトの算数・時計・国語・英語に対応させ、島ごとに2問のクイズで開くようにした。島を訪れるとボスが復活する。既存セーブの開門とクリアは引き継ぐ。
+- 操作ボタンをアイコン＋ラベルに統一し、仲間・図鑑・クラフトをカード表示に変更。必殺技カットインを1.32秒に延長。自動テストで最初の門の算数、ボス戦、出航、セーブを確認。実機でのWebGL描画とUIの見え方は要確認。

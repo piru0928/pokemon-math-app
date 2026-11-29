@@ -138,3 +138,33 @@ progress { accent-color:#569363; height:.65em; width:100% }
 .gear-part summary {cursor:pointer}
 
 #cast-preview {display:block;width:min(100%,450px);max-height:43svh;object-fit:contain;border-radius:18px;box-shadow:0 8px 20px #223f3450}
+
+.tools {grid-template-columns:repeat(3,minmax(47px,1fr))}
+.tools button {min-height:44px;padding:3px 5px;box-shadow:0 2px 0 #526b51;background:#f4edd6}
+.tool-icon,.tool-label {display:block;line-height:1}
+.tool-icon {font-size:1.1rem;margin-bottom:3px}
+.tool-label {font-size:.68rem;font-weight:800}
+.actions button {min-width:60px}
+.command-label {font-size:.68rem;font-weight:850}
+#bossbar {top:max(188px,calc(env(safe-area-inset-top) + 169px))}
+#menu {background:#f8f1dc;border-radius:22px}
+#menu header {background:#234f43;color:#fff4d6}
+#menu-body {gap:12px}
+.panel-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.panel-card {min-width:0;background:#fff9e9;border:1px solid #d6c49b;border-radius:13px;padding:9px;display:grid;gap:6px;align-content:start;box-shadow:0 2px 6px #4a604815}
+.panel-card strong {overflow-wrap:anywhere;font-size:.91rem}
+.panel-card p {color:#4a5c4f;font-size:.78rem}
+.panel-card button {width:100%;padding:2px;font-size:.79rem}
+.panel-card img {width:100%;height:76px;object-fit:contain;border-radius:9px;background:#f4ecd5}
+.panel-card .card-icon {display:grid;place-items:center;min-height:48px;border-radius:9px;background:#e8efd8;font-size:1.6rem}
+.panel-card.selected {outline:2px solid #598a6b}
+.bag-strip {display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.bag-strip span {display:block;padding:5px;border-radius:8px;background:#e1ead2;text-align:center;font-size:.75rem}
+.lesson-question {padding:14px;border-radius:12px;background:#e4eed7;font-weight:850}
+#cutin {border-top-width:11svh;border-bottom-width:11svh;overflow:hidden}
+#cutin small {display:block;position:relative;margin:13svh 0 0;color:#f9d994;letter-spacing:.14em;text-shadow:0 2px 4px #302b59}
+#cutin span {position:relative;margin:0;font-size:clamp(1.42rem,6.1vw,2.6rem);animation:skill-banner .35s cubic-bezier(.18,.66,.34,1) both}
+.cutin-flare {position:absolute;inset:0;background:repeating-conic-gradient(from 10deg at 50% 60%,transparent 0 12deg,#fff7a826 12deg 14deg,transparent 14deg 27deg);animation:skill-rays 1.32s ease-out both}
+@keyframes skill-rays {from{opacity:0;transform:scale(.7) rotate(-12deg)} 35%{opacity:.85} to{opacity:.15;transform:scale(1.2) rotate(8deg)}}
+@keyframes skill-banner {from{opacity:0;transform:translateX(-40%) skewY(-5deg)} to{opacity:1;transform:skewY(-5deg)}}
+@media(prefers-reduced-motion:reduce){#cutin span,.cutin-flare{animation:none}}

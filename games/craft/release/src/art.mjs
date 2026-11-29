@@ -1,5 +1,6 @@
 import * as T from './three.module.min.mjs'
 import {wildlifeMeshes} from './quaternius.mjs'
+import {monsterMeshes} from './monsters.mjs'
 const sphere = new T.SphereGeometry(1,20,14)
 const cube = new T.BoxGeometry(1,1,1)
 const cone = new T.ConeGeometry(1,1,12)
@@ -65,6 +66,31 @@ function stitchedCoat(body,color,variant) {
     bib.rotation.z=.025
     for(let n=0;n<4;n++)oval(body,light,(n-1.5)*.071,.464,.368,.025,.025,.011)
   }
+}
+const furMaterials=new Map()
+let furMap
+function furMaterial(color) {
+  if(!furMap) {
+    const size=128,data=new Uint8Array(size*size*4)
+    for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+      const lane=Math.sin(x*2.53+Math.sin(y*.11+x*.33)*.86)
+      const fleck=Math.sin(x*19.172+y*45.35)*.2
+      const value=128+Math.round(62*lane+30*fleck)
+      const offset=(y*size+x)*4
+      data.set([value,value,value,255],offset)
+    }
+    furMap=new T.DataTexture(data,size,size)
+    furMap.wrapS=furMap.wrapT=T.RepeatWrapping
+    furMap.repeat.set(2,1)
+    furMap.magFilter=T.LinearFilter
+    furMap.minFilter=T.LinearMipmapLinearFilter
+    furMap.generateMipmaps=true
+    furMap.needsUpdate=true
+  }
+  if(!furMaterials.has(color)){
+    furMaterials.set(color,new T.MeshStandardMaterial({color,roughness:.97,bumpMap:furMap,bumpScale:.021}))
+  }
+  return furMaterials.get(color)
 }
 export function character(parent,{kind='hero',coat=0xbb8966,variant=0,boss=false}={}) {
   const root=joint(parent), body=joint(root)
@@ -268,7 +294,37 @@ export function character(parent,{kind='hero',coat=0xbb8966,variant=0,boss=false
   block(wear[3],0x6ebbbb,0,0,0,.52,.52,.12)
   for(const s of [-1,1]) oval(wear[4],0x71c9ce,s*.21,0,0,.171,.14,.214)
   for(let i=0;i<5;i++) prism(wear[5],0xffd777,Math.cos(i*1.256)*.68,0,Math.sin(i*1.256)*.68,.064,.11,.064)
-  return {root,body,head,eyes,arms,legs,sword,staff,wear,slime,ears}
+  if(!slime&&!duck&&!frog&&!gardener){
+    const colors=new Set([coat,0xf6e3ca,0xffeedb])
+    body.traverse(mesh=>{
+      if(!mesh.isMesh)return
+      const color=mesh.material.color.getHex()
+      if(colors.has(color))mesh.material=furMaterial(color)
+    })
+  }
+  const options={}
+  const tiara=joint(hat,0,0,.11)
+  for(const side of [-1,0,1])prism(tiara,0xffce6a,side*.123,.09+(side===0?.08:0),.12,.066,.139,.06)
+  options['星のティアラ']=tiara
+  const crown=joint(hat,0,0,.06)
+  for(let i=0;i<7;i++){
+    const angle=i*Math.PI*2/7
+    oval(crown,0xf39ca6,Math.cos(angle)*.25,.023,Math.sin(angle)*.22,.081,.047,.086)
+  }
+  options['花のかんむり']=crown
+  const glasses=joint(wear[1],0,0,.024)
+  for(const side of [-1,1]){
+    const lens=new T.Mesh(eyewear,material(0xdca962))
+    lens.position.x=side*.211
+    glasses.add(lens)
+  }
+  block(glasses,0xdca962,0,0,0,.24,.034,.035)
+  options['ほしのめがね']=glasses
+  const cloak=joint(wear[3],0,0,-.06)
+  oval(cloak,0xbcdcf0,0,-.125,0,.355,.43,.11)
+  oval(cloak,0xf1ead6,0,.214,.04,.265,.082,.112)
+  options['雪のマント']=cloak
+  return {root,body,head,eyes,arms,legs,sword,staff,wear,slime,ears,options}
 }
 export function animate(model,time,walking=false,action='',elapsed=0) {
   const {body,head,legs,arms,eyes,slime,ears}=model
@@ -276,6 +332,7 @@ export function animate(model,time,walking=false,action='',elapsed=0) {
   body.rotation.set(0,0,0)
   body.position.z=0
   body.scale.y=slime?1+Math.sin(time*6)*.12:1
+  if(model.pack==='bat')body.position.y=.73+Math.sin(time*9)*.25
   head.rotation.y=Math.sin(time*2)*.055
   eyes.forEach(eye=>eye.scale.y=time%4.1<.13?.13:1)
   for(const ear of ears){
@@ -375,9 +432,10 @@ export function furniture(parent,name,x,z,color=0xf0a879) {
   return p
 }
 const wildlifeGeometry=new Map()
+const bakedMeshes={...wildlifeMeshes,...monsterMeshes}
 export function wildlife(parent,name,x,z,rotation=0) {
   if(!wildlifeGeometry.has(name)){
-    wildlifeGeometry.set(name,wildlifeMeshes[name].map(([color,encoded])=>{
+    wildlifeGeometry.set(name,bakedMeshes[name].map(([color,encoded])=>{
       const bytes=Uint8Array.from(atob(encoded),char=>char.charCodeAt(0))
       const input=new DataView(bytes.buffer)
       const positions=new Float32Array(bytes.length/2)
@@ -393,6 +451,13 @@ export function wildlife(parent,name,x,z,rotation=0) {
   for(const part of wildlifeGeometry.get(name))animal.add(new T.Mesh(part.geometry,part.material))
   shadow(animal,name==='fox'?.58:.72)
   return animal
+}
+export function monsterCharacter(parent,name) {
+  const model=character(parent,{kind:'slime'})
+  for(const piece of model.body.children)piece.visible=false
+  wildlife(model.body,name,0,0,0)
+  model.pack=name
+  return model
 }
 export function terrain(parent,data,index,mode,season) {
   const group=joint(parent), random=randomizer(index+37), underground=mode==='hidden'||mode==='deep'
@@ -506,6 +571,18 @@ export function view(canvas) {
   const portraitScene=new T.Scene()
   const portraitCamera=new T.PerspectiveCamera(38,1,.1,40)
   portraitScene.add(new T.HemisphereLight(0xffeedc,0xc6b4f1,2.65))
+  const portraitRim=new T.DirectionalLight(0xffd491,2.8)
+  portraitRim.position.set(-3,4,-2)
+  portraitScene.add(portraitRim)
+  const portraitStars=new T.Group()
+  portraitScene.add(portraitStars)
+  for(let i=0;i<13;i++){
+    const a=i*2.399
+    const radius=1.2+(i%3)*.34
+    const star=sculpt(portraitStars,starGeometry,i%3?0xffdb87:0xffb9ce,Math.cos(a)*radius,1.33+Math.sin(a)*radius*.65,-.38,
+      .05+(i%3)*.021,.05+(i%3)*.021,.05)
+    star.rotation.z=a
+  }
   const heroPortrait=character(portraitScene,{})
   return {scene,camera,draw(x,z,dt,title=false,angle=0,overhead=false) {
     point.set(x+(title?4:Math.sin(angle)*(overhead?7:12)),title?5.6:overhead?22:15,z+(title?7:Math.cos(angle)*(overhead?7:12)))
@@ -517,11 +594,14 @@ export function view(canvas) {
     heroPortrait.sword.visible=false
     heroPortrait.staff.visible=false
     dress(heroPortrait,appearance)
-    heroPortrait.root.rotation.y=.56-progress*1.04
+    portraitStars.rotation.z=progress*.22
+    portraitStars.position.z=progress*.53
+    portraitStars.scale.setScalar(.88+progress*.21)
+    heroPortrait.root.rotation.y=.62-progress*1.03
     animate(heroPortrait,progress,false,'special',progress)
     portraitCamera.aspect=camera.aspect
     portraitCamera.updateProjectionMatrix()
-    portraitCamera.position.set(.45,1.88,4.55-progress*.9)
+    portraitCamera.position.set(.7-progress*1.1,1.65+Math.sin(progress*Math.PI)*.22,4.65-progress*.83)
     portraitCamera.lookAt(0,1.27,0)
     renderer.render(portraitScene,portraitCamera)
   }, project(position) {
@@ -616,7 +696,9 @@ export function dress(model,items) {
   model.wear.forEach((piece,i)=>{
     const name=items[['頭','顔','服','背中','足','エフェクト'][i]]
     piece.visible=Boolean(name)
-    if(!name)return
+    const specific=model.options[name]
+    for(const child of piece.children)child.visible=specific?child===specific:!Object.values(model.options).includes(child)
+    if(!name||specific)return
     let seed=0
     for(const ch of name)seed=Math.imul(seed,31)+ch.codePointAt(0)
     const color=new T.Color().setHSL((seed>>>0)%360/360,.65,.56)
