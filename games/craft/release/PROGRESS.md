@@ -59,3 +59,8 @@ Three.js r160 は MIT。公式リポジトリの配布モジュールとライ�
 ## 絵本のキャラクター試遊版
 
 ピーターを主人公にして、ベンジャミン、フロプシー、ジェマイマをはじめとするポター作品の登場人物16人を仲間にした。既存データの仲間番号と進行は維持され、表示名とモデルだけが切り替わる。既存ゲームの配布モデルや後年の映像作品の素材を参照・同梱せず、ポター原作の人物をモチーフにモデルをコードで作成。出典は Victoria and Albert Museum の初版・原画資料（https://www.vam.ac.uk/articles/peter-rabbit-the-tale-of-the-tale）。ゲームの名称、素材ライセンスは従来の記載を参照。耳のアニメーション、瞬き、服・帽子・前掛け・しっぽなどの造形を追加。主人公、ベンジャミン、ジェマイマのメッシュはローカルの3Dレンダーで確認。ブラウザでの動作と実機性能は別途確認が必要。
+
+## 試遊版04・Quaternius
+
+- 公開URLの04版は専用フォルダから全JS・CSSを読み込み、旧版のキャッシュが混在しないようにした。タイトルの版番号と、WebGLを初期化できない場合のキャラクターレンダーを追加。
+- キツネとシカを Quaternius の Ultimate Animated Animal Pack（https://quaternius.com/packs/ultimateanimatedanimals.html、CC0 1.0）から導入。取得元は同パックを収録した https://github.com/gddickinson/llm_RPG の data/creatures/{fox,deer}.glb。Blenderで静止ポーズを焼き付け、地面の高さと縮尺を調整し、頂点と材質をゲーム用モジュールに変換した。現状は各島の風景に配置し、元のアニメーションは未使用。

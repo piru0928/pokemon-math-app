@@ -7,7 +7,10 @@ const get=id=>document.getElementById(id)
 const canvas=get('world'), dialog=get('menu'), title=get('title'), map=get('map').getContext('2d')
 const audio=soundEngine()
 let render
-try {render=art.view(canvas)} catch {get('loading').textContent='3Dをひらけません。WebGL 2が使えるブラウザでおためしください。'}
+try {render=art.view(canvas)} catch {
+  get('loading').textContent='3Dをひらけません。WebGL 2が使えるブラウザでおためしください。'
+  get('cast-preview').hidden=false
+}
 if(render) startGame(render)
 
 function startGame({scene,draw,project,portrait}) {

@@ -1,4 +1,5 @@
 import * as T from './three.module.min.mjs'
+import {wildlifeMeshes} from './quaternius.mjs'
 const sphere = new T.SphereGeometry(1,20,14)
 const cube = new T.BoxGeometry(1,1,1)
 const cone = new T.ConeGeometry(1,1,12)
@@ -373,6 +374,26 @@ export function furniture(parent,name,x,z,color=0xf0a879) {
   }
   return p
 }
+const wildlifeGeometry=new Map()
+export function wildlife(parent,name,x,z,rotation=0) {
+  if(!wildlifeGeometry.has(name)){
+    wildlifeGeometry.set(name,wildlifeMeshes[name].map(([color,encoded])=>{
+      const bytes=Uint8Array.from(atob(encoded),char=>char.charCodeAt(0))
+      const input=new DataView(bytes.buffer)
+      const positions=new Float32Array(bytes.length/2)
+      for(let i=0;i<positions.length;i++)positions[i]=input.getInt16(i*2,true)/4000
+      const geometry=new T.BufferGeometry()
+      geometry.setAttribute('position',new T.BufferAttribute(positions,3))
+      geometry.computeVertexNormals()
+      return {geometry,material:material(new T.Color(...color).getHex())}
+    }))
+  }
+  const animal=joint(parent,x,0,z)
+  animal.rotation.y=rotation
+  for(const part of wildlifeGeometry.get(name))animal.add(new T.Mesh(part.geometry,part.material))
+  shadow(animal,name==='fox'?.58:.72)
+  return animal
+}
 export function terrain(parent,data,index,mode,season) {
   const group=joint(parent), random=randomizer(index+37), underground=mode==='hidden'||mode==='deep'
   const ground=underground?(mode==='deep'?0x6caeba:0xa995b8):data.ground
@@ -431,6 +452,8 @@ export function terrain(parent,data,index,mode,season) {
     tile.rotation.y=i*.46
   }
   if(expanded) {
+    wildlife(group,'fox',-8,7,.58)
+    wildlife(group,'deer',14,-6,-.6)
     for(const side of [-1,1])for(let i=0;i<4;i++){
       const x=side*(14+i*.9),z=-3-i*8
       resource(group,0,x,z)
@@ -511,7 +534,7 @@ export function view(canvas) {
 export function remove(object) {
   object.removeFromParent()
   object.traverse(child=>{
-    if(child.geometry && ![sphere,cube,cone,crystal,cylinder,disc,starGeometry,eyewear,swipeGeometry].includes(child.geometry)) child.geometry.dispose()
+    if(child.geometry && ![...wildlifeGeometry.values()].some(parts=>parts.some(p=>p.geometry===child.geometry)) && ![sphere,cube,cone,crystal,cylinder,disc,starGeometry,eyewear,swipeGeometry].includes(child.geometry)) child.geometry.dispose()
     if(child.material && child.material.isMeshBasicMaterial) child.material.dispose()
   })
 }
