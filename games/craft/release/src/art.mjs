@@ -12,6 +12,7 @@ for(let i=0;i<10;i++){
   starShape[i===0?'moveTo':'lineTo'](Math.cos(a)*r,Math.sin(a)*r)
 }
 starShape.closePath()
+const swipeGeometry = new T.RingGeometry(1.04,1.72,30,1,-1.16,2.32)
 const starGeometry = new T.ExtrudeGeometry(starShape,{depth:.18,bevelEnabled:true,bevelSize:.08,bevelThickness:.065,bevelSegments:2,steps:1})
 const palette = new Map()
 const material = color => {
@@ -338,7 +339,16 @@ export function view(canvas) {
   const light=new T.DirectionalLight(0xffeed1,2.0)
   light.position.set(-6,12,5)
   scene.add(light)
-  const size=()=>{const {clientWidth:w,clientHeight:h}=canvas;if(w&&h){renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}}
+  let width=0,height=0
+  const size=()=>{
+    const {clientWidth:w,clientHeight:h}=canvas
+    if(!w||!h||w===width&&h===height)return
+    width=w
+    height=h
+    renderer.setSize(w,h,false)
+    camera.aspect=w/h
+    camera.updateProjectionMatrix()
+  }
   new ResizeObserver(size).observe(canvas)
   size()
   const point=new T.Vector3()
@@ -357,7 +367,7 @@ export function view(canvas) {
 export function remove(object) {
   object.removeFromParent()
   object.traverse(child=>{
-    if(child.geometry && ![sphere,cube,cone,crystal,cylinder,disc,starGeometry,eyewear].includes(child.geometry)) child.geometry.dispose()
+    if(child.geometry && ![sphere,cube,cone,crystal,cylinder,disc,starGeometry,eyewear,swipeGeometry].includes(child.geometry)) child.geometry.dispose()
     if(child.material && child.material.isMeshBasicMaterial) child.material.dispose()
   })
 }
@@ -409,4 +419,20 @@ export function wake(parent,model) {
   mist.scale.set(.37,.59,.21)
   root.add(mist)
   return root
+}
+
+export function slash(parent,x,z,angle) {
+  const root=joint(parent,x,.48,z)
+  root.rotation.y=angle-Math.PI/2
+  const blade=new T.Mesh(swipeGeometry,new T.MeshBasicMaterial({
+    color:0xffedaa,side:T.DoubleSide,transparent:true,opacity:.8,depthWrite:false
+  }))
+  blade.rotation.x=-Math.PI/2
+  root.add(blade)
+  return root
+}
+export function fade(object,opacity) {
+  object.traverse(child=>{
+    if(child.material?.isMeshBasicMaterial&&child.material.transparent)child.material.opacity=opacity
+  })
 }

@@ -7,6 +7,7 @@ class Element {
   children=[]
   style={}
   classList={toggle(){}}
+  dataset={}
   listeners={}
   textContent=''
   hidden=false
@@ -49,6 +50,8 @@ test('real game flow creates three slots, moves, defeats the first boss, travels
     const data=n=>JSON.parse(records.get('craft-forest-release-v1:'+n))
     assert.equal(get('slot-list').children.length,3)
     get('slot-list').children[0].click()
+    assert.equal(get('chapter-title').textContent,'はじまりの島')
+    get('chapter-actions').children[0].click()
     step(6)
     assert.equal(get('island').textContent,'はじまりの島')
     get('weapons').click()
@@ -59,14 +62,19 @@ test('real game flow creates three slots, moves, defeats the first boss, travels
     step(245)
     assert.deepEqual(data(1).cleared,[0])
     assert.deepEqual(data(1).rescued,[0,1,2])
-    get('travel').click()
-    byText('menu-body','おんがくの島').click()
+    step(50)
+    assert.equal(get('chapter-kicker').textContent,'しま クリア！')
+    byText('chapter-actions','おんがくの島へ しゅっぱつ').click()
+    assert.equal(get('chapter-title').textContent,'おんがくの島')
+    get('chapter-actions').children[0].click()
     step(6)
     assert.equal(get('island').textContent,'おんがくの島')
     get('more').click()
     byText('menu-body','せってい').click()
     byText('menu-body','タイトルへ').click()
     get('slot-list').children[1].click()
+    assert.equal(get('chapter-title').textContent,'はじまりの島')
+    get('chapter-actions').children[0].click()
     step(6)
     assert.equal(get('island').textContent,'はじまりの島')
     assert.equal(data(2).level,1)
