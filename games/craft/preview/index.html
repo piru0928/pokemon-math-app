@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#224743">
   <title>あつまれ！クラフトの森 | 開発版</title>
-  <link rel="stylesheet" href="./04/style.css">
-  <script type="module" src="./04/src/game.mjs"></script>
+  <link rel="stylesheet" href="./05/style.css">
+  <script type="module" src="./05/src/game.mjs"></script>
 </head>
 <body>
 <main id="game">
   <canvas id="world" aria-label="クラフトの森の3Dマップ"></canvas>
   <div id="fx" aria-hidden="true"></div>
-  <aside id="cutin" aria-hidden="true" hidden><span></span></aside>
+  <aside id="cutin" aria-hidden="true" hidden><div class="cutin-flare"></div><small>ひっさつわざ</small><span></span></aside>
   <div id="ouch" aria-hidden="true"></div>
   <section id="chapter" aria-labelledby="chapter-title" hidden>
     <div class="chapter-card">
@@ -28,11 +28,11 @@
       <h1>クラフト<span>の</span>森</h1>
       <p>ピーターと 絵本の森</p>
     </div>
-    <img id="cast-preview" src="./04/cast-preview.webp" alt="ベンジャミン、青い上着のピーター、帽子をかぶったジェマイマ" hidden>
+    <img id="cast-preview" src="./05/cast-preview.webp" alt="ベンジャミン、青い上着のピーター、帽子をかぶったジェマイマ" hidden>
     <div class="start-panel">
       <p id="loading">森を じゅんびしています…</p>
       <div id="slot-list" class="slot-list"></div>
-      <small>絵本の森 · 試遊版 04</small>
+      <small>絵本の森 · 試遊版 05</small>
     </div>
   </section>
   <section id="buttons" aria-label="ゲーム操作" hidden>
@@ -59,12 +59,12 @@
       </div>
     </div>
     <nav class="tools" aria-label="ゲーム設定">
-      <button id="travel" type="button" aria-label="ふね">⛵</button>
-      <button id="weapons" type="button" aria-label="武器を切り替える">⚔</button>
-      <button id="technique" type="button" aria-label="必殺技を選ぶ">✦</button>
-      <button id="camera" type="button" aria-label="視点を切り替える">◉</button>
-      <button id="auto" type="button" aria-pressed="false" aria-label="自動戦闘">自動</button>
-      <button id="more" type="button">メニュー</button>
+      <button id="travel" type="button" aria-label="ふね"><span class="tool-icon" aria-hidden="true">⛵</span><span class="tool-label">ふね</span></button>
+      <button id="weapons" type="button" aria-label="武器を切り替える"><span class="tool-icon" aria-hidden="true">⚔</span><span class="tool-label">ぶき</span></button>
+      <button id="technique" type="button" aria-label="必殺技を選ぶ"><span class="tool-icon" aria-hidden="true">✦</span><span class="tool-label">わざ</span></button>
+      <button id="camera" type="button" aria-label="視点を切り替える"><span class="tool-icon" aria-hidden="true">◉</span><span class="tool-label">してん</span></button>
+      <button id="auto" type="button" aria-pressed="false" aria-label="自動戦闘"><span class="tool-icon" aria-hidden="true">↻</span><span class="tool-label">手動</span></button>
+      <button id="more" type="button"><span class="tool-icon" aria-hidden="true">☰</span><span class="tool-label">メニュー</span></button>
     </nav>
   </section>
   <dialog id="menu">
