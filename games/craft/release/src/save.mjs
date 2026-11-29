@@ -3,7 +3,7 @@ import {MAX_HP, clamp, friends, pets, skills, islands} from './world.mjs'
 export function fresh() {
   return {
     version:1, level:1, xp:0, hp:MAX_HP(1), mp:100, charge:0, bells:0, bag:[0,0,0,0,0,0],
-    gear:0, weapon:'sword', skill:0, island:0, unlocked:0, cleared:[], hidden:[], rescued:[],
+    gear:0, automatic:false, gates:[], weapon:'sword', skill:0, island:0, unlocked:0, cleared:[], hidden:[], rescued:[],
     party:[], allies:{}, eggs:[], pets:[], activePet:null, log:[], claimed:[], treasures:[],
     songs:[], inventory:{}, placed:[], outfit:{}, override:{}, music:.4, effects:.7
   }
@@ -32,6 +32,8 @@ export function decode(raw) {
     state.mp=number(data.mp,0,100,100)
     state.charge=number(data.charge,0,100,0)
     state.bells=int(data.bells,0,99999999,0)
+    state.automatic=data.automatic===true
+    state.gates=indices(data.gates,islands.length)
     state.gear=int(data.gear,0,6,0)
     state.weapon=data.weapon==='staff'?'staff':'sword'
     state.skill=int(data.skill,0,skills.length-1,0)
