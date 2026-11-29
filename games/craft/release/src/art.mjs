@@ -275,17 +275,27 @@ export function terrain(parent,data,index,mode,season) {
     other.position.set(9,3.5,-20)
     group.add(other)
   }
-  block(group,0xbd8869,0,-.42,-2,25.8,.5,34)
-  block(group,0xf6d7a1,0,-.21,-2,26,.23,34)
-  block(group,ground,0,-.105,-2,24,.21,32)
-  for(let i=0;i<43;i++){
-    const x=(random()-.5)*22,z=-17+random()*30
+  if(mode==='home'){
+    block(group,0xd3a373,0,-.13,0,17,.25,15)
+    for(let i=-7;i<=7;i++)block(group,i%2===0?0xeac294:0xe0b585,i,.005,0,.95,.018,14.9)
+    block(group,0xf4d998,0,1.3,-7.4,17,2.6,.3)
+    block(group,0x73a797,0,.024,-1,5.5,.025,4.1)
+    furniture(group,'おはなのベンチ',-4,-5,data.accent)
+    furniture(group,'石のランプ',4,-5,data.accent)
+    return group
+  }
+  const expanded=mode==='island'
+  block(group,0xbd8869,0,-.42,expanded?-8:-2,expanded?43.8:25.8,.5,expanded?52:34)
+  block(group,0xf6d7a1,0,-.21,expanded?-8:-2,expanded?44:26,.23,expanded?52:34)
+  block(group,ground,0,-.105,expanded?-8:-2,expanded?42:24,.21,expanded?50:32)
+  for(let i=0;i<(expanded?64:43);i++){
+    const x=(random()-.5)*(expanded?40:22),z=expanded?-32+random()*48:-17+random()*30
     block(group,i%2===0?ground:0x99bd83,x,.006,z,.38+random()*.7,.012,.48)
     if(i%2===0) tulip(group,x,z,[data.accent,0xffe59d,season.color][i%3],.65+random()*.47)
   }
   for(let i=0;i<19;i++) {
     const side=i%2===0?-1:1,z=-22+random()*43
-    block(group,0xa9e7dd,side*(14+random()*10),-.493,z,1+random()*2,.014,.07)
+    block(group,0xa9e7dd,side*((expanded?23:14)+random()*10),-.493,z,1+random()*2,.014,.07)
   }
   if(underground) {
     for(let i=0;i<8;i++) prism(group,data.accent,(i%2===0?-1:1)*(8+random()*2),.7,-15+i*3,.85,1.4,.85)
@@ -305,10 +315,18 @@ export function terrain(parent,data,index,mode,season) {
       if(data.theme==='castle') furniture(group,'王国の塔',x,z,data.accent).scale.setScalar(1.4)
     }
   }
-  if(mode==='island'||mode==='title')for(let i=0;i<18;i++){
+  if(mode==='island'||mode==='title')for(let i=0;i<(expanded?33:18);i++){
     const x=Math.sin(i*2.47)*(.85+(i%4)*.37),z=10-i*1.21
     const tile=block(group,0xd9cd98,x,.012,z,.75,.018,.48)
     tile.rotation.y=i*.46
+  }
+  if(expanded) {
+    for(const side of [-1,1])for(let i=0;i<4;i++){
+      const x=side*(14+i*.9),z=-3-i*8
+      resource(group,0,x,z)
+      for(let j=0;j<3;j++)tulip(group,x-side*(j+1),z+1.2,data.accent)
+    }
+    furniture(group,'石のランプ',0,-30,data.accent)
   }
   return group
 }
@@ -331,7 +349,7 @@ export function view(canvas) {
   const scene=new T.Scene()
   scene.background=new T.Color(0xa8dfdf)
   scene.fog=new T.FogExp2(0xb4e3df,.023)
-  const camera=new T.PerspectiveCamera(35,1,.1,100)
+  const camera=new T.PerspectiveCamera(44,1,.1,100)
   const renderer=new T.WebGLRenderer({canvas,antialias:true})
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.5))
   renderer.outputColorSpace=T.SRGBColorSpace
@@ -353,9 +371,9 @@ export function view(canvas) {
   size()
   const point=new T.Vector3()
   return {scene,camera,draw(x,z,dt,title=false) {
-    point.set(x+(title?4:0),title?5.6:10,z+(title?7:10))
+    point.set(x+(title?4:0),title?5.6:15,z+(title?7:12))
     camera.position.lerp(point,Math.min(1,dt*6))
-    camera.lookAt(x,0,z-1.2)
+    camera.lookAt(x,0,z-(title?1.2:3.4))
     renderer.render(scene,camera)
   }, project(position) {
     point.copy(position)
@@ -399,7 +417,15 @@ export function particle(parent,x,y,z,color,type) {
 }
 
 export function warning(parent,zone,color) {
-  if(!zone.length)return ring(parent,zone.x,zone.z,zone.radius,color)
+  if(!zone.length){
+    const root=joint(parent,zone.x,.025,zone.z)
+    const base=new T.Mesh(disc,new T.MeshBasicMaterial({color,transparent:true,opacity:.36,depthWrite:false,side:T.DoubleSide}))
+    base.rotation.x=-Math.PI/2
+    base.scale.setScalar(zone.radius)
+    root.add(base)
+    ring(root,0,0,zone.radius,0xff7556)
+    return root
+  }
   const fill=new T.Mesh(new T.PlaneGeometry(zone.radius*2,zone.length),new T.MeshBasicMaterial({
     color,transparent:true,opacity:.54,side:T.DoubleSide,depthWrite:false
   }))

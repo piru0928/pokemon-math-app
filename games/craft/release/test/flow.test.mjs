@@ -6,7 +6,7 @@ import {Scene} from '../src/three.module.min.mjs'
 class Element {
   children=[]
   style={}
-  classList={toggle(){}}
+  classList={toggle(){},add(){},remove(){}}
   dataset={}
   listeners={}
   textContent=''
@@ -57,9 +57,11 @@ test('real game flow creates three slots, moves, defeats the first boss, travels
     get('weapons').click()
     assert.equal(data(1).weapon,'staff')
     key('keydown','w')
-    step(121)
+    step(251)
     key('keyup','w')
-    step(245)
+    step(20)
+    assert.deepEqual(data(1).cleared,[])
+    for(let burst=0;burst<9;burst++){get('attack').click();step(23)}
     assert.deepEqual(data(1).cleared,[0])
     assert.deepEqual(data(1).rescued,[0,1,2])
     step(50)
@@ -79,5 +81,21 @@ test('real game flow creates three slots, moves, defeats the first boss, travels
     assert.equal(get('island').textContent,'はじまりの島')
     assert.equal(data(2).level,1)
     assert.equal(data(1).island,1)
+    get('technique').click()
+    assert.equal(get('menu-title').textContent,'ひっさつわざ')
+    assert.ok(byText('menu-body','ハートシャワー　Lv.5').disabled)
+    get('menu-close').click()
+    key('keydown','a')
+    step(52)
+    key('keyup','a')
+    get('interact').click()
+    step(6)
+    assert.equal(get('island').textContent,'おうちの なか')
+    key('keydown','s')
+    step(15)
+    key('keyup','s')
+    get('interact').click()
+    step(6)
+    assert.equal(get('island').textContent,'はじまりの島')
   } finally {hook.deregister()}
 })

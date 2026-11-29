@@ -12,6 +12,7 @@
 <main id="game">
   <canvas id="world" aria-label="クラフトの森の3Dマップ"></canvas>
   <div id="fx" aria-hidden="true"></div>
+  <div id="ouch" aria-hidden="true"></div>
   <section id="chapter" aria-labelledby="chapter-title" hidden>
     <div class="chapter-card">
       <p id="chapter-kicker"></p>
@@ -49,10 +50,12 @@
     <div class="controls">
       <div id="joy" aria-label="いどう"><div id="knob"></div></div>
       <div class="actions">
-        <button id="weapons" type="button">けん</button>
+        <button id="attack" type="button">けんで こうげき</button>
+        <button id="weapons" type="button">つえに かえる</button>
         <button id="roll" type="button">かいひ</button>
         <button id="interact" type="button" disabled>しらべる</button>
         <button id="special" type="button">ひっさつ</button>
+        <button id="technique" type="button">わざを えらぶ</button>
       </div>
     </div>
     <nav class="tools" aria-label="メニュー">
