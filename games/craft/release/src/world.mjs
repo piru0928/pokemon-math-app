@@ -135,11 +135,62 @@ export const trails = [
   {title:'王国の外庭', props:[[10,-4],[-11,-10],[11,-23],[-10,-26]], hazard:[-7,-17,2.8]}
 ]
 
-export const islandLessons=[
-  {title:'たしざんの もん',questions:[['にんじんが 2本。3本 ふえると？',['4本','5本','6本'],1],['どんぐり 4こ と 3こで？',['7こ','6こ','8こ'],0]]},
-  {title:'ひきざんの もん',questions:[['ベルが 8こ。3こ つかうと？',['4こ','6こ','5こ'],2],['ことりが 6わ。2わ とぶと？',['4わ','2わ','3わ'],0]]},
-  {title:'とけいの もん',questions:[['長い はりは 12、短い はりは 3。なんじ？',['12じ','3じ','6じ'],1],['2じの 1じかんあと は？',['1じ','4じ','3じ'],2]]},
-  {title:'かけざんの もん',questions:[['リンゴが 1かごに 2こ。3かごで？',['6こ','5こ','4こ'],0],['パンが 3こずつ 2さら。ぜんぶで？',['5こ','6こ','9こ'],1]]},
-  {title:'こくごの もん',questions:[['「山」の よみかたは？',['かわ','やま','そら'],1],['「川」の よみかたは？',['かわ','いけ','みず'],0]]},
-  {title:'えいごの もん',questions:[['rabbit は どの どうぶつ？',['ねこ','しか','うさぎ'],2],['fox は どの どうぶつ？',['きつね','いぬ','あひる'],0]]}
+export const islandMazes=[
+  {name:'生け垣の庭', walls:[[3,[0,17]],[-4,[-13,0]],[-13,[0,16]]]},
+  {name:'音柱の回廊', walls:[[5,[-13,11]],[-2,[1,20]],[-10,[-15,12]],[-16,[0,18]]]},
+  {name:'珊瑚の入江', walls:[[4,[7,19]],[-3,[-16,-4]],[-10,[-20,13]],[-16,[-3,16]]]},
+  {name:'荷箱の市場', walls:[[6,[-12,21]],[-1,[-5,13]],[-8,[-20,5]],[-14,[-8,17]]]},
+  {name:'鉱脈の峡谷', walls:[[6,[2,19]],[0,[-17,-7]],[-6,[0,15]],[-11,[-11,21]],[-16,[0,12]]]},
+  {name:'王城の庭園', walls:[[5,[-20,10]],[-1,[-6,20]],[-7,[-15,4]],[-12,[-4,18]],[-16,[-17,9]]]}
 ]
+
+export function mazeWalls(index) {
+  const end=index===2?30:27
+  return islandMazes[index].walls.flatMap(([z,gaps])=>{
+    let left=-end
+    const half=index<2?2.4:2.15
+    return [...gaps,end+half].map(gap=>{
+      const right=gap-half
+      const wall={x:(left+right)/2,z,rx:(right-left)/2,rz:.64}
+      left=gap+half
+      return wall
+    })
+  })
+}
+export const blocksStep=(wall,x,z)=>Math.abs(wall.x-x)<wall.rx+.23&&Math.abs(wall.z-z)<wall.rz+.23
+
+export const storyPuzzles=[
+  {title:'にんじんの 石板',type:'sum',instruction:'石を えらんで、にんじんを 7本に そろえよう。',hint:'2本の石と 5本の石を たしてみよう。',tokens:[1,2,5,6],target:7},
+  {title:'こだまの 鐘',type:'memory',instruction:'鐘の順番を おぼえて、同じ順番で ならそう。',hint:'低い音・高い音・中くらいの音・低い音 の順。',tokens:['ド','ミ','ソ'],solution:[0,2,1,0]},
+  {title:'潮の 水路',type:'pipes',instruction:'管を タップして 回そう。左の水源から 右の出口へ 水を とどけよう。',hint:'左上から 右へ進み、右はしの列を 下ってみよう。',width:3,source:0,exit:8,layout:[5,10,3,3,12,5,10,9,3]},
+  {title:'市場の てんびん',type:'balance',instruction:'三つの 荷物を 左右に 分け、どちらも 10 に しよう。右には 重さ2の おもりが あるよ。',hint:'左に 6 と 4、右に 8 を のせよう。',tokens:[8,6,4],target:10,base:2},
+  {title:'金庫の ならべかえ',type:'order',instruction:'棚に 4つの鉱石を 左から 並べよう。金は一番左。鉄は石のすぐ右。虹は鉄より右。',hint:'金の次は石。鉄と虹が その右に ならぶよ。',tokens:['虹','鉄','金','石'],solution:[2,3,1,0]},
+  {title:'王城の 光の配線',type:'pipes',instruction:'左の光を 右の扉まで つなごう。枝分かれには まぎらわしい道も あるよ。',hint:'入口のすぐ右で下がり、下から 2段目で右へ、3列目で上へ向かう道を さがそう。',width:4,source:0,exit:7,layout:[5,3,13,5,3,10,6,5,6,3,12,7,12,5,9,6]}
+]
+export const rotatePipe=mask=>((mask<<1)&15)|(mask>>3)
+
+export function pipeReach(board,width,source) {
+  const reached=new Set()
+  if(!(board[source]&8))return reached
+  const queue=[source]
+  reached.add(source)
+  for(let n=0;n<queue.length;n++){
+    const p=queue[n], x=p%width, y=Math.floor(p/width)
+    const neighbors=[y>0?p-width:-1,x<width-1?p+1:-1,y<board.length/width-1?p+width:-1,x>0?p-1:-1]
+    neighbors.forEach((next,d)=>{
+      if(next<0||reached.has(next)||!(board[p]&(1<<d))||!(board[next]&(1<<((d+2)%4))))return
+      queue.push(next)
+      reached.add(next)
+    })
+  }
+  return reached
+}
+export function puzzleSolved(puzzle,value) {
+  if(puzzle.type==='sum')return value.reduce((sum,i)=>sum+puzzle.tokens[i],0)===puzzle.target
+  if(puzzle.type==='pipes')return Boolean((value[puzzle.exit]&2)&&pipeReach(value,puzzle.width,puzzle.source).has(puzzle.exit))
+  if(puzzle.type==='balance'){
+    const total=side=>puzzle.tokens.reduce((sum,token,i)=>sum+(value[i]===side?token:0),0)
+    return total(1)===puzzle.target&&total(2)+puzzle.base===puzzle.target
+  }
+  return value.length===puzzle.solution.length&&value.every((token,i)=>token===puzzle.solution[i])
+}

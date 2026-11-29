@@ -109,3 +109,37 @@ test('rotated boss warnings match the geometry used for damage',async()=>{
   assert.ok(!insideAttack(beam,8,2))
   assert.ok(insideAttack({x:1,z:2,radius:2},2,3))
 })
+
+
+test('six maze plans have unique turns and paths from landing to trial and boss',async()=>{
+  const {mazeWalls,blocksStep}=await import('../src/world.mjs')
+  const plans=islands.map((_,i)=>mazeWalls(i))
+  assert.equal(new Set(plans.map(JSON.stringify)).size,6)
+  for(const [i,walls] of plans.entries()){
+    assert.ok(walls.every(w=>w.rx>0))
+    const queue=[[0,9]], visited=new Set(['0,9'])
+    for(let n=0;n<queue.length;n++){
+      const [x,z]=queue[n]
+      for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){
+        const a=x+dx,b=z+dz,key=a+','+b
+        if(Math.abs(a)>26||b>16||b<-32||visited.has(key)||walls.some(w=>blocksStep(w,a,b)))continue
+        visited.add(key);queue.push([a,b])
+      }
+    }
+    assert.ok(visited.has('0,'+(i===0?-8:-18)),islands[i].name+' trial')
+    assert.ok(visited.has('0,-25'),islands[i].name+' boss')
+  }
+})
+
+test('all island trials accept solutions and reject their start state',async()=>{
+  const {storyPuzzles,puzzleSolved,rotatePipe}=await import('../src/world.mjs')
+  const answers=[[1,2],[0,2,1,0],[10,10,12,3,12,5,10,9,3],[2,1,1],[2,3,1,0],
+    [10,12,13,5,3,5,6,10,6,3,9,7,12,5,9,6]]
+  storyPuzzles.forEach((trial,i)=>{
+    assert.equal(puzzleSolved(trial,trial.layout??(trial.type==='balance'?[0,0,0]:[])),false,trial.title)
+    assert.ok(puzzleSolved(trial,answers[i]),trial.title)
+    if(trial.layout)trial.layout.forEach((mask,j)=>{
+      assert.ok([mask,rotatePipe(mask),rotatePipe(rotatePipe(mask)),rotatePipe(rotatePipe(rotatePipe(mask)))].includes(answers[i][j]))
+    })
+  })
+})

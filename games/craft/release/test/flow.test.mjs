@@ -61,8 +61,14 @@ test('real game flow creates three slots, moves, defeats the first boss, travels
     key('keyup','w')
     step(5)
     get('interact').click()
-    assert.equal(get('menu-title').textContent,'たしざんの もん')
-    for(const label of ['5本','7こ'])byText('menu-body',label).click()
+    assert.equal(get('menu-title').textContent,'にんじんの 石板')
+    byText('menu-body','こたえを たしかめる').click()
+    assert.deepEqual(data(1).gates,[])
+    for(const label of ['2本','5本']){
+      const choices=get('menu-body').children.flatMap(el=>el.children)
+      choices.find(child=>child.textContent===label).click()
+    }
+    byText('menu-body','こたえを たしかめる').click()
     assert.deepEqual(data(1).gates,[0])
     key('keydown','w')
     step(99)

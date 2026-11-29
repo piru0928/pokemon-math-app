@@ -3,7 +3,7 @@ import {weaponIcon,techniqueIcon,gearIcon,menuIcon,setIcon} from './icons.mjs'
 import {bookArt} from './book-art.mjs'
 import * as art from './art.mjs'
 import {soundEngine} from './audio.mjs'
-import {islandLessons,trails,islands,materials,friends,skills,slots,recipes,seasonAt,pets,bonuses,collectionSize,collectionEntries,discoveries,wearParts,patterns,insideAttack,claim,record,MAX_HP,power,clamp,defeat,deposit,gainXP,rollVoyage,awardEgg,walkEggs} from './world.mjs'
+import {islandMazes,mazeWalls,blocksStep,storyPuzzles,rotatePipe,pipeReach,puzzleSolved,trails,islands,materials,friends,skills,slots,recipes,seasonAt,pets,bonuses,collectionSize,collectionEntries,discoveries,wearParts,patterns,insideAttack,claim,record,MAX_HP,power,clamp,defeat,deposit,gainXP,rollVoyage,awardEgg,walkEggs} from './world.mjs'
 import {fresh,load,save} from './save.mjs'
 
 const get=id=>document.getElementById(id)
@@ -19,7 +19,7 @@ if(render) startGame(render)
 function startGame({scene,draw,project,portrait}) {
   let state=fresh(),slot=1,mode='title',island=0,area,hero,companions=[],enemies=[],nodes=[],markers=[],effects=[],shots=[]
   let flutter=[], voyage, season=seasonAt(), now=0,clock=0,attackIn=0,impactTime=0,action,invincible=0,face=[0,1],pending=null,hudTick=0,toastId
-  let homeReturn, trailHazard=null, obstacles=[], pointer, stick=[0,0], keys=new Set(), selectedFurniture=null
+  let homeReturn, trailHazard=null, maze=[], obstacles=[], pointer, stick=[0,0], keys=new Set(), selectedFurniture=null
   const box=get('buttons'), outline=get('slot-list'), chapter=get('chapter')
   let chapterOpen=false, celebration=null, cutin=null, fitting=null, angle=0, overhead=false, viewPointer=null
   const joy=get('joy'),knob=get('knob')
@@ -64,7 +64,7 @@ function startGame({scene,draw,project,portrait}) {
   function arrival(index,first=false) {
     enter(index)
     showChapter('arrival',first?'ぼうけんの はじまり':'ふねで とうちゃく',islands[index].name,
-      first?'スティックで いどう。てきに ちかづいて「こうげき」を おそう！':'しまを たんけんして、なかまと たからを さがそう！',
+      first?'いけがきの 庭を すすもう。石板を とくと、ボスへの もんが ひらくよ。':islandMazes[index].name+'を ぬけて、もんの なぞを とこう。',
       [[first?'ぼうけんを はじめる':'しまを たんけんする']])
   }
   function text(value) {
@@ -154,7 +154,7 @@ function startGame({scene,draw,project,portrait}) {
     hero=art.character(area,{})
     visual(hero,mode==='title'?null:state.weapon,{...state.outfit,...state.override})
     set(0,mode==='title'?4:mode==='home'?3:9.5)
-    enemies=[];nodes=[];markers=[];trailHazard=null;obstacles=[];companions=[];effects=[];shots=[]
+    enemies=[];nodes=[];markers=[];trailHazard=null;maze=[];obstacles=[];companions=[];effects=[];shots=[]
     action=null;celebration=null;invincible=0;attackIn=0;impactTime=0;pending=null;resetInput()
     if(mode==='title'){
       const lookout=art.character(area,{kind:'duck',coat:0xffead2,variant:7})
@@ -216,27 +216,15 @@ function startGame({scene,draw,project,portrait}) {
     const [hx,hz,radius]=trail.hazard
     trailHazard={x:hx,z:hz,radius,phase:0}
     marker(trail.title,5,-3,()=>toast('赤い じめんは あぶないよ。ころがって よけよう！'),'石のランプ')
-    if(!state.gates.includes(index)&&!state.cleared.includes(index)){
-      const barrier=art.gate(area,-20,data.accent)
-      const lesson=islandLessons[index]
-      marker(lesson.title,0,-8,()=>{
-        const quiz=(step=0)=>{
-          const [question,answers,correct]=lesson.questions[step]
-          const prompt=text(question)
-          prompt.className='lesson-question'
-          open(lesson.title,text('もんだい '+(step+1)+' / '+lesson.questions.length),prompt,
-            ...answers.map((answer,i)=>button(answer,()=>{
-              if(i!==correct){toast('おしい！　もういっかい');return}
-              audio.play('find')
-              if(step+1<lesson.questions.length){quiz(step+1);return}
-              state.gates.push(index);art.remove(barrier)
-              markers=markers.filter(m=>m.name!==lesson.title)
-              close();persist();toast('せいかい！　ボスへの もんが ひらいた！')
-            })))
-        }
-        quiz()
-      },'石のランプ')
-    }
+    maze=mazeWalls(index)
+    maze.forEach(wall=>art.mazeWall(area,wall,data.theme))
+    const trial=storyPuzzles[index]
+    const barrier=gateLocked()?art.gate(area,-20,data.accent):null
+    marker(trial.title,0,index===0?-8:-18,()=>openTrial(trial,()=>{
+      if(!state.gates.includes(index))state.gates.push(index)
+      if(barrier?.parent)art.remove(barrier)
+      close();audio.play('find');persist();toast('できた！　ボスへの みちが ひらいたよ')
+    }),'石のランプ')
     spawn(0,-25,{name:data.boss,boss:true,hp:data.hp,kind:['slime','mouse','hedgehog','cat','wolf','fox'][index],coat:[0x6bcfb6,0x96716a,0x999185,0xe29760,0xc4ab83,0xd37a46][index],variant:index+1})
     ;[[-6,1],[5,-6],[-13,-14],[14,-10],[3,-19]].forEach(([x,z],i)=>spawn(x,z,{hp:25+index*35,pack:(i+index)%3===1?'bat':'slime'}))
     for(const [x,z,i] of [[-4,7,0],[5,7,1],[7,-4,index],[-7,-2,Math.min(index+1,5)],[4,-12,index],[-14,-24,Math.min(index+1,5)],[16,-22,index],[-12,10,0],[12,8,1],[-17,-8,Math.min(index+1,5)],[17,-3,index],[-23,-21,Math.min(index+1,5)],[23,-13,index]]) {
@@ -246,6 +234,97 @@ function startGame({scene,draw,project,portrait}) {
     marker('みはらし台',15,-28,()=>toast('にしに たから、ひがしに ひみつの とびらが あるよ'),'石のランプ')
     marker('ひみつの とびら',23,-18,puzzle,'石のランプ')
     if(index===2)marker('うみに もぐる',26,2,()=>{enter(index,'deep');toast('海底遺跡を さがそう！')},'石のランプ')
+  }
+  function openTrial(trial,done) {
+    let value=trial.layout?.slice()??(trial.type==='balance'?trial.tokens.map(()=>0):[])
+    let clue=false, showing=false, display=[], replay=0
+    const grid=items=>{
+      const row=document.createElement('div')
+      row.className='trial-grid'
+      row.append(...items)
+      return row
+    }
+    function tryWin(message='もうすこし。形や 順番を たしかめよう'){
+      if(puzzleSolved(trial,value)){done();return}
+      toast(message)
+    }
+    function render() {
+      const content=[]
+      if(trial.type==='pipes'){
+        const reached=pipeReach(value,trial.width,trial.source)
+        const board=grid(value.map((mask,i)=>{
+          const cell=button('',()=>{
+            value[i]=rotatePipe(value[i])
+            if(puzzleSolved(trial,value)){done();return}
+            render()
+          })
+          cell.className='pipe-cell'+(reached.has(i)?' flowing':'')
+          const points=[[16,0],[32,16],[16,32],[0,16]]
+          const lines=points.map(([x,y],d)=>mask&(1<<d)?`<path d="M16 16L${x} ${y}"/>`:'').join('')
+          const directions=['上','右','下','左'].filter((_,d)=>mask&(1<<d)).join('・')
+          cell.setAttribute?.('aria-label',Math.floor(i/trial.width)+1+'段目 '+(i%trial.width+1)+'列 '+directions+(i===trial.source?' 水源':i===trial.exit?' 出口':'')+' 回す')
+          cell.innerHTML=`<svg viewBox="0 0 32 32" aria-hidden="true">${lines}<circle cx="16" cy="16" r="4"/></svg>`
+          if(i===trial.source||i===trial.exit){
+            const label=document.createElement('small')
+            label.textContent=i===trial.source?'入口':'出口'
+            cell.append(label)
+          }
+          return cell
+        }))
+        board.className='pipe-board'
+        board.style.gridTemplateColumns='repeat('+trial.width+',1fr)'
+        content.push(board)
+      }else if(trial.type==='balance'){
+        const totals=value.reduce((sum,side,i)=>{if(side)sum[side-1]+=trial.tokens[i];return sum},[0,trial.base])
+        const pan=text('左 '+totals[0]+'　　右 '+totals[1])
+        pan.className='trial-score'
+        content.push(pan,grid(trial.tokens.map((token,i)=>button(token+' → '+['台','左','右'][value[i]],()=>{
+          value[i]=(value[i]+1)%3
+          render()
+        }))),button('てんびんを たしかめる',()=>tryWin('左右を '+trial.target+' に そろえよう')))
+      }else{
+        const memory=trial.type==='memory', sum=trial.type==='sum'
+        const numbers=sum?value.reduce((total,i)=>total+trial.tokens[i],0):null
+        const chart=text(memory&&showing?'お手本　'+display.map(i=>trial.tokens[i]).join(' ・ '):
+          sum?'集めた にんじん　'+numbers+' / '+trial.target:value.length?'置いた 順　'+value.map(i=>trial.tokens[i]).join(' ・ '):'まだ えらんでいないよ')
+        chart.className='trial-score'
+        content.push(chart)
+        if(memory)content.push(button(showing?'お手本を 閉じる':'お手本を 見る',()=>{
+          showing=!showing
+          const id=++replay
+          display=[]
+          render()
+          if(!showing)return
+          trial.solution.forEach((tone,i)=>setTimeout(()=>{
+            if(id!==replay||!dialog.open||get('menu-title').textContent!==trial.title)return
+            display.push(tone);audio.play('find',tone);render()
+          },i*480))
+        }))
+        content.push(grid(trial.tokens.map((token,i)=>{
+          const used=!memory&&value.includes(i)
+          const label=sum?token+'本'+(used?' ✓':''):String(token)
+          return button(label,()=>{
+            if(used&&sum)value=value.filter(j=>i!==j)
+            else if(!used){
+              value.push(i)
+              if(memory)audio.play('find',i)
+            }
+            render()
+          },{disabled:showing||used&&!sum||memory&&value.length>=trial.solution.length})
+        })))
+        content.push(button('こたえを たしかめる',()=>tryWin()))
+      }
+      const help=button(clue?'ヒントを とじる':'ヒントを みる',()=>{clue=!clue;render()})
+      const reset=button('やりなおす',()=>{
+        showing=false;replay++;display=[]
+        value=trial.layout?.slice()??(trial.type==='balance'?trial.tokens.map(()=>0):[])
+        render()
+      })
+      const instruction=text(trial.instruction)
+      instruction.className='lesson-question'
+      open(trial.title,instruction,...content,grid([help,reset]),...(clue?[text(trial.hint)]:[]))
+    }
+    render()
   }
   function treasure() {
     const data=islands[island],i=island
@@ -380,8 +459,22 @@ function startGame({scene,draw,project,portrait}) {
   function faceTo(p) {hero.root.rotation.y=Math.atan2(p.x-heroAt().x,p.z-heroAt().z)}
   const gateLocked=()=>mode==='island'&&!state.gates.includes(island)&&!state.cleared.includes(island)
   const reachable=enemy=>!gateLocked()||enemy.model.root.position.z>=-19.35
+  const mazeStops=(x,z)=>maze.some(wall=>blocksStep(wall,x,z))
+  function clearTrail(a,b) {
+    if(!maze.length)return true
+    const samples=Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)/.48)
+    for(let i=1;i<samples;i++){
+      const t=i/samples
+      if(mazeStops(a.x+(b.x-a.x)*t,a.z+(b.z-a.z)*t))return false
+    }
+    return true
+  }
+  function moveAroundWall(position,dx,dz){
+    if(!mazeStops(position.x+dx,position.z))position.x+=dx
+    if(!mazeStops(position.x,position.z+dz))position.z+=dz
+  }
   function attackTarget(position,reach) {
-    return enemies.filter(e=>e.hp>0&&reachable(e)&&e.model.root.position.distanceTo(position)<reach)
+    return enemies.filter(e=>e.hp>0&&reachable(e)&&e.model.root.position.distanceTo(position)<reach&&clearTrail(position,e.model.root.position))
       .sort((a,b)=>a.model.root.position.distanceTo(position)-b.model.root.position.distanceTo(position))[0]
   }
   function strike() {
@@ -412,7 +505,10 @@ function startGame({scene,draw,project,portrait}) {
     burst(h,0xff7d69,'spark',8)
     get('ouch').classList.remove('react')
     requestAnimationFrame(()=>get('ouch').classList.add('react'))
-    if(d>.15)set(h.x+dx/d*.48,h.z+dz/d*.48)
+    if(d>.15){
+      const x=h.x+dx/d*.48,z=h.z+dz/d*.48
+      if(!maze.some(wall=>blocksStep(wall,x,z)))set(x,z)
+    }
     audio.play('hit')
   }
   function dodge() {
@@ -436,7 +532,7 @@ function startGame({scene,draw,project,portrait}) {
     action={type:'special',t:0,life:.48}
     {
       burst(heroAt(),skill.color,skill.effect,skill.effect==='rainbow'?27:16)
-      enemies.filter(e=>e.hp>0&&reachable(e)&&dist(e.model.root.position)<skill.range).forEach(e=>{
+      enemies.filter(e=>e.hp>0&&reachable(e)&&dist(e.model.root.position)<skill.range&&clearTrail(heroAt(),e.model.root.position)).forEach(e=>{
         e.slow=skill.slow??0
         hit(e,power(state)*skill.power*(state.inventory['ひっさつの石']?1.2:1),false)
       })
@@ -704,12 +800,12 @@ function startGame({scene,draw,project,portrait}) {
   function attackPattern(e,dt) {
     const p=e.model.root.position, d=dist(p)
     if(!reachable(e))return
-    if(d>11&&e.lap===0)return
+    if((d>11||!clearTrail(p,heroAt()))&&e.lap===0)return
     e.slow=Math.max(0,e.slow-dt)
     if(d>1.32&&(!e.zone&&(e.lap<1.1||!e.boss))&&d<11) {
       const dx=(heroAt().x-p.x)/d,dz=(heroAt().z-p.z)/d
       const speed=(e.slow>0?.32:1)*(e.boss?1.2:.78)
-      p.x+=dx*speed*dt;p.z+=dz*speed*dt
+      moveAroundWall(p,dx*speed*dt,dz*speed*dt)
       e.model.root.rotation.y=Math.atan2(dx,dz)
     }
     if(!e.boss){
@@ -757,6 +853,8 @@ function startGame({scene,draw,project,portrait}) {
     map.fillStyle='#e6daa9';map.fillRect(13,5,84,100)
     map.fillStyle='#a9ca87';map.fillRect(18,9,74,92)
     const point=(p,color,sz)=>{map.fillStyle=color;map.fillRect(55+p.x*(mode==='island'?1.47:3.2)-sz/2,(mode==='island'?67:61)+p.z*(mode==='island'?1.69:2.85)-sz/2,sz,sz)}
+    map.fillStyle='#486e64'
+    for(const wall of maze)map.fillRect(55+(wall.x-wall.rx)*1.47,67+(wall.z-wall.rz)*1.69,wall.rx*2*1.47,Math.max(2,wall.rz*2*1.69))
     for(const node of markers)point(node.position,'#f5d476',4)
     for(const e of enemies)if(e.hp>0)point(e.model.root.position,e.boss?'#a44462':'#ce7481',e.boss?7:3)
     point(heroAt(),'#276859',7)
@@ -805,7 +903,7 @@ function startGame({scene,draw,project,portrait}) {
     const x=clamp(prevX+vx*speed*dt,-width,width)
     const gateClosed=gateLocked()
     const z=clamp(prevZ+vz*speed*dt,mode==='home'?-6.5:mode==='island'?(gateClosed?-19.35:-32):-17,mode==='home'?6.8:mode==='island'?16:13)
-    const blocked=(px,pz)=>obstacles.some(o=>Math.abs(o.x-px)<1.45&&Math.abs(o.z-pz)<1.13)
+    const blocked=(px,pz)=>mazeStops(px,pz)||obstacles.some(o=>Math.abs(o.x-px)<1.45&&Math.abs(o.z-pz)<1.13)
     const nextX=blocked(x,prevZ)?prevX:x
     set(nextX,blocked(nextX,z)?prevZ:z)
     const distance=Math.hypot(heroAt().x-prevX,heroAt().z-prevZ)
@@ -845,14 +943,18 @@ function startGame({scene,draw,project,portrait}) {
       const {model,ability,id}=ally, p=model.root.position
       const caster=['spark','pierce','heal'].includes(ability), reach=caster?4.4:1.8
       const target=swim?null:enemies.find(e=>e.hp>0&&reachable(e)&&e.model.root.position.distanceTo(p)<8.6
-        &&e.model.root.position.distanceTo(heroAt())<13)
+        &&e.model.root.position.distanceTo(heroAt())<13&&clearTrail(p,e.model.root.position))
       const enemy=target?.model.root.position
       const targetGap=enemy?p.distanceTo(enemy):Infinity
       let x=heroAt().x+(i-1)*1.2,z=heroAt().z+1.55+i*.4
       if(enemy){x=enemy.x+(i%2===0?-1:1)*reach*.68;z=enemy.z+reach*.52}
       const dx=x-p.x,dz=z-p.z,gap=Math.hypot(dx,dz)
       const move=gap>.22&&ally.cast<=0
-      if(move){const speed=Math.min(gap,dt*(enemy?5.8:6.6));p.x+=dx/gap*speed;p.z=Math.max(gateClosed?-19.35:-Infinity,p.z+dz/gap*speed)}
+      if(move){
+        const speed=Math.min(gap,dt*(enemy?5.8:6.6))
+        const nextZ=Math.max(gateClosed?-19.35:-Infinity,p.z+dz/gap*speed)
+        moveAroundWall(p,dx/gap*speed,nextZ-p.z)
+      }
       p.y=heroAt().y
       if(move||enemy)model.root.rotation.y=enemy&&targetGap<reach?Math.atan2(enemy.x-p.x,enemy.z-p.z):Math.atan2(dx,dz)
       ally.cooldown-=dt

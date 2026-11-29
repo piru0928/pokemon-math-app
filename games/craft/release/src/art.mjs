@@ -761,3 +761,28 @@ export function trailProp(parent,theme,x,z,color) {
   }
   return root
 }
+
+export function mazeWall(parent,wall,theme) {
+  const colors={
+    flower:[0x568c58,0x87b76b],music:[0x817291,0xc2a6c9],water:[0x719b9d,0xda9892],
+    market:[0x996f55,0xd4ac6c],gold:[0x9c8251,0xe9c66e],castle:[0x858b94,0xc1c3be]
+  }
+  const [base,top]=colors[theme]
+  const root=joint(parent,wall.x,0,wall.z), span=wall.rx*2
+  const height=theme==='castle'||theme==='gold'?1.20:.86
+  block(root,base,0,height/2,0,span,height,wall.rz*2)
+  const divisions=Math.max(1,Math.ceil(span/2.35))
+  for(let i=0;i<divisions;i++){
+    const x=((i+.5)/divisions-.5)*span
+    const width=span/divisions
+    if(theme==='flower')oval(root,top,x,height-.09,0,width*.51,.34,wall.rz*.99)
+    else if(theme==='water')oval(root,top,x,height+.033,0,width*.35,.26,.29)
+    else{
+      block(root,top,x,height+.013,0,width*.89,.14,wall.rz*2.05)
+      if(theme==='music')block(root,top,x,height+.25,0,.15,.45+(i%3)*.11,.16)
+      if(theme==='gold')prism(root,top,x,height+.19,0,.19,.39,.19)
+      if(theme==='castle'&&i%2===0)block(root,top,x,height+.24,0,width*.61,.38,.59)
+    }
+  }
+  return root
+}
