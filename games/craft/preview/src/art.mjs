@@ -104,10 +104,21 @@ export function character(parent,{kind='hero',coat=0xd1a6db,variant=0,boss=false
       for(let j=0;j<3;j++)oval(body,cream,Math.cos(a)*(.68+j*.12),.33,Math.sin(a)*(.68+j*.12),.055,.045,.055)
     }
   }
+  if(kind==='bard'){
+    for(const side of [-1,1]){
+      const ear=oval(head,0x855478,side*.46,.20,-.02,.18,.34,.16)
+      ear.rotation.z=side*.74
+    }
+    oval(body,0xdfac5c,.08,.68,.35,.245,.27,.098)
+    block(body,0x9d6848,.295,.86,.45,.08,.43,.052).rotation.z=-.55
+    oval(body,0x814867,.075,.69,.453,.064,.075,.02)
+  }
   if(kind==='hero'){
     for(let i=0;i<5;i++) oval(head,0xf1b2ce,Math.cos(i*1.25)*.09+.39,Math.sin(i*1.25)*.09+.3,.38,.075)
     oval(head,0xffd86b,.39,.3,.435,.055)
     block(body,0xae6549,0,.72,-.31,.52,.48,.23)
+    oval(body,0x783d6d,0,.74,-.18,.46,.38,.22)
+    for(const side of [-1,1])oval(body,0xd8819f,side*.32,.74,.16,.20,.085,.13).rotation.z=side*.23
   }
   if(kind==='sheep') for(let i=0;i<7;i++) oval(head,cream,(i-3)*.14,.4+Math.sin(i*.6)*.08,.28,.14)
   if(!slime) oval(head,cream,0,-.18,.41,kind==='wolf'?.31:.27,.18,kind==='wolf'?.24:.14)
@@ -170,14 +181,17 @@ export function animate(model,time,walking=false,action='',elapsed=0) {
   const {body,head,legs,arms,eyes,slime}=model
   body.position.y=walking?Math.abs(Math.sin(time*10))*.105:Math.sin(time*3)*.028
   body.rotation.set(0,0,0)
+  body.position.z=0
   body.scale.y=slime?1+Math.sin(time*6)*.12:1
   head.rotation.y=Math.sin(time*2)*.055
   eyes.forEach(eye=>eye.scale.y=time%4.1<.13?.13:1)
   legs.forEach((leg,i)=>leg.rotation.x=walking?Math.sin(time*10+i*Math.PI)*.72:0)
   arms.forEach((arm,i)=>{arm.rotation.x=walking?Math.sin(time*10+i*Math.PI+Math.PI)*.46:0;arm.rotation.z=0})
   if(action==='roll') {
-    body.rotation.x=elapsed*Math.PI*2
-    body.position.y=.55*Math.sin(Math.PI*elapsed)
+    const turn=elapsed*Math.PI*2
+    body.rotation.x=turn
+    body.position.y=1.12*(1-Math.cos(turn))+.30*Math.sin(Math.PI*elapsed)
+    body.position.z=-1.12*Math.sin(turn)
   }
   if(action==='swim') {
     body.rotation.x=.52
@@ -285,17 +299,17 @@ export function terrain(parent,data,index,mode,season) {
     return group
   }
   const expanded=mode==='island'
-  block(group,0xbd8869,0,-.42,expanded?-8:-2,expanded?43.8:25.8,.5,expanded?52:34)
-  block(group,0xf6d7a1,0,-.21,expanded?-8:-2,expanded?44:26,.23,expanded?52:34)
-  block(group,ground,0,-.105,expanded?-8:-2,expanded?42:24,.21,expanded?50:32)
+  block(group,0xbd8869,0,-.42,expanded?-8:-2,expanded?55.8:25.8,.5,expanded?52:34)
+  block(group,0xf6d7a1,0,-.21,expanded?-8:-2,expanded?56:26,.23,expanded?52:34)
+  block(group,ground,0,-.105,expanded?-8:-2,expanded?54:24,.21,expanded?50:32)
   for(let i=0;i<(expanded?64:43);i++){
-    const x=(random()-.5)*(expanded?40:22),z=expanded?-32+random()*48:-17+random()*30
+    const x=(random()-.5)*(expanded?52:22),z=expanded?-32+random()*48:-17+random()*30
     block(group,i%2===0?ground:0x99bd83,x,.006,z,.38+random()*.7,.012,.48)
     if(i%2===0) tulip(group,x,z,[data.accent,0xffe59d,season.color][i%3],.65+random()*.47)
   }
   for(let i=0;i<19;i++) {
     const side=i%2===0?-1:1,z=-22+random()*43
-    block(group,0xa9e7dd,side*((expanded?23:14)+random()*10),-.493,z,1+random()*2,.014,.07)
+    block(group,0xa9e7dd,side*((expanded?29:14)+random()*10),-.493,z,1+random()*2,.014,.07)
   }
   if(underground) {
     for(let i=0;i<8;i++) prism(group,data.accent,(i%2===0?-1:1)*(8+random()*2),.7,-15+i*3,.85,1.4,.85)
@@ -370,11 +384,27 @@ export function view(canvas) {
   new ResizeObserver(size).observe(canvas)
   size()
   const point=new T.Vector3()
-  return {scene,camera,draw(x,z,dt,title=false) {
-    point.set(x+(title?4:0),title?5.6:15,z+(title?7:12))
+  const portraitScene=new T.Scene()
+  const portraitCamera=new T.PerspectiveCamera(38,1,.1,40)
+  portraitScene.add(new T.HemisphereLight(0xffeedc,0xc6b4f1,2.65))
+  const heroPortrait=character(portraitScene,{})
+  return {scene,camera,draw(x,z,dt,title=false,angle=0,overhead=false) {
+    point.set(x+(title?4:Math.sin(angle)*(overhead?7:12)),title?5.6:overhead?22:15,z+(title?7:Math.cos(angle)*(overhead?7:12)))
     camera.position.lerp(point,Math.min(1,dt*6))
-    camera.lookAt(x,0,z-(title?1.2:3.4))
+    camera.lookAt(x-Math.sin(angle)*3.15,0,z-(title?1.2:Math.cos(angle)*3.15))
     renderer.render(scene,camera)
+  }, portrait(progress,color,appearance) {
+    portraitScene.background=new T.Color(color).lerp(new T.Color(0x292a58),.68)
+    heroPortrait.sword.visible=false
+    heroPortrait.staff.visible=false
+    dress(heroPortrait,appearance)
+    heroPortrait.root.rotation.y=.56-progress*1.04
+    animate(heroPortrait,progress,false,'special',progress)
+    portraitCamera.aspect=camera.aspect
+    portraitCamera.updateProjectionMatrix()
+    portraitCamera.position.set(.45,1.88,4.55-progress*.9)
+    portraitCamera.lookAt(0,1.27,0)
+    renderer.render(portraitScene,portraitCamera)
   }, project(position) {
     point.copy(position)
     point.y+=1.65
@@ -461,4 +491,72 @@ export function fade(object,opacity) {
   object.traverse(child=>{
     if(child.material?.isMeshBasicMaterial&&child.material.transparent)child.material.opacity=opacity
   })
+}
+
+export function dress(model,items) {
+  model.wear.forEach((piece,i)=>{
+    const name=items[['頭','顔','服','背中','足','エフェクト'][i]]
+    piece.visible=Boolean(name)
+    if(!name)return
+    let seed=0
+    for(const ch of name)seed=Math.imul(seed,31)+ch.codePointAt(0)
+    const color=new T.Color().setHSL((seed>>>0)%360/360,.65,.56)
+    let n=0
+    piece.traverse(mesh=>{
+      if(mesh.isMesh)mesh.material=material(color.clone().offsetHSL(0,0,(n++%2)*.20).getHex())
+    })
+  })
+}
+export function fitting(canvas) {
+  const avatarScene=new T.Scene()
+  avatarScene.background=new T.Color(0xc4dec7)
+  avatarScene.add(new T.HemisphereLight(0xfff4dd,0x9aa8c5,2.6))
+  const model=character(avatarScene,{})
+  const camera=new T.PerspectiveCamera(39,1,.1,20)
+  const renderer=new T.WebGLRenderer({canvas,antialias:true})
+  renderer.setPixelRatio(Math.min(devicePixelRatio,1.5))
+  const paint=(items,part)=>{
+    dress(model,items)
+    model.sword.visible=model.staff.visible=false
+    model.root.rotation.y=part==='背中'?Math.PI-.38:.2
+    const width=canvas.clientWidth||300,height=canvas.clientHeight||188
+    renderer.setSize(width,height,false)
+    camera.aspect=width/height
+    camera.updateProjectionMatrix()
+    camera.position.set(.25,1.46,4.3)
+    camera.lookAt(0,1.22,0)
+    renderer.render(avatarScene,camera)
+  }
+  return {paint,dispose(){remove(model.root);renderer.dispose();renderer.forceContextLoss()}}
+}
+
+export function gate(parent,z,color) {
+  const root=joint(parent,0,0,z)
+  for(let x=-26.25;x<=26.25;x+=2.5) {
+    block(root,color,x,.33,0,2.5,.66,.43)
+    block(root,0xffebaf,x,.7,0,.25,.28,.47)
+  }
+  for(const side of [-1,1]) {
+    block(root,color,side*1.65,1.25,0,.55,2.5,.58)
+    prism(root,0xffdc83,side*1.65,2.63,0,.21,.32,.21)
+  }
+  block(root,color,0,2.37,0,3.5,.42,.57)
+  return root
+}
+
+export function trailProp(parent,theme,x,z,color) {
+  if(theme==='flower')return resource(parent,0,x,z)
+  if(theme==='gold')return resource(parent,3,x,z)
+  if(theme==='market')return furniture(parent,'小さな工房',x,z,color)
+  if(theme==='castle')return furniture(parent,'王国の塔',x,z,color)
+  const root=joint(parent,x,0,z)
+  for(let i=0;i<4;i++) {
+    if(theme==='music'){
+      block(root,0x66527f,i*.49-.74,.42+i*.15,0,.27,.8+i*.28,.36)
+      oval(root,color,i*.49-.74,.87+i*.31,0,.25,.16,.25)
+    }else{
+      oval(root,color,i*.42-.6,.49+i*.15,0,.24,.64+i*.13,.23).rotation.z=(i-1.5)*.22
+    }
+  }
+  return root
 }

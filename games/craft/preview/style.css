@@ -117,3 +117,22 @@ progress { accent-color:#569363; height:.65em; width:100% }
 #ouch.react { animation:ouch .42s ease-out }
 .damage.incoming { color:#ffb7a9; text-shadow:0 2px 3px #611b26 }
 @keyframes ouch { from {opacity:.62} to {opacity:0} }
+
+.tools { bottom:auto; top:max(81px,calc(env(safe-area-inset-top) + 72px)); left:auto; right:12px; display:grid; grid-template-columns:repeat(3,auto); gap:4px }
+.tools button { min-width:42px; min-height:38px; padding:2px 5px; font-size:1rem; border-radius:11px }
+#more { font-size:.72rem }
+#auto {font-size:.75rem}
+#auto[aria-pressed="true"] {background:#376c56;color:#fff8db}
+#bossbar {top:max(174px,calc(env(safe-area-inset-top) + 156px))}
+.controls {bottom:calc(9px + env(safe-area-inset-bottom))}
+.actions {width:auto;grid-template-columns:repeat(2,minmax(53px,1fr));gap:5px}
+.actions button {min-width:55px;min-height:48px;max-width:86px;padding:1px 3px;line-height:1.1}
+.command-icon {display:block;font-size:1.41rem;line-height:1.05}
+.command-label {display:block;font-size:.65rem}
+#interact:disabled {visibility:hidden}
+#toast {bottom:calc(124px + env(safe-area-inset-bottom))}
+#cutin {position:absolute;inset:0;z-index:3;pointer-events:none;border-top:solid 14dvh #142733;border-bottom:solid 14dvh #142733;text-align:center}
+#cutin span {display:block;margin:9dvh 0 0;padding:7px;color:#fff7d2;text-shadow:0 3px 4px #302b59;font-size:clamp(1.45rem,6vw,2.5rem);transform:skewY(-5deg);background:linear-gradient(90deg,transparent,#433565de,transparent)}
+.gear-preview {width:100%;height:188px;display:block;border-radius:14px;background:#d9e7c8}
+.gear-part {display:grid;gap:6px;padding:7px;border:1px solid #c0cfac;border-radius:10px}
+.gear-part summary {cursor:pointer}

@@ -12,6 +12,7 @@
 <main id="game">
   <canvas id="world" aria-label="クラフトの森の3Dマップ"></canvas>
   <div id="fx" aria-hidden="true"></div>
+  <aside id="cutin" aria-hidden="true" hidden><span></span></aside>
   <div id="ouch" aria-hidden="true"></div>
   <section id="chapter" aria-labelledby="chapter-title" hidden>
     <div class="chapter-card">
@@ -50,17 +51,19 @@
     <div class="controls">
       <div id="joy" aria-label="いどう"><div id="knob"></div></div>
       <div class="actions">
-        <button id="attack" type="button">けんで こうげき</button>
-        <button id="weapons" type="button">つえに かえる</button>
-        <button id="roll" type="button">かいひ</button>
-        <button id="interact" type="button" disabled>しらべる</button>
-        <button id="special" type="button">ひっさつ</button>
-        <button id="technique" type="button">わざを えらぶ</button>
+        <button id="attack" type="button"><span class="command-icon" aria-hidden="true">⚔</span><span class="command-label">こうげき</span></button>
+        <button id="roll" type="button"><span class="command-icon" aria-hidden="true">↻</span><span class="command-label">かいひ</span></button>
+        <button id="interact" type="button" disabled><span class="command-icon" aria-hidden="true">✋</span><span class="command-label">しらべる</span></button>
+        <button id="special" type="button"><span class="command-icon" aria-hidden="true">✦</span><span class="command-label">ひっさつ</span></button>
       </div>
     </div>
-    <nav class="tools" aria-label="メニュー">
-      <button id="travel" type="button">ふね</button>
-      <button id="more" type="button">もちもの</button>
+    <nav class="tools" aria-label="ゲーム設定">
+      <button id="travel" type="button" aria-label="ふね">⛵</button>
+      <button id="weapons" type="button" aria-label="武器を切り替える">⚔</button>
+      <button id="technique" type="button" aria-label="必殺技を選ぶ">✦</button>
+      <button id="camera" type="button" aria-label="視点を切り替える">◉</button>
+      <button id="auto" type="button" aria-pressed="false" aria-label="自動戦闘">自動</button>
+      <button id="more" type="button">メニュー</button>
     </nav>
   </section>
   <dialog id="menu">
