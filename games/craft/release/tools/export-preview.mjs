@@ -1,0 +1,27 @@
+import {readFile,writeFile} from 'node:fs/promises'
+const source = name => readFile(new URL('../'+name,import.meta.url),'utf8')
+const [html,css,three,license] = await Promise.all([
+  source('index.html'),source('style.css'),source('src/three.module.min.mjs'),source('src/THREE-LICENSE.txt')
+])
+const bundle = []
+const engine = three.match(/export\{([^}]+)\};\s*$/)
+if(!engine)throw Error('Three.js export list is missing')
+const names = engine[1].split(',').map(line=>{
+  const [internal,publicName=internal]=line.trim().split(/\s+as\s+/)
+  return publicName+':'+internal
+})
+bundle.push('const T=(()=>{'+three.slice(0,engine.index)+'\nreturn {'+names.join(',')+'}})()')
+for(const name of ['world','save','art','audio','game']){
+  let module = (await source('src/'+name+'.mjs')).replace(/^import .*\n/gm,'')
+  const exports = [...module.matchAll(/^export (?:const|function) (\w+)/gm)].map(m=>m[1])
+  module=module.replace(/^export /gm,'')
+  const inputs={save:'const {MAX_HP,clamp,friends,pets,skills,islands}=world\n',
+    game:'const {'+(await source('src/game.mjs')).match(/import \{([^}]+)\} from '\.\/world\.mjs'/)[1]+'}=world\nconst {fresh,load,save}=storage\nconst {soundEngine}=sound\n'}
+  const alias={world:'world',save:'storage',art:'art',audio:'sound',game:'game'}
+  bundle.push('const '+alias[name]+'=(()=>{\n'+(inputs[name]??'')+module+'\nreturn {'+exports.join(',')+'}\n})()')
+}
+const script=('/**\n'+license+'\n*/\n'+bundle.join('\n')).replace(/<\/script/gi,'<\\/script')
+const output = html.replace('<link rel="stylesheet" href="./style.css">',()=>'<style>\n'+css+'</style>')
+  .replace('  <script type="module" src="./src/game.mjs"></script>','')
+  .replace('</body>',()=>'<script>\n'+script+'\n</script>\n</body>')
+await writeFile(process.argv[2]??'craft-forest-preview.html',output)

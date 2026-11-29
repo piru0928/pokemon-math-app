@@ -1,0 +1,10 @@
+{
+  "name": "craft-forest-development",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "node tools/preview.mjs",
+    "test": "node --test test/*.test.mjs",
+    "export-preview": "node tools/export-preview.mjs"
+  }
+}

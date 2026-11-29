@@ -1,0 +1,63 @@
+import {MAX_HP, clamp, friends, pets, skills, islands} from './world.mjs'
+
+export function fresh() {
+  return {
+    version:1, level:1, xp:0, hp:MAX_HP(1), mp:100, charge:0, bells:0, bag:[0,0,0,0,0,0],
+    gear:0, weapon:'sword', skill:0, island:0, unlocked:0, cleared:[], hidden:[], rescued:[],
+    party:[], allies:{}, eggs:[], pets:[], activePet:null, log:[], claimed:[], treasures:[],
+    songs:[], inventory:{}, placed:[], outfit:{}, override:{}, music:.4, effects:.7
+  }
+}
+
+const prefix = slot => 'craft-forest-release-v1:'+slot
+const int = (value,min,max,fallback) => Number.isInteger(value) ? clamp(value,min,max) : fallback
+const number = (value,min,max,fallback) => Number.isFinite(value) ? clamp(value,min,max) : fallback
+const indices = (array,max) => Array.isArray(array) ? [...new Set(array.filter(value=>Number.isInteger(value)&&value>=0&&value<max))] : []
+const object = value => value && typeof value==='object' && !Array.isArray(value)
+export function decode(raw) {
+  if (!raw) return null
+  try {
+    const data=JSON.parse(raw)
+    if (!object(data) || data.version!==1 || !Number.isInteger(data.level)) return null
+    const state=fresh()
+    for (const key of ['allies','inventory','outfit','override']) if (object(data[key])) state[key]=data[key]
+    for (const key of ['eggs','pets','placed','log','claimed']) if (Array.isArray(data[key])) state[key]=data[key]
+    state.eggs=state.eggs.filter(e=>object(e)&&indices([e.id],pets.length).length).map(e=>({id:e.id,steps:number(e.steps,0,60,0)}))
+    state.pets=state.pets.filter(e=>object(e)&&indices([e.id],pets.length).length).map(e=>({id:e.id,level:int(e.level,1,100,1),xp:int(e.xp,0,100000,0)}))
+    state.placed=state.placed.filter(e=>object(e)&&typeof e.name==='string'&&[e.x,e.z,e.rotation].every(Number.isFinite))
+    state.log=[...new Set(state.log.filter(e=>typeof e==='string'))]
+    state.level=int(data.level,1,100,1)
+    state.xp=int(data.xp,0,100000,0)
+    state.hp=number(data.hp,1,MAX_HP(state.level),MAX_HP(state.level))
+    state.mp=number(data.mp,0,100,100)
+    state.charge=number(data.charge,0,100,0)
+    state.bells=int(data.bells,0,99999999,0)
+    state.gear=int(data.gear,0,6,0)
+    state.weapon=data.weapon==='staff'?'staff':'sword'
+    state.skill=int(data.skill,0,skills.length-1,0)
+    if (skills[state.skill].level>state.level) state.skill=0
+    state.unlocked=int(data.unlocked,0,islands.length-1,0)
+    state.island=int(data.island,0,state.unlocked,0)
+    state.bag=state.bag.map((_,i)=>int(data.bag?.[i],0,999,0))
+    for (const k of ['cleared','hidden','songs','treasures']) state[k]=indices(data[k],islands.length)
+    state.rescued=indices(data.rescued,friends.length)
+    state.party=indices(data.party,friends.length).filter(i=>state.rescued.includes(i)).slice(0,2)
+    state.activePet=state.pets.some(p=>p.id===data.activePet)?data.activePet:null
+    state.music=number(data.music,0,1,.4)
+    state.effects=number(data.effects,0,1,.7)
+    return state
+  } catch {return null}
+}
+export function load(storage, slot) {
+  try {
+    return decode(storage.getItem(prefix(slot))) ?? decode(storage.getItem(prefix(slot)+':backup'))
+  } catch {return null}
+}
+export function save(storage, slot, state) {
+  try {
+    const key=prefix(slot), old=storage.getItem(key)
+    if (decode(old)) storage.setItem(key+':backup',old)
+    storage.setItem(key,JSON.stringify(state))
+    return true
+  } catch {return false}
+}
