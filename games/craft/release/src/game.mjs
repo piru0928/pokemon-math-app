@@ -151,7 +151,7 @@ function startGame({scene,draw,project,portrait}) {
     enemies=[];nodes=[];markers=[];trailHazard=null;obstacles=[];companions=[];effects=[];shots=[]
     action=null;celebration=null;invincible=0;attackIn=0;impactTime=0;pending=null;resetInput()
     if(mode==='title'){
-      const lookout=art.character(area,{kind:'bear',coat:0xc39674,variant:4})
+      const lookout=art.character(area,{kind:'duck',coat:0xffead2,variant:7})
       visual(lookout)
       lookout.root.position.set(2.25,0,-.3)
       lookout.root.rotation.y=-.26
@@ -159,7 +159,8 @@ function startGame({scene,draw,project,portrait}) {
       for(let i=0;i<2;i++){
         const [,kind,coat]=friends[i]
         const model=art.character(area,{kind,coat,variant:i+1})
-        model.root.position.set(i===0?-1.9:1.7,0,1.8)
+        model.root.position.set(i===0?-1.75:1.65,0,2.45)
+        model.root.rotation.y=i===0?.34:-.36
         visual(model)
         companions.push({model})
       }
@@ -187,7 +188,7 @@ function startGame({scene,draw,project,portrait}) {
     if(['deep','hidden','secret','season','voyage'].includes(next)) {
       const config = next==='hidden'?{name:data.boss+'のまもり手',hp:data.hp*.72,kind:'wolf',coat:data.accent}
         :next==='deep'?{name:'巨大タコリーナ',hp:1900,kind:'octopus',coat:0xe58ba4}
-        :next==='secret'?{name:'真・しずえ',hp:8500,kind:'sheep',coat:0xeac875}
+        :next==='secret'?{name:'マグレガーさん',hp:8500,kind:'gardener',coat:0xe8bb91}
         :next==='season'?{name:season.boss,hp:8500,kind:'rabbit',coat:season.color}
         :{name:['しおかぜの王','きらめきの王','コハクの王'][voyage.variant],hp:4500+voyage.variant*900,kind:['slime','wolf','bear'][voyage.variant],coat:data.accent}
       spawn(0,-7,{...config,boss:true,variant:index+1})
@@ -226,7 +227,7 @@ function startGame({scene,draw,project,portrait}) {
         })))
       },'石のランプ')
     }
-    if(rematch||!state.cleared.includes(index))spawn(0,-25,{name:data.boss,boss:true,hp:data.hp,kind:['slime','bard','hamster','squirrel','bear','cat'][index],coat:[0x6bcfb6,0xd69b72,0x7fb4ad,0xd69263,0xdead64,0xce9272][index],variant:index+1})
+    if(rematch||!state.cleared.includes(index))spawn(0,-25,{name:data.boss,boss:true,hp:data.hp,kind:['slime','mouse','hedgehog','cat','wolf','fox'][index],coat:[0x6bcfb6,0x96716a,0x999185,0xe29760,0xc4ab83,0xd37a46][index],variant:index+1})
     ;[[-6,1],[5,-6],[-13,-14],[14,-10],[3,-19]].forEach(([x,z],i)=>spawn(x,z,{hp:25+index*35,kind:'slime',coat:i===1?data.accent:0x7cc9b2}))
     for(const [x,z,i] of [[-4,7,0],[5,7,1],[7,-4,index],[-7,-2,Math.min(index+1,5)],[4,-12,index],[-14,-24,Math.min(index+1,5)],[16,-22,index],[-12,10,0],[12,8,1],[-17,-8,Math.min(index+1,5)],[17,-3,index],[-23,-21,Math.min(index+1,5)],[23,-13,index]]) {
       nodes.push({id:i,model:art.resource(area,i,x,z),until:0})
@@ -358,7 +359,7 @@ function startGame({scene,draw,project,portrait}) {
         awardEgg(state,island);mark('hidden:'+island)
         toast('ボスの たまごを みつけた！')
       }else if(mode==='deep'){awardEgg(state,6);mark('extra:deep');toast('たこりんの たまごを みつけた！')}
-      else if(mode==='secret'){awardEgg(state,7);mark('extra:secret');toast('真・しずえを たおした！')}
+      else if(mode==='secret'){awardEgg(state,7);mark('extra:secret');toast('マグレガーさんを たおした！')}
       else if(mode==='season'){awardEgg(state,8+['ふゆ','はる','なつ','あき'].indexOf(season.name));mark('extra:'+season.name);toast(season.name+'の たまごを みつけた！')}
       else {
         const prize=islands[voyage.prize].treasure
@@ -444,7 +445,7 @@ function startGame({scene,draw,project,portrait}) {
         if(state.bells<100){toast('100ベル ひつようだよ');return}
         state.bells-=100;voyage=rollVoyage();move(voyage.island,'voyage')
       },{disabled:!state.cleared.includes(5)}),
-      button('真・しずえに ちょうせん',()=>move(5,'secret'),{disabled:!state.cleared.includes(5)}),
+      button('マグレガーさんに ちょうせん',()=>move(5,'secret'),{disabled:!state.cleared.includes(5)}),
       button(season.boss+'に ちょうせん',()=>move(0,'season'),{disabled:!state.cleared.includes(5)}))
   }
   function craft() {
@@ -671,7 +672,7 @@ function startGame({scene,draw,project,portrait}) {
     point(heroAt(),'#276859',7)
   }
   function hud() {
-    get('island').textContent=({base:'おうちの にわ',home:'おうちの なか',deep:'海のそこ',hidden:'ひみつの どうくつ',secret:'しずえの庭',season:season.name+'の島',voyage:'ふしぎな島'})[mode]??islands[island].name
+    get('island').textContent=({base:'おうちの にわ',home:'おうちの なか',deep:'海のそこ',hidden:'ひみつの どうくつ',secret:'マグレガーさんの にわ',season:season.name+'の島',voyage:'ふしぎな島'})[mode]??islands[island].name
     get('rank').textContent='Lv.'+state.level+'　♢ '+state.bells
     get('hp').max=MAX_HP(state.level);get('hp').value=state.hp
     get('mp').value=state.mp;get('charge').value=state.charge

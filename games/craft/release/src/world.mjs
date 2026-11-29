@@ -1,21 +1,21 @@
 export const materials = ['木', '石', '鉄', '金', 'ダイヤ', '虹色鉱石']
 export const islands = [
   { name:'はじまりの島', boss:'スライム王', theme:'flower', ground:0x8fc76d, accent:0xffb5ab, hp:140, treasure:'星のティアラ', puzzle:'switch', landmarks:[[-8,-11],[6,-8],[-4,2]], rescue:[0,1,2] },
-  { name:'おんがくの島', boss:'とたけけ', theme:'music', ground:0x95b98b, accent:0xb79dea, hp:420, treasure:'音楽のオルゴール', puzzle:'song', landmarks:[[-7,3],[7,0],[1,-12]], rescue:[3,4,5] },
-  { name:'みずの島', boss:'かっぺい', theme:'water', ground:0x80c4a5, accent:0x69d9dd, hp:850, treasure:'海の真珠', puzzle:'mirror', landmarks:[[-9,-5],[6,3],[-3,-13]], rescue:[6,7,8] },
-  { name:'おみせの島', boss:'まめきち', theme:'market', ground:0xb2bd77, accent:0xffa77a, hp:1420, treasure:'お店の宝箱', puzzle:'switch', landmarks:[[-6,4],[6,-4],[-6,-10]], rescue:[9,10,11] },
-  { name:'おうごんの島', boss:'つぶきち', theme:'gold', ground:0xc2bd72, accent:0xffd887, hp:2230, treasure:'黄金の王冠', puzzle:'mirror', landmarks:[[8,-11],[-6,-3],[5,5]], rescue:[12,13] },
-  { name:'たぬき王国', boss:'たぬきち', theme:'castle', ground:0x7fb291, accent:0xef91aa, hp:3400, treasure:'王国の虹石', puzzle:'song', landmarks:[[-7,1],[7,1],[0,-14]], rescue:[14,15] }
+  { name:'おんがくの島', boss:'サミュエル・ウィスカーズ', theme:'music', ground:0x95b98b, accent:0xb79dea, hp:420, treasure:'音楽のオルゴール', puzzle:'song', landmarks:[[-7,3],[7,0],[1,-12]], rescue:[3,4,5] },
+  { name:'みずの島', boss:'トミー・ブロック', theme:'water', ground:0x80c4a5, accent:0x69d9dd, hp:850, treasure:'海の真珠', puzzle:'mirror', landmarks:[[-9,-5],[6,3],[-3,-13]], rescue:[6,7,8] },
+  { name:'おみせの島', boss:'ジンジャー', theme:'market', ground:0xb2bd77, accent:0xffa77a, hp:1420, treasure:'お店の宝箱', puzzle:'switch', landmarks:[[-6,4],[6,-4],[-6,-10]], rescue:[9,10,11] },
+  { name:'おうごんの島', boss:'ピクルズ', theme:'gold', ground:0xc2bd72, accent:0xffd887, hp:2230, treasure:'黄金の王冠', puzzle:'mirror', landmarks:[[8,-11],[-6,-3],[5,5]], rescue:[12,13] },
+  { name:'きつねの王国', boss:'トッドさん', theme:'castle', ground:0x7fb291, accent:0xef91aa, hp:3400, treasure:'王国の虹石', puzzle:'song', landmarks:[[-7,1],[7,1],[0,-14]], rescue:[14,15] }
 ]
 export const friends = [
-  ['ジュン','squirrel',0xb9d5a4,'swift'],['ちゃちゃまる','sheep',0xf6caac,'guard'],
-  ['きぬよ','hedgehog',0xe5aa76,'heal'],['あさみ','hedgehog',0xa793bc,'pierce'],
-  ['ことの','hedgehog',0xf49eae,'spark'],['ジャック','cat',0xdab171,'swift'],
-  ['シベリア','wolf',0x94adce,'guard'],['ラムネ','cat',0x98ccdc,'heal'],
-  ['ブーケ','cat',0xe29fdc,'spark'],['パッチ','bear',0xf1a66e,'heal'],
-  ['ビンタ','cat',0xaaaac9,'pierce'],['リリアン','rabbit',0xd99a7c,'swift'],
-  ['スピカ','squirrel',0xa7a9ed,'spark'],['ミッチェル','rabbit',0x94c7b6,'heal'],
-  ['モニカ','wolf',0xecc186,'pierce'],['ゆきみ','hamster',0xffdfaa,'guard']
+  ['ベンジャミン','rabbit',0xb5865d,'swift'],['フロプシー','rabbit',0xc6a786,'guard'],
+  ['モプシー','rabbit',0xcda575,'heal'],['カトンテール','rabbit',0xd9b897,'pierce'],
+  ['ラビットおくさん','rabbit',0xbb9072,'spark'],['ティギーおばさん','hedgehog',0xa88362,'swift'],
+  ['ジェマイマ','duck',0xffedd6,'guard'],['パドルダックのレベッカ','duck',0xe3d7c4,'heal'],
+  ['こねこのトム','cat',0xaaa29e,'spark'],['ミトン','cat',0xcaa68a,'heal'],
+  ['モペット','cat',0xbcaebc,'pierce'],['タビタおくさん','cat',0xb09889,'swift'],
+  ['ナトキン','squirrel',0xc47750,'spark'],['ティミー','squirrel',0xad7956,'heal'],
+  ['ジェレミー・フィッシャー','frog',0x8eaf70,'pierce'],['ティトルマウスおくさん','mouse',0xc2a288,'guard']
 ]
 export const skills = [
   {name:'レインボースター', level:1, color:0xffcb68, effect:'star', range:5, power:3.4},
@@ -89,7 +89,7 @@ export const collectionEntries = [
   ...materials.map((name,i)=>['material:'+i,name]),
   ...friends.map(([name],i)=>['friend:'+i,name]),
   ...pets.map((pet,i)=>['pet:'+i,pet.name]),
-  ['extra:deep','巨大タコリーナ'],['extra:secret','真・しずえ'],
+  ['extra:deep','巨大タコリーナ'],['extra:secret','マグレガーさん'],
   ...seasons.map(s=>['extra:'+s.name,s.boss])
 ]
 export const collectionSize = collectionEntries.length

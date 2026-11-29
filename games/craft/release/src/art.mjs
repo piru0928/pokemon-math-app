@@ -43,25 +43,61 @@ function shadow(parent,radius) {
   m.position.y=.016
   parent.add(m)
 }
-export function character(parent,{kind='hero',coat=0xd1a6db,variant=0,boss=false}={}) {
+const storyJackets=[
+  0x537da9,0x886f49,0xa74d5e,0xb46c78,0xad824c,0x5e8270,0x776582,0x718fa6,
+  0x928b71,0x6f9a9c,0xc5868f,0xa293af,0x5d8194,0xa15c4d,0x7a925c,0x836c9e,0x6c8d87
+]
+function stitchedCoat(body,color,variant) {
+  oval(body,color,0,.695,.04,.409,.46,.319)
+  const light=new T.Color(color).offsetHSL(0,-.08,.11).getHex()
+  for(const side of [-1,1]){
+    prism(body,light,side*.117,.863,.34,.079,.105,.025).rotation.z=side*.39
+    const pocket=oval(body,light,side*.225,.573,.292,.064,.053,.022)
+    pocket.rotation.z=side*.14
+  }
+  for(let j=0;j<3;j++){
+    oval(body,0xd7a85f,0,.586+j*.089,.36,.027,.030,.016)
+    oval(body,0x8a6554,-.003,.590+j*.089,.375,.009,.009,.007)
+  }
+  if([2,3,4,5,6,7,11,12,16].includes(variant)){
+    const bib=oval(body,0xf9ebd1,0,.54,.332,.22,.218,.037)
+    bib.rotation.z=.025
+    for(let n=0;n<4;n++)oval(body,light,(n-1.5)*.071,.464,.368,.025,.025,.011)
+  }
+}
+export function character(parent,{kind='hero',coat=0xbb8966,variant=0,boss=false}={}) {
   const root=joint(parent), body=joint(root)
   shadow(root,.6)
+  const rabbit=kind==='rabbit'||kind==='hero'
+  const fox=kind==='fox'
+  const duck=kind==='duck'
+  const mouse=kind==='mouse'
+  const frog=kind==='frog'
+  const gardener=kind==='gardener'
+  const ears=[]
   const slime=kind==='slime'||kind==='octopus'
   const short=kind==='hamster'||kind==='sheep'
   const head=joint(body,0,slime?.69:1.45,0)
   oval(head,coat,0,0,0,slime?.84:short?.67:.58,slime?.65:.51,.49)
   if(!slime) {
     oval(body,coat,0,.72,0,.43,.49,.32)
-    const clothing=[0x458e87,0x4b87aa,0xde735f,0x8970aa,0xc9934e][variant%5]
-    oval(body,clothing,0,.66,.04,.39,.37,.31)
-    if(variant%3===0){
-      block(body,cream,0,.87,.317,.42,.12,.1)
-      oval(body,0xffcd69,0,.74,.36,.08)
-    }else if(variant%3===1){
-      for(let n=0;n<3;n++) oval(body,cream,0,.58+n*.13,.344,.042)
-    }else{
-      block(body,cream,-.15,.65,.34,.13,.32,.05).rotation.z=-.38
+    const clothing=boss?([0x8d505a,0x776587,0x506c6d][variant%3]):storyJackets[variant%storyJackets.length]
+    stitchedCoat(body,clothing,variant)
+    if(rabbit){
+      oval(body,0xf7e5cd,0,.46,-.31,.19,.16,.20)
+      oval(body,0xfff1de,.025,.51,-.42,.105,.09,.093)
     }
+    if(duck){
+      oval(body,coat,0,.55,-.26,.32,.18,.34)
+      for(const side of [-1,1])oval(body,0xfff3dc,side*.30,.65,.07,.11,.27,.24).rotation.z=side*.28
+      oval(head,variant===7?0xab768f:0x7593b2,0,.405,-.06,.49,.18,.385)
+      for(const side of [-1,1])oval(head,0xdba59d,side*.11,-.29,.423,.12,.045,.046).rotation.z=side*.41
+    }
+    if(fox){
+      oval(body,0xc5784a,.43,.36,-.30,.16,.62,.22).rotation.z=-.82
+      oval(body,cream,.77,.61,-.33,.13,.24,.18).rotation.z=-.82
+    }
+    if(mouse)oval(body,0xd6a393,.32,.34,-.34,.05,.36,.046).rotation.z=-.95
     if(kind==='squirrel'){
       oval(body,coat,.4,.7,-.48,.32,.64,.26).rotation.z=-.6
       oval(body,cream,.48,.86,-.59,.17,.37,.18).rotation.z=-.6
@@ -81,10 +117,27 @@ export function character(parent,{kind='hero',coat=0xd1a6db,variant=0,boss=false
     for (const sign of [-1,1]) {
       const ear=joint(head,sign*.42,.37,-.025)
       ear.rotation.z=-sign*.18
-      if(kind==='rabbit'){
-        oval(ear,coat,0,.26,0,.13,.42,.13)
-        oval(ear,rose,0,.29,.095,.075,.28,.065)
-      }else if(['wolf','cat','squirrel'].includes(kind)){
+      if(rabbit){
+        ear.position.x=sign*.293
+        ear.rotation.z=-sign*.16+(sign===1?.065:0)
+        oval(ear,coat,0,.258,-.019,.142,.406,.135)
+        oval(ear,0xe1a49c,0,.278,.086,.092,.30,.053)
+        oval(ear,0xf7c5b1,0,.29,.126,.057,.234,.021)
+        if(kind==='hero'&&sign===1)ear.rotation.x=-.21
+        ears.push({joint:ear,z:ear.rotation.z,x:ear.rotation.x,sign})
+      }else if(duck||gardener){
+        if(gardener)oval(ear,coat,sign*.05,-.34,0,.113,.165,.10)
+      }else if(frog){
+        ear.position.set(sign*.316,.28,.045)
+        oval(ear,coat,0,0,0,.22,.244,.202)
+        oval(ear,0xd9d8ac,0,.035,.15,.143,.17,.107)
+        oval(ear,dark,0,.045,.222,.068,.102,.036)
+      }else if(mouse){
+        ear.position.x=sign*.423
+        oval(ear,coat,0,.065,0,.242,.25,.104)
+        oval(ear,0xd7a19f,0,.068,.089,.159,.167,.04)
+
+      }else if(['wolf','cat','squirrel','fox'].includes(kind)){
         sculpt(ear,cone,coat,0,.15,0,.2,.49,.16)
         sculpt(ear,cone,rose,0,.12,.11,.11,.31,.07)
       }else if(kind==='sheep'){
@@ -114,19 +167,49 @@ export function character(parent,{kind='hero',coat=0xd1a6db,variant=0,boss=false
     oval(body,0x814867,.075,.69,.453,.064,.075,.02)
   }
   if(kind==='hero'){
-    for(let i=0;i<5;i++) oval(head,0xf1b2ce,Math.cos(i*1.25)*.09+.39,Math.sin(i*1.25)*.09+.3,.38,.075)
-    oval(head,0xffd86b,.39,.3,.435,.055)
-    block(body,0xae6549,0,.72,-.31,.52,.48,.23)
-    oval(body,0x783d6d,0,.74,-.18,.46,.38,.22)
-    for(const side of [-1,1])oval(body,0xd8819f,side*.32,.74,.16,.20,.085,.13).rotation.z=side*.23
+    const pack=joint(body,0,.72,-.29)
+    oval(pack,0x946244,0,0,-.075,.29,.275,.20)
+    oval(pack,0xbd8760,0,.120,-.221,.249,.129,.052)
+    oval(pack,0xe1b681,0,.018,-.263,.043,.053,.021)
+    oval(pack,0x87a164,-.24,.18,-.07,.046,.135,.046).rotation.z=.49
+  }
+  if(kind==='rabbit'&&variant===1){
+    oval(head,0x768454,0,.452,-.09,.39,.09,.34)
+    oval(head,0x899266,0,.53,-.13,.29,.105,.25)
+  }
+  if(kind==='rabbit'&&[2,3,4].includes(variant)){
+    const bow=joint(head,-.305,.435,.215)
+    oval(bow,storyJackets[variant],-.093,.012,0,.095,.060,.041).rotation.z=.4
+    oval(bow,storyJackets[variant],.093,.012,0,.095,.060,.041).rotation.z=-.4
+    oval(bow,0xf4c8a0,0,0,.019,.04,.041,.030)
+  }
+  if(gardener){
+    oval(head,0x8b6347,0,.48,0,.62,.09,.52)
+    oval(head,0xb78855,0,.59,-.04,.42,.18,.36)
+    oval(head,0xf7eed9,-.12,-.173,.475,.18,.095,.073).rotation.z=.27
+    oval(head,0xf7eed9,.12,-.173,.475,.18,.095,.073).rotation.z=-.27
   }
   if(kind==='sheep') for(let i=0;i<7;i++) oval(head,cream,(i-3)*.14,.4+Math.sin(i*.6)*.08,.28,.14)
-  if(!slime) oval(head,cream,0,-.18,.41,kind==='wolf'?.31:.27,.18,kind==='wolf'?.24:.14)
+  if(rabbit||fox||mouse){
+    for(const side of [-1,1]){
+      oval(head,0xf6e3ca,side*.13,-.16,.423,.202,.162,fox?.17:.137)
+      oval(head,0xf4b0a0,side*.31,-.133,.441,.082,.038,.023)
+      for(let n=0;n<3;n++)oval(head,0xad765d,side*(.234+n*.044),-.129+(n%2)*.045,.489-n*.016,.012)
+    }
+    oval(head,0xffeedb,0,-.23,.458,.119,.101,.063)
+  }else if(!slime&&!duck&&!gardener)oval(head,cream,0,-.18,.41,kind==='wolf'?.31:.27,.18,kind==='wolf'?.24:.14)
+  if(duck){
+    oval(head,0xcc8050,0,-.15,.491,.215,.082,.178)
+    oval(head,0xe8a864,0,-.107,.536,.222,.073,.166)
+  }
   const eyes=[]
-  for (const sign of [-1,1]) {
+  if(!frog)for (const sign of [-1,1]) {
     const eye=joint(head,sign*(slime?.29:.219),.055,.442)
-    oval(eye,dark,0,0,.026,.074,.105,.04)
-    oval(eye,0xfffcf2,-.019,.029,.06,.021)
+    if(!slime) oval(eye,0xf3cbb2,0,.002,.011,.105,.13,.045)
+    oval(eye,0x603f39,0,-.005,.041,.085,.112,.043)
+    oval(eye,0x302635,0,.008,.069,.060,.082,.028)
+    oval(eye,0xfffcf2,-.023,.043,.088,.026)
+    oval(eye,0xffe4cb,.031,-.036,.085,.012)
     eyes.push(eye)
     oval(head,rose,sign*.327,-.113,.399,.105,.052,.048)
   }
@@ -138,9 +221,14 @@ export function character(parent,{kind='hero',coat=0xd1a6db,variant=0,boss=false
     }
     block(head,0x63536a,0,.055,.52,.14,.028,.027)
   }
-  if(!slime) oval(head,dark,0,-.13,kind==='wolf'?.62:.548,.064,.044,.028)
+  if(rabbit||fox||mouse){
+    oval(head,0x92645f,0,-.13,.554,.067,.042,.033)
+    oval(head,0xc99586,-.016,-.117,.577,.024,.012,.008)
+    for(const side of [-1,1])oval(head,0x9a615a,side*.062,-.208,.54,.075,.012,.014).rotation.z=side*.29
+  }else if(gardener)oval(head,coat,0,-.11,.498,.117,.112,.129)
+  else if(!slime&&!duck&&!frog)oval(head,dark,0,-.13,kind==='wolf'?.62:.548,.064,.044,.028)
   else oval(head,dark,0,-.1,.5,.09,.04,.025)
-  if(boss){
+  if(boss&&!gardener){
     const crown=joint(head,0,.52,0)
     sculpt(crown,cylinder,0xffc154,0,.064,0,.32,.18,.32)
     for(let i=0;i<6;i++){
@@ -152,8 +240,12 @@ export function character(parent,{kind='hero',coat=0xd1a6db,variant=0,boss=false
   if(!slime)for(const sign of [-1,1]) {
     const leg=joint(body,sign*.21,.4,0), arm=joint(body,sign*.42,.92,0)
     oval(leg,coat,0,-.18,.025,.15,.24,.19)
-    oval(leg,0x79566c,0,-.29,.08,.16,.13,.2)
-    oval(arm,coat,sign*.02,-.15,.014,.128,.228,.14)
+    oval(leg,rabbit?coat:duck?0xe6aa67:0x79566c,0,-.29,.105,.17,.12,rabbit?.251:.202)
+    if(rabbit)oval(leg,0xf2d3b5,0,-.275,.212,.111,.071,.10)
+    if(duck)for(let toe=-1;toe<=1;toe++)oval(leg,0xe7ab68,toe*.070,-.297,.249,.043,.044,.075)
+    oval(arm,coat,sign*.02,-.16,.014,.128,.212,.14)
+    const sleeve=boss?([0x8d505a,0x776587,0x506c6d][variant%3]):storyJackets[variant%storyJackets.length]
+    oval(arm,sleeve,sign*.018,-.082,.018,.14,.179,.151)
     legs.push(leg)
     arms.push(arm)
   }
@@ -175,16 +267,20 @@ export function character(parent,{kind='hero',coat=0xd1a6db,variant=0,boss=false
   block(wear[3],0x6ebbbb,0,0,0,.52,.52,.12)
   for(const s of [-1,1]) oval(wear[4],0x71c9ce,s*.21,0,0,.171,.14,.214)
   for(let i=0;i<5;i++) prism(wear[5],0xffd777,Math.cos(i*1.256)*.68,0,Math.sin(i*1.256)*.68,.064,.11,.064)
-  return {root,body,head,eyes,arms,legs,sword,staff,wear,slime}
+  return {root,body,head,eyes,arms,legs,sword,staff,wear,slime,ears}
 }
 export function animate(model,time,walking=false,action='',elapsed=0) {
-  const {body,head,legs,arms,eyes,slime}=model
+  const {body,head,legs,arms,eyes,slime,ears}=model
   body.position.y=walking?Math.abs(Math.sin(time*10))*.105:Math.sin(time*3)*.028
   body.rotation.set(0,0,0)
   body.position.z=0
   body.scale.y=slime?1+Math.sin(time*6)*.12:1
   head.rotation.y=Math.sin(time*2)*.055
   eyes.forEach(eye=>eye.scale.y=time%4.1<.13?.13:1)
+  for(const ear of ears){
+    ear.joint.rotation.z=ear.z+Math.sin(time*(walking?11:2.2)+ear.sign)*.075
+    ear.joint.rotation.x=ear.x+(walking?Math.sin(time*10+ear.sign)*.16:.035*Math.sin(time*3))
+  }
   legs.forEach((leg,i)=>leg.rotation.x=walking?Math.sin(time*10+i*Math.PI)*.72:0)
   arms.forEach((arm,i)=>{arm.rotation.x=walking?Math.sin(time*10+i*Math.PI+Math.PI)*.46:0;arm.rotation.z=0})
   if(action==='roll') {
