@@ -12,8 +12,8 @@ if(render) startGame(render)
 
 function startGame({scene,draw,project}) {
   let state=fresh(),slot=1,mode='title',island=0,area,hero,companions=[],enemies=[],nodes=[],markers=[],effects=[],shots=[]
-  let flutter=[], voyage, season=seasonAt(), now=0,clock=0,attackIn=0,allyIn=0,action,invincible=0,face=[0,1],pending=null,hudTick=0,toastId
-  let pointer, stick=[0,0], keys=new Set(), selectedFurniture=null
+  let flutter=[], voyage, season=seasonAt(), now=0,clock=0,attackIn=0,impactTime=0,action,invincible=0,face=[0,1],pending=null,hudTick=0,toastId
+  let homeReturn, obstacles=[], pointer, stick=[0,0], keys=new Set(), selectedFurniture=null
   const box=get('buttons'), outline=get('slot-list'), chapter=get('chapter')
   let chapterOpen=false, celebration=null
   const joy=get('joy'),knob=get('knob')
@@ -58,7 +58,7 @@ function startGame({scene,draw,project}) {
   function arrival(index,first=false) {
     enter(index)
     showChapter('arrival',first?'ぼうけんの はじまり':'ふねで とうちゃく',islands[index].name,
-      first?'スティックで いどう。てきに ちかづくと こうげきするよ。':'しまを たんけんして、なかまと たからを さがそう！',
+      first?'スティックで いどう。てきに ちかづいて「こうげき」を おそう！':'しまを たんけんして、なかまと たからを さがそう！',
       [[first?'ぼうけんを はじめる':'しまを たんけんする']])
   }
   function text(value) {
@@ -104,8 +104,17 @@ function startGame({scene,draw,project}) {
   }
   function marker(name,x,z,fn,shape='宝箱') {
     const model=art.furniture(area,shape,x,z,islands[island].accent)
-    markers.push({name,model,fn})
+    markers.push({name,model,fn,position:model.position})
     return model
+  }
+  function house(x,z) {
+    art.furniture(area,'おうち',x,z,0xe5947d)
+    obstacles.push({x,z})
+    markers.push({name:'おうちに はいる',position:{x,z:z+1.65},fn:()=>{
+      homeReturn={island,mode,x,z:z+1.9}
+      enter(island,'home')
+      toast('おうちで ひとやすみ')
+    }})
   }
   function addCompanions() {
     companions.forEach(o=>art.remove(o.model.root))
@@ -113,14 +122,14 @@ function startGame({scene,draw,project}) {
       const [,kind,coat,ability]=friends[id]
       const model=art.character(area,{kind,coat,variant:id+1})
       model.root.scale.setScalar(.72)
-      visual(model)
-      return {model,ability,id}
+      visual(model,['spark','pierce','heal'].includes(ability)?'staff':'sword')
+      return {model,ability,id,cooldown:0,cast:0}
     })
     const pet=state.pets.find(p=>p.id===state.activePet)
     if(pet) {
       const model=art.character(area,{kind:pet.level>=6?'wolf':'slime',coat:pets[pet.id].color,variant:pet.id+2})
       model.root.scale.setScalar(.45);visual(model)
-      companions.push({model,ability:'pet',id:pet.id})
+      companions.push({model,ability:'pet',id:pet.id,cooldown:0,cast:0})
     }
     companions.forEach((p,i)=>p.model.root.position.set(heroAt().x+i-1,0,heroAt().z+1.4))
   }
@@ -134,9 +143,9 @@ function startGame({scene,draw,project}) {
     flutter=mode==='title'||mode==='island'?[[-1,5],[3,1],[-4,-1],[6,6]].map(([x,z],i)=>art.butterfly(area,x,z,i)):[]
     hero=art.character(area,{})
     visual(hero,mode==='title'?null:state.weapon,{...state.outfit,...state.override})
-    set(0,mode==='title'?4:9.5)
-    enemies=[];nodes=[];markers=[];companions=[];effects=[];shots=[]
-    action=null;celebration=null;invincible=0;attackIn=.2;allyIn=0;pending=null;resetInput()
+    set(0,mode==='title'?4:mode==='home'?3:9.5)
+    enemies=[];nodes=[];markers=[];obstacles=[];companions=[];effects=[];shots=[]
+    action=null;celebration=null;invincible=0;attackIn=0;impactTime=0;pending=null;resetInput()
     if(mode==='title'){
       const lookout=art.character(area,{kind:'bear',coat:0xc39674,variant:4})
       visual(lookout)
@@ -153,8 +162,18 @@ function startGame({scene,draw,project}) {
       return
     }
     addCompanions()
+    if(next==='home'){
+      marker('そとへ でる',0,5,()=>{
+        if(!homeReturn)return
+        const {island:index,mode:outside,x,z}=homeReturn
+        enter(index,outside)
+        set(x,z)
+      },'石のランプ')
+      marker('ひとやすみ',0,-4,()=>{defeat(state);persist();toast('HPと MPが いっぱいに なったよ！')},'おはなのベンチ')
+      return
+    }
     if(next==='base'){
-      art.furniture(area,'おうち',-4,5,0xe5947d)
+      house(-4,5)
       state.placed.forEach(p=>{
         const m=marker(p.name,p.x,p.z,()=>placement(p),p.name)
         m.rotation.y=p.rotation
@@ -177,15 +196,17 @@ function startGame({scene,draw,project}) {
       }
       return
     }
-    if(rematch||!state.cleared.includes(index))spawn(0,-9,{name:data.boss,boss:true,hp:data.hp,kind:['slime','wolf','hamster','squirrel','bear','cat'][index],coat:[0x6bcfb6,0xf2e2a9,0x7fb4ad,0xd69263,0xdead64,0xce9272][index],variant:index+1})
-    ;[[-4,2],[4,-2],[2,-5]].forEach(([x,z],i)=>spawn(x,z,{hp:25+index*35,kind:'slime',coat:i===1?data.accent:0x7cc9b2}))
-    for(const [x,z,i] of [[-4,7,0],[5,7,1],[7,-4,index],[-7,-2,Math.min(index+1,5)],[4,-12,index]]) {
+    house(-6,8)
+    if(rematch||!state.cleared.includes(index))spawn(0,-25,{name:data.boss,boss:true,hp:data.hp,kind:['slime','wolf','hamster','squirrel','bear','cat'][index],coat:[0x6bcfb6,0xf2e2a9,0x7fb4ad,0xd69263,0xdead64,0xce9272][index],variant:index+1})
+    ;[[-6,1],[5,-6],[-13,-14],[14,-10],[3,-19]].forEach(([x,z],i)=>spawn(x,z,{hp:25+index*35,kind:'slime',coat:i===1?data.accent:0x7cc9b2}))
+    for(const [x,z,i] of [[-4,7,0],[5,7,1],[7,-4,index],[-7,-2,Math.min(index+1,5)],[4,-12,index],[-14,-24,Math.min(index+1,5)],[16,-22,index]]) {
       nodes.push({id:i,model:art.resource(area,i,x,z),until:0})
     }
-    marker('たからを ひらく',-7,-12,treasure)
-    marker('ひみつの とびら',8,-11,puzzle,'石のランプ')
-    if(index===2)marker('うみに もぐる',10,2,()=>{enter(index,'deep');toast('海底遺跡を さがそう！')},'石のランプ')
-    if(!rematch&&state.cleared.includes(index))marker('ボスと さいせん',0,-9,()=>{
+    marker('たからを ひらく',-16,-24,treasure)
+    marker('みはらし台',15,-28,()=>toast('にしに たから、ひがしに ひみつの とびらが あるよ'),'石のランプ')
+    marker('ひみつの とびら',17,-18,puzzle,'石のランプ')
+    if(index===2)marker('うみに もぐる',20,2,()=>{enter(index,'deep');toast('海底遺跡を さがそう！')},'石のランプ')
+    if(!rematch&&state.cleared.includes(index))marker('ボスと さいせん',0,-25,()=>{
       enter(index,'island',true);toast('ボスが あらわれた！')
     },'石のランプ')
   }
@@ -254,10 +275,10 @@ function startGame({scene,draw,project}) {
       effects.push({mesh:art.particle(area,p.x,.55,p.z,color,type),vx:Math.cos(angle)*3,vz:Math.sin(angle)*3,life:.72,max:.72})
     }
   }
-  function floating(p,n) {
+  function floating(p,n,incoming=false) {
     const [x,y]=project(p)
     const label=text(String(Math.round(n)))
-    label.className='damage'
+    label.className=incoming?'damage incoming':'damage'
     label.style.left=clamp(x,6,94)+'%'
     label.style.top=clamp(y,18,86)+'%'
     get('fx').append(label)
@@ -320,19 +341,40 @@ function startGame({scene,draw,project}) {
     persist()
   }
   function faceTo(p) {hero.root.rotation.y=Math.atan2(p.x-heroAt().x,p.z-heroAt().z)}
-  function strike(enemy) {
-    const weapon=state.weapon
-    faceTo(enemy.model.root.position)
-    action={type:weapon,life:.34,t:0}
+  function attackTarget(position,reach) {
+    return enemies.filter(e=>e.hp>0&&e.model.root.position.distanceTo(position)<reach)
+      .sort((a,b)=>a.model.root.position.distanceTo(position)-b.model.root.position.distanceTo(position))[0]
+  }
+  function strike() {
+    if(!ready()||action||attackIn>0)return
+    const weapon=state.weapon, h=heroAt()
+    if(weapon==='staff'&&state.mp<5){toast('MPが たまるまで まとう');return}
+    const reach=weapon==='sword'?2.6:6
+    const enemy=attackTarget(h,reach)
+    if(enemy)faceTo(enemy.model.root.position)
+    attackIn=weapon==='sword'?.37:.44
+    action={type:weapon,life:.32,t:0}
     audio.play(weapon==='sword'?'hit':'staff')
     if(weapon==='staff'){
-      state.mp-=5;const h=heroAt()
-      shots.push({mesh:art.particle(area,h.x,1.1,h.z,0xf5a8ff,'bubble'),enemy,t:0})
+      state.mp-=5
+      shots.push({mesh:art.particle(area,h.x,1.1,h.z,0xf5a8ff,'bubble'),enemy,t:0,
+        target:{x:h.x+face[0]*reach,z:h.z+face[1]*reach,y:0},damage:power(state)*1.12,color:0xf4a7ff})
     }else{
-      const h=heroAt()
       effects.push({mesh:art.slash(area,h.x,h.z,hero.root.rotation.y),vx:0,vz:0,life:.29,max:.29,sweep:true})
-      hit(enemy,power(state))
+      if(enemy)hit(enemy,power(state))
     }
+  }
+  function hurt(amount,origin) {
+    if(invincible>0)return
+    const h=heroAt(), dx=h.x-origin.x,dz=h.z-origin.z,d=Math.hypot(dx,dz)
+    state.hp=Math.max(0,state.hp-amount)
+    invincible=.47;impactTime=.36
+    floating(h,'−'+Math.round(amount),true)
+    burst(h,0xff7d69,'spark',8)
+    get('ouch').classList.remove('react')
+    requestAnimationFrame(()=>get('ouch').classList.add('react'))
+    if(d>.15)set(h.x+dx/d*.48,h.z+dz/d*.48)
+    audio.play('hit')
   }
   function dodge() {
     if(!ready()||action?.type==='roll')return
@@ -440,6 +482,8 @@ function startGame({scene,draw,project}) {
   get('interact').onclick=interact
   get('roll').onclick=dodge
   get('special').onclick=special
+  get('attack').onclick=strike
+  get('technique').onclick=()=>{if(ready())techniques()}
   get('weapons').onclick=()=>{
     if(!ready())return
     state.weapon=state.weapon==='sword'?'staff':'sword'
@@ -472,6 +516,7 @@ function startGame({scene,draw,project}) {
     if(movement.includes(k)){e.preventDefault();keys.add(k)}
     if(e.repeat)return
     if(k===' '&&!e.target.closest('button')){e.preventDefault();dodge()}
+    if(k==='f')strike()
     if(k==='e')interact()
     if(k==='q')special()
   })
@@ -489,13 +534,26 @@ function startGame({scene,draw,project}) {
     const p=e.model.root.position, d=dist(p)
     if(d>11&&e.lap===0)return
     e.slow=Math.max(0,e.slow-dt)
-    if(d>1.32&&(e.lap<1.1||!e.boss)&&d<11) {
+    if(d>1.32&&(!e.zone&&(e.lap<1.1||!e.boss))&&d<11) {
       const dx=(heroAt().x-p.x)/d,dz=(heroAt().z-p.z)/d
       const speed=(e.slow>0?.32:1)*(e.boss?1.2:.78)
       p.x+=dx*speed*dt;p.z+=dz*speed*dt
       e.model.root.rotation.y=Math.atan2(dx,dz)
     }
-    if(!e.boss){if(d<1.2&&invincible<=0)state.hp-=dt*(6+island*2);return}
+    if(!e.boss){
+      if(!e.zone&&d<2.25){
+        const zone={x:heroAt().x,z:heroAt().z,radius:1.45}
+        e.zone=[zone];e.warnings=[art.warning(area,zone,0xff694b)];e.lap=.01
+      }
+      if(e.zone&&(e.lap+=dt)>.77){
+        art.remove(e.warnings[0]);e.warnings=[]
+        const [zone]=e.zone
+        burst(zone,0xff9a73,'star',7)
+        if(insideAttack(zone,heroAt().x,heroAt().z))hurt(8+island*4,p)
+        e.zone=null;e.lap=0;e.recoil=.29
+      }
+      return
+    }
     e.lap+=dt
     const pattern=patterns[islands[island].theme][e.phase%3]
     if(e.lap>=1.32&&!e.zone) {
@@ -511,15 +569,14 @@ function startGame({scene,draw,project}) {
       for(const m of e.warnings??[])art.remove(m)
       e.warnings=[]
       if(pattern==='leap'&&e.zone?.[0]) {
-        p.x=clamp(e.zone[0].x,-11,11)
-        p.z=clamp(e.zone[0].z,-17,13)
+        p.x=e.zone[0].x
+        p.z=e.zone[0].z
       }
       for(const zone of e.zone??[])burst(zone,pattern==='cross'?0xbfa1f2:0xff896c,pattern==='leap'?'bubble':'star',10)
       if(e.zone?.some(zone=>insideAttack(zone,heroAt().x,heroAt().z))&&invincible<=0) {
-        state.hp-=mode==='secret'||mode==='season'?124:14+island*10
-        invincible=.22
+        hurt(mode==='secret'||mode==='season'?124:14+island*10,p)
       }
-      e.zone=null;e.lap=0;e.phase++
+      e.zone=null;e.lap=0;e.phase++;e.recoil=.36
     }
   }
   function mapDraw(){
@@ -527,39 +584,47 @@ function startGame({scene,draw,project}) {
     map.fillStyle='#b2e2df';map.fillRect(0,0,110,110)
     map.fillStyle='#e6daa9';map.fillRect(13,5,84,100)
     map.fillStyle='#a9ca87';map.fillRect(18,9,74,92)
-    const point=(p,color,sz)=>{map.fillStyle=color;map.fillRect(55+p.x*3.2-sz/2,61+p.z*2.85-sz/2,sz,sz)}
-    for(const node of markers)point(node.model.position,'#f5d476',4)
+    const point=(p,color,sz)=>{map.fillStyle=color;map.fillRect(55+p.x*(mode==='island'?1.85:3.2)-sz/2,(mode==='island'?67:61)+p.z*(mode==='island'?1.69:2.85)-sz/2,sz,sz)}
+    for(const node of markers)point(node.position,'#f5d476',4)
     for(const e of enemies)if(e.hp>0)point(e.model.root.position,e.boss?'#a44462':'#ce7481',e.boss?7:3)
     point(heroAt(),'#276859',7)
   }
   function hud() {
-    get('island').textContent=({base:'おうち',deep:'海のそこ',hidden:'ひみつの どうくつ',secret:'しずえの庭',season:season.name+'の島',voyage:'ふしぎな島'})[mode]??islands[island].name
+    get('island').textContent=({base:'おうちの にわ',home:'おうちの なか',deep:'海のそこ',hidden:'ひみつの どうくつ',secret:'しずえの庭',season:season.name+'の島',voyage:'ふしぎな島'})[mode]??islands[island].name
     get('rank').textContent='Lv.'+state.level+'　♢ '+state.bells
     get('hp').max=MAX_HP(state.level);get('hp').value=state.hp
     get('mp').value=state.mp;get('charge').value=state.charge
     const e=boss()
-    get('bossbar').hidden=!e
+    get('bossbar').hidden=!e||dist(e.model.root.position)>14
     if(e){get('bossname').textContent=e.name;get('bosshp').max=e.max;get('bosshp').value=e.hp}
     get('special').classList.toggle('charged',state.charge>=100)
-    get('weapons').textContent=state.weapon==='sword'?'けん':'つえ'
+    get('weapons').textContent=state.weapon==='sword'?'つえに かえる':'けんに かえる'
+    get('attack').textContent=state.weapon==='sword'?'けんで こうげき':'まほうを うつ'
+    get('special').title=skills[state.skill].name
+    get('special').setAttribute?.('aria-label','ひっさつ '+skills[state.skill].name)
     get('interact').disabled=!pending&&!(mode==='base'&&selectedFurniture)
     get('interact').textContent=mode==='base'&&selectedFurniture?'ここに おく':pending?.name??(pending?.id===0?'きる':pending?'ほる':'しらべる')
     mapDraw()
   }
   function advance(dt) {
     const [dx,dz]=direction(), moving=Math.hypot(dx,dz)>.06, prevX=heroAt().x,prevZ=heroAt().z
-    const swim=mode==='deep'||(mode==='island'&&island===2&&Math.abs(heroAt().x)>11.7)
+    const swim=mode==='deep'||(mode==='island'&&island===2&&Math.abs(heroAt().x)>20.7)
     const roll=action?.type==='roll'
     const speed=roll?9:swim?3.6:4.6
     const [vx,vz]=roll?action.dir:[dx,dz]
-    set(clamp(prevX+vx*speed*dt,-(island===2&&mode==='island'?14:11.35),island===2&&mode==='island'?14:11.35),clamp(prevZ+vz*speed*dt,-17,13))
+    const width=mode==='home'?7.55:mode==='island'?(island===2?23:20.5):11.35
+    const x=clamp(prevX+vx*speed*dt,-width,width)
+    const z=clamp(prevZ+vz*speed*dt,mode==='home'?-6.5:mode==='island'?-32:-17,mode==='home'?6.8:mode==='island'?16:13)
+    const blocked=(px,pz)=>obstacles.some(o=>Math.abs(o.x-px)<1.45&&Math.abs(o.z-pz)<1.13)
+    const nextX=blocked(x,prevZ)?prevX:x
+    set(nextX,blocked(nextX,z)?prevZ:z)
     const distance=Math.hypot(heroAt().x-prevX,heroAt().z-prevZ)
     if(distance>.001&&walkEggs(state,distance)){addCompanions();persist();toast('たまごが かえったよ！');audio.play('find')}
     if(moving&&!roll){face=[dx,dz];hero.root.rotation.y=Math.atan2(dx,dz)}
     if(roll)hero.root.rotation.y=Math.atan2(vx,vz)
     invincible=Math.max(0,invincible-dt)
     state.mp=Math.min(100,state.mp+dt*6)
-    attackIn-=dt;allyIn-=dt
+    attackIn-=dt;impactTime=Math.max(0,impactTime-dt)
     if(action){
       action.t+=dt
       if(action.type==='roll'&&Math.floor(action.t*19)!==Math.floor((action.t-dt)*19)){
@@ -571,40 +636,50 @@ function startGame({scene,draw,project}) {
     const t=clock
     art.animate(hero,t,moving,action?.type??(swim?'swim':''),action?clamp(action.t/action.life,0,1):0)
     hero.root.position.y=swim?-.38:0
-    companions.forEach(({model},i)=>{
-      const p=model.root.position,k=Math.min(1,dt*4)
-      p.x+=(heroAt().x+(i-1)*1.12-p.x)*k;p.z+=(heroAt().z+1.55+i*.39-p.z)*k
-      p.y=heroAt().y;model.root.rotation.y=hero.root.rotation.y
-      art.animate(model,t+i*.31,moving,swim?'swim':'')
+    if(impactTime>0&&!action)hero.body.rotation.z=Math.sin(impactTime*22)*impactTime*.8
+    companions.forEach((ally,i)=>{
+      const {model,ability,id}=ally, p=model.root.position
+      const caster=['spark','pierce','heal'].includes(ability), reach=caster?4.4:1.8
+      const target=swim?null:attackTarget(heroAt(),7.4)
+      const enemy=target?.model.root.position
+      const targetGap=enemy?p.distanceTo(enemy):Infinity
+      let x=heroAt().x+(i-1)*1.2,z=heroAt().z+1.55+i*.4
+      if(enemy){x=enemy.x+(i%2===0?-1:1)*reach*.68;z=enemy.z+reach*.52}
+      const dx=x-p.x,dz=z-p.z,gap=Math.hypot(dx,dz)
+      const move=gap>.22&&ally.cast<=0
+      if(move){const speed=Math.min(gap,dt*(enemy?5.8:6.6));p.x+=dx/gap*speed;p.z+=dz/gap*speed}
+      p.y=heroAt().y
+      if(move||enemy)model.root.rotation.y=enemy&&targetGap<reach?Math.atan2(enemy.x-p.x,enemy.z-p.z):Math.atan2(dx,dz)
+      ally.cooldown-=dt
+      ally.cast=Math.max(0,ally.cast-dt)
+      if(enemy&&targetGap<reach&&ally.cooldown<=0){
+        ally.cooldown=ability==='swift'?1:1.35;ally.cast=.34
+        const pet=ability==='pet'?state.pets.find(o=>o.id===id):null
+        const advantage=pet&&(pets[id].element+1)%3===island%3?1.55:1
+        const damage=pet?(6+pet.level*3)*advantage:(5+(state.allies[id]??1)*1.9)*(ability==='spark'?1.6:1)
+        if(ability==='heal'||ability==='guard')state.hp=Math.min(MAX_HP(state.level),state.hp+(ability==='heal'?9:4))
+        if(caster){
+          shots.push({mesh:art.particle(area,p.x,1,p.z,0x7ddfcd,'bubble'),enemy:target,t:0,damage,color:0x7ddfcd})
+        }else{
+          effects.push({mesh:art.slash(area,p.x,p.z,model.root.rotation.y),vx:0,vz:0,life:.22,max:.22,sweep:true})
+          hit(target,damage)
+        }
+      }
+      art.animate(model,t+i*.31,move,swim?'swim':ally.cast>0?(caster?'staff':'sword'):'',1-ally.cast/.34)
     })
     for(const e of enemies){
       if(e.hp<=0)continue
       attackPattern(e,dt)
       e.flash=Math.max(0,(e.flash??0)-dt)
       e.model.root.position.y=e.flash*.8
-      art.animate(e.model,t+e.phase,true)
+      e.recoil=Math.max(0,(e.recoil??0)-dt)
+      art.animate(e.model,t+e.phase,!e.zone&&e.recoil===0,e.recoil?'sword':'',1-e.recoil/.36)
+      if(e.zone){e.model.body.scale.y*=.78+Math.sin(e.lap*10)*.07}
+      if(e.recoil>0)e.model.body.rotation.x=-e.recoil*1.6
     }
     if(state.hp<=0){defeat(state);selectedFurniture=null;enter(0,'base');persist();toast('おうちで げんきに なったよ');return}
-    if(attackIn<=0&&!action){
-      const reach=state.weapon==='sword'?1.95:5
-      const target=enemies.filter(e=>e.hp>0&&dist(e.model.root.position)<reach).sort((a,b)=>dist(a.model.root.position)-dist(b.model.root.position))[0]
-      if(target&&(state.weapon==='sword'||state.mp>=5)){strike(target);attackIn=.55}
-    }
-    if(allyIn<=0){
-      allyIn=1.25
-      for(const p of companions){
-        const target=enemies.find(e=>e.hp>0&&p.model.root.position.distanceTo(e.model.root.position)<(p.ability==='pierce'?5.2:3.5))
-        if(!target)continue
-        const pet=state.pets.find(o=>o.id===p.id), element=pet?pets[pet.id].element:0
-        const advantage=(element+1)%3===island%3?1.55:1
-        const modifier=p.ability==='spark'?1.6:p.ability==='swift'?1.25:1
-        if(p.ability==='heal'||p.ability==='guard')state.hp=Math.min(MAX_HP(state.level),state.hp+(p.ability==='heal'?9:4))
-        burst(target.model.root.position,0x8cdbce,'star',4)
-        hit(target,p.ability==='pet'?(6+(pet?.level??1)*3)*advantage:(5+(state.allies[p.id]??1)*1.9)*modifier)
-      }
-    }
     for(let i=shots.length-1;i>=0;i--){
-      const q=shots[i],target=q.enemy.model.root.position
+      const q=shots[i],target=q.enemy?.model.root.position??q.target
       q.t+=dt
       q.mesh.position.x+= (target.x-q.mesh.position.x)*Math.min(1,dt*12)
       q.mesh.position.y+= (.8+target.y-q.mesh.position.y)*Math.min(1,dt*12)
@@ -615,10 +690,10 @@ function startGame({scene,draw,project}) {
         mote.scale.multiplyScalar(.48)
         effects.push({mesh:mote,vx:0,vz:0,life:.22,max:.22,scale:.48})
       }
-      if(q.t>.36){burst(target,0xf4a7ff,'bubble',7);hit(q.enemy,power(state)*1.12);art.remove(q.mesh);shots.splice(i,1)}
+      if(q.t>.36){burst(target,q.color,'bubble',7);if(q.enemy)hit(q.enemy,q.damage);art.remove(q.mesh);shots.splice(i,1)}
     }
     for(const n of nodes)n.model.visible=now>=n.until
-    pending=[...markers,...nodes.filter(n=>n.model.visible)].find(o=>dist(o.model.position)<1.72)
+    pending=[...markers,...nodes.filter(n=>n.model.visible)].find(o=>dist(o.position??o.model.position)<1.72)
     audio.tick(true,Boolean(boss()))
   }
   function frame(ms) {
