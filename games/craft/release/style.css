@@ -187,3 +187,17 @@ progress { accent-color:#569363; height:.65em; width:100% }
 .pipe-cell.flowing {background:#c8ebeb}
 .pipe-cell.flowing svg {fill:#429da6;stroke:#429da6}
 .pipe-cell small {position:absolute;bottom:1px;right:2px;font-size:.67rem;background:#fff6d8;border-radius:4px;padding:1px 2px}
+
+/* Leave a dedicated row beneath status, including on narrow phones. */
+.tools {
+  top:max(117px,calc(env(safe-area-inset-top) + 111px));
+  left:12px;right:12px;justify-content:end;
+  grid-template-columns:repeat(6,minmax(44px,auto));
+  gap:4px;
+}
+.tools button {min-width:44px;min-height:44px}
+#bossbar {top:max(171px,calc(env(safe-area-inset-top) + 165px))}
+@media(max-width:375px) {
+  .tools {left:8px;right:8px;gap:3px}
+  .tools button {padding-inline:3px}
+}

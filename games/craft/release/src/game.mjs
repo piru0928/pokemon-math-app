@@ -756,7 +756,20 @@ function startGame({scene,draw,project,portrait}) {
     state.weapon=state.weapon==='sword'?'staff':'sword'
     visual(hero,state.weapon,{...state.outfit,...state.override});persist()
   }
-  function resetInput(){pointer=null;viewPointer=null;stick=[0,0];keys.clear();knob.style.transform='translate(-50%,-50%)'}
+  function resetStick(){
+    const captured=pointer
+    pointer=null
+    stick=[0,0]
+    knob.style.transform='translate(-50%,-50%)'
+    if(captured!=null&&joy.hasPointerCapture?.(captured))joy.releasePointerCapture(captured)
+  }
+  function resetInput(){
+    resetStick()
+    const captured=viewPointer?.id
+    viewPointer=null
+    if(captured!=null&&canvas.hasPointerCapture?.(captured))canvas.releasePointerCapture(captured)
+    keys.clear()
+  }
   function steer(event) {
     const rect=joy.getBoundingClientRect()
     const x=event.clientX-rect.left-rect.width/2,y=event.clientY-rect.top-rect.height/2
@@ -769,7 +782,7 @@ function startGame({scene,draw,project,portrait}) {
     event.preventDefault();pointer=event.pointerId;joy.setPointerCapture(pointer);steer(event)
   })
   joy.addEventListener('pointermove',e=>{if(e.pointerId===pointer)steer(e)})
-  for(const ev of ['pointerup','pointercancel','lostpointercapture'])joy.addEventListener(ev,e=>{if(e.pointerId===pointer)resetInput()})
+  for(const ev of ['pointerup','pointercancel','lostpointercapture'])joy.addEventListener(ev,e=>{if(e.pointerId===pointer)resetStick()})
   const movement=['arrowleft','arrowright','arrowup','arrowdown','a','w','s','d']
   function direction() {
     if(stick.some(Boolean))return stick

@@ -11,6 +11,11 @@ class Element {
   listeners={}
   textContent=''
   hidden=false
+  captures=new Set()
+  getBoundingClientRect(){return {left:0,top:0,width:100,height:100}}
+  setPointerCapture(id){this.captures.add(id)}
+  hasPointerCapture(id){return this.captures.has(id)}
+  releasePointerCapture(id){this.captures.delete(id);this.listeners.lostpointercapture?.({pointerId:id})}
   addEventListener(type,callback){this.listeners[type]=callback}
   append(...items){this.children.push(...items)}
   replaceChildren(...items){this.children=items}
@@ -26,14 +31,15 @@ test('real game flow creates three slots, moves, defeats the first boss, travels
   const nodes=new Map(),events=new Map(),records=new Map()
   const get=id=>{if(!nodes.has(id))nodes.set(id,new Element());return nodes.get(id)}
   const byText=(parent,value)=>get(parent).children.find(child=>child.textContent===value)
-  globalThis.document={getElementById:get,createElement:()=>new Element(),addEventListener(){},hidden:false}
+  const pageEvents=new Map()
+  globalThis.document={getElementById:get,createElement:()=>new Element(),addEventListener:(type,fn)=>pageEvents.set(type,fn),hidden:false}
   globalThis.localStorage={getItem:key=>records.get(key),setItem:(key,value)=>records.set(key,value)}
   globalThis.addEventListener=(type,fn)=>events.set(type,fn)
   globalThis.setInterval=()=>0
   globalThis.setTimeout=()=>0
-  let renderFrame
-  globalThis.requestAnimationFrame=fn=>{renderFrame=fn}
-  globalThis.testGraphics={scene:new Scene(),draw(){},project(){return [50,50]}}
+  let frames=[],view
+  globalThis.requestAnimationFrame=fn=>{frames.push(fn)}
+  globalThis.testGraphics={scene:new Scene(),draw(x,z,_dt,_title,angle){view={x,z,angle}},project(){return [50,50]}}
   const hook=registerHooks({load(url,context,next){
     const result=next(url,context)
     if(url.endsWith('/art.mjs')) {
@@ -45,7 +51,16 @@ test('real game flow creates three slots, moves, defeats the first boss, travels
   try {
     await import('../src/game.mjs')
     let ms=0
-    const step=count=>{for(let i=0;i<count;i++)renderFrame(ms+=25)}
+    const step=count=>{
+      for(let i=0;i<count;i++){
+        const queue=frames
+        frames=[];ms+=25
+        queue.forEach(draw=>draw(ms))
+      }
+    }
+    const touch=(target,type,pointerId,clientX=50,clientY=50)=>{
+      get(target).listeners[type]({pointerId,clientX,clientY,pointerType:'touch',preventDefault(){}})
+    }
     const key=(type,k)=>events.get(type)({key:k,preventDefault(){},target:new Element()})
     const data=n=>JSON.parse(records.get('craft-forest-release-v1:'+n))
     assert.equal(get('slot-list').children.length,3)
@@ -56,9 +71,9 @@ test('real game flow creates three slots, moves, defeats the first boss, travels
     assert.equal(get('island').textContent,'はじまりの島')
     get('weapons').click()
     assert.equal(data(1).weapon,'staff')
-    key('keydown','w')
+    touch('joy','pointerdown',1,50,7)
     step(152)
-    key('keyup','w')
+    touch('joy','pointerup',1)
     step(5)
     get('interact').click()
     assert.equal(get('menu-title').textContent,'にんじんの 石板')
@@ -70,9 +85,9 @@ test('real game flow creates three slots, moves, defeats the first boss, travels
     }
     byText('menu-body','こたえを たしかめる').click()
     assert.deepEqual(data(1).gates,[0])
-    key('keydown','w')
+    touch('joy','pointerdown',1,50,7)
     step(99)
-    key('keyup','w')
+    touch('joy','pointerup',1)
     step(20)
     assert.deepEqual(data(1).cleared,[])
     for(let burst=0;burst<9;burst++){get('attack').click();step(23)}
@@ -115,5 +130,38 @@ test('real game flow creates three slots, moves, defeats the first boss, travels
     get('interact').click()
     step(6)
     assert.equal(get('island').textContent,'はじまりの島')
+
+    // Independent pointer IDs, hold-to-move with an action, and recovery on cancel.
+    touch('joy','pointerdown',11,94,50)
+    touch('joy','pointerdown',12,5,50)
+    step(4)
+    const beforeRoll=view.x
+    get('roll').click()
+    step(17)
+    assert.ok(view.x>beforeRoll+2,'held stick and dodge should move right')
+    touch('world','pointerdown',13,60,70)
+    touch('world','pointermove',13,83,70)
+    step(1)
+    const firstAngle=view.angle
+    touch('joy','pointercancel',11)
+    touch('world','pointermove',13,106,70)
+    step(4)
+    assert.notEqual(view.angle,firstAngle,'ending the stick should leave the camera pointer active')
+    const stoppedX=view.x
+    step(6)
+    assert.equal(view.x,stoppedX,'cancelled joystick cannot keep moving')
+    touch('world','pointerup',13)
+    touch('joy','pointerdown',25,94,50)
+    events.get('blur')()
+    assert.equal(get('joy').captures.size,0)
+    step(2)
+    assert.equal(view.x,stoppedX,'losing focus releases movement')
+    let prevented=0
+    const browserScroll=menu=>pageEvents.get('touchmove')({
+      cancelable:true,target:{closest:()=>menu?get('menu'):null},preventDefault(){prevented++}
+    })
+    browserScroll(false)
+    browserScroll(true)
+    assert.equal(prevented,1,'game swipes block page scroll while menus allow it')
   } finally {hook.deregister()}
 })
