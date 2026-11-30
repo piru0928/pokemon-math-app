@@ -201,3 +201,11 @@ progress { accent-color:#569363; height:.65em; width:100% }
   .tools {left:8px;right:8px;gap:3px}
   .tools button {padding-inline:3px}
 }
+
+.controls {justify-content:flex-end;gap:9px}
+#joy {width:clamp(84px,25vw,124px)}
+.actions {align-self:end}
+#cutin.field-cutin {border-color:transparent}
+#cutin.field-cutin .cutin-flare {opacity:0;visibility:hidden}
+.skill-choice {display:grid;grid-template-columns:1fr;gap:4px}
+.skill-choice p {text-align:center;font-size:.78rem;color:#435e4f}

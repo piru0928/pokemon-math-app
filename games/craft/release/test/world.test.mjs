@@ -143,3 +143,26 @@ test('all island trials accept solutions and reject their start state',async()=>
     })
   })
 })
+
+
+test('special moves have unique range rules and status effects',async()=>{
+  const {skillHits,skillArea}=await import('../src/world.mjs')
+  const origin={x:0,z:0}, facing=[0,1]
+  assert.equal(new Set(skills.map(s=>s.shape)).size,5)
+  assert.equal(skills[1].heal,.5)
+  assert.equal(skills[2].slow,4)
+  assert.equal(skills[3].stun,1.5)
+  assert.ok(skillHits(skills[2],origin,facing,{x:2,z:4}))
+  assert.ok(!skillHits(skills[2],origin,facing,{x:0,z:-3}))
+  assert.ok(skillHits(skills[3],origin,facing,{x:2,z:3}))
+  assert.ok(!skillHits(skills[3],origin,facing,{x:0,z:-1}))
+  assert.ok(skillHits(skills[4],origin,facing,{x:.5,z:8}))
+  assert.ok(!skillHits(skills[4],origin,facing,{x:2,z:7}))
+  assert.equal(skillArea(skills[4],origin,[1,0]).x,5)
+})
+test('six bosses have separate early and late attack sets',async()=>{
+  const {bossProfiles}=await import('../src/world.mjs')
+  assert.equal(new Set(bossProfiles.map(p=>p.moves.join(','))).size,6)
+  assert.equal(new Set(bossProfiles.map(p=>p.hp)).size,6)
+  assert.ok(bossProfiles.every(p=>p.moves.join(',')!==p.fierce.join(',')))
+})

@@ -18,11 +18,33 @@ export const friends = [
   ['ジェレミー・フィッシャー','frog',0x8eaf70,'pierce'],['ティトルマウスおくさん','mouse',0xc2a288,'guard']
 ]
 export const skills = [
-  {name:'レインボースター', level:1, color:0xffcb68, effect:'star', range:5, power:3.4},
-  {name:'ハートシャワー', level:5, color:0xff799e, effect:'heart', range:4, power:2, heal:.5},
-  {name:'ゆめかわバブル', level:10, color:0x85d9ff, effect:'bubble', range:7, power:2.8, slow:4},
-  {name:'ミラクルフラワー', level:15, color:0xa8e87e, effect:'flower', range:5, power:4, slow:2},
-  {name:'ミラクルレインボー', level:20, color:0xe79bff, effect:'rainbow', range:8, power:5}
+  {name:'レインボースター',level:1,color:0xffcb68,effect:'star',shape:'strike',range:6,power:3.8,stun:.55,detail:'近い敵 1体に 星を 落として、ひるませる'},
+  {name:'ハートシャワー',level:5,color:0xff799e,effect:'heart',shape:'circle',range:3.6,power:1.8,heal:.5,detail:'近くの 敵を 攻撃し、HPを 半分 回復'},
+  {name:'ゆめかわバブル',level:10,color:0x85d9ff,effect:'bubble',shape:'cone',range:7,power:2.65,slow:4,detail:'前方に 泡を 広げ、当たった 敵を ゆっくりにする'},
+  {name:'ミラクルフラワー',level:15,color:0xa8e87e,effect:'flower',shape:'garden',range:6,power:3.5,stun:1.5,detail:'前方に 花畑を 作って 敵の 動きを 止める'},
+  {name:'ミラクルレインボー',level:20,color:0xe79bff,effect:'rainbow',shape:'beam',range:10,power:5.4,detail:'まっすぐ 長い 虹の 光で、並んだ 敵を 貫く'}
+]
+export function skillArea(skill,origin,facing) {
+  const [x,z]=facing
+  if(skill.shape==='garden')return {x:origin.x+x*3.2,z:origin.z+z*3.2,radius:2.8}
+  if(skill.shape==='beam')return {x:origin.x+x*skill.range/2,z:origin.z+z*skill.range/2,radius:1.35,length:skill.range,angle:Math.atan2(x,z)}
+  return {x:origin.x,z:origin.z,radius:skill.range}
+}
+export function skillHits(skill,origin,facing,target) {
+  if(skill.shape==='cone'){
+    const x=target.x-origin.x,z=target.z-origin.z, distance=Math.hypot(x,z)
+    return distance<skill.range&&(distance<.7||x*facing[0]+z*facing[1]>.57*distance)
+  }
+  return insideAttack(skillArea(skill,origin,facing),target.x,target.z)
+}
+
+export const bossProfiles=[
+  {hp:180,speed:1.25,damage:19,armor:.03,windup:1.25,moves:['pulse','leap'],fierce:['leap','pulse','line']},
+  {hp:570,speed:1.55,damage:29,armor:.11,windup:1.12,moves:['line','triple'],fierce:['triple','line','cross']},
+  {hp:1130,speed:1.40,damage:43,armor:.14,windup:1.10,moves:['leap','triple','pulse'],fierce:['cross','leap','triple']},
+  {hp:2050,speed:1.85,damage:58,armor:.12,windup:1.02,moves:['dash','cross'],fierce:['dash','triple','cross']},
+  {hp:2950,speed:1.23,damage:72,armor:.29,windup:1.16,moves:['pulse','cross','line'],fierce:['triple','cross','pulse']},
+  {hp:4800,speed:2.20,damage:92,armor:.19,windup:.91,moves:['dash','cross','triple'],fierce:['dash','cross','dash','leap']}
 ]
 export const slots = ['頭','顔','服','背中','足','エフェクト']
 export const recipes = [

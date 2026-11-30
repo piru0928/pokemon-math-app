@@ -324,16 +324,24 @@ export function character(parent,{kind='hero',coat=0xbb8966,variant=0,boss=false
   oval(cloak,0xbcdcf0,0,-.125,0,.355,.43,.11)
   oval(cloak,0xf1ead6,0,.214,.04,.265,.082,.112)
   options['雪のマント']=cloak
-  return {root,body,head,eyes,arms,legs,sword,staff,wear,slime,ears,options}
+  const joyFace=joint(head,0,slime?-.19:-.235,slime?.477:.562)
+  oval(joyFace,0x674050,0,0,0,.096,.057,.027)
+  oval(joyFace,0xf79f9c,0,-.026,.019,.052,.025,.009)
+  joyFace.visible=false
+  return {root,body,head,eyes,arms,legs,sword,staff,wear,slime,ears,options,joyFace}
+
 }
 export function animate(model,time,walking=false,action='',elapsed=0) {
-  const {body,head,legs,arms,eyes,slime,ears}=model
+  const {body,head,legs,arms,eyes,slime,ears,joyFace}=model
   body.position.y=walking?Math.abs(Math.sin(time*10))*.105:Math.sin(time*3)*.028
   body.rotation.set(0,0,0)
   body.position.z=0
   body.scale.y=slime?1+Math.sin(time*6)*.12:1
   if(model.pack==='bat')body.position.y=.73+Math.sin(time*9)*.25
-  head.rotation.y=Math.sin(time*2)*.055
+  head.rotation.y=Math.sin(time*2)*.083
+  head.rotation.x=Math.sin(time*2.8)*.055
+  head.rotation.z=Math.sin(time*1.4)*.068
+  if(joyFace)joyFace.visible=action==='cheer'
   eyes.forEach(eye=>eye.scale.y=time%4.1<.13?.13:1)
   for(const ear of ears){
     ear.joint.rotation.z=ear.z+Math.sin(time*(walking?11:2.2)+ear.sign)*.075
@@ -341,6 +349,13 @@ export function animate(model,time,walking=false,action='',elapsed=0) {
   }
   legs.forEach((leg,i)=>leg.rotation.x=walking?Math.sin(time*10+i*Math.PI)*.72:0)
   arms.forEach((arm,i)=>{arm.rotation.x=walking?Math.sin(time*10+i*Math.PI+Math.PI)*.46:0;arm.rotation.z=0})
+  if(action==='cheer'){
+    body.position.y=Math.abs(Math.sin(elapsed*Math.PI*3))*.62
+    body.rotation.z=Math.sin(elapsed*Math.PI*4)*.16
+    head.rotation.x=-.15
+    arms.forEach((arm,i)=>{arm.rotation.z=(i?1:-1)*(1.3+Math.sin(elapsed*Math.PI*4)*.4)})
+    eyes.forEach(eye=>eye.scale.y=.68)
+  }
   if(action==='roll') {
     const turn=elapsed*Math.PI*2
     body.rotation.x=turn
@@ -351,6 +366,12 @@ export function animate(model,time,walking=false,action='',elapsed=0) {
     body.rotation.x=.52
     arms.forEach((arm,i)=>arm.rotation.x=Math.sin(time*12+Math.PI*i)*1.4)
   }
+  if(action==='gather'){
+    body.position.y=-.17*Math.sin(Math.PI*elapsed)
+    head.rotation.x=.3*Math.sin(Math.PI*elapsed)
+    arms.forEach(arm=>{arm.rotation.x=-1.3*Math.sin(Math.PI*elapsed)})
+  }
+  if(action==='chop'&&arms[1])arms[1].rotation.x=-1.85*Math.sin(1.5*Math.PI*elapsed)
   if(action==='sword' && arms[1]) arms[1].rotation.z=-2.1+elapsed*3.75
   if(action==='staff' && arms[1]) arms[1].rotation.x=-2.54*Math.sin(Math.PI*elapsed)
   if(action==='special'||action==='song') {
@@ -377,6 +398,7 @@ export function tulip(parent,x,z,color,scale=1) {
 }
 export function resource(parent,id,x,z) {
   const tree=joint(parent,x,0,z)
+  tree.userData.resource=id
   shadow(tree,.62)
   if(id===0) {
     sculpt(tree,cylinder,0x9d6749,0,.79,0,.26,1.58,.25)
@@ -396,7 +418,14 @@ export function resource(parent,id,x,z) {
 export function furniture(parent,name,x,z,color=0xf0a879) {
   const p=joint(parent,x,0,z)
   shadow(p,.74)
-  if(name.includes('ベンチ')){
+  if(name==='看板'){
+    for(const side of [-1,1])block(p,0x79523d,side*.31,.42,0,.13,.84,.15)
+    block(p,0x895c41,0,.91,0,1.24,.63,.18)
+    block(p,0xe5ba82,0,.91,.107,1.08,.48,.042)
+    block(p,0x725c47,-.03,1.01,.14,.62,.048,.02)
+    block(p,0x725c47,-.13,.85,.14,.41,.048,.02)
+    for(const side of [-1,1])oval(p,0xaf8250,side*.46,1.06,.142,.029)
+  }else if(name.includes('ベンチ')){
     block(p,0xb77450,0,.36,0,1.45,.13,.62)
     for(const sign of [-1,1]) block(p,0x875d58,sign*.51,.18,0,.13,.36,.48)
     block(p,color,0,.61,-.24,1.46,.32,.12)
@@ -506,9 +535,9 @@ export function terrain(parent,data,index,mode,season) {
         for(let i=0;i<4;i++) block(group,i%2?0xffdfaa:0xb99ed7,x+i*.3-.45,.77+i*.13,z,.16,1.1+i*.24,.16)
       }
       if(data.theme==='water') for(let i=0;i<5;i++) oval(group,i%2?0xfd9e9f:0xa08dec,x+i*.26-.5,.45+i*.06,z,.145,.56,.153).rotation.z=(i-2)*.14
-      if(data.theme==='market') furniture(group,'おみせ',x,z,data.accent)
-      if(data.theme==='gold') for(let i=0;i<3;i++) prism(group,data.accent,x+i*.5-.5,.85+i*.2,z,.48,.85+i*.2,.48)
-      if(data.theme==='castle') furniture(group,'王国の塔',x,z,data.accent).scale.setScalar(1.4)
+      if(data.theme==='market') furniture(group,'おみせ',x,z,data.accent).userData.landmark='shop'
+      if(data.theme==='gold')resource(group,3,x,z)
+      if(data.theme==='castle') furniture(group,'王国の塔',x,z,data.accent).userData.landmark='tower'
     }
   }
   if(mode==='island'||mode==='title')for(let i=0;i<(expanded?33:18);i++){
@@ -524,7 +553,7 @@ export function terrain(parent,data,index,mode,season) {
       resource(group,0,x,z)
       for(let j=0;j<3;j++)tulip(group,x-side*(j+1),z+1.2,data.accent)
     }
-    furniture(group,'石のランプ',0,-30,data.accent)
+    furniture(group,'看板',0,-30,data.accent).userData.landmark='lookout'
   }
   return group
 }
@@ -585,9 +614,9 @@ export function view(canvas) {
   }
   const heroPortrait=character(portraitScene,{})
   return {scene,camera,draw(x,z,dt,title=false,angle=0,overhead=false) {
-    point.set(x+(title?4:Math.sin(angle)*(overhead?7:12)),title?5.6:overhead?22:15,z+(title?7:Math.cos(angle)*(overhead?7:12)))
+    point.set(x+(title?4:Math.sin(angle)*(overhead?9:13)),title?5.6:overhead?29:22,z+(title?7:Math.cos(angle)*(overhead?9:13)))
     camera.position.lerp(point,Math.min(1,dt*6))
-    camera.lookAt(x-Math.sin(angle)*3.15,0,z-(title?1.2:Math.cos(angle)*3.15))
+    camera.lookAt(x-Math.sin(angle)*3.7,0,z-(title?1.2:Math.cos(angle)*3.7))
     renderer.render(scene,camera)
   }, portrait(progress,color,appearance) {
     portraitScene.background=new T.Color(color).lerp(new T.Color(0x292a58),.68)
@@ -601,7 +630,7 @@ export function view(canvas) {
     animate(heroPortrait,progress,false,'special',progress)
     portraitCamera.aspect=camera.aspect
     portraitCamera.updateProjectionMatrix()
-    portraitCamera.position.set(.7-progress*1.1,1.65+Math.sin(progress*Math.PI)*.22,4.65-progress*.83)
+    portraitCamera.position.set(.7-progress*1.1,2.55+Math.sin(progress*Math.PI)*.27,6.65-progress*.72)
     portraitCamera.lookAt(0,1.27,0)
     renderer.render(portraitScene,portraitCamera)
   }, project(position) {
@@ -785,4 +814,32 @@ export function mazeWall(parent,wall,theme) {
     }
   }
   return root
+}
+
+export function bossCostume(model,index) {
+  const {head,body}=model
+  if(index===0){
+    for(let i=0;i<6;i++){
+      const a=i*Math.PI/3
+      oval(body,0xffdf86,Math.cos(a)*.75,.57,Math.sin(a)*.75,.102,.132,.095)
+    }
+  }else if(index===1){
+    for(const side of [-1,1])oval(head,0x745c9c,side*.58,.18,0,.23,.23,.2)
+    block(body,0xddac6c,.35,.57,.34,.38,.37,.20)
+  }else if(index===2){
+    for(const side of [-1,1]){
+      const shell=oval(body,0x80bfc1,side*.42,.83,0,.28,.25,.33)
+      shell.rotation.z=side*.36
+    }
+  }else if(index===3){
+    for(const side of [-1,1])prism(body,0xe3a954,side*.45,.85,.09,.18,.25,.2)
+    block(body,0xaa5a50,0,.48,.36,.42,.21,.07)
+  }else if(index===4){
+    for(const side of [-1,1])prism(body,0xfad06c,side*.43,.87,0,.26,.35,.29)
+    prism(body,0xffeb98,0,.74,.39,.16,.24,.12)
+  }else{
+    oval(body,0x8b3963,0,.65,-.3,.5,.43,.18)
+    for(const side of [-1,1])oval(body,0xc95473,side*.42,.87,.09,.22,.13,.23)
+    prism(body,0xffdb95,0,.76,.38,.13,.2,.065)
+  }
 }

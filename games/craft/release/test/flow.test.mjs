@@ -58,8 +58,8 @@ test('real game flow creates three slots, moves, defeats the first boss, travels
         queue.forEach(draw=>draw(ms))
       }
     }
-    const touch=(target,type,pointerId,clientX=50,clientY=50)=>{
-      get(target).listeners[type]({pointerId,clientX,clientY,pointerType:'touch',preventDefault(){}})
+    const touch=(target,type,pointerId,clientX=50,clientY=50,timeStamp=ms)=>{
+      get(target).listeners[type]({pointerId,clientX,clientY,timeStamp,pointerType:'touch',preventDefault(){}})
     }
     const key=(type,k)=>events.get(type)({key:k,preventDefault(){},target:new Element()})
     const data=n=>JSON.parse(records.get('craft-forest-release-v1:'+n))
@@ -131,6 +131,17 @@ test('real game flow creates three slots, moves, defeats the first boss, travels
     step(6)
     assert.equal(get('island').textContent,'はじまりの島')
 
+    touch('joy','pointerdown',16,94,50)
+    step(18)
+    touch('joy','pointerup',16)
+    touch('joy','pointerdown',16,50,7)
+    step(16)
+    touch('joy','pointerup',16)
+    step(3)
+    get('interact').click()
+    step(16)
+    assert.equal(data(2).bag[0],3,'a visible tree grants wood')
+
     // Independent pointer IDs, hold-to-move with an action, and recovery on cancel.
     touch('joy','pointerdown',11,94,50)
     touch('joy','pointerdown',12,5,50)
@@ -156,6 +167,14 @@ test('real game flow creates three slots, moves, defeats the first boss, travels
     assert.equal(get('joy').captures.size,0)
     step(2)
     assert.equal(view.x,stoppedX,'losing focus releases movement')
+    get('camera').click()
+    step(1)
+    const beforeFlick=view.x
+    touch('joy','pointerdown',26,50,50)
+    touch('joy','pointermove',26,106,50,ms+75)
+    step(14)
+    touch('joy','pointerup',26)
+    assert.ok(view.x>beforeFlick+2.4,'a quick flick should roll with one finger')
     let prevented=0
     const browserScroll=menu=>pageEvents.get('touchmove')({
       cancelable:true,target:{closest:()=>menu?get('menu'):null},preventDefault(){prevented++}
