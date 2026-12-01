@@ -577,6 +577,14 @@ export function animate(model,time,walking=false,action='',elapsed=0) {
     arms.forEach((arm,i)=>{arm.rotation.z=(i?1:-1)*(1.3+Math.sin(elapsed*Math.PI*4)*.4)})
     eyes.forEach(eye=>eye.scale.y=.68)
   }
+  if(action==='hurt'){
+    const bend=(1-elapsed)**1.6
+    body.rotation.x=-.55*bend
+    body.position.y+=Math.sin(Math.PI*elapsed)*.15
+    head.rotation.x=-.28*bend
+    eyes.forEach(eye=>eye.scale.y=.25+elapsed*.75)
+    arms.forEach((arm,i)=>{arm.rotation.z=(i?1:-1)*bend*.9;arm.rotation.x=-bend*.45})
+  }
   if(action==='roll') {
     const turn=elapsed*Math.PI*2
     body.rotation.x=turn

@@ -22,7 +22,11 @@ for(const name of ['world','save','quaternius','monsters','book-art','portraits'
 }
 const script=('/**\n'+license+'\n*/\n'+bundle.join('\n')).replace(/<\/script/gi,'<\\/script')
 const cast=await readFile(new URL('../cast-preview.webp',import.meta.url))
-const output = html.replace('./cast-preview.webp','data:image/webp;base64,'+cast.toString('base64')).replace('<link rel="stylesheet" href="./style.css">',()=>'<style>\n'+css+'</style>')
+let output = html.replace('./cast-preview.webp','data:image/webp;base64,'+cast.toString('base64')).replace('<link rel="stylesheet" href="./style.css">',()=>'<style>\n'+css+'</style>')
   .replace('  <script type="module" src="./src/game.mjs"></script>','')
   .replace('</body>',()=>'<script>\n'+script+'\n</script>\n</body>')
+for(const tune of ['isles','guardians']){
+  const audio=await readFile(new URL('../music/'+tune+'.mp3',import.meta.url))
+  output=output.replace('./music/'+tune+'.mp3','data:audio/mpeg;base64,'+audio.toString('base64'))
+}
 await writeFile(process.argv[2]??'craft-forest-preview.html',output)

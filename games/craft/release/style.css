@@ -219,3 +219,6 @@ progress { accent-color:#569363; height:.65em; width:100% }
 #chapter .chapter-card {max-height:85dvh;overflow:auto;touch-action:pan-y}
 #auto .tool-label {font-size:.60rem;white-space:nowrap}
 #bossbar[data-warning="true"] {outline:2px solid #ffd17d}
+ruby { ruby-position:over }
+rt { font-size:.53em; font-weight:650 }
+#menu-body p:has(ruby) {white-space:pre-line;line-height:2}

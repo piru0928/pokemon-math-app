@@ -18,7 +18,7 @@ class Element {
   releasePointerCapture(id){this.captures.delete(id);this.listeners.lostpointercapture?.({pointerId:id})}
   addEventListener(type,callback){this.listeners[type]=callback}
   append(...items){this.children.push(...items)}
-  replaceChildren(...items){this.children=items}
+  replaceChildren(...items){this.textContent="";this.children=items}
   getContext(){return {clearRect(){},fillRect(){}}}
   showModal(){this.open=true}
   close(){this.open=false;this.listeners.close?.()}
@@ -30,9 +30,12 @@ class Element {
 test('real game flow creates three slots, moves, defeats the first boss, travels and reloads a slot without WebGL',async()=>{
   const nodes=new Map(),events=new Map(),records=new Map()
   const get=id=>{if(!nodes.has(id))nodes.set(id,new Element());return nodes.get(id)}
-  const byText=(parent,value)=>get(parent).children.find(child=>child.textContent===value)
+  const plain=node=>typeof node==='string'?node:node===undefined?'':node.textContent+
+    (node.tagName==='rt'?'':node.children.filter(child=>child?.tagName!=='rt').map(plain).join(''))
+  const byText=(parent,value)=>get(parent).children.find(child=>plain(child)===value)
+
   const pageEvents=new Map()
-  globalThis.document={getElementById:get,createElement:()=>new Element(),addEventListener:(type,fn)=>pageEvents.set(type,fn),hidden:false}
+  globalThis.document={getElementById:get,createElement:tagName=>Object.assign(new Element(),{tagName}),addEventListener:(type,fn)=>pageEvents.set(type,fn),hidden:false}
   globalThis.localStorage={getItem:key=>records.get(key),setItem:(key,value)=>records.set(key,value)}
   globalThis.addEventListener=(type,fn)=>events.set(type,fn)
   globalThis.setInterval=()=>0
@@ -65,14 +68,26 @@ test('real game flow creates three slots, moves, defeats the first boss, travels
     const data=n=>JSON.parse(records.get('craft-forest-release-v1:'+n))
     assert.equal(get('slot-list').children.length,3)
     get('slot-list').children[0].click()
-    assert.equal(get('chapter-title').textContent,'はじまりの島')
+    assert.equal(plain(get('chapter-title')),'はじまりの島')
     get('chapter-actions').children[0].click()
     step(6)
     assert.equal(get('island').textContent,'はじまりの島')
     get('weapons').click()
     assert.equal(data(1).weapon,'staff')
+    assert.ok(get('chapter-detail').children.some(child=>child.tagName==='ruby'))
     touch('joy','pointerdown',1,50,7)
-    step(152)
+    step(12)
+    touch('joy','pointerup',1)
+    step(5)
+    get('interact').click()
+    assert.equal(get('menu-title').textContent,'はなの みちしるべ')
+    for(const label of ['🌱','💧','🌻'])get('menu-body').children.flatMap(el=>el.children)
+      .find(child=>child.textContent===label).click()
+    byText('menu-body','こたえを たしかめる').click()
+    assert.equal(data(1).clues[0],1)
+    assert.deepEqual(data(1).gates,[])
+    touch('joy','pointerdown',1,50,7)
+    step(140)
     touch('joy','pointerup',1)
     assert.ok(view.y>1,'walking into the maze should climb the hill')
     step(5)
@@ -86,8 +101,8 @@ test('real game flow creates three slots, moves, defeats the first boss, travels
     }
     byText('menu-body','こたえを たしかめる').click()
     assert.deepEqual(data(1).gates,[0])
-    byText('chapter-actions','ボスの話を聞く').click()
-    byText('chapter-actions','対決へ進む').click()
+    byText('chapter-actions','ボスの はなしを きく').click()
+    byText('chapter-actions','たいけつに すすむ').click()
     touch('joy','pointerdown',1,50,7)
     step(119)
     touch('joy','pointerup',1)
@@ -99,6 +114,7 @@ test('real game flow creates three slots, moves, defeats the first boss, travels
       step(23)
     }
     assert.equal(get('charge').value,100)
+    step(15)
     const bossHp=get('bosshp').value
     get('special').click()
     step(24)
@@ -108,7 +124,7 @@ test('real game flow creates three slots, moves, defeats the first boss, travels
     step(9)
     touch('joy','pointerup',7)
     assert.ok(Math.hypot(view.x-start.x,view.z-start.z)>.42,'movement resumes while the effect falls')
-    step(8)
+    step(14)
     assert.ok(get('bosshp').value<bossHp,'the falling effect applies damage')
     get('auto').click()
     let warned=false
@@ -134,7 +150,7 @@ test('real game flow creates three slots, moves, defeats the first boss, travels
     step(50)
     assert.equal(get('chapter-kicker').textContent,'しま クリア！')
     byText('chapter-actions','おんがくの島へ しゅっぱつ').click()
-    assert.equal(get('chapter-title').textContent,'おんがくの島')
+    assert.equal(plain(get('chapter-title')),'おんがくの島')
     get('chapter-actions').children[0].click()
     step(6)
     assert.equal(get('island').textContent,'おんがくの島')
@@ -142,7 +158,7 @@ test('real game flow creates three slots, moves, defeats the first boss, travels
     byText('menu-body','せってい').click()
     byText('menu-body','タイトルへ').click()
     get('slot-list').children[1].click()
-    assert.equal(get('chapter-title').textContent,'はじまりの島')
+    assert.equal(plain(get('chapter-title')),'はじまりの島')
     get('chapter-actions').children[0].click()
     step(6)
     assert.equal(get('island').textContent,'はじまりの島')
@@ -210,6 +226,9 @@ test('real game flow creates three slots, moves, defeats the first boss, travels
       step(1)
       assert.equal(view.mode,mode)
     }
+    key('keydown','s')
+    step(10)
+    key('keyup','s')
     const beforeFlick=view.x
     touch('joy','pointerdown',26,50,50)
     touch('joy','pointermove',26,106,50,ms+75)

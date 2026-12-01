@@ -1,16 +1,3 @@
-// Original themes arranged for plucked strings, a soft lead, and a low pedal.
-const field={
-  step:.23,
-  melody:[7,null,9,11,12,null,11,9,4,null,7,9,11,null,7,null,
-    5,null,9,12,14,null,12,9,7,5,4,2,0,null,null,null],
-  chords:[[0,4,7,11],[-3,0,4,7],[-7,-3,0,4],[-5,-1,2,5]]
-}
-const battle={
-  step:.16,
-  melody:[7,7,10,12,14,null,12,10,8,8,12,15,17,null,15,12,
-    14,14,12,10,7,5,3,5,7,null,10,9,5,2,7,null],
-  chords:[[0,3,7,10],[-4,0,3,7],[-2,2,5,9],[-5,-1,2,5]]
-}
 const cues={
   hit:[110,'triangle',[7,0,-8],.044,.13],staff:[392,'sine',[0,5,12],.048,.21],
   roll:[190,'triangle',[8,3,-3],.035,.11],find:[392,'sine',[0,4,7,12],.07,.31],
@@ -22,8 +9,8 @@ const cues={
   lightning:[255,'square',[15,3,14,1],.043,.10],impact:[82,'sine',[12,5,0],.05,.22],
   charge:[330,'sine',[0,5,7],.10,.14]
 }
-export function soundEngine() {
-  let ctx,music,effects,last=0,beat=0,theme,levels=[.4,.7],pending=null
+export function soundEngine(tracks) {
+  let ctx,music,effects,channels=[],theme=-1,levels=[.4,.7],pending=null
   function note(step,start,length,gain,bus,type='triangle',base=261.63) {
     if(!ctx||ctx.state!=='running')return
     const source=ctx.createOscillator(),envelope=ctx.createGain()
@@ -53,8 +40,14 @@ export function soundEngine() {
           const mix=ctx.createDynamicsCompressor()
           music.connect(mix);effects.connect(mix);mix.connect(ctx.destination)
           music.gain.value=levels[0];effects.gain.value=levels[1]
-          last=0
+          channels=tracks.map(track=>{
+            const gain=ctx.createGain()
+            gain.gain.value=0
+            ctx.createMediaElementSource(track).connect(gain).connect(music)
+            return gain
+          })
         }
+        for(const track of tracks)if(track.paused)void track.play().catch(()=>{})
         if(ctx.state==='running')return Promise.resolve()
         pending??=Promise.resolve(ctx.resume()).catch(()=>{}).finally(()=>{pending=null})
         return pending
@@ -64,21 +57,10 @@ export function soundEngine() {
     play,
     attack:play,
     tick(active,boss) {
-      if(!active||!ctx||ctx.state!=='running')return
-      const score=boss?battle:field,now=ctx.currentTime
-      if(theme!==score||last<now-.45){if(theme!==score)beat=0;theme=score;last=now}
-      while(last<now+.08){
-        const n=beat++%score.melody.length,lead=score.melody[n],chord=score.chords[Math.floor(n/8)]
-        const start=Math.max(now,last)
-        if(lead!=null){
-          note(lead,start,boss?.29:.49,.10,music,'triangle')
-          note(lead+12,start+.013,.16,.023,music,'sine')
-        }
-        note(chord[[0,2,1,3][n%4]]+5,start,.31,.044,music,'sine')
-        if(n%4===0)note(chord[0]-12,start,.61,.12,music,'triangle')
-        if(n%8===0)for(const tone of chord)note(tone-5,start,.94,.034,music,'sine')
-        last+=score.step
-      }
+      const next=!active?-1:boss?1:0
+      if(!ctx||theme===next)return
+      theme=next
+      for(const [i,channel] of channels.entries())channel.gain.setTargetAtTime(i===theme?1:0,ctx.currentTime,.19)
     }
   }
 }

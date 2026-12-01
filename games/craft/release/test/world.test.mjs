@@ -184,3 +184,20 @@ test('bosses allow ordinary attacks to charge specials even on overleveled saves
     assert.ok(bossDamage(1e6,100,boss.armor,boss.hp,true)>bossDamage(1e6,100,boss.armor,boss.hp))
   }
 })
+
+test('all six islands have two or three solvable clues before the boss',async()=>{
+  const {islandClues,storyPuzzles,mazeWalls,blocksStep,puzzleSolved}=await import('../src/world.mjs')
+  const answers=[[0,2,1],[0,1,2],[0,3],[1,0,2],[2,0,1,2],[2,1,3,0]]
+  for(const [index,clues] of islandClues.entries()){
+    assert.equal(clues.length+1,index<3?2:3)
+    assert.ok(puzzleSolved(clues[0],answers[index]))
+    for(const clue of clues){
+      assert.ok(clue.z>-19.35)
+      assert.ok(!mazeWalls(index).some(wall=>blocksStep(wall,clue.x,clue.z)))
+    }
+    assert.ok(storyPuzzles[index])
+  }
+  assert.ok(puzzleSolved(islandClues[3][1],[1,1,2]))
+  assert.ok(puzzleSolved(islandClues[4][1],[1,3]))
+  assert.ok(puzzleSolved(islandClues[5][1],[0,1,2,1,0]))
+})
