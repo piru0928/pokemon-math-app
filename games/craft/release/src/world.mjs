@@ -20,9 +20,9 @@ export const friends = [
 export const skills = [
   {name:'レインボースター',level:1,color:0xffcb68,effect:'star',shape:'strike',range:6,power:3.8,stun:.55,detail:'近い敵 1体に 星を 落として、ひるませる'},
   {name:'ハートシャワー',level:5,color:0xff799e,effect:'heart',shape:'circle',range:3.6,power:1.8,heal:.5,detail:'近くの 敵を 攻撃し、HPを 半分 回復'},
-  {name:'ゆめかわバブル',level:10,color:0x85d9ff,effect:'bubble',shape:'cone',range:7,power:2.65,slow:4,detail:'前方に 泡を 広げ、当たった 敵を ゆっくりにする'},
+  {name:'ゆめかわバブル',level:10,color:0x85d9ff,effect:'bubble',shape:'cone',range:7,power:2.65,slow:4,detail:'前方に 空から 泡を 降らせ、当たった 敵を 遅くする'},
   {name:'ミラクルフラワー',level:15,color:0xa8e87e,effect:'flower',shape:'garden',range:6,power:3.5,stun:1.5,detail:'前方に 花畑を 作って 敵の 動きを 止める'},
-  {name:'ミラクルレインボー',level:20,color:0xe79bff,effect:'rainbow',shape:'beam',range:10,power:5.4,detail:'まっすぐ 長い 虹の 光で、並んだ 敵を 貫く'}
+  {name:'ミラクルレインボー',level:20,color:0xe79bff,effect:'rainbow',shape:'beam',range:10,power:5.4,detail:'空から 虹色の 光が 降り、前方に 並んだ 敵を 貫く'}
 ]
 export function skillArea(skill,origin,facing) {
   const [x,z]=facing
@@ -66,6 +66,8 @@ export const pets = [...islands.map((i,n)=>({name:i.theme==='flower'?'ぷるる'
 export const bonuses = [25,50,75,100]
 export const MAX_HP = level => 100+level*12
 export const power = state => 18+state.level*7+state.gear*17
+export const normalDamage = raw => raw*.68
+export const chargePerHit = boss => boss?40:34
 export const clamp = (value,min,max) => Math.min(max,Math.max(min,value))
 export const record = (state, id) => {
   if (!state.log.includes(id)) state.log.push(id)

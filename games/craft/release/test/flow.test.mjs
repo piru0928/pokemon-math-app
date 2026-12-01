@@ -87,11 +87,27 @@ test('real game flow creates three slots, moves, defeats the first boss, travels
     byText('menu-body','こたえを たしかめる').click()
     assert.deepEqual(data(1).gates,[0])
     touch('joy','pointerdown',1,50,7)
-    step(99)
+    step(119)
     touch('joy','pointerup',1)
     step(20)
     assert.deepEqual(data(1).cleared,[])
-    for(let burst=0;burst<9;burst++){get('attack').click();step(23)}
+    for(let burst=0;burst<5&&get('charge').value<100;burst++){
+      get('attack').click()
+      step(23)
+    }
+    assert.equal(get('charge').value,100)
+    const bossHp=get('bosshp').value
+    get('special').click()
+    step(24)
+    assert.equal(get('bosshp').value,bossHp,'special damage waits for the visible impact')
+    const start={...view}
+    touch('joy','pointerdown',7,94,50)
+    step(9)
+    touch('joy','pointerup',7)
+    assert.ok(Math.hypot(view.x-start.x,view.z-start.z)>.42,'movement resumes while the effect falls')
+    step(8)
+    assert.ok(get('bosshp').value<bossHp,'the falling effect applies damage')
+    for(let burst=0;burst<10&&!data(1).cleared.length;burst++){get('attack').click();step(23)}
     assert.deepEqual(data(1).cleared,[0])
     assert.deepEqual(data(1).rescued,[0,1,2])
     step(50)

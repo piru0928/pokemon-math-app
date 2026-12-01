@@ -3,7 +3,7 @@ import {weaponIcon,techniqueIcon,gearIcon,menuIcon,setIcon} from './icons.mjs'
 import {bookArt} from './book-art.mjs'
 import * as art from './art.mjs'
 import {soundEngine} from './audio.mjs'
-import {terrainHeight,bossDamage,skillArea,skillHits,bossProfiles,islandMazes,mazeWalls,blocksStep,storyPuzzles,rotatePipe,pipeReach,puzzleSolved,trails,islands,materials,friends,skills,slots,recipes,seasonAt,pets,bonuses,collectionSize,collectionEntries,discoveries,wearParts,patterns,insideAttack,claim,record,MAX_HP,power,clamp,defeat,deposit,gainXP,rollVoyage,awardEgg,walkEggs} from './world.mjs'
+import {normalDamage,chargePerHit,terrainHeight,bossDamage,skillArea,skillHits,bossProfiles,islandMazes,mazeWalls,blocksStep,storyPuzzles,rotatePipe,pipeReach,puzzleSolved,trails,islands,materials,friends,skills,slots,recipes,seasonAt,pets,bonuses,collectionSize,collectionEntries,discoveries,wearParts,patterns,insideAttack,claim,record,MAX_HP,power,clamp,defeat,deposit,gainXP,rollVoyage,awardEgg,walkEggs} from './world.mjs'
 import {fresh,load,save} from './save.mjs'
 
 const get=id=>document.getElementById(id)
@@ -453,13 +453,14 @@ function startGame({scene,draw,project,portrait}) {
   }
   function hit(enemy,amount,charged=true) {
     if(enemy.hp<=0)return
+    if(charged)amount=normalDamage(amount)
     if(enemy.boss&&mode==='island')amount=bossDamage(amount,state.level,bossProfiles[island].armor,enemy.max,!charged)
     if(state.level===100&&(mode==='secret'||mode==='season')) amount=enemy.hp
     enemy.hp-=amount;enemy.flash=.22
     const impact=enemy.model.root.position
     burst(impact,charged?0xffdb80:0xffaade,charged?'spark':'star',charged?4:7)
     floating(enemy.model.root.position,amount)
-    if(charged)state.charge=Math.min(100,state.charge+(enemy.boss?28:21))
+    if(charged)state.charge=Math.min(100,state.charge+chargePerHit(enemy.boss))
     if(enemy.hp>0)return
     enemy.fall={t:0,scale:enemy.model.root.scale.x}
     for(const m of enemy.warnings??[])art.remove(m)
@@ -585,59 +586,88 @@ function startGame({scene,draw,project,portrait}) {
     if(!ready()||action?.type==='roll'||action?.type==='special')return
     if(state.charge<100){toast('てきに あてて ゲージを ためよう');return}
     const skill=skills[state.skill]
-    state.charge=0;invincible=.9
-    audio.play(skill.effect)
-    const origin=heroAt().clone(), facing=face
-    const visible=enemies.filter(e=>e.hp>0&&reachable(e)&&skillHits(skill,origin,facing,e.model.root.position)&&clearTrail(origin,e.model.root.position))
-    const targets=skill.shape==='strike'?visible.sort((a,b)=>dist(a.model.root.position)-dist(b.model.root.position)).slice(0,1):visible
-    cutin={t:0,skill,duration:skill.shape==='beam'?2.85:2.3,origin,facing,target:targets[0]?.model.root.position.clone()}
+    state.charge=0
+    invincible=Math.max(invincible,.38)
+    const origin=heroAt().clone(), facing=[...face]
+    cutin={t:0,skill,origin,facing,damage:power(state)*skill.power*(state.inventory['ひっさつの石']?1.2:1)}
     get('cutin').classList.remove('field-cutin')
-    resetInput()
     get('cutin').querySelector?.('span')?.replaceChildren(skill.name+'！')
     get('cutin').hidden=false
-    action={type:'special',t:0,life:.35}
-    for(const e of targets){
-      e.slow=Math.max(e.slow,skill.slow??0)
-      e.stun=Math.max(e.stun,skill.stun??0)
-      hit(e,power(state)*skill.power*(state.inventory['ひっさつの石']?1.2:1),false)
-    }
-    if(skill.heal)state.hp=Math.min(MAX_HP(state.level),state.hp+MAX_HP(state.level)*skill.heal)
+    action=null
+    audio.play(skill.effect)
     persist()
   }
-  function showSkillField({skill,origin,facing,target}) {
+  function showSkillField({skill,origin,facing,damage}) {
     const zone=skillArea(skill,origin,facing)
-    const add=(mesh,life=.9,vx=0,vz=0,vy=0)=>effects.push({mesh,life,max:life,vx,vz,vy})
+    const within=enemy=>enemy.hp>0&&reachable(enemy)&&skillHits(skill,origin,facing,enemy.model.root.position)
+      &&clearTrail(origin,enemy.model.root.position)
+    const struck=new Set()
+    const apply=enemy=>{
+      if(enemy.hp<=0||struck.has(enemy))return
+      struck.add(enemy)
+      enemy.slow=Math.max(enemy.slow,skill.slow??0)
+      enemy.stun=Math.max(enemy.stun,skill.stun??0)
+      hit(enemy,damage,false)
+    }
+    const add=(mesh,life=.9,vy=0)=>effects.push({mesh,life,max:life,vx:0,vz:0,vy})
     const particle=(x,y,z,type=skill.effect,color=skill.color)=>art.particle(area,x,ground(x,z)+y,z,color,type)
+    function impact(point,radius) {
+      for(const enemy of enemies){
+        const at=enemy.model.root.position
+        if(within(enemy)&&Math.hypot(at.x-point.x,at.z-point.z)<radius)apply(enemy)
+      }
+    }
+    function fall(mesh,from,to,duration,complete){
+      effects.push({mesh,life:duration,max:duration,vx:0,vz:0,vy:0,track:(actor,t)=>{
+        actor.position.y=from+(to-from)*t*t
+      },complete})
+    }
+    const candidates=enemies.filter(within)
     if(skill.shape==='strike'){
-      const point=target??{x:origin.x+facing[0]*2,z:origin.z+facing[1]*2}
-      const falling=particle(point.x,3.8,point.z)
-      falling.scale.setScalar(2.7)
-      add(falling,.65,0,0,-5.5)
-      add(fieldWarning({...point,radius:1.4},skill.color))
-      burst(point,skill.color,'star',15)
-    }else if(skill.shape==='cone'){
-      const angle=Math.atan2(...facing)
-      for(let i=-3;i<=3;i++){
-        const a=angle+i*.20
-        add(particle(origin.x+Math.sin(a),.45,origin.z+Math.cos(a)),.92,Math.sin(a)*6,Math.cos(a)*6,.45)
+      const target=candidates.sort((a,b)=>Math.hypot(a.model.root.position.x-origin.x,a.model.root.position.z-origin.z)
+        -Math.hypot(b.model.root.position.x-origin.x,b.model.root.position.z-origin.z))[0]
+      const point=target?.model.root.position.clone()??{x:origin.x+facing[0]*2,z:origin.z+facing[1]*2}
+      const mesh=particle(point.x,4.4,point.z)
+      mesh.scale.multiplyScalar(2.7)
+      const y=ground(point.x,point.z)
+      fall(mesh,y+4.4,y+.55,.31,()=>{
+        burst(point,skill.color,'star',15)
+        if(target&&within(target)&&Math.hypot(target.model.root.position.x-point.x,target.model.root.position.z-point.z)<1.7)apply(target)
+      })
+    }else if(skill.shape==='cone'||skill.shape==='beam'){
+      const rainbow=skill.shape==='beam'
+      const colors=[0xff7d9f,0xffc16b,0x95d9ac,0x82c9ff,0xc99de7]
+      const points=candidates.map(e=>e.model.root.position.clone())
+      for(let n=0;n<(rainbow?8:11);n++){
+        const d=skill.range*(n+1)/(rainbow?9:12)
+        const spread=rainbow?((n%3)-1)*.84:Math.sin(n*2.4)*d*.43
+        points.push({x:origin.x+facing[0]*d+facing[1]*spread,z:origin.z+facing[1]*d-facing[0]*spread})
       }
-    }else if(skill.shape==='beam'){
-      const beamColors=[0xff7d9f,0xffc16b,0x95d9ac,0x82c9ff,0xc99de7]
-      for(const [i,color] of beamColors.entries()){
-        const offset=(i-2)*.28
-        const from={x:origin.x+facing[1]*offset,z:origin.z-facing[0]*offset,y:origin.y+1.05}
-        const to={x:from.x+facing[0]*skill.range,z:from.z+facing[1]*skill.range}
-        to.y=ground(to.x,to.z)+1.05
-        const beam=art.energy(area,from,to,color,.17)
-        effects.push({mesh:beam,life:1.95,max:1.95,vx:0,vz:0,vy:0,energy:true})
+      for(const [i,p] of points.entries()){
+        const y=ground(p.x,p.z)
+        const color=rainbow?colors[i%colors.length]:skill.color
+        const height=rainbow?6.9+(i%3)*.85:3.8+(i%4)*.65
+        const mesh=rainbow
+          ?art.energy(area,{x:p.x,y:y+height,z:p.z},{x:p.x,y:y+height+2.25,z:p.z},color,.21)
+          :particle(p.x,height,p.z,'bubble',color)
+        if(!rainbow)mesh.scale.multiplyScalar(1.45)
+        fall(mesh,y+height,y+.33,(rainbow?.34:.26)+(i%4)*.07,()=>{
+          impact(p,rainbow?1.48:1.6)
+          burst(p,color,rainbow?'star':'bubble',rainbow?7:4)
+          if(rainbow){
+            const column=art.energy(area,{x:p.x,y:y+.25,z:p.z},{x:p.x,y:y+3.65,z:p.z},color,.19)
+            effects.push({mesh:column,life:.47,max:.47,vx:0,vz:0,vy:0,energy:true})
+          }
+        })
       }
-      for(let i=1;i<10;i++)add(particle(origin.x+facing[0]*i,.5,origin.z+facing[1]*i,'star'),1.2,0,0,.8)
     }else{
       add(fieldWarning(zone,skill.color))
       for(let i=0;i<12;i++){
         const a=i*2.4,r=Math.sqrt((i+1)/12)*zone.radius*.88
-        add(particle(zone.x+Math.sin(a)*r,.3,zone.z+Math.cos(a)*r),1.05,0,0,skill.shape==='circle'?1.1:.18)
+        add(particle(zone.x+Math.sin(a)*r,.3,zone.z+Math.cos(a)*r),1.05,skill.shape==='circle'?1.1:.18)
       }
+      candidates.forEach(apply)
+      if(skill.heal){state.hp=Math.min(MAX_HP(state.level),state.hp+MAX_HP(state.level)*skill.heal);persist()}
     }
   }
   function travel() {
@@ -1296,16 +1326,16 @@ function startGame({scene,draw,project,portrait}) {
     }
     if(cutin){
       cutin.t+=dt
-      if(cutin.t>=.77&&!cutin.field){
-        cutin.field=true
-        get('cutin').classList.add('field-cutin')
-        showSkillField(cutin)
+      if(cutin.t>=.54){
+        const cast=cutin
+        cutin=null
+        get('cutin').hidden=true
+        showSkillField(cast)
       }
-      if(cutin.t>=cutin.duration){cutin=null;get('cutin').hidden=true}
     }
-    if(cutin&&!cutin.field&&portrait)portrait(cutin.t/.77,cutin.skill.color,{...state.outfit,...state.override})
+    if(cutin&&portrait)portrait(cutin.t/.54,cutin.skill.color,{...state.outfit,...state.override})
     else draw(heroAt().x,heroAt().z,dt,mode==='title',angle,viewMode,hero.root,
-      viewMode===1?[Math.sin(firstLook??0),Math.cos(firstLook??0)]:face,Boolean(cutin))
+      viewMode===1?[Math.sin(firstLook??0),Math.cos(firstLook??0)]:face,false)
     requestAnimationFrame(frame)
   }
   enter(0,'title');slotsUI();requestAnimationFrame(frame)
