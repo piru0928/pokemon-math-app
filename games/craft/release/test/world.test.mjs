@@ -166,3 +166,21 @@ test('six bosses have separate early and late attack sets',async()=>{
   assert.equal(new Set(bossProfiles.map(p=>p.hp)).size,6)
   assert.ok(bossProfiles.every(p=>p.moves.join(',')!==p.fierce.join(',')))
 })
+
+
+test('islands rise from their shore and have different slopes',async()=>{
+  const {terrainHeight}=await import('../src/world.mjs')
+  islands.forEach((_,i)=>{
+    assert.equal(terrainHeight(i,0,10),0)
+    assert.ok(terrainHeight(i,0,-26)>terrainHeight(i,0,-8))
+    assert.notEqual(terrainHeight(i,-15,-27),terrainHeight(i,15,-27))
+    assert.equal(terrainHeight(i,30,-18),0)
+  })
+})
+test('bosses allow ordinary attacks to charge specials even on overleveled saves',async()=>{
+  const {bossDamage,bossProfiles}=await import('../src/world.mjs')
+  for(const boss of bossProfiles){
+    assert.ok(bossDamage(1e6,100,boss.armor,boss.hp)*4<boss.hp)
+    assert.ok(bossDamage(1e6,100,boss.armor,boss.hp,true)>bossDamage(1e6,100,boss.armor,boss.hp))
+  }
+})

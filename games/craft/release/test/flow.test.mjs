@@ -39,7 +39,7 @@ test('real game flow creates three slots, moves, defeats the first boss, travels
   globalThis.setTimeout=()=>0
   let frames=[],view
   globalThis.requestAnimationFrame=fn=>{frames.push(fn)}
-  globalThis.testGraphics={scene:new Scene(),draw(x,z,_dt,_title,angle){view={x,z,angle}},project(){return [50,50]}}
+  globalThis.testGraphics={scene:new Scene(),draw(x,z,_dt,_title,angle,mode,actor){view={x,z,angle,mode,y:actor.position.y}},project(){return [50,50]}}
   const hook=registerHooks({load(url,context,next){
     const result=next(url,context)
     if(url.endsWith('/art.mjs')) {
@@ -74,6 +74,7 @@ test('real game flow creates three slots, moves, defeats the first boss, travels
     touch('joy','pointerdown',1,50,7)
     step(152)
     touch('joy','pointerup',1)
+    assert.ok(view.y>1,'walking into the maze should climb the hill')
     step(5)
     get('interact').click()
     assert.equal(get('menu-title').textContent,'にんじんの 石板')
@@ -167,8 +168,11 @@ test('real game flow creates three slots, moves, defeats the first boss, travels
     assert.equal(get('joy').captures.size,0)
     step(2)
     assert.equal(view.x,stoppedX,'losing focus releases movement')
-    get('camera').click()
-    step(1)
+    for(const mode of [1,2,0]){
+      get('camera').click()
+      step(1)
+      assert.equal(view.mode,mode)
+    }
     const beforeFlick=view.x
     touch('joy','pointerdown',26,50,50)
     touch('joy','pointermove',26,106,50,ms+75)

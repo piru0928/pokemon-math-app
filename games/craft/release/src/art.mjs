@@ -1,4 +1,5 @@
 import * as T from './three.module.min.mjs'
+import {terrainHeight} from './world.mjs'
 import {wildlifeMeshes} from './quaternius.mjs'
 import {monsterMeshes} from './monsters.mjs'
 const sphere = new T.SphereGeometry(1,20,14)
@@ -705,7 +706,19 @@ export function terrain(parent,data,index,mode,season) {
   const expanded=mode==='island'
   block(group,0xbd8869,0,-.42,expanded?-8:-2,expanded?55.8:25.8,.5,expanded?52:34)
   block(group,0xf6d7a1,0,-.21,expanded?-8:-2,expanded?56:26,.23,expanded?52:34)
-  block(group,ground,0,-.105,expanded?-8:-2,expanded?54:24,.21,expanded?50:32)
+  if(expanded){
+    const geometry=new T.PlaneGeometry(54,50,72,66).rotateX(-Math.PI/2).translate(0,0,-8)
+    const points=geometry.attributes.position
+    for(let i=0;i<points.count;i++)points.setY(i,terrainHeight(index,points.getX(i),points.getZ(i)))
+    geometry.computeVertexNormals()
+    group.add(new T.Mesh(geometry,material(ground)))
+    // Stone bands at the raised banks give the slopes depth from side angles.
+    for(const side of [-1,1])for(let z=-30;z<=4;z+=3){
+      const y=terrainHeight(index,side*24,z)
+      block(group,0x9c8f73,side*24,y-.18,z,.65,.34,2.45)
+    }
+  }else block(group,ground,0,-.105,-2,24,.21,32)
+  const firstProp=group.children.length
   for(let i=0;i<(expanded?64:43);i++){
     const x=(random()-.5)*(expanded?52:22),z=expanded?-32+random()*48:-17+random()*30
     block(group,i%2===0?ground:0x99bd83,x,.006,z,.38+random()*.7,.012,.48)
@@ -717,8 +730,8 @@ export function terrain(parent,data,index,mode,season) {
   }
   if(underground) {
     for(let i=0;i<8;i++) prism(group,data.accent,(i%2===0?-1:1)*(8+random()*2),.7,-15+i*3,.85,1.4,.85)
-    furniture(group,mode==='deep'?'沈没船':'石のランプ',-5,-7,data.accent)
-    furniture(group,'海底遺跡',6,-11,0x7b8caa)
+    furniture(group,mode==='deep'?'沈没船':'石のランプ',-5,-7,data.accent).userData.landmark='wreck'
+    furniture(group,'海底遺跡',6,-11,0x7b8caa).userData.landmark='ruins'
   }else{
     for(const [x,z] of data.landmarks){
       if(data.theme==='flower')resource(group,0,x,z)
@@ -739,14 +752,17 @@ export function terrain(parent,data,index,mode,season) {
     tile.rotation.y=i*.46
   }
   if(expanded) {
-    wildlife(group,'fox',-8,7,.58)
-    wildlife(group,'deer',14,-6,-.6)
+    wildlife(group,'fox',-8,7,.58).userData.animal='fox'
+    wildlife(group,'deer',14,-6,-.6).userData.animal='deer'
     for(const side of [-1,1])for(let i=0;i<4;i++){
       const x=side*(14+i*.9),z=-3-i*8
       resource(group,0,x,z)
       for(let j=0;j<3;j++)tulip(group,x-side*(j+1),z+1.2,data.accent)
     }
     furniture(group,'看板',0,-30,data.accent).userData.landmark='lookout'
+  }
+  if(expanded)for(const model of group.children.slice(firstProp)){
+    model.position.y+=terrainHeight(index,model.position.x,model.position.z)
   }
   return group
 }
@@ -769,7 +785,7 @@ export function view(canvas) {
   const scene=new T.Scene()
   scene.background=new T.Color(0xa8dfdf)
   scene.fog=new T.FogExp2(0xb4e3df,.023)
-  const camera=new T.PerspectiveCamera(44,1,.1,100)
+  const camera=new T.PerspectiveCamera(44,1,.09,270)
   const renderer=new T.WebGLRenderer({canvas,antialias:true})
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.5))
   renderer.outputColorSpace=T.SRGBColorSpace
@@ -806,11 +822,29 @@ export function view(canvas) {
     star.rotation.z=a
   }
   const heroPortrait=character(portraitScene,{})
-  return {scene,camera,draw(x,z,dt,title=false,angle=0,overhead=false) {
-    point.set(x+(title?4:Math.sin(angle)*(overhead?9:13)),title?5.6:overhead?29:22,z+(title?7:Math.cos(angle)*(overhead?9:13)))
-    camera.position.lerp(point,Math.min(1,dt*6))
-    camera.lookAt(x-Math.sin(angle)*3.7,0,z-(title?1.2:Math.cos(angle)*3.7))
+  return {scene,camera,draw(x,z,dt,title=false,angle=0,viewMode=0,actor=null,gaze=[0,-1],wide=false) {
+    const y=actor?.position.y??0
+    const first=!title&&viewMode===1&&!wide, map=!title&&viewMode===2&&!wide
+    const altitude=map?Math.max(84,75/Math.max(.38,camera.aspect)):(wide?30:22)
+    camera.fov=first?61:44
+    camera.updateProjectionMatrix()
+    if(first){
+      camera.position.set(x+gaze[0]*.14,y+1.52,z+gaze[1]*.14)
+      camera.lookAt(x+gaze[0]*9,y+1.16,z+gaze[1]*9)
+    }else if(map){
+      camera.position.set(0,altitude,1.5)
+      camera.lookAt(0,0,-8)
+    }else{
+      point.set(x+(title?4:Math.sin(angle)*13),title?5.6:y+altitude,z+(title?7:Math.cos(angle)*13))
+      camera.position.lerp(point,Math.min(1,dt*6))
+      camera.lookAt(x-Math.sin(angle)*3.7,y,z-(title?1.2:Math.cos(angle)*3.7))
+    }
+    if(actor)actor.visible=!first
+    const oldFog=scene.fog
+    if(map)scene.fog=null
     renderer.render(scene,camera)
+    scene.fog=oldFog
+    if(actor)actor.visible=true
   }, portrait(progress,color,appearance) {
     portraitScene.background=new T.Color(color).lerp(new T.Color(0x292a58),.68)
     heroPortrait.sword.visible=false
@@ -836,7 +870,7 @@ export function view(canvas) {
 export function remove(object) {
   object.removeFromParent()
   object.traverse(child=>{
-    if(child.geometry && ![...wildlifeGeometry.values()].some(parts=>parts.some(p=>p.geometry===child.geometry)) && ![sphere,cube,cone,crystal,cylinder,disc,starGeometry,eyewear,swipeGeometry,rabbitSkull,rabbitEar,coatShape,whiskerGeometry].includes(child.geometry)) child.geometry.dispose()
+    if(child.geometry && ![...wildlifeGeometry.values()].some(parts=>parts.some(p=>p.geometry===child.geometry)) && ![sphere,cube,cone,crystal,cylinder,disc,starGeometry,eyewear,swipeGeometry,rabbitSkull,rabbitEar,coatShape,whiskerGeometry,energyTube].includes(child.geometry)) child.geometry.dispose()
     if(child.material && child.material.isMeshBasicMaterial) child.material.dispose()
   })
 }
@@ -1035,4 +1069,22 @@ export function bossCostume(model,index) {
     for(const side of [-1,1])oval(body,0xc95473,side*.42,.87,.09,.22,.13,.23)
     prism(body,0xffdb95,0,.76,.38,.13,.2,.065)
   }
+}
+
+const energyTube=new T.CylinderGeometry(1,1,1,12)
+export function energy(parent,from,to,color,radius=.24) {
+  const start=new T.Vector3(from.x,from.y??0,from.z)
+  const end=new T.Vector3(to.x,to.y??0,to.z)
+  const delta=end.clone().sub(start)
+  const root=joint(parent,start.x,start.y,start.z)
+  root.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),delta.clone().normalize())
+  const make=(c,opacity,size)=>{
+    const mesh=new T.Mesh(energyTube,new T.MeshBasicMaterial({color:c,transparent:true,opacity,depthWrite:false}))
+    mesh.position.y=delta.length()/2
+    mesh.scale.set(size,delta.length(),size)
+    root.add(mesh)
+  }
+  make(color,.6,radius*1.49)
+  make(0xfff2d3,.97,radius*.51)
+  return root
 }

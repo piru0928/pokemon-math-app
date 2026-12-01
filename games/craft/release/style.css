@@ -209,3 +209,8 @@ progress { accent-color:#569363; height:.65em; width:100% }
 #cutin.field-cutin .cutin-flare {opacity:0;visibility:hidden}
 .skill-choice {display:grid;grid-template-columns:1fr;gap:4px}
 .skill-choice p {text-align:center;font-size:.78rem;color:#435e4f}
+
+#travel .tool-label {font-size:.61rem;white-space:normal;line-height:1.11}
+@media(max-width:360px) {
+  #travel .tool-label,#camera .tool-label {max-width:3.9em;font-size:.61rem}
+}

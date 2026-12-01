@@ -216,3 +216,20 @@ export function puzzleSolved(puzzle,value) {
   }
   return value.length===puzzle.solution.length&&value.every((token,i)=>token===puzzle.solution[i])
 }
+
+const hillside=[
+  [1.4,2.1,-.55],[1.1,2.8,.65],[.8,1.75,-.65],
+  [1.8,2.8,.5],[2.15,3.4,-.45],[1.95,3.55,.6]
+]
+export function terrainHeight(index,x,z) {
+  if(Math.abs(x)>27||z>17||z<-33)return 0
+  const [lower,upper,tilt]=hillside[index]
+  const ramp=(from,to)=>clamp((from-z)/(from-to),0,1)
+  const side=clamp((x+18)/36,0,1)
+  const edge=clamp((27-Math.abs(x))/3,0,1)
+  return edge*(lower*ramp(6,-1)+(upper-lower)*ramp(-13,-19)+tilt*(side-.5)*ramp(4,-16))
+}
+export function bossDamage(amount,level,armor,maximum,special=false) {
+  const cap=maximum*(special?.42:level>=65?.135:.21)
+  return Math.min(amount*(1-armor),cap)
+}

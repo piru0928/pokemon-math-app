@@ -36,6 +36,18 @@ export function soundEngine() {
       if(!ctx)return
       notes[id]?.forEach((n,i)=>note(n+variant*2,ctx.currentTime+i*.071,.2,.15,effects,id==='hit'?'triangle':'sine',id==='hit'?110:392))
     },
+    attack(kind) {
+      if(!ctx)return
+      const sounds={
+        beam:{type:'sawtooth',base:130,steps:[0,7,12,19],gap:.10,len:.34},
+        fire:{type:'triangle',base:105,steps:[12,7,3,0],gap:.08,len:.24},
+        lightning:{type:'square',base:255,steps:[15,3,14,1],gap:.043,len:.10},
+        impact:{type:'sine',base:82,steps:[12,5,0],gap:.05,len:.22},
+        charge:{type:'sine',base:330,steps:[0,5,7],gap:.10,len:.14}
+      }
+      const cue=sounds[kind]
+      cue.steps.forEach((n,i)=>note(n,ctx.currentTime+i*cue.gap,cue.len,.09,effects,cue.type,cue.base))
+    },
     tick(active,boss) {
       if(!active||!ctx||ctx.state!=='running'||ctx.currentTime<last)return
       const phrase=songs[boss?1:0], now=ctx.currentTime, n=beat++%phrase.length
