@@ -254,20 +254,21 @@ export function character(parent,{kind='hero',coat=0xbb8966,variant=0,boss=false
   if(rabbit)shapedMesh(head,rabbitSkull,coat,0,.012,.015,.422,.43,.425)
   else if(duck)shapedMesh(head,rabbitSkull,coat,0,.025,.025,.389,.412,.408)
   else oval(head,coat,0,0,0,slime?.84:short?.56:.49,slime?.65:.46,.455)
+  const jacket=joint(body)
   if(!slime) {
     oval(body,coat,0,rabbit?.60:.72,0,rabbit?.246:.385,rabbit?.363:.49,rabbit?.212:.30)
     const clothing=boss?([0x8d505a,0x776587,0x506c6d][variant%3]):storyJackets[variant%storyJackets.length]
     if(rabbit){
-      shapedMesh(body,coatShape,clothing,0,.735,.039,.327,.426,.267)
+      shapedMesh(jacket,coatShape,clothing,0,.735,.039,.327,.426,.267)
       const seam=new T.Color(clothing).offsetHSL(0,-.04,.14).getHex()
       for(const side of [-1,1]){
-        prism(body,seam,side*.105,.964,.258,.069,.125,.023).rotation.z=side*.49
-        oval(body,seam,side*.182,.589,.241,.061,.047,.017).rotation.z=side*.18
+        prism(jacket,seam,side*.105,.964,.258,.069,.125,.023).rotation.z=side*.49
+        oval(jacket,seam,side*.182,.589,.241,.061,.047,.017).rotation.z=side*.18
       }
-      for(let i=0;i<3;i++)oval(body,0xc7a36f,.026,.608+i*.09,.311,.019,.022,.012)
-      oval(body,0xefe0c2,0,1.126,.176,.15,.086,.13)
-      if([2,3,4,5].includes(variant))shapedMesh(body,coatShape,0xf1e2c4,.002,.599,.268,.211,.233,.059)
-    }else stitchedCoat(body,clothing,variant)
+      for(let i=0;i<3;i++)oval(jacket,0xc7a36f,.026,.608+i*.09,.311,.019,.022,.012)
+      oval(jacket,0xefe0c2,0,1.126,.176,.15,.086,.13)
+      if([2,3,4,5].includes(variant))shapedMesh(jacket,coatShape,0xf1e2c4,.002,.599,.268,.211,.233,.059)
+    }else stitchedCoat(jacket,clothing,variant)
     if(rabbit){
       oval(body,0xf7e5cd,0,.46,-.31,.19,.16,.20)
       oval(body,0xfff1de,.025,.51,-.42,.105,.09,.093)
@@ -456,7 +457,7 @@ export function character(parent,{kind='hero',coat=0xbb8966,variant=0,boss=false
       prism(crown,i===1?0xef738e:0xffd679,Math.cos(a)*.25,.24,Math.sin(a)*.25,.093,.22,.093)
     }
   }
-  const legs=[],arms=[]
+  const legs=[],arms=[],sleeves=[]
   if(!slime)for(const sign of [-1,1]) {
     const leg=joint(body,sign*(rabbit?.153:.192),.42,rabbit?-.052:0), arm=joint(body,sign*(rabbit?.329:.378),.98,0)
     oval(leg,coat,0,-.18,.025,rabbit?.121:.15,.224,rabbit?.136:.19)
@@ -465,7 +466,7 @@ export function character(parent,{kind='hero',coat=0xbb8966,variant=0,boss=false
     if(duck)for(let toe=-1;toe<=1;toe++)oval(leg,0xe7ab68,toe*.070,-.297,.249,.043,.044,.075)
     oval(arm,coat,sign*.015,rabbit?-.29:-.176,.018,rabbit?.078:.123,rabbit?.095:.212,rabbit?.085:.135)
     const sleeve=boss?([0x8d505a,0x776587,0x506c6d][variant%3]):storyJackets[variant%storyJackets.length]
-    shapedMesh(arm,coatShape,sleeve,sign*.007,rabbit?-.137:-.086,.025,rabbit?.095:.139,rabbit?.231:.173,rabbit?.104:.144)
+    sleeves.push(shapedMesh(arm,coatShape,sleeve,sign*.007,rabbit?-.137:-.086,.025,rabbit?.095:.139,rabbit?.231:.173,rabbit?.104:.144))
     legs.push(leg)
     arms.push(arm)
   }
@@ -477,14 +478,18 @@ export function character(parent,{kind='hero',coat=0xbb8966,variant=0,boss=false
   block(staff,0x825da9,0,.33,0,.08,.79,.08)
   prism(staff,0xffafe6,0,.8,0,.17,.24,.16)
   const wear=[]
-  const hat=joint(head,0,.59,0)
-  oval(hat,0xffc664,0,0,0,.43,.09,.43)
-  oval(hat,0xf4a36f,0,.09,0,.29,.14,.29)
-  wear.push(hat)
-  wear.push(joint(head,0,.07,.521),joint(body,0,.68,.33),joint(body,0,.77,-.34),joint(body,0,.125,.12),joint(body,0,.33,0))
+  const hat=joint(head,0,.38,.028)
+  const cloth=joint(body)
+  const back=joint(body,0,.72,-.24)
+  wear.push(hat,joint(head,0,.07,.521),cloth,back,joint(body,0,.125,.12),joint(body,0,.33,0))
   block(wear[1],0xffd36e,0,0,0,.54,.105,.08)
-  oval(wear[2],0xf58ca7,0,0,0,.32,.28,.09)
-  block(wear[3],0x6ebbbb,0,0,0,.52,.52,.12)
+  const acorn=joint(hat)
+  oval(acorn,0x738b59,0,0,.016,.36,.061,.32)
+  oval(acorn,0xa77850,0,.062,-.009,.285,.145,.253)
+  oval(acorn,0x6e5440,-.038,.198,-.04,.038,.083,.038).rotation.z=.35
+  shapedMesh(cloth,coatShape,0x9ba8b3,0,.733,.035,.345,.428,.28)
+  shapedMesh(cloth,coatShape,0x566b79,0,.555,.041,.354,.061,.288)
+  for(let i=0;i<3;i++)oval(cloth,0xf5d798,0,.67+i*.104,.32,.029,.029,.012)
   for(const s of [-1,1]) oval(wear[4],0x71c9ce,s*.21,0,0,.171,.14,.214)
   for(let i=0;i<5;i++) prism(wear[5],0xffd777,Math.cos(i*1.256)*.68,0,Math.sin(i*1.256)*.68,.064,.11,.064)
   if(!slime&&!duck&&!frog&&!gardener){
@@ -495,8 +500,30 @@ export function character(parent,{kind='hero',coat=0xbb8966,variant=0,boss=false
       if(colors.has(color))mesh.material=furMaterial(color)
     })
   }
-  const options={}
-  const tiara=joint(hat,0,0,.11)
+  const options={'木の実のぼうし':acorn}
+  const dress=joint(cloth)
+  shapedMesh(dress,coatShape,0xed9297,0,.829,.033,.309,.291,.263)
+  sculpt(dress,cylinder,0xd87599,0,.455,.038,.369,.35,.288)
+  sculpt(dress,cylinder,0xffe0c7,0,.307,.038,.378,.052,.296)
+  oval(dress,0xf6cda3,0,.617,.04,.322,.044,.27)
+  for(const side of [-1,1])oval(dress,0xffe0c7,side*.111,1.027,.202,.123,.038,.107).rotation.z=-side*.23
+  for(let i=0;i<5;i++){
+    const a=i*Math.PI*2/5
+    oval(dress,0xffe7bb,Math.cos(a)*.045,.812+Math.sin(a)*.045,.293,.029,.029,.014)
+  }
+  oval(dress,0xf6b25c,0,.812,.305,.028,.028,.024)
+  options['花のドレス']=dress
+  const backpack=joint(back,0,-.041,-.099)
+  shapedMesh(backpack,coatShape,0x936440,0,0,-.037,.259,.292,.154)
+  shapedMesh(backpack,coatShape,0xc89562,0,.134,-.127,.248,.135,.072)
+  shapedMesh(backpack,coatShape,0xa77348,0,-.093,-.166,.183,.112,.063)
+  block(backpack,0xffd38c,0,.063,-.191,.072,.069,.026)
+  for(const side of [-1,1]){
+    oval(backpack,0x77472e,side*.215,.155,.132,.038,.22,.202).rotation.z=side*.10
+    oval(backpack,0xe1a476,side*.215,-.105,-.135,.02,.133,.03)
+  }
+  options['旅のかばん']=backpack
+  const tiara=joint(hat,0,-.055,.19)
   for(const side of [-1,0,1])prism(tiara,0xffce6a,side*.123,.09+(side===0?.08:0),.12,.066,.139,.06)
   options['星のティアラ']=tiara
   const crown=joint(hat,0,0,.06)
@@ -522,7 +549,7 @@ export function character(parent,{kind='hero',coat=0xbb8966,variant=0,boss=false
   oval(joyFace,0xf79f9c,0,-.026,.019,.052,.025,.009)
   joyFace.visible=false
   castDetails(body,head,profile,ears)
-  return {root,body,head,eyes,arms,legs,sword,staff,wear,slime,ears,options,joyFace,bodyShape:profile?.body??[1,1,1]}
+  return {root,body,head,eyes,arms,legs,sword,staff,wear,slime,ears,options,joyFace,jacket,sleeves,bodyShape:profile?.body??[1,1,1]}
 
 }
 export function animate(model,time,walking=false,action='',elapsed=0) {
@@ -948,7 +975,27 @@ export function fade(object,opacity) {
   })
 }
 
+export function warnActor(model,on) {
+  if(Boolean(model.warning)===Boolean(on))return
+  model.warning=on
+  model.body.traverse(mesh=>{
+    if(!mesh.isMesh)return
+    if(on){
+      mesh.userData.warningMaterial=mesh.material
+      mesh.material=material(0xffe3a1)
+    }else if(mesh.userData.warningMaterial){
+      mesh.material=mesh.userData.warningMaterial
+      delete mesh.userData.warningMaterial
+    }
+  })
+}
 export function dress(model,items) {
+  if(model.jacket)model.jacket.visible=!items['服']
+  model.sleeves?.forEach(mesh=>{
+    mesh.visible=!items['服']||items['服']==='花のドレス'
+    mesh.userData.originalSleeve??=mesh.material
+    mesh.material=items['服']==='花のドレス'?material(0xed9297):mesh.userData.originalSleeve
+  })
   model.wear.forEach((piece,i)=>{
     const name=items[['頭','顔','服','背中','足','エフェクト'][i]]
     piece.visible=Boolean(name)
@@ -960,7 +1007,7 @@ export function dress(model,items) {
     const color=new T.Color().setHSL((seed>>>0)%360/360,.65,.56)
     let n=0
     piece.traverse(mesh=>{
-      if(mesh.isMesh)mesh.material=material(color.clone().offsetHSL(0,0,(n++%2)*.20).getHex())
+      if(mesh.isMesh&&mesh.visible&&!Object.values(model.options).some(option=>option===mesh.parent))mesh.material=material(color.clone().offsetHSL(0,0,(n++%2)*.20).getHex())
     })
   })
 }
@@ -980,7 +1027,7 @@ export function fitting(canvas) {
     renderer.setSize(width,height,false)
     camera.aspect=width/height
     camera.updateProjectionMatrix()
-    camera.position.set(.25,1.46,4.3)
+    camera.position.set(.25,1.46,camera.aspect<1.2?4.9:4.3)
     camera.lookAt(0,1.22,0)
     renderer.render(avatarScene,camera)
   }
@@ -1087,4 +1134,38 @@ export function energy(parent,from,to,color,radius=.24) {
   make(color,.6,radius*1.49)
   make(0xfff2d3,.97,radius*.51)
   return root
+}
+
+export function modelThumbnails(configs) {
+  const images=new Map()
+  if(typeof WebGL2RenderingContext==='undefined')return images
+  let renderer
+  try {
+    renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true})
+    renderer.setSize(144,144)
+    const scene=new T.Scene()
+    scene.background=new T.Color(0xe7e3ca)
+    scene.add(new T.HemisphereLight(0xfff3d1,0x9aaccb,2.6))
+    const key=new T.DirectionalLight(0xfff3df,1.65)
+    key.position.set(3,5,5)
+    scene.add(key)
+    const camera=new T.PerspectiveCamera(36,1,.1,20)
+    for(const [id,config] of configs){
+      const model=character(scene,config)
+      if(config.costume!=null)bossCostume(model,config.costume)
+      model.sword.visible=model.staff.visible=false
+      dress(model,config.items??{})
+      model.root.rotation.y=-.42
+      const eyeLevel=config.kind==='slime'||config.kind==='octopus'?.85:1.16
+      camera.position.set(.12,eyeLevel+.28,4.35)
+      camera.lookAt(0,eyeLevel,0)
+      renderer.render(scene,camera)
+      images.set(id,renderer.domElement.toDataURL('image/webp',.83))
+      remove(model.root)
+    }
+  } finally {
+    renderer?.dispose()
+    renderer?.forceContextLoss()
+  }
+  return images
 }

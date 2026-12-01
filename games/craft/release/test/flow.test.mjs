@@ -86,11 +86,14 @@ test('real game flow creates three slots, moves, defeats the first boss, travels
     }
     byText('menu-body','こたえを たしかめる').click()
     assert.deepEqual(data(1).gates,[0])
+    byText('chapter-actions','ボスの話を聞く').click()
+    byText('chapter-actions','対決へ進む').click()
     touch('joy','pointerdown',1,50,7)
     step(119)
     touch('joy','pointerup',1)
     step(20)
     assert.deepEqual(data(1).cleared,[])
+    const battleStart=ms
     for(let burst=0;burst<5&&get('charge').value<100;burst++){
       get('attack').click()
       step(23)
@@ -107,7 +110,25 @@ test('real game flow creates three slots, moves, defeats the first boss, travels
     assert.ok(Math.hypot(view.x-start.x,view.z-start.z)>.42,'movement resumes while the effect falls')
     step(8)
     assert.ok(get('bosshp').value<bossHp,'the falling effect applies damage')
-    for(let burst=0;burst<10&&!data(1).cleared.length;burst++){get('attack').click();step(23)}
+    get('auto').click()
+    let warned=false
+    for(let turn=0;turn<1400&&!data(1).cleared.length;turn++){
+      const cue=get('bossbar').dataset.warning==='true'
+      if(cue&&!warned){
+        key('keydown','s')
+        get('roll').click()
+        step(15)
+        key('keyup','s')
+        key('keydown','w')
+        step(8)
+        key('keyup','w')
+      }else if(!cue&&get('charge').value===100)get('special').click()
+      warned=cue
+      step(4)
+    }
+    const battleSeconds=(ms-battleStart)/1000
+    assert.ok(battleSeconds>=60,'boss durability allows sustained combat')
+    console.info('First boss, simulated combat:',battleSeconds.toFixed(1),'seconds')
     assert.deepEqual(data(1).cleared,[0])
     assert.deepEqual(data(1).rescued,[0,1,2])
     step(50)
@@ -132,7 +153,7 @@ test('real game flow creates three slots, moves, defeats the first boss, travels
     get('auto').click()
     assert.equal(data(2).automatic,false)
     get('technique').click()
-    assert.equal(get('menu-title').textContent,'ひっさつわざ')
+    assert.equal(get('menu-title').textContent,'技選択')
     assert.ok(byText('menu-body','ハートシャワー　Lv.5').disabled)
     get('menu-close').click()
     key('keydown','a')
