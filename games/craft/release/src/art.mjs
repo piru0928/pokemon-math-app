@@ -120,9 +120,126 @@ function furMaterial(color) {
   }
   return furMaterials.get(color)
 }
+// The rig is shared so the same equipment and actions work for every character.
+// Each entry sets its own proportions and adds a distinct sculpted silhouette.
+const castModels=[
+  {head:[.96,1.06,.96],body:[.95,1.02,.96],ears:[.93,1.05],item:'satchel'},
+  {head:[1.10,.91,1.08],body:[1.10,.91,1.10],ears:[.87,.91],item:'tam'},
+  {head:[.91,1.04,.93],body:[.91,1.07,.92],ears:[1.16,1.02],item:'shawl'},
+  {head:[1.02,.92,1.03],body:[1.07,.89,1.01],ears:[.93,.80],item:'basket'},
+  {head:[1.12,.97,.96],body:[.85,.84,.88],ears:[.63,.73],item:'flower'},
+  {head:[.89,1.00,.97],body:[1.01,1.19,1.07],ears:[1.06,1.12],item:'apron'},
+  {head:[.94,.94,1.02],body:[1.18,.89,1.19],item:'lacy-bonnet'},
+  {head:[.88,1.12,.93],body:[.84,1.16,.98],item:'bonnet'},
+  {head:[1.05,.91,1.08],body:[1.14,.89,1.08],item:'neckcloth'},
+  {head:[1.0,.91,1.11],body:[1.05,.91,1.01],item:'sailor'},
+  {head:[.92,1.06,.93],body:[.93,1.06,.97],item:'mittens'},
+  {head:[1.12,.89,.92],body:[.85,.89,.81],item:'pinafore'},
+  {head:[.93,1.08,1.02],body:[1.05,1.19,1.08],item:'skirt'},
+  {head:[.87,1.08,1.04],body:[.9,1.07,.87],item:'brush-tail'},
+  {head:[1.12,.91,.92],body:[1.13,.94,1.02],item:'seed-bag'},
+  {head:[1.15,.81,.99],body:[.92,.91,1.01],item:'reed'},
+  {head:[.90,1.04,1.15],body:[.82,.98,.88],item:'house-keys'}
+]
+
+function castDetails(body,head,profile,ears) {
+  if(!profile)return
+  head.scale.set(...profile.head)
+  body.scale.set(...profile.body)
+  ears.forEach((ear,i)=>ear.joint.scale.y=profile.ears?.[i]??1)
+  const silk=0xeadcc0
+  switch(profile.item){
+    case 'satchel':
+      oval(body,0x997255,-.286,.67,.065,.094,.151,.153)
+      break
+    case 'tam':
+      oval(head,0xb59b6a,-.08,.536,-.20,.043,.047,.036)
+      oval(body,0xa59766,0,1.02,.255,.127,.055,.055).rotation.z=-.29
+      break
+    case 'shawl':
+      for(const side of [-1,1])shapedMesh(body,coatShape,0xa85262,side*.171,.965,.103,.205,.27,.16).rotation.z=-side*.41
+      oval(body,0xe3be88,0,.921,.296,.045,.048,.031)
+      break
+    case 'basket': {
+      const basket=joint(body,-.337,.49,.284)
+      sculpt(basket,cylinder,0xaf8152,0,0,0,.171,.24,.131).rotation.x=Math.PI
+      const handle=new T.Mesh(eyewear,material(0xa66e4f))
+      handle.position.y=.12; handle.scale.set(1.18,1.42,1.5); basket.add(handle)
+      for(let i=0;i<4;i++)oval(basket,0x8e4b5b,(i-1.5)*.055,.125,.035,.039)
+      break
+    }
+    case 'flower':
+      for(let i=0;i<5;i++){
+        const a=i*Math.PI*2/5
+        oval(head,0xf6e3a6,.17+Math.cos(a)*.045,.32+Math.sin(a)*.045,.257,.043,.037,.027)
+      }
+      oval(head,0xe9a359,.17,.32,.281,.031)
+      break
+    case 'apron':
+      shapedMesh(body,coatShape,0x738a9a,0,.51,-.025,.39,.31,.288)
+      shapedMesh(body,coatShape,silk,0,.544,.258,.265,.31,.106)
+      oval(head,silk,0,.379,-.15,.312,.079,.286)
+      break
+    case 'lacy-bonnet':
+      for(let i=0;i<11;i++){
+        const a=i*Math.PI/10
+        oval(head,silk,Math.cos(a)*.41,.349,-.094+Math.sin(a)*.32,.047,.027,.036)
+      }
+      shapedMesh(body,coatShape,0xeee0cc,0,.55,.26,.256,.30,.085)
+      break
+    case 'bonnet':
+      shapedMesh(body,coatShape,0xaf758a,0,.644,-.183,.391,.333,.115)
+      for(const side of [-1,1])oval(body,0xeac5b8,side*.052,.957,.318,.109,.045,.036).rotation.z=side*.49
+      break
+    case 'neckcloth':
+      shapedMesh(body,coatShape,0xbf8872,0,.994,.192,.239,.112,.138)
+      prism(body,0xcc927b,-.10,.823,.306,.086,.169,.029).rotation.z=.38
+      break
+    case 'sailor':
+      for(const side of [-1,1])prism(body,silk,side*.155,.922,.255,.146,.173,.026).rotation.z=-side*.19
+      oval(body,0x4f6c92,0,.823,.31,.058,.042,.024)
+      break
+    case 'mittens':
+      for(const side of [-1,1])oval(body,0xf0e1c6,side*.352,.55,.053,.105,.104,.106)
+      shapedMesh(body,coatShape,0x87a8a3,0,.974,.20,.208,.089,.126)
+      break
+    case 'pinafore':
+      shapedMesh(body,coatShape,0xf2dfc6,0,.538,.263,.246,.288,.071)
+      for(const side of [-1,1])prism(body,0xbc889b,side*.126,.915,.296,.044,.14,.022)
+      break
+    case 'skirt':
+      shapedMesh(body,coatShape,0x897786,0,.53,-.024,.407,.33,.307)
+      shapedMesh(body,coatShape,0xd7c19d,0,.79,.273,.227,.247,.067)
+      oval(head,0xb7a386,0,.372,-.11,.329,.057,.264)
+      break
+    case 'brush-tail':
+      oval(body,0xb86746,.348,.724,-.467,.268,.696,.214).rotation.z=-.48
+      oval(body,0xdeb183,.524,1.001,-.51,.177,.322,.186).rotation.z=-.48
+      break
+    case 'seed-bag':
+      oval(body,0xa48553,.317,.599,.203,.142,.177,.14)
+      block(body,0x80624f,.134,.843,.301,.054,.42,.045).rotation.z=.64
+      break
+    case 'reed':
+      block(body,0x91734e,.378,.878,.144,.033,.991,.037).rotation.z=-.44
+      oval(body,0x959751,.588,1.332,.157,.066,.147,.037).rotation.z=-.44
+      break
+    case 'house-keys':
+      for(const side of [-1,1]){
+        const key=new T.Mesh(eyewear,material(0xc99e58))
+        key.scale.setScalar(.32)
+        key.position.set(-.222+side*.039,.62,.286)
+        body.add(key)
+        block(body,0xc99e58,-.222+side*.04,.55,.289,.026,.102,.02)
+      }
+      shapedMesh(body,coatShape,silk,0,.589,.26,.191,.216,.051)
+      break
+  }
+}
 export function character(parent,{kind='hero',coat=0xbb8966,variant=0,boss=false}={}) {
   const root=joint(parent), body=joint(root)
   shadow(root,.6)
+  const profile=!boss&&['hero','rabbit','hedgehog','duck','cat','squirrel','frog','mouse'].includes(kind)?castModels[variant]:null
   const rabbit=kind==='rabbit'||kind==='hero'
   const fox=kind==='fox'
   const duck=kind==='duck'
@@ -403,7 +520,8 @@ export function character(parent,{kind='hero',coat=0xbb8966,variant=0,boss=false
   oval(joyFace,0x674050,0,0,0,rabbit?.058:.096,rabbit?.039:.057,.021)
   oval(joyFace,0xf79f9c,0,-.026,.019,.052,.025,.009)
   joyFace.visible=false
-  return {root,body,head,eyes,arms,legs,sword,staff,wear,slime,ears,options,joyFace}
+  castDetails(body,head,profile,ears)
+  return {root,body,head,eyes,arms,legs,sword,staff,wear,slime,ears,options,joyFace,bodyShape:profile?.body??[1,1,1]}
 
 }
 export function animate(model,time,walking=false,action='',elapsed=0) {
@@ -411,7 +529,7 @@ export function animate(model,time,walking=false,action='',elapsed=0) {
   body.position.y=walking?Math.abs(Math.sin(time*10))*.105:Math.sin(time*3)*.028
   body.rotation.set(0,0,0)
   body.position.z=0
-  body.scale.y=slime?1+Math.sin(time*6)*.12:1
+  body.scale.y=slime?1+Math.sin(time*6)*.12:model.bodyShape[1]
   if(model.pack==='bat')body.position.y=.73+Math.sin(time*9)*.25
   head.rotation.y=Math.sin(time*2)*.083
   head.rotation.x=Math.sin(time*2.8)*.055
