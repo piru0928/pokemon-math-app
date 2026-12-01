@@ -31,6 +31,34 @@ function sculpt(parent,geometry,color,x,y,z,sx,sy,sz) {
 const oval = (p,c,x,y,z,sx,sy=sx,sz=sx) => sculpt(p,sphere,c,x,y,z,sx,sy,sz)
 const block = (p,c,x,y,z,sx,sy,sz) => sculpt(p,cube,c,x,y,z,sx,sy,sz)
 const prism = (p,c,x,y,z,sx,sy,sz) => sculpt(p,crystal,c,x,y,z,sx,sy,sz)
+// Shape the silhouettes directly from a continuous surface rather than stacking spheres.
+function shapedSurface(form) {
+  const g=new T.SphereGeometry(1,28,20)
+  const p=g.attributes.position
+  for(let i=0;i<p.count;i++){
+    const [x,y,z]=form(p.getX(i),p.getY(i),p.getZ(i))
+    p.setXYZ(i,x,y,z)
+  }
+  g.computeVertexNormals()
+  return g
+}
+const rabbitSkull=shapedSurface((x,y,z)=>{
+  const taper=1-.26*Math.max(0,z)-.16*Math.max(0,-y)
+  return [x*taper,y-.21*Math.max(0,z),z+.24*Math.max(0,z)**2]
+})
+const rabbitEar=shapedSurface((x,y,z)=>[
+  x*(1-.42*Math.max(0,y))+.17*y*y+.08*y,
+  y,z*(1-.48*Math.max(0,y))-.17*y*y
+])
+const coatShape=shapedSurface((x,y,z)=>{
+  const widening=1+.13*Math.max(0,-y)-.16*Math.max(0,y)
+  return [x*widening,y,z*widening+.19*y]
+})
+const whiskerGeometry=(()=> {
+  const curve=new T.CatmullRomCurve3([new T.Vector3(0,0,0),new T.Vector3(.47,.11,-.06),new T.Vector3(1,.085,-.22)])
+  return new T.TubeGeometry(curve,9,.015,4,false)
+})()
+const shapedMesh=(p,g,c,x,y,z,sx,sy,sz)=>sculpt(p,g,c,x,y,z,sx,sy,sz)
 function joint(parent,x=0,y=0,z=0) {
   const group=new T.Group()
   group.position.set(x,y,z)
@@ -105,11 +133,23 @@ export function character(parent,{kind='hero',coat=0xbb8966,variant=0,boss=false
   const slime=kind==='slime'||kind==='octopus'
   const short=kind==='hamster'||kind==='sheep'
   const head=joint(body,0,slime?.69:1.45,0)
-  oval(head,coat,0,0,0,slime?.84:short?.67:.58,slime?.65:.51,.49)
+  if(rabbit)shapedMesh(head,rabbitSkull,coat,0,.012,.015,.422,.43,.425)
+  else if(duck)shapedMesh(head,rabbitSkull,coat,0,.025,.025,.389,.412,.408)
+  else oval(head,coat,0,0,0,slime?.84:short?.56:.49,slime?.65:.46,.455)
   if(!slime) {
-    oval(body,coat,0,.72,0,.43,.49,.32)
+    oval(body,coat,0,rabbit?.60:.72,0,rabbit?.246:.385,rabbit?.363:.49,rabbit?.212:.30)
     const clothing=boss?([0x8d505a,0x776587,0x506c6d][variant%3]):storyJackets[variant%storyJackets.length]
-    stitchedCoat(body,clothing,variant)
+    if(rabbit){
+      shapedMesh(body,coatShape,clothing,0,.735,.039,.327,.426,.267)
+      const seam=new T.Color(clothing).offsetHSL(0,-.04,.14).getHex()
+      for(const side of [-1,1]){
+        prism(body,seam,side*.105,.964,.258,.069,.125,.023).rotation.z=side*.49
+        oval(body,seam,side*.182,.589,.241,.061,.047,.017).rotation.z=side*.18
+      }
+      for(let i=0;i<3;i++)oval(body,0xc7a36f,.026,.608+i*.09,.311,.019,.022,.012)
+      oval(body,0xefe0c2,0,1.126,.176,.15,.086,.13)
+      if([2,3,4,5].includes(variant))shapedMesh(body,coatShape,0xf1e2c4,.002,.599,.268,.211,.233,.059)
+    }else stitchedCoat(body,clothing,variant)
     if(rabbit){
       oval(body,0xf7e5cd,0,.46,-.31,.19,.16,.20)
       oval(body,0xfff1de,.025,.51,-.42,.105,.09,.093)
@@ -117,7 +157,12 @@ export function character(parent,{kind='hero',coat=0xbb8966,variant=0,boss=false
     if(duck){
       oval(body,coat,0,.55,-.26,.32,.18,.34)
       for(const side of [-1,1])oval(body,0xfff3dc,side*.30,.65,.07,.11,.27,.24).rotation.z=side*.28
-      oval(head,variant===7?0xab768f:0x7593b2,0,.405,-.06,.49,.18,.385)
+      const bonnet=joint(head,0,.352,-.092)
+      bonnet.rotation.z=-.12
+      const felt=variant===7?0xb888a0:0x7593b2
+      oval(bonnet,felt,0,.053,-.048,.397,.146,.32)
+      shapedMesh(bonnet,coatShape,felt,0,-.005,.084,.41,.052,.33)
+      for(const side of [-1,1])oval(bonnet,0xe8c2b2,side*.352,-.20,.068,.034,.23,.04).rotation.z=-side*.16
       for(const side of [-1,1])oval(head,0xdba59d,side*.11,-.29,.423,.12,.045,.046).rotation.z=side*.41
     }
     if(fox){
@@ -145,12 +190,14 @@ export function character(parent,{kind='hero',coat=0xbb8966,variant=0,boss=false
       const ear=joint(head,sign*.42,.37,-.025)
       ear.rotation.z=-sign*.18
       if(rabbit){
-        ear.position.x=sign*.293
-        ear.rotation.z=-sign*.16+(sign===1?.065:0)
-        oval(ear,coat,0,.258,-.019,.142,.406,.135)
-        oval(ear,0xe1a49c,0,.278,.086,.092,.30,.053)
-        oval(ear,0xf7c5b1,0,.29,.126,.057,.234,.021)
-        if(kind==='hero'&&sign===1)ear.rotation.x=-.21
+        ear.position.set(sign*.214,.315,-.105)
+        const spread=[.21,.27,.16,.21,.29,.16][variant%6]
+        ear.rotation.z=-sign*spread+(sign===1?.055:0)
+        const height=.423+(sign===1?.036:0)-(variant===4?.075:0)
+        shapedMesh(ear,rabbitEar,coat,0,.275,-.019,.101,height,.072)
+        shapedMesh(ear,rabbitEar,0xd3a69a,0,.303,.037,.063,height*.81,.027)
+        shapedMesh(ear,rabbitEar,0xe9bfab,.013,.315,.055,.034,height*.68,.011)
+        ear.rotation.x=(sign===1?-.145:.055)+(variant===3?.13:0)
         ears.push({joint:ear,z:ear.rotation.z,x:ear.rotation.x,sign})
       }else if(duck||gardener){
         if(gardener)oval(ear,coat,sign*.05,-.34,0,.113,.165,.10)
@@ -201,8 +248,8 @@ export function character(parent,{kind='hero',coat=0xbb8966,variant=0,boss=false
     oval(pack,0x87a164,-.24,.18,-.07,.046,.135,.046).rotation.z=.49
   }
   if(kind==='rabbit'&&variant===1){
-    oval(head,0x768454,0,.452,-.09,.39,.09,.34)
-    oval(head,0x899266,0,.53,-.13,.29,.105,.25)
+    oval(head,0x768454,0,.408,-.12,.308,.056,.267).rotation.z=-.1
+    oval(head,0x899266,0,.47,-.157,.236,.097,.201).rotation.z=-.1
   }
   if(kind==='rabbit'&&[2,3,4].includes(variant)){
     const bow=joint(head,-.305,.435,.215)
@@ -217,7 +264,19 @@ export function character(parent,{kind='hero',coat=0xbb8966,variant=0,boss=false
     oval(head,0xf7eed9,.12,-.173,.475,.18,.095,.073).rotation.z=-.27
   }
   if(kind==='sheep') for(let i=0;i<7;i++) oval(head,cream,(i-3)*.14,.4+Math.sin(i*.6)*.08,.28,.14)
-  if(rabbit||fox||mouse){
+  if(rabbit){
+    // The bridge, small split muzzle and silk-fine whiskers give the rabbit its side profile.
+    oval(head,coat,0,-.139,.349,.202,.179,.189).rotation.x=-.22
+    for(const side of [-1,1]){
+      const cheek=oval(head,0xeacfae,side*.082,-.193,.419,.106,.101,.115)
+      cheek.rotation.z=side*.28
+      for(let i=0;i<3;i++){
+        const whisker=shapedMesh(head,whiskerGeometry,0x8a776a,side*.101,-.185-i*.031,.502,side*(.265+i*.022),.235,.35)
+        whisker.rotation.z=side*(.17-i*.22)
+      }
+    }
+    oval(head,0xf5e2c7,0,-.254,.417,.099,.067,.085)
+  }else if(fox||mouse){
     for(const side of [-1,1]){
       oval(head,0xf6e3ca,side*.13,-.16,.423,.202,.162,fox?.17:.137)
       oval(head,0xf4b0a0,side*.31,-.133,.441,.082,.038,.023)
@@ -231,14 +290,26 @@ export function character(parent,{kind='hero',coat=0xbb8966,variant=0,boss=false
   }
   const eyes=[]
   if(!frog)for (const sign of [-1,1]) {
-    const eye=joint(head,sign*(slime?.29:.219),.055,.442)
+    const eye=joint(head,sign*(rabbit?.245:duck?.187:slime?.29:.207),rabbit?.05:.055,rabbit?.317:duck?.365:.416)
+    if(rabbit){
+      eye.rotation.y=sign*.57
+      eye.rotation.z=-sign*.17
+      oval(eye,0xb58a6a,0,-.002,0,.073,.088,.029)
+      oval(eye,0x66493c,0,0,.02,.061,.072,.03)
+      oval(eye,0x39302c,-sign*.008,.001,.038,.038,.054,.022)
+      oval(eye,0xf8e9d4,-.014,.025,.056,.013,.014,.006)
+      oval(head,coat,sign*.242,.15,.288,.081,.022,.024).rotation.z=-sign*.18
+      eyes.push(eye)
+      continue
+    }
+    eye.scale.setScalar(duck?.76:.83)
     if(!slime) oval(eye,0xf3cbb2,0,.002,.011,.105,.13,.045)
     oval(eye,0x603f39,0,-.005,.041,.085,.112,.043)
     oval(eye,0x302635,0,.008,.069,.060,.082,.028)
     oval(eye,0xfffcf2,-.023,.043,.088,.026)
     oval(eye,0xffe4cb,.031,-.036,.085,.012)
     eyes.push(eye)
-    oval(head,rose,sign*.327,-.113,.399,.105,.052,.048)
+    if(!duck)oval(head,rose,sign*.307,-.119,.392,.077,.035,.028)
   }
   if(variant%6===0&&!slime&&kind!=='hero') {
     for(const side of [-1,1]) {
@@ -248,7 +319,11 @@ export function character(parent,{kind='hero',coat=0xbb8966,variant=0,boss=false
     }
     block(head,0x63536a,0,.055,.52,.14,.028,.027)
   }
-  if(rabbit||fox||mouse){
+  if(rabbit){
+    oval(head,0x76524a,0,-.155,.509,.054,.035,.031)
+    oval(head,0xba8871,-.014,-.144,.533,.016,.010,.007)
+    for(const side of [-1,1])oval(head,0x745a4a,side*.034,-.225,.508,.048,.010,.012).rotation.z=side*.25
+  }else if(fox||mouse){
     oval(head,0x92645f,0,-.13,.554,.067,.042,.033)
     oval(head,0xc99586,-.016,-.117,.577,.024,.012,.008)
     for(const side of [-1,1])oval(head,0x9a615a,side*.062,-.208,.54,.075,.012,.014).rotation.z=side*.29
@@ -265,14 +340,14 @@ export function character(parent,{kind='hero',coat=0xbb8966,variant=0,boss=false
   }
   const legs=[],arms=[]
   if(!slime)for(const sign of [-1,1]) {
-    const leg=joint(body,sign*.21,.4,0), arm=joint(body,sign*.42,.92,0)
-    oval(leg,coat,0,-.18,.025,.15,.24,.19)
-    oval(leg,rabbit?coat:duck?0xe6aa67:0x79566c,0,-.29,.105,.17,.12,rabbit?.251:.202)
-    if(rabbit)oval(leg,0xf2d3b5,0,-.275,.212,.111,.071,.10)
+    const leg=joint(body,sign*(rabbit?.153:.192),.42,rabbit?-.052:0), arm=joint(body,sign*(rabbit?.329:.378),.98,0)
+    oval(leg,coat,0,-.18,.025,rabbit?.121:.15,.224,rabbit?.136:.19)
+    oval(leg,rabbit?coat:duck?0xe6aa67:0x79566c,0,-.312,.105,rabbit?.121:.17,.104,rabbit?.221:.202)
+    if(rabbit)oval(leg,0xe3c3a7,0,-.28,.213,.081,.054,.087)
     if(duck)for(let toe=-1;toe<=1;toe++)oval(leg,0xe7ab68,toe*.070,-.297,.249,.043,.044,.075)
-    oval(arm,coat,sign*.02,-.16,.014,.128,.212,.14)
+    oval(arm,coat,sign*.015,rabbit?-.29:-.176,.018,rabbit?.078:.123,rabbit?.095:.212,rabbit?.085:.135)
     const sleeve=boss?([0x8d505a,0x776587,0x506c6d][variant%3]):storyJackets[variant%storyJackets.length]
-    oval(arm,sleeve,sign*.018,-.082,.018,.14,.179,.151)
+    shapedMesh(arm,coatShape,sleeve,sign*.007,rabbit?-.137:-.086,.025,rabbit?.095:.139,rabbit?.231:.173,rabbit?.104:.144)
     legs.push(leg)
     arms.push(arm)
   }
@@ -324,8 +399,8 @@ export function character(parent,{kind='hero',coat=0xbb8966,variant=0,boss=false
   oval(cloak,0xbcdcf0,0,-.125,0,.355,.43,.11)
   oval(cloak,0xf1ead6,0,.214,.04,.265,.082,.112)
   options['雪のマント']=cloak
-  const joyFace=joint(head,0,slime?-.19:-.235,slime?.477:.562)
-  oval(joyFace,0x674050,0,0,0,.096,.057,.027)
+  const joyFace=joint(head,0,slime?-.19:rabbit?-.228:-.235,slime?.477:rabbit?.528:.541)
+  oval(joyFace,0x674050,0,0,0,rabbit?.058:.096,rabbit?.039:.057,.021)
   oval(joyFace,0xf79f9c,0,-.026,.019,.052,.025,.009)
   joyFace.visible=false
   return {root,body,head,eyes,arms,legs,sword,staff,wear,slime,ears,options,joyFace}
@@ -342,7 +417,7 @@ export function animate(model,time,walking=false,action='',elapsed=0) {
   head.rotation.x=Math.sin(time*2.8)*.055
   head.rotation.z=Math.sin(time*1.4)*.068
   if(joyFace)joyFace.visible=action==='cheer'
-  eyes.forEach(eye=>eye.scale.y=time%4.1<.13?.13:1)
+  eyes.forEach(eye=>eye.scale.y=time%4.1<.13?.15:1)
   for(const ear of ears){
     ear.joint.rotation.z=ear.z+Math.sin(time*(walking?11:2.2)+ear.sign)*.075
     ear.joint.rotation.x=ear.x+(walking?Math.sin(time*10+ear.sign)*.16:.035*Math.sin(time*3))
@@ -643,7 +718,7 @@ export function view(canvas) {
 export function remove(object) {
   object.removeFromParent()
   object.traverse(child=>{
-    if(child.geometry && ![...wildlifeGeometry.values()].some(parts=>parts.some(p=>p.geometry===child.geometry)) && ![sphere,cube,cone,crystal,cylinder,disc,starGeometry,eyewear,swipeGeometry].includes(child.geometry)) child.geometry.dispose()
+    if(child.geometry && ![...wildlifeGeometry.values()].some(parts=>parts.some(p=>p.geometry===child.geometry)) && ![sphere,cube,cone,crystal,cylinder,disc,starGeometry,eyewear,swipeGeometry,rabbitSkull,rabbitEar,coatShape,whiskerGeometry].includes(child.geometry)) child.geometry.dispose()
     if(child.material && child.material.isMeshBasicMaterial) child.material.dispose()
   })
 }
