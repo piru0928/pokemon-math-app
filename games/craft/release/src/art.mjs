@@ -266,7 +266,7 @@ export function character(parent,{kind='hero',coat=0xbb8966,variant=0,boss=false
       oval(jacket,0xefe0c2,0,1.126,.176,.15,.086,.13)
       if([2,3,4,5].includes(variant))shapedMesh(jacket,coatShape,0xf1e2c4,.002,.599,.268,.211,.233,.059)
     }else stitchedCoat(jacket,clothing,variant)
-    if(rabbit){
+    if(rabbit&&kind!=='hero'){
       oval(body,0xf7e5cd,0,.43,-.235,kind==='hero'?.11:.19,.12,kind==='hero'?.095:.20)
     }
     if(duck){
@@ -601,6 +601,40 @@ export function character(parent,{kind='hero',coat=0xbb8966,variant=0,boss=false
       options[name]=glints
     }
   }
+  if(kind==='hero'){
+    const petals=joint(hat,0,-.035,.05)
+    for(let i=0;i<8;i++){
+      const a=i*Math.PI/4
+      oval(petals,i%2?0xe397a8:0xfcc0b5,Math.cos(a)*.28,0,Math.sin(a)*.21,.081,.049,.078)
+    }
+    options['花びらのかんむり']=petals
+    const pin=joint(cloth)
+    shapedMesh(pin,coatShape,0x826eab,0,.73,.025,.334,.42,.272)
+    for(const side of [-1,1])oval(pin,0xf7d58d,side*.065,.86,.31,.032,.038,.022)
+    block(pin,0xf7d58d,.088,.918,.313,.018,.13,.021)
+    options['音符ブローチ']=pin
+    const shell=joint(back,0,-.06,-.16)
+    shapedMesh(shell,coatShape,0xddaf9b,0,0,-.03,.245,.23,.13)
+    for(let i=-2;i<=2;i++)oval(shell,0xffd2ad,i*.065,.03,-.13,.025,.18,.029).rotation.z=i*-.23
+    options['貝がらのかばん']=shell
+    const apron=joint(cloth)
+    shapedMesh(apron,coatShape,0xdf9c66,0,.716,.023,.344,.415,.273)
+    shapedMesh(apron,coatShape,0xf2e1b4,0,.59,.24,.225,.27,.076)
+    for(let i=-2;i<=2;i++)block(apron,0xba785d,i*.061,.56,.312,.017,.24,.027)
+    options['しましまエプロン']=apron
+    const cap=joint(hat,0,-.055,.04)
+    oval(cap,0xae7740,0,0,0,.323,.107,.279)
+    oval(cap,0xf4c777,0,.067,-.025,.272,.16,.234)
+    block(cap,0xf9dd9d,0,.001,.19,.41,.07,.29)
+    options['金すなのフード']=cap
+    const boots=joint(wear[4])
+    for(const side of [-1,1]){
+      oval(boots,0x36566f,side*.153,-.022,.034,.14,.111,.177)
+      sculpt(boots,cylinder,0x345370,side*.153,.094,-.015,.113,.195,.122)
+      block(boots,0xe9b959,side*.153,.08,.105,.078,.057,.027)
+    }
+    options['王国のブーツ']=boots
+  }
   const joyFace=joint(head,0,slime?-.19:rabbit?-.228:-.235,slime?.477:rabbit?.528:.541)
   oval(joyFace,0x674050,0,0,0,rabbit?.058:.096,rabbit?.039:.057,.021)
   oval(joyFace,0xf79f9c,0,-.026,.019,.052,.025,.009)
@@ -633,6 +667,11 @@ export function animate(model,time,walking=false,action='',elapsed=0) {
     head.rotation.x=-.15
     arms.forEach((arm,i)=>{arm.rotation.z=(i?1:-1)*(1.3+Math.sin(elapsed*Math.PI*4)*.4)})
     eyes.forEach(eye=>eye.scale.y=.68)
+  }
+  if(action==='sit'){
+    body.position.y=-.27
+    legs.forEach(leg=>leg.rotation.x=-1.1)
+    arms.forEach(arm=>arm.rotation.x=-.41)
   }
   if(action==='hurt'){
     const bend=(1-elapsed)**1.6
@@ -711,14 +750,25 @@ export function furniture(parent,name,x,z,color=0xf0a879) {
     block(p,0x725c47,-.03,1.01,.14,.62,.048,.02)
     block(p,0x725c47,-.13,.85,.14,.41,.048,.02)
     for(const side of [-1,1])oval(p,0xaf8250,side*.46,1.06,.142,.029)
-  }else if(name.includes('ベンチ')){
+  }else if(name.includes('作業台')){
+    block(p,0xa77349,0,.72,0,1.55,.17,.73)
+    for(const x of [-.6,.6])block(p,0x775443,x,.34,0,.16,.68,.59)
+    block(p,0xb5b5a7,.39,.83,.1,.40,.06,.17)
+    block(p,0xecca83,-.37,.85,-.09,.38,.07,.23)
+  }else if(name.includes('ベンチ')||name.includes('いす')){
+    if(name==='こがねのベンチ')color=0xe5b858
+    if(name==='はなのいす')color=0xe4a3a7
     block(p,0xb77450,0,.36,0,1.45,.13,.62)
     for(const sign of [-1,1]) block(p,0x875d58,sign*.51,.18,0,.13,.36,.48)
     block(p,color,0,.61,-.24,1.46,.32,.12)
   } else if(name.includes('ランプ')) {
     sculpt(p,cylinder,0x788087,0,.079,0,.4,.15,.4)
     block(p,0x756a76,0,.55,0,.14,1.1,.14)
-    oval(p,0xffdc88,0,1.17,0,.24,.28,.24)
+    const light=oval(p,0xffdc88,0,1.17,0,.24,.28,.24)
+    p.userData.bulb=light
+    if(name==='音楽のランプ')color=0xa79ce0
+    if(name==='貝のランプ')color=0x8ecbd1
+    if(name==='王国のランプ')color=0xa75b74
     sculpt(p,cone,color,0,1.49,0,.33,.24,.33)
   } else if(name==='沈没船') {
     for(let i=0;i<6;i++)block(p,0x946b5d,(i-2.5)*.38,.23+i*.06,0,.4,.39,1.1+Math.sin(i*Math.PI/5)*.88)
@@ -1084,18 +1134,17 @@ export function dress(model,items) {
     })
   })
 }
-export function fitting(canvas) {
+export function fitting(canvas,config={}) {
   const avatarScene=new T.Scene()
   avatarScene.background=new T.Color(0xc4dec7)
   avatarScene.add(new T.HemisphereLight(0xfff4dd,0x9aa8c5,2.6))
-  const model=character(avatarScene,{})
+  const model=character(avatarScene,config)
   const camera=new T.PerspectiveCamera(39,1,.1,20)
   const renderer=new T.WebGLRenderer({canvas,antialias:true})
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.5))
-  const paint=(items,part)=>{
-    dress(model,items)
-    model.sword.visible=model.staff.visible=false
-    model.root.rotation.y=part==='背中'?Math.PI-.38:.2
+  let yaw=.2, pointer=null, previousX=0
+  function drawPreview(){
+    model.root.rotation.y=yaw
     const width=canvas.clientWidth||300,height=canvas.clientHeight||188
     renderer.setSize(width,height,false)
     camera.aspect=width/height
@@ -1104,7 +1153,36 @@ export function fitting(canvas) {
     camera.lookAt(0,1.22,0)
     renderer.render(avatarScene,camera)
   }
+  const paint=(items={},part)=>{
+    dress(model,items)
+    model.sword.visible=model.staff.visible=false
+    if(part==='背中')yaw=Math.PI-.38
+    drawPreview()
+  }
+  canvas.addEventListener('pointerdown',event=>{
+    if(pointer!=null)return
+    pointer=event.pointerId;previousX=event.clientX
+    canvas.setPointerCapture(pointer)
+  })
+  canvas.addEventListener('pointermove',event=>{
+    if(event.pointerId!==pointer)return
+    yaw+=(event.clientX-previousX)*.024
+    previousX=event.clientX
+    drawPreview()
+  })
+  for(const type of ['pointerup','pointercancel','lostpointercapture'])
+    canvas.addEventListener(type,event=>{if(event.pointerId===pointer)pointer=null})
+  canvas.addEventListener('keydown',event=>{
+    if(!['ArrowLeft','ArrowRight'].includes(event.key))return
+    event.preventDefault();yaw+=event.key==='ArrowLeft'?-.24:.24;drawPreview()
+  })
+  canvas.tabIndex=0
   return {paint,dispose(){remove(model.root);renderer.dispose();renderer.forceContextLoss()}}
+}
+
+export function lightFurniture(model,lit){
+  const bulb=model?.userData.bulb
+  if(bulb)bulb.material=material(lit?0xffdc88:0x666b64)
 }
 
 export function gate(parent,z,color,height=()=>0) {

@@ -325,3 +325,52 @@ export function petGrowth(pet,boss) {
   pet.level++
   return pet.level===6
 }
+
+export function shuffled(values,random=Math.random) {
+  const copy=values.slice()
+  for(let i=copy.length-1;i>0;i--){
+    const j=Math.floor(random()*(i+1))
+    ;[copy[i],copy[j]]=[copy[j],copy[i]]
+  }
+  return copy
+}
+export function trialVariant(original,attempt,random=Math.random){
+  const n=attempt%3
+  if(original.type==='sum'){
+    if(n===0)return original
+    const pair=n===1?[0,1]:[0,2]
+    const target=original.tokens[pair[0]]+original.tokens[pair[1]]
+    return {...original,target,instruction:'えらんだ かずを あわせて '+target+' に しよう。',hint:pair.map(i=>original.tokens[i]).join(' と ')+' を あわせよう。'}
+  }
+  if(original.type==='order'){
+    const solution=n===0?original.solution:n===1?original.solution.toReversed():original.solution.slice(1).concat(original.solution[0])
+    const hint=solution.map(i=>original.tokens[i]).join(' → ')
+    const instruction=n===0?original.instruction:n===1?original.instruction+' こんどは さいごから ぎゃくに。':original.instruction+' こんどは さいしょの ひとつを さいごへ。'
+    const layout=shuffled(solution,random)
+    if(layout.every((token,i)=>token===solution[i]))layout.push(layout.shift())
+    return {...original,solution,hint,instruction,layout}
+  }
+  if(original.type==='memory'){
+    const solution=original.solution.map(i=>(i+n)%original.tokens.length)
+    return {...original,solution,hint:solution.map(i=>original.tokens[i]).join(' ・ ')}
+  }
+  if(original.type==='balance'){
+    const scale=n+1
+    return {...original,tokens:original.tokens.map(v=>v*scale),target:original.target*scale,base:original.base*scale,
+      instruction:'ぜんぶの にもつを つかって、ひだりと みぎを '+(original.target*scale)+' に しよう。みぎには おもり '+(original.base*scale)+' が あるよ。',
+      hint:'それぞれの おもさを たして、てんびんを そろえよう。'}
+  }
+  const layout=original.layout.map((mask,i)=>i%3===n?rotatePipe(mask):mask)
+  if(puzzleSolved(original,layout))layout[original.source]=rotatePipe(layout[original.source])
+  return {...original,layout}
+}
+
+export const localWear=[
+  ['花びらのかんむり','頭',200,'🌺'],['音符ブローチ','服',270,'🎼'],['貝がらのかばん','背中',320,'🐚'],
+  ['しましまエプロン','服',280,'🧺'],['金すなのフード','頭',400,'☀️'],['王国のブーツ','足',480,'👑']
+]
+export const localFurniture=[
+  ['はなのいす','かぐ',180,'🪑'],['音楽のランプ','かぐ',260,'🎵'],['貝のランプ','かぐ',330,'🐚'],
+  ['市場の作業台','かぐ',260,'🪚'],['こがねのベンチ','かぐ',360,'✨'],['王国のランプ','かぐ',450,'🏮']
+]
+localWear.forEach(([name,part])=>{wearParts[name]=part})

@@ -260,3 +260,25 @@ test('old equipped strength is available independently of a cosmetic outfit',asy
   assert.equal(defense(state),0)
   assert.ok(power(state)<damage)
 })
+
+test('variants change solutions and placement without producing unsolvable trials',async()=>{
+  const {trialVariant,storyPuzzles,islandClues,puzzleSolved}=await import('../src/world.mjs')
+  const order=islandClues[0][0]
+  const variants=[0,1,2].map(i=>trialVariant(order,i,()=>.2))
+  assert.equal(new Set(variants.map(v=>v.solution.join('-'))).size,3)
+  for(const trial of variants){
+    assert.ok(puzzleSolved(trial,trial.solution))
+    assert.equal(puzzleSolved(trial,trial.layout),false)
+  }
+  const balance=[0,1,2].map(i=>trialVariant(storyPuzzles[3],i))
+  for(const trial of balance)assert.ok(puzzleSolved(trial,[1,1,2,2]))
+  for(let i=0;i<3;i++)assert.equal(puzzleSolved(storyPuzzles[2],trialVariant(storyPuzzles[2],i).layout),false)
+})
+
+test('Peter never shows a backpack in the unequipped pose',()=>{
+  const model=art.character(new three.Scene())
+  art.dress(model,{背中:'貝がらのかばん'})
+  assert.equal(model.wear[3].visible,true)
+  art.dress(model,{背中:null})
+  assert.equal(model.wear[3].visible,false)
+})

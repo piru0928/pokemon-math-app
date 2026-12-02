@@ -28,6 +28,9 @@ export function soundEngine(tracks) {
     const [base,type,steps,gap,length]=cues[id]
     steps.forEach((n,i)=>note(n+variant*2,ctx.currentTime+i*gap,length,type==='square'||type==='sawtooth'?.043:.15,effects,type,base))
   }
+  function wake(){
+    for(const track of tracks)if(track.paused&&track.getAttribute('src'))void track.play().catch(()=>{})
+  }
   return {
     start() {
       try {
@@ -47,7 +50,7 @@ export function soundEngine(tracks) {
             return gain
           })
         }
-        for(const track of tracks)if(track.paused)void track.play().catch(()=>{})
+        wake()
         if(ctx.state==='running')return Promise.resolve()
         pending??=Promise.resolve(ctx.resume()).catch(()=>{}).finally(()=>{pending=null})
         return pending
@@ -56,11 +59,19 @@ export function soundEngine(tracks) {
     levels(m,e) {levels=[m,e];if(ctx){music.gain.value=m;effects.gain.value=e}},
     play,
     attack:play,
-    tick(active,boss) {
-      const next=!active?-1:boss?1:0
+    tick(active,boss,island=0,main=false) {
+      const channel=boss?1:0
+      const name=main?(boss?'boss-':'island-')+island:boss?'guardians':'isles'
+      const next=active?name:''
       if(!ctx||theme===next)return
       theme=next
-      for(const [i,channel] of channels.entries())channel.gain.setTargetAtTime(i===theme?1:0,ctx.currentTime,.19)
+      if(active){
+        const config=tracks[0].dataset
+        const url=JSON.parse(config.scoreAssets||'{}')[name]??config.scoreRoot+name+'.mp3'
+        if(tracks[channel].getAttribute('src')!==url)tracks[channel].src=url
+        wake()
+      }
+      for(const [i,gain] of channels.entries())gain.gain.setTargetAtTime(active&&i===channel?1:0,ctx.currentTime,.19)
     }
   }
 }

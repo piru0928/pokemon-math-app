@@ -88,12 +88,15 @@ test('real game flow creates three slots, moves, defeats the first boss, travels
     step(5)
     get('interact').click()
     assert.equal(get('menu-title').textContent,'はなの みちしるべ')
-    for(const label of ['🌻','💧','🌱'])get('menu-body').children.flatMap(el=>el.children)
-      .find(child=>child.textContent===label).click()
-    assert.equal(data(1).clues[0],0,'a wrong sequence never unlocks its gate')
-    for(const label of ['🌱','💧','🌻'])get('menu-body').children.flatMap(el=>el.children)
-      .find(child=>child.textContent===label).click()
+    const order=()=>get('menu-body').children.find(child=>child.className==='order-row').children
     byText('menu-body','こたえを たしかめる').click()
+    assert.equal(data(1).clues[0],0,'a wrong sequence never unlocks its gate')
+    for(const [i,label] of ['🌱','💧','🌻'].entries()){
+      const j=order().findIndex(tile=>tile.textContent===label)
+      if(i!==j){order()[i].click();order()[j].click()}
+    }
+    byText('menu-body','こたえを たしかめる').click()
+    assert.equal(get('puzzle-clear').hidden,false)
     assert.equal(data(1).clues[0],1)
     assert.deepEqual(data(1).routeGates,[])
     drag(1,50,7)
@@ -233,9 +236,16 @@ test('real game flow creates three slots, moves, defeats the first boss, travels
     const beforeFlick=view.x
     touch('world','pointerdown',26,50,50)
     touch('world','pointermove',26,117,50,ms+75)
+    touch('world','pointerup',26,117,50,ms+110)
     step(14)
-    touch('world','pointerup',26)
-    assert.ok(view.x>beforeFlick+2.4,'a quick flick should roll with one finger')
+    assert.ok(view.x>beforeFlick+2.4,'a quick release triggers a roll')
+    touch('world','pointerdown',31,50,50)
+    touch('world','pointermove',31,50,117,ms+70)
+    step(9)
+    const held=view.z
+    touch('world','pointerup',31,50,117,ms)
+    step(8)
+    assert.equal(view.z,held,'a held drag walks and never rolls on release')
     let prevented=0
     const browserScroll=menu=>pageEvents.get('touchmove')({
       cancelable:true,target:{closest:()=>menu?get('menu'):null},preventDefault(){prevented++}

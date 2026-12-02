@@ -5,7 +5,7 @@ export function fresh() {
     version:1, level:1, xp:0, hp:MAX_HP(1), savedAt:0, charge:0, bells:0, bag:[0,0,0,0,0,0],
     gear:0, cutinMode:2, gateLayout:1, routeGates:[], gates:[],clues:[0,0,0,0,0,0], weapon:'sword', skill:0, island:0, unlocked:0, cleared:[], hidden:[], rescued:[],
     party:[], allies:{}, eggs:[], pets:[], activePet:null, log:[], claimed:[], treasures:[],
-    songs:[], inventory:{}, placed:[], outfit:{}, override:{}, music:.4, effects:.7
+    songs:[], inventory:{}, trialAttempts:{}, placed:[], outfit:{}, override:{}, music:.4, effects:.7
   }
 }
 
@@ -24,6 +24,7 @@ export function decode(raw) {
     for (const key of ['eggs','pets','placed','log','claimed']) if (Array.isArray(data[key])) state[key]=data[key]
     state.eggs=state.eggs.filter(e=>object(e)&&indices([e.id],pets.length).length).map(e=>({id:e.id,steps:number(e.steps,0,60,0)}))
     state.pets=state.pets.filter(e=>object(e)&&indices([e.id],pets.length).length).map(e=>({id:e.id,level:int(e.level,1,100,1),xp:int(e.xp,0,100000,0),bond:int(e.bond,0,12,0),trait:petTraits.some(t=>t.id===e.trait)?e.trait:''}))
+    if(object(data.trialAttempts))state.trialAttempts=Object.fromEntries(Object.entries(data.trialAttempts).filter(([,v])=>Number.isSafeInteger(v)&&v>=0).slice(0,100))
     state.placed=state.placed.filter(e=>object(e)&&typeof e.name==='string'&&[e.x,e.z,e.rotation].every(Number.isFinite))
     state.log=[...new Set(state.log.filter(e=>typeof e==='string'))]
     state.level=int(data.level,1,100,1)

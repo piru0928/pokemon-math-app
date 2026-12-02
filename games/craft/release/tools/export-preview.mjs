@@ -29,4 +29,13 @@ for(const tune of ['isles','guardians']){
   const audio=await readFile(new URL('../music/'+tune+'.mp3',import.meta.url))
   output=output.replace('./music/'+tune+'.mp3','data:audio/mpeg;base64,'+audio.toString('base64'))
 }
+const scores={}
+for(const prefix of ['island','boss'])for(let i=0;i<6;i++){
+  const name=prefix+'-'+i
+  const audio=await readFile(new URL('../music/'+name+'.mp3',import.meta.url))
+  scores[name]='data:audio/mpeg;base64,'+audio.toString('base64')
+}
+const storyArt=await readFile(new URL('../story/scenes.webp',import.meta.url))
+output=output.replace('data-score-assets=""',"data-score-assets='"+JSON.stringify(scores)+"'")
+  .replace('./story/scenes.webp','data:image/webp;base64,'+storyArt.toString('base64'))
 await writeFile(process.argv[2]??'craft-forest-preview.html',output)

@@ -111,3 +111,45 @@ if __name__=='__main__':
     with TemporaryDirectory() as tmp:
         render('isles',FIELD,.53,False,tmp)
         render('guardians',BATTLE,.43,True,tmp)
+
+# Six pairs of themes. Pitch contour, harmony, tempo and percussion vary by island.
+JOURNEYS = [
+    (50, [0,5,7,0,3,5,7,0], [0,4,7,9,7,4,2,4], .51),
+    (53, [0,9,5,7,0,2,5,7], [7,6,4,2,4,9,11,12], .58),
+    (48, [0,5,3,7,10,5,7,0], [12,7,10,5,8,4,1,3], .64),
+    (55, [0,4,5,0,7,2,5,0], [0,7,0,9,4,12,7,4], .41),
+    (47, [0,3,8,6,0,10,8,0], [0,3,6,7,12,10,6,3], .52),
+    (45, [0,8,3,10,0,8,10,0], [3,7,10,12,15,12,7,3], .53)
+]
+GUARDIANS = [
+    (43, [0,3,5,7,0,8,5,0], [7,3,7,10,8,5,12,7], .43),
+    (46, [0,8,3,7,0,6,10,0], [12,11,8,5,9,6,3,1], .38),
+    (40, [0,5,1,6,0,8,7,0], [0,7,12,15,19,15,10,8], .48),
+    (48, [0,9,2,7,3,5,1,0], [4,0,7,4,10,8,5,1], .36),
+    (42, [0,1,6,5,0,3,8,0], [0,6,7,13,15,12,6,1], .45),
+    (38, [0,3,5,8,1,6,7,0], [7,12,15,19,18,14,11,12], .39)
+]
+
+
+def island_score(root, changes, motif, battle):
+    score=[]
+    for i, change in enumerate(changes):
+        bass=root+change
+        minor=battle or i in (1,4,5)
+        chord=[bass+12,bass+(15 if minor else 16),bass+19]
+        lead=root+24
+        steps=motif[i:]+motif[:i]
+        melody=[lead+steps[0], lead+steps[1], lead+steps[3], lead+steps[5]]
+        if not battle and i%2==1:
+            melody[1]=None
+        if i==7:
+            melody=[lead+motif[1],None,lead+motif[0],None]
+        score.append((bass,chord,melody))
+    return score
+
+
+if __name__=='__main__':
+    with TemporaryDirectory() as tmp:
+        for prefix, themes in [('island', JOURNEYS), ('boss', GUARDIANS)]:
+            for i,(root,changes,motif,beat) in enumerate(themes):
+                render(f'{prefix}-{i}',island_score(root,changes,motif,prefix=='boss'),beat,prefix=='boss',tmp)

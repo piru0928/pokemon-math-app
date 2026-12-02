@@ -2,7 +2,7 @@ import {weaponIcon,techniqueIcon,gearIcon,menuIcon,setIcon} from './icons.mjs'
 import {bookArt} from './book-art.mjs'
 import * as art from './art.mjs'
 import {soundEngine} from './audio.mjs'
-import {normalDamage,specialDamage,chargePerHit,terrainHeight,bossDamage,skillArea,skillHits,bossProfiles,islandStory,islandMazes,mazeWalls,blocksStep,storyPuzzles,islandClues,rotatePipe,pipeReach,puzzleSolved,trails,islands,materials,friends,skills,slots,recipes,shopWear,craftWear,seasonAt,seasons,pets,petTraits,petGrowth,trainPet,bonuses,collectionSize,collectionEntries,discoveries,wearParts,patterns,insideAttack,claim,record,MAX_HP,defense,power,clamp,defeat,deposit,gainXP,rollVoyage,awardEgg,walkEggs} from './world.mjs'
+import {normalDamage,specialDamage,chargePerHit,terrainHeight,bossDamage,skillArea,skillHits,bossProfiles,islandStory,islandMazes,mazeWalls,blocksStep,storyPuzzles,islandClues,rotatePipe,pipeReach,puzzleSolved,trialVariant,trails,islands,materials,friends,skills,slots,recipes,shopWear,craftWear,localWear,localFurniture,seasonAt,seasons,pets,petTraits,petGrowth,trainPet,bonuses,collectionSize,collectionEntries,discoveries,wearParts,patterns,insideAttack,claim,record,MAX_HP,defense,power,clamp,defeat,deposit,gainXP,rollVoyage,awardEgg,walkEggs} from './world.mjs'
 import {fresh,load,save,eraseSlot} from './save.mjs'
 
 const get=id=>document.getElementById(id)
@@ -20,7 +20,7 @@ function startGame({scene,draw,project,portrait}) {
   let flutter=[], voyage, season=seasonAt(), now=0,clock=0,attackIn=0,impactTime=0,recoilDir=[0,0],action,invincible=0,face=[0,1],pending=null,hudTick=0,toastId
   let wildlifeRoam=[],homeReturn, trailHazard=null, maze=[], obstacles=[], pointer, swipeStart, stick=[0,0], keys=new Set(), selectedFurniture=null
   const box=get('buttons'), outline=get('slot-list'), chapter=get('chapter')
-  let puzzleTarget, furnitureGhost, placedViews=new Map(), flick, playerRing, armVictory, lastCutin=-Infinity, gateLines=[], chapterOpen=false, celebration=null, cutin=null, fitting=null
+  let seated=false, clearUntil=0, puzzleTarget, furnitureGhost, placedViews=new Map(), flick, playerRing, armVictory, lastCutin=-Infinity, gateLines=[], chapterOpen=false, celebration=null, cutin=null, fitting=null
   const joy=get('joy'),knob=get('knob')
   const heroAt=()=>hero.root.position
   const dist=p=>Math.hypot(heroAt().x-p.x,heroAt().z-p.z)
@@ -63,9 +63,9 @@ function startGame({scene,draw,project,portrait}) {
     storyText(get('chapter-title'),heading)
     storyText(get('chapter-detail'),detail)
     const picture=get('chapter-art')
-    picture.hidden=!illustration||!picture.querySelector
-    if(illustration&&picture.querySelector){
-      picture.querySelector('img').src=illustration
+    picture.hidden=illustration===null
+    if(illustration!==null){
+      paintStory(picture,illustration)
       picture.classList.remove('story-moving')
       requestAnimationFrame(()=>picture.classList.add('story-moving'))
     }
@@ -86,10 +86,25 @@ function startGame({scene,draw,project,portrait}) {
   }
   function arrival(index,first=false) {
     enter(index)
-    const story=islandStory[index],id='boss:'+index
-    if(index>0)buildPortraits([[id]])
+    const story=islandStory[index]
     showChapter('arrival',story.chapter,story.island,story.arrival+'\n\n'+(first?'ゆびを すべらせて いどう。はじくと ころがるよ。ゲージが たまったら、スティックを とめて ながおし！':'ミニマップの きいろい しるしで、なぞを とこう。'),
-      [[first?'ぼうけんを はじめる':'しまを たんけんする']],[],creatureImages.get(id)??bookArt.peter)
+      [[first?'ぼうけんを はじめる':'しまを たんけんする']],[],index*2)
+  }
+  const sceneCaptions=[
+    '花畑の川辺で青いリボンを見つけるピーター','干上がった川でスライム王と出会うピーター',
+    '霧の谷に立つ鐘の塔','納屋でオルゴールを抱くサミュエル',
+    '川をさかのぼる流れと沈んだ船','水の下で子どもたちを守るトミー',
+    'パンが並ぶ市場とおなかをすかせた子どもたち','豆を積んだ船を迎えるジンジャー',
+    '金鉱の入り口を守るピクルズ','王冠と救助の記録を見つめるピーターとピクルズ',
+    '消えた島の明かりを見つめるトッドさん','虹の石の光を島々へ届けるピーターとトッドさん'
+  ]
+  function paintStory(node,i){
+    node.classList.add('storybook-panel')
+    node.style.backgroundImage='url("'+get('game').dataset.storyArt+'")'
+    node.style.backgroundPosition=(i%3)*50+'% '+Math.floor(i/3)*100/3+'%'
+    node.setAttribute?.('role','img')
+    node.setAttribute?.('aria-label',sceneCaptions[i])
+    return node
   }
   function storyText(node,value) {
     if(!value.includes('{')){
@@ -122,6 +137,11 @@ function startGame({scene,draw,project,portrait}) {
   function close(){if(dialog.open)dialog.close()}
   dialog.addEventListener('close',()=>{get('menu-note').textContent='';fitting?.dispose();fitting=null})
   get('menu-close').onclick=close
+  dialog.addEventListener('click',event=>{
+    if(event.target!==dialog)return
+    const rect=dialog.getBoundingClientRect()
+    if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)close()
+  })
   function slotsUI(){
     outline.replaceChildren(...[1,2,3].map(n=>{
       const data=load(localStorage,n)
@@ -203,6 +223,7 @@ function startGame({scene,draw,project,portrait}) {
     companions.forEach((p,i)=>p.model.root.position.set(heroAt().x+i-1,0,heroAt().z+1.4))
   }
   function enter(index,next='island') {
+    seated=false;clearUntil=0;get('puzzle-clear').hidden=true
     cutin=null;gateLines=[];puzzleTarget=null;furnitureGhost=null;selectedFurniture=null;placedViews=new Map()
     get('cutin').hidden=true
     if(area)art.remove(area)
@@ -332,11 +353,9 @@ function startGame({scene,draw,project,portrait}) {
         const story=islandStory[index]
         showChapter('arrival','なぞの てがかり','てがかりを みつけた！',story.trial,[
           ['ボスの はなしを きく',()=>{
-            const id='boss:'+index
-            buildPortraits([[id]])
-            showChapter('arrival','たいけつ',story.boss,story.reason,[['たいけつに すすむ']],[],creatureImages.get(id)??bookArt.peter)
+            showChapter('arrival','たいけつ',story.boss,story.reason,[['たいけつに すすむ']],[],index*2+1)
           }]
-        ],[],bookArt.peter)
+        ],[],index*2+1)
       })
     }
     gateTasks.push({name:trial.title,z:-20,fn:solveFinal})
@@ -361,16 +380,29 @@ function startGame({scene,draw,project,portrait}) {
       const landmark=model.userData.landmark
       if(!landmark)return
       const {x,z}=model.position
-      const task=landmark==='shop'?shop:()=>toast(landmark==='tower'?'城の 塔だ。先には トッドさんの 庭が あるよ':'高台から 島の 外れが 見えるよ')
+      const task=landmark==='shop'?()=>shop(0,index):()=>toast(landmark==='tower'?'城の 塔だ。先には トッドさんの 庭が あるよ':'高台から 島の 外れが 見えるよ')
       markers.push({name:landmark==='shop'?'おみせを ひらく':'見晴らしを みる',position:{x,z:z+1.5},fn:task})
       obstacles.push({x,z,rx:landmark==='lookout'?.66:1.31,rz:1.02})
     })
+    if(index!==3)marker('しまの おみせ',5.5,11,()=>shop(0,index),'おみせ')
     marker('たからを ひらく',-23,-24,treasure)
     marker('みはらし台',15,-28,()=>toast('にしに たから、ひがしに ひみつの とびらが あるよ'),'看板')
     marker('ひみつの とびら',23,-18,puzzle,'看板')
     if(index===2)marker('うみに もぐる',26,2,()=>{enter(index,'deep');toast('海底遺跡を さがそう！')},'石のランプ')
   }
-  function openTrial(trial,done) {
+  function trialCleared(){
+    const banner=get('puzzle-clear')
+    banner.hidden=true
+    void banner.offsetWidth
+    banner.hidden=false
+    clearUntil=clock+.9
+  }
+  function openTrial(original,done) {
+    const attempt=state.trialAttempts[original.title]??0
+    state.trialAttempts[original.title]=attempt+1
+    persist()
+    const trial=trialVariant(original,attempt)
+    let selected=-1
     let value=trial.layout?.slice()??(trial.type==='balance'?trial.tokens.map(()=>0):[])
     let clue=false, showing=false, display=[], replay=0, finishing=false
     const grid=items=>{
@@ -380,8 +412,10 @@ function startGame({scene,draw,project,portrait}) {
       return row
     }
     function tryWin(message='もうすこし。形や 順番を たしかめよう'){
-      if(puzzleSolved(trial,value)){done();return}
-      if(trial.type==='order'||trial.type==='memory'){value=[];render()}
+      if(puzzleSolved(trial,value)){done();trialCleared();return}
+      selected=-1
+      if(trial.type==='memory'){value=[];render()}
+      if(trial.type==='order')render()
       toast(message)
     }
     function render() {
@@ -401,8 +435,8 @@ function startGame({scene,draw,project,portrait}) {
               get('menu').scrollTop=0
               setTimeout(()=>{
                 if(!dialog.open||!caption.isConnected)return
-                if(trial===storyPuzzles[2])waterFlow()
-                done()
+                if(original===storyPuzzles[2])waterFlow()
+                done();trialCleared()
               },1250)
               return
             }
@@ -424,6 +458,22 @@ function startGame({scene,draw,project,portrait}) {
         board.className='pipe-board'+(finishing?' solved':'')
         board.style.gridTemplateColumns='repeat('+trial.width+',1fr)'
         content.push(board)
+      }else if(trial.type==='order'){
+        const row=grid(value.map((token,i)=>{
+          const tile=button(String(trial.tokens[token]),()=>{
+            if(selected<0)selected=i
+            else{
+              ;[value[i],value[selected]]=[value[selected],value[i]]
+              selected=-1
+            }
+            render()
+          })
+          tile.setAttribute?.('aria-pressed',String(selected===i))
+          tile.className='order-tile'
+          return tile
+        }))
+        row.className='order-row'
+        content.push(text('2つの アイコンを おすと いれかわるよ。'),row,button('こたえを たしかめる',()=>tryWin('まだ じゅんばんが ちがうよ。いれかえて みよう')))
       }else if(trial.type==='balance'){
         const totals=value.reduce((sum,side,i)=>{if(side)sum[side-1]+=trial.tokens[i];return sum},[0,trial.base])
         const pan=text('左 '+totals[0]+'　　右 '+totals[1])
@@ -462,7 +512,7 @@ function startGame({scene,draw,project,portrait}) {
             else if(!used){
               value.push(i)
               if(memory)audio.play('find',i)
-              if((memory||trial.type==='order')&&value.length===trial.solution.length&&!puzzleSolved(trial,value)){
+              if(memory&&value.length===trial.solution.length&&!puzzleSolved(trial,value)){
                 value=[]
                 toast('もういちど はじめから えらぼう')
               }
@@ -474,7 +524,7 @@ function startGame({scene,draw,project,portrait}) {
       }
       const help=button(clue?'ヒントを とじる':'ヒントを みる',()=>{clue=!clue;render()})
       const reset=button('やりなおす',()=>{
-        showing=false;replay++;display=[]
+        showing=false;replay++;display=[];selected=-1
         value=trial.layout?.slice()??(trial.type==='balance'?trial.tokens.map(()=>0):[])
         render()
       })
@@ -523,6 +573,7 @@ function startGame({scene,draw,project,portrait}) {
   function showFurniture(p){
     const m=marker(p.name,p.x,p.z,()=>placement(p),p.name)
     m.rotation.y=p.rotation
+    art.lightFurniture(m,p.lit!==false)
     placedViews.set(p,{model:m,obstacle:obstacles.at(-1)})
   }
   function removeFurniture(p){
@@ -552,7 +603,20 @@ function startGame({scene,draw,project,portrait}) {
     selectedFurniture=null;furnitureGhost=null
   }
   function placement(p){
-    open(p.name,button('いどう・むきを かえる',()=>beginFurniture(p.name,p)),
+    const actions=[]
+    if(p.name.includes('ベンチ')||p.name.includes('いす'))actions.push(button('すわる',()=>{
+      close()
+      set(p.x+Math.sin(p.rotation)*.22,p.z+Math.cos(p.rotation)*.22)
+      hero.root.rotation.y=p.rotation;seated=true
+      toast('すこし ひとやすみ')
+    }))
+    if(p.name.includes('ランプ'))actions.push(button(p.lit===false?'あかりを つける':'あかりを けす',()=>{
+      p.lit=p.lit===false
+      art.lightFurniture(placedViews.get(p)?.model,p.lit)
+      persist();close()
+    }))
+    if(p.name.includes('工房')||p.name.includes('作業台'))actions.push(button('ここで クラフト',()=>craft()))
+    open(p.name,...actions,...(mode==='base'||mode==='home'?[button('いどう・むきを かえる',()=>beginFurniture(p.name,p))]:[]),
       button('しまう',()=>{
         state.placed=state.placed.filter(o=>o!==p)
         state.inventory[p.name]=(state.inventory[p.name]??0)+1
@@ -560,10 +624,10 @@ function startGame({scene,draw,project,portrait}) {
       }))
   }
   function decor(){
-    const allowed=['base','home','island'].includes(mode)
-    const items=recipes.filter(item=>['furniture','building'].includes(item.kind)&&state.inventory[item.name]>0)
+    const allowed=mode==='base'||mode==='home'
+    const items=[...recipes.filter(item=>['furniture','building'].includes(item.kind)),...localFurniture.map(([name])=>({name}))].filter(item=>state.inventory[item.name]>0)
     const near=state.placed.filter(item=>(item.zone??'base')===decorationZone())
-    open('おうちクリエイト',text(allowed?'かぐを えらんで、おきたい ばしょへ あるこう。島では みなとの ひろばに おけるよ。':'おうち や しまの みなとで つかえるよ。'),
+    open('おうちクリエイト',text(allowed?'かぐを えらんで、おきたい ばしょへ あるこう。':'おうちで つかえるよ。'),
       ...items.map(item=>button(item.name+' ×'+state.inventory[item.name],()=>beginFurniture(item.name),{disabled:!allowed})),
       ...near.map(item=>button(item.name+'を うごかす',()=>placement(item))),
       ...(!items.length&&!near.length?[button('かぐを つくる',()=>craft(2))]:[]))
@@ -745,6 +809,7 @@ function startGame({scene,draw,project,portrait}) {
   function hurt(amount,origin) {
     if(invincible>0)return
     const h=heroAt(), dx=h.x-origin.x,dz=h.z-origin.z,d=Math.hypot(dx,dz)
+    seated=false
     amount=Math.max(1,Math.round(amount*(1-defense(state))))
     state.hp=Math.max(0,state.hp-amount)
     invincible=.56;impactTime=.34
@@ -915,7 +980,7 @@ function startGame({scene,draw,project,portrait}) {
     }))
     return row
   }
-  const itemIcons=new Map([...shopWear.map(([name,,,icon])=>[name,icon]),...craftWear.map(([name,,,,icon])=>[name,icon])])
+  const itemIcons=new Map([...shopWear.map(([name,,,icon])=>[name,icon]),...craftWear.map(([name,,,,icon])=>[name,icon]),...localWear.map(([name,,,icon])=>[name,icon])])
   const slotIcons=['👒','👓','👗','🎒','👢','✨']
   const wearIcon=(name,part)=>itemIcons.get(name)??slotIcons[slots.indexOf(part)]??'◇'
   function iconTile(name,icon,detail,onClick,disabled=false){
@@ -961,7 +1026,7 @@ function startGame({scene,draw,project,portrait}) {
       const tile=card(r.name,detail,icon,null,make)
       if(canMake)tile.classList.add('available')
       if(!ranking&&!wearable&&owned>0)tile.append(button(owned+'こ · おく',()=>{
-        if(!['base','home','island'].includes(mode)){toast('おうちや しまの みなとで おけるよ');return}
+        if(mode!=='base'&&mode!=='home'){toast('おうちで おけるよ');return}
         beginFurniture(r.name)
       }))
       return tile
@@ -971,18 +1036,19 @@ function startGame({scene,draw,project,portrait}) {
     open('クラフト',tabs(groups,page,craft),bag,
       ...(page===0?[text('いまの つよさ Lv.'+state.gear+'　ようふくは「そうび」で えらべるよ')]:[]),grid)
   }
-  function shop(page=0) {
-    const goods=[...shopWear,[season.item,wearParts[season.item],180,wearIcon(season.item,wearParts[season.item])]]
+  function shop(page=0,local=null) {
+    const goods=local===null?[...shopWear,[season.item,wearParts[season.item],180,wearIcon(season.item,wearParts[season.item])]]:
+      [localWear[local],localFurniture[local]]
     const items=page===0?goods.map(([name,part,cost,icon])=>{
-      const owned=Boolean(state.inventory[name])
+      const owned=part!=='かぐ'&&Boolean(state.inventory[name])
       const buy=button(owned?'✓ こうにゅうずみ':'かう',()=>{
-        if(state.bells<cost||state.inventory[name])return
-        state.bells-=cost;state.inventory[name]=1;persist();shop(page);toast(name+'を かったよ！')
+        if(state.bells<cost||owned)return
+        state.bells-=cost;state.inventory[name]=(state.inventory[name]??0)+1;persist();shop(page,local);toast(name+'を かったよ！')
       },{disabled:owned||state.bells<cost})
       return card(name,part+' · '+cost+'ベル',icon,null,buy)
     }):materials.map((m,i)=>card(m,'もちもの '+state.bag[i]+'こ',materialIcons[i],null,
-      button('1こ うる · 8ベル',()=>{deposit(state,i,-1);state.bells+=8;persist();shop(page);toast('1こ うったよ')},{disabled:!state.bag[i]})))
-    open('おみせ',text('◇ '+state.bells+' ベル'),tabs(['かう','うる'],page,shop),panelGrid(items))
+      button('1こ うる · 8ベル',()=>{deposit(state,i,-1);state.bells+=8;persist();shop(page,local);toast('1こ うったよ')},{disabled:!state.bag[i]})))
+    open(local===null?'おみせ':'しまの おみせ',text('◇ '+state.bells+' ベル'+(local===null?'':'　この しま げんてい')),tabs(['かう','うる'],page,p=>shop(p,local)),panelGrid(items))
   }
   function buildPortraits(entries){
     const missing=entries.filter(([id])=>!creatureImages.has(id)).map(([id])=>[id,collectionModel(id)]).filter(([,config])=>config)
@@ -1172,51 +1238,73 @@ function startGame({scene,draw,project,portrait}) {
     'ちかくの てきに 星を おとす。','まわりを こうげきして HPを かいふく。','まえに あわが ふり、てきの うごきが おそくなる。',
     'はなばたけで てきの あしを とめる。','まっすぐ にじが ふって、てきを つらぬく。'
   ]
-  function techniques(){
+  function techniques(person=0){
+    const people=[{name:'ピーター',config:{}},...state.rescued.map(id=>{
+      const [name,kind,coat,ability]=friends[id]
+      return {name,config:{kind,coat,variant:id+1},ability,id}
+    })]
+    const chosen=people[person]??people[0], ally=chosen.id!==undefined
+    const pane=document.createElement('canvas')
+    pane.className='status-avatar'
+    pane.setAttribute?.('aria-label',chosen.name+'の 3Dモデル。よこへ なぞると まわせる')
+    const pick=document.createElement('select')
+    pick.setAttribute?.('aria-label','キャラクターを えらぶ')
+    pick.append(...people.map((p,i)=>{
+      const option=document.createElement('option')
+      option.value=String(i);option.textContent=p.name;return option
+    }))
+    pick.value=String(person)
+    pick.onchange=()=>techniques(Number(pick.value))
+    const level=ally?state.allies[chosen.id]??1:state.level
+    const reach=ally?text('やくわり　'+abilityNames[chosen.ability]):text('ぶき　'+(state.weapon==='sword'?'けん':'つえ'))
     const list=document.createElement('div')
     list.className='technique-list'
-    list.append(...skills.map((skill,i)=>{
-      const active=state.skill===i,locked=state.level<skill.level
-      const status=active?'★ セット中':locked?'Lv.'+skill.level+'で おぼえる':'★ ゲージ 100%'
-      const tile=iconTile(skill.name,techniqueIcon(i),status+'　·　'+techniqueDescriptions[i],()=>{
-        state.skill=i;persist()
-        techniques()
-        toast(skill.name+'を えらんだ！')
-      },locked)
-      tile.setAttribute('aria-pressed',String(active))
-      return tile
+    if(!ally)list.append(...skills.map((skill,i)=>{
+      const line=text((state.level<skill.level?'🔒 Lv.'+skill.level+'　':'')+skill.name+'　'+techniqueDescriptions[i])
+      line.className='skill-info'
+      return line
     }))
-    const weapon=button(state.weapon==='sword'?'じどうこうげき：けん':'じどうこうげき：つえ',()=>{
-      state.weapon=state.weapon==='sword'?'staff':'sword';visual(hero,state.weapon,{...state.outfit,...state.override});persist();techniques()
-    })
-    open('ステータス',text('Lv.'+state.level+'　HP '+Math.ceil(state.hp)+' / '+MAX_HP(state.level)),
-      text('こうげき '+Math.round(normalDamage(power(state)*(state.weapon==='staff'?1.12:1)))+'　ぼうぎょ '+Math.round(defense(state)*100)+'%'),weapon,
-      text('ひっさつ：ゲージが いっぱいなら、スティックを とめて ながおし。わざへ ゆびを すべらせて はなそう。'),list)
+    fitting?.dispose();fitting=null
+    open('ステータス',pick,pane,text(chosen.name+'　Lv.'+level),reach,
+      ally?text('こうげき '+Math.round(normalDamage((5+level*1.9)*(chosen.ability==='spark'?1.6:1)))):
+        text('HP '+Math.ceil(state.hp)+' / '+MAX_HP(state.level)+'　こうげき '+Math.round(normalDamage(power(state)*(state.weapon==='staff'?1.12:1)))+'　ぼうぎょ '+Math.round(defense(state)*100)+'%'),
+      ...(ally?[]:[text('ひっさつ：ゲージが いっぱいのとき、スティックを ながおし。わざへ ゆびを すべらせて はなそう。'),list]))
+    try {
+      fitting=art.fitting(pane,chosen.config)
+      fitting.paint(ally?{}:{...state.outfit,...state.override})
+    }catch{}
   }
   function journal(index=Math.min(state.island,state.unlocked)){
-    const story=islandStory[index], current=state.island
+    const story=islandStory[index]
     const gate=state.gates.includes(index)||state.cleared.includes(index)
-    const objective=state.routeGates.includes(current)?(state.cleared.includes(current)?'ふねで つぎの しまへ':'もんの むこうで ボスと たいけつ'):
-      'ミニマップの きいろい しるしへ（'+state.clues[current]+' / '+(islandClues[current].length+1)+'）'
     const headings=document.createElement('div')
     headings.className='journal-chapters'
     headings.append(tabs(islandStory.slice(0,state.unlocked+1).map((_,i)=>String(i+1)),index,journal))
     const pages=document.createElement('div')
     pages.className='journal-page'
-    const heading=storyText(document.createElement('h3'),story.chapter)
-    pages.append(heading,text(story.arrival),...(gate?[text(story.trial),text(story.reason)]:[]),...(state.cleared.includes(index)?[text(story.ending)]:[]))
-    const note=text('いまの もくひょう　'+objective)
-    note.className='journal-objective'
-    open('たびの てちょう',headings,pages,note)
+    const scene=(frame,body)=>{
+      const container=document.createElement('section')
+      container.className='storybook-spread'
+      const picture=paintStory(document.createElement('div'),frame)
+      container.append(picture,...body.map(text))
+      return container
+    }
+    pages.append(
+      storyText(document.createElement('h3'),story.chapter),
+      scene(index*2,[story.arrival]),
+      ...(gate?[scene(index*2+1,[story.trial,story.reason,...(state.cleared.includes(index)?[story.ending]:[])])]:[])
+    )
+    open('たびの てちょう',headings,pages)
   }
   get('more').onclick=()=>{
     if(!ready())return
     const entries=[['クラフト','craft',craft],['おみせ','shop',shop],['そうび','gear',wardrobe],['ステータス','palette',()=>techniques()],
-      ['おうちクリエイト','craft',decor],['なかま','team',team],['ずかん','book',collection],['たびの てちょう','journal',()=>journal()],['せってい','settings',options]]
+      ['なかま','team',team],['ずかん','book',collection],['たびの てちょう','journal',()=>journal()],['せってい','settings',options]]
     const shortcuts=panelGrid(entries.map(([label,icon,click])=>iconTile(label,menuIcon(icon),'',()=>click())))
     shortcuts.classList.add('main-menu-grid')
     open('メニュー',shortcuts,iconTile('他の島に行く',menuIcon('travel'),'ふねで おでかけ',travel))
   }
+  get('home-create').onclick=()=>{if(ready()&&(mode==='base'||mode==='home'))decor()}
   get('interact').onclick=interact
   const flickPanel=get('skill-flick')
   function cancelFlick(){
@@ -1270,15 +1358,12 @@ function startGame({scene,draw,project,portrait}) {
     const r=Math.hypot(x,y), divisor=Math.max(r,37)
     stick=r<7?[0,0]:[x/divisor,y/divisor]
     knob.style.transform='translate(calc(-50% + '+(stick[0]*32)+'px),calc(-50% + '+(stick[1]*32)+'px))'
-    if(!swipeStart.flicked&&event.timeStamp-swipeStart.t<=180&&r>49){
-      swipeStart.flicked=true
-      dodge()
-    }
+
   }
   canvas.addEventListener('pointerdown',event=>{
     if(!ready()||event.button>0||pointer!=null)return
     pointer=event.pointerId
-    swipeStart={x:event.clientX,y:event.clientY,t:event.timeStamp,flicked:false}
+    swipeStart={x:event.clientX,y:event.clientY,t:event.timeStamp}
     const bounds=canvas.getBoundingClientRect()
     joy.style.left=(event.clientX-bounds.left)+'px'
     joy.style.top=(event.clientY-bounds.top)+'px'
@@ -1299,7 +1384,12 @@ function startGame({scene,draw,project,portrait}) {
   })
   canvas.addEventListener('pointerup',event=>{
     if(event.pointerId!==pointer)return
-    const index=flick?.revealed?flickTarget(event):-1
+    const choosing=Boolean(flick?.revealed)
+    const index=choosing?flickTarget(event):-1
+    if(!choosing&&event.timeStamp-swipeStart.t<=170&&Math.hypot(event.clientX-swipeStart.x,event.clientY-swipeStart.y)>46){
+      steer(event)
+      dodge()
+    }
     resetStick()
     if(index<0)return
     if(state.level<skills[index].level){toast('Lv.'+skills[index].level+'で おぼえるよ');return}
@@ -1505,6 +1595,7 @@ function startGame({scene,draw,project,portrait}) {
     const weaponArt=weaponIcon(state.weapon,state.gear)
     setIcon(get('held-weapon'),weaponKey,weaponArt)
     setIcon(get('held-skill'),'skill:'+state.skill,techniqueIcon(state.skill))
+    get('home-create').hidden=(mode!=='base'&&mode!=='home')||Boolean(selectedFurniture)
     get('build-tools').hidden=!selectedFurniture
     get('interact').disabled=!pending&&!selectedFurniture
     const interact=get('interact').querySelector?.('.command-label')
@@ -1513,6 +1604,7 @@ function startGame({scene,draw,project,portrait}) {
   }
   function advance(dt) {
     const [dx,dz]=direction()
+    if(Math.hypot(dx,dz)>.06)seated=false
     const staggering=impactTime>0
     const moving=!staggering&&Math.hypot(dx,dz)>.06, prevX=heroAt().x,prevZ=heroAt().z
     const swim=mode==='deep'||(mode==='island'&&island===2&&Math.abs(heroAt().x)>26.7)
@@ -1560,7 +1652,7 @@ function startGame({scene,draw,project,portrait}) {
       if(action.t>=action.life){const done=action.done;action=null;done?.()}
     }
     const t=clock
-    art.animate(hero,t,moving,impactTime>0?'hurt':action?.type??(swim?'swim':''),impactTime>0?1-impactTime/.34:action?clamp(action.t/action.life,0,1):0)
+    art.animate(hero,t,moving,impactTime>0?'hurt':action?.type??(seated?'sit':swim?'swim':''),impactTime>0?1-impactTime/.34:action?clamp(action.t/action.life,0,1):0)
     hero.root.position.y=ground(heroAt().x,heroAt().z)+(swim?-.38:0)
     companions.forEach((ally,i)=>{
       const {model,ability,id}=ally, p=model.root.position
@@ -1659,9 +1751,10 @@ function startGame({scene,draw,project,portrait}) {
       for(const choice of armVictory.buttons)choice.disabled=false
       armVictory=null
     }
+    if(clearUntil&&clock>=clearUntil){get('puzzle-clear').hidden=true;clearUntil=0}
     if(active())advance(dt)
     const threat=boss()
-    audio.tick(mode!=='title'&&!document.hidden,Boolean(threat&&dist(threat.model.root.position)<12&&!gateLocked()))
+    audio.tick(mode!=='title'&&!document.hidden,Boolean(threat&&dist(threat.model.root.position)<12&&!gateLocked()),island,mode==='island')
     for(const e of enemies)if(e.fall){
       const root=e.model.root, fall=e.fall
       fall.t+=dt
