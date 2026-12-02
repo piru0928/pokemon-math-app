@@ -32,39 +32,37 @@
     <div class="start-panel">
       <p id="loading">森を じゅんびしています…</p>
       <div id="slot-list" class="slot-list"></div>
-      <small>絵本の森 · ver 0.1.14</small>
+      <small>絵本の森 · ver 0.1.15</small>
     </div>
   </section>
   <section id="buttons" aria-label="ゲーム操作" hidden>
     <header class="hud">
       <div class="status">
         <div id="island"></div>
-        <div id="rank"></div>
+        <div class="status-line"><div id="rank"></div><span id="held-weapon"></span><span id="held-skill"></span></div>
         <div class="meters">
           <label>HP <progress id="hp" max="112" value="112"></progress></label>
-          <label>MP <progress id="mp" max="100" value="100"></progress></label>
           <label>★ <progress id="charge" max="100" value="0"></progress></label>
         </div>
       </div>
-      <canvas id="map" width="110" height="110" aria-label="ミニマップ"></canvas>
+      <div class="map-stack"><canvas id="map" width="110" height="110" aria-label="ミニマップ"></canvas>
+<button id="more" type="button"><span class="tool-icon" aria-hidden="true">☰</span><span class="tool-label">メニュー</span></button></div>
     </header>
     <div id="bossbar" hidden><span id="bossname"></span><progress id="bosshp" aria-label="ボスのHP"></progress></div>
     <div class="controls">
       <div class="actions">
         <button id="attack" type="button"><span class="command-icon" aria-hidden="true"></span><span class="command-label">こうげき</span></button>
-        <button id="roll" type="button"><span class="command-icon" aria-hidden="true">↻</span><span class="command-label">かいひ</span></button>
+        <button id="roll" type="button"><span class="command-icon" aria-hidden="true">➠</span><span class="command-label">かいひ</span></button>
         <button id="interact" type="button" disabled><span class="command-icon" aria-hidden="true">✋</span><span class="command-label">しらべる</span></button>
         <button id="special" type="button"><span class="command-icon" aria-hidden="true"></span><span class="command-label">ひっさつ</span></button>
       </div>
-      <div id="joy" aria-label="いどう。中心から素早くはじくと回避"><div id="knob"></div></div>
     </div>
+    <div id="joy" aria-hidden="true" hidden><div id="knob"></div></div>
     <nav class="tools" aria-label="ゲーム設定">
-      <button id="travel" type="button" aria-label="他の島に行く"><span class="tool-icon" aria-hidden="true">⛵</span><span class="tool-label">他の島に行く</span></button>
       <button id="weapons" type="button" aria-label="武器を切り替える"><span class="tool-icon" aria-hidden="true"></span><span class="tool-label">ぶき</span></button>
-      <button id="technique" type="button" aria-label="必殺技を選ぶ"><span class="tool-icon" aria-hidden="true"></span><span class="tool-label">技選択</span></button>
+      <button id="technique" type="button" aria-label="必殺技を選ぶ"><span class="tool-icon" aria-hidden="true"></span><span class="tool-label">わざせんたく</span></button>
       <button id="camera" type="button" aria-label="視点を切り替える"><span class="tool-icon" aria-hidden="true">◉</span><span class="tool-label">してん</span></button>
-      <button id="auto" type="button" aria-pressed="false" aria-label="自動攻撃"><span class="tool-icon" aria-hidden="true">↻</span><span class="tool-label">自動攻撃</span></button>
-      <button id="more" type="button"><span class="tool-icon" aria-hidden="true">☰</span><span class="tool-label">メニュー</span></button>
+      <button id="auto" type="button" aria-pressed="false" aria-label="じどうこうげき"><span class="tool-icon" aria-hidden="true">⚙</span><span class="tool-label">じどうこうげき</span></button>
     </nav>
   </section>
   <dialog id="menu">

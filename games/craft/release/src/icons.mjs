@@ -26,6 +26,13 @@ const skillShapes=[
   '<path d="M4 22a12 12 0 0 1 24 0" stroke="#e782ad" stroke-width="4"/><path d="M8 22a8 8 0 0 1 16 0" stroke="#e9ad5e" stroke-width="3"/><path d="M11 22a5 5 0 0 1 10 0" stroke="#7ebcae" stroke-width="2.5"/><circle cx="4" cy="23" r="3" fill="#fff4dc"/><circle cx="28" cy="23" r="3" fill="#fff4dc"/>'
 ]
 const controlShapes={
+  shop:'<path d="M9 11h14l4 15H5ZM12 11V8a4 4 0 0 1 8 0v3" fill="#f2cf8c"/><circle cx="16" cy="19" r="3" fill="#fff2c5"/>',
+  journal:'<path d="M8 4h17v24H8a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Z" fill="#c99879"/><path d="M11 4v24m4-17h6m-6 5h6"/>',
+  settings:'<path d="m13 4 6 0 1 4 4-1 3 5-3 3 3 4-3 5-4-1-1 4h-6l-1-4-4 1-3-5 3-4-3-3 3-5 4 1Z" fill="#a9c8ac"/><circle cx="16" cy="15" r="4" fill="#fff4d3"/>',
+  switch:'<path d="M5 11h21l-5-5M27 21H6l5 5" stroke-width="3" stroke="#477d63"/>',
+  magic:'<path d="M4 25 10 19m1 9 6-6M3 17l8-5" stroke="#976ca8" stroke-width="2"/><circle cx="21" cy="12" r="8" fill="#e7b8fb"/><path d="M21 8v8m-4-4h8" stroke="#755086"/>',
+  palette:'<rect x="6" y="5" width="20" height="22" rx="3" fill="#d9d0e8"/><path d="M11 11h10m-10 5h10m-10 5h6" stroke="#72568a"/>',
+  travel:'<path d="M4 21h24l-5 6H9Z" fill="#bf8b5e"/><path d="M16 3v18m0-16-8 12h8m2-11 6 11h-6" fill="#ecd59a"/>',
   book:'<path d="M4 6c5-2 9-1 12 2 3-3 7-4 12-2v19c-5-2-9-1-12 1-3-2-7-3-12-1Z" fill="#f2cd88"/><path d="M16 8v18M7 12l6 2m6 0 6-2M7 17l6 2m6 0 6-2"/>',
   team:'<circle cx="10" cy="12" r="4.5" fill="#ddb181"/><circle cx="22" cy="11" r="4.5" fill="#efb69f"/><path d="M3 26c0-6 3-8 7-8s7 2 7 8ZM17 26c0-6 2-8 5-8s7 2 7 8Z" fill="#92b6a1"/>',
   craft:'<path d="m5 25 12-13 3 3L8 28Z" fill="#bc905e"/><path d="m12 8 5-5 11 8-4 6Z" fill="#a8b9b5"/>',

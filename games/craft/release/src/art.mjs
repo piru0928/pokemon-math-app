@@ -124,7 +124,7 @@ function furMaterial(color) {
 // The rig is shared so the same equipment and actions work for every character.
 // Each entry sets its own proportions and adds a distinct sculpted silhouette.
 const castModels=[
-  {head:[.96,1.06,.96],body:[.95,1.02,.96],ears:[.93,1.05],item:'satchel'},
+  {head:[.96,1.06,.96],body:[.95,1.02,.96],ears:[.93,1.05]},
   {head:[1.10,.91,1.08],body:[1.10,.91,1.10],ears:[.87,.91],item:'tam'},
   {head:[.91,1.04,.93],body:[.91,1.07,.92],ears:[1.16,1.02],item:'shawl'},
   {head:[1.02,.92,1.03],body:[1.07,.89,1.01],ears:[.93,.80],item:'basket'},
@@ -150,9 +150,6 @@ function castDetails(body,head,profile,ears) {
   ears.forEach((ear,i)=>ear.joint.scale.y=profile.ears?.[i]??1)
   const silk=0xeadcc0
   switch(profile.item){
-    case 'satchel':
-      oval(body,0x997255,-.286,.67,.065,.094,.151,.153)
-      break
     case 'tam':
       oval(head,0xb59b6a,-.08,.536,-.20,.043,.047,.036)
       oval(body,0xa59766,0,1.02,.255,.127,.055,.055).rotation.z=-.29
@@ -544,6 +541,67 @@ export function character(parent,{kind='hero',coat=0xbb8966,variant=0,boss=false
   oval(cloak,0xbcdcf0,0,-.125,0,.355,.43,.11)
   oval(cloak,0xf1ead6,0,.214,.04,.265,.082,.112)
   options['雪のマント']=cloak
+  if(kind==='hero'){
+    const hood=joint(hat,0,-.19,-.065)
+    oval(hood,0xe6bc64,0,.16,-.12,.407,.298,.30)
+    oval(hood,0xf9d985,0,.142,.16,.374,.07,.28)
+    options['雨のフード']=hood
+    const beret=joint(hat,0,.027,.06)
+    oval(beret,0x8d5e42,-.041,.015,0,.367,.128,.28).rotation.z=-.22
+    oval(beret,0x583d35,-.081,.149,-.04,.033,.063,.032)
+    options['どんぐりベレー']=beret
+    for(const [name,color,big] of [['まるめがね',0x695b7d,false],['しずくゴーグル',0x5ac3cd,true]]){
+      const frame=joint(wear[1],0,0,.055)
+      for(const side of [-1,1]){
+        sculpt(frame,eyewear,color,side*.18,0,0,big?1.32:1.06,big?1.2:1.06,1)
+        if(big)oval(frame,0xa4e2e9,side*.18,0,-.024,.123,.108,.025)
+      }
+      block(frame,color,0,0,0,.16,.036,.042)
+      options[name]=frame
+    }
+    const sailor=joint(cloth)
+    shapedMesh(sailor,coatShape,0xdce8e8,0,.72,.043,.345,.429,.266)
+    block(sailor,0x397691,0,.932,-.174,.43,.044,.27)
+    for(const side of [-1,1])block(sailor,0x397691,side*.096,.943,.243,.069,.235,.04).rotation.z=side*.46
+    prism(sailor,0xc95064,0,.783,.285,.052,.12,.032)
+    options['海風のセーラー']=sailor
+    const poncho=joint(cloth)
+    sculpt(poncho,cylinder,0x61875b,0,.81,.019,.421,.50,.282)
+    shapedMesh(poncho,coatShape,0x9cb978,0,.95,.142,.34,.119,.159)
+    prism(poncho,0xf0c982,0,.837,.30,.044,.06,.041)
+    options['木の葉ポンチョ']=poncho
+    const leafBag=joint(back,0,-.02,-.13)
+    shapedMesh(leafBag,coatShape,0x507d66,0,0,-.07,.276,.28,.165)
+    oval(leafBag,0xa4b873,0,.11,-.205,.234,.15,.058).rotation.z=-.24
+    block(leafBag,0xd4ac6e,0,.01,-.25,.061,.063,.020)
+    for(const side of [-1,1])oval(leafBag,0x576f45,side*.21,.14,.13,.046,.22,.23)
+    options['森のリュック']=leafBag
+    const pouch=joint(back,.18,-.15,-.12)
+    shapedMesh(pouch,coatShape,0xa27457,0,0,-.052,.169,.138,.125)
+    oval(pouch,0xc99a71,0,.064,-.133,.163,.072,.056)
+    block(pouch,0xffd78c,0,.009,-.189,.051,.059,.025)
+    oval(pouch,0x795945,-.16,.24,.19,.03,.28,.23).rotation.z=.55
+    options['たんけんポーチ']=pouch
+    for(const [name,color,trim,boot] of [['赤いくつ',0xab4a52,0xf7d692,false],['金のくつ',0xca9b41,0xffdb76,true],['海色のブーツ',0x508a99,0xa6d7d9,true]]){
+      const shoes=joint(wear[4])
+      for(const side of [-1,1]){
+        oval(shoes,color,side*.153,-.025,.035,.135,.097,.18)
+        oval(shoes,trim,side*.153,-.079,.049,.138,.039,.177)
+        if(boot)sculpt(shoes,cylinder,color,side*.153,.091,-.025,.112,.18,.125)
+        else block(shoes,trim,side*.153,.045,.075,.17,.028,.051)
+      }
+      options[name]=shoes
+    }
+    for(const [name,colors] of [['ほたるの光',[0xffdf72,0xdde794]],['虹のひかり',[0xee93a4,0xf8d583,0xa0d7a9,0x9fc4e9]]]){
+      const glints=joint(wear[5])
+      for(let i=0;i<7;i++){
+        const a=i*Math.PI*2/7
+        const mark=name==='ほたるの光'?oval:prism
+        mark(glints,colors[i%colors.length],Math.cos(a)*.73,.24+Math.sin(i)*.18,Math.sin(a)*.73,.046,.058,.046)
+      }
+      options[name]=glints
+    }
+  }
   const joyFace=joint(head,0,slime?-.19:rabbit?-.228:-.235,slime?.477:rabbit?.528:.541)
   oval(joyFace,0x674050,0,0,0,rabbit?.058:.096,rabbit?.039:.057,.021)
   oval(joyFace,0xf79f9c,0,-.026,.019,.052,.025,.009)
@@ -1149,10 +1207,9 @@ export function modelThumbnails(configs) {
   if(typeof WebGL2RenderingContext==='undefined')return images
   let renderer
   try {
-    renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true})
+    renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,alpha:true})
     renderer.setSize(144,144)
     const scene=new T.Scene()
-    scene.background=new T.Color(0xe7e3ca)
     scene.add(new T.HemisphereLight(0xfff3d1,0x9aaccb,2.6))
     const key=new T.DirectionalLight(0xfff3df,1.65)
     key.position.set(3,5,5)
@@ -1165,7 +1222,7 @@ export function modelThumbnails(configs) {
       dress(model,config.items??{})
       model.root.rotation.y=-.42
       const eyeLevel=config.kind==='slime'||config.kind==='octopus'?.85:1.16
-      camera.position.set(.12,eyeLevel+.28,4.35)
+      camera.position.set(.12,eyeLevel+.28,4.72)
       camera.lookAt(0,eyeLevel,0)
       renderer.render(scene,camera)
       images.set(id,renderer.domElement.toDataURL('image/webp',.83))

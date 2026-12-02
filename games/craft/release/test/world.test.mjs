@@ -20,12 +20,12 @@ test('crafting covers the six materials and appearance slots are distinct',()=>{
   assert.deepEqual(recipes.filter(r=>r.kind==='gear').map(r=>r.material),materials.map((_,i)=>i))
   assert.equal(new Set(slots).size,6)
 })
-test('defeat restores HP and MP and preserves rewards and equipment',()=>{
+test('defeat restores HP and preserves rewards and equipment',()=>{
   const s=fresh()
-  Object.assign(s,{hp:0,mp:0,level:20,gear:4,party:[0],charge:64})
+  Object.assign(s,{hp:0,level:20,gear:4,party:[0],charge:64})
   deposit(s,0,1500)
   defeat(s)
-  assert.deepEqual([s.hp,s.mp,s.level,s.gear,s.party,s.charge,s.bag[0]],[MAX_HP(20),100,20,4,[0],0,999])
+  assert.deepEqual([s.hp,s.level,s.gear,s.party,s.charge,s.bag[0]],[MAX_HP(20),20,4,[0],0,999])
   deposit(s,0,-3000)
   assert.equal(s.bag[0],0)
 })
@@ -200,4 +200,17 @@ test('all six islands have two or three solvable clues before the boss',async()=
   assert.ok(puzzleSolved(islandClues[3][1],[1,1,2]))
   assert.ok(puzzleSolved(islandClues[4][1],[1,3]))
   assert.ok(puzzleSolved(islandClues[5][1],[0,1,2,1,0]))
+})
+
+test('new clothing is represented by dedicated model parts and old MP is discarded',async()=>{
+  const {shopWear,craftWear}=await import('../src/world.mjs')
+  const model=art.character(new three.Scene())
+  for(const [name,part] of [...shopWear.slice(4),...craftWear]){
+    assert.ok(model.options[name],name)
+    art.dress(model,{[part]:name})
+    assert.equal(model.options[name].visible,true,name)
+  }
+  art.dress(model,{})
+  assert.ok(model.wear.every(piece=>!piece.visible))
+  assert.equal('mp' in decode(JSON.stringify({...fresh(),mp:1})),false)
 })

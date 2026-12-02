@@ -19,6 +19,7 @@ class Element {
   addEventListener(type,callback){this.listeners[type]=callback}
   append(...items){this.children.push(...items)}
   replaceChildren(...items){this.textContent="";this.children=items}
+  setAttribute(){}
   getContext(){return {clearRect(){},fillRect(){}}}
   showModal(){this.open=true}
   close(){this.open=false;this.listeners.close?.()}
@@ -63,6 +64,11 @@ test('real game flow creates three slots, moves, defeats the first boss, travels
     }
     const touch=(target,type,pointerId,clientX=50,clientY=50,timeStamp=ms)=>{
       get(target).listeners[type]({pointerId,clientX,clientY,timeStamp,pointerType:'touch',preventDefault(){}})
+      if(type==='pointerup'||type==='pointercancel')get(target).captures.delete(pointerId)
+    }
+    const drag=(id,x,y)=>{
+      touch('world','pointerdown',id,50,50)
+      touch('world','pointermove',id,x,y,ms+185)
     }
     const key=(type,k)=>events.get(type)({key:k,preventDefault(){},target:new Element()})
     const data=n=>JSON.parse(records.get('craft-forest-release-v1:'+n))
@@ -75,9 +81,9 @@ test('real game flow creates three slots, moves, defeats the first boss, travels
     get('weapons').click()
     assert.equal(data(1).weapon,'staff')
     assert.ok(get('chapter-detail').children.some(child=>child.tagName==='ruby'))
-    touch('joy','pointerdown',1,50,7)
+    drag(1,50,7)
     step(12)
-    touch('joy','pointerup',1)
+    touch('world','pointerup',1)
     step(5)
     get('interact').click()
     assert.equal(get('menu-title').textContent,'はなの みちしるべ')
@@ -86,9 +92,9 @@ test('real game flow creates three slots, moves, defeats the first boss, travels
     byText('menu-body','こたえを たしかめる').click()
     assert.equal(data(1).clues[0],1)
     assert.deepEqual(data(1).gates,[])
-    touch('joy','pointerdown',1,50,7)
+    drag(1,50,7)
     step(140)
-    touch('joy','pointerup',1)
+    touch('world','pointerup',1)
     assert.ok(view.y>1,'walking into the maze should climb the hill')
     step(5)
     get('interact').click()
@@ -103,9 +109,9 @@ test('real game flow creates three slots, moves, defeats the first boss, travels
     assert.deepEqual(data(1).gates,[0])
     byText('chapter-actions','ボスの はなしを きく').click()
     byText('chapter-actions','たいけつに すすむ').click()
-    touch('joy','pointerdown',1,50,7)
+    drag(1,50,7)
     step(119)
-    touch('joy','pointerup',1)
+    touch('world','pointerup',1)
     step(20)
     assert.deepEqual(data(1).cleared,[])
     const battleStart=ms
@@ -120,9 +126,9 @@ test('real game flow creates three slots, moves, defeats the first boss, travels
     step(24)
     assert.equal(get('bosshp').value,bossHp,'special damage waits for the visible impact')
     const start={...view}
-    touch('joy','pointerdown',7,94,50)
+    drag(7,94,50)
     step(9)
-    touch('joy','pointerup',7)
+    touch('world','pointerup',7)
     assert.ok(Math.hypot(view.x-start.x,view.z-start.z)>.42,'movement resumes while the effect falls')
     step(14)
     assert.ok(get('bosshp').value<bossHp,'the falling effect applies damage')
@@ -155,8 +161,9 @@ test('real game flow creates three slots, moves, defeats the first boss, travels
     step(6)
     assert.equal(get('island').textContent,'おんがくの島')
     get('more').click()
-    byText('menu-body','せってい').click()
+    get('menu-body').children[0].children.find(child=>plain(child)==='せってい').click()
     byText('menu-body','タイトルへ').click()
+    byText('menu-body','ほぞんして もどる').click()
     get('slot-list').children[1].click()
     assert.equal(plain(get('chapter-title')),'はじまりの島')
     get('chapter-actions').children[0].click()
@@ -169,8 +176,8 @@ test('real game flow creates three slots, moves, defeats the first boss, travels
     get('auto').click()
     assert.equal(data(2).automatic,false)
     get('technique').click()
-    assert.equal(get('menu-title').textContent,'技選択')
-    assert.ok(byText('menu-body','ハートシャワー　Lv.5').disabled)
+    assert.equal(get('menu-title').textContent,'わざを きりかえる')
+    assert.ok(get('menu-body').children[0].children.find(child=>plain(child).includes('ハートシャワー')).disabled)
     get('menu-close').click()
     key('keydown','a')
     step(52)
@@ -185,20 +192,21 @@ test('real game flow creates three slots, moves, defeats the first boss, travels
     step(6)
     assert.equal(get('island').textContent,'はじまりの島')
 
-    touch('joy','pointerdown',16,94,50)
+    drag(16,94,50)
     step(18)
-    touch('joy','pointerup',16)
-    touch('joy','pointerdown',16,50,7)
+    touch('world','pointerup',16)
+    drag(16,50,7)
     step(16)
-    touch('joy','pointerup',16)
+    touch('world','pointerup',16)
     step(3)
     get('interact').click()
     step(16)
     assert.equal(data(2).bag[0],3,'a visible tree grants wood')
 
     // Independent pointer IDs, hold-to-move with an action, and recovery on cancel.
-    touch('joy','pointerdown',11,94,50)
-    touch('joy','pointerdown',12,5,50)
+    drag(11,94,50)
+    touch('world','pointerdown',12,5,50)
+    touch('world','pointerup',12)
     step(4)
     const beforeRoll=view.x
     get('roll').click()
@@ -208,7 +216,7 @@ test('real game flow creates three slots, moves, defeats the first boss, travels
     touch('world','pointermove',13,83,70)
     step(1)
     const firstAngle=view.angle
-    touch('joy','pointercancel',11)
+    touch('world','pointercancel',11)
     touch('world','pointermove',13,106,70)
     step(4)
     assert.notEqual(view.angle,firstAngle,'ending the stick should leave the camera pointer active')
@@ -216,9 +224,9 @@ test('real game flow creates three slots, moves, defeats the first boss, travels
     step(6)
     assert.equal(view.x,stoppedX,'cancelled joystick cannot keep moving')
     touch('world','pointerup',13)
-    touch('joy','pointerdown',25,94,50)
+    drag(25,94,50)
     events.get('blur')()
-    assert.equal(get('joy').captures.size,0)
+    assert.equal(get('world').captures.size,0)
     step(2)
     assert.equal(view.x,stoppedX,'losing focus releases movement')
     for(const mode of [1,2,0]){
@@ -230,10 +238,10 @@ test('real game flow creates three slots, moves, defeats the first boss, travels
     step(10)
     key('keyup','s')
     const beforeFlick=view.x
-    touch('joy','pointerdown',26,50,50)
-    touch('joy','pointermove',26,106,50,ms+75)
+    touch('world','pointerdown',26,50,50)
+    touch('world','pointermove',26,117,50,ms+75)
     step(14)
-    touch('joy','pointerup',26)
+    touch('world','pointerup',26)
     assert.ok(view.x>beforeFlick+2.4,'a quick flick should roll with one finger')
     let prevented=0
     const browserScroll=menu=>pageEvents.get('touchmove')({

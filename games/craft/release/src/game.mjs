@@ -1,9 +1,8 @@
-import {portraits} from './portraits.mjs'
 import {weaponIcon,techniqueIcon,gearIcon,menuIcon,setIcon} from './icons.mjs'
 import {bookArt} from './book-art.mjs'
 import * as art from './art.mjs'
 import {soundEngine} from './audio.mjs'
-import {normalDamage,chargePerHit,terrainHeight,bossDamage,skillArea,skillHits,bossProfiles,islandStory,islandMazes,mazeWalls,blocksStep,storyPuzzles,islandClues,rotatePipe,pipeReach,puzzleSolved,trails,islands,materials,friends,skills,slots,recipes,seasonAt,seasons,pets,bonuses,collectionSize,collectionEntries,discoveries,wearParts,patterns,insideAttack,claim,record,MAX_HP,power,clamp,defeat,deposit,gainXP,rollVoyage,awardEgg,walkEggs} from './world.mjs'
+import {normalDamage,chargePerHit,terrainHeight,bossDamage,skillArea,skillHits,bossProfiles,islandStory,islandMazes,mazeWalls,blocksStep,storyPuzzles,islandClues,rotatePipe,pipeReach,puzzleSolved,trails,islands,materials,friends,skills,slots,recipes,shopWear,craftWear,seasonAt,seasons,pets,bonuses,collectionSize,collectionEntries,discoveries,wearParts,patterns,insideAttack,claim,record,MAX_HP,power,clamp,defeat,deposit,gainXP,rollVoyage,awardEgg,walkEggs} from './world.mjs'
 import {fresh,load,save} from './save.mjs'
 
 const get=id=>document.getElementById(id)
@@ -45,7 +44,10 @@ function startGame({scene,draw,project,portrait}) {
     toastId=setTimeout(()=>target.textContent='',4000)
   }
   function persist() {
-    if(mode!=='title'&&!save(localStorage,slot,state)) toast('セーブできなかったよ。空き容量をたしかめよう')
+    if(mode==='title')return false
+    const saved=save(localStorage,slot,state)
+    if(!saved)toast('セーブできなかったよ。空き容量をたしかめよう')
+    return saved
   }
   function mark(id) {record(state,id)}
   function button(text,click,{disabled=false}={}) {
@@ -73,7 +75,7 @@ function startGame({scene,draw,project,portrait}) {
   function arrival(index,first=false) {
     enter(index)
     const story=islandStory[index]
-    showChapter('arrival',story.chapter,story.island,story.arrival+'\n\n'+(first?'スティックで あるこう。すばやく はじくと ころがるよ。':'ミニマップの きいろい しるしで、なぞを とこう。'),
+    showChapter('arrival',story.chapter,story.island,story.arrival+'\n\n'+(first?'フィールドの すきな ところに ゆびを おいて、うごかそう。すばやく はじくと ころがるよ。':'ミニマップの きいろい しるしで、なぞを とこう。'),
       [[first?'ぼうけんを はじめる':'しまを たんけんする']])
   }
   function storyText(node,value) {
@@ -98,6 +100,7 @@ function startGame({scene,draw,project,portrait}) {
     return storyText(document.createElement('p'),value)
   }
   function open(label,...children) {
+    dialog.dataset.screen=label==='そうび'?'gear':''
     get('menu-title').textContent=label
     get('menu-body').replaceChildren(...children)
     if(!dialog.open)dialog.showModal()
@@ -595,7 +598,6 @@ function startGame({scene,draw,project,portrait}) {
   function strike() {
     if(!ready()||impactTime>0||action||attackIn>0)return
     const weapon=state.weapon, h=heroAt()
-    if(weapon==='staff'&&state.mp<5){toast('MPが たまるまで まとう');return}
     const reach=weapon==='sword'?2.6:6
     const enemy=attackTarget(h,reach)
     if(enemy)faceTo(enemy.model.root.position)
@@ -603,7 +605,6 @@ function startGame({scene,draw,project,portrait}) {
     action={type:weapon,life:.32,t:0}
     audio.play(weapon==='sword'?'hit':'staff')
     if(weapon==='staff'){
-      state.mp-=5
       shots.push({mesh:art.particle(area,h.x,h.y+1.1,h.z,0xf5a8ff,'bubble'),enemy,t:0,
         target:{x:h.x+face[0]*reach,z:h.z+face[1]*reach,y:0},damage:power(state)*1.12,color:0xf4a7ff})
     }else{
@@ -724,16 +725,23 @@ function startGame({scene,draw,project,portrait}) {
     }
   }
   function travel() {
-    if(!ready())return
     const move=(i,next)=>{selectedFurniture=null;close();if(next==='island')arrival(i);else enter(i,next);persist()}
-    const options=islands.map((i,n)=>button(i.name,()=>move(n,'island'),{disabled:n>state.unlocked}))
-    open('他の島に行く',button('おうちへ',()=>move(0,'base')),...options,
-      button('ふしぎな 島へ　100ベル',()=>{
-        if(state.bells<100){toast('100ベル ひつようだよ');return}
+    const current=mode==='base'||mode==='home'?'おうち':get('island').textContent
+    const home=iconTile('おうちへ','🏠','もちもの・なかまの じゅんび',()=>move(0,'base'),mode==='base'||mode==='home')
+    const destinations=islands.map((i,n)=>iconTile(i.name,['🌷','🎵','💧','🛍️','✨','🏰'][n],
+      n>state.unlocked?'まだ いけない':mode==='island'&&n===island?'いま ここ':materialIcons[n]+' '+materials[n],
+      ()=>move(n,'island'),n>state.unlocked||mode==='island'&&n===island))
+    const unlocked=state.cleared.includes(5)
+    const paid=iconTile('ふしぎな 島','⛵','100ベル',()=>{
+      open('ふしぎな 島',text('100ベル つかって いきますか？'),button('100ベルで しゅっぱつ',()=>{
+        if(state.bells<100)return
         state.bells-=100;voyage=rollVoyage();move(voyage.island,'voyage')
-      },{disabled:!state.cleared.includes(5)}),
-      button('マグレガーさんに ちょうせん',()=>move(5,'secret'),{disabled:!state.cleared.includes(5)}),
-      button(season.boss+'に ちょうせん',()=>move(0,'season'),{disabled:!state.cleared.includes(5)}))
+      },{disabled:state.bells<100}),button('もどる',travel))
+    },!unlocked)
+    paid.classList.add('paid-trip')
+    open('ふねで おでかけ',text('いま いる ところ　'+current),home,panelGrid(destinations),paid,
+      panelGrid([iconTile('マグレガーさん','🌱',mode==='secret'?'いま ここ':'ちょうせん',()=>move(5,'secret'),!unlocked||mode==='secret'),
+        iconTile(season.boss,'🍂',mode==='season'?'いま ここ':'きせつの ちょうせん',()=>move(0,'season'),!unlocked||mode==='season')]))
   }
   const materialIcons=['🪵','🪨','⛓','🟡','💎','✧']
   const abilityNames={swift:'すばやい',guard:'まもり',heal:'かいふく',pierce:'とおくから こうげき',spark:'まほう'}
@@ -760,8 +768,36 @@ function startGame({scene,draw,project,portrait}) {
     if(control)item.append(control)
     return item
   }
-  function friendImage(id){return portraits[id+1]}
-  function craft() {
+  function tabs(labels,current,onChange){
+    const row=document.createElement('div')
+    row.className='filter-tabs'
+    row.setAttribute?.('role','group')
+    row.append(...labels.map((label,i)=>{
+      const tab=button(label,()=>onChange(i))
+      tab.setAttribute?.('aria-pressed',String(i===current))
+      return tab
+    }))
+    return row
+  }
+  const itemIcons=new Map([...shopWear.map(([name,,,icon])=>[name,icon]),...craftWear.map(([name,,,,icon])=>[name,icon])])
+  const slotIcons=['👒','👓','👗','🎒','👢','✨']
+  const wearIcon=(name,part)=>itemIcons.get(name)??slotIcons[slots.indexOf(part)]??'◇'
+  function iconTile(name,icon,detail,onClick,disabled=false){
+    const control=button('',onClick,{disabled})
+    control.className='icon-tile'
+    const image=document.createElement('span')
+    image.className='tile-icon';image.setAttribute?.('aria-hidden','true')
+    if(icon.startsWith('<svg'))image.innerHTML=icon
+    else image.textContent=icon
+    const label=document.createElement('strong')
+    label.textContent=name
+    const sub=document.createElement('small')
+    sub.textContent=detail
+    control.append(image,label,sub)
+    return control
+  }
+  function craft(page=0) {
+    const groups=['つよさ','おしゃれ','かぐ']
     const bag=document.createElement('div')
     bag.className='bag-strip'
     materials.forEach((name,i)=>{
@@ -769,66 +805,86 @@ function startGame({scene,draw,project,portrait}) {
       item.textContent=materialIcons[i]+' '+name+' '+state.bag[i]
       bag.append(item)
     })
-    const cards=recipes.map(r=>{
+    const cards=recipes.filter(r=>page===0?r.kind==='gear':page===1?r.kind==='wear':['building','furniture'].includes(r.kind)).map(r=>{
       const held=state.bag[r.material], owned=state.inventory[r.name]??0
-      const made=r.kind==='gear'&&state.gear>=r.rank
-      const make=button(made?'作成ずみ':held<r.cost?'素材が たりない':'つくる',()=>{
+      const ranking=r.kind==='gear', wearable=r.kind==='wear'
+      const made=(ranking||wearable)&&owned>0
+      const canMake=!made&&held>=r.cost
+      const make=button(made?'✓ さくせいずみ':!canMake?'そざいが たりない':ranking&&r.rank>state.gear?'Lv.'+state.gear+' → '+r.rank+' にする':'つくる',()=>{
         deposit(state,r.material,-r.cost)
-        if(r.kind==='gear'){
+        state.inventory[r.name]=owned+1
+        if(ranking&&r.rank>state.gear){
           state.gear=r.rank
           state.outfit['服']=r.name
-          state.inventory[r.name]=1
           delete state.override['服']
-        }else state.inventory[r.name]=owned+1
-        persist()
-        visual(hero,state.weapon,{...state.outfit,...state.override})
-        toast(r.name+'が できた！')
-        craft()
-      },{disabled:made||held<r.cost})
-      const icon=r.kind==='gear'?gearIcon(r.rank):r.kind==='building'?'🏠':r.name.includes('ランプ')?'🏮':'🪑'
-      const detail=materialIcons[r.material]+' '+materials[r.material]+' '+held+' / '+r.cost+(r.kind==='gear'?' · 強化段階 '+r.rank:'')
+          visual(hero,state.weapon,{...state.outfit,...state.override})
+        }
+        persist();craft(page);toast(r.name+'が できた！')
+      },{disabled:!canMake})
+      const icon=ranking?gearIcon(r.rank):r.icon??(r.kind==='building'?'🏠':r.name.includes('ランプ')?'🏮':'🪑')
+      const detail=made?(ranking?'つよさ Lv.'+r.rank:r.part):materialIcons[r.material]+' '+materials[r.material]+' '+held+' / '+r.cost+(ranking?'  ·  Lv.'+r.rank:wearable?'  ·  '+r.part:'')
       const tile=card(r.name,detail,icon,null,make)
-      if(r.kind!=='gear'&&owned>0)tile.append(button(owned+'こ 所持 · おく',()=>{
+      if(canMake)tile.classList.add('available')
+      if(!ranking&&!wearable&&owned>0)tile.append(button(owned+'こ · おく',()=>{
         if(mode!=='base'){toast('おうちで おけるよ');return}
         selectedFurniture={name:r.name,rotation:0}
         close();toast('おきたい ばしょに うごこう')
       }))
       return tile
     })
-    open('クラフト',bag,panelGrid(cards))
+    const grid=panelGrid(cards)
+    grid.classList.add('craft-grid')
+    open('クラフト',tabs(groups,page,craft),bag,
+      ...(page===0?[text('いまの つよさ Lv.'+state.gear+'　ようふくは「そうび」で えらべるよ')]:[]),grid)
   }
-  function shop() {
-    const goods=[['花のドレス','服',100],['ほしのめがね','顔',120],['旅のかばん','背中',140],['きらきら','エフェクト',160],[season.item,wearParts[season.item],180]]
-    open('おみせ',text('ベル '+state.bells),
-      ...goods.map(([name,part,cost])=>button(name+'　'+cost+'ベル',()=>{
-        if(state.bells<cost){toast('ベルが たりないよ');return}
-        state.bells-=cost;state.inventory[name]=1;state.outfit[part]=name;persist();visual(hero,state.weapon,{...state.outfit,...state.override});shop()
-      },{disabled:Boolean(state.inventory[name])})),
-      ...materials.map((m,i)=>button(m+'を うる　8ベル',()=>{deposit(state,i,-1);state.bells+=8;persist();shop()},{disabled:!state.bag[i]})))
+  function shop(page=0) {
+    const goods=[...shopWear,[season.item,wearParts[season.item],180,wearIcon(season.item,wearParts[season.item])]]
+    const items=page===0?goods.map(([name,part,cost,icon])=>{
+      const owned=Boolean(state.inventory[name])
+      const buy=button(owned?'✓ こうにゅうずみ':'かう',()=>{
+        if(state.bells<cost||state.inventory[name])return
+        state.bells-=cost;state.inventory[name]=1;persist();shop(page);toast(name+'を かったよ！')
+      },{disabled:owned||state.bells<cost})
+      return card(name,part+' · '+cost+'ベル',icon,null,buy)
+    }):materials.map((m,i)=>card(m,'もちもの '+state.bag[i]+'こ',materialIcons[i],null,
+      button('1こ うる · 8ベル',()=>{deposit(state,i,-1);state.bells+=8;persist();shop(page);toast('1こ うったよ')},{disabled:!state.bag[i]})))
+    open('おみせ',text('◇ '+state.bells+' ベル'),tabs(['かう','うる'],page,shop),panelGrid(items))
   }
-  function team() {
-    const cards=friends.map(([name,kind,,ability],i)=>{
-      const inParty=state.party.includes(i), known=state.rescued.includes(i)
-      const tile=card(name,known?'Lv.'+(state.allies[i]??1)+'・'+abilityNames[ability]:'まだ あっていない',
-        kind==='rabbit'?'🐇':kind==='duck'?'🦆':kind==='cat'?'🐈':'♧',friendImage(i),
-        button(inParty?'メンバーから はずす':'なかまに する',()=>{
-          if(inParty)state.party=state.party.filter(j=>j!==i)
-          else if(state.party.length<2)state.party.push(i)
-          else {toast('なかまは ふたりまで');return}
-          addCompanions();persist();team()
-        },{disabled:mode!=='base'||!known}))
-      if(inParty)tile.classList.add('selected')
+  function buildPortraits(entries){
+    const missing=entries.filter(([id])=>!creatureImages.has(id)).map(([id])=>[id,collectionModel(id)]).filter(([,config])=>config)
+    if(!missing.length)return
+    try {for(const [id,src] of art.modelThumbnails(missing))creatureImages.set(id,src)} catch {}
+  }
+  function team(page=0) {
+    const home=mode==='base'||mode==='home'
+    const list=page===0?friends.map((f,i)=>['friend:'+i,...f]):state.pets.map(p=>['pet:'+p.id,pets[p.id].name,null,null,null,p])
+    buildPortraits(list.filter(([id])=>page===1||state.rescued.includes(Number(id.split(':')[1]))))
+    const cards=list.map(([id,name,kind,,ability,pet])=>{
+      const i=Number(id.split(':')[1]),known=Boolean(pet)||state.rescued.includes(i)
+      const selected=pet?state.activePet===i:state.party.includes(i)
+      const change=known&&(pet||home)?button(selected?'はずす':pet?'つれていく':'なかまに する',()=>{
+        if(pet)state.activePet=selected?null:i
+        else if(selected)state.party=state.party.filter(j=>j!==i)
+        else if(state.party.length<2)state.party.push(i)
+        else {toast('なかまは ふたりまで');return}
+        addCompanions();persist();team(page)
+      }):null
+      const tile=card(known?name:'？？？',known?'Lv.'+(pet?.level??state.allies[i]??1)+(pet?'':' · '+abilityNames[ability]):'まだ あっていない',
+        known?(pet?'🐾':'🐇'):'●',known?creatureImages.get(id):null,change)
+      tile.classList.add('portrait-card')
+      if(selected){tile.classList.add('selected');const badge=text('★ いっしょに ぼうけん中');badge.className='status-badge';tile.append(badge)}
       return tile
     })
-    open('なかま と ペット',text('メンバー '+state.party.length+' / 2'+(mode==='base'?'':'　おうちで こうたいできるよ')),
-      panelGrid(cards),...state.eggs.map(e=>text(pets[e.id].name+'の たまご　'+Math.floor(e.steps/60*100)+'%')),
-      ...state.pets.map(p=>button((state.activePet===p.id?'★ ':'')+pets[p.id].name+'　Lv.'+p.level+(p.level>=6?'　しんか':''),()=>{
-        state.activePet=p.id;addCompanions();persist();team()
-      })))
+    open('なかま と ペット',tabs(['なかま','ペット'],page,team),
+      ...(page===0?[text('メンバー '+state.party.length+' / 2'+(home?'':'　おうちで こうたいできるよ'))]:[]),
+      ...(page===1?state.eggs.map(e=>text(pets[e.id].name+'の たまご　'+Math.floor(e.steps/60*100)+'%')):[]),
+      ...(cards.length?[panelGrid(cards)]:[text('まだ ペットが いないよ')]))
   }
   const creatureImages=new Map()
   function collectionModel(id) {
     const [kind,key]=id.split(':'),i=Number(key)
+    if(id==='hero')return {}
+    if(kind==='friend'){const [,kind,coat]=friends[i];return {kind,coat,variant:i+1}}
     if(kind==='boss')return {kind:islandBosses[i][0],coat:islandBosses[i][1],variant:i+1,boss:true,costume:i}
     if(kind==='hidden')return {kind:'wolf',coat:islands[i].accent,variant:i+1,boss:true}
     if(kind==='pet'){
@@ -841,24 +897,34 @@ function startGame({scene,draw,project,portrait}) {
     if(id==='treasure:0')return {items:{頭:'星のティアラ'}}
     return null
   }
-  function collection(){
-    const found=collectionEntries.filter(([id])=>state.log.includes(id))
-    const missing=found.filter(([id])=>!creatureImages.has(id)).map(([id])=>[id,collectionModel(id)]).filter(([,config])=>config)
-    if(missing.length){
-      try {for(const [id,src] of art.modelThumbnails(missing))creatureImages.set(id,src)} catch {}
-    }
-    const entries=panelGrid([
-      card('ピーター','森を ぼうけんする 主人公','🐇',portraits[0]),
-      ...found.map(([id,name])=>{
-        const image=id.startsWith('friend:')?friendImage(Number(id.split(':')[1])):creatureImages.get(id)
-        const [kind,key]=id.split(':')
-        const icon=kind==='treasure'?['👑','🎵','🦪','🧰','👑','💎'][Number(key)]
-          :kind==='material'?materialIcons[Number(key)]
-          :kind==='boss'?['🟢','🐀','🦔','🐈','🐕','🦊'][Number(key)]
-          :kind==='pet'?'🐾':kind==='hidden'?'🐺':key==='deep'?'🐙':key==='secret'?'🧑‍🌾':'🐇'
-        return card(name,'はっけん ずみ',icon,image)
-      })
-    ])
+  const silhouettes=[
+    '',
+    '<path d="M8 22c0-4 2-6 4-7-1-2-4-11-1-12 2-1 4 5 5 9 1-4 3-10 5-9 3 1 0 10-1 12 2 1 4 3 4 7 0 5-4 7-8 7s-8-2-8-7Z"/>',
+    '<path d="M4 21c0-4 6-9 12-9s12 5 12 9c0 5-5 7-12 7S4 26 4 21Zm5-11-2-6 6 4 3-5 3 5 6-4-2 6Z"/>',
+    '<path d="M10 6l6 3 6-3 7 6-4 6-4-2v12H11V16l-4 2-4-6Z"/>',
+    '<path d="m16 4 10 7 2 10-12 7-12-7 2-10Z"/>'
+  ].map(shape=>'<svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor">'+shape+'</svg>')
+  function collection(page=0){
+    const groups=['すべて','なかま','てき','そうび','そざい']
+    const category=id=>id==='hero'||/^(friend|pet):/.test(id)?1:/^(boss|hidden|extra):/.test(id)?2:/^(treasure|wear):/.test(id)?3:4
+    const clothing=page===3?Object.keys(wearParts).filter(name=>name!=='星のティアラ').map(name=>['wear:'+name,name]):[]
+    const list=[['hero','ピーター'],...collectionEntries,...clothing].filter(([id])=>page===0||category(id)===page)
+    const seen=id=>id==='hero'||(id.startsWith('wear:')?Boolean(state.inventory[id.slice(5)]):state.log.includes(id))
+    buildPortraits(list.filter(([id])=>seen(id)))
+    const entries=panelGrid(list.map(([id,name])=>{
+      const [kind,key]=id.split(':'),i=Number(key)
+      const known=seen(id)
+      const icons=['👑','🎵','🦪','🧰','👑','💎']
+      const icon=!known?silhouettes[category(id)]:kind==='wear'?wearIcon(name,wearParts[name]):kind==='material'?materialIcons[i]:kind==='treasure'?icons[i]:kind==='pet'?'🐾':'🐇'
+      const flavor=kind==='hero'?'森を ぼうけんする 主人公':kind==='boss'?['花畑と村を まもる王','谷の歌を 知っている','水のかぎを まもる','町に パンを とどける','王冠を まもる みはり役','海のもんを しめた 王さま'][i]:
+        kind==='friend'?abilityNames[friends[i][3]]:kind==='material'?'クラフトに つかう そざい':kind==='wear'?'つける ところ · '+wearParts[name]:kind==='treasure'?islands[i].name+'の たからもの':kind==='pet'?'たまごから うまれた なかま':'かくれた 場所に すむ まもり手'
+      const hint=category(id)===1?'島の なかまや たまごを さがそう':category(id)===2?'島や ひみつの 場所を たんけん':category(id)===3?'おみせ や たからばこを しらべよう':'木や 石を しらべよう'
+      const tile=card(known?name:'？？？',known?flavor:'みはっけん · '+hint,icon,known?creatureImages.get(id):null)
+      tile.classList.add('portrait-card')
+      if(!known)tile.classList.add('undiscovered')
+      if(known&&name.length>11)tile.classList.add('long-name')
+      return tile
+    }))
     const originals=panelGrid([
       card('ピーター','原作：マグレガーさんの 畑に 入る場面','',bookArt.peter,null,'畑に入るピーターの原作挿絵'),
       card('フロプシー・モプシー・カトンテール','原作：木の実を つむ きょうだいの場面','',bookArt.sisters,null,'木の実をつむ3姉妹の原作挿絵'),
@@ -867,77 +933,128 @@ function startGame({scene,draw,project,portrait}) {
     ])
     const chapterLabel=text('原作の えほん')
     chapterLabel.className='panel-section-label'
-    open('ずかん',text(discoveries(state)+' / '+collectionSize+' はっけん'),entries,
-      ...bonuses.map(n=>button(n+'%の ごほうび'+(state.claimed.includes(n)?'　✓':''),()=>{
-        if(claim(state,n)){persist();collection();toast('ベルを もらったよ！')}
-      },{disabled:state.claimed.includes(n)||discoveries(state)*100<collectionSize*n})),chapterLabel,originals)
+    open('ずかん',tabs(groups,page,collection),text(page===0?discoveries(state)+' / '+collectionSize+' はっけん':list.filter(([id])=>seen(id)).length+' / '+list.length+' はっけん'),
+      ...(page===0?[panelGrid(bonuses.map(n=>button(n+'%の ごほうび'+(state.claimed.includes(n)?'　✓':''),()=>{
+        if(claim(state,n)){persist();collection(page);toast('ベルを もらったよ！')}
+      },{disabled:state.claimed.includes(n)||discoveries(state)*100<collectionSize*n}))),entries,chapterLabel,originals]:[entries]))
   }
   function options() {
-    const sliders=[['BGM','music'],['こうかおん','effects']].map(([label,key])=>{
-      const field=document.createElement('label'),input=document.createElement('input')
+    const sliders=[['♪ BGM','music'],['🔔 こうかおん','effects']].map(([label,key])=>{
+      const field=document.createElement('label'), input=document.createElement('input'), value=document.createElement('output')
+      const sync=()=>{value.textContent=state[key]===0?'ミュート':Math.round(state[key]*100)+'%'}
+      field.className='sound-slider'
       field.textContent=label;input.type='range';input.min='0';input.max='1';input.step='.05';input.value=state[key]
-      input.oninput=()=>{state[key]=Number(input.value);audio.levels(state.music,state.effects)}
-      input.onchange=persist;field.append(input);return field
+      input.oninput=()=>{state[key]=Number(input.value);audio.levels(state.music,state.effects);sync()}
+      input.onchange=persist;sync();field.append(input,value);return field
     })
-    open('せってい',...sliders,button('音をためす',()=>{
+    const saved=text('')
+    const syncDate=()=>{saved.textContent='さいごの ほぞん　'+(state.savedAt?new Date(state.savedAt).toLocaleString('ja-JP'):'まだ ありません')}
+    syncDate()
+    const exit=button('タイトルへ',()=>open('タイトルへ',text('ほぞんして タイトルに もどりますか？'),
+      button('ほぞんして もどる',()=>{
+        if(!persist())return
+        close();enter(0,'title');title.hidden=false;box.hidden=true;slotsUI()
+      }),button('キャンセル',options)))
+    exit.className='subtle-action'
+    open('せってい',...sliders,button('こうかおんを ためす',()=>{
       audio.levels(state.music,state.effects);void audio.start().then(()=>audio.play('find'))
-    }),button('セーブ',()=>{persist();toast('セーブしたよ')}),
-      button('タイトルへ',()=>{persist();close();enter(0,'title');title.hidden=false;box.hidden=true;slotsUI()}))
+    }),text('じどうで ほぞんするよ'),saved,button('いま ほぞん',()=>{
+      if(persist()){syncDate();toast('✓ ほぞんしました！')}
+    }),exit)
   }
   function wardrobe(){
     const preview=document.createElement('canvas')
     preview.className='gear-preview'
-    preview.setAttribute('aria-label','装備中のキャラクター')
+    preview.setAttribute('aria-label','そうび中の キャラクター')
+    const stage=document.createElement('div'), choices=document.createElement('div')
+    stage.className='gear-stage';choices.className='gear-choices'
     const appearance=()=>({...state.outfit,...state.override})
-    function equip(part,name) {
-      state.override[part]=name
-      visual(hero,state.weapon,appearance())
-      fitting?.paint(appearance(),part)
-      persist()
+    let selected=0,page=0
+    function render(){
+      const equipped=appearance(),part=slots[selected]
+      const tiles=slots.map((slot,i)=>{
+        const item=equipped[slot]
+        const tile=iconTile(slot,wearIcon(item,slot),item??'なし',()=>{
+          selected=i;page=0;render()
+        })
+        tile.setAttribute('aria-pressed',String(selected===i))
+        tile.classList.add('gear-slot')
+        return tile
+      })
+      // The canvas stays attached, preserving its context during slot changes.
+      if(!stage.contains(preview))stage.append(preview)
+      stage.querySelectorAll('.gear-slot').forEach(tile=>tile.remove())
+      stage.append(...tiles)
+      const items=[null,...new Set([...Object.keys(state.inventory).filter(name=>wearParts[name]===part&&state.inventory[name]>0),state.outfit[part]].filter(Boolean))]
+      const size=6,pages=Math.ceil(items.length/size)
+      const cards=items.slice(page*size,(page+1)*size).map(name=>{
+        const tile=iconTile(name??'なし',name?wearIcon(name,part):'—','',()=>{
+          state.override[part]=name
+          visual(hero,state.weapon,appearance())
+          persist();render()
+        })
+        tile.setAttribute('aria-pressed',String((equipped[part]??null)===name))
+        return tile
+      })
+      const grid=panelGrid(cards)
+      const footer=document.createElement('div')
+      footer.className='gear-pages'
+      footer.append(button('‹',()=>{page--;render()},{disabled:page===0}),text(part+'　'+(page+1)+' / '+pages),
+        button('›',()=>{page++;render()},{disabled:page+1===pages}))
+      choices.replaceChildren(grid,footer)
+      fitting?.paint(equipped,part)
     }
-    const parts=slots.map(part=>{
-      const group=document.createElement('details'),summary=document.createElement('summary')
-      group.className='gear-part'
-      const icon=['♛','◉','🧥','🎒','👢','✦'][slots.indexOf(part)]
-      const describe=()=>{summary.textContent=icon+' '+part+'　'+(appearance()[part]??'なし')}
-      group.addEventListener('toggle',()=>{if(group.open)fitting?.paint(appearance(),part)})
-      describe()
-      const items=[...new Set([...Object.keys(state.inventory).filter(name=>wearParts[name]===part),state.outfit[part]].filter(Boolean))]
-      group.append(summary,...items.map(name=>button(name,()=>{equip(part,name);describe()})),
-        button('はずす',()=>{equip(part,null);describe()}))
-      return group
-    })
-    open('装備',preview,text('部位を ひらいて 装備を えらぼう'),...parts)
-    try {fitting=art.fitting(preview);fitting.paint(appearance())}
-    catch {preview.replaceWith(text('3Dプレビューを表示できません。ゲーム画面で装備を確認できます。'))}
+    fitting?.dispose();fitting=null
+    open('そうび',stage,choices)
+    render()
+    try {fitting=art.fitting(preview);fitting.paint(appearance(),slots[selected])}
+    catch {preview.setAttribute('aria-label','3Dプレビューを ひらけません')}
   }
-  function techniques(){
-    open('技選択',...skills.flatMap((skill,i)=>[
-      withIcon(button((state.skill===i?'★ ':'')+skill.name+'　Lv.'+skill.level,()=>{
-        state.skill=i;persist();close();toast(skill.name+'を えらんだ！')
-      },{disabled:state.level<skill.level}),techniqueIcon(i)),
-      text(skill.detail)
-    ]))
+  const techniqueDescriptions=[
+    'ちかくの てきに 星を おとす。','まわりを こうげきして HPを かいふく。','まえに あわが ふり、てきの うごきが おそくなる。',
+    'はなばたけで てきの あしを とめる。','まっすぐ にじが ふって、てきを つらぬく。'
+  ]
+  function techniques(quick=false){
+    const list=document.createElement('div')
+    list.className='technique-list'
+    list.append(...skills.map((skill,i)=>{
+      const active=state.skill===i,locked=state.level<skill.level
+      const status=active?'★ セット中':locked?'Lv.'+skill.level+'で おぼえる':'★ ゲージ 100%'
+      const tile=iconTile(skill.name,techniqueIcon(i),quick?status:status+'　·　'+techniqueDescriptions[i],()=>{
+        state.skill=i;persist()
+        if(quick)close()
+        else techniques(false)
+        toast(skill.name+'を えらんだ！')
+      },locked)
+      tile.setAttribute('aria-pressed',String(active))
+      return tile
+    }))
+    open(quick?'わざを きりかえる':'わざせんたく',...(quick?[]:[text('ひっさつゲージが いっぱいに なると つかえるよ')]),list)
   }
-  function withIcon(control,graphic){
-    const image=document.createElement('span')
-    image.className='menu-button-icon'
-    image.innerHTML=graphic
-    control.prepend?.(image)
-    return control
+  function journal(index=Math.min(state.island,state.unlocked)){
+    const story=islandStory[index], current=state.island
+    const gate=state.gates.includes(index)||state.cleared.includes(index)
+    const objective=state.cleared.includes(current)?'ふねで つぎの しまへ':state.gates.includes(current)?'もんの むこうで ボスと たいけつ':
+      'ミニマップの きいろい しるしへ（'+state.clues[current]+' / '+(islandClues[current].length+1)+'）'
+    const headings=document.createElement('div')
+    headings.className='journal-chapters'
+    headings.append(tabs(islandStory.slice(0,state.unlocked+1).map((_,i)=>String(i+1)),index,journal))
+    const pages=document.createElement('div')
+    pages.className='journal-page'
+    const heading=storyText(document.createElement('h3'),story.chapter)
+    pages.append(heading,text(story.arrival),...(gate?[text(story.trial),text(story.reason)]:[]),...(state.cleared.includes(index)?[text(story.ending)]:[]))
+    const note=text('いまの もくひょう　'+objective)
+    note.className='journal-objective'
+    open('たびの てちょう',headings,pages,note)
   }
-  const illustratedButton=(label,icon,action)=>withIcon(button(label,action),menuIcon(icon))
-  function journal(){
-    const index=Math.min(state.island,state.unlocked)
-    const story=islandStory[index]
-    open('たびの てちょう',text(story.chapter),text(story.arrival),
-      ...(state.gates.includes(index)||state.cleared.includes(index)?[text(story.trial),text(story.reason)]:[]),
-      ...(state.cleared.includes(index)?[text(story.ending)]:[]))
+  get('more').onclick=()=>{
+    if(!ready())return
+    const entries=[['クラフト','craft',craft],['おみせ','shop',shop],['そうび','gear',wardrobe],['わざせんたく','palette',()=>techniques()],
+      ['なかま','team',team],['ずかん','book',collection],['たびの てちょう','journal',()=>journal()],['せってい','settings',options]]
+    const shortcuts=panelGrid(entries.map(([label,icon,click])=>iconTile(label,menuIcon(icon),'',()=>click())))
+    shortcuts.classList.add('main-menu-grid')
+    open('メニュー',shortcuts,iconTile('他の島に行く',menuIcon('travel'),'ふねで おでかけ',travel))
   }
-  get('more').onclick=()=>{if(ready())open('メニュー',
-    illustratedButton('クラフト','craft',craft),button('おみせ',shop),
-    illustratedButton('なかま','team',team),illustratedButton('ずかん','book',collection),
-    button('たびの てちょう',journal),button('技選択',techniques),illustratedButton('装備','gear',wardrobe),button('せってい',options))}
   get('camera').onclick=()=>{
     if(!ready())return
     viewMode=(viewMode+1)%3
@@ -956,26 +1073,11 @@ function startGame({scene,draw,project,portrait}) {
     toast(state.automatic?'じどう こうげき オン':'じぶんで こうげき')
     persist()
   }
-  canvas.addEventListener('pointerdown',event=>{
-    if(!ready()||viewPointer)return
-    viewPointer={id:event.pointerId,x:event.clientX}
-    canvas.setPointerCapture(event.pointerId)
-  })
-  canvas.addEventListener('pointermove',event=>{
-    if(viewPointer?.id!==event.pointerId)return
-    const delta=(event.clientX-viewPointer.x)*.011
-    if(viewMode===1)firstLook=(firstLook??0)+delta
-    else if(viewMode===0)angle-=delta
-    viewPointer.x=event.clientX
-  })
-  for(const event of ['pointerup','pointercancel','lostpointercapture'])
-    canvas.addEventListener(event,e=>{if(viewPointer?.id===e.pointerId)viewPointer=null})
-  get('travel').onclick=travel
   get('interact').onclick=interact
   get('roll').onclick=dodge
   get('special').onclick=special
   get('attack').onclick=strike
-  get('technique').onclick=()=>{if(ready())techniques()}
+  get('technique').onclick=()=>{if(ready())techniques(true)}
   get('weapons').onclick=()=>{
     if(!ready())return
     state.weapon=state.weapon==='sword'?'staff':'sword'
@@ -987,7 +1089,8 @@ function startGame({scene,draw,project,portrait}) {
     pointer=null
     stick=[0,0]
     knob.style.transform='translate(-50%,-50%)'
-    if(captured!=null&&joy.hasPointerCapture?.(captured))joy.releasePointerCapture(captured)
+    joy.hidden=true
+    if(captured!=null&&canvas.hasPointerCapture?.(captured))canvas.releasePointerCapture(captured)
   }
   function resetInput(){
     resetStick()
@@ -997,28 +1100,43 @@ function startGame({scene,draw,project,portrait}) {
     keys.clear()
   }
   function steer(event) {
-    const rect=joy.getBoundingClientRect()
-    const x=event.clientX-rect.left-rect.width/2,y=event.clientY-rect.top-rect.height/2
+    const x=event.clientX-swipeStart.x,y=event.clientY-swipeStart.y
     const r=Math.hypot(x,y), divisor=Math.max(r,37)
     stick=r<7?[0,0]:[x/divisor,y/divisor]
-    knob.style.transform='translate(calc(-50% + '+(stick[0]*35)+'px),calc(-50% + '+(stick[1]*35)+'px))'
-  }
-  joy.addEventListener('pointerdown',event=>{
-    if(!ready()||pointer!==null&&pointer!==undefined)return
-    event.preventDefault();pointer=event.pointerId;joy.setPointerCapture(pointer);steer(event)
-    if(Math.hypot(...stick)<.35)swipeStart={x:event.clientX,y:event.clientY,t:event.timeStamp}
-  })
-  joy.addEventListener('pointermove',event=>{
-    if(event.pointerId!==pointer)return
-    steer(event)
-    if(!swipeStart)return
-    if(event.timeStamp-swipeStart.t>180){swipeStart=null;return}
-    if(Math.hypot(event.clientX-swipeStart.x,event.clientY-swipeStart.y)>53){
-      swipeStart=null
+    knob.style.transform='translate(calc(-50% + '+(stick[0]*32)+'px),calc(-50% + '+(stick[1]*32)+'px))'
+    if(!swipeStart.flicked&&event.timeStamp-swipeStart.t<=180&&r>62){
+      swipeStart.flicked=true
       dodge()
     }
+  }
+  canvas.addEventListener('pointerdown',event=>{
+    if(!ready()||event.button>0)return
+    if(pointer!=null||event.pointerType==='mouse'){
+      if(viewPointer)return
+      viewPointer={id:event.pointerId,x:event.clientX}
+    }else{
+      pointer=event.pointerId
+      swipeStart={x:event.clientX,y:event.clientY,t:event.timeStamp,flicked:false}
+      const bounds=canvas.getBoundingClientRect()
+      joy.style.left=(event.clientX-bounds.left)+'px'
+      joy.style.top=(event.clientY-bounds.top)+'px'
+      joy.hidden=false
+    }
+    event.preventDefault();canvas.setPointerCapture(event.pointerId)
   })
-  for(const ev of ['pointerup','pointercancel','lostpointercapture'])joy.addEventListener(ev,e=>{if(e.pointerId===pointer)resetStick()})
+  canvas.addEventListener('pointermove',event=>{
+    if(event.pointerId===pointer){steer(event);return}
+    if(viewPointer?.id!==event.pointerId)return
+    const delta=(event.clientX-viewPointer.x)*.011
+    if(viewMode===1)firstLook=(firstLook??0)+delta
+    else if(viewMode===0)angle-=delta
+    viewPointer.x=event.clientX
+  })
+  for(const type of ['pointerup','pointercancel','lostpointercapture'])
+    canvas.addEventListener(type,event=>{
+      if(event.pointerId===pointer)resetStick()
+      if(viewPointer?.id===event.pointerId)viewPointer=null
+    })
   const movement=['arrowleft','arrowright','arrowup','arrowdown','a','w','s','d']
   function direction() {
     if(stick.some(Boolean))return stick
@@ -1199,9 +1317,9 @@ function startGame({scene,draw,project,portrait}) {
   const attackNames={pulse:'衝撃波',leap:'ジャンプ',line:'直線攻撃',cross:'十字攻撃',dash:'突進',triple:'三連撃'}
   function hud() {
     get('island').textContent=({base:'おうちの にわ',home:'おうちの なか',deep:'海のそこ',hidden:'ひみつの どうくつ',secret:'マグレガーさんの にわ',season:season.name+'の島',voyage:'ふしぎな島'})[mode]??islands[island].name
-    get('rank').textContent='Lv.'+state.level+'　♢ '+state.bells
+    get('rank').textContent='Lv.'+state.level+'　◇ '+state.bells+' ベル'
     get('hp').max=MAX_HP(state.level);get('hp').value=state.hp
-    get('mp').value=state.mp;get('charge').value=state.charge
+    get('charge').value=state.charge
     const e=boss()
     get('bossbar').hidden=!e||dist(e.model.root.position)>14
     get('bossbar').dataset.warning=e?.zone&&e.strikeCue?'true':'false'
@@ -1209,17 +1327,19 @@ function startGame({scene,draw,project,portrait}) {
     get('special').classList.toggle('charged',state.charge>=100)
     const weaponKey=state.weapon+':'+state.gear
     const weaponArt=weaponIcon(state.weapon,state.gear)
-    setIcon(get('weapons').querySelector?.('.tool-icon'),weaponKey,weaponArt)
-    setIcon(get('attack').querySelector?.('.command-icon'),weaponKey,weaponArt)
+    setIcon(get('weapons').querySelector?.('.tool-icon'),'switch',menuIcon('switch'))
+    setIcon(get('held-weapon'),weaponKey,weaponArt)
+    setIcon(get('held-skill'),'skill:'+state.skill,techniqueIcon(state.skill))
+    setIcon(get('attack').querySelector?.('.command-icon'),weaponKey,state.weapon==='staff'?menuIcon('magic'):weaponArt)
     setIcon(get('special').querySelector?.('.command-icon'),'skill:'+state.skill,techniqueIcon(state.skill))
-    setIcon(get('technique').querySelector?.('.tool-icon'),'skill:'+state.skill,techniqueIcon(state.skill))
+    setIcon(get('technique').querySelector?.('.tool-icon'),'palette',menuIcon('palette'))
     const modeLabel=get('auto').querySelector?.('.tool-label')
-    if(modeLabel)modeLabel.textContent='自動攻撃'
+    if(modeLabel)modeLabel.textContent='じどうこうげき'
     const isSword=state.weapon==='sword'
     const weaponLabel=get('weapons').querySelector?.('.tool-label')
-    if(weaponLabel)weaponLabel.textContent=isSword?'けん切替':'つえ切替'
+    if(weaponLabel)weaponLabel.textContent=isSword?'つえに かえる':'けんに かえる'
     const attackLabel=get('attack').querySelector?.('.command-label')
-    if(attackLabel)attackLabel.textContent=isSword?'剣で攻撃':'魔法で攻撃'
+    if(attackLabel)attackLabel.textContent=isSword?'けんで たたく':'まほうを うつ'
     get('weapons').setAttribute?.('aria-label',isSword?'つえに かえる':'けんに かえる')
     get('auto').setAttribute?.('aria-pressed',String(state.automatic))
     get('attack').setAttribute?.('aria-label',isSword?'けんで こうげき':'まほうを うつ')
@@ -1270,7 +1390,6 @@ function startGame({scene,draw,project,portrait}) {
       }
       if(trap.phase>4)trap.phase=0
     }
-    state.mp=Math.min(100,state.mp+dt*6)
     attackIn-=dt
     if(state.automatic&&!action&&attackIn<=0&&attackTarget(heroAt(),state.weapon==='sword'?2.6:6))strike()
     impactTime=Math.max(0,impactTime-dt)

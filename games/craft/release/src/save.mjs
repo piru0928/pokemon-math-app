@@ -2,7 +2,7 @@ import {MAX_HP, clamp, friends, pets, skills, islands} from './world.mjs'
 
 export function fresh() {
   return {
-    version:1, level:1, xp:0, hp:MAX_HP(1), mp:100, charge:0, bells:0, bag:[0,0,0,0,0,0],
+    version:1, level:1, xp:0, hp:MAX_HP(1), savedAt:0, charge:0, bells:0, bag:[0,0,0,0,0,0],
     gear:0, automatic:false, gates:[],clues:[0,0,0,0,0,0], weapon:'sword', skill:0, island:0, unlocked:0, cleared:[], hidden:[], rescued:[],
     party:[], allies:{}, eggs:[], pets:[], activePet:null, log:[], claimed:[], treasures:[],
     songs:[], inventory:{}, placed:[], outfit:{}, override:{}, music:.4, effects:.7
@@ -29,7 +29,7 @@ export function decode(raw) {
     state.level=int(data.level,1,100,1)
     state.xp=int(data.xp,0,100000,0)
     state.hp=number(data.hp,1,MAX_HP(state.level),MAX_HP(state.level))
-    state.mp=number(data.mp,0,100,100)
+    state.savedAt=number(data.savedAt,0,8640000000000000,0)
     state.charge=number(data.charge,0,100,0)
     state.bells=int(data.bells,0,99999999,0)
     state.automatic=data.automatic===true
@@ -60,7 +60,9 @@ export function save(storage, slot, state) {
   try {
     const key=prefix(slot), old=storage.getItem(key)
     if (decode(old)) storage.setItem(key+':backup',old)
-    storage.setItem(key,JSON.stringify(state))
+    const savedAt=Date.now()
+    storage.setItem(key,JSON.stringify({...state,savedAt}))
+    state.savedAt=savedAt
     return true
   } catch {return false}
 }

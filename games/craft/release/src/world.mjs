@@ -47,8 +47,16 @@ export const bossProfiles=[
   {hp:4800,speed:2.20,damage:92,armor:.19,windup:.91,moves:['dash','cross','triple'],fierce:['dash','cross','dash','leap']}
 ]
 export const slots = ['頭','顔','服','背中','足','エフェクト']
+export const shopWear = [
+  ['花のドレス','服',100,'🌸'],['ほしのめがね','顔',120,'👓'],['旅のかばん','背中',140,'🎒'],['きらきら','エフェクト',160,'✨'],
+  ['雨のフード','頭',190,'☔'],['まるめがね','顔',130,'👓'],['海風のセーラー','服',230,'⚓'],['森のリュック','背中',250,'🍃'],['赤いくつ','足',145,'👞'],['ほたるの光','エフェクト',270,'💡']
+]
+export const craftWear = [
+  ['どんぐりベレー','頭',0,8,'🌰'],['しずくゴーグル','顔',1,8,'🥽'],['木の葉ポンチョ','服',0,12,'🍃'],['たんけんポーチ','背中',2,8,'👜'],['金のくつ','足',3,8,'👢'],['虹のひかり','エフェクト',5,8,'🌈']
+]
 export const recipes = [
   ...materials.map((material,i)=>({name:material+'の装備', material:i, cost:5, kind:'gear', rank:i+1})),
+  ...craftWear.map(([name,part,material,cost,icon])=>({name,part,material,cost,icon,kind:'wear'})),
   {name:'おはなのベンチ',material:0,cost:6,kind:'furniture'},
   {name:'石のランプ',material:1,cost:5,kind:'furniture'},
   {name:'小さな工房',material:0,cost:12,kind:'building'}
@@ -83,7 +91,6 @@ export function gainXP(state, amount) {
 }
 export function defeat(state) {
   state.hp = MAX_HP(state.level)
-  state.mp = 100
   state.charge = 0
 }
 export function deposit(state, index, amount) {
@@ -129,6 +136,7 @@ export const wearParts = {
   '星のティアラ':'頭','木の実のぼうし':'頭','花のかんむり':'頭',
   'ほしのめがね':'顔','花のドレス':'服','旅のかばん':'背中',
   '雪のマント':'背中','海色のブーツ':'足','きらきら':'エフェクト',
+  ...Object.fromEntries([...shopWear,...craftWear].map(([name,part])=>[name,part])),
   ...Object.fromEntries(recipes.filter(r=>r.kind==='gear').map(r=>[r.name,'服']))
 }
 
