@@ -373,3 +373,17 @@ h1 {-webkit-text-stroke:.4px #f8efb9;paint-order:stroke fill}
 #cutin {inset:calc(max(10px,env(safe-area-inset-top)) + 117px) 0 auto;height:60px}
 #cutin-portrait {height:56px}
 #game:has(#cutin:not([hidden])) .tools {visibility:hidden}
+
+.actions {grid-template-columns:repeat(2,auto);grid-template-areas:"interact special"}
+#special {touch-action:none}
+#skill-flick {
+  position:absolute;pointer-events:none;z-index:3;
+  right:max(22px,env(safe-area-inset-right));bottom:calc(clamp(42px,10dvh,82px) + 64px + env(safe-area-inset-bottom));
+  width:min(285px,calc(100% - 40px));display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:5px;padding:7px;border:2px solid #efcf98;border-radius:14px;background:#234b4cf2;
+}
+.flick-tile {display:grid;justify-items:center;align-content:center;min-height:61px;padding:4px;text-align:center;background:#f5edd8;border-radius:8px;color:#25483c}
+.flick-tile svg {width:25px;height:25px}
+.flick-tile p {font-size:.65rem;line-height:1.15;margin:2px 0}
+.flick-tile.locked {opacity:.56}
+.flick-tile.aimed {background:#f7d994;outline:2px solid #fff4cb}

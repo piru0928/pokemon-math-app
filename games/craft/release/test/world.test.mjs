@@ -41,7 +41,7 @@ test('egg hatches once from distance and goes into the independent pet slot',()=
   assert.equal(walkEggs(s,1),1)
   awardEgg(s,6)
   assert.equal(s.eggs.length,0)
-  assert.deepEqual(s.pets,[{id:6,level:1,xp:0}])
+  assert.deepEqual(s.pets,[{id:6,level:1,xp:0,bond:0,trait:''}])
   assert.equal(s.activePet,6)
   assert.deepEqual(s.party,[])
 })
@@ -133,7 +133,7 @@ test('six maze plans have unique turns and paths from landing to trial and boss'
 
 test('all island trials accept solutions and reject their start state',async()=>{
   const {storyPuzzles,puzzleSolved,rotatePipe}=await import('../src/world.mjs')
-  const answers=[[1,2],[0,2,1,0],[10,10,12,3,12,5,10,9,3],[2,1,1],[2,3,1,0],
+  const answers=[[1,2],[0,2,1,0],[10,10,12,3,12,5,10,9,3],[1,1,2,2],[2,3,1,4,0],
     [10,12,13,5,3,5,6,10,6,3,9,7,12,5,9,6]]
   storyPuzzles.forEach((trial,i)=>{
     assert.equal(puzzleSolved(trial,trial.layout??(trial.type==='balance'?[0,0,0]:[])),false,trial.title)
@@ -199,7 +199,7 @@ test('all six islands have two or three solvable clues before the boss',async()=
   }
   assert.ok(puzzleSolved(islandClues[3][1],[1,1,2]))
   assert.ok(puzzleSolved(islandClues[4][1],[1,3]))
-  assert.ok(puzzleSolved(islandClues[5][1],[0,1,2,1,0]))
+  assert.ok(puzzleSolved(islandClues[5][1],[0,1,2,1,0,2]))
 })
 
 test('new clothing is represented by dedicated model parts and old MP is discarded',async()=>{
@@ -226,4 +226,24 @@ test('erasing a slot also erases its backup and leaves the other slots intact',a
   assert.equal(eraseSlot(storage,1),true)
   assert.equal(load(storage,1),null)
   assert.equal(load(storage,2).level,25)
+})
+
+test('special damage has a 100x base and level 100 defeats a full-health boss on contact',async()=>{
+  const {power,normalDamage,specialDamage,bossDamage,bossProfiles}=await import('../src/world.mjs')
+  const state={...fresh(),level:100}
+  assert.equal(specialDamage(state,{power:1}),100*normalDamage(power(state)))
+  for(const boss of bossProfiles)assert.equal(bossDamage(1,state.level,boss.armor,boss.hp,true),boss.hp)
+})
+
+test('old pets gain bond, can select a trait and retain it across a save',async()=>{
+  const {petGrowth,trainPet}=await import('../src/world.mjs')
+  const state=decode(JSON.stringify({...fresh(),pets:[{id:0,level:5,xp:3}]}))
+  const pet=state.pets[0]
+  assert.equal(trainPet(pet,'heal'),false)
+  assert.equal(petGrowth(pet,true),true)
+  petGrowth(pet,true)
+  assert.equal(pet.bond,6)
+  assert.equal(pet.level,6)
+  assert.equal(trainPet(pet,'heal'),true)
+  assert.equal(decode(JSON.stringify(state)).pets[0].trait,'heal')
 })

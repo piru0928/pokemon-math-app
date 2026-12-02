@@ -33,7 +33,7 @@
     <div class="start-panel">
       <p id="loading">森を じゅんびしています…</p>
       <div id="slot-list" class="slot-list"></div>
-      <small>絵本の森 · ver 0.1.17</small>
+      <small>絵本の森 · ver 0.1.18</small>
     </div>
   </section>
   <section id="buttons" aria-label="ゲーム操作" hidden>
@@ -52,17 +52,12 @@
     <div id="bossbar" hidden><span id="bossname"></span><progress id="bosshp" aria-label="ボスのHP"></progress></div>
     <div class="controls">
       <div class="actions">
-        <button id="attack" type="button"><span class="command-icon" aria-hidden="true"></span><span class="command-label">こうげき</span></button>
         <button id="interact" type="button" disabled><span class="command-icon" aria-hidden="true">✋</span><span class="command-label">しらべる</span></button>
         <button id="special" type="button"><span class="command-icon" aria-hidden="true"></span><span class="command-label">ひっさつ</span></button>
       </div>
     </div>
+    <div id="skill-flick" aria-hidden="true" hidden></div>
     <div id="joy" aria-hidden="true" hidden><div id="knob"></div></div>
-    <nav class="tools" aria-label="ゲーム設定">
-      <button id="weapons" type="button" aria-label="武器を切り替える"><span class="tool-icon" aria-hidden="true"></span><span class="tool-label">ぶき</span></button>
-      <button id="technique" type="button" aria-label="必殺技を選ぶ"><span class="tool-icon" aria-hidden="true"></span><span class="tool-label">わざせんたく</span></button>
-      <button id="auto" type="button" aria-pressed="false" aria-label="じどうこうげき"><span class="tool-icon" aria-hidden="true">⚙</span><span class="tool-label">じどうこうげき</span></button>
-    </nav>
   </section>
   <dialog id="menu">
     <header><h2 id="menu-title"></h2><button id="menu-close" type="button" aria-label="とじる">×</button></header>

@@ -1,9 +1,9 @@
-import {MAX_HP, clamp, friends, pets, skills, islands} from './world.mjs'
+import {MAX_HP, clamp, friends, pets, petTraits, skills, islands} from './world.mjs'
 
 export function fresh() {
   return {
     version:1, level:1, xp:0, hp:MAX_HP(1), savedAt:0, charge:0, bells:0, bag:[0,0,0,0,0,0],
-    gear:0, automatic:false,cutinMode:2, gateLayout:1, routeGates:[], gates:[],clues:[0,0,0,0,0,0], weapon:'sword', skill:0, island:0, unlocked:0, cleared:[], hidden:[], rescued:[],
+    gear:0, cutinMode:2, gateLayout:1, routeGates:[], gates:[],clues:[0,0,0,0,0,0], weapon:'sword', skill:0, island:0, unlocked:0, cleared:[], hidden:[], rescued:[],
     party:[], allies:{}, eggs:[], pets:[], activePet:null, log:[], claimed:[], treasures:[],
     songs:[], inventory:{}, placed:[], outfit:{}, override:{}, music:.4, effects:.7
   }
@@ -23,7 +23,7 @@ export function decode(raw) {
     for (const key of ['allies','inventory','outfit','override']) if (object(data[key])) state[key]=data[key]
     for (const key of ['eggs','pets','placed','log','claimed']) if (Array.isArray(data[key])) state[key]=data[key]
     state.eggs=state.eggs.filter(e=>object(e)&&indices([e.id],pets.length).length).map(e=>({id:e.id,steps:number(e.steps,0,60,0)}))
-    state.pets=state.pets.filter(e=>object(e)&&indices([e.id],pets.length).length).map(e=>({id:e.id,level:int(e.level,1,100,1),xp:int(e.xp,0,100000,0)}))
+    state.pets=state.pets.filter(e=>object(e)&&indices([e.id],pets.length).length).map(e=>({id:e.id,level:int(e.level,1,100,1),xp:int(e.xp,0,100000,0),bond:int(e.bond,0,12,0),trait:petTraits.some(t=>t.id===e.trait)?e.trait:''}))
     state.placed=state.placed.filter(e=>object(e)&&typeof e.name==='string'&&[e.x,e.z,e.rotation].every(Number.isFinite))
     state.log=[...new Set(state.log.filter(e=>typeof e==='string'))]
     state.level=int(data.level,1,100,1)
@@ -38,7 +38,6 @@ export function decode(raw) {
       state.routeGates=indices(data.routeGates,islands.length)
       state.clues=state.clues.map((_,i)=>int(data.clues?.[i],0,i<3?1:2,0))
     }
-    state.automatic=data.automatic===true
     state.gates=indices(data.gates,islands.length)
     state.gear=int(data.gear,0,6,0)
     state.weapon=data.weapon==='staff'?'staff':'sword'

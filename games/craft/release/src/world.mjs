@@ -75,6 +75,7 @@ export const bonuses = [25,50,75,100]
 export const MAX_HP = level => 100+level*12
 export const power = state => 18+state.level*7+state.gear*17
 export const normalDamage = raw => raw*.42
+export const specialDamage = (state,skill) => normalDamage(power(state))*100*skill.power*(state.inventory['ひっさつの石']?1.2:1)
 export const chargePerHit = boss => boss?40:34
 export const clamp = (value,min,max) => Math.min(max,Math.max(min,value))
 export const record = (state, id) => {
@@ -106,7 +107,7 @@ export function walkEggs(state, distance) {
   for (const egg of state.eggs) egg.steps += distance
   const ready = state.eggs.filter(egg=>egg.steps>=60)
   for(const egg of ready) {
-    state.pets.push({id:egg.id,level:1,xp:0})
+    state.pets.push({id:egg.id,level:1,xp:0,bond:0,trait:''})
     record(state,'pet:'+egg.id)
     state.activePet ??= egg.id
   }
@@ -195,8 +196,8 @@ export const storyPuzzles=[
   {title:'にんじんの 石板',type:'sum',unit:'本',instruction:'石を えらんで、にんじんを 7本に そろえよう。',hint:'2本の石と 5本の石を たしてみよう。',tokens:[1,2,5,6],target:7},
   {title:'こだまの 鐘',type:'memory',instruction:'鐘の順番を おぼえて、同じ順番で ならそう。',hint:'低い音・高い音・中くらいの音・低い音 の順。',tokens:['ド','ミ','ソ'],solution:[0,2,1,0]},
   {title:'潮の 水路',type:'pipes',instruction:'管を タップして 回そう。左の水源から 右の出口へ 水を とどけよう。',hint:'左上から 右へ進み、右はしの列を 下ってみよう。',width:3,source:0,exit:8,layout:[5,10,3,3,12,5,10,9,3]},
-  {title:'市場の てんびん',type:'balance',instruction:'三つの 荷物を 左右に 分け、どちらも 10 に しよう。右には 重さ2の おもりが あるよ。',hint:'左に 6 と 4、右に 8 を のせよう。',tokens:[8,6,4],target:10,base:2},
-  {title:'金庫の ならべかえ',type:'order',instruction:'棚に 4つの鉱石を 左から 並べよう。金は一番左。鉄は石のすぐ右。虹は鉄より右。',hint:'金の次は石。鉄と虹が その右に ならぶよ。',tokens:['虹','鉄','金','石'],solution:[2,3,1,0]},
+  {title:'市場の てんびん',type:'balance',instruction:'4つの にもつを ぜんぶ つかい、ひだりも みぎも 12 に しよう。みぎには はじめから 4 の おもりが あるよ。',hint:'ひだりに 7 と 5、みぎに のこりを のせよう。',tokens:[7,5,5,3],target:12,base:4,all:true},
+  {title:'金庫の ならべかえ',type:'order',instruction:'5つの こうせきを ならべよう。金は いちばん ひだり。鉄は 石の すぐ みぎ。ダイヤは 鉄の すぐ みぎ。虹は ダイヤより みぎ。',hint:'石・鉄・ダイヤを ひとつの かたまりに してみよう。',tokens:['虹','鉄','金','石','ダイヤ'],solution:[2,3,1,4,0]},
   {title:'王城の 光の配線',type:'pipes',instruction:'左の光を 右の扉まで つなごう。枝分かれには まぎらわしい道も あるよ。',hint:'入口のすぐ右で下がり、下から 2段目で右へ、3列目で上へ向かう道を さがそう。',width:4,source:0,exit:7,layout:[5,3,13,5,3,10,6,5,6,3,12,7,12,5,9,6]}
 ]
 export const rotatePipe=mask=>((mask<<1)&15)|(mask>>3)
@@ -222,7 +223,7 @@ export function puzzleSolved(puzzle,value) {
   if(puzzle.type==='pipes')return Boolean((value[puzzle.exit]&2)&&pipeReach(value,puzzle.width,puzzle.source).has(puzzle.exit))
   if(puzzle.type==='balance'){
     const total=side=>puzzle.tokens.reduce((sum,token,i)=>sum+(value[i]===side?token:0),0)
-    return total(1)===puzzle.target&&total(2)+puzzle.base===puzzle.target
+    return (!puzzle.all||value.every(side=>side>0))&&total(1)===puzzle.target&&total(2)+puzzle.base===puzzle.target
   }
   return value.length===puzzle.solution.length&&value.every((token,i)=>token===puzzle.solution[i])
 }
@@ -240,7 +241,8 @@ export function terrainHeight(index,x,z) {
   return edge*(lower*ramp(6,-1)+(upper-lower)*ramp(-13,-19)+tilt*(side-.5)*ramp(4,-16))
 }
 export function bossDamage(amount,level,armor,maximum,special=false) {
-  const cap=maximum*(special?.040:level>=65?.011:.014)
+  if(special&&level===100)return maximum
+  const cap=maximum*(special?.85:level>=65?.009:.012)
   return Math.min(amount*(1-armor),cap)
 }
 
@@ -300,5 +302,25 @@ export const islandClues=[
   [{x:1.15,z:8,title:'こうざんの あかり',type:'memory',tokens:['🔴','🟢','🔵'],solution:[2,0,1,2],instruction:'あかりを おぼえて、ひかった じゅんに おそう。',hint:'あお、あか、みどり、あお。'},
    {x:-.9,z:-9,title:'わきみちの こうせき',type:'sum',tokens:[2,4,5,7],target:11,instruction:'えらんだ こうせきの おもさを 11に しよう。',hint:'4と7を あわせよう。'}],
   [{x:1.15,z:8,title:'とうだいの ひかり',type:'order',tokens:['🌙','☀️','🌅','🌇'],solution:[2,1,3,0],instruction:'あさから よるまで、そらの いろが かわる じゅんに おそう。',hint:'あさやけ、おひる、ゆうやけ、おつきさま。'},
-   {x:-1,z:-9.8,title:'しまの しるし',type:'memory',tokens:['🌷','🎵','💧'],solution:[0,1,2,1,0],instruction:'しまの しるしを おてほんと おなじ じゅんに えらぼう。',hint:'はな、おんがく、みず、おんがく、はな。'}]
+   {x:-1,z:-9.8,title:'しまの しるし',type:'memory',tokens:['🌷','🎵','💧'],solution:[0,1,2,1,0,2],instruction:'しまの しるしを おてほんと おなじ じゅんに えらぼう。',hint:'はな、おんがく、みず、おんがく、はな、みず。'}]
 ]
+
+export const petTraits = [
+  {id:'power',name:'ちからもち',detail:'ペットの こうげきが 1.25ばい'},
+  {id:'heal',name:'いやし',detail:'ペットの こうげきが あたると HPが すこし もどる'},
+  {id:'haste',name:'はやあし',detail:'ペットが すばやく こうげきする'}
+]
+export function trainPet(pet,trait) {
+  if((pet.bond??0)<6||!petTraits.some(option=>option.id===trait))return false
+  pet.trait=trait
+  return true
+}
+export function petGrowth(pet,boss) {
+  pet.bond=Math.min(12,(pet.bond??0)+(boss?3:1))
+  if(pet.level>=100)return false
+  pet.xp+=boss?3:1
+  if(pet.xp<5)return false
+  pet.xp-=5
+  pet.level++
+  return pet.level===6
+}
