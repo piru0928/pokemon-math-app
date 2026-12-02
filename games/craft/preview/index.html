@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#224743">
   <title>あつまれ！クラフトの森 | 開発版</title>
-  <link rel="stylesheet" href="./20/style.css">
-  <script type="module" src="./20/src/game.mjs"></script>
+  <link rel="stylesheet" href="./21/style.css">
+  <script type="module" src="./21/src/game.mjs"></script>
 </head>
 <body>
-<main id="game" data-story-art="./20/story/scenes.webp">
+<main id="game" data-story-art="./21/story/scenes.webp" data-story-extra="./21/story/chapters.webp">
   <canvas id="world" aria-label="クラフトの森の3Dマップ"></canvas>
   <div id="fx" aria-hidden="true"></div>
   <aside id="cutin" aria-hidden="true" hidden><div id="cutin-portrait"></div><div><small>ひっさつわざ</small><span></span></div></aside>
@@ -19,8 +19,9 @@
     <div class="chapter-card">
       <p id="chapter-kicker"></p>
       <h2 id="chapter-title"></h2>
-      <div id="chapter-art" role="img" hidden></div>
-      <p id="chapter-detail"></p>
+      <p id="chapter-page" hidden></p>
+      <div class="chapter-reading"><div id="chapter-art" role="img" hidden></div>
+        <p id="chapter-detail"></p></div>
       <div id="chapter-rewards" hidden></div>
       <div id="chapter-actions"></div>
     </div>
@@ -31,11 +32,11 @@
       <h1>クラフト<span>の</span>森</h1>
       <p>ピーターと 絵本の森</p>
     </div>
-    <img id="cast-preview" src="./20/cast-preview.webp" alt="ベンジャミン、青い上着のピーター、帽子をかぶったジェマイマ" hidden>
+    <img id="cast-preview" src="./21/cast-preview.webp" alt="ベンジャミン、青い上着のピーター、帽子をかぶったジェマイマ" hidden>
     <div class="start-panel">
       <p id="loading">森を じゅんびしています…</p>
       <div id="slot-list" class="slot-list"></div>
-      <small>絵本の森 · ver 0.1.20</small>
+      <small>絵本の森 · ver 0.1.21</small>
     </div>
   </section>
   <section id="buttons" aria-label="ゲーム操作" hidden>
@@ -71,7 +72,7 @@
   </dialog>
   <p id="toast" role="status"></p>
 </main>
-  <audio id="music-isles" data-score-root="./20/music/" data-score-assets="" src="./20/music/isles.mp3" loop preload="none" playsinline></audio>
-  <audio id="music-guardians" src="./20/music/guardians.mp3" loop preload="none" playsinline></audio>
+  <audio id="music-isles" data-score-root="./21/music/" data-score-assets="" src="./21/music/isles.mp3" loop preload="none" playsinline></audio>
+  <audio id="music-guardians" src="./21/music/guardians.mp3" loop preload="none" playsinline></audio>
 </body>
 </html>
