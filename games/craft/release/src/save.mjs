@@ -3,7 +3,7 @@ import {MAX_HP, clamp, friends, pets, skills, islands} from './world.mjs'
 export function fresh() {
   return {
     version:1, level:1, xp:0, hp:MAX_HP(1), savedAt:0, charge:0, bells:0, bag:[0,0,0,0,0,0],
-    gear:0, automatic:false,cutinMode:1, gates:[],clues:[0,0,0,0,0,0], weapon:'sword', skill:0, island:0, unlocked:0, cleared:[], hidden:[], rescued:[],
+    gear:0, automatic:false,cutinMode:2, gateLayout:1, routeGates:[], gates:[],clues:[0,0,0,0,0,0], weapon:'sword', skill:0, island:0, unlocked:0, cleared:[], hidden:[], rescued:[],
     party:[], allies:{}, eggs:[], pets:[], activePet:null, log:[], claimed:[], treasures:[],
     songs:[], inventory:{}, placed:[], outfit:{}, override:{}, music:.4, effects:.7
   }
@@ -32,9 +32,13 @@ export function decode(raw) {
     state.savedAt=number(data.savedAt,0,8640000000000000,0)
     state.charge=number(data.charge,0,100,0)
     state.bells=int(data.bells,0,99999999,0)
-    state.cutinMode=int(data.cutinMode,0,2,1)
+    state.cutinMode=int(data.cutinMode,0,2,2)
+    if(data.gateLayout!==1&&state.cutinMode===1)state.cutinMode=2
+    if(data.gateLayout===1){
+      state.routeGates=indices(data.routeGates,islands.length)
+      state.clues=state.clues.map((_,i)=>int(data.clues?.[i],0,i<3?1:2,0))
+    }
     state.automatic=data.automatic===true
-    state.clues=state.clues.map((_,i)=>int(data.clues?.[i],0,i<3?1:2,0))
     state.gates=indices(data.gates,islands.length)
     state.gear=int(data.gear,0,6,0)
     state.weapon=data.weapon==='staff'?'staff':'sword'
