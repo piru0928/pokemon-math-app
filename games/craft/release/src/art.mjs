@@ -938,7 +938,10 @@ export function view(canvas) {
     renderer.render(scene,camera)
     scene.fog=oldFog
     if(actor)actor.visible=true
-  }, portrait(progress,color,appearance) {
+  }, portrait(progress,color,appearance,windowElement) {
+    const bounds=canvas.getBoundingClientRect(),frame=windowElement.getBoundingClientRect()
+    if(!frame.width||!frame.height)return
+    const x=frame.left-bounds.left,y=bounds.bottom-frame.bottom
     portraitScene.background=new T.Color(color).lerp(new T.Color(0x292a58),.68)
     heroPortrait.sword.visible=false
     heroPortrait.staff.visible=false
@@ -948,11 +951,16 @@ export function view(canvas) {
     portraitStars.scale.setScalar(.88+progress*.21)
     heroPortrait.root.rotation.y=.62-progress*1.03
     animate(heroPortrait,progress,false,'special',progress)
-    portraitCamera.aspect=camera.aspect
+    portraitCamera.aspect=frame.width/frame.height
     portraitCamera.updateProjectionMatrix()
-    portraitCamera.position.set(.7-progress*1.1,2.55+Math.sin(progress*Math.PI)*.27,6.65-progress*.72)
-    portraitCamera.lookAt(0,1.27,0)
+    portraitCamera.position.set(.7-progress*1.1,1.84+Math.sin(progress*Math.PI)*.16,3.65-progress*.32)
+    portraitCamera.lookAt(0,1.59,0)
+    renderer.setViewport(x,y,frame.width,frame.height)
+    renderer.setScissor(x,y,frame.width,frame.height)
+    renderer.setScissorTest(true)
     renderer.render(portraitScene,portraitCamera)
+    renderer.setScissorTest(false)
+    renderer.setViewport(0,0,bounds.width,bounds.height)
   }, project(position) {
     point.copy(position)
     point.y+=1.65
@@ -1100,17 +1108,20 @@ export function fitting(canvas) {
   return {paint,dispose(){remove(model.root);renderer.dispose();renderer.forceContextLoss()}}
 }
 
-export function gate(parent,z,color) {
+export function gate(parent,z,color,height=()=>0) {
   const root=joint(parent,0,0,z)
-  for(let x=-26.25;x<=26.25;x+=2.5) {
-    block(root,color,x,.33,0,2.5,.66,.43)
-    block(root,0xffebaf,x,.7,0,.25,.28,.47)
+  for(let x=-29;x<=29;x+=2){
+    const floor=height(x,z)
+    block(root,color,x,floor+.49,0,2,.97,.55)
+    block(root,0x705848,x,floor+.94,0,2,.14,.62)
+    block(root,0xffebaf,x,floor+1.05,0,.21,.28,.37)
   }
-  for(const side of [-1,1]) {
-    block(root,color,side*1.65,1.25,0,.55,2.5,.58)
-    prism(root,0xffdc83,side*1.65,2.63,0,.21,.32,.21)
+  const floor=height(0,z)
+  for(const side of [-1,1]){
+    block(root,0x785e48,side*1.43,floor+1.03,0,.32,2.06,.72)
+    prism(root,0xffdc83,side*1.43,floor+2.16,0,.23,.30,.23)
   }
-  block(root,color,0,2.37,0,3.5,.42,.57)
+  block(root,color,0,floor+2.04,0,3.24,.34,.67)
   return root
 }
 

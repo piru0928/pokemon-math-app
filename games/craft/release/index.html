@@ -12,13 +12,14 @@
 <main id="game">
   <canvas id="world" aria-label="クラフトの森の3Dマップ"></canvas>
   <div id="fx" aria-hidden="true"></div>
-  <aside id="cutin" aria-hidden="true" hidden><div class="cutin-flare"></div><small>ひっさつわざ</small><span></span></aside>
+  <aside id="cutin" aria-hidden="true" hidden><div id="cutin-portrait"></div><div><small>ひっさつわざ</small><span></span></div></aside>
   <div id="ouch" aria-hidden="true"></div>
   <section id="chapter" aria-labelledby="chapter-title" hidden>
     <div class="chapter-card">
       <p id="chapter-kicker"></p>
       <h2 id="chapter-title"></h2>
       <p id="chapter-detail"></p>
+      <div id="chapter-rewards" hidden></div>
       <div id="chapter-actions"></div>
     </div>
   </section>
@@ -32,7 +33,7 @@
     <div class="start-panel">
       <p id="loading">森を じゅんびしています…</p>
       <div id="slot-list" class="slot-list"></div>
-      <small>絵本の森 · ver 0.1.15</small>
+      <small>絵本の森 · ver 0.1.16</small>
     </div>
   </section>
   <section id="buttons" aria-label="ゲーム操作" hidden>
@@ -52,7 +53,6 @@
     <div class="controls">
       <div class="actions">
         <button id="attack" type="button"><span class="command-icon" aria-hidden="true"></span><span class="command-label">こうげき</span></button>
-        <button id="roll" type="button"><span class="command-icon" aria-hidden="true">➠</span><span class="command-label">かいひ</span></button>
         <button id="interact" type="button" disabled><span class="command-icon" aria-hidden="true">✋</span><span class="command-label">しらべる</span></button>
         <button id="special" type="button"><span class="command-icon" aria-hidden="true"></span><span class="command-label">ひっさつ</span></button>
       </div>

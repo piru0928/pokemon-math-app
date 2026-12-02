@@ -214,3 +214,16 @@ test('new clothing is represented by dedicated model parts and old MP is discard
   assert.ok(model.wear.every(piece=>!piece.visible))
   assert.equal('mp' in decode(JSON.stringify({...fresh(),mp:1})),false)
 })
+
+test('erasing a slot also erases its backup and leaves the other slots intact',async()=>{
+  const {eraseSlot}=await import('../src/save.mjs')
+  const values=new Map()
+  const storage={getItem:key=>values.get(key),setItem:(key,value)=>values.set(key,value),removeItem:key=>values.delete(key)}
+  save(storage,1,{...fresh(),level:81,cutinMode:0})
+  save(storage,1,{...fresh(),level:82,cutinMode:2})
+  save(storage,2,{...fresh(),level:25})
+  assert.equal(load(storage,1).cutinMode,2)
+  assert.equal(eraseSlot(storage,1),true)
+  assert.equal(load(storage,1),null)
+  assert.equal(load(storage,2).level,25)
+})
