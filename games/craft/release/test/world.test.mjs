@@ -282,3 +282,14 @@ test('Peter never shows a backpack in the unequipped pose',()=>{
   art.dress(model,{背中:null})
   assert.equal(model.wear[3].visible,false)
 })
+
+test('Each illustrated clue, conversation and aftermath use different scenes',async()=>{
+  const {storyChapterPages}=await import('../src/world.mjs')
+  for(let i=0;i<6;i++){
+    const parts=storyChapterPages(i)
+    assert.ok(Object.values(parts).flat().length>=6)
+    const paintings=Object.values(parts).flat().map(p=>p.art).filter(Number.isInteger)
+    assert.equal(new Set(paintings).size,4)
+    assert.ok(parts.ending.at(-1).text.length>35)
+  }
+})

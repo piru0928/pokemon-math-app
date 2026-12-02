@@ -38,4 +38,6 @@ for(const prefix of ['island','boss'])for(let i=0;i<6;i++){
 const storyArt=await readFile(new URL('../story/scenes.webp',import.meta.url))
 output=output.replace('data-score-assets=""',"data-score-assets='"+JSON.stringify(scores)+"'")
   .replace('./story/scenes.webp','data:image/webp;base64,'+storyArt.toString('base64'))
+const extra=await readFile(new URL('../story/chapters.webp',import.meta.url))
+output=output.replace('./story/chapters.webp','data:image/webp;base64,'+extra.toString('base64'))
 await writeFile(process.argv[2]??'craft-forest-preview.html',output)

@@ -2,7 +2,7 @@ import {weaponIcon,techniqueIcon,gearIcon,menuIcon,setIcon} from './icons.mjs'
 import {bookArt} from './book-art.mjs'
 import * as art from './art.mjs'
 import {soundEngine} from './audio.mjs'
-import {normalDamage,specialDamage,chargePerHit,terrainHeight,bossDamage,skillArea,skillHits,bossProfiles,islandStory,islandMazes,mazeWalls,blocksStep,storyPuzzles,islandClues,rotatePipe,pipeReach,puzzleSolved,trialVariant,trails,islands,materials,friends,skills,slots,recipes,shopWear,craftWear,localWear,localFurniture,seasonAt,seasons,pets,petTraits,petGrowth,trainPet,bonuses,collectionSize,collectionEntries,discoveries,wearParts,patterns,insideAttack,claim,record,MAX_HP,defense,power,clamp,defeat,deposit,gainXP,rollVoyage,awardEgg,walkEggs} from './world.mjs'
+import {normalDamage,specialDamage,chargePerHit,terrainHeight,bossDamage,skillArea,skillHits,bossProfiles,islandStory,storyChapterPages,islandMazes,mazeWalls,blocksStep,storyPuzzles,islandClues,rotatePipe,pipeReach,puzzleSolved,trialVariant,trails,islands,materials,friends,skills,slots,recipes,shopWear,craftWear,localWear,localFurniture,seasonAt,seasons,pets,petTraits,petGrowth,trainPet,bonuses,collectionSize,collectionEntries,discoveries,wearParts,patterns,insideAttack,claim,record,MAX_HP,defense,power,clamp,defeat,deposit,gainXP,rollVoyage,awardEgg,walkEggs} from './world.mjs'
 import {fresh,load,save,eraseSlot} from './save.mjs'
 
 const get=id=>document.getElementById(id)
@@ -55,13 +55,18 @@ function startGame({scene,draw,project,portrait}) {
     item.type='button'; item.textContent=text; item.disabled=disabled; item.onclick=click
     return item
   }
-  function showChapter(kind,kicker,heading,detail,choices,rewards=[],illustration=null) {
+  function showChapter(kind,kicker,heading,detail,choices,rewards=[],illustration=null,position=null) {
     chapterOpen=true
     resetInput()
     chapter.dataset.kind=kind
     storyText(get('chapter-kicker'),kicker)
     storyText(get('chapter-title'),heading)
     storyText(get('chapter-detail'),detail)
+    const count=get('chapter-page')
+    count.hidden=!position
+    count.textContent=position??''
+    const reading=chapter.querySelector?.('.chapter-reading')
+    if(reading)reading.scrollTop=0
     const picture=get('chapter-art')
     picture.hidden=illustration===null
     if(illustration!==null){
@@ -84,11 +89,22 @@ function startGame({scene,draw,project,portrait}) {
     armVictory=kind==='victory'?{at:clock+.4,buttons}:null
     if(!armVictory)buttons[0].focus?.({preventScroll:true})
   }
+  function showStory(kind,kicker,heading,pages,choices,rewards=[]){
+    function read(index){
+      const page=pages[index],last=index===pages.length-1
+      const buttons=last?choices.slice():[['つぎの ページ',()=>read(index+1)]]
+      if(index)buttons.push(['まえの ページ',()=>read(index-1)])
+      showChapter(kind,kicker,heading,page.text,buttons,last?rewards:[],page.art??null,
+        pages.length>1?(index+1)+' / '+pages.length:null)
+    }
+    read(0)
+  }
   function arrival(index,first=false) {
     enter(index)
-    const story=islandStory[index]
-    showChapter('arrival',story.chapter,story.island,story.arrival+'\n\n'+(first?'ゆびを すべらせて いどう。はじくと ころがるよ。ゲージが たまったら、スティックを とめて ながおし！':'ミニマップの きいろい しるしで、なぞを とこう。'),
-      [[first?'ぼうけんを はじめる':'しまを たんけんする']],[],index*2)
+    const story=islandStory[index],pages=storyChapterPages(index).arrival
+    if(first)pages.push({text:'ゆびを すべらせて いどう。すばやく はじくと かいひ。ゲージが いっぱいなら、スティックを とめて ながおししよう。'})
+    showStory('arrival',story.chapter,story.island,pages,
+      [[first?'ぼうけんを はじめる':'しまを たんけんする']])
   }
   const sceneCaptions=[
     '花畑の川辺で青いリボンを見つけるピーター','干上がった川でスライム王と出会うピーター',
@@ -96,12 +112,19 @@ function startGame({scene,draw,project,portrait}) {
     '川をさかのぼる流れと沈んだ船','水の下で子どもたちを守るトミー',
     'パンが並ぶ市場とおなかをすかせた子どもたち','豆を積んだ船を迎えるジンジャー',
     '金鉱の入り口を守るピクルズ','王冠と救助の記録を見つめるピーターとピクルズ',
-    '消えた島の明かりを見つめるトッドさん','虹の石の光を島々へ届けるピーターとトッドさん'
+    '消えた島の明かりを見つめるトッドさん','虹の石の光を島々へ届けるピーターとトッドさん',
+    '岩の上に残されたベンジャミンの手紙','川に小舟を出し、妹たちを送り届ける王さま',
+    '納屋の床下から聞こえる声に耳をすますピーター','谷に向かって一緒に歌うサミュエルとピーター',
+    '水の下の部屋で眠っている子どもたち','別の水路の門を開くトミーとピーター',
+    'パンの代金が書かれた帳面を読むピーター','空っぽの粉袋の前でピーターに話すジンジャー',
+    '金庫で救助隊の名前を見つけるピーター','門を開け、王冠を渡すピクルズ',
+    '六つの持ち手のある虹の石を見つけるピーター','嵐の中で海の門を守ろうとするトッドさん'
   ]
   function paintStory(node,i){
     node.classList.add('storybook-panel')
-    node.style.backgroundImage='url("'+get('game').dataset.storyArt+'")'
-    node.style.backgroundPosition=(i%3)*50+'% '+Math.floor(i/3)*100/3+'%'
+    const cell=i%12
+    node.style.backgroundImage='url("'+(i<12?get('game').dataset.storyArt:get('game').dataset.storyExtra)+'")'
+    node.style.backgroundPosition=(cell%3)*50+'% '+Math.floor(cell/3)*100/3+'%'
     node.setAttribute?.('role','img')
     node.setAttribute?.('aria-label',sceneCaptions[i])
     return node
@@ -350,12 +373,10 @@ function startGame({scene,draw,project,portrait}) {
         if(!state.routeGates.includes(index))state.routeGates.push(index)
         updateObjective()
         close();audio.play('find');persist()
-        const story=islandStory[index]
-        showChapter('arrival','なぞの てがかり','てがかりを みつけた！',story.trial,[
-          ['ボスの はなしを きく',()=>{
-            showChapter('arrival','たいけつ',story.boss,story.reason,[['たいけつに すすむ']],[],index*2+1)
-          }]
-        ],[],index*2+1)
+        const story=islandStory[index], pages=storyChapterPages(index)
+        showStory('arrival','なぞの てがかり','てがかりを みつけた！',pages.clue,[
+          ['ボスの はなしを きく',()=>showStory('arrival','たいけつ',story.boss,pages.dialogue,[['たいけつに すすむ']])]
+        ])
       })
     }
     gateTasks.push({name:trial.title,z:-20,fn:solveFinal})
@@ -731,15 +752,14 @@ function startGame({scene,draw,project,portrait}) {
           mark('friend:'+id)
         }
         const won=island, lastIsland=won===islands.length-1
-        const names=islands[won].rescue.map(i=>friends[i][0]).join('・')
         const choices=[lastIsland?['⌂ おうちへ かえる',()=>{enter(0,'base');persist()}]:
           ['⛵ '+islandStory[won+1].island+'へ しゅっぱつ',()=>{arrival(won+1);persist()}],
           ['🔍 このしまを たんけんする']]
         if(!firstClear)choices.reverse()
         resetInput()
-        celebration={t:0,position:impact.clone(),done:()=>showChapter('victory',
+        celebration={t:0,position:impact.clone(),done:()=>showStory('victory',
           lastIsland?'ぼうけん クリア！':'しま クリア！',islandStory[won].boss+'に\nかった！',
-          (firstClear?islandStory[won].ending+'\n\n'+names+'が かえってきたよ。':'もういちど かてたね！'),choices,['◇ +'+bells+' ベル',...(earnsXP?['★ +'+xp+' けいけんち']:[])])}
+          storyChapterPages(won).ending,choices,['◇ +'+bells+' ベル',...(earnsXP?['★ +'+xp+' けいけんち']:[])])}
       }else if(mode==='hidden'){
         if(!state.hidden.includes(island))state.hidden.push(island)
         awardEgg(state,island);mark('hidden:'+island)
@@ -1274,35 +1294,38 @@ function startGame({scene,draw,project,portrait}) {
       fitting.paint(ally?{}:{...state.outfit,...state.override})
     }catch{}
   }
-  function journal(index=Math.min(state.island,state.unlocked)){
-    const story=islandStory[index]
+  function journal(index=Math.min(state.island,state.unlocked),number=0){
+    const story=islandStory[index], pages=storyChapterPages(index)
     const gate=state.gates.includes(index)||state.cleared.includes(index)
+    const chapters=[...pages.arrival,...(gate?[...pages.clue,...pages.dialogue]:[]),
+      ...(state.cleared.includes(index)?pages.ending:[])]
+    const page=chapters[number]
     const headings=document.createElement('div')
     headings.className='journal-chapters'
     headings.append(tabs(islandStory.slice(0,state.unlocked+1).map((_,i)=>String(i+1)),index,journal))
-    const pages=document.createElement('div')
-    pages.className='journal-page'
-    const scene=(frame,body)=>{
-      const container=document.createElement('section')
-      container.className='storybook-spread'
-      const picture=paintStory(document.createElement('div'),frame)
-      container.append(picture,...body.map(text))
-      return container
-    }
-    pages.append(
-      storyText(document.createElement('h3'),story.chapter),
-      scene(index*2,[story.arrival]),
-      ...(gate?[scene(index*2+1,[story.trial,story.reason,...(state.cleared.includes(index)?[story.ending]:[])])]:[])
-    )
-    open('たびの てちょう',headings,pages)
+    const body=document.createElement('div')
+    body.className='journal-page'
+    body.append(storyText(document.createElement('h3'),story.chapter))
+    if(page.art!==undefined)body.append(paintStory(document.createElement('div'),page.art))
+    body.append(text(page.text))
+    const navigation=panelGrid([
+      button('‹ まえ',()=>journal(index,number-1),{disabled:number===0}),
+      button('つぎ ›',()=>journal(index,number+1),{disabled:number===chapters.length-1})
+    ])
+    open('たびのてちょう',headings,text((number+1)+' / '+chapters.length+' ページ'),body,navigation)
+    dialog.scrollTop=0
   }
   get('more').onclick=()=>{
     if(!ready())return
     const entries=[['クラフト','craft',craft],['おみせ','shop',shop],['そうび','gear',wardrobe],['ステータス','palette',()=>techniques()],
-      ['なかま','team',team],['ずかん','book',collection],['たびの てちょう','journal',()=>journal()],['せってい','settings',options]]
-    const shortcuts=panelGrid(entries.map(([label,icon,click])=>iconTile(label,menuIcon(icon),'',()=>click())))
+      ['なかま','team',team],['ずかん','book',collection],['たびのてちょう','journal',()=>journal()],['せってい','settings',options]]
+    const shortcuts=panelGrid(entries.map(([label,icon,click])=>{
+      const tile=iconTile(label,menuIcon(icon),'',()=>click())
+      if(icon==='journal')tile.classList.add('journal-shortcut')
+      return tile
+    }))
     shortcuts.classList.add('main-menu-grid')
-    open('メニュー',shortcuts,iconTile('他の島に行く',menuIcon('travel'),'ふねで おでかけ',travel))
+    open('メニュー',shortcuts,iconTile('ほかのしまへ',menuIcon('travel'),'ふねで おでかけ',travel))
   }
   get('home-create').onclick=()=>{if(ready()&&(mode==='base'||mode==='home'))decor()}
   get('interact').onclick=interact
@@ -1416,7 +1439,7 @@ function startGame({scene,draw,project,portrait}) {
   addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()))
   addEventListener('blur',resetInput)
   document.addEventListener('touchmove',e=>{
-    if(e.cancelable && !e.target.closest('#menu'))e.preventDefault()
+    if(e.cancelable && !e.target.closest('#menu, .chapter-reading'))e.preventDefault()
   },{passive:false})
   document.addEventListener('contextmenu',e=>{if(e.target.closest('#game'))e.preventDefault()})
   document.addEventListener('pointerdown',()=>{if(mode!=='title')audio.start()},{capture:true})

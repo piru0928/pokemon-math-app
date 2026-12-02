@@ -35,6 +35,10 @@ test('real game flow creates three slots, moves, defeats the first boss, travels
     (node.tagName==='rt'?'':node.children.filter(child=>child?.tagName!=='rt').map(plain).join(''))
   const byText=(parent,value)=>get(parent).children.find(child=>plain(child)===value)
 
+  const finishStory=()=>{
+    let next
+    while((next=byText('chapter-actions','つぎの ページ')))next.click()
+  }
   const pageEvents=new Map()
   globalThis.document={getElementById:get,createElement:tagName=>Object.assign(new Element(),{tagName}),addEventListener:(type,fn)=>pageEvents.set(type,fn),hidden:false}
   globalThis.localStorage={getItem:key=>records.get(key),setItem:(key,value)=>records.set(key,value)}
@@ -76,6 +80,7 @@ test('real game flow creates three slots, moves, defeats the first boss, travels
     records.set('craft-forest-release-v1:1',JSON.stringify({version:1,level:1,weapon:"staff",gates:[0],cleared:[],clues:[1]}))
     get('slot-list').children[0].children[0].click()
     assert.equal(plain(get('chapter-title')),'はじまりの島')
+    finishStory()
     get('chapter-actions').children[0].click()
     step(6)
     assert.equal(get('island').textContent,'はじまりの島')
@@ -115,6 +120,7 @@ test('real game flow creates three slots, moves, defeats the first boss, travels
     byText('menu-body','こたえを たしかめる').click()
     assert.deepEqual(data(1).routeGates,[0])
     byText('chapter-actions','ボスの はなしを きく').click()
+    finishStory()
     byText('chapter-actions','たいけつに すすむ').click()
     drag(1,50,7)
     step(119)
@@ -158,8 +164,11 @@ test('real game flow creates three slots, moves, defeats the first boss, travels
     assert.deepEqual(data(1).rescued,[0,1,2])
     step(65)
     assert.equal(get('chapter-kicker').textContent,'しま クリア！')
+    finishStory()
+    step(20)
     byText('chapter-actions','⛵ おんがくの島へ しゅっぱつ').click()
     assert.equal(plain(get('chapter-title')),'おんがくの島')
+    finishStory()
     get('chapter-actions').children[0].click()
     step(6)
     assert.equal(get('island').textContent,'おんがくの島')
@@ -173,6 +182,7 @@ test('real game flow creates three slots, moves, defeats the first boss, travels
     assert.deepEqual(data(1).cleared,[0])
     assert.equal(data(1).clues[0],0)
     assert.ok(!data(1).routeGates.includes(0))
+    finishStory()
     get('chapter-actions').children[0].click()
     get('more').click()
     get('menu-body').children[0].children.find(child=>plain(child)==='せってい').click()
@@ -180,6 +190,7 @@ test('real game flow creates three slots, moves, defeats the first boss, travels
     byText('menu-body','ほぞんして もどる').click()
     get('slot-list').children[1].children[0].click()
     assert.equal(plain(get('chapter-title')),'はじまりの島')
+    finishStory()
     get('chapter-actions').children[0].click()
     step(6)
     assert.equal(get('island').textContent,'はじまりの島')

@@ -9,7 +9,7 @@
   <script type="module" src="./src/game.mjs"></script>
 </head>
 <body>
-<main id="game" data-story-art="./story/scenes.webp">
+<main id="game" data-story-art="./story/scenes.webp" data-story-extra="./story/chapters.webp">
   <canvas id="world" aria-label="クラフトの森の3Dマップ"></canvas>
   <div id="fx" aria-hidden="true"></div>
   <aside id="cutin" aria-hidden="true" hidden><div id="cutin-portrait"></div><div><small>ひっさつわざ</small><span></span></div></aside>
@@ -19,8 +19,9 @@
     <div class="chapter-card">
       <p id="chapter-kicker"></p>
       <h2 id="chapter-title"></h2>
-      <div id="chapter-art" role="img" hidden></div>
-      <p id="chapter-detail"></p>
+      <p id="chapter-page" hidden></p>
+      <div class="chapter-reading"><div id="chapter-art" role="img" hidden></div>
+        <p id="chapter-detail"></p></div>
       <div id="chapter-rewards" hidden></div>
       <div id="chapter-actions"></div>
     </div>
@@ -35,7 +36,7 @@
     <div class="start-panel">
       <p id="loading">森を じゅんびしています…</p>
       <div id="slot-list" class="slot-list"></div>
-      <small>絵本の森 · ver 0.1.20</small>
+      <small>絵本の森 · ver 0.1.21</small>
     </div>
   </section>
   <section id="buttons" aria-label="ゲーム操作" hidden>

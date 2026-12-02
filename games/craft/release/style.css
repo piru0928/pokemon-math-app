@@ -424,3 +424,29 @@ h1 {-webkit-text-stroke:.4px #f8efb9;paint-order:stroke fill}
   font-size:clamp(1.55rem,7vw,2.35rem);animation:cutin-sweep .18s ease-out both;
 }
 #chapter-art.storybook-panel {background-size:300% 400%;background-repeat:no-repeat}
+
+#chapter {padding:max(7px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(7px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));touch-action:pan-y}
+#chapter .chapter-card {
+  display:flex;flex-direction:column;max-height:min(100%,calc(100dvh - 18px));min-height:0;
+  overflow:hidden;padding:clamp(9px,2.2dvh,18px) clamp(11px,4vw,20px);
+}
+#chapter-kicker {font-size:clamp(.71rem,3.6vw,.91rem);line-height:1.6;letter-spacing:0}
+#chapter-title {font-size:clamp(1.15rem,6vw,1.9rem);margin:4px 0 6px;line-height:1.35}
+#chapter-page {font-size:.73rem;margin:0 0 5px;color:#456550}
+.chapter-reading {min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+#chapter-art.storybook-panel {width:min(100%,240px,37dvh);margin:0 auto 6px}
+#chapter-detail {margin:4px 0 7px;font-size:clamp(.83rem,4vw,1rem);line-height:1.85}
+#chapter-rewards,#chapter-actions {flex-shrink:0}
+#chapter-actions {gap:5px;padding-top:4px}
+#chapter-actions button {min-height:39px;font-size:.86rem;padding:4px 6px;line-height:1.5}
+#chapter-rewards {margin:3px 0;gap:4px}
+#chapter-rewards p {font-size:.72rem;padding:3px 7px}
+.main-menu-grid .icon-tile {grid-template-columns:25px minmax(0,1fr);column-gap:6px;padding-inline:7px}
+.main-menu-grid .icon-tile strong {white-space:nowrap;font-size:clamp(.65rem,3.7vw,.9rem)}
+.main-menu-grid .journal-shortcut {grid-template-columns:22px minmax(0,1fr);column-gap:5px;padding-inline:6px}
+.main-menu-grid .journal-shortcut strong {font-size:clamp(.62rem,3.25vw,.87rem)}
+@media(max-height:500px){
+  #chapter-detail {line-height:1.67;font-size:clamp(.8rem,3.75vw,.91rem)}
+  #chapter-art.storybook-panel {width:min(100%,220px,32dvh)}
+  #chapter-actions button {min-height:37px}
+}
