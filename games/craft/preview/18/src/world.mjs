@@ -1,0 +1,326 @@
+export const materials = ['木', '石', '鉄', '金', 'ダイヤ', '虹色鉱石']
+export const islands = [
+  { name:'はじまりの島', boss:'スライム王', theme:'flower', ground:0x8fc76d, accent:0xffb5ab, hp:140, treasure:'星のティアラ', puzzle:'switch', landmarks:[[-8,-11],[6,-8],[-4,2]], rescue:[0,1,2] },
+  { name:'おんがくの島', boss:'サミュエル・ウィスカーズ', theme:'music', ground:0x95b98b, accent:0xb79dea, hp:420, treasure:'音楽のオルゴール', puzzle:'song', landmarks:[[-7,3],[7,0],[1,-12]], rescue:[3,4,5] },
+  { name:'みずの島', boss:'トミー・ブロック', theme:'water', ground:0x80c4a5, accent:0x69d9dd, hp:850, treasure:'海の真珠', puzzle:'mirror', landmarks:[[-9,-5],[6,3],[-3,-13]], rescue:[6,7,8] },
+  { name:'おみせの島', boss:'ジンジャー', theme:'market', ground:0xb2bd77, accent:0xffa77a, hp:1420, treasure:'お店の宝箱', puzzle:'switch', landmarks:[[-6,4],[6,-4],[-6,-10]], rescue:[9,10,11] },
+  { name:'おうごんの島', boss:'ピクルズ', theme:'gold', ground:0xc2bd72, accent:0xffd887, hp:2230, treasure:'黄金の王冠', puzzle:'mirror', landmarks:[[8,-11],[-6,-3],[5,5]], rescue:[12,13] },
+  { name:'きつねの王国', boss:'トッドさん', theme:'castle', ground:0x7fb291, accent:0xef91aa, hp:3400, treasure:'王国の虹石', puzzle:'song', landmarks:[[-7,1],[7,1],[0,-14]], rescue:[14,15] }
+]
+export const friends = [
+  ['ベンジャミン','rabbit',0xb5865d,'swift'],['フロプシー','rabbit',0xc6a786,'guard'],
+  ['モプシー','rabbit',0xcda575,'heal'],['カトンテール','rabbit',0xd9b897,'pierce'],
+  ['ラビットおくさん','rabbit',0xbb9072,'spark'],['ティギーおばさん','hedgehog',0xa88362,'swift'],
+  ['ジェマイマ','duck',0xffedd6,'guard'],['パドルダックのレベッカ','duck',0xe3d7c4,'heal'],
+  ['こねこのトム','cat',0xaaa29e,'spark'],['ミトン','cat',0xcaa68a,'heal'],
+  ['モペット','cat',0xbcaebc,'pierce'],['タビタおくさん','cat',0xb09889,'swift'],
+  ['ナトキン','squirrel',0xc47750,'spark'],['ティミー','squirrel',0xad7956,'heal'],
+  ['ジェレミー・フィッシャー','frog',0x8eaf70,'pierce'],['ティトルマウスおくさん','mouse',0xc2a288,'guard']
+]
+export const skills = [
+  {name:'レインボースター',level:1,color:0xffcb68,effect:'star',shape:'strike',range:6,power:3.8,stun:.55,detail:'近い敵 1体に 星を 落として、ひるませる'},
+  {name:'ハートシャワー',level:5,color:0xff799e,effect:'heart',shape:'circle',range:3.6,power:1.8,heal:.5,detail:'近くの 敵を 攻撃し、HPを 半分 回復'},
+  {name:'ゆめかわバブル',level:10,color:0x85d9ff,effect:'bubble',shape:'cone',range:7,power:2.65,slow:4,detail:'前方に 空から 泡を 降らせ、当たった 敵を 遅くする'},
+  {name:'ミラクルフラワー',level:15,color:0xa8e87e,effect:'flower',shape:'garden',range:6,power:3.5,stun:1.5,detail:'前方に 花畑を 作って 敵の 動きを 止める'},
+  {name:'ミラクルレインボー',level:20,color:0xe79bff,effect:'rainbow',shape:'beam',range:10,power:5.4,detail:'空から 虹色の 光が 降り、前方に 並んだ 敵を 貫く'}
+]
+export function skillArea(skill,origin,facing) {
+  const [x,z]=facing
+  if(skill.shape==='garden')return {x:origin.x+x*3.2,z:origin.z+z*3.2,radius:2.8}
+  if(skill.shape==='beam')return {x:origin.x+x*skill.range/2,z:origin.z+z*skill.range/2,radius:1.35,length:skill.range,angle:Math.atan2(x,z)}
+  return {x:origin.x,z:origin.z,radius:skill.range}
+}
+export function skillHits(skill,origin,facing,target) {
+  if(skill.shape==='cone'){
+    const x=target.x-origin.x,z=target.z-origin.z, distance=Math.hypot(x,z)
+    return distance<skill.range&&(distance<.7||x*facing[0]+z*facing[1]>.57*distance)
+  }
+  return insideAttack(skillArea(skill,origin,facing),target.x,target.z)
+}
+
+export const bossProfiles=[
+  {hp:180,speed:1.25,damage:19,armor:.03,windup:1.25,moves:['pulse','leap'],fierce:['leap','pulse','line']},
+  {hp:570,speed:1.55,damage:29,armor:.11,windup:1.12,moves:['line','triple'],fierce:['triple','line','cross']},
+  {hp:1130,speed:1.40,damage:43,armor:.14,windup:1.10,moves:['leap','triple','pulse'],fierce:['cross','leap','triple']},
+  {hp:2050,speed:1.85,damage:58,armor:.12,windup:1.02,moves:['dash','cross'],fierce:['dash','triple','cross']},
+  {hp:2950,speed:1.23,damage:72,armor:.29,windup:1.16,moves:['pulse','cross','line'],fierce:['triple','cross','pulse']},
+  {hp:4800,speed:2.20,damage:92,armor:.19,windup:.91,moves:['dash','cross','triple'],fierce:['dash','cross','dash','leap']}
+]
+export const slots = ['頭','顔','服','背中','足','エフェクト']
+export const shopWear = [
+  ['花のドレス','服',100,'🌸'],['ほしのめがね','顔',120,'👓'],['旅のかばん','背中',140,'🎒'],['きらきら','エフェクト',160,'✨'],
+  ['雨のフード','頭',190,'☔'],['まるめがね','顔',130,'👓'],['海風のセーラー','服',230,'⚓'],['森のリュック','背中',250,'🍃'],['赤いくつ','足',145,'👞'],['ほたるの光','エフェクト',270,'💡']
+]
+export const craftWear = [
+  ['どんぐりベレー','頭',0,8,'🌰'],['しずくゴーグル','顔',1,8,'🥽'],['木の葉ポンチョ','服',0,12,'🍃'],['たんけんポーチ','背中',2,8,'👜'],['金のくつ','足',3,8,'👢'],['虹のひかり','エフェクト',5,8,'🌈']
+]
+export const recipes = [
+  ...materials.map((material,i)=>({name:material+'の装備', material:i, cost:5, kind:'gear', rank:i+1})),
+  ...craftWear.map(([name,part,material,cost,icon])=>({name,part,material,cost,icon,kind:'wear'})),
+  {name:'おはなのベンチ',material:0,cost:6,kind:'furniture'},
+  {name:'石のランプ',material:1,cost:5,kind:'furniture'},
+  {name:'小さな工房',material:0,cost:12,kind:'building'}
+]
+export const seasons = [
+  {name:'ふゆ', item:'雪のマント', boss:'ゆきの女王', color:0xbcdde9},
+  {name:'はる', item:'花のかんむり', boss:'さくらの守り手', color:0xf2a9b9},
+  {name:'なつ', item:'海色のブーツ', boss:'なみの王', color:0x60cbd2},
+  {name:'あき', item:'木の実のぼうし', boss:'もみじの守り手', color:0xeab472}
+]
+export const seasonAt = (date = new Date()) => seasons[Math.floor((date.getMonth()+1)%12/3)]
+export const pets = [...islands.map((i,n)=>({name:i.theme==='flower'?'ぷるる':i.boss+'のこ',element:n%3,color:i.accent})),
+  {name:'たこりん',element:1,color:0xec9fa8},{name:'しずく',element:2,color:0xedd381},
+  ...seasons.map(s=>({name:s.name+'のこ',element:2,color:s.color}))]
+export const bonuses = [25,50,75,100]
+export const MAX_HP = level => 100+level*12
+export const power = state => 18+state.level*7+state.gear*17
+export const normalDamage = raw => raw*.42
+export const specialDamage = (state,skill) => normalDamage(power(state))*100*skill.power*(state.inventory['ひっさつの石']?1.2:1)
+export const chargePerHit = boss => boss?40:34
+export const clamp = (value,min,max) => Math.min(max,Math.max(min,value))
+export const record = (state, id) => {
+  if (!state.log.includes(id)) state.log.push(id)
+}
+export function gainXP(state, amount) {
+  state.xp += amount
+  while (state.level < 100 && state.xp >= state.level * 12) {
+    state.xp -= state.level*12
+    state.level++
+    state.hp = MAX_HP(state.level)
+  }
+  if(state.level===100) state.xp=0
+}
+export function defeat(state) {
+  state.hp = MAX_HP(state.level)
+  state.charge = 0
+}
+export function deposit(state, index, amount) {
+  state.bag[index] = clamp(state.bag[index]+amount,0,999)
+}
+export function rollVoyage(random = Math.random) {
+  return {island:Math.floor(random()*islands.length), variant:Math.floor(random()*3), prize:Math.floor(random()*islands.length)}
+}
+export function awardEgg(state, id) {
+  if (!state.eggs.some(egg=>egg.id===id) && !state.pets.some(pet=>pet.id===id)) state.eggs.push({id,steps:0})
+}
+export function walkEggs(state, distance) {
+  for (const egg of state.eggs) egg.steps += distance
+  const ready = state.eggs.filter(egg=>egg.steps>=60)
+  for(const egg of ready) {
+    state.pets.push({id:egg.id,level:1,xp:0,bond:0,trait:''})
+    record(state,'pet:'+egg.id)
+    state.activePet ??= egg.id
+  }
+  state.eggs = state.eggs.filter(egg=>egg.steps<60)
+  return ready.length
+}
+export const collectionEntries = [
+  ...islands.flatMap((island,i)=>[
+    ['boss:'+i,island.boss], ['treasure:'+i,island.treasure], ['hidden:'+i,island.name+'の かくしボス']
+  ]),
+  ...materials.map((name,i)=>['material:'+i,name]),
+  ...friends.map(([name],i)=>['friend:'+i,name]),
+  ...pets.map((pet,i)=>['pet:'+i,pet.name]),
+  ['extra:deep','巨大タコリーナ'],['extra:secret','マグレガーさん'],
+  ...seasons.map(s=>['extra:'+s.name,s.boss])
+]
+export const collectionSize = collectionEntries.length
+export const discoveries = state => collectionEntries.filter(([id])=>state.log.includes(id)).length
+export function claim(state, milestone) {
+  if (!bonuses.includes(milestone) || state.claimed.includes(milestone) || discoveries(state)*100<collectionSize*milestone) return false
+  state.claimed.push(milestone)
+  state.bells += milestone*5
+  return true
+}
+
+export const wearParts = {
+  '星のティアラ':'頭','木の実のぼうし':'頭','花のかんむり':'頭',
+  'ほしのめがね':'顔','花のドレス':'服','旅のかばん':'背中',
+  '雪のマント':'背中','海色のブーツ':'足','きらきら':'エフェクト',
+  ...Object.fromEntries([...shopWear,...craftWear].map(([name,part])=>[name,part])),
+  ...Object.fromEntries(recipes.filter(r=>r.kind==='gear').map(r=>[r.name,'服']))
+}
+
+export const patterns = {
+  flower:['pulse','leap','pulse'],
+  music:['line','pulse','cross'],
+  water:['leap','cross','line'],
+  market:['cross','leap','pulse'],
+  gold:['line','leap','cross'],
+  castle:['cross','pulse','line']
+}
+export function insideAttack(zone, x, z) {
+  const dx=x-zone.x,dz=z-zone.z
+  if(zone.length) {
+    const across=dx*Math.cos(zone.angle)-dz*Math.sin(zone.angle)
+    const along=dx*Math.sin(zone.angle)+dz*Math.cos(zone.angle)
+    return Math.abs(across)<zone.radius&&Math.abs(along)<zone.length/2
+  }
+  return Math.hypot(dx,dz)<zone.radius
+}
+
+export const trails = [
+  {title:'花の林', props:[[-10,-3],[10,-8],[-11,-15],[11,-24]], hazard:[7,-14,2]},
+  {title:'こだまの音庭', props:[[-7,-4],[8,-10],[-10,-19],[9,-26]], hazard:[-6,-13,2.4]},
+  {title:'珊瑚の入り江', props:[[-12,-5],[-8,-12],[12,-15],[14,-24]], hazard:[9,-11,2.7]},
+  {title:'風の市場', props:[[9,-3],[-10,-6],[13,-13],[-12,-26]], hazard:[-7,-15,2.2]},
+  {title:'金鉱の峡谷', props:[[-12,-10],[11,-14],[-14,-22],[8,-24]], hazard:[7,-17,2.9]},
+  {title:'王国の外庭', props:[[10,-4],[-11,-10],[11,-23],[-10,-26]], hazard:[-7,-17,2.8]}
+]
+
+export const islandMazes=[
+  {name:'生け垣の庭', walls:[[3,[0,17]],[-4,[-13,0]],[-13,[0,16]]]},
+  {name:'音柱の回廊', walls:[[5,[-13,11]],[-2,[1,20]],[-10,[-15,12]],[-16,[0,18]]]},
+  {name:'珊瑚の入江', walls:[[4,[7,19]],[-3,[-16,-4]],[-10,[-20,13]],[-16,[-3,16]]]},
+  {name:'荷箱の市場', walls:[[6,[-12,21]],[-1,[-5,13]],[-8,[-20,5]],[-14,[-8,17]]]},
+  {name:'鉱脈の峡谷', walls:[[6,[2,19]],[0,[-17,-7]],[-6,[0,15]],[-11,[-11,21]],[-16,[0,12]]]},
+  {name:'王城の庭園', walls:[[5,[-20,10]],[-1,[-6,20]],[-7,[-15,4]],[-12,[-4,18]],[-16,[-17,9]]]}
+]
+
+export function mazeWalls(index) {
+  const end=index===2?30:27
+  return islandMazes[index].walls.flatMap(([z,gaps])=>{
+    let left=-end
+    const half=index<2?2.4:2.15
+    return [...gaps,end+half].map(gap=>{
+      const right=gap-half
+      const wall={x:(left+right)/2,z,rx:(right-left)/2,rz:.64}
+      left=gap+half
+      return wall
+    })
+  })
+}
+export const blocksStep=(wall,x,z)=>Math.abs(wall.x-x)<wall.rx+.23&&Math.abs(wall.z-z)<wall.rz+.23
+
+export const storyPuzzles=[
+  {title:'にんじんの 石板',type:'sum',unit:'本',instruction:'石を えらんで、にんじんを 7本に そろえよう。',hint:'2本の石と 5本の石を たしてみよう。',tokens:[1,2,5,6],target:7},
+  {title:'こだまの 鐘',type:'memory',instruction:'鐘の順番を おぼえて、同じ順番で ならそう。',hint:'低い音・高い音・中くらいの音・低い音 の順。',tokens:['ド','ミ','ソ'],solution:[0,2,1,0]},
+  {title:'潮の 水路',type:'pipes',instruction:'管を タップして 回そう。左の水源から 右の出口へ 水を とどけよう。',hint:'左上から 右へ進み、右はしの列を 下ってみよう。',width:3,source:0,exit:8,layout:[5,10,3,3,12,5,10,9,3]},
+  {title:'市場の てんびん',type:'balance',instruction:'4つの にもつを ぜんぶ つかい、ひだりも みぎも 12 に しよう。みぎには はじめから 4 の おもりが あるよ。',hint:'ひだりに 7 と 5、みぎに のこりを のせよう。',tokens:[7,5,5,3],target:12,base:4,all:true},
+  {title:'金庫の ならべかえ',type:'order',instruction:'5つの こうせきを ならべよう。金は いちばん ひだり。鉄は 石の すぐ みぎ。ダイヤは 鉄の すぐ みぎ。虹は ダイヤより みぎ。',hint:'石・鉄・ダイヤを ひとつの かたまりに してみよう。',tokens:['虹','鉄','金','石','ダイヤ'],solution:[2,3,1,4,0]},
+  {title:'王城の 光の配線',type:'pipes',instruction:'左の光を 右の扉まで つなごう。枝分かれには まぎらわしい道も あるよ。',hint:'入口のすぐ右で下がり、下から 2段目で右へ、3列目で上へ向かう道を さがそう。',width:4,source:0,exit:7,layout:[5,3,13,5,3,10,6,5,6,3,12,7,12,5,9,6]}
+]
+export const rotatePipe=mask=>((mask<<1)&15)|(mask>>3)
+
+export function pipeReach(board,width,source) {
+  const reached=new Set()
+  if(!(board[source]&8))return reached
+  const queue=[source]
+  reached.add(source)
+  for(let n=0;n<queue.length;n++){
+    const p=queue[n], x=p%width, y=Math.floor(p/width)
+    const neighbors=[y>0?p-width:-1,x<width-1?p+1:-1,y<board.length/width-1?p+width:-1,x>0?p-1:-1]
+    neighbors.forEach((next,d)=>{
+      if(next<0||reached.has(next)||!(board[p]&(1<<d))||!(board[next]&(1<<((d+2)%4))))return
+      queue.push(next)
+      reached.add(next)
+    })
+  }
+  return reached
+}
+export function puzzleSolved(puzzle,value) {
+  if(puzzle.type==='sum')return value.reduce((sum,i)=>sum+puzzle.tokens[i],0)===puzzle.target
+  if(puzzle.type==='pipes')return Boolean((value[puzzle.exit]&2)&&pipeReach(value,puzzle.width,puzzle.source).has(puzzle.exit))
+  if(puzzle.type==='balance'){
+    const total=side=>puzzle.tokens.reduce((sum,token,i)=>sum+(value[i]===side?token:0),0)
+    return (!puzzle.all||value.every(side=>side>0))&&total(1)===puzzle.target&&total(2)+puzzle.base===puzzle.target
+  }
+  return value.length===puzzle.solution.length&&value.every((token,i)=>token===puzzle.solution[i])
+}
+
+const hillside=[
+  [1.4,2.1,-.55],[1.1,2.8,.65],[.8,1.75,-.65],
+  [1.8,2.8,.5],[2.15,3.4,-.45],[1.95,3.55,.6]
+]
+export function terrainHeight(index,x,z) {
+  if(Math.abs(x)>27||z>17||z<-33)return 0
+  const [lower,upper,tilt]=hillside[index]
+  const ramp=(from,to)=>clamp((from-z)/(from-to),0,1)
+  const side=clamp((x+18)/36,0,1)
+  const edge=clamp((27-Math.abs(x))/3,0,1)
+  return edge*(lower*ramp(6,-1)+(upper-lower)*ramp(-13,-19)+tilt*(side-.5)*ramp(4,-16))
+}
+export function bossDamage(amount,level,armor,maximum,special=false) {
+  if(special&&level===100)return maximum
+  const cap=maximum*(special?.85:level>=65?.009:.012)
+  return Math.min(amount*(1-armor),cap)
+}
+
+export const islandStory = [
+  {
+    chapter:'{第|だい}1{章|しょう}　{花畑|はなばたけ}の やくそく',
+    island:'はじまりの{島|しま}', boss:'スライム{王|おう}',
+    arrival:'ある{朝|あさ}、{海|うみ}の 6つの あかりが きえた。{妹|いもうと}たちの {船|ふね}も、きりの むこうへ。\n\nピーターは {花畑|はなばたけ}で、{青|あお}い リボンと、どろだらけの かんむりを みつけた。',
+    trial:'ベンジャミンの {手紙|てがみ}だ。「ぼくたちは ぶじだよ。でも {王|おう}さまの {村|むら}には、お{水|みず}が なくて こまってる」',
+    reason:'「むこうの {町|まち}が {水|みず}の もんを しめた。あかりを けしたら、わしらの {話|はなし}を {聞|き}いて くれると {思|おも}ったんだ」\n\nピーターは {水|みず}の もんを さがすと やくそくした。でも {王|おう}さまは、まだ {船|ふね}を かえして くれない。',
+    ending:'{王|おう}さまは {妹|いもうと}たちを {船|ふね}に のせた。「{水|みず}の もんを あける {歌|うた}が ある。まずは {歌|うた}の {島|しま}へ いくんだ」'
+  },{
+    chapter:'{第|だい}2{章|しょう}　わすれられた {歌|うた}',
+    island:'おんがくの{島|しま}', boss:'サミュエル・ウィスカーズ',
+    arrival:'おんがくの{島|しま}では、まいばん かねが なる。でも {歌|うた}の つづきを、だれも おぼえて いない。\n\n{古|ふる}い ちずには、たにの {村|むら}だけ のっていなかった。',
+    trial:'なやの {下|した}から {声|こえ}が した。「{歌|うた}を つくったのは、たにの おばあちゃん。なのに だれも {名前|なまえ}を よんで くれないんだ」',
+    reason:'サミュエルは オルゴールを だきしめた。「これを {町|まち}に わたしたら、また {村|むら}が わすれられる」\n\n「なら、おばあちゃんの {名前|なまえ}を よんで、いっしょに うたおう」と ピーターは こたえた。',
+    ending:'ふたりは おばあちゃんの {名前|なまえ}を よび、{歌|うた}の つづきを ならった。「{水|みず}が ひくい ほうへ。{船|ふね}が まっている ほうへ」'
+  },{
+    chapter:'{第|だい}3{章|しょう}　{川|かわ}の {底|そこ}の かぎ',
+    island:'みずの{島|しま}', boss:'トミー・ブロック',
+    arrival:'{水|みず}の {島|しま}では、{海|うみ}へ むかう はずの {川|かわ}が、さかさまに ながれていた。ピーターは {水|みず}の {下|した}に、{古|ふる}い {船|ふね}の はたを みつけた。',
+    trial:'{水|みず}の {道|みち}を つなぐと、{島|しま}の {下|した}に へやが あらわれた。おおあめから にげた {子|こ}たちが、そこで ねむっていた。',
+    reason:'トミーは {水|みず}の もんの かぎを かくした。「ここを あけたら、あの {子|こ}たちの へやが しずむ！」\n\nピーターは べつの {水|みず}の {道|みち}を みつけた。でも トミーは、みんなが {安全|あんぜん}に なるまで かぎを わたせない。',
+    ending:'{水|みず}は べつの {道|みち}を とおって、たにへ とどいた。へやも ぶじだった。{水|みず}の もんには、おみせの {島|しま}の しるしが ついていた。'
+  },{
+    chapter:'{第|だい}4{章|しょう}　パンの ねだん',
+    island:'おみせの{島|しま}', boss:'ジンジャー',
+    arrival:'おみせには パンが {山|やま}の ように つんである。でも、パンを はこぶ {子|こ}たちは、おなかを すかせていた。',
+    trial:'ジンジャーは お{金|かね}の ない {家|いえ}に パンを わけていた。でも かわりに「{大人|おとな}に なったら お{金|かね}を かえす」と、{子|こ}どもに やくそく させていた。',
+    reason:'「お{金|かね}が かえって こなければ、おみせが つぶれる。そうしたら みんな、あしたは なにを {食|た}べるんだ？」\n\nピーターは、{島|しま}どうしで {食|た}べものを わけようと {考|かんが}えた。',
+    ending:'トミーの {船|ふね}が、たにから {豆|まめ}を はこんできた。ジンジャーは お{金|かね}の やくそくを やめた。おれいに、あかりを まもる かんむりの {話|はなし}を おしえて くれた。'
+  },{
+    chapter:'{第|だい}5{章|しょう}　おもすぎる かんむり',
+    island:'おうごんの{島|しま}', boss:'ピクルズ',
+    arrival:'ピクルズは まいばん、かんむりの へやを まもっていた。こうたいの かねは、なんど まっても ならない。',
+    trial:'むかしの {紙|かみ}に、{大|おお}あらしから {子|こ}どもを たすけた {人|ひと}たちの {名前|なまえ}が あった。でも {町|まち}では、みんなが 「しごとを さぼった」と {思|おも}われて いた。',
+    reason:'「かんむりを わたしたら、この {人|ひと}たちが がんばった ことまで わすれられる！」\n\nピーターは、「この {紙|かみ}を もって、いっしょに {町|まち}へ いこう」と ピクルズに {言|い}った。',
+    ending:'ピクルズは かんむりと {紙|かみ}を もって、もんを あけた。ピクルズも むかし、トッドさんに あらしから たすけて もらった ひとりだった。'
+  },{
+    chapter:'さいごの {章|しょう}　にじを わける {日|ひ}',
+    island:'きつねの{王国|おうこく}', boss:'トッドさん',
+    arrival:'トッドさんの {町|まち}に、きえた あかりが あつまっていた。トッドさんは むかし、{町|まち}を あらしから まもるため、{海|うみ}の もんを しめた。でも そのせいで、たにの {村|むら}へ {船|ふね}が いけなく なった。',
+    trial:'にじの {石|いし}には 6つの とってが あった。ひとりで もつと、{町|まち}だけが {明|あか}るくなる。みんなで もつと、6つの {島|しま}に {光|ひかり}が とどく。',
+    reason:'「あらしで たすけられなかった {人|ひと}が いる。もう だれも {海|うみ}へ ださない」と トッドさん。\n\n「でも、もんの そとにも かぞくが いるよ」と ピーターは {言|い}った。つぎの なみが くる {前|まえ}に、みんなで にじの {石|いし}を もたなくちゃ！',
+    ending:'{歌|うた}と {水|みず}と {船|ふね}と かねが、{島|しま}を つないだ。スライム{王|おう}の {村|むら}にも、はじめて {町|まち}の {船|ふね}が ついた。\n\nトッドさんは たにの {村|むら}を ちずに かいた。「つぎの あらしは、みんなで {船|ふね}を だそう」'
+  }
+]
+
+// Early signposts introduce a mechanic before the main gate puzzle.
+export const islandClues=[
+  [{x:1.15,z:8,title:'はなの みちしるべ',type:'order',tokens:['🌱','🌻','💧'],solution:[0,2,1],instruction:'はなが さく じゅんに タップしよう。',hint:'めが でたら、みずを あげよう。さいごに はなが さくよ。'}],
+  [{x:1.15,z:8,title:'ちいさな オルゴール',type:'memory',tokens:['ド','ミ','ソ'],solution:[0,1,2],instruction:'おてほんを きいて、まねして ならそう。',hint:'ド、ミ、ソの じゅんだよ。'}],
+  [{x:1.15,z:8,title:'はまべの かいがら',type:'sum',tokens:[2,3,4,6],target:8,instruction:'かいがらを 8こ あつめよう。おなじ いしを おすと もどせるよ。',hint:'2と6を あわせると いくつ？'}],
+  [{x:1.15,z:8,title:'あさの おとどけ',type:'order',tokens:['🍞','🌾','🧺'],solution:[1,0,2],instruction:'むぎから パンを つくって、かごで とどけよう。',hint:'むぎ、パン、かごの じゅんだよ。'},
+   {x:6.6,z:-4,title:'くらの てんびん',type:'balance',tokens:[3,5,8],target:8,base:0,instruction:'ひだりと みぎを どちらも 8に しよう。',hint:'3と5を おなじ がわに、おもさ8を はんたいがわに。'}],
+  [{x:1.15,z:8,title:'こうざんの あかり',type:'memory',tokens:['🔴','🟢','🔵'],solution:[2,0,1,2],instruction:'あかりを おぼえて、ひかった じゅんに おそう。',hint:'あお、あか、みどり、あお。'},
+   {x:-.9,z:-9,title:'わきみちの こうせき',type:'sum',tokens:[2,4,5,7],target:11,instruction:'えらんだ こうせきの おもさを 11に しよう。',hint:'4と7を あわせよう。'}],
+  [{x:1.15,z:8,title:'とうだいの ひかり',type:'order',tokens:['🌙','☀️','🌅','🌇'],solution:[2,1,3,0],instruction:'あさから よるまで、そらの いろが かわる じゅんに おそう。',hint:'あさやけ、おひる、ゆうやけ、おつきさま。'},
+   {x:-1,z:-9.8,title:'しまの しるし',type:'memory',tokens:['🌷','🎵','💧'],solution:[0,1,2,1,0,2],instruction:'しまの しるしを おてほんと おなじ じゅんに えらぼう。',hint:'はな、おんがく、みず、おんがく、はな、みず。'}]
+]
+
+export const petTraits = [
+  {id:'power',name:'ちからもち',detail:'ペットの こうげきが 1.25ばい'},
+  {id:'heal',name:'いやし',detail:'ペットの こうげきが あたると HPが すこし もどる'},
+  {id:'haste',name:'はやあし',detail:'ペットが すばやく こうげきする'}
+]
+export function trainPet(pet,trait) {
+  if((pet.bond??0)<6||!petTraits.some(option=>option.id===trait))return false
+  pet.trait=trait
+  return true
+}
+export function petGrowth(pet,boss) {
+  pet.bond=Math.min(12,(pet.bond??0)+(boss?3:1))
+  if(pet.level>=100)return false
+  pet.xp+=boss?3:1
+  if(pet.xp<5)return false
+  pet.xp-=5
+  pet.level++
+  return pet.level===6
+}
