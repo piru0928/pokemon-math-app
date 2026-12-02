@@ -73,6 +73,7 @@ export const pets = [...islands.map((i,n)=>({name:i.theme==='flower'?'ぷるる'
   ...seasons.map(s=>({name:s.name+'のこ',element:2,color:s.color}))]
 export const bonuses = [25,50,75,100]
 export const MAX_HP = level => 100+level*12
+export const defense = state => Math.min(.30,state.gear*.05)
 export const power = state => 18+state.level*7+state.gear*17
 export const normalDamage = raw => raw*.42
 export const specialDamage = (state,skill) => normalDamage(power(state))*100*skill.power*(state.inventory['ひっさつの石']?1.2:1)

@@ -247,3 +247,16 @@ test('old pets gain bond, can select a trait and retain it across a save',async(
   assert.equal(trainPet(pet,'heal'),true)
   assert.equal(decode(JSON.stringify(state)).pets[0].trait,'heal')
 })
+
+test('old equipped strength is available independently of a cosmetic outfit',async()=>{
+  const {defense,power}=await import('../src/world.mjs')
+  const state=decode(JSON.stringify({...fresh(),level:81,gear:3,override:{服:'花のドレス'}}))
+  assert.equal(state.inventory['鉄の装備'],1)
+  const damage=power(state)
+  state.override.服='木の葉ポンチョ'
+  assert.equal(power(state),damage)
+  assert.ok(defense(state)>.14)
+  state.gear=0
+  assert.equal(defense(state),0)
+  assert.ok(power(state)<damage)
+})

@@ -88,6 +88,9 @@ test('real game flow creates three slots, moves, defeats the first boss, travels
     step(5)
     get('interact').click()
     assert.equal(get('menu-title').textContent,'はなの みちしるべ')
+    for(const label of ['🌻','💧','🌱'])get('menu-body').children.flatMap(el=>el.children)
+      .find(child=>child.textContent===label).click()
+    assert.equal(data(1).clues[0],0,'a wrong sequence never unlocks its gate')
     for(const label of ['🌱','💧','🌻'])get('menu-body').children.flatMap(el=>el.children)
       .find(child=>child.textContent===label).click()
     byText('menu-body','こたえを たしかめる').click()
@@ -120,7 +123,7 @@ test('real game flow creates three slots, moves, defeats the first boss, travels
     assert.equal(get('charge').value,100,'ordinary attacks charge the gauge without input')
     step(15)
     const bossHp=get('bosshp').value
-    get('special').click()
+    key('keydown','q')
     step(24)
     assert.ok(get('bosshp').value>bossHp*.8,'large special damage waits for its visible impact')
     const start={...view}
@@ -141,7 +144,7 @@ test('real game flow creates three slots, moves, defeats the first boss, travels
         key('keydown','w')
         step(8)
         key('keyup','w')
-      }else if(!cue&&get('charge').value===100)get('special').click()
+      }else if(!cue&&get('charge').value===100)key('keydown','q')
       warned=cue
       step(4)
     }

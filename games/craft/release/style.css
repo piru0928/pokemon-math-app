@@ -387,3 +387,22 @@ h1 {-webkit-text-stroke:.4px #f8efb9;paint-order:stroke fill}
 .flick-tile p {font-size:.65rem;line-height:1.15;margin:2px 0}
 .flick-tile.locked {opacity:.56}
 .flick-tile.aimed {background:#f7d994;outline:2px solid #fff4cb}
+
+#more {grid-area:menu;pointer-events:auto;width:79px;min-height:53px}
+.actions {grid-template-areas:"interact menu"}
+#joy.charged {outline:3px solid #ffe088;box-shadow:0 0 16px #f8d895}
+#skill-flick {right:auto;bottom:auto}
+#build-tools {position:absolute;right:22px;bottom:calc(clamp(42px,10dvh,82px) + 63px + env(safe-area-inset-bottom));display:flex;gap:6px;pointer-events:auto}
+#build-tools button {padding:4px 12px}
+#chapter-art {height:clamp(80px,17dvh,142px);overflow:hidden;border-radius:13px;background:linear-gradient(135deg,#c5dfc7,#f9e9ba);margin:0 0 12px}
+#chapter-art img {display:block;margin:auto;width:100%;height:100%;object-fit:contain}
+#chapter-art.story-moving img {animation:story-pan 3s ease-out both}
+#chapter-art:not([hidden])+p {animation:story-text .65s ease-out both}
+@keyframes story-pan {from{opacity:.5;transform:translateX(14px) scale(.96)}to{opacity:1;transform:translateX(-4px) scale(1.1)}}
+@keyframes story-text {from{opacity:.2;transform:translateY(5px)}to{opacity:1;transform:none}}
+.pipe-board.solved .pipe-cell.flowing {animation:water-pulse .65s ease-in-out 2;opacity:1}
+.pipe-board.solved .pipe-cell.flowing svg {stroke-dasharray:8 6;animation:water-trace .48s linear infinite}
+.water-clear {text-align:center;color:#224f5b;background:#c3f2e8;border:2px solid #589da3;border-radius:12px;padding:9px;font-weight:900}
+@keyframes water-pulse {50%{background:#a2e3f5}}
+@keyframes water-trace {to{stroke-dashoffset:-28}}
+@media(prefers-reduced-motion:reduce){#chapter-art.story-moving img,#chapter-art:not([hidden])+p,.pipe-board.solved .pipe-cell.flowing,.pipe-board.solved .pipe-cell.flowing svg{animation:none}}

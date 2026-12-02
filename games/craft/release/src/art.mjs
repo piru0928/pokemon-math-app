@@ -267,8 +267,7 @@ export function character(parent,{kind='hero',coat=0xbb8966,variant=0,boss=false
       if([2,3,4,5].includes(variant))shapedMesh(jacket,coatShape,0xf1e2c4,.002,.599,.268,.211,.233,.059)
     }else stitchedCoat(jacket,clothing,variant)
     if(rabbit){
-      oval(body,0xf7e5cd,0,.46,-.31,.19,.16,.20)
-      oval(body,0xfff1de,.025,.51,-.42,.105,.09,.093)
+      oval(body,0xf7e5cd,0,.43,-.235,kind==='hero'?.11:.19,.12,kind==='hero'?.095:.20)
     }
     if(duck){
       oval(body,coat,0,.55,-.26,.32,.18,.34)

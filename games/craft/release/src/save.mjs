@@ -1,4 +1,4 @@
-import {MAX_HP, clamp, friends, pets, petTraits, skills, islands} from './world.mjs'
+import {MAX_HP, clamp, friends, pets, petTraits, recipes, skills, islands} from './world.mjs'
 
 export function fresh() {
   return {
@@ -40,6 +40,10 @@ export function decode(raw) {
     }
     state.gates=indices(data.gates,islands.length)
     state.gear=int(data.gear,0,6,0)
+    if(state.gear){
+      const gearRecipe=recipes.find(item=>item.kind==='gear'&&item.rank===state.gear)
+      state.inventory[gearRecipe.name]=Math.max(1,state.inventory[gearRecipe.name]??0)
+    }
     state.weapon=data.weapon==='staff'?'staff':'sword'
     state.skill=int(data.skill,0,skills.length-1,0)
     if (skills[state.skill].level>state.level) state.skill=0

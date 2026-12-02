@@ -18,6 +18,7 @@
     <div class="chapter-card">
       <p id="chapter-kicker"></p>
       <h2 id="chapter-title"></h2>
+      <div id="chapter-art" hidden><img alt=""></div>
       <p id="chapter-detail"></p>
       <div id="chapter-rewards" hidden></div>
       <div id="chapter-actions"></div>
@@ -33,7 +34,7 @@
     <div class="start-panel">
       <p id="loading">森を じゅんびしています…</p>
       <div id="slot-list" class="slot-list"></div>
-      <small>絵本の森 · ver 0.1.18</small>
+      <small>絵本の森 · ver 0.1.19</small>
     </div>
   </section>
   <section id="buttons" aria-label="ゲーム操作" hidden>
@@ -47,15 +48,17 @@
         </div>
       </div>
       <div class="map-stack"><canvas id="map" width="110" height="110" aria-label="ミニマップ"></canvas>
-<button id="more" type="button"><span class="tool-icon" aria-hidden="true">☰</span><span class="tool-label">メニュー</span></button></div>
+      </div>
     </header>
     <div id="bossbar" hidden><span id="bossname"></span><progress id="bosshp" aria-label="ボスのHP"></progress></div>
     <div class="controls">
       <div class="actions">
         <button id="interact" type="button" disabled><span class="command-icon" aria-hidden="true">✋</span><span class="command-label">しらべる</span></button>
-        <button id="special" type="button"><span class="command-icon" aria-hidden="true"></span><span class="command-label">ひっさつ</span></button>
+        <button id="more" type="button"><span class="tool-icon" aria-hidden="true">☰</span><span class="tool-label">メニュー</span></button>
+
       </div>
     </div>
+    <div id="build-tools" hidden><button id="build-turn" type="button">まわす</button><button id="build-cancel" type="button">やめる</button></div>
     <div id="skill-flick" aria-hidden="true" hidden></div>
     <div id="joy" aria-hidden="true" hidden><div id="knob"></div></div>
   </section>
