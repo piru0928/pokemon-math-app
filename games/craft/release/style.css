@@ -450,3 +450,13 @@ h1 {-webkit-text-stroke:.4px #f8efb9;paint-order:stroke fill}
   #chapter-art.storybook-panel {width:min(100%,220px,32dvh)}
   #chapter-actions button {min-height:37px}
 }
+#menu textarea {display:block;width:100%;min-height:65px;resize:vertical;border:1px solid #91ae93;border-radius:8px;padding:8px;color:#24433a;background:#fbf7e6}
+#chapter-art[data-art-shape="square"] {width:min(100%,158px,29dvh)}
+.journal-page .storybook-panel[data-art-shape="square"] {width:min(100%,230px);margin-inline:auto}
+#chapter-actions:has(>button:nth-child(3)) {grid-template-columns:repeat(2,minmax(0,1fr))}
+#chapter-actions:has(>button:nth-child(3)) >button:first-child {grid-column:1/-1}
+@media(max-height:500px){
+  #chapter[data-kind="victory"] #chapter-title {font-size:1.1rem;line-height:1.2;margin-block:3px}
+  #chapter[data-kind="victory"] #chapter-art {width:min(100%,27dvh)}
+  #chapter[data-kind="victory"] #chapter-detail {line-height:1.55}
+}

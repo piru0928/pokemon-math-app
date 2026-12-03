@@ -96,7 +96,7 @@ test('real game flow creates three slots, moves, defeats the first boss, travels
     const order=()=>get('menu-body').children.find(child=>child.className==='order-row').children
     byText('menu-body','こたえを たしかめる').click()
     assert.equal(data(1).clues[0],0,'a wrong sequence never unlocks its gate')
-    for(const [i,label] of ['🌱','💧','🌻'].entries()){
+    for(const [i,label] of ['めが でる','みずを やる','はなが さく'].entries()){
       const j=order().findIndex(tile=>tile.textContent===label)
       if(i!==j){order()[i].click();order()[j].click()}
     }

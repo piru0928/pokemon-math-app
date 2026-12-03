@@ -289,7 +289,40 @@ test('Each illustrated clue, conversation and aftermath use different scenes',as
     const parts=storyChapterPages(i)
     assert.ok(Object.values(parts).flat().length>=6)
     const paintings=Object.values(parts).flat().map(p=>p.art).filter(Number.isInteger)
-    assert.equal(new Set(paintings).size,4)
+    assert.equal(new Set(paintings).size,8)
     assert.ok(parts.ending.at(-1).text.length>35)
   }
+})
+
+test('castle trials change format or route and remain solvable',async()=>{
+  const {islandClues,storyPuzzles,trialVariant,puzzleSolved}=await import('../src/world.mjs')
+  const signs=[0,1,2].map(i=>trialVariant(islandClues[5][1],i))
+  assert.deepEqual(signs.map(trial=>trial.type),['memory','order','sum'])
+  assert.ok(puzzleSolved(signs[2],[0,3]))
+  const light=[0,1,2,3].map(i=>trialVariant(storyPuzzles[5],i,()=>.25))
+  assert.equal(new Set(light.map(trial=>trial.source+'-'+trial.exit)).size,4)
+  assert.equal(new Set(light.map(trial=>trial.solution.join(','))).size,4)
+  for(const trial of light){
+    assert.ok(puzzleSolved(trial,trial.solution))
+    assert.equal(puzzleSolved(trial,trial.layout),false)
+  }
+})
+
+test('garden codes share only allowed outdoor furniture and read back their state',async()=>{
+  const {houseShare,readHouseShare}=await import('../src/world.mjs')
+  const lamp={name:'ほしのランプ',x:2,z:5,rotation:Math.PI/2,lit:false}
+  const code=houseShare([lamp,{...lamp,name:'花のプランター',zone:'home:0'}])
+  assert.deepEqual(readHouseShare(code),[lamp])
+  assert.equal(readHouseShare(btoa('[[100,0,0,0,1]]')),null)
+  assert.equal(readHouseShare(btoa('[[0,0,19,0,1]]')),null)
+})
+
+test('a lit lamp casts light and an unlit lamp has no light source',()=>{
+  const lamp=art.furniture(new three.Scene(),'ほしのランプ',0,0)
+  assert.equal(lamp.userData.glow.isPointLight,true)
+  art.lightFurniture(lamp,false)
+  assert.equal(lamp.userData.glow.visible,false)
+  art.lightFurniture(lamp,true)
+  assert.equal(lamp.userData.glow.visible,true)
+  assert.ok(lamp.userData.bulb.material.emissiveIntensity>0)
 })

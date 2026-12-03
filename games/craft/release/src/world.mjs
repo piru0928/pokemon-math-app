@@ -59,7 +59,13 @@ export const recipes = [
   ...craftWear.map(([name,part,material,cost,icon])=>({name,part,material,cost,icon,kind:'wear'})),
   {name:'おはなのベンチ',material:0,cost:6,kind:'furniture'},
   {name:'石のランプ',material:1,cost:5,kind:'furniture'},
-  {name:'小さな工房',material:0,cost:12,kind:'building'}
+  {name:'小さな工房',material:0,cost:12,kind:'building'},
+  {name:'読書のいす',material:0,cost:6,kind:'furniture'},
+  {name:'ほしのランプ',material:3,cost:5,kind:'furniture'},
+  {name:'おえかき作業台',material:0,cost:9,kind:'furniture'},
+  {name:'丸いテーブル',material:0,cost:7,kind:'furniture'},
+  {name:'花のプランター',material:1,cost:5,kind:'furniture'},
+  {name:'低い本だな',material:0,cost:8,kind:'furniture'}
 ]
 export const seasons = [
   {name:'ふゆ', item:'雪のマント', boss:'ゆきの女王', color:0xbcdde9},
@@ -295,15 +301,15 @@ export const islandStory = [
 
 // Early signposts introduce a mechanic before the main gate puzzle.
 export const islandClues=[
-  [{x:1.15,z:8,title:'はなの みちしるべ',type:'order',tokens:['🌱','🌻','💧'],solution:[0,2,1],instruction:'はなが さく じゅんに タップしよう。',hint:'めが でたら、みずを あげよう。さいごに はなが さくよ。'}],
+  [{x:1.15,z:8,title:'はなの みちしるべ',type:'order',tokens:['めが でる','はなが さく','みずを やる'],solution:[0,2,1],instruction:'はなが さく じゅんに タップしよう。',hint:'めが でたら、みずを あげよう。さいごに はなが さくよ。'}],
   [{x:1.15,z:8,title:'ちいさな オルゴール',type:'memory',tokens:['ド','ミ','ソ'],solution:[0,1,2],instruction:'おてほんを きいて、まねして ならそう。',hint:'ド、ミ、ソの じゅんだよ。'}],
   [{x:1.15,z:8,title:'はまべの かいがら',type:'sum',tokens:[2,3,4,6],target:8,instruction:'かいがらを 8こ あつめよう。おなじ いしを おすと もどせるよ。',hint:'2と6を あわせると いくつ？'}],
-  [{x:1.15,z:8,title:'あさの おとどけ',type:'order',tokens:['🍞','🌾','🧺'],solution:[1,0,2],instruction:'むぎから パンを つくって、かごで とどけよう。',hint:'むぎ、パン、かごの じゅんだよ。'},
+  [{x:1.15,z:8,title:'あさの おとどけ',type:'order',tokens:['パン','むぎ','かご'],solution:[1,0,2],instruction:'むぎから パンを つくって、かごで とどけよう。',hint:'むぎ、パン、かごの じゅんだよ。'},
    {x:6.6,z:-4,title:'くらの てんびん',type:'balance',tokens:[3,5,8],target:8,base:0,instruction:'ひだりと みぎを どちらも 8に しよう。',hint:'3と5を おなじ がわに、おもさ8を はんたいがわに。'}],
-  [{x:1.15,z:8,title:'こうざんの あかり',type:'memory',tokens:['🔴','🟢','🔵'],solution:[2,0,1,2],instruction:'あかりを おぼえて、ひかった じゅんに おそう。',hint:'あお、あか、みどり、あお。'},
+  [{x:1.15,z:8,title:'こうざんの あかり',type:'memory',tokens:['あか','みどり','あお'],solution:[2,0,1,2],instruction:'あかりを おぼえて、ひかった じゅんに おそう。',hint:'あお、あか、みどり、あお。'},
    {x:-.9,z:-9,title:'わきみちの こうせき',type:'sum',tokens:[2,4,5,7],target:11,instruction:'えらんだ こうせきの おもさを 11に しよう。',hint:'4と7を あわせよう。'}],
-  [{x:1.15,z:8,title:'とうだいの ひかり',type:'order',tokens:['🌙','☀️','🌅','🌇'],solution:[2,1,3,0],instruction:'あさから よるまで、そらの いろが かわる じゅんに おそう。',hint:'あさやけ、おひる、ゆうやけ、おつきさま。'},
-   {x:-1,z:-9.8,title:'しまの しるし',type:'memory',tokens:['🌷','🎵','💧'],solution:[0,1,2,1,0,2],instruction:'しまの しるしを おてほんと おなじ じゅんに えらぼう。',hint:'はな、おんがく、みず、おんがく、はな、みず。'}]
+  [{x:1.15,z:8,title:'とうだいの いちにち',type:'order',tokens:['よる','ひる','あさ','ゆうがた'],solution:[2,1,3,0],instruction:'あさから よるまで、そらの いろが かわる じゅんに おそう。',hint:'あさ、ひる、ゆうがた、よる。'},
+   {x:-1,z:-9.8,title:'しまの しるし',type:'memory',tokens:['はな','おんがく','みず'],solution:[0,1,2,1,0,2],instruction:'しまの しるしを おてほんと おなじ じゅんに えらぼう。',hint:'はな、おんがく、みず、おんがく、はな、みず。'}]
 ]
 
 export const petTraits = [
@@ -334,8 +340,37 @@ export function shuffled(values,random=Math.random) {
   }
   return copy
 }
+const lightPaths=[[0,1,5,6,10,11],[4,5,1,2,6,7],[8,9,10,6,5,1,2,3],[12,13,9,10,14,15]]
+export function lightTrial(original,attempt,random=Math.random){
+  const route=lightPaths[attempt%lightPaths.length]
+  const solution=Array.from({length:16},()=>1)
+  const direction=delta=>({[-4]:1,1:2,4:4,[-1]:8})[delta]
+  for(let i=0;i<route.length;i++){
+    const before=i?direction(route[i-1]-route[i]):8
+    const after=i===route.length-1?2:direction(route[i+1]-route[i])
+    solution[route[i]]=before|after
+  }
+  const layout=solution.map(mask=>{
+    const turns=Math.floor(random()*4)
+    for(let i=0;i<turns;i++)mask=rotatePipe(mask)
+    return mask
+  })
+  const trial={...original,source:route[0],exit:route.at(-1),layout,solution,
+    instruction:'「入口」と「出口」を さがして、いたを まわして 光を つなごう。',
+    hint:'入口と出口の だんが ちがうときは、まがった いたを さがそう。'}
+  while(puzzleSolved(trial,layout))layout[trial.source]=rotatePipe(layout[trial.source])
+  return trial
+}
 export function trialVariant(original,attempt,random=Math.random){
   const n=attempt%3
+  if(original===storyPuzzles[5])return lightTrial(original,attempt,random)
+  if(original.title==='しまの しるし'){
+    if(n===1)original={...original,type:'order',tokens:['かね','にじ','はな','みず'],solution:[2,0,3,1],
+      instruction:'けいじばんの ことば：はなが さいた。かねが なった。みずが ながれ、にじが でた。ことばの じゅんに ならべよう。'}
+    if(n===2)original={...original,type:'sum',tokens:[2,5,7,8],target:10,
+      instruction:'しるしの いしを 2つ えらんで、おもさを 10 に しよう。',hint:'2 と 8 を あわせよう。'}
+    if(n!==0)return {...trialVariant({...original,title:'しるしの なぞ'},0,random),title:'しまの しるし'}
+  }
   if(original.type==='sum'){
     if(n===0)return original
     const pair=n===1?[0,1]:[0,2]
@@ -402,16 +437,75 @@ const chapterBridges=[
   }
 ]
 
+const turningPoints=[
+  [
+    'あらしで {川|かわ}が ふくらんだ。{王|おう}さまは {水|みず}の いたを おさえたまま、「{船|ふね}は わたせぬ」と いう。このままでは、{船|ふね}も {妹|いもうと}たちも ながされる！',
+    'ピーターが いたに {手|て}を かけると、{王|おう}さまは たいあたりした。{船|ふね}を とめるには、{王|おう}さまを いたから はなすしか ない。',
+    '{王|おう}さまは ころび、{手|て}から いたが はなれた。ピーターは かんむりより {先|さき}に、ながれそうな {王|おう}さまの {手|て}を つかんだ。',
+    '「わしも たすけるのか」と {王|おう}さま。ふたりで {水|みず}ぐるまを まわすと、{船|ふね}が {岸|きし}に よった。「すまなかった。みんなで もんを あける {歌|うた}を さがそう」'
+  ],[
+    'サミュエルは「また むらが わすれられる」と かねに のぼる。ひびの はいった かねを ならせば、{岩|いわ}が おちて、たにへの {道|みち}まで ふさいでしまう。',
+    '「やめて！」ピーターは ひもを おさえる。サミュエルは オルゴールを だいて {飛|と}びかかってきた。かねが なる {前|まえ}に とめなきゃ。',
+    'サミュエルが ひざを つくと、ピーターは ひもを ゆるめた。オルゴールを ひろい、「この {歌|うた}は きみの ものだ」と そっと かえした。',
+    '「うばう つもりじゃ なかったんだね」。サミュエルは なきながら、たにへ むかって うたった。ピーターも {声|こえ}を そろえた。'
+  ],[
+    'トミーは {子|こ}どもを まもるため、いつもの {水|みず}の もんを しめようと する。けれど いま しめきると、あふれた {水|みず}が へやの まどまで とどく。',
+    'ピーターには、べつの {水|みず}の {道|みち}が みえた。トミーは かぎを わたさず、レバーへ とびかかる。しまる {前|まえ}に、べつの {道|みち}を あけなくちゃ！',
+    'かぎが すべりおちた。トミーは まどの {水|みず}が あがるのを {見|み}て、「わしの やりかたじゃ まにあわない」と うなだれた。',
+    'ピーターは かぎを トミーに わたした。「ふたりなら あけられる」。トミーが レバーを ひき、ピーターが もんを おすと、{水|みず}は たにへ ながれた。'
+  ],[
+    'ジンジャーは さいごの パンを {守|まも}ろうと、おみせに かぎを かけた。でも なかには、まだ おなかを すかせた {子|こ}たちが いる。',
+    'ピーターが {豆|まめ}を さしだしても、ジンジャーは {鉄|てつ}の かんぬきを もって とおせんぼした。{子|こ}たちを {外|そと}へ だすには、まず かんぬきを はずさなくちゃ。',
+    'かんぬきが {床|ゆか}に おちた。ジンジャーは からの {粉|こな}ぶくろを だき、「あしたの パンが なくなるのが こわかった」と うつむいた。',
+    'ピーターが {豆|まめ}を わたすと、ジンジャーは うなずいて {店|みせ}を あけた。それから {子|こ}どもの {名前|なまえ}を しるした ちょうめんを とじ、「もう つけは いらない」と いった。'
+  ],[
+    'ピクルズは「{王冠|おうかん}を もつ者は、きまりどおり まもり手に かたねばならん」と {剣|けん}を とった。あらしが くるまえに {王国|おうこく}へ いくには、このもんを とおるしかない。',
+    '「{王冠|おうかん}が ほしいんじゃない。みんなの {名前|なまえ}を とどけたい」。ピーターは {木|き}の {剣|けん}を かまえ、まもり手の しょうぶを うけた。',
+    '{剣|けん}を おとした ピクルズは、{紙|かみ}を にぎって ふるえた。「これで あの {人|ひと}たちの ことは、わすれられて しまうのか」',
+    'ピーターは {紙|かみ}を いっしょに とどけようと {手|て}を のばした。ピクルズは その {手|て}に {王冠|おうかん}を のせ、「わたしも いく」と もんを あけた。'
+  ],[
+    'トッドさんは {町|まち}を まもるため、ひとりで にじの {石|いし}を はこぼうとした。けれど {大|おお}なみが くれば、{船|ふね}の まつ ほかの {島|しま}は まっくらなままだ。',
+    '「もう {海|うみ}には ださない」と トッドさんは {門|もん}の {前|まえ}に たつ。ピーターには なみが みえた。{石|いし}を はなして もらうまで、ひきさがれない。',
+    'トッドさんが ひざを つくと、ピーターは おちた ランタンを {手|て}わたした。{門|もん}の むこうから、{町|まち}を よぶ {小|ちい}さな {船|ふね}の {声|こえ}が きこえた。',
+    '「あの {声|こえ}も、まもらないと」。トッドさんは にじの {石|いし}の とってを ピーターに わたした。ふたりで もちあげると、{海|うみ}に 6つの {光|ひかり}の {道|みち}が のびた。'
+  ]
+]
 export function storyChapterPages(index){
   const story=islandStory[index], more=chapterBridges[index]
   const art=[
-    [0,12,1,13],[2,14,3,15],[4,16,5,17],
-    [6,18,19,7],[8,20,9,21],[10,22,23,11]
+    [0,12,1],[2,14,3],[4,16,5],[6,18,19],[8,20,9],[10,22,23]
   ][index]
+  const [reason,decision,reaction,reunion]=turningPoints[index]
+  const frame=24+index*4
   return {
-    arrival:[{text:story.arrival,art:art[0]},{text:more.before}],
+    arrival:[{text:story.arrival,art:art[0]},{text:more.before,art:frame}],
     clue:[{text:story.trial,art:art[1]}],
-    dialogue:story.reason.split('\n\n').map((text,i)=>({text,art:i===0?art[2]:undefined})),
-    ending:[...story.ending.split('\n\n').map((text,i)=>({text,art:i===0?art[3]:undefined})),{text:more.after}]
+    dialogue:[{text:reason,art:art[2]},{text:decision,art:48+index}],
+    ending:[{text:reaction,art:frame+1},{text:reunion,art:frame+2},{text:more.after.replace('\n\n','\n'),art:frame+3}]
   }
+}
+
+const furnitureNames=new Set([...recipes.filter(r=>r.kind==='furniture'||r.kind==='building').map(r=>r.name),...localFurniture.map(([name])=>name)])
+export function houseShare(items){
+  return btoa(JSON.stringify(items.flatMap(p=>{
+    const id=[...furnitureNames].indexOf(p.name)
+    return (p.zone??'base')==='base'&&id>=0?[[id,p.x,p.z,Math.round(p.rotation/(Math.PI/2))%4,p.lit===false?0:1]]:[]
+  }).slice(0,40)))
+}
+export function readHouseShare(code){
+  if(code.length>3600)return null
+  try{
+    const items=JSON.parse(atob(code.trim()))
+    if(!Array.isArray(items)||items.length>40)return null
+    const names=[...furnitureNames],used=new Set()
+    const result=[]
+    for(const item of items){
+      if(!Array.isArray(item)||item.length!==5||!item.every(Number.isFinite))return null
+      const [id,x,z,r,lit]=item
+      if(!names[id]||Math.abs(x)>10||z< -14||z>11||!Number.isInteger(r)||Math.abs(r)>3||![0,1].includes(lit)||used.has(x+','+z))return null
+      used.add(x+','+z)
+      result.push({name:names[id],x,z,rotation:r*Math.PI/2,lit:Boolean(lit)})
+    }
+    return result
+  }catch{return null}
 }

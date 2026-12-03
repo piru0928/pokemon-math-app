@@ -750,6 +750,23 @@ export function furniture(parent,name,x,z,color=0xf0a879) {
     block(p,0x725c47,-.03,1.01,.14,.62,.048,.02)
     block(p,0x725c47,-.13,.85,.14,.41,.048,.02)
     for(const side of [-1,1])oval(p,0xaf8250,side*.46,1.06,.142,.029)
+  }else if(name==='丸いテーブル'){
+    sculpt(p,cylinder,0xc78357,0,.65,0,.72,.13,.72)
+    sculpt(p,cylinder,0x86563c,0,.33,0,.14,.62,.14)
+    oval(p,0x875f4c,0,.07,0,.38,.06,.39)
+  }else if(name==='花のプランター'){
+    block(p,0xb86f61,0,.25,0,1,.47,.56)
+    block(p,0x785040,0,.49,0,.9,.044,.47)
+    for(let i=0;i<5;i++){
+      const x=(i-2)*.18,y=.62+(i%2)*.12
+      block(p,0x628d59,x,y-.065,0,.04,.23,.045)
+      oval(p,i%2?0xf8cb74:0xef96b5,x,y+.08,0,.10,.064,.077)
+    }
+  }else if(name==='低い本だな'){
+    block(p,0xa47b56,0,.49,0,1.18,.91,.40)
+    block(p,0x725643,0,.54,.207,.95,.57,.037)
+    for(let i=0;i<7;i++)block(p,[0x728788,0xa46a62,0xc39c64][i%3],i*.11-.34,.46,.25,.091,.41-(i%3)*.061,.14)
+    block(p,0xbb9368,0,.86,.024,1.22,.11,.46)
   }else if(name.includes('作業台')){
     block(p,0xa77349,0,.72,0,1.55,.17,.73)
     for(const x of [-.6,.6])block(p,0x775443,x,.34,0,.16,.68,.59)
@@ -766,6 +783,11 @@ export function furniture(parent,name,x,z,color=0xf0a879) {
     block(p,0x756a76,0,.55,0,.14,1.1,.14)
     const light=oval(p,0xffdc88,0,1.17,0,.24,.28,.24)
     p.userData.bulb=light
+    const lamp=new T.PointLight(0xffcb74,8,4.5,2)
+    lamp.position.set(0,1.31,.08);p.add(lamp)
+    p.userData.glow=lamp
+    lightFurniture(p,true)
+    if(name==='ほしのランプ')color=0xd69b53
     if(name==='音楽のランプ')color=0xa79ce0
     if(name==='貝のランプ')color=0x8ecbd1
     if(name==='王国のランプ')color=0xa75b74
@@ -1180,9 +1202,12 @@ export function fitting(canvas,config={}) {
   return {paint,dispose(){remove(model.root);renderer.dispose();renderer.forceContextLoss()}}
 }
 
+const lampOn=new T.MeshStandardMaterial({color:0xffd68c,emissive:0xffa33c,emissiveIntensity:1.3})
 export function lightFurniture(model,lit){
   const bulb=model?.userData.bulb
-  if(bulb)bulb.material=material(lit?0xffdc88:0x666b64)
+  if(!bulb)return
+  bulb.material=lit?lampOn:material(0x444c52)
+  model.userData.glow.visible=lit
 }
 
 export function gate(parent,z,color,height=()=>0) {

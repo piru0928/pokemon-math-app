@@ -2,7 +2,7 @@ import {weaponIcon,techniqueIcon,gearIcon,menuIcon,setIcon} from './icons.mjs'
 import {bookArt} from './book-art.mjs'
 import * as art from './art.mjs'
 import {soundEngine} from './audio.mjs'
-import {normalDamage,specialDamage,chargePerHit,terrainHeight,bossDamage,skillArea,skillHits,bossProfiles,islandStory,storyChapterPages,islandMazes,mazeWalls,blocksStep,storyPuzzles,islandClues,rotatePipe,pipeReach,puzzleSolved,trialVariant,trails,islands,materials,friends,skills,slots,recipes,shopWear,craftWear,localWear,localFurniture,seasonAt,seasons,pets,petTraits,petGrowth,trainPet,bonuses,collectionSize,collectionEntries,discoveries,wearParts,patterns,insideAttack,claim,record,MAX_HP,defense,power,clamp,defeat,deposit,gainXP,rollVoyage,awardEgg,walkEggs} from './world.mjs'
+import {normalDamage,specialDamage,chargePerHit,terrainHeight,bossDamage,skillArea,skillHits,bossProfiles,islandStory,storyChapterPages,houseShare,readHouseShare,islandMazes,mazeWalls,blocksStep,storyPuzzles,islandClues,rotatePipe,pipeReach,puzzleSolved,trialVariant,trails,islands,materials,friends,skills,slots,recipes,shopWear,craftWear,localWear,localFurniture,seasonAt,seasons,pets,petTraits,petGrowth,trainPet,bonuses,collectionSize,collectionEntries,discoveries,wearParts,patterns,insideAttack,claim,record,MAX_HP,defense,power,clamp,defeat,deposit,gainXP,rollVoyage,awardEgg,walkEggs} from './world.mjs'
 import {fresh,load,save,eraseSlot} from './save.mjs'
 
 const get=id=>document.getElementById(id)
@@ -20,7 +20,7 @@ function startGame({scene,draw,project,portrait}) {
   let flutter=[], voyage, season=seasonAt(), now=0,clock=0,attackIn=0,impactTime=0,recoilDir=[0,0],action,invincible=0,face=[0,1],pending=null,hudTick=0,toastId
   let wildlifeRoam=[],homeReturn, trailHazard=null, maze=[], obstacles=[], pointer, swipeStart, stick=[0,0], keys=new Set(), selectedFurniture=null
   const box=get('buttons'), outline=get('slot-list'), chapter=get('chapter')
-  let seated=false, clearUntil=0, puzzleTarget, furnitureGhost, placedViews=new Map(), flick, playerRing, armVictory, lastCutin=-Infinity, gateLines=[], chapterOpen=false, celebration=null, cutin=null, fitting=null
+  let guestItems=[], seated=null, clearUntil=0, puzzleTarget, furnitureGhost, placedViews=new Map(), flick, playerRing, armVictory, lastCutin=-Infinity, gateLines=[], chapterOpen=false, celebration=null, cutin=null, fitting=null
   const joy=get('joy'),knob=get('knob')
   const heroAt=()=>hero.root.position
   const dist=p=>Math.hypot(heroAt().x-p.x,heroAt().z-p.z)
@@ -83,10 +83,11 @@ function startGame({scene,draw,project,portrait}) {
       audio.start()
       choose?.()
     }),label))
-    if(kind==='victory')for(const choice of buttons)choice.disabled=true
+    const lock=kind==='victory'&&choices[0][0]!=='つぎの ページ'
+    if(lock)for(const choice of buttons)choice.disabled=true
     get('chapter-actions').replaceChildren(...buttons)
     chapter.hidden=false
-    armVictory=kind==='victory'?{at:clock+.4,buttons}:null
+    armVictory=lock?{at:clock+.4,buttons}:null
     if(!armVictory)buttons[0].focus?.({preventScroll:true})
   }
   function showStory(kind,kicker,heading,pages,choices,rewards=[]){
@@ -122,11 +123,16 @@ function startGame({scene,draw,project,portrait}) {
   ]
   function paintStory(node,i){
     node.classList.add('storybook-panel')
-    const cell=i%12
-    node.style.backgroundImage='url("'+(i<12?get('game').dataset.storyArt:get('game').dataset.storyExtra)+'")'
-    node.style.backgroundPosition=(cell%3)*50+'% '+Math.floor(cell/3)*100/3+'%'
+    const attrs=get('game').dataset
+    const [url,cell,cols,rows]=i<12?[attrs.storyArt,i,3,4]:i<24?[attrs.storyExtra,i-12,3,4]:
+      i<48?[attrs.storyAftermath,i-24,4,6]:[attrs.storyDuel,i-48,3,2]
+    node.style.backgroundImage='url("'+url+'")'
+    node.dataset.artShape=i>=48?'square':'wide'
+    node.style.aspectRatio=i<24?'16 / 9':i<48?'9 / 4':'1 / 1'
+    node.style.backgroundSize=(100*cols)+'% '+(100*rows)+'%'
+    node.style.backgroundPosition=(cell%cols)*100/(cols-1)+'% '+Math.floor(cell/cols)*100/(rows-1)+'%'
     node.setAttribute?.('role','img')
-    node.setAttribute?.('aria-label',sceneCaptions[i])
+    node.setAttribute?.('aria-label',sceneCaptions[i]??(i>=48?'ピーターが 島を 守るため 対決を 決める場面':['島を たんけんする ピーター','対決を終えた 島のまもり手','ピーターと まもり手の 仲なおり','つぎの旅へ 向かう ピーター'][(i-24)%4]))
     return node
   }
   function storyText(node,value) {
@@ -246,7 +252,7 @@ function startGame({scene,draw,project,portrait}) {
     companions.forEach((p,i)=>p.model.root.position.set(heroAt().x+i-1,0,heroAt().z+1.4))
   }
   function enter(index,next='island') {
-    seated=false;clearUntil=0;get('puzzle-clear').hidden=true
+    seated=null;clearUntil=0;get('puzzle-clear').hidden=true
     cutin=null;gateLines=[];puzzleTarget=null;furnitureGhost=null;selectedFurniture=null;placedViews=new Map()
     get('cutin').hidden=true
     if(area)art.remove(area)
@@ -292,6 +298,16 @@ function startGame({scene,draw,project,portrait}) {
         set(x,z)
       },'石のランプ')
       marker('ひとやすみ',0,-4,()=>{defeat(state);persist();toast('HPが いっぱいに なったよ！')},'おはなのベンチ')
+      return
+    }
+    if(next==='visit'){
+      guestItems.forEach(p=>{
+        const model=groundModel(art.furniture(area,p.name,p.x,p.z,0xc5a974))
+        model.rotation.y=p.rotation
+        art.lightFurniture(model,p.lit)
+        obstacles.push({x:p.x,z:p.z,rx:.56,rz:.46})
+      })
+      marker('おうちに かえる',2,10,()=>{enter(0,'base');toast('おうちに かえったよ')},'看板')
       return
     }
     if(next==='base'){
@@ -587,7 +603,7 @@ function startGame({scene,draw,project,portrait}) {
       {title:'ひみつの オカリナ',type:'memory',tokens:['ド','ミ','ソ','ラ'],solution:island===5?[3,1,2,0,3]:[0,2,1,3],instruction:'とびらの おとを おぼえて、おなじ じゅんに ならそう。',hint:island===5?'ラ・ミ・ソ・ド・ラ':'ド・ソ・ミ・ラ'}:
       type==='mirror'?
       {title:'ひみつの ひかりの みち',type:'pipes',width:3,source:3,exit:5,layout:[3,10,9,5,3,5,6,6,12],instruction:'かがみの いたを まわして、ひかりを とびらまで つなごう。',hint:'まんなかの だんを ひだりから みぎへ つないでみよう。'}:
-      {title:'ひみつの いしだたみ',type:'order',tokens:['🌙','☀️','🌅','🌇'],solution:[2,1,3,0],instruction:'かべの えが あらわす、あさから よるまでの じゅんに えらぼう。',hint:'あさやけ、おひる、ゆうやけ、おつきさま。'}
+      {title:'ひみつの いしだたみ',type:'order',tokens:['よる','ひる','あさ','ゆうがた'],solution:[2,1,3,0],instruction:'あさから よるまで、ひとにちの じゅんに ならべよう。',hint:'あさ、ひる、ゆうがた、よる。'}
     openTrial(trial,()=>{close();enter(island,'hidden');toast('ひみつの どうくつへ！')})
   }
   const decorationZone=()=>mode==='island'?'island:'+island:mode==='home'?'home:'+island:mode
@@ -623,12 +639,42 @@ function startGame({scene,draw,project,portrait}) {
     if(selectedFurniture?.previous)showFurniture(selectedFurniture.previous)
     selectedFurniture=null;furnitureGhost=null
   }
+  function standUp(){
+    if(!seated)return
+    const chair=seated
+    seated=null
+    const points=[0,1,-1,2].map(i=>chair.rotation+i*Math.PI/2)
+      .flatMap(angle=>[1.1,1.65].map(distance=>[chair.x+Math.sin(angle)*distance,chair.z+Math.cos(angle)*distance]))
+    const open=points.find(([x,z])=>Math.abs(x)<(mode==='home'?7.4:11)&&z>(mode==='home'?-6.5:-17)&&z<(mode==='home'?6.7:13)&&!blockedField(x,z))
+    if(open)set(...open)
+    else set(0,mode==='home'?3:9.5)
+  }
+  function sharing(){
+    const label=text('かぐの はいちだけを 共有できるよ。コードを もらったら、したに はりつけよう。')
+    const output=document.createElement('textarea')
+    output.value=houseShare(state.placed)
+    output.readOnly=true
+    output.setAttribute('aria-label','じぶんの にわの コード')
+    output.onclick=()=>output.select()
+    const input=document.createElement('textarea')
+    input.maxLength=3600
+    input.setAttribute('aria-label','ともだちの にわの コード')
+    open('にわの しょうたい',label,output,button('コードを コピー',async()=>{
+      try{await navigator.clipboard.writeText(output.value);toast('コピーしたよ')}
+      catch{output.select();toast('コードを えらんだよ')}
+    }),input,button('コードの にわを みる',()=>{
+      const layout=readHouseShare(input.value)
+      if(!layout){toast('コードを たしかめよう');return}
+      guestItems=layout
+      close();enter(0,'visit')
+    }))
+  }
   function placement(p){
     const actions=[]
     if(p.name.includes('ベンチ')||p.name.includes('いす'))actions.push(button('すわる',()=>{
       close()
       set(p.x+Math.sin(p.rotation)*.22,p.z+Math.cos(p.rotation)*.22)
-      hero.root.rotation.y=p.rotation;seated=true
+      hero.root.rotation.y=p.rotation;seated=p
       toast('すこし ひとやすみ')
     }))
     if(p.name.includes('ランプ'))actions.push(button(p.lit===false?'あかりを つける':'あかりを けす',()=>{
@@ -636,6 +682,7 @@ function startGame({scene,draw,project,portrait}) {
       art.lightFurniture(placedViews.get(p)?.model,p.lit)
       persist();close()
     }))
+    if(p.name==='低い本だな')actions.push(button('えほんを よむ',()=>journal()))
     if(p.name.includes('工房')||p.name.includes('作業台'))actions.push(button('ここで クラフト',()=>craft()))
     open(p.name,...actions,...(mode==='base'||mode==='home'?[button('いどう・むきを かえる',()=>beginFurniture(p.name,p))]:[]),
       button('しまう',()=>{
@@ -648,7 +695,7 @@ function startGame({scene,draw,project,portrait}) {
     const allowed=mode==='base'||mode==='home'
     const items=[...recipes.filter(item=>['furniture','building'].includes(item.kind)),...localFurniture.map(([name])=>({name}))].filter(item=>state.inventory[item.name]>0)
     const near=state.placed.filter(item=>(item.zone??'base')===decorationZone())
-    open('おうちクリエイト',text(allowed?'かぐを えらんで、おきたい ばしょへ あるこう。':'おうちで つかえるよ。'),
+    open('おうちクリエイト',button('にわの しょうたい',sharing),text(allowed?'かぐを えらんで、おきたい ばしょへ あるこう。':'おうちで つかえるよ。'),
       ...items.map(item=>button(item.name+' ×'+state.inventory[item.name],()=>beginFurniture(item.name),{disabled:!allowed})),
       ...near.map(item=>button(item.name+'を うごかす',()=>placement(item))),
       ...(!items.length&&!near.length?[button('かぐを つくる',()=>craft(2))]:[]))
@@ -657,6 +704,7 @@ function startGame({scene,draw,project,portrait}) {
   get('build-cancel').onclick=cancelFurniture
   function interact(){
     if(!ready())return
+    if(seated){standUp();return}
     if(selectedFurniture){
       const pose=decorationPose()
       const pending=selectedFurniture
@@ -829,7 +877,7 @@ function startGame({scene,draw,project,portrait}) {
   function hurt(amount,origin) {
     if(invincible>0)return
     const h=heroAt(), dx=h.x-origin.x,dz=h.z-origin.z,d=Math.hypot(dx,dz)
-    seated=false
+    standUp()
     amount=Math.max(1,Math.round(amount*(1-defense(state))))
     state.hp=Math.max(0,state.hp-amount)
     invincible=.56;impactTime=.34
@@ -1605,7 +1653,7 @@ function startGame({scene,draw,project,portrait}) {
   }
   const attackNames={pulse:'衝撃波',leap:'ジャンプ',line:'直線攻撃',cross:'十字攻撃',dash:'突進',triple:'三連撃'}
   function hud() {
-    get('island').textContent=({base:'おうちの にわ',home:'おうちの なか',deep:'海のそこ',hidden:'ひみつの どうくつ',secret:'マグレガーさんの にわ',season:season.name+'の島',voyage:'ふしぎな島'})[mode]??islands[island].name
+    get('island').textContent=({visit:'ともだちの にわ',base:'おうちの にわ',home:'おうちの なか',deep:'海のそこ',hidden:'ひみつの どうくつ',secret:'マグレガーさんの にわ',season:season.name+'の島',voyage:'ふしぎな島'})[mode]??islands[island].name
     get('rank').textContent='Lv.'+state.level+'　◇ '+state.bells+' ベル'
     get('hp').max=MAX_HP(state.level);get('hp').value=state.hp
     get('charge').value=state.charge
@@ -1620,14 +1668,14 @@ function startGame({scene,draw,project,portrait}) {
     setIcon(get('held-skill'),'skill:'+state.skill,techniqueIcon(state.skill))
     get('home-create').hidden=(mode!=='base'&&mode!=='home')||Boolean(selectedFurniture)
     get('build-tools').hidden=!selectedFurniture
-    get('interact').disabled=!pending&&!selectedFurniture
+    get('interact').disabled=!seated&&!pending&&!selectedFurniture
     const interact=get('interact').querySelector?.('.command-label')
-    if(interact)interact.textContent=selectedFurniture?'ここに おく':pending?.name??(pending?.id===0?'木を きる':pending?.id===1?'石を ひろう':pending?'鉱石を ほる':'しらべる')
+    if(interact)interact.textContent=seated?'たつ':selectedFurniture?'ここに おく':pending?.name??(pending?.id===0?'木を きる':pending?.id===1?'石を ひろう':pending?'鉱石を ほる':'しらべる')
     mapDraw()
   }
   function advance(dt) {
     const [dx,dz]=direction()
-    if(Math.hypot(dx,dz)>.06)seated=false
+    if(Math.hypot(dx,dz)>.06)standUp()
     const staggering=impactTime>0
     const moving=!staggering&&Math.hypot(dx,dz)>.06, prevX=heroAt().x,prevZ=heroAt().z
     const swim=mode==='deep'||(mode==='island'&&island===2&&Math.abs(heroAt().x)>26.7)
