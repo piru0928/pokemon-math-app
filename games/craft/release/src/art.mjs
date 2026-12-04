@@ -1094,7 +1094,7 @@ export function view(canvas) {
     star.rotation.z=a
   }
   const heroPortrait=character(portraitScene,{})
-  return {scene,camera,draw(x,z,dt,title=false,angle=0,viewMode=0,actor=null,gaze=[0,-1],wide=false,garden=-1) {
+  return {scene,camera,draw(x,z,dt,title=false,angle=0,viewMode=0,actor=null,gaze=[0,-1],wide=false,garden=-1,overview=0) {
     const y=actor?.position.y??0
     const first=!title&&viewMode===1&&!wide, map=!title&&viewMode===2&&!wide
     const palette=garden===2?[0x415178,0x9db5ea,.82,0x8e91d0,.63]:garden===1?[0xf5bc96,0xffccaa,1.5,0xffb085,1.55]:[0xa8dfdf,0xfff2d8,2,0xffeed1,2]
@@ -1113,8 +1113,14 @@ export function view(canvas) {
       camera.lookAt(0,0,-8)
     }else{
       point.set(x+(title?4:garden>=0?-1.05:Math.sin(angle)*13),title?5.6:y+altitude,z+(title?7:Math.cos(angle)*(garden>=0?9:13)))
-      camera.position.lerp(point,Math.min(1,dt*6))
-      camera.lookAt(x-(garden>=0?1.05:Math.sin(angle)*3.7),y,z-(title?1.2:garden>=0?5:Math.cos(angle)*3.7))
+      const follow=1-overview
+      if(overview>0){
+        const framingHeight=Math.max(34,17/Math.max(.24,camera.aspect))
+        point.set(point.x*follow-1.4*overview,point.y*follow+framingHeight*overview,point.z*follow+(3+framingHeight*.42)*overview)
+      }
+      if(overview===1)camera.position.copy(point)
+      else camera.position.lerp(point,Math.min(1,dt*6))
+      camera.lookAt((x-(garden>=0?1.05:Math.sin(angle)*3.7))*follow-1.4*overview,y*follow,(z-(title?1.2:garden>=0?5:Math.cos(angle)*3.7))*follow-2*overview)
     }
     if(actor)actor.visible=!first
     const oldFog=scene.fog

@@ -23,7 +23,7 @@ function startGame({scene,draw,project,portrait}) {
   let guestItems=[], seated=null, clearUntil=0, puzzleTarget, placedViews=new Map(), flick, playerRing, armVictory, lastCutin=-Infinity, gateLines=[], chapterOpen=false, celebration=null, cutin=null, fitting=null
   const joy=get('joy'),knob=get('knob')
   const gardenTimes=['☀ ひる','🌇 ゆうがた','🌙 よる']
-  let gardenTime=0,gardenAreas=[],windowLight
+  let gardenTime=0,gardenAreas=[],windowLight,gardenOverviewUntil=0,gardenOverview=0
   const heroAt=()=>hero.root.position
   get('garden-time').onclick=()=>{
     gardenTime=(gardenTime+1)%gardenTimes.length
@@ -269,6 +269,8 @@ function startGame({scene,draw,project,portrait}) {
       state.routeGates=state.routeGates.filter(i=>i!==index)
     }
     mode=next;island=index
+    gardenOverviewUntil=mode==='base'?clock+2.8:0
+    gardenOverview=mode==='base'?1:0
     if(mode==='island')state.island=index
     season=seasonAt()
     const data=islands[index]
@@ -819,6 +821,8 @@ function startGame({scene,draw,project,portrait}) {
     }
     const at=(i,wanted)=>matches(i,wanted)??matches(i,'卓上')??matches(i,'家具')??matches(i,'床')
     const surface=i=>matches(i,'家具')?.name==='丸いテーブル'
+    const placementIssue=(i,kind)=>matches(i,kind)?'ここには もう かぐが あるよ':fixed(i)&&kind!=='床'?'ここには おけないよ':kind==='卓上'&&!surface(i)?'ひかる テーブルの 上に おこう':''
+    const canPlaceAt=i=>Boolean(picked&&inventory(picked)>0&&!placementIssue(i,layer))
     const snapshot=()=>draft.map(p=>({...p}))
     const saveHistory=snap=>{history.push(snap);if(history.length>30)history.shift()}
     const removeAt=i=>{
@@ -830,7 +834,7 @@ function startGame({scene,draw,project,portrait}) {
         selected=i
         const before=snapshot()
         if(picked&&place(i))saveHistory(before)
-        else{const target=at(i);if(target){layer=gardenLayer(target.name);picked=null}}
+        else if(!picked||layer!=='卓上'){const target=at(i);if(target){layer=gardenLayer(target.name);picked=null}}
         render()
       })
       tile.className='garden-cell';tile.dataset.cell=String(i)
@@ -841,13 +845,13 @@ function startGame({scene,draw,project,portrait}) {
     board.replaceChildren(...tiles)
     function message(value){note.textContent=value}
     function place(i){
-      if(!picked||inventory(picked)<1||matches(i,layer)||fixed(i)&&layer!=='床'||layer==='卓上'&&!surface(i))return false
+      if(!canPlaceAt(i))return false
       draft.push({name:picked,...gardenPosition(mode,i),rotation:0,zone})
       return true
     }
     function move(i,to){
       const source=matches(i,layer)
-      if(!source||i===to||matches(to,layer)||fixed(to)&&layer!=='床'||layer==='卓上'&&!surface(to))return
+      if(!source||i===to||placementIssue(to,layer))return
       const position=gardenPosition(mode,to)
       if(layer==='家具'){
         const top=matches(i,'卓上')
@@ -865,6 +869,9 @@ function startGame({scene,draw,project,portrait}) {
         tile.textContent=''
         tile.classList.toggle('fixed',fixed(i))
         tile.classList.toggle('focused',i===selected)
+        const suggested=canPlaceAt(i)
+        tile.classList.toggle('placement-ready',suggested)
+        tile.classList.toggle('table-ready',suggested&&layer==='卓上')
         for(const p of stacked[i]??[]){
           const mark=document.createElement('span')
           mark.className='garden-object'
@@ -877,7 +884,7 @@ function startGame({scene,draw,project,portrait}) {
           mark.classList.toggle('chosen',i===selected&&!picked&&gardenLayer(p.name)===layer)
           tile.append(mark)
         }
-        tile.setAttribute('aria-label',(i%cols+1)+'れつ '+(Math.floor(i/cols)+1)+'だん '+(stacked[i]?.map(p=>p.name).join('、')??'あき'))
+        tile.setAttribute('aria-label',(i%cols+1)+'れつ '+(Math.floor(i/cols)+1)+'だん '+(stacked[i]?.map(p=>p.name).join('、')??'あき')+(suggested?'、ここに おける':''))
       })
       const target=!picked&&matches(selected,layer)
       controls.hidden=!target
@@ -901,7 +908,9 @@ function startGame({scene,draw,project,portrait}) {
       palette.scrollTop=scroll
       get('garden-undo').disabled=!history.length
       const combos=draft.some(p=>p.name==='水車'&&draft.some(q=>q.name==='小川のタイル'&&Math.hypot(p.x-q.x,p.z-q.z)<2))
-      const title=combos?'水車と 小川が つながった！':picked?picked+' を おく':'かぐを えらんで、マスを おそう'
+      const hasTarget=Boolean(picked&&tiles.some((_,i)=>canPlaceAt(i)))
+      const issue=selected>=0&&picked?placementIssue(selected,layer):''
+      const title=picked?(inventory(picked)<1?'もちものが ないよ':layer==='卓上'&&!hasTarget?'あいている テーブルが ひつようだよ':issue||(layer==='卓上'?'ひかる テーブルの 上に おこう':'ひかる マスに '+picked+' を おこう')):combos?'水車と 小川が つながった！':'かぐを えらんで、マスを おそう'
       message(armed?'もういちど おすと この場所の かぐを 全部しまうよ':title)
     }
     const hit=event=>{
@@ -914,8 +923,7 @@ function startGame({scene,draw,project,portrait}) {
       e.preventDefault();board.setPointerCapture(e.pointerId)
       const pointed=document.elementFromPoint(e.clientX,e.clientY)?.closest('.garden-object')?.dataset.layer
       const source=at(i,picked?layer:pointed)
-      const canPlace=picked&&!matches(i,layer)&&(!fixed(i)||layer==='床')&&(layer!=='卓上'||surface(i))
-      if(source&&!canPlace){layer=gardenLayer(source.name);picked=null}
+      if(source&&!canPlaceAt(i)&&(!picked||layer!=='卓上')){layer=gardenLayer(source.name);picked=null}
       gesture={id:e.pointerId,from:i,last:i,before:snapshot(),paint:Boolean(picked)&&(layer==='床'||picked==='木のさく'),changed:false}
       armed=false;selected=i
       if(gesture.paint)gesture.changed=place(i)
@@ -939,7 +947,7 @@ function startGame({scene,draw,project,portrait}) {
       if(!gesture||gesture.id!==e.pointerId)return
       const {from,last,before,paint,changed}=gesture
       if(!paint){
-        if(matches(from,layer)&&last!==from)move(from,last)
+        if(!picked&&matches(from,layer)&&last!==from)move(from,last)
         else if(picked&&last===from)place(from)
       }
       if(changed||JSON.stringify(draft)!==JSON.stringify(before))saveHistory(before)
@@ -1294,7 +1302,18 @@ function startGame({scene,draw,project,portrait}) {
       const loc=locations[i]
       pins.forEach((pin,j)=>pin.setAttribute('aria-pressed',String(i===j)))
       const title=document.createElement('strong');title.textContent=loc.name
-      info.replaceChildren(title,text(loc.note),...(loc.material?[text('とれる そざい　'+loc.material)]:[]))
+      let landscape
+      if(loc.mode==='island'){
+        landscape=paintStory(document.createElement('div'),storyChapterPages(loc.i).arrival[0].art)
+      }else{
+        landscape=document.createElement('div')
+        landscape.className='sea-side-art'
+        landscape.dataset.scene=loc.mode
+        landscape.setAttribute('role','img')
+        landscape.setAttribute('aria-label',loc.mode==='base'?'花に囲まれたウサギのおうち':'鉱石と小道が見えるそざいの島')
+      }
+      landscape.classList.add('sea-landscape')
+      info.replaceChildren(title,landscape,text(loc.note),...(loc.material?[text('とれる そざい　'+loc.material)]:[]))
       if(i===here)info.append(text('いま ここ'))
       else if(loc.locked&&i!==7)info.append(text('まえの島を クリアすると いけるよ。'))
       else if(!loc.locked)info.append(button(loc.name+'へ しゅっぱつ',()=>sail(i)))
@@ -1975,7 +1994,7 @@ function startGame({scene,draw,project,portrait}) {
   }
   function advance(dt) {
     const [dx,dz]=direction()
-    if(Math.hypot(dx,dz)>.06)standUp()
+    if(Math.hypot(dx,dz)>.06){standUp();gardenOverviewUntil=0}
     const staggering=impactTime>0
     const moving=!staggering&&Math.hypot(dx,dz)>.06, prevX=heroAt().x,prevZ=heroAt().z
     const swim=mode==='deep'||(mode==='island'&&island===2&&Math.abs(heroAt().x)>26.7)
@@ -2215,7 +2234,10 @@ function startGame({scene,draw,project,portrait}) {
         glow.intensity=(gardenTime===2?10:gardenTime===1?5:3.5)+Math.sin(clock*9+model.position.x)*.45
       }
     }
-    draw(heroAt().x,heroAt().z,dt,mode==='title',0,0,hero.root,face,false,mode==='base'?gardenTime:-1)
+    if(action?.type==='roll')gardenOverviewUntil=0
+    const overviewTarget=mode==='base'&&clock<gardenOverviewUntil?1:0
+    gardenOverview+=(overviewTarget-gardenOverview)*Math.min(1,dt*7)
+    draw(heroAt().x,heroAt().z,dt,mode==='title',0,0,hero.root,face,false,mode==='base'?gardenTime:-1,gardenOverview)
     const life=get('garden-life')
     const living=mode==='base'&&ready()?companions.filter(ally=>ally.gardenIcon):[]
     life.hidden=!living.length
