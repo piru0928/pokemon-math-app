@@ -500,3 +500,55 @@ h1 {-webkit-text-stroke:.4px #f8efb9;paint-order:stroke fill}
 #garden-palette .filter-tabs {position:sticky;top:0;background:#fff4d9;z-index:2}
 #garden-palette .icon-tile {min-height:36px;padding:4px;grid-template-columns:22px minmax(0,1fr);column-gap:4px}
 #garden-palette .icon-tile strong {font-size:.69rem}
+
+/* Only the board captures touches. The palette scrolls independently. */
+#garden-editor {grid-template-rows:auto auto minmax(106px,min(48dvh,460px)) auto auto minmax(0,1fr);gap:4px}
+#garden-controls {align-items:center;justify-content:flex-end;background:#f8edcf;border-radius:8px;padding:2px 5px}
+#garden-controls p {margin:0 auto 0 0;font-size:.72rem}
+#garden-tabs .filter-tabs {display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;touch-action:pan-x;margin:0;padding:2px 0 4px}
+#garden-tabs button {flex:0 0 auto;white-space:nowrap;min-width:52px}
+#garden-palette {display:block;overflow-y:auto;overscroll-behavior-y:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+#garden-palette button {touch-action:pan-y;min-height:46px}
+#garden-palette [aria-pressed=true], .order-tile[aria-pressed=true] {outline:2px solid #a56a23;outline-offset:-2px;background:#ffe0a0}
+#garden-grid .garden-cell {height:100%}
+.garden-object {inset:6%;background:#f6eed2cf;color:#4a3823;font-size:clamp(.7rem,4vw,1.2rem)}
+.garden-object[data-layer="卓上"] {inset:2% 3% 40% 41%;font-size:clamp(.58rem,3vw,.98rem)}
+.garden-object.chosen {box-shadow:0 0 0 2px #ffe87f,0 0 7px 3px #fff2a4;z-index:2}
+.garden-object i {position:absolute;inset:0}
+.garden-object i::before {content:'';position:absolute;left:calc(50% - 3px);top:0;border:3px solid transparent;border-bottom-color:#463628;border-top:0}
+.trial-stone {display:block;font-size:clamp(1.1rem,6vw,1.7rem);line-height:1.2}
+.order-tile {min-width:0;overflow-wrap:anywhere}
+@media(max-height:620px) {#garden-editor {grid-template-rows:auto auto minmax(100px,42dvh) auto auto minmax(0,1fr)}}
+
+.sea-chart {min-height:clamp(260px,46dvh,390px);background:radial-gradient(ellipse at 24% 30%,#b7ded3,#78b6c3 76%);border-color:#cab078;box-shadow:inset 0 0 0 1px #6f978d,inset 0 0 28px #e9dfab8a}
+.sea-chart::before {background:repeating-radial-gradient(ellipse at 29% 51%,transparent 0 17px,#f7e9ba58 18px 19px,transparent 20px 27px)}
+.sea-compass {position:absolute;top:7%;left:9%;color:#294f51;font-family:serif;font-size:1.3rem;white-space:nowrap}
+.sea-pin {position:absolute;left:var(--sea-x);top:var(--sea-y);transform:translate(-50%,-50%);display:grid;justify-items:center;gap:1px;width:max-content;max-width:98px;min-width:58px;padding:0;background:none;border:0;box-shadow:none;color:#183e3e}
+.sea-pin:active {transform:translate(-50%,-50%);box-shadow:none}
+.sea-pin .sea-land {display:grid;place-items:center;font-size:1.55rem;width:53px;height:36px;border-radius:56% 42% 49% 35%;background:radial-gradient(ellipse at 40% 32%,#d2dea0 39%,#9dbb76 58%,#e7c992 61% 75%,#ad835b 80%);filter:drop-shadow(1px 4px 0 #4e838d70)}
+.sea-pin[aria-pressed=true] .sea-land {outline:2px solid #fff4b0;box-shadow:0 0 10px #fff6ac}
+.sea-name,.sea-pin small {font-size:.62rem;line-height:1.15;border-radius:4px;background:#fff6d8eb;padding:2px 4px;text-align:center}
+.sea-pin small {position:absolute;top:-9px;right:-5px;background:#b93f42;color:#fff}
+.sea-detail {padding:.5rem .65rem;background:#f6ebcf;border:1px solid #d9c7a0;border-radius:10px}
+.sea-detail p {margin:.22rem 0;font-size:.78rem}
+.sea-detail button {width:100%;margin-top:.35rem}
+.sea-boat {position:absolute;left:var(--sea-x);top:var(--sea-y);transform:translate(-50%,-50%);z-index:4;font-size:1.5rem;pointer-events:none;filter:drop-shadow(1px 2px 1px #264c54)}
+#garden-editor {grid-template-areas:"heading" "note" "board" "controls" "tabs" "palette"}
+#garden-editor header {grid-area:heading}
+#garden-note {grid-area:note}
+#garden-grid {grid-area:board}
+#garden-controls {grid-area:controls}
+#garden-tabs {grid-area:tabs}
+#garden-palette {grid-area:palette}
+
+#garden-time {position:absolute;left:12px;bottom:calc(22px + env(safe-area-inset-bottom));font-size:.8rem;background:#fff0ca;padding:5px 10px;pointer-events:auto}
+#garden-life {position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}
+#garden-life span {position:absolute;transform:translate(-50%,-100%);background:#fff6dc;border:1px solid #b89771;box-shadow:0 2px 5px #32453644;border-radius:10px;padding:2px 5px;font-size:.8rem}
+.illustrated-order {white-space:pre-line}
+.order-row:has(.trial-stone) {display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.order-row:has(.trial-stone) .order-tile {font-size:clamp(.7rem,3vw,.92rem);padding:5px 2px}
+.garden-object {pointer-events:auto}
+.garden-object[data-layer="床"] {z-index:0}
+.garden-object[data-layer="家具"] {z-index:1}
+.garden-object[data-layer="卓上"] {z-index:2}
+.garden-object.chosen {z-index:3}

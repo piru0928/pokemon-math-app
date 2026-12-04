@@ -553,8 +553,12 @@ export function materialsTrial(station,r,random=Math.random){
   if(index===1){
     const tokens=shuffled(['木のいし','海のいし','山のいし','森のいし'],random)
     const solution=[0,1,2,3].map((_,i)=>(i+r)%4)
-    return {title:'そざいの ならび',type:'order',tokens,solution,
-      instruction:'いしを さつに かいてある じゅんに ならべよう。\n'+solution.map(i=>tokens[i]).join('、')}
+    const layout=shuffled([0,1,2,3],random)
+    if(layout.every((token,i)=>token===solution[i]))layout.push(layout.shift())
+    return {title:'そざいの ならび',type:'order',tokens,solution,layout,
+      icons:tokens.map(name=>({'木のいし':'🪵','海のいし':'🐚','山のいし':'⛰️','森のいし':'🌲'})[name]),
+      hint:'さいしょは「'+tokens[solution[0]]+'」。左から 右へ、ふだの じゅんに ならべよう。',
+      instruction:'いしを ふだに かいてある じゅんに ならべよう。\n'+solution.map(i=>tokens[i]).join('、')}
   }
   return lightTrial({...storyPuzzles[5],title:'そざいの みずみち'},r+station,random)
 }

@@ -67,8 +67,8 @@ function joint(parent,x=0,y=0,z=0) {
   return group
 }
 const dark=0x36324b,cream=0xffecce,rose=0xf49ab0
-function shadow(parent,radius) {
-  const m=new T.Mesh(disc,new T.MeshBasicMaterial({color:0x223c35,transparent:true,opacity:.16,depthWrite:false}))
+function shadow(parent,radius,opacity=.16) {
+  const m=new T.Mesh(disc,new T.MeshBasicMaterial({color:0x223c35,transparent:true,opacity,depthWrite:false}))
   m.rotation.x=-Math.PI/2
   m.scale.set(radius,radius*.8,1)
   m.position.y=.016
@@ -668,10 +668,11 @@ export function animate(model,time,walking=false,action='',elapsed=0) {
     arms.forEach((arm,i)=>{arm.rotation.z=(i?1:-1)*(1.3+Math.sin(elapsed*Math.PI*4)*.4)})
     eyes.forEach(eye=>eye.scale.y=.68)
   }
-  if(action==='sit'){
+  if(action==='sit'||action==='tea'){
     body.position.y=-.27
     legs.forEach(leg=>leg.rotation.x=-1.1)
     arms.forEach(arm=>arm.rotation.x=-.41)
+    if(action==='tea')arms[0].rotation.x=-.55-Math.max(0,Math.sin(time*1.9))*.8
   }
   if(action==='hurt'){
     const bend=(1-elapsed)**1.6
@@ -742,7 +743,7 @@ export function resource(parent,id,x,z) {
 }
 export function furniture(parent,name,x,z,color=0xf0a879) {
   const p=joint(parent,x,0,z)
-  shadow(p,.74)
+  shadow(p,.88,.29)
   if(name==='看板'){
     for(const side of [-1,1])block(p,0x79523d,side*.31,.42,0,.13,.84,.15)
     block(p,0x895c41,0,.91,0,1.24,.63,.18)
@@ -804,17 +805,26 @@ export function furniture(parent,name,x,z,color=0xf0a879) {
     lamp.position.y=.21;p.add(lamp);p.userData.glow=lamp
     lightFurniture(p,true)
     sculpt(p,cone,0x70605a,0,.34,0,.17,.16,.16)
+    for(const x of [-.11,.11])for(const z of [-.10,.10])block(p,0x695344,x,.19,z,.023,.27,.023)
   }else if(name==='丸いテーブル'){
     sculpt(p,cylinder,0xc78357,0,.65,0,.72,.13,.72)
     sculpt(p,cylinder,0x86563c,0,.33,0,.14,.62,.14)
     oval(p,0x875f4c,0,.07,0,.38,.06,.39)
+    for(const x of [-.29,.28]){
+      oval(p,cream,x,.733,.23,.108,.021,.10)
+      oval(p,0xacc3ad,x,.785,.23,.066,.064,.064)
+    }
+    oval(p,cream,-.25,.82,-.19,.132,.125,.118)
+    oval(p,0x8fb59c,-.25,.938,-.19,.089,.025,.079)
+    block(p,0x819dac,.30,.749,-.15,.23,.052,.25).rotation.y=.22
   }else if(name==='花のプランター'){
     block(p,0xb86f61,0,.25,0,1,.47,.56)
     block(p,0x785040,0,.49,0,.9,.044,.47)
     for(let i=0;i<5;i++){
       const x=(i-2)*.18,y=.62+(i%2)*.12
       block(p,0x628d59,x,y-.065,0,.04,.23,.045)
-      oval(p,i%2?0xf8cb74:0xef96b5,x,y+.08,0,.10,.064,.077)
+      for(let j=0;j<5;j++)oval(p,i%2?0xf8cb74:0xef96b5,x+Math.sin(j*1.256)*.054,y+.08+Math.cos(j*1.256)*.054,.028,.049,.043,.039)
+      oval(p,0xd88947,x,y+.08,.059,.033,.033,.023)
     }
   }else if(name==='低い本だな'){
     block(p,0xa47b56,0,.49,0,1.18,.91,.40)
@@ -869,6 +879,20 @@ export function furniture(parent,name,x,z,color=0xf0a879) {
       block(p,0x538d9a,sign*.71,1.03,.882,.47,.46,.07)
       block(p,cream,sign*.71,1.03,.925,.046,.46,.04)
     }
+  }
+  if(name==='おうち'){
+    block(p,0x9c6250,.62,2.33,-.32,.32,1.08,.39)
+    block(p,0xbc8165,.62,2.88,-.32,.43,.13,.48)
+    oval(p,0xeec377,.17,.55,.932,.042,.042,.025)
+    for(const x of [-.71,.71]){
+      block(p,0xeaa457,x,1.03,.918,.41,.39,.042)
+      block(p,cream,x,1.03,.95,.036,.39,.026)
+      block(p,cream,x,1.03,.95,.41,.034,.026)
+      block(p,0xbf775e,x,.8,.966,.53,.10,.16)
+    }
+    const lamp=new T.PointLight(0xffb45c,0,6,2)
+    lamp.position.set(0,1.03,1.13);p.add(lamp);p.userData.windowLight=lamp
+    for(let j=0;j<3;j++)oval(p,0xbcaa92,0,.075,1.02+j*.18,.48+j*.05,.04,.22)
   }
   return p
 }
@@ -936,6 +960,28 @@ export function terrain(parent,data,index,mode,season) {
       block(group,0x9c8f73,side*24,y-.18,z,.65,.34,2.45)
     }
   }else block(group,ground,0,-.105,-2,24,.21,32)
+  if(mode==='base'||mode==='visit'){
+    // Soft, overlapping pigments break up evenly colored ground.
+    const pigments=[0x9eba77,0xa8c17c,0xb7c787,0x9bb67a,0xb0c383]
+    for(let i=0;i<88;i++){
+      const x=(random()-.5)*22,z=-15+random()*29
+      const mottling=oval(group,pigments[i%5],x,.005,z,.55+random()*1.25,.009,.4+random()*.9)
+      mottling.rotation.y=random()*Math.PI
+      if(i%4===0)tulip(group,x,z,[0xf5c399,0xf4d79b,0xc9a8d6][i%3],.65+random()*.36)
+      if(i%4===2)oval(group,0xb8ab93,x,.034,z,.11,.05,.079)
+    }
+    for(let i=0;i<12;i++){
+      const x=-11+i*2
+      resource(group,0,x,-15+Math.sin(i*1.8)*1.8).scale.setScalar(1.15+i%3*.19)
+      block(group,i%2?0xca9b83:0xb98e7a,x,.22,-12.6,1.94,.44,.38)
+      block(group,0xe1ad91,x,.47,-12.6,1.94,.12,.51)
+    }
+    for(const side of [-1,1])for(let i=0;i<4;i++){
+      const tree=resource(group,0,side*(10.3+i%2*.55),-8+i*3.3)
+      tree.scale.setScalar(1.32+i*.11)
+    }
+    return group
+  }
   const firstProp=group.children.length
   for(let i=0;i<(expanded?64:43);i++){
     const x=(random()-.5)*(expanded?52:22),z=expanded?-32+random()*48:-17+random()*30
@@ -984,6 +1030,13 @@ export function terrain(parent,data,index,mode,season) {
   }
   return group
 }
+export function gardenMotes(parent) {
+  const motes=Array.from({length:18},(_,i)=>oval(parent,i%3===0?0xffbfc1:0xffeba7,0,0,0,.046,.042,.06))
+  return time=>motes.forEach((m,i)=>{
+    m.position.set(Math.sin(i*2.71)*9+Math.cos(time*.4+i)*.65,.48+(i%5)*.27+Math.sin(time+i)*.24,4+Math.cos(i*1.74)*10+Math.sin(time*.38+i)*1.2)
+    m.scale.setScalar(.045+Math.sin(time*1.6+i)*.016)
+  })
+}
 export function butterfly(parent,x,z,i) {
   const p=joint(parent,x,1,z),wings=[]
   for(const side of [-1,1]){
@@ -1007,7 +1060,8 @@ export function view(canvas) {
   const renderer=new T.WebGLRenderer({canvas,antialias:true})
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.5))
   renderer.outputColorSpace=T.SRGBColorSpace
-  scene.add(new T.HemisphereLight(0xfff2d8,0x7d9698,2))
+  const sky=new T.HemisphereLight(0xfff2d8,0x7d9698,2)
+  scene.add(sky)
   const light=new T.DirectionalLight(0xffeed1,2.0)
   light.position.set(-6,12,5)
   scene.add(light)
@@ -1040,10 +1094,15 @@ export function view(canvas) {
     star.rotation.z=a
   }
   const heroPortrait=character(portraitScene,{})
-  return {scene,camera,draw(x,z,dt,title=false,angle=0,viewMode=0,actor=null,gaze=[0,-1],wide=false) {
+  return {scene,camera,draw(x,z,dt,title=false,angle=0,viewMode=0,actor=null,gaze=[0,-1],wide=false,garden=-1) {
     const y=actor?.position.y??0
     const first=!title&&viewMode===1&&!wide, map=!title&&viewMode===2&&!wide
-    const altitude=map?Math.max(84,75/Math.max(.38,camera.aspect)):(wide?30:22)
+    const palette=garden===2?[0x415178,0x9db5ea,.82,0x8e91d0,.63]:garden===1?[0xf5bc96,0xffccaa,1.5,0xffb085,1.55]:[0xa8dfdf,0xfff2d8,2,0xffeed1,2]
+    scene.background.setHex(palette[0])
+    scene.fog.color.setHex(palette[0])
+    sky.color.setHex(palette[1]);sky.intensity=palette[2]
+    light.color.setHex(palette[3]);light.intensity=palette[4]
+    const altitude=map?Math.max(84,75/Math.max(.38,camera.aspect)):(wide?30:garden>=0?15:22)
     camera.fov=first?61:44
     camera.updateProjectionMatrix()
     if(first){
@@ -1053,9 +1112,9 @@ export function view(canvas) {
       camera.position.set(0,altitude,1.5)
       camera.lookAt(0,0,-8)
     }else{
-      point.set(x+(title?4:Math.sin(angle)*13),title?5.6:y+altitude,z+(title?7:Math.cos(angle)*13))
+      point.set(x+(title?4:garden>=0?-1.05:Math.sin(angle)*13),title?5.6:y+altitude,z+(title?7:Math.cos(angle)*(garden>=0?9:13)))
       camera.position.lerp(point,Math.min(1,dt*6))
-      camera.lookAt(x-Math.sin(angle)*3.7,y,z-(title?1.2:Math.cos(angle)*3.7))
+      camera.lookAt(x-(garden>=0?1.05:Math.sin(angle)*3.7),y,z-(title?1.2:garden>=0?5:Math.cos(angle)*3.7))
     }
     if(actor)actor.visible=!first
     const oldFog=scene.fog

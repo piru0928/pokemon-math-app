@@ -257,12 +257,6 @@ test('real game flow creates three slots, moves, defeats the first boss, travels
     touch('world','pointerup',31,50,117,ms)
     step(8)
     assert.equal(view.z,held,'a held drag walks and never rolls on release')
-    let prevented=0
-    const browserScroll=menu=>pageEvents.get('touchmove')({
-      cancelable:true,target:{closest:()=>menu?get('menu'):null},preventDefault(){prevented++}
-    })
-    browserScroll(false)
-    browserScroll(true)
-    assert.equal(prevented,1,'game swipes block page scroll while menus allow it')
+    assert.equal(pageEvents.has('touchmove'),false,'the document does not cancel native palette scrolling')
   } finally {hook.deregister()}
 })
