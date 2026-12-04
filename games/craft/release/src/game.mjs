@@ -2,7 +2,7 @@ import {weaponIcon,techniqueIcon,gearIcon,menuIcon,setIcon} from './icons.mjs'
 import {bookArt} from './book-art.mjs'
 import * as art from './art.mjs'
 import {soundEngine} from './audio.mjs'
-import {normalDamage,specialDamage,chargePerHit,terrainHeight,bossDamage,skillArea,skillHits,bossProfiles,islandStory,storyChapterPages,houseShare,readHouseShare,islandMazes,mazeWalls,blocksStep,storyPuzzles,islandClues,rotatePipe,pipeReach,puzzleSolved,trialVariant,trails,islands,materials,friends,skills,slots,recipes,shopWear,craftWear,localWear,localFurniture,seasonAt,seasons,pets,petTraits,petGrowth,trainPet,bonuses,collectionSize,collectionEntries,discoveries,wearParts,patterns,insideAttack,claim,record,MAX_HP,defense,power,clamp,defeat,deposit,gainXP,rollVoyage,awardEgg,walkEggs} from './world.mjs'
+import {normalDamage,specialDamage,chargePerHit,terrainHeight,bossDamage,skillArea,skillHits,bossProfiles,islandStory,storyChapterPages,gardenCatalog,gardenLayer,gardenShape,gardenCategory,gardenPosition,nearestGardenCell,fixedGardenObstacles,materialsTrial,houseShare,readHouseShare,islandMazes,mazeWalls,blocksStep,storyPuzzles,islandClues,rotatePipe,pipeReach,puzzleSolved,trialVariant,trails,islands,materials,friends,skills,slots,recipes,shopWear,craftWear,localWear,localFurniture,seasonAt,seasons,pets,petTraits,petGrowth,trainPet,bonuses,collectionSize,collectionEntries,discoveries,wearParts,patterns,insideAttack,claim,record,MAX_HP,defense,power,clamp,defeat,deposit,gainXP,rollVoyage,awardEgg,walkEggs} from './world.mjs'
 import {fresh,load,save,eraseSlot} from './save.mjs'
 
 const get=id=>document.getElementById(id)
@@ -18,13 +18,13 @@ if(render) startGame(render)
 function startGame({scene,draw,project,portrait}) {
   let state=fresh(),slot=1,mode='title',island=0,area,hero,companions=[],enemies=[],nodes=[],markers=[],effects=[],shots=[]
   let flutter=[], voyage, season=seasonAt(), now=0,clock=0,attackIn=0,impactTime=0,recoilDir=[0,0],action,invincible=0,face=[0,1],pending=null,hudTick=0,toastId
-  let wildlifeRoam=[],homeReturn, trailHazard=null, maze=[], obstacles=[], pointer, swipeStart, stick=[0,0], keys=new Set(), selectedFurniture=null
+  let wildlifeRoam=[],homeReturn, trailHazard=null, maze=[], obstacles=[], pointer, swipeStart, stick=[0,0], keys=new Set()
   const box=get('buttons'), outline=get('slot-list'), chapter=get('chapter')
-  let guestItems=[], seated=null, clearUntil=0, puzzleTarget, furnitureGhost, placedViews=new Map(), flick, playerRing, armVictory, lastCutin=-Infinity, gateLines=[], chapterOpen=false, celebration=null, cutin=null, fitting=null
+  let guestItems=[], seated=null, clearUntil=0, puzzleTarget, placedViews=new Map(), flick, playerRing, armVictory, lastCutin=-Infinity, gateLines=[], chapterOpen=false, celebration=null, cutin=null, fitting=null
   const joy=get('joy'),knob=get('knob')
   const heroAt=()=>hero.root.position
   const dist=p=>Math.hypot(heroAt().x-p.x,heroAt().z-p.z)
-  const ready=()=>mode!=='title'&&!dialog.open&&!chapterOpen&&!celebration
+  const ready=()=>mode!=='title'&&!dialog.open&&!chapterOpen&&!celebration&&get('garden-editor').hidden
   const active=()=>ready()&&!document.hidden
   const islandBosses=[
     ['slime',0x6bcfb6],['mouse',0x96716a],['hedgehog',0x999185],
@@ -125,14 +125,14 @@ function startGame({scene,draw,project,portrait}) {
     node.classList.add('storybook-panel')
     const attrs=get('game').dataset
     const [url,cell,cols,rows]=i<12?[attrs.storyArt,i,3,4]:i<24?[attrs.storyExtra,i-12,3,4]:
-      i<48?[attrs.storyAftermath,i-24,4,6]:[attrs.storyDuel,i-48,3,2]
+      i<48?[attrs.storyAftermath,i-24,4,6]:i<54?[attrs.storyDuel,i-48,3,2]:[attrs.storyRiver,i-54,1,2]
     node.style.backgroundImage='url("'+url+'")'
-    node.dataset.artShape=i>=48?'square':'wide'
-    node.style.aspectRatio=i<24?'16 / 9':i<48?'9 / 4':'1 / 1'
+    node.dataset.artShape=i>=48&&i<54?'square':'wide'
+    node.style.aspectRatio=i<24?'16 / 9':i<48?'9 / 4':i<54?'1 / 1':'16 / 9'
     node.style.backgroundSize=(100*cols)+'% '+(100*rows)+'%'
-    node.style.backgroundPosition=(cell%cols)*100/(cols-1)+'% '+Math.floor(cell/cols)*100/(rows-1)+'%'
+    node.style.backgroundPosition=(cols===1?0:(cell%cols)*100/(cols-1))+'% '+Math.floor(cell/cols)*100/(rows-1)+'%'
     node.setAttribute?.('role','img')
-    node.setAttribute?.('aria-label',sceneCaptions[i]??(i>=48?'ピーターが 島を 守るため 対決を 決める場面':['島を たんけんする ピーター','対決を終えた 島のまもり手','ピーターと まもり手の 仲なおり','つぎの旅へ 向かう ピーター'][(i-24)%4]))
+    node.setAttribute?.('aria-label',sceneCaptions[i]??({54:'増水した川で、スライム王が水門の板を押さえている',55:'水門の板に手を伸ばしたピーターを、スライム王が体当たりで止める'}[i])??(i>=48?'ピーターが 島を 守るため 対決を 決める場面':['島を たんけんする ピーター','対決を終えた 島のまもり手','ピーターと まもり手の 仲なおり','つぎの旅へ 向かう ピーター'][(i-24)%4]))
     return node
   }
   function storyText(node,value) {
@@ -252,8 +252,9 @@ function startGame({scene,draw,project,portrait}) {
     companions.forEach((p,i)=>p.model.root.position.set(heroAt().x+i-1,0,heroAt().z+1.4))
   }
   function enter(index,next='island') {
+    get('garden-editor').hidden=true
     seated=null;clearUntil=0;get('puzzle-clear').hidden=true
-    cutin=null;gateLines=[];puzzleTarget=null;furnitureGhost=null;selectedFurniture=null;placedViews=new Map()
+    cutin=null;gateLines=[];puzzleTarget=null;placedViews=new Map()
     get('cutin').hidden=true
     if(area)art.remove(area)
     if(next==='island'&&mode!=='home'){
@@ -300,12 +301,35 @@ function startGame({scene,draw,project,portrait}) {
       marker('ひとやすみ',0,-4,()=>{defeat(state);persist();toast('HPが いっぱいに なったよ！')},'おはなのベンチ')
       return
     }
+    if(next==='materials'){
+      let round=0
+      const spots=[[-5,4],[1,-3],[6,-9]]
+      for(const [id,[x,z]] of spots.entries())marker('そざいの なぞ '+(id+1),x,z,()=>{
+        const trial=materialsTrial(id,round++)
+        openTrial(trial,()=>{
+          close()
+          const material=(id*2+round)%materials.length, count=32+Math.floor(Math.random()*21)
+          const x=heroAt().x,z=heroAt().z
+          const pickup=groundModel(art.resource(area,material,x-.9,z+.75))
+          const bonus={name:materials[material]+' ×'+count+' を ひろう',model:pickup,position:pickup.position,fn:()=>{
+            deposit(state,material,count);mark('material:'+material)
+            markers=markers.filter(p=>p!==bonus);art.remove(pickup)
+            audio.play('find');toast(materials[material]+' ×'+count+' ひろったよ');persist()
+          }}
+          markers.push(bonus)
+          toast('そざいの 山が できたよ！')
+        },true)
+      },'看板')
+      return
+    }
     if(next==='visit'){
       guestItems.forEach(p=>{
         const model=groundModel(art.furniture(area,p.name,p.x,p.z,0xc5a974))
         model.rotation.y=p.rotation
+        const layer=gardenLayer(p.name)
+        if(layer==='卓上')model.position.y+=.72
         art.lightFurniture(model,p.lit)
-        obstacles.push({x:p.x,z:p.z,rx:.56,rz:.46})
+        if(layer==='家具')obstacles.push({x:p.x,z:p.z,rx:.56,rz:.46})
       })
       marker('おうちに かえる',2,10,()=>{enter(0,'base');toast('おうちに かえったよ')},'看板')
       return
@@ -434,12 +458,20 @@ function startGame({scene,draw,project,portrait}) {
     banner.hidden=false
     clearUntil=clock+.9
   }
-  function openTrial(original,done) {
+  function openTrial(original,done,fixed=null) {
     const attempt=state.trialAttempts[original.title]??0
     state.trialAttempts[original.title]=attempt+1
     persist()
-    const trial=trialVariant(original,attempt)
+    const trial=fixed?original:trialVariant(original,attempt)
     let selected=-1
+    const mine=original.title==='こうざんの あかり'
+    const signal=index=>{
+      const lamp=document.createElement('span')
+      lamp.className='mine-signal'
+      lamp.dataset.signal=String(index)
+      lamp.setAttribute?.('aria-hidden','true')
+      return lamp
+    }
     let value=trial.layout?.slice()??(trial.type==='balance'?trial.tokens.map(()=>0):[])
     let clue=false, showing=false, display=[], replay=0, finishing=false
     const grid=items=>{
@@ -525,6 +557,11 @@ function startGame({scene,draw,project,portrait}) {
         const chart=text(memory&&showing?'お手本　'+display.map(i=>trial.tokens[i]).join(' ・ '):
           sum?'あつめた かず　'+numbers+' / '+trial.target:value.length?'置いた 順　'+value.map(i=>trial.tokens[i]).join(' ・ '):'まだ えらんでいないよ')
         chart.className='trial-score'
+        if(mine){
+          chart.classList.add('signal-sequence')
+          chart.textContent=showing?'おてほん':value.length?'えらんだ あかり':'まだ えらんでいないよ'
+          chart.append(...(showing?display:value).map(signal))
+        }
         content.push(chart)
         if(memory)content.push(button(showing?'お手本を 閉じる':'お手本を 見る',()=>{
           showing=!showing
@@ -544,7 +581,7 @@ function startGame({scene,draw,project,portrait}) {
         content.push(grid(trial.tokens.map((token,i)=>{
           const used=!memory&&value.includes(i)
           const label=sum?token+(trial.unit??'こ')+(used?' ✓':''):String(token)
-          return button(label,()=>{
+          const choice=button(label,()=>{
             if(used&&sum)value=value.filter(j=>i!==j)
             else if(!used){
               value.push(i)
@@ -556,6 +593,12 @@ function startGame({scene,draw,project,portrait}) {
             }
             render()
           },{disabled:showing||used&&!sum||memory&&value.length>=trial.solution.length})
+          if(mine){
+            choice.textContent=''
+            choice.setAttribute?.('aria-label',trial.tokens[i]+'の ランプ')
+            choice.append(signal(i))
+          }
+          return choice
         })))
         content.push(button('こたえを たしかめる',()=>tryWin()))
       }
@@ -567,7 +610,7 @@ function startGame({scene,draw,project,portrait}) {
       })
       const instruction=text(trial.instruction)
       instruction.className='lesson-question'
-      open(trial.title,instruction,...content,grid([help,reset]),...(clue?[text(trial.hint)]:[]))
+      open(trial.title,instruction,...content,grid([help,reset]),...(clue?[mine?panelGrid(trial.solution.map(signal)):text(trial.hint)]:[]))
     }
     render()
   }
@@ -608,10 +651,14 @@ function startGame({scene,draw,project,portrait}) {
   }
   const decorationZone=()=>mode==='island'?'island:'+island:mode==='home'?'home:'+island:mode
   function showFurniture(p){
-    const m=marker(p.name,p.x,p.z,()=>placement(p),p.name)
+    const layer=gardenLayer(p.name)
+    const m=layer==='床'?groundModel(art.furniture(area,p.name,p.x,p.z,islands[island].accent)):
+      marker(p.name,p.x,p.z,()=>placement(p),p.name)
+    const obstruction=layer==='床'?null:obstacles.at(-1)
+    if(layer==='卓上'){m.position.y+=.72;obstacles.pop()}
     m.rotation.y=p.rotation
     art.lightFurniture(m,p.lit!==false)
-    placedViews.set(p,{model:m,obstacle:obstacles.at(-1)})
+    placedViews.set(p,{model:m,obstacle:layer==='家具'?obstruction:null})
   }
   function removeFurniture(p){
     const view=placedViews.get(p)
@@ -620,24 +667,6 @@ function startGame({scene,draw,project,portrait}) {
     markers=markers.filter(item=>item.model!==view.model)
     obstacles=obstacles.filter(item=>item!==view.obstacle)
     placedViews.delete(p)
-  }
-  function decorationPose(){
-    const h=heroAt(),edge=mode==='home'?6:mode==='base'?9.5:18
-    const x=clamp(Math.round((h.x+face[0]*1.7)*2)/2,-edge,edge)
-    const z=clamp(Math.round((h.z+face[1]*1.7)*2)/2,mode==='home'?-5:mode==='base'?-14:4.5,mode==='home'?5.6:mode==='base'?11:14)
-    return {x,z}
-  }
-  function beginFurniture(name,previous=null){
-    cancelFurniture()
-    selectedFurniture={name,previous,rotation:previous?.rotation??0,zone:decorationZone()}
-    if(previous)removeFurniture(previous)
-    furnitureGhost=art.furniture(area,name,0,0,islands[island].accent)
-    close();toast('あしもとの まえに おけるよ。あるいて ばしょを えらぼう')
-  }
-  function cancelFurniture(){
-    if(furnitureGhost)art.remove(furnitureGhost)
-    if(selectedFurniture?.previous)showFurniture(selectedFurniture.previous)
-    selectedFurniture=null;furnitureGhost=null
   }
   function standUp(){
     if(!seated)return
@@ -671,56 +700,243 @@ function startGame({scene,draw,project,portrait}) {
   }
   function placement(p){
     const actions=[]
-    if(p.name.includes('ベンチ')||p.name.includes('いす'))actions.push(button('すわる',()=>{
+    const neighbors=state.placed.filter(q=>q!==p&&(q.zone??'base')===(p.zone??'base')&&Math.hypot(q.x-p.x,q.z-p.z)<2)
+    if(p.name==='丸いテーブル'){
+      const top=neighbors.find(q=>gardenLayer(q.name)==='卓上'&&Math.hypot(q.x-p.x,q.z-p.z)<.3)
+      if(top)actions.push(button('卓上ランタンを しらべる',()=>placement(top)))
+    }
+    if(p.name==='休息のテント')actions.push(button('ひとやすみ',()=>{
+      state.hp=MAX_HP(state.level);audio.play('find');persist();close();toast('HPが いっぱいに なったよ')
+    }))
+    if(p.name==='航海の地図台')actions.push(button('しまの ちずを ひらく',travel))
+    if(p.name==='精錬炉')actions.push(button('石12こ → 鉄3こ',()=>{
+      if(state.bag[1]<12||state.bag[2]>996)return
+      deposit(state,1,-12);deposit(state,2,3);mark('material:2');persist();close();audio.play('find');toast('鉄が 3こ できたよ')
+    },{disabled:state.bag[1]<12||state.bag[2]>996}))
+    if(p.name==='小さな畑'){
+      actions.push(button(p.growAt?'しゅうかく':'たねを まく',()=>{
+        if(!p.growAt){
+          p.growAt=Date.now()+(neighbors.some(q=>q.name==='庭のポンプ')?25000:60000)
+          toast('たねを まいたよ')
+        }else if(Date.now()<p.growAt){toast('もうすこし まとう');return}
+        else {p.growAt=0;deposit(state,0,12);toast('木の そざい ×12')}
+        persist();close()
+      }))
+    }
+    if(p.name==='庭のポンプ')actions.push(button('みずを くむ',()=>{
+      const crop=neighbors.find(q=>q.name==='小さな畑'&&q.growAt>Date.now())
+      if(crop){crop.growAt=Math.min(crop.growAt,Date.now()+8000);persist()}
+      audio.play('bubble');close();toast(crop?'はたけに みずが とどいたよ':'みずが くめたよ')
+    }))
+    if(p.name==='水車')actions.push(button('水車を うごかす',()=>{
+      const stream=neighbors.some(q=>q.name==='小川のタイル')
+      if(!stream){toast('ちかくに 小川を つくろう');return}
+      if((p.readyAt??0)>Date.now()){toast('もうすこし まとう');return}
+      p.readyAt=Date.now()+60000;deposit(state,0,6);persist();close();audio.play('find');toast('水車が まわった！ 木の そざい ×6')
+      const model=placedViews.get(p)?.model
+      if(model)model.userData.spinUntil=clock+2
+    }))
+    if(p.name==='鳥の水浴び場')actions.push(button('小鳥を よぶ',()=>{
+      if(p.birdUntil>clock){toast('もう 小鳥が きているよ');return}
+      p.birdUntil=clock+8
+      const bird=art.character(area,{kind:'duck',coat:0xffeed8,variant:7})
+      bird.root.scale.setScalar(.38);bird.root.position.set(p.x+.35,ground(p.x,p.z),p.z+.32)
+      visual(bird,null,{})
+      effects.push({mesh:bird.root,life:7,max:7,track:(_,t)=>art.animate(bird,clock,false,t<.2?'cheer':'',t)})
+      close();audio.play('song');toast('小鳥が あそびに きたよ')
+    }))
+
+    if(p.name.includes('ベンチ')||p.name.includes('いす')||p.name.includes('切り株'))actions.push(button('すわる',()=>{
       close()
       set(p.x+Math.sin(p.rotation)*.22,p.z+Math.cos(p.rotation)*.22)
       hero.root.rotation.y=p.rotation;seated=p
       toast('すこし ひとやすみ')
     }))
-    if(p.name.includes('ランプ'))actions.push(button(p.lit===false?'あかりを つける':'あかりを けす',()=>{
+    if(p.name.includes('ランプ')||p.name.includes('ランタン'))actions.push(button(p.lit===false?'あかりを つける':'あかりを けす',()=>{
       p.lit=p.lit===false
       art.lightFurniture(placedViews.get(p)?.model,p.lit)
       persist();close()
     }))
     if(p.name==='低い本だな')actions.push(button('えほんを よむ',()=>journal()))
     if(p.name.includes('工房')||p.name.includes('作業台'))actions.push(button('ここで クラフト',()=>craft()))
-    open(p.name,...actions,...(mode==='base'||mode==='home'?[button('いどう・むきを かえる',()=>beginFurniture(p.name,p))]:[]),
+    open(p.name,...actions,...(mode==='base'||mode==='home'?[button('はいちを かえる',()=>editor())]:[]),
       button('しまう',()=>{
         state.placed=state.placed.filter(o=>o!==p)
         state.inventory[p.name]=(state.inventory[p.name]??0)+1
         removeFurniture(p);persist();close()
       }))
   }
-  function decor(){
-    const allowed=mode==='base'||mode==='home'
-    const items=[...recipes.filter(item=>['furniture','building'].includes(item.kind)),...localFurniture.map(([name])=>({name}))].filter(item=>state.inventory[item.name]>0)
-    const near=state.placed.filter(item=>(item.zone??'base')===decorationZone())
-    open('おうちクリエイト',button('にわの しょうたい',sharing),text(allowed?'かぐを えらんで、おきたい ばしょへ あるこう。':'おうちで つかえるよ。'),
-      ...items.map(item=>button(item.name+' ×'+state.inventory[item.name],()=>beginFurniture(item.name),{disabled:!allowed})),
-      ...near.map(item=>button(item.name+'を うごかす',()=>placement(item))),
-      ...(!items.length&&!near.length?[button('かぐを つくる',()=>craft(2))]:[]))
+  const gardenIcon=name=>({stone:'◆',fence:'╫',plot:'▦',pump:'⊥',birds:'◉',stump:'◍',forge:'▣',tent:'▲',map:'▤',water:'≈',wheel:'◈',tableLamp:'✦'})[gardenShape(name)]??(name.includes('ランプ')?'✦':name.includes('テーブル')?'▰':name.includes('本だな')?'▥':'▧')
+  function editor(preselect){
+    if(mode!=='home'&&mode!=='base')return
+    close();standUp();resetInput()
+    const panel=get('garden-editor')
+    const zone=decorationZone(), room=mode==='home', cols=room?8:12, rows=room?8:14
+    const stock=[...recipes.filter(r=>r.kind==='furniture'||r.kind==='building'),...localFurniture.map(([name])=>({name}))]
+    let draft=state.placed.filter(p=>(p.zone??'base')===zone).map(p=>({...p}))
+    const history=[]
+    const totals={...state.inventory}
+    for(const item of draft)totals[item.name]=(totals[item.name]??0)+1
+    const groups=['くらし・おにわ','あそび・なかま','ぼうけん・しせつ','ギミック・とくべつ']
+    let category=preselect?groups.indexOf(gardenCategory(preselect)):0, layer=preselect?gardenLayer(preselect):'家具', picked=preselect??null, selected=-1, gesture=null, armed=false
+    const original=draft.map(p=>({...p}))
+    const board=get('garden-grid'),palette=get('garden-palette'), controls=get('garden-controls'), note=get('garden-note')
+    const inventory=name=>(totals[name]??0)-draft.filter(p=>p.name===name).length
+    const cell=(p)=>nearestGardenCell(mode,p)
+    const matches=(i,l)=>draft.find(p=>cell(p)===i&&gardenLayer(p.name)===l)
+    const fixed=i=>{
+      const p=gardenPosition(mode,i)
+      return fixedGardenObstacles[mode].some(o=>Math.abs(p.x-o.x)<o.rx&&Math.abs(p.z-o.z)<o.rz)
+    }
+    const surface=i=>matches(i,'家具')?.name==='丸いテーブル'
+    const snapshot=()=>draft.map(p=>({...p}))
+    const saveHistory=snap=>{history.push(snap);if(history.length>30)history.shift()}
+    const removeAt=i=>{
+      const target=matches(i,layer)
+      draft=draft.filter(p=>p!==target&&!(layer==='家具'&&cell(p)===i&&gardenLayer(p.name)==='卓上'))
+    }
+    const tiles=Array.from({length:cols*rows},(_,i)=>{
+      const tile=button('',()=>{
+        if(gesture?.skip)return
+        if(picked){const before=snapshot();if(place(i))saveHistory(before)}
+        selected=i;render()
+      })
+      tile.className='garden-cell';tile.dataset.cell=String(i)
+      return tile
+    })
+    board.style.gridTemplateColumns='repeat('+cols+',1fr)'
+    board.style.gridTemplateRows='repeat('+rows+',1fr)'
+    board.replaceChildren(...tiles)
+    function message(value){note.textContent=value}
+    function place(i){
+      if(!picked||inventory(picked)<1||matches(i,layer)||fixed(i)&&layer!=='床'||layer==='卓上'&&!surface(i))return false
+      draft.push({name:picked,...gardenPosition(mode,i),rotation:0,zone})
+      return true
+    }
+    function move(i,to){
+      const source=matches(i,layer)
+      if(!source||i===to||matches(to,layer)||fixed(to)&&layer!=='床'||layer==='卓上'&&!surface(to))return
+      const position=gardenPosition(mode,to)
+      if(layer==='家具'){
+        const top=matches(i,'卓上')
+        if(top)Object.assign(top,position)
+      }
+      Object.assign(source,position);selected=to
+    }
+    function render(){
+      const stacked=draft.reduce((all,p)=>{
+        const i=cell(p)
+        ;(all[i]??=[]).push(p)
+        return all
+      },{})
+      tiles.forEach((tile,i)=>{
+        tile.textContent=''
+        tile.classList.toggle('fixed',fixed(i))
+        tile.classList.toggle('focused',i===selected)
+        for(const p of stacked[i]??[]){
+          const mark=document.createElement('span')
+          mark.className='garden-object'
+          mark.dataset.layer=gardenLayer(p.name)
+          mark.dataset.shape=gardenShape(p.name)
+          mark.textContent=gardenIcon(p.name)
+          mark.style.transform='rotate('+p.rotation+'rad)'
+          tile.append(mark)
+        }
+        tile.setAttribute('aria-label',(i%cols+1)+'れつ '+(Math.floor(i/cols)+1)+'だん '+(stacked[i]?.map(p=>p.name).join('、')??'あき'))
+      })
+      controls.replaceChildren(
+        tabs(['床タイル','家具','卓上'],['床','家具','卓上'].indexOf(layer),i=>{layer=['床','家具','卓上'][i];picked=null;armed=false;render()}),
+        button('まわす',()=>{
+          const target=matches(selected,layer)
+          if(target){saveHistory(snapshot());target.rotation+=Math.PI/2;render()}
+        },{disabled:!matches(selected,layer)}),
+        button('しまう',()=>{saveHistory(snapshot());removeAt(selected);render()},{disabled:!matches(selected,layer)}))
+      palette.replaceChildren(
+        tabs(groups,category,i=>{category=i;picked=null;armed=false;render()}),
+        panelGrid(stock.filter(p=>(totals[p.name]??0)>0&&gardenCategory(p.name)===groups[category]).map(item=>{
+          const icon=iconTile(item.name,gardenIcon(item.name),'×'+inventory(item.name),()=>{
+            picked=picked===item.name?null:item.name;layer=gardenLayer(item.name);armed=false;render()
+          })
+          icon.setAttribute('aria-pressed',String(picked===item.name))
+          return icon
+        })))
+      get('garden-undo').disabled=!history.length
+      const combos=draft.some(p=>p.name==='水車'&&draft.some(q=>q.name==='小川のタイル'&&Math.hypot(p.x-q.x,p.z-q.z)<2))
+      const title=combos?'水車と 小川が つながった！':picked?picked+' を おく':'かぐを タップ・ドラッグ。床は なぞって おけるよ'
+      message(armed?'もういちど おすと この場所の かぐを 全部しまうよ':title)
+    }
+    const hit=event=>{
+      const tile=document.elementFromPoint(event.clientX,event.clientY)?.closest('[data-cell]')
+      return tile&&board.contains(tile)?Number(tile.dataset.cell):-1
+    }
+    board.onpointerdown=e=>{
+      const i=hit(e)
+      if(i<0||gesture)return
+      e.preventDefault();board.setPointerCapture(e.pointerId)
+      gesture={id:e.pointerId,from:i,last:i,before:snapshot(),paint:Boolean(picked)&&(layer==='床'||picked==='木のさく'),changed:false,skip:false}
+      armed=false;selected=i
+      if(gesture.paint)gesture.changed=place(i)
+      render()
+    }
+    board.onpointermove=e=>{
+      if(!gesture||gesture.id!==e.pointerId)return
+      const i=hit(e)
+      if(i<0||i===gesture.last)return
+      if(gesture.paint){
+        const a=gesture.last,x0=a%cols,y0=Math.floor(a/cols),x1=i%cols,y1=Math.floor(i/cols)
+        const span=Math.max(Math.abs(x1-x0),Math.abs(y1-y0))
+        for(let j=1;j<=span;j++){
+          const x=Math.round(x0+(x1-x0)*j/span),y=Math.round(y0+(y1-y0)*j/span)
+          if(place(y*cols+x))gesture.changed=true
+        }
+      }
+      gesture.last=i;selected=i;render()
+    }
+    board.onpointerup=e=>{
+      if(!gesture||gesture.id!==e.pointerId)return
+      const {from,last,before,paint,changed}=gesture
+      if(!paint){
+        if(matches(from,layer)&&last!==from)move(from,last)
+        else if(picked&&last===from&&!matches(from,layer))place(from)
+      }
+      if(changed||JSON.stringify(draft)!==JSON.stringify(before))saveHistory(before)
+      gesture=null
+      render()
+    }
+    board.onpointercancel=()=>{if(gesture)draft=gesture.before;gesture=null;render()}
+    get('garden-undo').onclick=()=>{if(history.length){draft=history.pop();armed=false;render()}}
+    get('garden-clear').onclick=()=>{
+      if(armed){saveHistory(snapshot());draft=[];selected=-1;armed=false}
+      else armed=true
+      render()
+    }
+    get('garden-done').onclick=()=>{
+      for(const name of Object.keys(totals))state.inventory[name]=inventory(name)
+      for(const p of state.placed.filter(p=>(p.zone??'base')===zone))removeFurniture(p)
+      state.placed=state.placed.filter(p=>(p.zone??'base')!==zone).concat(draft)
+      for(const p of draft)showFurniture(p)
+      if(blockedField(heroAt().x,heroAt().z)){
+        for(let i=0;i<cols*rows;i++){
+          const {x,z}=gardenPosition(mode,i)
+          if(!blockedField(x,z)){set(x,z);break}
+        }
+      }
+      panel.hidden=true;persist();audio.play('find');toast('にわの はいちを ほぞんしたよ')
+    }
+    get('garden-share').onclick=()=>{
+      if(JSON.stringify(draft)!==JSON.stringify(original)){message('かんりょう してから しょうたい しよう');return}
+      panel.hidden=true;sharing()
+    }
+    get('garden-craft').onclick=()=>{
+      if(JSON.stringify(draft)!==JSON.stringify(original)){message('かんりょう してから クラフトを ひらこう');return}
+      panel.hidden=true;craft(2)
+    }
+    panel.hidden=false
+    render()
   }
-  get('build-turn').onclick=()=>{if(selectedFurniture)selectedFurniture.rotation+=Math.PI/2}
-  get('build-cancel').onclick=cancelFurniture
   function interact(){
     if(!ready())return
     if(seated){standUp();return}
-    if(selectedFurniture){
-      const pose=decorationPose()
-      const pending=selectedFurniture
-      if(blockedField(pose.x,pose.z)||!clearTrail(heroAt(),pose)||Math.hypot(pose.x-heroAt().x,pose.z-heroAt().z)<1.25){
-        toast('すこし はなれた ひろい ばしょに おこう');return
-      }
-      const item=pending.previous??{name:pending.name}
-      if(!pending.previous){
-        if(!state.inventory[pending.name])return
-        state.inventory[pending.name]--
-        state.placed.push(item)
-      }
-      Object.assign(item,pose,{rotation:pending.rotation,zone:pending.zone})
-      selectedFurniture=null;art.remove(furnitureGhost);furnitureGhost=null
-      showFurniture(item);persist();toast('かぐを おいたよ！');return
-    }
     if(pending?.fn){pending.fn();return}
     const node=pending
     if(!node||action?.type==='roll')return
@@ -994,13 +1210,14 @@ function startGame({scene,draw,project,portrait}) {
     }
   }
   function travel() {
-    const move=(i,next)=>{selectedFurniture=null;close();if(next==='island')arrival(i);else enter(i,next);persist()}
+    const move=(i,next)=>{close();if(next==='island')arrival(i);else enter(i,next);persist()}
     const current=mode==='base'||mode==='home'?'おうち':get('island').textContent
     const home=iconTile('おうちへ','🏠','もちもの・なかまの じゅんび',()=>move(0,'base'),mode==='base'||mode==='home')
     const destinations=islands.map((i,n)=>iconTile(i.name,['🌷','🎵','💧','🛍️','✨','🏰'][n],
       n>state.unlocked?'まだ いけない':mode==='island'&&n===island?'いま ここ':materialIcons[n]+' '+materials[n],
       ()=>move(n,'island'),n>state.unlocked||mode==='island'&&n===island))
     const unlocked=state.cleared.includes(5)
+    const allClear=islands.every((_,i)=>state.cleared.includes(i))
     const paid=iconTile('ふしぎな 島','⛵','100ベル',()=>{
       open('ふしぎな 島',text('100ベル つかって いきますか？'),button('100ベルで しゅっぱつ',()=>{
         if(state.bells<100)return
@@ -1008,7 +1225,23 @@ function startGame({scene,draw,project,portrait}) {
       },{disabled:state.bells<100}),button('もどる',travel))
     },!unlocked)
     paid.classList.add('paid-trip')
-    open('ふねで おでかけ',text('いま いる ところ　'+current),home,panelGrid(destinations),paid,
+    const mapPanel=document.createElement('div')
+    mapPanel.className='sea-chart'
+    const points=[[21,72],[46,60],[26,42],[59,40],[73,24],[46,13]]
+    const routes=document.createElement('div')
+    routes.className='route-thread'
+    routes.setAttribute('aria-hidden','true')
+    routes.innerHTML='<svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="'+points.map(p=>p.join(',')).join(' ')+'"/></svg>'
+    mapPanel.append(routes)
+    points.forEach(([x,y],i)=>{
+      const point=destinations[i]
+      point.classList.add('sea-island','sea-island-'+i)
+      point.style.setProperty('--sea-x',x+'%')
+      point.style.setProperty('--sea-y',y+'%')
+      mapPanel.append(point)
+    })
+    const supply=iconTile('そざいの島','◆',allClear?'なぞを といて そざいを ひろう':'6つの島を クリアすると いけるよ',()=>move(0,'materials'),!allClear||mode==='materials')
+    open('ふねで おでかけ',text('いま いる ところ　'+current),mapPanel,home,supply,paid,
       panelGrid([iconTile('マグレガーさん','🌱',mode==='secret'?'いま ここ':'ちょうせん',()=>move(5,'secret'),!unlocked||mode==='secret'),
         iconTile(season.boss,'🍂',mode==='season'?'いま ここ':'きせつの ちょうせん',()=>move(0,'season'),!unlocked||mode==='season')]))
   }
@@ -1065,8 +1298,9 @@ function startGame({scene,draw,project,portrait}) {
     control.append(image,label,sub)
     return control
   }
-  function craft(page=0) {
+  function craft(page=0,subcategory=0) {
     const groups=['つよさ','おしゃれ','かぐ']
+    const categories=['くらし・おにわ','あそび・なかま','ぼうけん・しせつ','ギミック・とくべつ']
     const bag=document.createElement('div')
     bag.className='bag-strip'
     materials.forEach((name,i)=>{
@@ -1074,7 +1308,7 @@ function startGame({scene,draw,project,portrait}) {
       item.textContent=materialIcons[i]+' '+name+' '+state.bag[i]
       bag.append(item)
     })
-    const cards=recipes.filter(r=>page===0?r.kind==='gear':page===1?r.kind==='wear':['building','furniture'].includes(r.kind)).map(r=>{
+    const cards=recipes.filter(r=>page===0?r.kind==='gear':page===1?r.kind==='wear':['building','furniture'].includes(r.kind)&&gardenCategory(r.name)===categories[subcategory]).map(r=>{
       const held=state.bag[r.material], owned=state.inventory[r.name]??0
       const ranking=r.kind==='gear', wearable=r.kind==='wear'
       const made=(ranking||wearable)&&owned>0
@@ -1087,21 +1321,21 @@ function startGame({scene,draw,project,portrait}) {
           state.outfit['服']=r.name
           visual(hero,state.weapon,{...state.outfit,...state.override})
         }
-        persist();craft(page);toast(r.name+'が できた！')
+        persist();craft(page,subcategory);toast(r.name+'が できた！')
       },{disabled:!canMake})
-      const icon=ranking?gearIcon(r.rank):r.icon??(r.kind==='building'?'🏠':r.name.includes('ランプ')?'🏮':'🪑')
+      const icon=ranking?gearIcon(r.rank):r.icon??(r.kind==='building'?'🏠':gardenIcon(r.name))
       const detail=made?(ranking?'つよさ Lv.'+r.rank:r.part):materialIcons[r.material]+' '+materials[r.material]+' '+held+' / '+r.cost+(ranking?'  ·  Lv.'+r.rank:wearable?'  ·  '+r.part:'')
       const tile=card(r.name,detail,icon,null,make)
       if(canMake)tile.classList.add('available')
       if(!ranking&&!wearable&&owned>0)tile.append(button(owned+'こ · おく',()=>{
         if(mode!=='base'&&mode!=='home'){toast('おうちで おけるよ');return}
-        beginFurniture(r.name)
+        editor(r.name)
       }))
       return tile
     })
     const grid=panelGrid(cards)
     grid.classList.add('craft-grid')
-    open('クラフト',tabs(groups,page,craft),bag,
+    open('クラフト',tabs(groups,page,craft),...(page===2?[tabs(categories,subcategory,i=>craft(2,i))]:[]),bag,
       ...(page===0?[text('いまの つよさ Lv.'+state.gear+'　ようふくは「そうび」で えらべるよ')]:[]),grid)
   }
   function shop(page=0,local=null) {
@@ -1375,7 +1609,7 @@ function startGame({scene,draw,project,portrait}) {
     shortcuts.classList.add('main-menu-grid')
     open('メニュー',shortcuts,iconTile('ほかのしまへ',menuIcon('travel'),'ふねで おでかけ',travel))
   }
-  get('home-create').onclick=()=>{if(ready()&&(mode==='base'||mode==='home'))decor()}
+  get('home-create').onclick=()=>{if(ready()&&(mode==='base'||mode==='home'))editor()}
   get('interact').onclick=interact
   const flickPanel=get('skill-flick')
   function cancelFlick(){
@@ -1653,7 +1887,7 @@ function startGame({scene,draw,project,portrait}) {
   }
   const attackNames={pulse:'衝撃波',leap:'ジャンプ',line:'直線攻撃',cross:'十字攻撃',dash:'突進',triple:'三連撃'}
   function hud() {
-    get('island').textContent=({visit:'ともだちの にわ',base:'おうちの にわ',home:'おうちの なか',deep:'海のそこ',hidden:'ひみつの どうくつ',secret:'マグレガーさんの にわ',season:season.name+'の島',voyage:'ふしぎな島'})[mode]??islands[island].name
+    get('island').textContent=({materials:'そざいの島',visit:'ともだちの にわ',base:'おうちの にわ',home:'おうちの なか',deep:'海のそこ',hidden:'ひみつの どうくつ',secret:'マグレガーさんの にわ',season:season.name+'の島',voyage:'ふしぎな島'})[mode]??islands[island].name
     get('rank').textContent='Lv.'+state.level+'　◇ '+state.bells+' ベル'
     get('hp').max=MAX_HP(state.level);get('hp').value=state.hp
     get('charge').value=state.charge
@@ -1666,11 +1900,10 @@ function startGame({scene,draw,project,portrait}) {
     const weaponArt=weaponIcon(state.weapon,state.gear)
     setIcon(get('held-weapon'),weaponKey,weaponArt)
     setIcon(get('held-skill'),'skill:'+state.skill,techniqueIcon(state.skill))
-    get('home-create').hidden=(mode!=='base'&&mode!=='home')||Boolean(selectedFurniture)
-    get('build-tools').hidden=!selectedFurniture
-    get('interact').disabled=!seated&&!pending&&!selectedFurniture
+    get('home-create').hidden=(mode!=='base'&&mode!=='home')
+    get('interact').disabled=!seated&&!pending
     const interact=get('interact').querySelector?.('.command-label')
-    if(interact)interact.textContent=seated?'たつ':selectedFurniture?'ここに おく':pending?.name??(pending?.id===0?'木を きる':pending?.id===1?'石を ひろう':pending?'鉱石を ほる':'しらべる')
+    if(interact)interact.textContent=seated?'たつ':pending?.name??(pending?.id===0?'木を きる':pending?.id===1?'石を ひろう':pending?'鉱石を ほる':'しらべる')
     mapDraw()
   }
   function advance(dt) {
@@ -1793,7 +2026,7 @@ function startGame({scene,draw,project,portrait}) {
       if(e.zone){e.model.body.scale.y*=.78+Math.sin(e.lap*10)*.07;e.model.body.rotation.x=-.25}
       if(e.recoil>0)e.model.body.rotation.x=-e.recoil*1.6
     }
-    if(state.hp<=0){defeat(state);selectedFurniture=null;enter(0,'base');persist();toast('おうちで げんきに なったよ');return}
+    if(state.hp<=0){defeat(state);enter(0,'base');persist();toast('おうちで げんきに なったよ');return}
     for(let i=shots.length-1;i>=0;i--){
       const q=shots[i],target=q.enemy?.model.root.position??q.target
       q.t+=dt
@@ -1894,11 +2127,7 @@ function startGame({scene,draw,project,portrait}) {
         showSkillField(cast)
       }
     }
-    if(furnitureGhost&&selectedFurniture){
-      const p=decorationPose()
-      furnitureGhost.position.set(p.x,ground(p.x,p.z),p.z)
-      furnitureGhost.rotation.y=selectedFurniture.rotation
-    }
+    for(const {model} of placedViews.values())if(model.userData.wheel&&model.userData.spinUntil>clock)model.userData.wheel.rotation.z+=dt*4
     if(playerRing){
       const p=heroAt()
       playerRing.position.set(p.x,ground(p.x,p.z)+.034,p.z)

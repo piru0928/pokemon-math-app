@@ -750,6 +750,60 @@ export function furniture(parent,name,x,z,color=0xf0a879) {
     block(p,0x725c47,-.03,1.01,.14,.62,.048,.02)
     block(p,0x725c47,-.13,.85,.14,.41,.048,.02)
     for(const side of [-1,1])oval(p,0xaf8250,side*.46,1.06,.142,.029)
+  }else if(name==='飛び石'){
+    shadow(p,.33)
+    oval(p,0x9a93a0,0,.046,0,.66,.062,.61)
+    oval(p,0xc4b8b8,.08,.088,0,.51,.026,.51)
+  }else if(name==='小川のタイル'){
+    block(p,0x4f9cba,0,.028,0,1.65,.056,1.12)
+    for(const sign of [-1,1])block(p,0x87d1d6,0,.073,sign*.27,1.5,.018,.047)
+  }else if(name==='木のさく'){
+    for(const side of [-1,1])block(p,0x89533f,side*.62,.36,0,.13,.72,.18)
+    block(p,0xb58156,0,.29,0,1.65,.11,.12)
+    block(p,0xb58156,0,.54,0,1.65,.12,.12)
+  }else if(name==='小さな畑'){
+    block(p,0xa67952,0,.095,0,1.4,.19,1.3)
+    for(let i=0;i<3;i++)block(p,0x775443,(i-1)*.42,.198,0,.34,.05,1.18)
+    for(let i=0;i<5;i++)oval(p,0x75a654,(i%3-1)*.44,.31,(Math.floor(i/3)-.5)*.56,.16,.13,.14)
+  }else if(name==='庭のポンプ'){
+    sculpt(p,cylinder,0x809194,0,.34,0,.20,.66,.20)
+    block(p,0x648693,.18,.59,0,.45,.10,.13)
+    block(p,0xa77251,-.16,.77,0,.48,.09,.12).rotation.z=.48
+  }else if(name==='鳥の水浴び場'){
+    sculpt(p,cylinder,0xb6a69b,0,.25,0,.20,.50,.20)
+    oval(p,0x8a9392,0,.48,0,.53,.14,.49)
+    oval(p,0x7abec5,0,.56,0,.435,.05,.403)
+  }else if(name==='ピクニックの切り株'){
+    sculpt(p,cylinder,0x9f6944,0,.24,0,.47,.46,.47)
+    oval(p,0xd4a368,0,.478,0,.37,.041,.37)
+  }else if(name==='精錬炉'){
+    block(p,0x677577,0,.32,0,.95,.62,.82)
+    oval(p,0x8a7a70,0,.68,0,.465,.37,.4)
+    block(p,0x443b40,0,.36,.42,.59,.33,.06)
+    for(let i=0;i<3;i++)prism(p,[0xffa664,0xffd688,0xe87b57][i],(i-1)*.14,.34,.46,.12,.20,.07)
+  }else if(name==='休息のテント'){
+    prism(p,0xe0a77a,0,.56,0,1.12,1.12,.9)
+    oval(p,0x806555,0,.25,.52,.38,.33,.06)
+    block(p,0xe4cb9a,0,.12,.59,.66,.06,.48)
+  }else if(name==='航海の地図台'){
+    block(p,0x94674e,0,.41,0,.63,.81,.56)
+    block(p,0x7da4a5,0,.83,0,1.23,.13,.83)
+    for(let i=0;i<4;i++)oval(p,0xd2c78e,(i%2-.5)*.63,.91,(Math.floor(i/2)-.5)*.43,.14,.038,.11)
+  }else if(name==='水車'){
+    block(p,0xa77a54,0,.55,-.3,.94,1.1,.26)
+    const wheel=joint(p,0,.7,.03)
+    p.userData.wheel=wheel
+    const rim=new T.TorusGeometry(.42,.049,8,24)
+    sculpt(wheel,rim,0x846344,0,0,0,1,1,1)
+    for(let i=0;i<6;i++)block(wheel,0xc89b62,0,0,0,.057,.83,.06).rotation.z=i*Math.PI/6
+  }else if(name==='卓上ランタン'){
+    block(p,0x665752,0,.06,0,.23,.1,.22)
+    const bulb=oval(p,0xffdc88,0,.18,0,.106,.13,.10)
+    p.userData.bulb=bulb
+    const lamp=new T.PointLight(0xffcb74,3.5,2.6,2)
+    lamp.position.y=.21;p.add(lamp);p.userData.glow=lamp
+    lightFurniture(p,true)
+    sculpt(p,cone,0x70605a,0,.34,0,.17,.16,.16)
   }else if(name==='丸いテーブル'){
     sculpt(p,cylinder,0xc78357,0,.65,0,.72,.13,.72)
     sculpt(p,cylinder,0x86563c,0,.33,0,.14,.62,.14)

@@ -9,7 +9,7 @@
   <script type="module" src="./src/game.mjs"></script>
 </head>
 <body>
-<main id="game" data-story-art="./story/scenes.webp" data-story-extra="./story/chapters.webp" data-story-aftermath="./story/aftermath.webp" data-story-duel="./story/duels.webp">
+<main id="game" data-story-art="./story/scenes.webp" data-story-extra="./story/chapters.webp" data-story-aftermath="./story/aftermath.webp" data-story-duel="./story/duels.webp" data-story-river="./story/river.webp">
   <canvas id="world" aria-label="クラフトの森の3Dマップ"></canvas>
   <div id="fx" aria-hidden="true"></div>
   <aside id="cutin" aria-hidden="true" hidden><div id="cutin-portrait"></div><div><small>ひっさつわざ</small><span></span></div></aside>
@@ -36,7 +36,7 @@
     <div class="start-panel">
       <p id="loading">森を じゅんびしています…</p>
       <div id="slot-list" class="slot-list"></div>
-      <small>絵本の森 · ver 0.1.22</small>
+      <small>絵本の森 · ver 0.1.23</small>
     </div>
   </section>
   <section id="buttons" aria-label="ゲーム操作" hidden>
@@ -61,9 +61,16 @@
       </div>
     </div>
     <button id="home-create" type="button" hidden>おうちクリエイト</button>
-    <div id="build-tools" hidden><button id="build-turn" type="button">まわす</button><button id="build-cancel" type="button">やめる</button></div>
     <div id="skill-flick" aria-hidden="true" hidden></div>
     <div id="joy" aria-hidden="true" hidden><div id="knob"></div></div>
+  </section>
+  <section id="garden-editor" aria-label="おうちクリエイト" hidden>
+    <header><strong>おうちクリエイト</strong><div><button id="garden-undo" type="button">1つもどす</button><button id="garden-clear" type="button">全かたづけ</button><button id="garden-done" type="button">かんりょう</button></div></header>
+    <div id="garden-note" aria-live="polite"></div>
+    <div id="garden-grid" aria-label="にわの マス"></div>
+    <div id="garden-controls"></div>
+    <div id="garden-palette"></div>
+    <footer><button id="garden-craft" type="button">クラフト</button><button id="garden-share" type="button">にわの しょうたい</button></footer>
   </section>
   <dialog id="menu">
     <header><h2 id="menu-title"></h2><button id="menu-close" type="button" aria-label="とじる">×</button></header>

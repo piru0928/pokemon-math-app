@@ -326,3 +326,20 @@ test('a lit lamp casts light and an unlit lamp has no light source',()=>{
   assert.equal(lamp.userData.glow.visible,true)
   assert.ok(lamp.userData.bulb.material.emissiveIntensity>0)
 })
+
+test('garden positions round trip on both grids and keep three layers separate',async()=>{
+  const {gardenPosition,nearestGardenCell,gardenLayer}=await import('../src/world.mjs')
+  for(const [mode,count] of [['base',168],['home',64]]){
+    for(let i=0;i<count;i++)assert.equal(nearestGardenCell(mode,gardenPosition(mode,i)),i)
+  }
+  assert.deepEqual(['飛び石','丸いテーブル','卓上ランタン'].map(gardenLayer),['床','家具','卓上'])
+})
+
+test('materials island rotates puzzle forms and creates solvable rounds',async()=>{
+  const {materialsTrial,puzzleSolved}=await import('../src/world.mjs')
+  const [sum,order,pipes]=[0,1,2].map(i=>materialsTrial(0,i,()=>.42))
+  assert.deepEqual([sum.type,order.type,pipes.type],['sum','order','pipes'])
+  const pairs=sum.tokens.flatMap((_,a)=>sum.tokens.map((_,b)=>[a,b])).filter(([a,b])=>a<b)
+  assert.ok(pairs.some(pair=>puzzleSolved(sum,pair)))
+  for(const trial of [order,pipes])assert.ok(puzzleSolved(trial,trial.solution))
+})
