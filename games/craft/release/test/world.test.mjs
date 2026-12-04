@@ -343,7 +343,22 @@ test('materials island rotates puzzle forms and creates solvable rounds',async()
   assert.ok(pairs.some(pair=>puzzleSolved(sum,pair)))
   assert.equal(new Set(order.layout).size,4)
   assert.equal(order.icons.length,4)
-  assert.ok(order.hint.includes(order.tokens[order.solution[0]]))
+  assert.match(order.hint,/すぐ 右/)
   assert.equal(puzzleSolved(order,order.layout),false)
   for(const trial of [order,pipes])assert.ok(puzzleSolved(trial,trial.solution))
+})
+
+test('gold mirrors are initially unsolved and every target tile can rotate into a connected route',async()=>{
+  const {hiddenLight,trialVariant,puzzleSolved,rotatePipe}=await import('../src/world.mjs')
+  for(let seed=0;seed<96;seed++){
+    let n=seed
+    const random=()=>((n=(n*1664525+1013904223)>>>0)/2**32)
+    const trial=trialVariant(hiddenLight,seed,random)
+    assert.equal(puzzleSolved(trial,trial.layout),false)
+    assert.ok(trial.layout.every((mask,i)=>{
+      const a=rotatePipe(mask), b=rotatePipe(a), c=rotatePipe(b)
+      return [mask,a,b,c].includes(trial.solution[i])
+    }))
+    assert.equal(puzzleSolved(trial,trial.solution),true)
+  }
 })

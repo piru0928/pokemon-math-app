@@ -38,7 +38,7 @@ for(const prefix of ['island','boss'])for(let i=0;i<6;i++){
 const storyArt=await readFile(new URL('../story/scenes.webp',import.meta.url))
 output=output.replace('data-score-assets=""',"data-score-assets='"+JSON.stringify(scores)+"'")
   .replace('./story/scenes.webp','data:image/webp;base64,'+storyArt.toString('base64'))
-for(const name of ['chapters','aftermath','duels','river','voyages']){
+for(const name of ['chapters','aftermath','duels','river','voyages','rescue']){
   const extra=await readFile(new URL('../story/'+name+'.webp',import.meta.url))
   output=output.replace('./story/'+name+'.webp','data:image/webp;base64,'+extra.toString('base64'))
 }

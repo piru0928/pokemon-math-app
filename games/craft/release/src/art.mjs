@@ -1116,11 +1116,11 @@ export function view(canvas) {
       const follow=1-overview
       if(overview>0){
         const framingHeight=Math.max(34,17/Math.max(.24,camera.aspect))
-        point.set(point.x*follow-1.4*overview,point.y*follow+framingHeight*overview,point.z*follow+(3+framingHeight*.42)*overview)
+        point.set(point.x*follow+x*overview,point.y*follow+framingHeight*overview,point.z*follow+(z+framingHeight*.42)*overview)
       }
       if(overview===1)camera.position.copy(point)
       else camera.position.lerp(point,Math.min(1,dt*6))
-      camera.lookAt((x-(garden>=0?1.05:Math.sin(angle)*3.7))*follow-1.4*overview,y*follow,(z-(title?1.2:garden>=0?5:Math.cos(angle)*3.7))*follow-2*overview)
+      camera.lookAt(garden>=0?x:(x-Math.sin(angle)*3.7)*follow,y,garden>=0?z-.65:z-(title?1.2:Math.cos(angle)*3.7))
     }
     if(actor)actor.visible=!first
     const oldFog=scene.fog

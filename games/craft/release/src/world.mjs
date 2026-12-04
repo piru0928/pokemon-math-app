@@ -204,7 +204,7 @@ export const storyPuzzles=[
   {title:'こだまの 鐘',type:'memory',instruction:'鐘の順番を おぼえて、同じ順番で ならそう。',hint:'低い音・高い音・中くらいの音・低い音 の順。',tokens:['ド','ミ','ソ'],solution:[0,2,1,0]},
   {title:'潮の 水路',type:'pipes',instruction:'管を タップして 回そう。左の水源から 右の出口へ 水を とどけよう。',hint:'左上から 右へ進み、右はしの列を 下ってみよう。',width:3,source:0,exit:8,layout:[5,10,3,3,12,5,10,9,3]},
   {title:'市場の てんびん',type:'balance',instruction:'4つの にもつを ぜんぶ つかい、ひだりも みぎも 12 に しよう。みぎには はじめから 4 の おもりが あるよ。',hint:'ひだりに 7 と 5、みぎに のこりを のせよう。',tokens:[7,5,5,3],target:12,base:4,all:true},
-  {title:'金庫の ならべかえ',type:'order',instruction:'5つの こうせきを ならべよう。金は いちばん ひだり。鉄は 石の すぐ みぎ。ダイヤは 鉄の すぐ みぎ。虹は ダイヤより みぎ。',hint:'石・鉄・ダイヤを ひとつの かたまりに してみよう。',tokens:['虹','鉄','金','石','ダイヤ'],solution:[2,3,1,4,0]},
+  {title:'金庫の ならべかえ',type:'order',theme:'vault',instruction:'5つの こうせきを ならべよう。\n・金は いちばん 左。\n・鉄は 石の すぐ 右。\n・ダイヤは 鉄の すぐ 右。\n・虹は いちばん 右。',hint:'いちばん 左と いちばん 右を きめてから、まんなかの 3つを ならべよう。',tokens:['虹','鉄','金','石','ダイヤ'],solution:[2,3,1,4,0]},
   {title:'王城の 光の配線',type:'pipes',instruction:'左の光を 右の扉まで つなごう。枝分かれには まぎらわしい道も あるよ。',hint:'入口のすぐ右で下がり、下から 2段目で右へ、3列目で上へ向かう道を さがそう。',width:4,source:0,exit:7,layout:[5,3,13,5,3,10,6,5,6,3,12,7,12,5,9,6]}
 ]
 export const rotatePipe=mask=>((mask<<1)&15)|(mask>>3)
@@ -257,8 +257,8 @@ export const islandStory = [
   {
     chapter:'{第|だい}1{章|しょう}　{花畑|はなばたけ}の やくそく',
     island:'はじまりの{島|しま}', boss:'スライム{王|おう}',
-    arrival:'ある{朝|あさ}、{海|うみ}の 6つの あかりが きえた。{妹|いもうと}たちの {船|ふね}も、きりの むこうへ。\n\nピーターは {花畑|はなばたけ}で、{青|あお}い リボンと、どろだらけの かんむりを みつけた。',
-    trial:'ベンジャミンの {手紙|てがみ}だ。「ぼくたちは ぶじだよ。でも {王|おう}さまの {村|むら}には、お{水|みず}が なくて こまってる」',
+    arrival:'ある{朝|あさ}、{海|うみ}の 6つの あかりが きえた。{妹|いもうと}たちの {船|ふね}は、きりの むこうへ。\n{花畑|はなばたけ}で {青|あお}い リボンと どろだらけの かんむりを {見|み}つけた ピーターは、やくそくを {思|おも}いだした。「また この {花畑|はなばたけ}で {会|あ}おうね」',
+    trial:'あしあとの {先|さき}には、ベンジャミンの {手紙|てがみ}が あった。「{妹|いもうと}たちは {船|ふね}で {待|ま}ってるよ。でも {川|かわ}の {水|みず}が ふえて、{船|ふね}も {村|むら}も あぶない。{水門|すいもん}へ いそいで！」',
     reason:'「むこうの {町|まち}が {水|みず}の もんを しめた。あかりを けせば、{町|まち}の {人|ひと}も わしらの こまりごとに {気|き}づくと {思|おも}ったんだ」\n\nピーターは {水|みず}の もんを さがすと やくそくした。でも {王|おう}さまは、まだ {船|ふね}を かえして くれない。',
     ending:'{王|おう}さまは {妹|いもうと}たちを {船|ふね}に のせた。「{水|みず}の もんを あける {歌|うた}が ある。まずは {歌|うた}の {島|しま}へ いくんだ」'
   },{
@@ -340,6 +340,13 @@ export function shuffled(values,random=Math.random) {
   }
   return copy
 }
+export const hiddenLight={title:'ひみつの ひかりの みち',type:'pipes',theme:'mirror',width:4}
+export function unsolvedOrder(solution,random=Math.random){
+  const layout=shuffled(solution,random)
+  if(layout.every((token,i)=>token===solution[i]))layout.push(layout.shift())
+  return layout
+}
+
 const lightPaths=[[0,1,5,6,10,11],[4,5,1,2,6,7],[8,9,10,6,5,1,2,3],[12,13,9,10,14,15]]
 export function lightTrial(original,attempt,random=Math.random){
   const route=lightPaths[attempt%lightPaths.length]
@@ -358,12 +365,13 @@ export function lightTrial(original,attempt,random=Math.random){
   const trial={...original,source:route[0],exit:route.at(-1),layout,solution,
     instruction:'「入口」と「出口」を さがして、いたを まわして 光を つなごう。',
     hint:'入口と出口の だんが ちがうときは、まがった いたを さがそう。'}
-  while(puzzleSolved(trial,layout))layout[trial.source]=rotatePipe(layout[trial.source])
+  if(puzzleSolved(trial,layout))layout[trial.source]=rotatePipe(layout[trial.source])
   return trial
 }
 export function trialVariant(original,attempt,random=Math.random){
   const n=attempt%3
-  if(original===storyPuzzles[5])return lightTrial(original,attempt,random)
+  if(original===storyPuzzles[5]||original===hiddenLight)return lightTrial(original,attempt,random)
+  if(original.theme==='vault')return {...original,layout:unsolvedOrder(original.solution,random)}
   if(original.title==='しまの しるし'){
     if(n===1)original={...original,type:'order',tokens:['かね','にじ','はな','みず'],solution:[2,0,3,1],
       instruction:'けいじばんの ことば：はなが さいた。かねが なった。みずが ながれ、にじが でた。ことばの じゅんに ならべよう。'}
@@ -412,8 +420,8 @@ localWear.forEach(([name,part])=>{wearParts[name]=part})
 
 const chapterBridges=[
   {
-    before:'リボンは {妹|いもうと}の ものだ。ピーターが ひろうと、ぬれた {土|つち}に ちいさな あしあとが みえた。\n\n「きっと ちかくに いる」ピーターは リボンを ポケットに いれ、あしあとを たどった。',
-    after:'{船|ふね}が きりを ぬけると、とおくで かねが なった。ところが、いつもの {歌|うた}は とちゅうで とぎれた。\n\nピーターは {水|みず}の もんの ことを たずねるため、かねの {島|しま}へ かじを とった。'
+    before:'{青|あお}い リボンは {妹|いもうと}の ものだ。ぬれた {土|つち}には、ちいさな あしあとが {川|かわ}の ほうへ つづいていた。ピーターは リボンを にぎりしめた。「きっと ちかくに いる！」',
+    after:'{船|ふね}が きりを ぬけると、とおくで かねが なった。{王|おう}さまが くちずさんだ {歌|うた}は、また とちゅうで とぎれた。\nピーターは {青|あお}い リボンを {妹|いもうと}に かえした。{王|おう}さまも {船|ふね}に のり、{歌|うた}の つづきを さがしに、ふたりで かねの {島|しま}へ かじを とった。'
   },
   {
     before:'{港|みなと}で {歌|うた}を くちずさむと、とおくの なやから おなじ {音|おと}が かえってきた。\n\n「あの {音|おと}なら、つづきを しっているかも」ピーターは {耳|みみ}を すませて {坂|さか}を のぼった。',
@@ -439,10 +447,10 @@ const chapterBridges=[
 
 const turningPoints=[
   [
-    'あらしで {川|かわ}が ふくらんだ。{王|おう}さまは {水|みず}の いたを おさえたまま、「{船|ふね}は わたせぬ」と いう。このままでは、{船|ふね}も {妹|いもうと}たちも ながされる！',
-    'ピーターが いたに {手|て}を かけると、{王|おう}さまは たいあたりした。{船|ふね}を とめるには、{王|おう}さまを いたから はなすしか ない。',
-    '{王|おう}さまは ころび、{手|て}から いたが はなれた。ピーターは かんむりより {先|さき}に、ながれそうな {王|おう}さまの {手|て}を つかんだ。',
-    '「わしも たすけるのか」と {王|おう}さま。ふたりで {水|みず}ぐるまを まわすと、{船|ふね}が {岸|きし}に よった。「すまなかった。みんなで もんを あける {歌|うた}を さがそう」'
+    'あらしで {川|かわ}が ふくらんだ。ピーターは {王|おう}さまに かんむりを かえした。{王|おう}さまは {村|むら}に {水|みず}が あふれないよう、{水門|すいもん}の いたを おさえている。でも、{水|みず}の にげみちが ない。このままじゃ {妹|いもうと}たちの {船|ふね}が ながされる！',
+    '「{水|みず}の にげみちを あけよう！」ピーターが いたに {手|て}を かけると、{王|おう}さまが たいあたりした。{船|ふね}が おおきく ゆれる。「{妹|いもうと}たちを たすけるんだ！」ピーターは {王|おう}さまに たちむかった。',
+    '{王|おう}さまが すべり、{川|かわ}に おちた。かんむりも {岸|きし}に ころがる。ピーターは かんむりには {目|め}も くれず、{王|おう}さまの {手|て}を つかんだ。すぐ そばに、はずれた {水|みず}ぐるまの とってが おちていた。',
+    'ふたりで とってを はめ、{水|みず}ぐるまを まわした。{水|みず}が わきの {道|みち}へ ぬけ、{船|ふね}が {岸|きし}に よった。「すまなかった。{水門|すいもん}を ひらく {歌|うた}が あるのに、つづきを わすれて しまったんだ」{王|おう}さまは、はじめの ひとふしを うたった。'
   ],[
     'サミュエルは「また むらが わすれられる」と かねに のぼる。ひびの はいった かねを ならせば、{岩|いわ}が おちて、たにへの {道|みち}まで ふさいでしまう。',
     '「やめて！」ピーターは ひもを おさえる。サミュエルは オルゴールを だいて {飛|と}びかかってきた。かねが なる {前|まえ}に とめなきゃ。',
@@ -481,7 +489,7 @@ export function storyChapterPages(index){
     arrival:[{text:story.arrival,art:art[0]},{text:more.before,art:frame}],
     clue:[{text:story.trial,art:art[1]}],
     dialogue:[{text:reason,art:art[2]},{text:decision,art:index===0?55:48+index}],
-    ending:[{text:reaction,art:frame+1},{text:reunion,art:frame+2},{text:more.after.replace('\n\n','\n'),art:frame+3}]
+    ending:[{text:reaction,art:index===0?56:frame+1},{text:reunion,art:index===0?57:frame+2},{text:more.after.replace('\n\n','\n'),art:frame+3}]
   }
 }
 
@@ -553,12 +561,12 @@ export function materialsTrial(station,r,random=Math.random){
   if(index===1){
     const tokens=shuffled(['木のいし','海のいし','山のいし','森のいし'],random)
     const solution=[0,1,2,3].map((_,i)=>(i+r)%4)
-    const layout=shuffled([0,1,2,3],random)
-    if(layout.every((token,i)=>token===solution[i]))layout.push(layout.shift())
-    return {title:'そざいの ならび',type:'order',tokens,solution,layout,
+    const layout=unsolvedOrder(solution,random)
+    const [first,second,third,fourth]=solution.map(i=>tokens[i])
+    return {title:'そざいの ならび',type:'order',tokens,solution,layout,theme:'stones',
       icons:tokens.map(name=>({'木のいし':'🪵','海のいし':'🐚','山のいし':'⛰️','森のいし':'🌲'})[name]),
-      hint:'さいしょは「'+tokens[solution[0]]+'」。左から 右へ、ふだの じゅんに ならべよう。',
-      instruction:'いしを ふだに かいてある じゅんに ならべよう。\n'+solution.map(i=>tokens[i]).join('、')}
+      hint:'すぐ 右の 2つは、あいだを あけずに ならべよう。',
+      instruction:'手がかりから 4つの いしを ならべよう。\n・'+first+'は いちばん 左。\n・'+third+'は '+second+'の すぐ 右。\n・'+fourth+'は '+third+'より 右。'}
   }
   return lightTrial({...storyPuzzles[5],title:'そざいの みずみち'},r+station,random)
 }

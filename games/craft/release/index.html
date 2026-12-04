@@ -9,7 +9,7 @@
   <script type="module" src="./src/game.mjs"></script>
 </head>
 <body>
-<main id="game" data-story-art="./story/scenes.webp" data-story-extra="./story/chapters.webp" data-story-aftermath="./story/aftermath.webp" data-story-duel="./story/duels.webp" data-story-river="./story/river.webp">
+<main id="game" data-story-art="./story/scenes.webp" data-story-extra="./story/chapters.webp" data-story-aftermath="./story/aftermath.webp" data-story-duel="./story/duels.webp" data-story-rescue="./story/rescue.webp" data-story-river="./story/river.webp">
   <canvas id="world" aria-label="クラフトの森の3Dマップ"></canvas>
   <div id="fx" aria-hidden="true"></div>
   <aside id="cutin" aria-hidden="true" hidden><div id="cutin-portrait"></div><div><small>ひっさつわざ</small><span></span></div></aside>
@@ -36,7 +36,7 @@
     <div class="start-panel">
       <p id="loading">森を じゅんびしています…</p>
       <div id="slot-list" class="slot-list"></div>
-      <small>絵本の森 · ver 0.1.25</small>
+      <small>絵本の森 · ver 0.1.26</small>
     </div>
   </section>
   <section id="buttons" aria-label="ゲーム操作" hidden>
@@ -61,7 +61,7 @@
       </div>
     </div>
     <button id="garden-time" type="button" hidden>☀ ひる</button>
-    <div id="garden-life" aria-hidden="true" hidden></div>
+    <div id="garden-life" hidden></div>
     <button id="home-create" type="button" hidden>おうちクリエイト</button>
     <div id="skill-flick" aria-hidden="true" hidden></div>
     <div id="joy" aria-hidden="true" hidden><div id="knob"></div></div>

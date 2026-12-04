@@ -2,7 +2,7 @@ import {weaponIcon,techniqueIcon,gearIcon,menuIcon,setIcon} from './icons.mjs'
 import {bookArt} from './book-art.mjs'
 import * as art from './art.mjs'
 import {soundEngine} from './audio.mjs'
-import {normalDamage,specialDamage,chargePerHit,terrainHeight,bossDamage,skillArea,skillHits,bossProfiles,islandStory,storyChapterPages,gardenCatalog,gardenLayer,gardenShape,gardenCategory,gardenPosition,nearestGardenCell,fixedGardenObstacles,materialsTrial,houseShare,readHouseShare,islandMazes,mazeWalls,blocksStep,storyPuzzles,islandClues,rotatePipe,pipeReach,puzzleSolved,trialVariant,trails,islands,materials,friends,skills,slots,recipes,shopWear,craftWear,localWear,localFurniture,seasonAt,seasons,pets,petTraits,petGrowth,trainPet,bonuses,collectionSize,collectionEntries,discoveries,wearParts,patterns,insideAttack,claim,record,MAX_HP,defense,power,clamp,defeat,deposit,gainXP,rollVoyage,awardEgg,walkEggs} from './world.mjs'
+import {normalDamage,specialDamage,chargePerHit,terrainHeight,bossDamage,skillArea,skillHits,bossProfiles,islandStory,storyChapterPages,gardenCatalog,gardenLayer,gardenShape,gardenCategory,gardenPosition,nearestGardenCell,fixedGardenObstacles,materialsTrial,houseShare,readHouseShare,islandMazes,mazeWalls,blocksStep,storyPuzzles,hiddenLight,unsolvedOrder,islandClues,rotatePipe,pipeReach,puzzleSolved,trialVariant,trails,islands,materials,friends,skills,slots,recipes,shopWear,craftWear,localWear,localFurniture,seasonAt,seasons,pets,petTraits,petGrowth,trainPet,bonuses,collectionSize,collectionEntries,discoveries,wearParts,patterns,insideAttack,claim,record,MAX_HP,defense,power,clamp,defeat,deposit,gainXP,rollVoyage,awardEgg,walkEggs} from './world.mjs'
 import {fresh,load,save,eraseSlot} from './save.mjs'
 
 const get=id=>document.getElementById(id)
@@ -131,14 +131,14 @@ function startGame({scene,draw,project,portrait}) {
     node.classList.add('storybook-panel')
     const attrs=get('game').dataset
     const [url,cell,cols,rows]=i<12?[attrs.storyArt,i,3,4]:i<24?[attrs.storyExtra,i-12,3,4]:
-      i<48?[attrs.storyAftermath,i-24,4,6]:i<54?[attrs.storyDuel,i-48,3,2]:[attrs.storyRiver,i-54,1,2]
+      i<48?[attrs.storyAftermath,i-24,4,6]:i<54?[attrs.storyDuel,i-48,3,2]:i<56?[attrs.storyRiver,i-54,1,2]:[attrs.storyRescue,i-56,1,2]
     node.style.backgroundImage='url("'+url+'")'
     node.dataset.artShape=i>=48&&i<54?'square':'wide'
     node.style.aspectRatio=i<24?'16 / 9':i<48?'9 / 4':i<54?'1 / 1':'16 / 9'
     node.style.backgroundSize=(100*cols)+'% '+(100*rows)+'%'
     node.style.backgroundPosition=(cols===1?0:(cell%cols)*100/(cols-1))+'% '+Math.floor(cell/cols)*100/(rows-1)+'%'
     node.setAttribute?.('role','img')
-    node.setAttribute?.('aria-label',sceneCaptions[i]??({54:'増水した川で、スライム王が水門の板を押さえている',55:'水門の板に手を伸ばしたピーターを、スライム王が体当たりで止める'}[i])??(i>=48?'ピーターが 島を 守るため 対決を 決める場面':['島を たんけんする ピーター','対決を終えた 島のまもり手','ピーターと まもり手の 仲なおり','つぎの旅へ 向かう ピーター'][(i-24)%4]))
+    node.setAttribute?.('aria-label',sceneCaptions[i]??({54:'増水した川で、スライム王が水門の板を押さえている',55:'水門の板に手を伸ばしたピーターを、スライム王が体当たりで止める',56:'ピーターが急流の中のスライム王の手をつかむ',57:'ピーターとスライム王が同じ取っ手で水車を回す'}[i])??(i>=48?'ピーターが 島を 守るため 対決を 決める場面':['島を たんけんする ピーター','対決を終えた 島のまもり手','ピーターと まもり手の 仲なおり','つぎの旅へ 向かう ピーター'][(i-24)%4]))
     return node
   }
   function storyText(node,value) {
@@ -348,6 +348,7 @@ function startGame({scene,draw,project,portrait}) {
       recognizeGarden()
       marker('にわの しょうたい',-4,10,sharing,'看板')
       house(-4,5)
+      for(const model of area.children)if(model.userData.resource===0&&model.position.z>-12)nodes.push({id:0,model,until:0})
       return
     }
     if(['deep','hidden','secret','season','voyage'].includes(next)) {
@@ -475,7 +476,8 @@ function startGame({scene,draw,project,portrait}) {
     state.trialAttempts[original.title]=attempt+1
     persist()
     const trial=fixed?original:trialVariant(original,attempt)
-    let selected=-1
+    let selected=-1, turned=-1, swapped=[]
+    const vault=trial.theme==='vault', mirrors=trial.theme==='mirror'
     const mine=original.title==='こうざんの あかり'
     const signal=index=>{
       const lamp=document.createElement('span')
@@ -492,8 +494,29 @@ function startGame({scene,draw,project,portrait}) {
       row.append(...items)
       return row
     }
+    function celebrateTrial(){
+      if(finishing)return
+      finishing=true
+      render()
+      const firstVault=vault&&!state.inventory['金庫のごほうび']
+      const caption=text(vault?(firstVault?'カチッ！ 金庫が ひらいた！　金 ×5':'カチッ！ 金庫が ひらいた！'):mirrors?'出口に ひかりが とどいた！':'クリア！　水が ながれたよ')
+      caption.className=vault||mirrors?'gold-clear':'water-clear'
+      get('menu-body').prepend(caption)
+      get('menu').scrollTop=0
+      audio.play('find')
+      setTimeout(()=>{
+        if(!dialog.open||!caption.isConnected)return
+        if(firstVault){
+          state.inventory['金庫のごほうび']=1
+          deposit(state,3,5);mark('material:3');persist()
+        }
+        if(original===storyPuzzles[2])waterFlow()
+        done();trialCleared()
+        if(firstVault)toast('金庫の ごほうび　金 ×5')
+      },vault?1050:mirrors?800:1250)
+    }
     function tryWin(message='もうすこし。形や 順番を たしかめよう'){
-      if(puzzleSolved(trial,value)){done();trialCleared();return}
+      if(puzzleSolved(trial,value)){if(vault)celebrateTrial();else{done();trialCleared()}return}
       selected=-1
       if(trial.type==='memory'){value=[];render()}
       if(trial.type==='order')render()
@@ -505,25 +528,12 @@ function startGame({scene,draw,project,portrait}) {
         const reached=pipeReach(value,trial.width,trial.source)
         const board=grid(value.map((mask,i)=>{
           const cell=button('',()=>{
+            turned=i
             value[i]=rotatePipe(value[i])
-            if(puzzleSolved(trial,value)){
-              if(finishing)return
-              finishing=true
-              render()
-              const caption=text('クリア！　水が ながれたよ')
-              caption.className='water-clear'
-              get('menu-body').prepend(caption)
-              get('menu').scrollTop=0
-              setTimeout(()=>{
-                if(!dialog.open||!caption.isConnected)return
-                if(original===storyPuzzles[2])waterFlow()
-                done();trialCleared()
-              },1250)
-              return
-            }
-            render()
+            if(puzzleSolved(trial,value))celebrateTrial()
+            else render()
           },{disabled:finishing})
-          cell.className='pipe-cell'+(reached.has(i)?' flowing':'')
+          cell.className='pipe-cell'+(reached.has(i)?' flowing':'')+(mirrors&&i===turned?' mirror-turn':'')
           const points=[[16,0],[32,16],[16,32],[0,16]]
           const lines=points.map(([x,y],d)=>mask&(1<<d)?`<path d="M16 16L${x} ${y}"/>`:'').join('')
           const directions=['上','右','下','左'].filter((_,d)=>mask&(1<<d)).join('・')
@@ -536,21 +546,27 @@ function startGame({scene,draw,project,portrait}) {
           }
           return cell
         }))
-        board.className='pipe-board'+(finishing?' solved':'')
+        board.className='pipe-board'+(mirrors?' mirror-board':'')+(finishing?' solved':'')
         board.style.gridTemplateColumns='repeat('+trial.width+',1fr)'
         content.push(board)
       }else if(trial.type==='order'){
         const row=grid(value.map((token,i)=>{
           const tile=button(String(trial.tokens[token]),()=>{
-            if(selected<0)selected=i
+            if(selected<0){selected=i;swapped=[]}
             else{
+              swapped=i===selected?[]:[i,selected]
               ;[value[i],value[selected]]=[value[selected],value[i]]
               selected=-1
             }
             render()
-          })
+          },{disabled:finishing})
           tile.setAttribute?.('aria-pressed',String(selected===i))
-          tile.className='order-tile'
+          tile.className='order-tile'+(vault?' vault-slot':'')+(swapped.includes(i)?' swapped':'')
+          if(vault){
+            const gem=document.createElement('span')
+            gem.className='vault-gem';gem.dataset.gem=['rainbow','iron','gold','stone','diamond'][token]
+            gem.setAttribute('aria-hidden','true');tile.prepend(gem)
+          }
           if(trial.icons?.[token]){
             const icon=document.createElement('span')
             icon.textContent=trial.icons[token];icon.setAttribute('aria-hidden','true')
@@ -559,8 +575,8 @@ function startGame({scene,draw,project,portrait}) {
           }
           return tile
         }))
-        row.className='order-row'
-        content.push(text('2つの アイコンを おすと いれかわるよ。'),row,button('こたえを たしかめる',()=>tryWin('まだ じゅんばんが ちがうよ。いれかえて みよう')))
+        row.className='order-row'+(vault?' vault-row':'')+(vault&&finishing?' vault-open':'')
+        content.push(text('2つの アイコンを おすと いれかわるよ。'),row,button('こたえを たしかめる',()=>tryWin('まだ じゅんばんが ちがうよ。いれかえて みよう'),{disabled:finishing}))
       }else if(trial.type==='balance'){
         const totals=value.reduce((sum,side,i)=>{if(side)sum[side-1]+=trial.tokens[i];return sum},[0,trial.base])
         const pan=text('左 '+totals[0]+'　　右 '+totals[1])
@@ -620,14 +636,14 @@ function startGame({scene,draw,project,portrait}) {
         })))
         content.push(button('こたえを たしかめる',()=>tryWin()))
       }
-      const help=button(clue?'ヒントを とじる':'ヒントを みる',()=>{clue=!clue;render()})
+      const help=button(clue?'ヒントを とじる':'ヒントを みる',()=>{clue=!clue;swapped=[];turned=-1;render()},{disabled:finishing})
       const reset=button('やりなおす',()=>{
-        showing=false;replay++;display=[];selected=-1
-        value=trial.layout?.slice()??(trial.type==='balance'?trial.tokens.map(()=>0):[])
+        showing=false;replay++;display=[];selected=-1;swapped=[];turned=-1
+        value=trial.theme==='stones'||vault?unsolvedOrder(trial.solution):trial.layout?.slice()??(trial.type==='balance'?trial.tokens.map(()=>0):[])
         render()
-      })
+      },{disabled:finishing})
       const instruction=text(trial.instruction)
-      instruction.className='lesson-question'+(trial.icons?' illustrated-order':'')
+      instruction.className='lesson-question'+(trial.icons||vault?' illustrated-order':'')
       open(trial.title,instruction,...content,grid([help,reset]),...(clue?[mine?panelGrid(trial.solution.map(signal)):text(trial.hint)]:[]))
     }
     render()
@@ -663,7 +679,7 @@ function startGame({scene,draw,project,portrait}) {
     const trial=type==='song'?
       {title:'ひみつの オカリナ',type:'memory',tokens:['ド','ミ','ソ','ラ'],solution:island===5?[3,1,2,0,3]:[0,2,1,3],instruction:'とびらの おとを おぼえて、おなじ じゅんに ならそう。',hint:island===5?'ラ・ミ・ソ・ド・ラ':'ド・ソ・ミ・ラ'}:
       type==='mirror'?
-      {title:'ひみつの ひかりの みち',type:'pipes',width:3,source:3,exit:5,layout:[3,10,9,5,3,5,6,6,12],instruction:'かがみの いたを まわして、ひかりを とびらまで つなごう。',hint:'まんなかの だんを ひだりから みぎへ つないでみよう。'}:
+      hiddenLight:
       {title:'ひみつの いしだたみ',type:'order',tokens:['よる','ひる','あさ','ゆうがた'],solution:[2,1,3,0],instruction:'あさから よるまで、ひとにちの じゅんに ならべよう。',hint:'あさ、ひる、ゆうがた、よる。'}
     openTrial(trial,()=>{close();enter(island,'hidden');toast('ひみつの どうくつへ！')})
   }
@@ -976,6 +992,15 @@ function startGame({scene,draw,project,portrait}) {
     }
     panel.hidden=false
     render()
+  }
+  function gardenTalk(ally){
+    if(!ready()||mode!=='base'||!ally.gardenIcon||dist(ally.model.root.position)>2.3)return
+    const name=friends[ally.id]?.[0]??'なかま'
+    ally.model.root.rotation.y=Math.atan2(heroAt().x-ally.model.root.position.x,heroAt().z-ally.model.root.position.z)
+    const tea=ally.gardenIcon==='🫖'
+    audio.play('find')
+    burst(ally.model.root.position,0xffd997,'star',5)
+    open(name,text(tea?'おちゃ、いい におい！ となりで ひとやすみ しよう。':'ここは きもちが いいね。もう すこし やすんで いこう。'),button('また あとで',close))
   }
   function interact(){
     if(!ready())return
@@ -2136,7 +2161,8 @@ function startGame({scene,draw,project,portrait}) {
       if(q.t>.36){burst(target,q.color,'bubble',7);if(q.enemy)hit(q.enemy,q.damage);art.remove(q.mesh);shots.splice(i,1)}
     }
     for(const n of nodes)n.model.visible=now>=n.until
-    pending=[...markers,...nodes.filter(n=>n.model.visible)]
+    const talks=mode==='base'?companions.filter(ally=>ally.gardenIcon).map(ally=>({name:'なかまと はなす',position:ally.model.root.position,fn:()=>gardenTalk(ally)})):[]
+    pending=[...markers,...nodes.filter(n=>n.model.visible),...talks]
       .filter(o=>dist(o.position??o.model.position)<1.78&&clearTrail(heroAt(),o.position??o.model.position))
       .sort((a,b)=>dist(a.position??a.model.position)-dist(b.position??b.model.position))[0]
     if(puzzleTarget&&heroAt().z-puzzleTarget.z>=.49&&heroAt().z-puzzleTarget.z<1.07)pending=puzzleTarget
@@ -2242,11 +2268,14 @@ function startGame({scene,draw,project,portrait}) {
     const living=mode==='base'&&ready()?companions.filter(ally=>ally.gardenIcon):[]
     life.hidden=!living.length
     if(living.length){
-      while(life.children.length<living.length)life.append(document.createElement('span'))
+      while(life.children.length<living.length)life.append(button('',()=>{}))
       while(life.children.length>living.length)life.lastElementChild.remove()
       living.forEach((ally,i)=>{
         const [x,y]=project(ally.model.root.position),bubble=life.children[i]
         bubble.textContent=ally.gardenIcon
+        bubble.disabled=dist(ally.model.root.position)>2.3
+        bubble.setAttribute('aria-label','なかまと はなす')
+        bubble.onclick=()=>gardenTalk(ally)
         bubble.style.left=x+'%';bubble.style.top=(y-2)+'%'
       })
     }
