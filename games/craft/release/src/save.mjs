@@ -52,6 +52,10 @@ export function decode(raw) {
     state.island=int(data.island,0,state.unlocked,0)
     state.bag=state.bag.map((_,i)=>int(data.bag?.[i],0,999,0))
     for (const k of ['cleared','hidden','songs','treasures']) state[k]=indices(data[k],islands.length)
+    for(const i of state.treasures){
+      const name=islands[i].treasure
+      if(!Object.hasOwn(state.inventory,name)&&!state.placed.some(item=>item.name===name))state.inventory[name]=1
+    }
     state.rescued=indices(data.rescued,friends.length)
     state.party=indices(data.party,friends.length).filter(i=>state.rescued.includes(i)).slice(0,2)
     state.activePet=state.pets.some(p=>p.id===data.activePet)?data.activePet:null

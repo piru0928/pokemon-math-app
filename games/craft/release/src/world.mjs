@@ -141,7 +141,7 @@ export function claim(state, milestone) {
 }
 
 export const wearParts = {
-  '星のティアラ':'頭','木の実のぼうし':'頭','花のかんむり':'頭',
+  '星のティアラ':'頭','黄金の王冠':'頭','海の真珠':'顔','王国の虹石':'エフェクト','木の実のぼうし':'頭','花のかんむり':'頭',
   'ほしのめがね':'顔','花のドレス':'服','旅のかばん':'背中',
   '雪のマント':'背中','海色のブーツ':'足','きらきら':'エフェクト',
   ...Object.fromEntries([...shopWear,...craftWear].map(([name,part])=>[name,part])),
@@ -201,7 +201,7 @@ export const blocksStep=(wall,x,z)=>Math.abs(wall.x-x)<wall.rx+.23&&Math.abs(wal
 
 export const storyPuzzles=[
   {title:'にんじんの 石板',type:'sum',unit:'本',instruction:'石を えらんで、にんじんを 7本に そろえよう。',hint:'2本の石と 5本の石を たしてみよう。',tokens:[1,2,5,6],target:7},
-  {title:'こだまの 鐘',type:'memory',instruction:'鐘の順番を おぼえて、同じ順番で ならそう。',hint:'低い音・高い音・中くらいの音・低い音 の順。',tokens:['ド','ミ','ソ'],solution:[0,2,1,0]},
+  {title:'こだまの 鐘',type:'order',theme:'bells',instruction:'鐘を おして ひびきを きこう。低い 音から 高い 音へ、左から 右に ならべよう。',hint:'鐘を おすと、音の たかさが しるしで わかるよ。',tokens:['もも色','青','金色'],pitches:[2,0,1],solution:[1,2,0]},
   {title:'潮の 水路',type:'pipes',instruction:'管を タップして 回そう。左の水源から 右の出口へ 水を とどけよう。',hint:'左上から 右へ進み、右はしの列を 下ってみよう。',width:3,source:0,exit:8,layout:[5,10,3,3,12,5,10,9,3]},
   {title:'市場の てんびん',type:'balance',instruction:'4つの にもつを ぜんぶ つかい、ひだりも みぎも 12 に しよう。みぎには はじめから 4 の おもりが あるよ。',hint:'ひだりに 7 と 5、みぎに のこりを のせよう。',tokens:[7,5,5,3],target:12,base:4,all:true},
   {title:'金庫の ならべかえ',type:'order',theme:'vault',instruction:'5つの こうせきを ならべよう。\n・金は いちばん 左。\n・鉄は 石の すぐ 右。\n・ダイヤは 鉄の すぐ 右。\n・虹は いちばん 右。',hint:'いちばん 左と いちばん 右を きめてから、まんなかの 3つを ならべよう。',tokens:['虹','鉄','金','石','ダイヤ'],solution:[2,3,1,4,0]},
@@ -302,7 +302,7 @@ export const islandStory = [
 // Early signposts introduce a mechanic before the main gate puzzle.
 export const islandClues=[
   [{x:1.15,z:8,title:'はなの みちしるべ',type:'order',theme:'flower',tokens:['めが でる','はなが さく','みずを やる'],solution:[0,2,1],instruction:'土から 芽が 出たよ。花が さくまでの できごとを、左から 右へ ならべよう。',hint:'いちばん 左は「めが でる」。その あとで、お水を あげよう。'}],
-  [{x:1.15,z:8,title:'ちいさな オルゴール',type:'memory',tokens:['ド','ミ','ソ'],solution:[0,1,2],instruction:'おてほんを きいて、まねして ならそう。',hint:'ド、ミ、ソの じゅんだよ。'}],
+  [{x:1.15,z:8,title:'ちいさな オルゴール',type:'memory',theme:'musicbox',tokens:['ド','ミ','ソ'],solution:[0,1,2],instruction:'おてほんを きいて、まねして ならそう。',hint:'ひかった けんばんを ひとつずつ おぼえよう。なんどでも きけるよ。'}],
   [{x:1.15,z:8,title:'はまべの かいがら',type:'sum',tokens:[2,3,4,6],target:8,instruction:'かいがらを 8こ あつめよう。おなじ いしを おすと もどせるよ。',hint:'2と6を あわせると いくつ？'}],
   [{x:1.15,z:8,title:'あさの おとどけ',type:'order',tokens:['パン','むぎ','かご'],solution:[1,0,2],instruction:'むぎから パンを つくって、かごで とどけよう。',hint:'むぎ、パン、かごの じゅんだよ。'},
    {x:6.6,z:-4,title:'くらの てんびん',type:'balance',tokens:[3,5,8],target:8,base:0,instruction:'ひだりと みぎを どちらも 8に しよう。',hint:'3と5を おなじ がわに、おもさ8を はんたいがわに。'}],
@@ -371,7 +371,7 @@ export function lightTrial(original,attempt,random=Math.random){
 export function trialVariant(original,attempt,random=Math.random){
   const n=attempt%3
   if(original===storyPuzzles[5]||original===hiddenLight)return lightTrial(original,attempt,random)
-  if((original.theme==='vault'||original.theme==='flower'))return {...original,layout:unsolvedOrder(original.solution,random)}
+  if(['vault','flower','bells'].includes(original.theme))return {...original,layout:unsolvedOrder(original.solution,random)}
   if(original.title==='しまの しるし'){
     if(n===1)original={...original,type:'order',tokens:['かね','にじ','はな','みず'],solution:[2,0,3,1],
       instruction:'けいじばんの ことば：はなが さいた。かねが なった。みずが ながれ、にじが でた。ことばの じゅんに ならべよう。'}
@@ -395,7 +395,7 @@ export function trialVariant(original,attempt,random=Math.random){
   }
   if(original.type==='memory'){
     const solution=original.solution.map(i=>(i+n)%original.tokens.length)
-    return {...original,solution,hint:solution.map(i=>original.tokens[i]).join(' ・ ')}
+    return {...original,solution,hint:original.theme==='musicbox'?original.hint:solution.map(i=>original.tokens[i]).join(' ・ ')}
   }
   if(original.type==='balance'){
     const scale=n+1
@@ -536,6 +536,10 @@ for(const [name,layer,material,cost,category,shape] of gardenCatalog){
   recipes.push({name,kind:'furniture',layer,material,cost,category,shape})
   furnitureNames.add(name)
 }
+export const treasureKinds=['そうび','かぐ','そうび','かぐ','そうび','そうび']
+export const treasureUses=['そうび → 頭','にわで ならして あそぶ','そうび → 顔','にわで もちものを みる','そうび → 頭','そうび → エフェクト']
+export const treasureFurniture=islands.filter((_,i)=>treasureKinds[i]==='かぐ').map(island=>({name:island.treasure}))
+for(const {name} of treasureFurniture)furnitureNames.add(name)
 export const gardenLayer=name=>gardenCatalog.find(row=>row[0]===name)?.[1]??'家具'
 export const gardenCategory=name=>gardenCatalog.find(row=>row[0]===name)?.[4]??'くらし・おにわ'
 export const gardenShape=name=>gardenCatalog.find(row=>row[0]===name)?.[5]??'existing'

@@ -2,7 +2,7 @@ import {weaponIcon,techniqueIcon,gearIcon,menuIcon,setIcon} from './icons.mjs'
 import {bookArt} from './book-art.mjs'
 import * as art from './art.mjs'
 import {soundEngine} from './audio.mjs'
-import {normalDamage,specialDamage,chargePerHit,terrainHeight,bossDamage,skillArea,skillHits,bossProfiles,islandStory,storyChapterPages,gardenCatalog,gardenLayer,gardenShape,gardenCategory,gardenPosition,nearestGardenCell,fixedGardenObstacles,materialsTrial,houseShare,readHouseShare,islandMazes,mazeWalls,blocksStep,storyPuzzles,hiddenLight,unsolvedOrder,islandClues,rotatePipe,pipeReach,puzzleSolved,trialVariant,trails,islands,materials,friends,skills,slots,recipes,shopWear,craftWear,localWear,localFurniture,seasonAt,seasons,pets,petTraits,petGrowth,trainPet,bonuses,collectionSize,collectionEntries,discoveries,wearParts,patterns,insideAttack,claim,record,MAX_HP,defense,power,clamp,defeat,deposit,gainXP,rollVoyage,awardEgg,walkEggs} from './world.mjs'
+import {normalDamage,specialDamage,chargePerHit,terrainHeight,bossDamage,skillArea,skillHits,bossProfiles,islandStory,storyChapterPages,gardenCatalog,gardenLayer,gardenShape,gardenCategory,gardenPosition,nearestGardenCell,fixedGardenObstacles,materialsTrial,houseShare,readHouseShare,islandMazes,mazeWalls,blocksStep,storyPuzzles,hiddenLight,unsolvedOrder,islandClues,rotatePipe,pipeReach,puzzleSolved,trialVariant,trails,islands,materials,friends,skills,slots,recipes,shopWear,craftWear,localWear,localFurniture,seasonAt,seasons,pets,petTraits,petGrowth,trainPet,bonuses,collectionSize,collectionEntries,treasureKinds,treasureUses,treasureFurniture,discoveries,wearParts,patterns,insideAttack,claim,record,MAX_HP,defense,power,clamp,defeat,deposit,gainXP,rollVoyage,awardEgg,walkEggs} from './world.mjs'
 import {fresh,load,save,eraseSlot} from './save.mjs'
 
 const get=id=>document.getElementById(id)
@@ -369,10 +369,16 @@ function startGame({scene,draw,project,portrait}) {
         }
       }
       if(next==='deep'){
-        marker('うみの たから',6,-9.1,()=>{
-          if(state.inventory['海底のたから']){toast('たからは もう みつけたよ');return}
-          state.inventory['海底のたから']=1;state.bells+=160;deposit(state,4,5);persist();audio.play('find');toast('海底のたからを みつけた！')
-        })
+        const found=()=>toast('この たからばこは もう あけたよ')
+        const opened=Boolean(state.inventory['海底のたから'])
+        const chest=marker(opened?'✓ かいふうずみ':'たからを ひらく',6,-9.1,opened?found:()=>{
+          if(state.inventory['海底のたから']){found();return}
+          state.inventory['海底のたから']=1;state.bells+=160;deposit(state,4,5)
+          const prompt=markers.find(item=>item.model===chest)
+          prompt.name='✓ かいふうずみ';prompt.fn=found
+          chest.userData.chestLid.rotation.x=-1.2
+          persist();audio.play('find');toast('海底のたからを みつけた！')
+        },opened?'空の宝箱':'宝箱')
         marker('しんじゅを ひろう',-5,-2,()=>{if(state.inventory['海底のしんじゅ']){toast('もう ひろったよ');return}state.inventory['海底のしんじゅ']=1;deposit(state,4,3);toast('しんじゅを みつけた！');persist()})
       }
       return
@@ -459,7 +465,8 @@ function startGame({scene,draw,project,portrait}) {
       obstacles.push({x,z,rx:landmark==='lookout'?.66:1.31,rz:1.02})
     })
     if(index!==3)marker('しまの おみせ',5.5,11,()=>shop(0,index),'おみせ')
-    marker('たからを ひらく',-23,-24,treasure)
+    if(state.treasures.includes(index))marker('✓ かいふうずみ',-23,-24,()=>toast('この たからばこは もう あけたよ'),'空の宝箱')
+    else marker('たからを ひらく',-23,-24,treasure)
     marker('みはらし台',15,-28,()=>toast('にしに たから、ひがしに ひみつの とびらが あるよ'),'看板')
     marker('ひみつの とびら',23,-18,puzzle,'看板')
     if(index===2)marker('うみに もぐる',26,2,()=>{enter(index,'deep');toast('海底遺跡を さがそう！')},'石のランプ')
@@ -473,13 +480,16 @@ function startGame({scene,draw,project,portrait}) {
     banner.hidden=false
     clearUntil=clock+.9
   }
+  let activeTrial=0
   function openTrial(original,done,fixed=null) {
+    const session=++activeTrial
     const attempt=state.trialAttempts[original.title]??0
     state.trialAttempts[original.title]=attempt+1
     persist()
     const trial=fixed?original:trialVariant(original,attempt)
-    let selected=-1, turned=-1, swapped=[]
+    let selected=-1, turned=-1, swapped=[], sounding=-1
     const vault=trial.theme==='vault', mirrors=trial.theme==='mirror', flower=trial.theme==='flower'
+    const bells=trial.theme==='bells', musicbox=trial.theme==='musicbox'
     const mine=original.title==='こうざんの あかり'
     const signal=index=>{
       const lamp=document.createElement('span')
@@ -551,9 +561,37 @@ function startGame({scene,draw,project,portrait}) {
         board.className='pipe-board'+(mirrors?' mirror-board':'')+(finishing?' solved':'')
         board.style.gridTemplateColumns='repeat('+trial.width+',1fr)'
         content.push(board)
+      }else if(musicbox){
+        const keys=grid(trial.tokens.map((name,i)=>{
+          const key=button(name,()=>{
+            sounding=i;value.push(i);audio.pitch(i);render()
+          },{disabled:showing||value.length===trial.solution.length})
+          key.className='music-key'+(sounding===i?' sounding':'')
+          return key
+        }))
+        keys.className='music-keys'
+        const progress=text((showing?'おてほん':'いれた おと')+'　'+(showing?display.length:value.length)+' / '+trial.solution.length)
+        progress.className='music-progress'
+        progress.setAttribute('aria-live','polite')
+        const listen=button(showing?'とめる':'♪ おてほんを きく',()=>{
+          const id=++replay
+          showing=!showing;display=[];sounding=-1;render()
+          if(!showing)return
+          const current=()=>id===replay&&session===activeTrial&&dialog.open&&get('menu-title').textContent===trial.title
+          trial.solution.forEach((tone,i)=>setTimeout(()=>{
+            if(!current())return
+            display.push(tone);sounding=tone;audio.pitch(tone);render()
+          },90+i*540))
+          setTimeout(()=>{if(current()){showing=false;sounding=-1;render()}},trial.solution.length*540+110)
+        })
+        content.push(listen,keys,progress,button('こたえを たしかめる',()=>{
+          if(!puzzleSolved(trial,value))sounding=-1
+          tryWin('もういちど おてほんを きいてみよう')
+        },{disabled:showing||value.length!==trial.solution.length}))
       }else if(trial.type==='order'){
         const row=grid(value.map((token,i)=>{
           const tile=button(String(trial.tokens[token]),()=>{
+            if(bells){sounding=token;audio.pitch(trial.pitches[token],true)}
             if(selected<0){selected=i;swapped=[]}
             else{
               swapped=i===selected?[]:[i,selected]
@@ -563,7 +601,13 @@ function startGame({scene,draw,project,portrait}) {
             render()
           },{disabled:finishing})
           tile.setAttribute?.('aria-pressed',String(selected===i))
-          tile.className='order-tile'+(vault?' vault-slot':flower?' flower-tile':'')+(swapped.includes(i)?' swapped':'')
+          tile.className='order-tile'+(vault?' vault-slot':flower?' flower-tile':bells?' bell-tile':'')+(swapped.includes(i)?' swapped':'')
+          if(bells){
+            tile.dataset.bell=String(token)
+            tile.classList.toggle('sounding',sounding===token)
+            const bell=document.createElement('span');bell.className='bell-picture';bell.setAttribute('aria-hidden','true')
+            tile.prepend(bell)
+          }
           if(vault){
             const gem=document.createElement('span')
             gem.className='vault-gem';gem.dataset.gem=['rainbow','iron','gold','stone','diamond'][token]
@@ -577,7 +621,12 @@ function startGame({scene,draw,project,portrait}) {
           }
           return tile
         }))
-        row.className='order-row'+(vault?' vault-row':flower?' flower-row':'')+(vault&&finishing?' vault-open':'')
+        row.className='order-row'+(vault?' vault-row':flower?' flower-row':bells?' bell-row':'')+(vault&&finishing?' vault-open':'')
+        if(bells&&sounding>=0){
+          const height=trial.pitches[sounding]
+          const echo=text('こだま　'+['低い','まんなか','高い'][height]+' おと　'+['●○○','●●○','●●●'][height])
+          echo.className='echo-height';echo.setAttribute('role','status');content.push(echo)
+        }
         content.push(text(flower?'あそびかた：2まいの 絵を 1まいずつ おすと、場所が いれかわるよ。':'2つの アイコンを おすと いれかわるよ。'),row,button('こたえを たしかめる',()=>tryWin('まだ じゅんばんが ちがうよ。いれかえて みよう'),{disabled:finishing}))
       }else if(trial.type==='balance'){
         const totals=value.reduce((sum,side,i)=>{if(side)sum[side-1]+=trial.tokens[i];return sum},[0,trial.base])
@@ -640,7 +689,7 @@ function startGame({scene,draw,project,portrait}) {
       }
       const help=button(clue?'ヒントを とじる':'ヒントを みる',()=>{clue=!clue;swapped=[];turned=-1;render()},{disabled:finishing})
       const reset=button('やりなおす',()=>{
-        showing=false;replay++;display=[];selected=-1;swapped=[];turned=-1
+        showing=false;replay++;display=[];selected=-1;swapped=[];turned=-1;sounding=-1
         value=trial.theme==='stones'||vault?unsolvedOrder(trial.solution):trial.layout?.slice()??(trial.type==='balance'?trial.tokens.map(()=>0):[])
         render()
       },{disabled:finishing})
@@ -654,13 +703,19 @@ function startGame({scene,draw,project,portrait}) {
     const data=islands[island],i=island
     if(!state.treasures.includes(i)) {
       state.treasures.push(i);mark('treasure:'+i)
-      state.inventory[data.treasure]=1
+      state.inventory[data.treasure]=(state.inventory[data.treasure]??0)+1
+      const chest=markers.find(m=>m.fn===treasure)
+      if(chest){
+        chest.name='✓ かいふうずみ'
+        chest.fn=()=>toast('この たからばこは もう あけたよ')
+        if(chest.model.userData.chestLid)chest.model.userData.chestLid.rotation.x=-1.2
+      }
       if(i===0)state.outfit['頭']=data.treasure
       if(i===1&&!state.songs.includes(i)) state.songs.push(i)
       if(i===3)state.inventory['おはなのベンチ']=(state.inventory['おはなのベンチ']??0)+1
       if(i===4)state.inventory['ひっさつの石']=1
       if(i===5)awardEgg(state,5)
-      toast(data.treasure+'を みつけた！')
+      toast(data.treasure+' ×1　'+treasureUses[i])
     }else {toast('この たからばこは からっぽだよ');return}
     visual(hero,state.weapon,{...state.outfit,...state.override})
     audio.play('find');persist()
@@ -750,6 +805,8 @@ function startGame({scene,draw,project,portrait}) {
   }
   function placement(p){
     const actions=[]
+    if(p.name==='音楽のオルゴール')actions.push(button('オルゴールを ならす',()=>{audio.play('song');toast('♪ オルゴールが なったよ')}))
+    if(p.name==='お店の宝箱')actions.push(button('たからものを みる',()=>collection(5)))
     const neighbors=state.placed.filter(q=>q!==p&&(q.zone??'base')===(p.zone??'base')&&Math.hypot(q.x-p.x,q.z-p.z)<2)
     if(p.name==='丸いテーブル'){
       const top=neighbors.find(q=>gardenLayer(q.name)==='卓上'&&Math.hypot(q.x-p.x,q.z-p.z)<.3)
@@ -822,7 +879,7 @@ function startGame({scene,draw,project,portrait}) {
     close();standUp();resetInput()
     const panel=get('garden-editor')
     const zone=decorationZone(), room=mode==='home', cols=room?8:12, rows=room?8:14
-    const stock=[...recipes.filter(r=>r.kind==='furniture'||r.kind==='building'),...localFurniture.map(([name])=>({name}))]
+    const stock=[...recipes.filter(r=>r.kind==='furniture'||r.kind==='building'),...localFurniture.map(([name])=>({name})),...treasureFurniture]
     let draft=state.placed.filter(p=>(p.zone??'base')===zone).map(p=>({...p}))
     const history=[]
     const totals={...state.inventory}
@@ -1491,17 +1548,22 @@ function startGame({scene,draw,project,portrait}) {
     try {for(const [id,src] of art.modelThumbnails(missing))creatureImages.set(id,src)} catch {}
   }
   function team(page=0) {
-    const home=mode==='base'||mode==='home'
     const list=page===0?friends.map((f,i)=>['friend:'+i,...f]):state.pets.map(p=>['pet:'+p.id,pets[p.id].name,null,null,null,p])
     buildPortraits(list.filter(([id])=>page===1||state.rescued.includes(Number(id.split(':')[1]))))
     const cards=list.map(([id,name,kind,,ability,pet])=>{
       const i=Number(id.split(':')[1]),known=Boolean(pet)||state.rescued.includes(i)
       const selected=pet?state.activePet===i:state.party.includes(i)
-      const change=known&&(pet||home)?button(selected?'はずす':pet?'つれていく':'なかまに する',()=>{
+      const change=known?button(selected?'はずす':pet?'つれていく':state.party.length===2?'いれかえる':'なかまに する',()=>{
         if(pet)state.activePet=selected?null:i
         else if(selected)state.party=state.party.filter(j=>j!==i)
         else if(state.party.length<2)state.party.push(i)
-        else {toast('なかまは ふたりまで');return}
+        else {
+          open('だれと いれかえる？',text(name+'と いれかえる なかまを えらぼう。'),...state.party.map((member,index)=>
+            button(friends[member][0]+'と いれかえる',()=>{
+              state.party[index]=i;addCompanions();persist();team(page)
+            })),button('もどる',()=>team(page)))
+          return
+        }
         addCompanions();persist();team(page)
       }):null
       const tile=card(known?name:'？？？',known?'Lv.'+(pet?.level??state.allies[i]??1)+(pet?'':' · '+abilityNames[ability]):'まだ あっていない',
@@ -1520,7 +1582,7 @@ function startGame({scene,draw,project,portrait}) {
       return tile
     })
     open('なかま と ペット',tabs(['なかま','ペット'],page,team),
-      ...(page===0?[text('メンバー '+state.party.length+' / 2'+(home?'':'　おうちで こうたいできるよ'))]:[]),
+      ...(page===0?[text('メンバー '+state.party.length+' / 2　ここで いれかえられるよ')]:[]),
       ...(page===1?state.eggs.map(e=>text(pets[e.id].name+'の たまご　'+Math.floor(e.steps/60*100)+'%')):[]),
       ...(cards.length?[panelGrid(cards)]:[text('まだ ペットが いないよ')]))
   }
@@ -1538,7 +1600,7 @@ function startGame({scene,draw,project,portrait}) {
     if(id==='extra:deep')return {kind:'octopus',coat:0xe58ba4,boss:true}
     if(id==='extra:secret')return {kind:'gardener',coat:0xe8bb91,boss:true}
     if(kind==='extra')return {kind:'rabbit',coat:seasons.find(season=>season.name===key).color,boss:true,variant:2}
-    if(id==='treasure:0')return {items:{頭:'星のティアラ'}}
+    if(kind==='treasure'&&treasureKinds[i]==='そうび'){const name=islands[i].treasure;return {items:{[wearParts[name]]:name}}}
     return null
   }
   const silhouettes=[
@@ -1549,26 +1611,31 @@ function startGame({scene,draw,project,portrait}) {
     '<path d="m16 4 10 7 2 10-12 7-12-7 2-10Z"/>'
   ].map(shape=>'<svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor">'+shape+'</svg>')
   function collection(page=0){
-    const groups=['すべて','なかま','てき','そうび','そざい']
-    const category=id=>id==='hero'||/^(friend|pet):/.test(id)?1:/^(boss|hidden|extra):/.test(id)?2:/^(treasure|wear):/.test(id)?3:4
-    const clothing=page===3?Object.keys(wearParts).filter(name=>name!=='星のティアラ').map(name=>['wear:'+name,name]):[]
+    const groups=['すべて','なかま','てき','そうび','そざい','たからもの']
+    const category=id=>id==='hero'||/^(friend|pet):/.test(id)?1:/^(boss|hidden|extra):/.test(id)?2:id.startsWith('treasure:')?5:id.startsWith('wear:')?3:4
+    const clothing=page===3?Object.keys(wearParts).filter(name=>!islands.some(island=>island.treasure===name)).map(name=>['wear:'+name,name]):[]
     const list=[['hero','ピーター'],...collectionEntries,...clothing].filter(([id])=>page===0||category(id)===page)
-    const seen=id=>id==='hero'||(id.startsWith('wear:')?Boolean(state.inventory[id.slice(5)]):state.log.includes(id))
+    const seen=id=>id==='hero'||(id.startsWith('wear:')?Boolean(state.inventory[id.slice(5)]):id.startsWith('treasure:')?state.treasures.includes(Number(id.split(':')[1]))||Boolean(state.inventory[islands[Number(id.split(':')[1])]?.treasure])||state.log.includes(id):state.log.includes(id))
     buildPortraits(list.filter(([id])=>seen(id)))
     const entries=panelGrid(list.map(([id,name])=>{
       const [kind,key]=id.split(':'),i=Number(key)
       const known=seen(id)
       const icons=['👑','🎵','🦪','🧰','👑','💎']
-      const icon=!known?silhouettes[category(id)]:kind==='wear'?wearIcon(name,wearParts[name]):kind==='material'?materialIcons[i]:kind==='treasure'?icons[i]:kind==='pet'?'🐾':'🐇'
+      const icon=!known?silhouettes[category(id)===5?4:category(id)]:kind==='wear'?wearIcon(name,wearParts[name]):kind==='material'?materialIcons[i]:kind==='treasure'?icons[i]:kind==='pet'?'🐾':'🐇'
       const flavor=kind==='hero'?'森を ぼうけんする 主人公':kind==='boss'?['花畑と村を まもる王','谷の歌を 知っている','水のかぎを まもる','町に パンを とどける','王冠を まもる みはり役','海のもんを しめた 王さま'][i]:
-        kind==='friend'?abilityNames[friends[i][3]]:kind==='material'?'クラフトに つかう そざい':kind==='wear'?'つける ところ · '+wearParts[name]:kind==='treasure'?islands[i].name+'の たからもの':kind==='pet'?'たまごから うまれた なかま':'かくれた 場所に すむ まもり手'
+        kind==='friend'?abilityNames[friends[i][3]]:kind==='material'?'クラフトに つかう そざい':kind==='wear'?'つける ところ · '+wearParts[name]:kind==='treasure'?treasureKinds[i]+' · '+treasureUses[i]+(treasureKinds[i]==='かぐ'?' · '+(state.inventory[name]??0)+'こ':''):kind==='pet'?'たまごから うまれた なかま':'かくれた 場所に すむ まもり手'
       const hint=category(id)===1?'島の なかまや たまごを さがそう':category(id)===2?'島や ひみつの 場所を たんけん':category(id)===3?'おみせ や たからばこを しらべよう':'木や 石を しらべよう'
-      const tile=card(known?name:'？？？',known?flavor:'みはっけん · '+hint,icon,known?creatureImages.get(id):null)
+      const use=known&&kind==='treasure'?(treasureKinds[i]==='そうび'?button('そうびで みる',()=>wardrobe(wearParts[name])):
+        button('おうちで おく',()=>{if(mode==='base'||mode==='home')editor(name);else toast('おうちの にわで おけるよ')},{disabled:!state.inventory[name]})):null
+      const tile=card(known?name:'？？？',known?flavor:'みはっけん · '+hint,icon,known?creatureImages.get(id):null,use)
       tile.classList.add('portrait-card')
       if(!known)tile.classList.add('undiscovered')
       if(known&&name.length>11)tile.classList.add('long-name')
       return tile
     }))
+    if(page===5)for(const name of ['海底のたから','海底のしんじゅ']){
+      if(state.inventory[name])entries.append(card(name,'コレクション · '+state.inventory[name]+'こ',name.includes('しんじゅ')?'🦪':'💎'))
+    }
     const originals=panelGrid([
       card('ピーター','原作：マグレガーさんの 畑に 入る場面','',bookArt.peter,null,'畑に入るピーターの原作挿絵'),
       card('フロプシー・モプシー・カトンテール','原作：木の実を つむ きょうだいの場面','',bookArt.sisters,null,'木の実をつむ3姉妹の原作挿絵'),
@@ -1606,7 +1673,7 @@ function startGame({scene,draw,project,portrait}) {
       if(persist()){syncDate();toast('✓ ほぞんしました！')}
     }),exit)
   }
-  function wardrobe(){
+  function wardrobe(initialPart){
     const preview=document.createElement('canvas')
     preview.className='gear-preview'
     preview.setAttribute('aria-label','そうび中の キャラクター')
@@ -1625,7 +1692,7 @@ function startGame({scene,draw,project,portrait}) {
       open('きょうかそうび',text('みための ふくを かさねても、つよさは この そうびで きまるよ。'),
         button('はずす',()=>select(0,null)),...gear().map(r=>iconTile(r.name,gearIcon(r.rank),state.gear===r.rank?'✓ そうび中':'つよさ Lv.'+r.rank,()=>select(r.rank,r.name))),button('もどる',wardrobe))
     }
-    let selected=0,page=0
+    let selected=Math.max(0,slots.indexOf(initialPart)),page=0
     function render(){
       const equipped=appearance(),part=slots[selected]
       powerButton.textContent='きょうかそうび　'+(state.gear?'Lv.'+state.gear:'なし')
@@ -1670,8 +1737,8 @@ function startGame({scene,draw,project,portrait}) {
     catch {preview.setAttribute('aria-label','3Dプレビューを ひらけません')}
   }
   const techniqueDescriptions=[
-    'ちかくの てきに 星を おとす。','まわりを こうげきして HPを かいふく。','まえに あわが ふり、てきの うごきが おそくなる。',
-    'はなばたけで てきの あしを とめる。','まっすぐ にじが ふって、てきを つらぬく。'
+    '近くの てきに 星を おとす','まわりを 攻撃し、HPも 回復','あわで 前の てきを おそくする',
+    '花畑で てきの 足を とめる','前に ならんだ てきを つらぬく'
   ]
   function techniques(person=0){
     const people=[{name:'ピーター',config:{}},...state.rescued.map(id=>{
@@ -1691,22 +1758,58 @@ function startGame({scene,draw,project,portrait}) {
     pick.value=String(person)
     pick.onchange=()=>techniques(Number(pick.value))
     const level=ally?state.allies[chosen.id]??1:state.level
-    const reach=ally?text('やくわり　'+abilityNames[chosen.ability]):text('ぶき　'+(state.weapon==='sword'?'けん':'つえ'))
-    const list=document.createElement('div')
-    list.className='technique-list'
-    if(!ally)list.append(...skills.map((skill,i)=>{
-      const line=text((state.level<skill.level?'🔒 Lv.'+skill.level+'　':'')+skill.name+'　'+techniqueDescriptions[i])
-      line.className='skill-info'
-      return line
-    }))
+    const summary=document.createElement('div'), heroCard=document.createElement('div')
+    summary.className='status-summary';heroCard.className='status-profile'
+    if(people.length===1){const name=document.createElement('strong');name.textContent=chosen.name;summary.append(name)}
+    else summary.append(pick)
+    summary.append(text('Lv.'+level))
+    if(ally){
+      summary.append(text('やくわり　'+abilityNames[chosen.ability]),text('こうげき '+Math.round(normalDamage((5+level*1.9)*(chosen.ability==='spark'?1.6:1)))))
+    }else{
+      summary.append(text('HP '+Math.ceil(state.hp)+' / '+MAX_HP(state.level)),text('こうげき '+Math.round(normalDamage(power(state)*(state.weapon==='staff'?1.12:1)))+'　ぼうぎょ '+Math.round(defense(state)*100)+'%'))
+      const weapons=document.createElement('div');weapons.className='status-weapons';weapons.setAttribute('aria-label','ぶき')
+      for(const [id,label] of [['sword','けん'],['staff','まほうのつえ']]){
+        const choice=button(label,()=>{
+          if(state.weapon===id)return
+          state.weapon=id
+          visual(hero,id,{...state.outfit,...state.override})
+          persist();hud();techniques(person)
+        })
+        choice.setAttribute('aria-pressed',String(state.weapon===id));weapons.append(choice)
+      }
+      summary.append(text('ぶき · '+(state.weapon==='sword'?'ちかくを すばやく きる':'とおくへ まほうを とばす')),weapons)
+    }
+    heroCard.append(pane,summary)
+    const section=document.createElement('div');section.className='status-techniques'
+    if(!ally){
+      const heading=document.createElement('div');heading.className='status-skill-heading'
+      const caption=document.createElement('strong');caption.textContent='ひっさつ'
+      const instruction=text('ゲージが いっぱいなら、スティックを ながおし。わざの ほうへ ゆびを すべらせて はなそう。')
+      const help=button('？',()=>{
+        instruction.hidden=!instruction.hidden
+        help.setAttribute('aria-expanded',String(!instruction.hidden))
+      })
+      help.setAttribute('aria-label','ひっさつの つかいかた');help.setAttribute('aria-expanded','false')
+      instruction.hidden=true
+      heading.append(caption,help)
+      const list=document.createElement('div');list.className='technique-list'
+      list.append(...skills.map((skill,i)=>{
+        const card=document.createElement('article');card.className='skill-info'
+        const name=document.createElement('strong');name.textContent=skill.name
+        const badge=document.createElement('small');badge.textContent=(state.level<skill.level?'🔒 Lv.'+skill.level+' · ':'')+['こうげき','かいふく','そくどダウン','あしどめ','つらぬく'][i]
+        const icon=document.createElement('span');icon.className='skill-art';icon.innerHTML=techniqueIcon(i);icon.setAttribute('aria-hidden','true')
+        card.append(icon,name,badge,text(techniqueDescriptions[i]))
+        return card
+      }))
+      section.append(heading,instruction,list)
+    }
     fitting?.dispose();fitting=null
-    open('ステータス',pick,pane,text(chosen.name+'　Lv.'+level),reach,
-      ally?text('こうげき '+Math.round(normalDamage((5+level*1.9)*(chosen.ability==='spark'?1.6:1)))):
-        text('HP '+Math.ceil(state.hp)+' / '+MAX_HP(state.level)+'　こうげき '+Math.round(normalDamage(power(state)*(state.weapon==='staff'?1.12:1)))+'　ぼうぎょ '+Math.round(defense(state)*100)+'%'),
-      ...(ally?[]:[text('ひっさつ：ゲージが いっぱいのとき、スティックを ながおし。わざへ ゆびを すべらせて はなそう。'),list]))
+    open('ステータス',heroCard,...(ally?[]:[section]))
+    dialog.dataset.screen='status'
+    dialog.scrollTop=0
     try {
       fitting=art.fitting(pane,chosen.config)
-      fitting.paint(ally?{}:{...state.outfit,...state.override})
+      fitting.paint(ally?{}:{...state.outfit,...state.override},null,ally?null:state.weapon)
     }catch{}
   }
   function journal(index=Math.min(state.island,state.unlocked),number=0){

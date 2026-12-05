@@ -133,7 +133,7 @@ test('six maze plans have unique turns and paths from landing to trial and boss'
 
 test('all island trials accept solutions and reject their start state',async()=>{
   const {storyPuzzles,puzzleSolved,rotatePipe}=await import('../src/world.mjs')
-  const answers=[[1,2],[0,2,1,0],[10,10,12,3,12,5,10,9,3],[1,1,2,2],[2,3,1,4,0],
+  const answers=[[1,2],[1,2,0],[10,10,12,3,12,5,10,9,3],[1,1,2,2],[2,3,1,4,0],
     [10,12,13,5,3,5,6,10,6,3,9,7,12,5,9,6]]
   storyPuzzles.forEach((trial,i)=>{
     assert.equal(puzzleSolved(trial,trial.layout??(trial.type==='balance'?[0,0,0]:[])),false,trial.title)
@@ -277,8 +277,11 @@ test('flower clues stay consistent while other trials can vary',async()=>{
 
 test('Peter never shows a backpack in the unequipped pose',()=>{
   const model=art.character(new three.Scene())
+  assert.equal(model.wear[3].visible,false)
+  assert.equal(model.body.children.some(piece=>piece.position.y===.72&&piece.position.z===-.29),false)
   art.dress(model,{背中:'貝がらのかばん'})
   assert.equal(model.wear[3].visible,true)
+  assert.deepEqual(model.wear[3].children.filter(child=>child.visible),[model.options['貝がらのかばん']])
   art.dress(model,{背中:null})
   assert.equal(model.wear[3].visible,false)
 })
@@ -360,5 +363,19 @@ test('gold mirrors are initially unsolved and every target tile can rotate into 
       return [mask,a,b,c].includes(trial.solution[i])
     }))
     assert.equal(puzzleSolved(trial,trial.solution),true)
+  }
+})
+
+test('old chest rewards return to their usable categories without duplicating placed furniture',async()=>{
+  const {decode}=await import('../src/save.mjs')
+  const {islands,treasureFurniture,wearParts}=await import('../src/world.mjs')
+  const state=decode(JSON.stringify({version:1,level:6,treasures:[0,1,2,3,4,5],
+    placed:[{name:'音楽のオルゴール',x:0,z:1,rotation:0}],inventory:{'お店の宝箱':0}}))
+  assert.deepEqual(treasureFurniture.map(item=>item.name),['音楽のオルゴール','お店の宝箱'])
+  assert.equal(state.inventory['音楽のオルゴール'],undefined)
+  assert.equal(state.inventory['お店の宝箱'],0)
+  for(const i of [0,2,4,5]){
+    assert.equal(state.inventory[islands[i].treasure],1)
+    assert.ok(wearParts[islands[i].treasure])
   }
 })

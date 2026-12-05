@@ -58,6 +58,12 @@ export function soundEngine(tracks) {
     },
     levels(m,e) {levels=[m,e];if(ctx){music.gain.value=m;effects.gain.value=e}},
     play,
+    pitch(index,bell=false){
+      if(!ctx||index<0||index>2)return
+      const t=ctx.currentTime, step=[0,4,7][index]
+      note(step,t,bell?.47:.29,.22,effects,'sine',bell?392:523.25)
+      note(step+(bell?19:12),t,.16,.07,effects,'sine',bell?392:523.25)
+    },
     attack:play,
     tick(active,boss,island=0,main=false) {
       const channel=boss?1:0

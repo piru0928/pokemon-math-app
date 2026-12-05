@@ -355,13 +355,6 @@ export function character(parent,{kind='hero',coat=0xbb8966,variant=0,boss=false
     block(body,0x9d6848,.295,.86,.45,.08,.43,.052).rotation.z=-.55
     oval(body,0x814867,.075,.69,.453,.064,.075,.02)
   }
-  if(kind==='hero'){
-    const pack=joint(body,0,.72,-.29)
-    oval(pack,0x946244,0,0,-.075,.29,.275,.20)
-    oval(pack,0xbd8760,0,.120,-.221,.249,.129,.052)
-    oval(pack,0xe1b681,0,.018,-.263,.043,.053,.021)
-    oval(pack,0x87a164,-.24,.18,-.07,.046,.135,.046).rotation.z=.49
-  }
   if(kind==='rabbit'&&variant===1){
     oval(head,0x768454,0,.408,-.12,.308,.056,.267).rotation.z=-.1
     oval(head,0x899266,0,.47,-.157,.236,.097,.201).rotation.z=-.1
@@ -522,6 +515,18 @@ export function character(parent,{kind='hero',coat=0xbb8966,variant=0,boss=false
   const tiara=joint(hat,0,-.055,.19)
   for(const side of [-1,0,1])prism(tiara,0xffce6a,side*.123,.09+(side===0?.08:0),.12,.066,.139,.06)
   options['星のティアラ']=tiara
+  const goldCrown=joint(hat,0,-.04,.06)
+  sculpt(goldCrown,cylinder,0xd99536,0,.05,0,.248,.091,.224)
+  for(let i=0;i<7;i++)prism(goldCrown,0xffda74,Math.cos(i*.898)*.204,.155,Math.sin(i*.898)*.183,.046,.19,.046)
+  oval(goldCrown,0xe66e65,0,.16,.224,.052,.049,.035)
+  options['黄金の王冠']=goldCrown
+  const pearl=joint(wear[1],.29,-.082,.023)
+  oval(pearl,0xfff4ed,0,0,0,.065,.065,.055)
+  oval(pearl,0xc1e3ed,-.017,.022,.04,.023,.017,.009)
+  options['海の真珠']=pearl
+  const rainbow=joint(wear[5])
+  for(let i=0;i<7;i++)prism(rainbow,[0xff848e,0xffbc6a,0xffdf81,0x8fdbac,0x8ce7ed,0x91a4ef,0xd090e4][i],Math.cos(i*.898)*.67,Math.sin(i)*.11,Math.sin(i*.898)*.67,.075,.15,.075)
+  options['王国の虹石']=rainbow
   const crown=joint(hat,0,0,.06)
   for(let i=0;i<7;i++){
     const angle=i*Math.PI*2/7
@@ -639,6 +644,7 @@ export function character(parent,{kind='hero',coat=0xbb8966,variant=0,boss=false
   oval(joyFace,0x674050,0,0,0,rabbit?.058:.096,rabbit?.039:.057,.021)
   oval(joyFace,0xf79f9c,0,-.026,.019,.052,.025,.009)
   joyFace.visible=false
+  for(const piece of wear)piece.visible=false
   castDetails(body,head,profile,ears)
   return {root,body,head,eyes,arms,legs,sword,staff,wear,slime,ears,options,joyFace,jacket,sleeves,bodyShape:profile?.body??[1,1,1]}
 
@@ -867,9 +873,17 @@ export function furniture(parent,name,x,z,color=0xf0a879) {
       block(p,0x9fb8b1,side*.97,1.54,0,.57,.19,.54)
     }
     block(p,0x8caeb1,0,1.77,0,2.48,.34,.55)
+  } else if(name==='音楽のオルゴール'){
+    block(p,0x98715d,0,.24,0,.95,.48,.66)
+    block(p,0x63496a,0,.5,0,.90,.085,.59)
+    for(let i=0;i<5;i++)block(p,0xf2cc80,(i-2)*.105,.55,0,.075,.036,.42-i*.03)
+    oval(p,0xe7a47f,.47,.33,.18,.12,.065,.065)
   } else if(name.includes('宝')) {
     block(p,0x9d624e,0,.3,0,1,.6,.7)
-    oval(p,color,0,.6,0,.52,.24,.36)
+    const lid=joint(p,0,.58,-.31)
+    oval(lid,color,0,.02,.31,.52,.24,.36)
+    p.userData.chestLid=lid
+    if(name==='空の宝箱')lid.rotation.x=-1.2
     block(p,0xffd572,0,.45,.365,.19,.23,.08)
   }else{
     block(p,0xffddaa,0,.89,0,2.36,1.78,1.74)
@@ -1294,9 +1308,9 @@ export function fitting(canvas,config={}) {
     camera.lookAt(0,1.22,0)
     renderer.render(avatarScene,camera)
   }
-  const paint=(items={},part)=>{
+  const paint=(items={},part,weapon=null)=>{
     dress(model,items)
-    model.sword.visible=model.staff.visible=false
+    model.sword.visible=weapon==='sword';model.staff.visible=weapon==='staff'
     if(part==='背中')yaw=Math.PI-.38
     drawPreview()
   }
