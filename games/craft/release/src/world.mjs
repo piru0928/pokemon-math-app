@@ -303,9 +303,9 @@ export const islandStory = [
 export const islandClues=[
   [{x:1.15,z:8,title:'はなの みちしるべ',type:'order',theme:'flower',tokens:['めが でる','はなが さく','みずを やる'],solution:[0,2,1],instruction:'土から 芽が 出たよ。花が さくまでの できごとを、左から 右へ ならべよう。',hint:'いちばん 左は「めが でる」。その あとで、お水を あげよう。'}],
   [{x:1.15,z:8,title:'ちいさな オルゴール',type:'memory',theme:'musicbox',tokens:['ド','ミ','ソ'],solution:[0,1,2],instruction:'おてほんを きいて、まねして ならそう。',hint:'ひかった けんばんを ひとつずつ おぼえよう。なんどでも きけるよ。'}],
-  [{x:1.15,z:8,title:'はまべの かいがら',type:'sum',tokens:[2,3,4,6],target:8,instruction:'かいがらを 8こ あつめよう。おなじ いしを おすと もどせるよ。',hint:'2と6を あわせると いくつ？'}],
-  [{x:1.15,z:8,title:'あさの おとどけ',type:'order',tokens:['パン','むぎ','かご'],solution:[1,0,2],instruction:'むぎから パンを つくって、かごで とどけよう。',hint:'むぎ、パン、かごの じゅんだよ。'},
-   {x:6.6,z:-4,title:'くらの てんびん',type:'balance',tokens:[3,5,8],target:8,base:0,instruction:'ひだりと みぎを どちらも 8に しよう。',hint:'3と5を おなじ がわに、おもさ8を はんたいがわに。'}],
+  [{x:1.15,z:8,title:'はまべの かいがら',type:'sum',theme:'shells',tokens:[1,2,3,4,5,6],target:8,instruction:'かいがらを 8こ あつめよう。山を おすと かごに 入るよ。もういちど おすと もどせるよ。',hint:'かごの あいている ところと おなじ かずの 山は あるかな？'}],
+  [{x:1.15,z:8,title:'あさの おとどけ',type:'order',theme:'delivery',tokens:['パン','むぎ','かご','おみせ'],icons:['🥖','🌾','🧺','🏪'],solution:[1,0,2,3],instruction:'あさの パンを とどけよう。3つの 手がかりで、左から 右へ ならべよう。\n・むぎを つかうのが いちばん さき。\n・かごに 入れるのは、パンが やけた あと。\n・おみせに つくのは いちばん さいご。',hint:'はじめと おわりを きめてから、まんなかの 2まいを くらべよう。'},
+   {x:6.6,z:-4,title:'くらの てんびん',type:'balance',theme:'scales',all:true,tokens:[3,5,8],target:8,base:0,instruction:'にもつを ぜんぶ 使って、左も 右も おもさを 8に しよう。',hint:'いちばん おもい 箱を ひとつの さらに。のこりの 箱は はんたいへ。'}],
   [{x:1.15,z:8,title:'こうざんの あかり',type:'memory',tokens:['あか','みどり','あお'],solution:[2,0,1,2],instruction:'あかりを おぼえて、ひかった じゅんに おそう。',hint:'あお、あか、みどり、あお。'},
    {x:-.9,z:-9,title:'わきみちの こうせき',type:'sum',tokens:[2,4,5,7],target:11,instruction:'えらんだ こうせきの おもさを 11に しよう。',hint:'4と7を あわせよう。'}],
   [{x:1.15,z:8,title:'とうだいの いちにち',type:'order',tokens:['よる','ひる','あさ','ゆうがた'],solution:[2,1,3,0],instruction:'あさから よるまで、そらの いろが かわる じゅんに おそう。',hint:'あさ、ひる、ゆうがた、よる。'},
@@ -340,6 +340,8 @@ export function shuffled(values,random=Math.random) {
   }
   return copy
 }
+export const hiddenPaving={title:'ひみつの いしだたみ',type:'order',theme:'paving',tokens:['よる','ひる','あさ','ゆうがた'],
+  icons:['🌙','☀️','🌅','🌇'],solution:[2,1,3,0],instruction:'とびらには、1日の 空を えがいた いしが ある。太陽が のぼってから 星が 出るまで、左から 右へ ならべよう。',hint:'太陽が いちばん 高いのは ひる。太陽が しずむと、月や 星が 見えてくる。'}
 export const hiddenLight={title:'ひみつの ひかりの みち',type:'pipes',theme:'mirror',width:4}
 export function unsolvedOrder(solution,random=Math.random){
   const layout=shuffled(solution,random)
@@ -371,13 +373,21 @@ export function lightTrial(original,attempt,random=Math.random){
 export function trialVariant(original,attempt,random=Math.random){
   const n=attempt%3
   if(original===storyPuzzles[5]||original===hiddenLight)return lightTrial(original,attempt,random)
-  if(['vault','flower','bells'].includes(original.theme))return {...original,layout:unsolvedOrder(original.solution,random)}
+  if(['vault','flower','bells','delivery','paving'].includes(original.theme))return {...original,layout:unsolvedOrder(original.solution,random)}
   if(original.title==='しまの しるし'){
     if(n===1)original={...original,type:'order',tokens:['かね','にじ','はな','みず'],solution:[2,0,3,1],
       instruction:'けいじばんの ことば：はなが さいた。かねが なった。みずが ながれ、にじが でた。ことばの じゅんに ならべよう。'}
     if(n===2)original={...original,type:'sum',tokens:[2,5,7,8],target:10,
       instruction:'しるしの いしを 2つ えらんで、おもさを 10 に しよう。',hint:'2 と 8 を あわせよう。'}
     if(n!==0)return {...trialVariant({...original,title:'しるしの なぞ'},0,random),title:'しまの しるし'}
+  }
+  if(original.theme==='shells'){
+    const target=[8,7,9][n]
+    return {...original,target,tokens:shuffled(original.tokens,random),instruction:original.instruction.replace('8こ',target+'こ')}
+  }
+  if(original.theme==='scales'){
+    const tokens=[[3,5,8],[2,4,6],[4,5,9]][n]
+    return {...original,tokens,target:tokens[2],instruction:original.instruction.replace('8に',tokens[2]+'に')}
   }
   if(original.type==='sum'){
     if(n===0)return original

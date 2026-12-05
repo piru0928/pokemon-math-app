@@ -187,7 +187,7 @@ test('bosses allow ordinary attacks to charge specials even on overleveled saves
 
 test('all six islands have two or three solvable clues before the boss',async()=>{
   const {islandClues,storyPuzzles,mazeWalls,blocksStep,puzzleSolved}=await import('../src/world.mjs')
-  const answers=[[0,2,1],[0,1,2],[0,3],[1,0,2],[2,0,1,2],[2,1,3,0]]
+  const answers=[[0,2,1],[0,1,2],[1,5],[1,0,2,3],[2,0,1,2],[2,1,3,0]]
   for(const [index,clues] of islandClues.entries()){
     assert.equal(clues.length+1,index<3?2:3)
     assert.ok(puzzleSolved(clues[0],answers[index]))
@@ -377,5 +377,20 @@ test('old chest rewards return to their usable categories without duplicating pl
   for(const i of [0,2,4,5]){
     assert.equal(state.inventory[islands[i].treasure],1)
     assert.ok(wearParts[islands[i].treasure])
+  }
+})
+
+test('beach rounds have several combinations and the new market trials keep their stated rules',async()=>{
+  const {islandClues,hiddenPaving,trialVariant,puzzleSolved}=await import('../src/world.mjs')
+  for(let i=0;i<3;i++){
+    const shells=trialVariant(islandClues[2][0],i)
+    assert.ok(shells.tokens.flatMap((_,j)=>shells.tokens.slice(j+1).map((_,k)=>[j,j+k+1])).filter(pair=>puzzleSolved(shells,pair)).length>=2)
+    assert.ok(puzzleSolved(trialVariant(islandClues[3][1],i),[1,1,2]))
+    assert.equal(puzzleSolved(trialVariant(islandClues[3][1],i),[0,0,0]),false)
+    for(const trial of [islandClues[3][0],hiddenPaving]){
+      const puzzle=trialVariant(trial,i)
+      assert.ok(puzzleSolved(puzzle,trial.solution))
+      assert.equal(puzzleSolved(puzzle,puzzle.layout),false)
+    }
   }
 })
