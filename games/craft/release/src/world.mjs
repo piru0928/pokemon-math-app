@@ -301,7 +301,7 @@ export const islandStory = [
 
 // Early signposts introduce a mechanic before the main gate puzzle.
 export const islandClues=[
-  [{x:1.15,z:8,title:'はなの みちしるべ',type:'order',tokens:['めが でる','はなが さく','みずを やる'],solution:[0,2,1],instruction:'はなが さく じゅんに タップしよう。',hint:'めが でたら、みずを あげよう。さいごに はなが さくよ。'}],
+  [{x:1.15,z:8,title:'はなの みちしるべ',type:'order',theme:'flower',tokens:['めが でる','はなが さく','みずを やる'],solution:[0,2,1],instruction:'土から 芽が 出たよ。花が さくまでの できごとを、左から 右へ ならべよう。',hint:'いちばん 左は「めが でる」。その あとで、お水を あげよう。'}],
   [{x:1.15,z:8,title:'ちいさな オルゴール',type:'memory',tokens:['ド','ミ','ソ'],solution:[0,1,2],instruction:'おてほんを きいて、まねして ならそう。',hint:'ド、ミ、ソの じゅんだよ。'}],
   [{x:1.15,z:8,title:'はまべの かいがら',type:'sum',tokens:[2,3,4,6],target:8,instruction:'かいがらを 8こ あつめよう。おなじ いしを おすと もどせるよ。',hint:'2と6を あわせると いくつ？'}],
   [{x:1.15,z:8,title:'あさの おとどけ',type:'order',tokens:['パン','むぎ','かご'],solution:[1,0,2],instruction:'むぎから パンを つくって、かごで とどけよう。',hint:'むぎ、パン、かごの じゅんだよ。'},
@@ -371,7 +371,7 @@ export function lightTrial(original,attempt,random=Math.random){
 export function trialVariant(original,attempt,random=Math.random){
   const n=attempt%3
   if(original===storyPuzzles[5]||original===hiddenLight)return lightTrial(original,attempt,random)
-  if(original.theme==='vault')return {...original,layout:unsolvedOrder(original.solution,random)}
+  if((original.theme==='vault'||original.theme==='flower'))return {...original,layout:unsolvedOrder(original.solution,random)}
   if(original.title==='しまの しるし'){
     if(n===1)original={...original,type:'order',tokens:['かね','にじ','はな','みず'],solution:[2,0,3,1],
       instruction:'けいじばんの ことば：はなが さいた。かねが なった。みずが ながれ、にじが でた。ことばの じゅんに ならべよう。'}

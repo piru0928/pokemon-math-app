@@ -18,6 +18,7 @@ class Element {
   releasePointerCapture(id){this.captures.delete(id);this.listeners.lostpointercapture?.({pointerId:id})}
   addEventListener(type,callback){this.listeners[type]=callback}
   append(...items){this.children.push(...items)}
+  prepend(...items){this.children.unshift(...items)}
   replaceChildren(...items){this.textContent="";this.children=items}
   setAttribute(){}
   getContext(){return {clearRect(){},fillRect(){}}}
@@ -93,7 +94,7 @@ test('real game flow creates three slots, moves, defeats the first boss, travels
     step(5)
     get('interact').click()
     assert.equal(get('menu-title').textContent,'はなの みちしるべ')
-    const order=()=>get('menu-body').children.find(child=>child.className==='order-row').children
+    const order=()=>get('menu-body').children.find(child=>child.className?.split(' ').includes('order-row')).children
     byText('menu-body','こたえを たしかめる').click()
     assert.equal(data(1).clues[0],0,'a wrong sequence never unlocks its gate')
     for(const [i,label] of ['めが でる','みずを やる','はなが さく'].entries()){

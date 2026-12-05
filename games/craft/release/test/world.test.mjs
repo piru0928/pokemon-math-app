@@ -261,11 +261,11 @@ test('old equipped strength is available independently of a cosmetic outfit',asy
   assert.ok(power(state)<damage)
 })
 
-test('variants change solutions and placement without producing unsolvable trials',async()=>{
+test('flower clues stay consistent while other trials can vary',async()=>{
   const {trialVariant,storyPuzzles,islandClues,puzzleSolved}=await import('../src/world.mjs')
   const order=islandClues[0][0]
   const variants=[0,1,2].map(i=>trialVariant(order,i,()=>.2))
-  assert.equal(new Set(variants.map(v=>v.solution.join('-'))).size,3)
+  assert.equal(new Set(variants.map(v=>v.solution.join("-"))).size,1)
   for(const trial of variants){
     assert.ok(puzzleSolved(trial,trial.solution))
     assert.equal(puzzleSolved(trial,trial.layout),false)

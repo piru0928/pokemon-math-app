@@ -464,9 +464,11 @@ function startGame({scene,draw,project,portrait}) {
     marker('ひみつの とびら',23,-18,puzzle,'看板')
     if(index===2)marker('うみに もぐる',26,2,()=>{enter(index,'deep');toast('海底遺跡を さがそう！')},'石のランプ')
   }
-  function trialCleared(){
+  function trialCleared(theme){
     const banner=get('puzzle-clear')
     banner.hidden=true
+    banner.dataset.theme=theme??''
+    banner.textContent=theme==='flower'?'🌸 はなが さいたよ！':'✦ クリア！'
     void banner.offsetWidth
     banner.hidden=false
     clearUntil=clock+.9
@@ -477,7 +479,7 @@ function startGame({scene,draw,project,portrait}) {
     persist()
     const trial=fixed?original:trialVariant(original,attempt)
     let selected=-1, turned=-1, swapped=[]
-    const vault=trial.theme==='vault', mirrors=trial.theme==='mirror'
+    const vault=trial.theme==='vault', mirrors=trial.theme==='mirror', flower=trial.theme==='flower'
     const mine=original.title==='こうざんの あかり'
     const signal=index=>{
       const lamp=document.createElement('span')
@@ -516,7 +518,7 @@ function startGame({scene,draw,project,portrait}) {
       },vault?1050:mirrors?800:1250)
     }
     function tryWin(message='もうすこし。形や 順番を たしかめよう'){
-      if(puzzleSolved(trial,value)){if(vault)celebrateTrial();else{done();trialCleared()}return}
+      if(puzzleSolved(trial,value)){if(vault)celebrateTrial();else{done();trialCleared(trial.theme);if(flower)burst(heroAt(),0xffa5cd,'star',14)}return}
       selected=-1
       if(trial.type==='memory'){value=[];render()}
       if(trial.type==='order')render()
@@ -561,22 +563,22 @@ function startGame({scene,draw,project,portrait}) {
             render()
           },{disabled:finishing})
           tile.setAttribute?.('aria-pressed',String(selected===i))
-          tile.className='order-tile'+(vault?' vault-slot':'')+(swapped.includes(i)?' swapped':'')
+          tile.className='order-tile'+(vault?' vault-slot':flower?' flower-tile':'')+(swapped.includes(i)?' swapped':'')
           if(vault){
             const gem=document.createElement('span')
             gem.className='vault-gem';gem.dataset.gem=['rainbow','iron','gold','stone','diamond'][token]
             gem.setAttribute('aria-hidden','true');tile.prepend(gem)
           }
-          if(trial.icons?.[token]){
+          if(flower||trial.icons?.[token]){
             const icon=document.createElement('span')
-            icon.textContent=trial.icons[token];icon.setAttribute('aria-hidden','true')
+            icon.textContent=flower?['🌱','🌼','💧'][token]:trial.icons[token];icon.setAttribute('aria-hidden','true')
             icon.className='trial-stone'
             tile.prepend(icon)
           }
           return tile
         }))
-        row.className='order-row'+(vault?' vault-row':'')+(vault&&finishing?' vault-open':'')
-        content.push(text('2つの アイコンを おすと いれかわるよ。'),row,button('こたえを たしかめる',()=>tryWin('まだ じゅんばんが ちがうよ。いれかえて みよう'),{disabled:finishing}))
+        row.className='order-row'+(vault?' vault-row':flower?' flower-row':'')+(vault&&finishing?' vault-open':'')
+        content.push(text(flower?'あそびかた：2まいの 絵を 1まいずつ おすと、場所が いれかわるよ。':'2つの アイコンを おすと いれかわるよ。'),row,button('こたえを たしかめる',()=>tryWin('まだ じゅんばんが ちがうよ。いれかえて みよう'),{disabled:finishing}))
       }else if(trial.type==='balance'){
         const totals=value.reduce((sum,side,i)=>{if(side)sum[side-1]+=trial.tokens[i];return sum},[0,trial.base])
         const pan=text('左 '+totals[0]+'　　右 '+totals[1])
@@ -1303,7 +1305,22 @@ function startGame({scene,draw,project,portrait}) {
       ...islands.map((data,i)=>({name:data.name,icon:['🌷','🎶','⛲','🏘️','⛰️','🏰'][i],note:['川と 花の こみち','音を たよりに すすむ島','水門で 川の ながれを かえる島','島だけの おみせと いしだたみ','金色の 岩が つらなる こうざん','王国の お城と 海の 灯台'][i],material:materialIcons[i]+' '+materials[i],mode:'island',i,locked:i>state.unlocked})),
       {name:'そざいの島',icon:'💎',note:allClear?'なぞを といて たくさんの 素材を ひろおう。':'6つの島を クリアすると いけるよ。',material:allClear?materials.join('・'):'',mode:'materials',locked:!allClear}
     ]
-    const here=locations.findIndex(loc=>loc.mode===mode&&(mode!=='island'||loc.i===island))
+    // The field mode, not the saved story island, identifies the active place.
+    const originMode=mode==='home'?homeReturn?.mode??'base':mode
+    const originIsland=mode==='home'?homeReturn?.island??island:island
+    let here=locations.findIndex(loc=>loc.mode===originMode&&(originMode!=='island'||loc.i===originIsland))
+    if(here<0){
+      const names={deep:'海の そこ',hidden:'ひみつの どうくつ',secret:'マグレガーさんの にわ',season:season.boss,voyage:'ふしぎな 島',visit:'ともだちの にわ'}
+      here=locations.length
+      locations.push({name:names[originMode]??'いまの ばしょ',icon:'⚓',note:'いま いる ばしょだよ。',mode:originMode})
+      points.push([17,17])
+    }
+    const current=text('いま ここ　'+locations[here].name);current.className='sea-current'
+    const footer=document.createElement('div');footer.className='sea-footer'
+    const extras=button('ほかの 行き先',()=>open('ほかの 行き先',paid,
+      panelGrid([iconTile('マグレガーさん','🌱',mode==='secret'?'いま ここ':'ちょうせん',()=>move(5,'secret'),!unlocked||mode==='secret'),
+        iconTile(season.boss,'🍂',mode==='season'?'いま ここ':'きせつの ちょうせん',()=>move(0,'season'),!unlocked||mode==='season')]),
+      button('海図に もどる',travel)))
     const info=document.createElement('div');info.className='sea-detail'
     const boat=document.createElement('span');boat.className='sea-boat';boat.textContent='⛵';boat.hidden=true;mapPanel.append(boat)
     const position=(node,point)=>{node.style.setProperty('--sea-x',point[0]+'%');node.style.setProperty('--sea-y',point[1]+'%')}
@@ -1314,8 +1331,8 @@ function startGame({scene,draw,project,portrait}) {
       const start=points[here<0?0:here],end=points[i]
       position(boat,start);boat.hidden=false
       const loc=locations[i]
-      info.replaceChildren(text(loc.name+'へ しゅっぱつ！'))
-      const indices=here<0?[0]:[here]
+      footer.replaceChildren(button(loc.name+'へ しゅっぱつ中',()=>{},{disabled:true}))
+      const indices=here>=8?[here,0]:[here]
       while(indices.at(-1)!==i)indices.push(indices.at(-1)+Math.sign(i-indices.at(-1)))
       const animation=boat.animate?.(indices.map(j=>({left:points[j][0]+'%',top:points[j][1]+'%'})),{duration:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?80:1050,fill:'forwards'})
       position(boat,end)
@@ -1326,22 +1343,25 @@ function startGame({scene,draw,project,portrait}) {
       if(sailing)return
       const loc=locations[i]
       pins.forEach((pin,j)=>pin.setAttribute('aria-pressed',String(i===j)))
-      const title=document.createElement('strong');title.textContent=loc.name
+      const title=document.createElement('strong');title.textContent=(i===here?'いま ここ　':'えらんだ 島　')+loc.name
       let landscape
       if(loc.mode==='island'){
         landscape=paintStory(document.createElement('div'),storyChapterPages(loc.i).arrival[0].art)
-      }else{
+      }else if(loc.mode==='base'||loc.mode==='materials'){
         landscape=document.createElement('div')
         landscape.className='sea-side-art'
         landscape.dataset.scene=loc.mode
         landscape.setAttribute('role','img')
         landscape.setAttribute('aria-label',loc.mode==='base'?'花に囲まれたウサギのおうち':'鉱石と小道が見えるそざいの島')
       }
-      landscape.classList.add('sea-landscape')
-      info.replaceChildren(title,landscape,text(loc.note),...(loc.material?[text('とれる そざい　'+loc.material)]:[]))
-      if(i===here)info.append(text('いま ここ'))
-      else if(loc.locked&&i!==7)info.append(text('まえの島を クリアすると いけるよ。'))
-      else if(!loc.locked)info.append(button(loc.name+'へ しゅっぱつ',()=>sail(i)))
+      landscape?.classList.add('sea-landscape')
+      const description=document.createElement('div');description.className='sea-summary'
+      description.append(title,text(loc.note))
+      if(loc.material)description.append(text('とれる そざい　'+loc.material))
+      info.replaceChildren(...(landscape?[landscape]:[]),description)
+      if(i===here)footer.replaceChildren(button('いま ここ',()=>{},{disabled:true}),extras)
+      else if(loc.locked)footer.replaceChildren(button('まだ いけないよ',()=>{},{disabled:true}),extras)
+      else footer.replaceChildren(button(loc.name+'へ しゅっぱつ',()=>sail(i)),extras)
     }
     const pins=locations.map((loc,i)=>{
       const pin=button('',()=>select(i));position(pin,points[i]);pin.className='sea-pin'
@@ -1349,13 +1369,13 @@ function startGame({scene,draw,project,portrait}) {
       const art=document.createElement('span');art.className='sea-land';art.textContent=loc.locked?'☁️':loc.icon
       const name=document.createElement('span');name.className='sea-name';name.textContent=loc.name
       pin.append(art,name)
-      if(i===here){const mark=document.createElement('small');mark.textContent='いまここ';pin.append(mark)}
+      if(i===here){pin.setAttribute('aria-current','location');const mark=document.createElement('small');mark.textContent='いまここ';pin.append(mark)}
       mapPanel.append(pin);return pin
     })
-    select(here<0?0:here)
-    open('ふねで おでかけ',mapPanel,info,paid,
-      panelGrid([iconTile('マグレガーさん','🌱',mode==='secret'?'いま ここ':'ちょうせん',()=>move(5,'secret'),!unlocked||mode==='secret'),
-        iconTile(season.boss,'🍂',mode==='season'?'いま ここ':'きせつの ちょうせん',()=>move(0,'season'),!unlocked||mode==='season')]))
+    select(here)
+    open('ふねで おでかけ',current,mapPanel,info,footer)
+    dialog.dataset.screen='voyage'
+    dialog.scrollTop=0
 
   }
   const materialIcons=['🪵','🪨','⛓','🟡','💎','✧']
