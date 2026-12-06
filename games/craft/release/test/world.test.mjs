@@ -73,7 +73,7 @@ test('three save slots stay isolated and the backup survives a corrupt primary',
   s.bells=54
   assert.ok(save(store,2,s))
   assert.ok(save(store,1,s))
-  map.set('craft-forest-release-v1:1','{broken')
+  map.set('craft-forest-release-v2:1','{broken')
   assert.equal(load(store,1).bells,12)
   assert.equal(load(store,2).bells,54)
   assert.equal(load(store,3),null)
@@ -417,4 +417,21 @@ test('beta study trials have reachable answers through all three difficulty band
       assert.equal(puzzleSolved(trial,[]),false,trial.title)
     }
   }
+})
+
+test('the parallel beta imports a legacy slot without writing back to it',async()=>{
+  const {load,save,eraseSlot}=await import('../src/save.mjs')
+  const key='craft-forest-release-v1:1'
+  const legacy=JSON.stringify({version:1,level:12,bells:75})
+  const records=new Map([[key,legacy]])
+  const storage={getItem:k=>records.get(k),setItem:(k,v)=>records.set(k,v),removeItem:k=>records.delete(k)}
+  const beta=load(storage,1)
+  assert.equal(beta.level,12)
+  beta.bells=130
+  assert.equal(save(storage,1,beta),true)
+  assert.equal(records.get(key),legacy)
+  assert.equal(load(storage,1).bells,130)
+  assert.equal(eraseSlot(storage,1),true)
+  assert.equal(load(storage,1),null)
+  assert.equal(records.get(key),legacy)
 })

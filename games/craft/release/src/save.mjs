@@ -9,7 +9,8 @@ export function fresh() {
   }
 }
 
-const prefix = slot => 'craft-forest-release-v1:'+slot
+const prefix = slot => 'craft-forest-release-v2:'+slot
+const legacyPrefix = slot => 'craft-forest-release-v1:'+slot
 const int = (value,min,max,fallback) => Number.isInteger(value) ? clamp(value,min,max) : fallback
 const number = (value,min,max,fallback) => Number.isFinite(value) ? clamp(value,min,max) : fallback
 const indices = (array,max) => Array.isArray(array) ? [...new Set(array.filter(value=>Number.isInteger(value)&&value>=0&&value<max))] : []
@@ -68,7 +69,12 @@ export function decode(raw) {
 }
 export function load(storage, slot) {
   try {
-    return decode(storage.getItem(prefix(slot))) ?? decode(storage.getItem(prefix(slot)+':backup'))
+    const primary=storage.getItem(prefix(slot))
+    if(primary==='null')return null
+    const backup=storage.getItem(prefix(slot)+':backup')
+    if(primary!=null||backup!=null)return decode(primary)??decode(backup)
+    const legacy=legacyPrefix(slot)
+    return decode(storage.getItem(legacy))??decode(storage.getItem(legacy+':backup'))
   } catch {return null}
 }
 export function save(storage, slot, state) {
@@ -86,7 +92,7 @@ export function eraseSlot(storage,slot) {
   if(![1,2,3].includes(slot))return false
   try {
     storage.removeItem(prefix(slot)+':backup')
-    storage.removeItem(prefix(slot))
+    storage.setItem(prefix(slot),'null')
     return true
   } catch {return false}
 }

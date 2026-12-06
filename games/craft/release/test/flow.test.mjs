@@ -76,9 +76,9 @@ test('real game flow creates three slots, moves, defeats the first boss, travels
       touch('world','pointermove',id,x,y,ms+185)
     }
     const key=(type,k)=>events.get(type)({key:k,preventDefault(){},target:new Element()})
-    const data=n=>JSON.parse(records.get('craft-forest-release-v1:'+n))
+    const data=n=>JSON.parse(records.get('craft-forest-release-v2:'+n))
     assert.equal(get('slot-list').children.length,3)
-    records.set('craft-forest-release-v1:1',JSON.stringify({version:1,level:1,weapon:"staff",gates:[0],cleared:[],clues:[1]}))
+    records.set('craft-forest-release-v2:1',JSON.stringify({version:1,level:1,weapon:"staff",gates:[0],cleared:[],clues:[1]}))
     get('slot-list').children[0].children[0].click()
     assert.equal(plain(get('chapter-title')),'こくごの島')
     finishStory()
@@ -178,7 +178,7 @@ test('real game flow creates three slots, moves, defeats the first boss, travels
     byText('menu-body','タイトルへ').click()
     byText('menu-body','ほぞんして もどる').click()
     const reentry={...data(1),island:0}
-    records.set('craft-forest-release-v1:1',JSON.stringify(reentry))
+    records.set('craft-forest-release-v2:1',JSON.stringify(reentry))
     get('slot-list').children[0].children[0].click()
     assert.deepEqual(data(1).cleared,[0])
     assert.equal(data(1).clues[0],0)
