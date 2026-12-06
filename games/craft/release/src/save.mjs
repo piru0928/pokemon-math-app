@@ -5,7 +5,7 @@ export function fresh() {
     version:1, level:1, xp:0, hp:MAX_HP(1), savedAt:0, charge:0, bells:0, bag:[0,0,0,0,0,0],
     gear:0, cutinMode:2, gateLayout:1, routeGates:[], gates:[],clues:[0,0,0,0,0,0], weapon:'sword', skill:0, island:0, unlocked:0, cleared:[], hidden:[], rescued:[],
     party:[], allies:{}, eggs:[], pets:[], activePet:null, log:[], claimed:[], treasures:[],
-    songs:[], inventory:{}, trialAttempts:{}, placed:[], outfit:{}, override:{}, music:.4, effects:.7
+    study:[0,0,0,0,0,0], studyAwards:[], songs:[], inventory:{}, trialAttempts:{}, placed:[], outfit:{}, override:{}, music:.4, effects:.7
   }
 }
 
@@ -27,6 +27,8 @@ export function decode(raw) {
     if(object(data.trialAttempts))state.trialAttempts=Object.fromEntries(Object.entries(data.trialAttempts).filter(([,v])=>Number.isSafeInteger(v)&&v>=0).slice(0,100))
     state.placed=state.placed.filter(e=>object(e)&&typeof e.name==='string'&&[e.x,e.z,e.rotation].every(Number.isFinite))
     state.log=[...new Set(state.log.filter(e=>typeof e==='string'))]
+    state.study=state.study.map((_,i)=>int(data.study?.[i],0,9999,0))
+    state.studyAwards=Array.isArray(data.studyAwards)?[...new Set(data.studyAwards.filter(key=>typeof key==='string'&&/^[0-5]:(?:[1-9]|[1-9][0-9]|100)\.[0-4]$/.test(key)))]:[]
     state.level=int(data.level,1,100,1)
     state.xp=int(data.xp,0,100000,0)
     state.hp=number(data.hp,1,MAX_HP(state.level),MAX_HP(state.level))

@@ -1,11 +1,11 @@
 export const materials = ['木', '石', '鉄', '金', 'ダイヤ', '虹色鉱石']
 export const islands = [
-  { name:'はじまりの島', boss:'スライム王', theme:'flower', ground:0x8fc76d, accent:0xffb5ab, hp:140, treasure:'星のティアラ', puzzle:'switch', landmarks:[[-8,-11],[6,-8],[-4,2]], rescue:[0,1,2] },
-  { name:'おんがくの島', boss:'サミュエル・ウィスカーズ', theme:'music', ground:0x95b98b, accent:0xb79dea, hp:420, treasure:'音楽のオルゴール', puzzle:'song', landmarks:[[-7,3],[7,0],[1,-12]], rescue:[3,4,5] },
-  { name:'みずの島', boss:'トミー・ブロック', theme:'water', ground:0x80c4a5, accent:0x69d9dd, hp:850, treasure:'海の真珠', puzzle:'mirror', landmarks:[[-9,-5],[6,3],[-3,-13]], rescue:[6,7,8] },
-  { name:'おみせの島', boss:'ジンジャー', theme:'market', ground:0xb2bd77, accent:0xffa77a, hp:1420, treasure:'お店の宝箱', puzzle:'switch', landmarks:[[-6,4],[6,-4],[-6,-10]], rescue:[9,10,11] },
-  { name:'おうごんの島', boss:'ピクルズ', theme:'gold', ground:0xc2bd72, accent:0xffd887, hp:2230, treasure:'黄金の王冠', puzzle:'mirror', landmarks:[[8,-11],[-6,-3],[5,5]], rescue:[12,13] },
-  { name:'きつねの王国', boss:'トッドさん', theme:'castle', ground:0x7fb291, accent:0xef91aa, hp:3400, treasure:'王国の虹石', puzzle:'song', landmarks:[[-7,1],[7,1],[0,-14]], rescue:[14,15] }
+  { name:'こくごの島', boss:'スライム王', theme:'flower', ground:0x8fc76d, accent:0xffb5ab, hp:140, treasure:'星のティアラ', puzzle:'switch', landmarks:[[-8,-11],[6,-8],[-4,2]], rescue:[0,1,2] },
+  { name:'えいごの島', boss:'サミュエル・ウィスカーズ', theme:'music', ground:0x95b98b, accent:0xb79dea, hp:420, treasure:'音楽のオルゴール', puzzle:'song', landmarks:[[-7,3],[7,0],[1,-12]], rescue:[3,4,5] },
+  { name:'さんすうの島', boss:'トミー・ブロック', theme:'water', ground:0x80c4a5, accent:0x69d9dd, hp:850, treasure:'海の真珠', puzzle:'mirror', landmarks:[[-9,-5],[6,3],[-3,-13]], rescue:[6,7,8] },
+  { name:'しゃかいの島', boss:'ジンジャー', theme:'market', ground:0xb2bd77, accent:0xffa77a, hp:1420, treasure:'お店の宝箱', puzzle:'switch', landmarks:[[-6,4],[6,-4],[-6,-10]], rescue:[9,10,11] },
+  { name:'プログラミングの島', boss:'ピクルズ', theme:'gold', ground:0xc2bd72, accent:0xffd887, hp:2230, treasure:'黄金の王冠', puzzle:'mirror', landmarks:[[8,-11],[-6,-3],[5,5]], rescue:[12,13] },
+  { name:'ぼうけんの島', boss:'トッドさん', theme:'castle', ground:0x7fb291, accent:0xef91aa, hp:3400, treasure:'王国の虹石', puzzle:'song', landmarks:[[-7,1],[7,1],[0,-14]], rescue:[14,15] }
 ]
 export const friends = [
   ['ベンジャミン','rabbit',0xb5865d,'swift'],['フロプシー','rabbit',0xc6a786,'guard'],
@@ -226,6 +226,9 @@ export function pipeReach(board,width,source) {
   return reached
 }
 export function puzzleSolved(puzzle,value) {
+  if(puzzle.type==='studyDivide')return value.length===puzzle.tokens.length&&value.every(side=>side===1||side===2)&&[1,2].every(side=>puzzle.tokens.reduce((sum,weight,i)=>sum+(value[i]===side?weight:0),0)===puzzle.target)
+  if(puzzle.type==='studySum')return puzzle.preset+[...new Set(value)].reduce((sum,i)=>sum+puzzle.tokens[i],0)===puzzle.target
+  if(puzzle.type==='studyCode'){const trace=studyCodeTrace(puzzle,value);return value.length<=puzzle.limit&&(!puzzle.conditional||value.includes(5))&&!trace.stuck&&trace.path.at(-1)===puzzle.goal}
   if(puzzle.type==='sum')return value.reduce((sum,i)=>sum+puzzle.tokens[i],0)===puzzle.target
   if(puzzle.type==='pipes')return Boolean((value[puzzle.exit]&2)&&pipeReach(value,puzzle.width,puzzle.source).has(puzzle.exit))
   if(puzzle.type==='balance'){
@@ -256,42 +259,42 @@ export function bossDamage(amount,level,armor,maximum,special=false) {
 export const islandStory = [
   {
     chapter:'{第|だい}1{章|しょう}　{花畑|はなばたけ}の やくそく',
-    island:'はじまりの{島|しま}', boss:'スライム{王|おう}',
+    island:'こくごの{島|しま}', boss:'スライム{王|おう}',
     arrival:'ある{朝|あさ}、{海|うみ}の 6つの あかりが きえた。{妹|いもうと}たちの {船|ふね}は、きりの むこうへ。\n{花畑|はなばたけ}で {青|あお}い リボンと どろだらけの かんむりを {見|み}つけた ピーターは、やくそくを {思|おも}いだした。「また この {花畑|はなばたけ}で {会|あ}おうね」',
     trial:'あしあとの {先|さき}には、ベンジャミンの {手紙|てがみ}が あった。「{妹|いもうと}たちは {船|ふね}で {待|ま}ってるよ。でも {川|かわ}の {水|みず}が ふえて、{船|ふね}も {村|むら}も あぶない。{水門|すいもん}へ いそいで！」',
     reason:'「むこうの {町|まち}が {水|みず}の もんを しめた。あかりを けせば、{町|まち}の {人|ひと}も わしらの こまりごとに {気|き}づくと {思|おも}ったんだ」\n\nピーターは {水|みず}の もんを さがすと やくそくした。でも {王|おう}さまは、まだ {船|ふね}を かえして くれない。',
     ending:'{王|おう}さまは {妹|いもうと}たちを {船|ふね}に のせた。「{水|みず}の もんを あける {歌|うた}が ある。まずは {歌|うた}の {島|しま}へ いくんだ」'
   },{
     chapter:'{第|だい}2{章|しょう}　わすれられた {歌|うた}',
-    island:'おんがくの{島|しま}', boss:'サミュエル・ウィスカーズ',
+    island:'えいごの{島|しま}', boss:'サミュエル・ウィスカーズ',
     arrival:'おんがくの{島|しま}では、まいばん かねが なる。でも {歌|うた}の つづきを、だれも おぼえて いない。\n\n{古|ふる}い ちずには、たにの {村|むら}だけ のっていなかった。',
     trial:'なやの {下|した}から {声|こえ}が した。「{歌|うた}を つくったのは、たにの おばあちゃん。なのに だれも {名前|なまえ}を よんで くれないんだ」',
     reason:'サミュエルは オルゴールを だきしめた。「これを {町|まち}に わたしたら、また {村|むら}が わすれられる」\n\n「なら、おばあちゃんの {名前|なまえ}を よんで、いっしょに うたおう」と ピーターは こたえた。',
     ending:'ふたりは おばあちゃんの {名前|なまえ}を よび、{歌|うた}の つづきを ならった。「{水|みず}を たにへ、{船|ふね}を まつ {人|ひと}の ところへ」'
   },{
     chapter:'{第|だい}3{章|しょう}　{川|かわ}の {底|そこ}の かぎ',
-    island:'みずの{島|しま}', boss:'トミー・ブロック',
+    island:'さんすうの{島|しま}', boss:'トミー・ブロック',
     arrival:'{水|みず}の {島|しま}では、{海|うみ}へ むかう はずの {川|かわ}が、さかさまに ながれていた。ピーターは {水|みず}の {下|した}に、{古|ふる}い {船|ふね}の はたを みつけた。',
     trial:'{水|みず}の {道|みち}を つなぐと、{島|しま}の {下|した}に へやが あらわれた。おおあめから にげた {子|こ}たちが、そこで ねむっていた。',
     reason:'トミーは {水|みず}の もんの かぎを かくした。「ここを あけたら、あの {子|こ}たちの へやが しずむ！」\n\nピーターは べつの {水|みず}の {道|みち}を みつけた。でも トミーは、みんなが {安全|あんぜん}に なるまで かぎを わたせない。',
     ending:'{水|みず}は べつの {道|みち}を とおって、たにへ とどいた。へやも ぶじだった。{水|みず}の もんには、おみせの {島|しま}の しるしが ついていた。'
   },{
     chapter:'{第|だい}4{章|しょう}　パンの ねだん',
-    island:'おみせの{島|しま}', boss:'ジンジャー',
+    island:'しゃかいの{島|しま}', boss:'ジンジャー',
     arrival:'おみせには パンが {山|やま}の ように つんである。でも、パンを はこぶ {子|こ}たちは、おなかを すかせていた。',
     trial:'ジンジャーは お{金|かね}の ない {家|いえ}に パンを わけていた。でも かわりに「{大人|おとな}に なったら お{金|かね}を かえす」と、{子|こ}どもに やくそく させていた。',
     reason:'「お{金|かね}が かえって こなければ、おみせが つぶれる。そうしたら みんな、あしたは なにを {食|た}べるんだ？」\n\nピーターは、{島|しま}どうしで {食|た}べものを わけようと {考|かんが}えた。',
     ending:'トミーの {船|ふね}が、たにから {豆|まめ}を はこんできた。ジンジャーは お{金|かね}の やくそくを やめた。おれいに、あかりを まもる かんむりの {話|はなし}を おしえて くれた。'
   },{
     chapter:'{第|だい}5{章|しょう}　おもすぎる かんむり',
-    island:'おうごんの{島|しま}', boss:'ピクルズ',
+    island:'プログラミングの{島|しま}', boss:'ピクルズ',
     arrival:'ピクルズは まいばん、かんむりの へやを まもっていた。けれど、こうたいを しらせる かねは なかなか ならない。',
     trial:'むかしの {紙|かみ}に、{大|おお}あらしから {子|こ}どもを たすけた {人|ひと}たちの {名前|なまえ}が あった。でも {町|まち}では、みんなが 「しごとを さぼった」と {思|おも}われて いた。',
     reason:'「かんむりを わたしたら、この {人|ひと}たちが がんばった ことまで わすれられる！」\n\nピーターは、「この {紙|かみ}を もって、いっしょに {町|まち}へ いこう」と ピクルズに {言|い}った。',
     ending:'ピクルズは かんむりと {紙|かみ}を もって、もんを あけた。ピクルズも むかし、トッドさんに あらしから たすけて もらった ひとりだった。'
   },{
     chapter:'さいごの {章|しょう}　にじを わける {日|ひ}',
-    island:'きつねの{王国|おうこく}', boss:'トッドさん',
+    island:'ぼうけんの{島|しま}', boss:'トッドさん',
     arrival:'トッドさんの {町|まち}では、ひとつ、またひとつと あかりが きえかけていた。むかし {町|まち}を あらしから まもるため、{海|うみ}の もんを しめた せいで、たにの {村|むら}へ {船|ふね}が いけなく なってしまったからだ。',
     trial:'にじの {石|いし}には 6つの とってが あった。ひとりで もつと、{町|まち}だけが {明|あか}るくなる。みんなで もつと、6つの {島|しま}に {光|ひかり}が とどく。',
     reason:'「あらしで たすけられなかった {人|ひと}が いる。もう だれも {海|うみ}へ ださない」と トッドさん。\n\n「でも、もんの そとにも かぞくが いるよ」と ピーターは {言|い}った。つぎの なみが くる {前|まえ}に、みんなで にじの {石|いし}を もたなくちゃ！',
@@ -431,23 +434,23 @@ localWear.forEach(([name,part])=>{wearParts[name]=part})
 const chapterBridges=[
   {
     before:'{青|あお}い リボンは {妹|いもうと}の ものだ。ぬれた {土|つち}には、ちいさな あしあとが {川|かわ}の ほうへ つづいていた。ピーターは リボンを にぎりしめた。「きっと ちかくに いる！」',
-    after:'{船|ふね}が きりを ぬけると、とおくで かねが なった。{王|おう}さまが くちずさんだ {歌|うた}は、また とちゅうで とぎれた。\nピーターは {青|あお}い リボンを {妹|いもうと}に かえした。{王|おう}さまも {船|ふね}に のり、{歌|うた}の つづきを さがしに、ふたりで かねの {島|しま}へ かじを とった。'
+    after:'{船|ふね}が きりを ぬけると、とおくで かねが なった。{王|おう}さまが くちずさんだ {歌|うた}は、また とちゅうで とぎれた。\nピーターは {青|あお}い リボンを {妹|いもうと}に かえした。{王|おう}さまも {船|ふね}に のり、{歌|うた}の つづきを さがしに、ふたりで えいごの {島|しま}へ かじを とった。'
   },
   {
     before:'{港|みなと}で {歌|うた}を くちずさむと、とおくの なやから おなじ {音|おと}が かえってきた。\n\n「あの {音|おと}なら、つづきを しっているかも」ピーターは {耳|みみ}を すませて {坂|さか}を のぼった。',
-    after:'おぼえた {歌|うた}を うたうと、ふなつきばに うかぶ {木|き}の {葉|は}が、{海|うみ}へ むかわず {川|かわ}へ もどっていく。\n\n{歌|うた}に でてきた {水|みず}の {島|しま}で、なにかが おきている。ふたりは {船|ふね}を だした。'
+    after:'おぼえた {歌|うた}を うたうと、ふなつきばに うかぶ {木|き}の {葉|は}が、{海|うみ}へ むかわず {川|かわ}へ もどっていく。\n\n{歌|うた}に でてきた さんすうの {島|しま}で、なにかが おきている。ふたりは {船|ふね}を だした。'
   },
   {
     before:'{古|ふる}い はたには、ちずから きえた たにの {村|むら}の しるしが あった。\n\nふねの なかに {人|ひと}は いない。でも {水|みず}の {下|した}から、だれかが こえを ひそめて うたっていた。',
-    after:'ひとりの {子|こ}が、しるしを みて いった。「この {島|しま}の おみせが くれた パンだよ。あそこにも、おなかを すかせた {子|こ}が いるの」\n\nトミーは {豆|まめ}を {船|ふね}に つみ、ピーターと おみせの {島|しま}へ むかった。'
+    after:'ひとりの {子|こ}が、しるしを みて いった。「この {島|しま}の おみせが くれた パンだよ。あそこにも、おなかを すかせた {子|こ}が いるの」\n\nトミーは {豆|まめ}を {船|ふね}に つみ、ピーターと しゃかいの {島|しま}へ むかった。'
   },
   {
     before:'ピーターが パンを わけようと すると、{子|こ}どもは そっと てを ひっこめた。「ぼくの {名前|なまえ}も、あの {本|ほん}に かかれるの？」\n\nおみせの おくに、パンの だいきんを かいた {本|ほん}が おいてあった。',
-    after:'ジンジャーは パンを ひとつ、ピーターの ふくろに いれた。「おうごんの {島|しま}に、ねむらず もんを まもる {人|ひと}が いる。あの {人|ひと}にも とどけておくれ」\n\n{港|みなと}の むこうで、かんむりの {島|しま}が {金色|きんいろ}に ひかった。'
+    after:'ジンジャーは パンを ひとつ、ピーターの ふくろに いれた。「プログラミングの {島|しま}に、ねむらず もんを まもる {人|ひと}が いる。あの {人|ひと}にも とどけておくれ」\n\n{港|みなと}の むこうで、かんむりの {島|しま}が {金色|きんいろ}に ひかった。'
   },
   {
     before:'ピーターが パンを さしだすと、ピクルズの おなかが なった。けれど、ピクルズは {目|め}を そらす。\n\n「まだ おれの ばんだ。つぎの {人|ひと}が くるまでは、ここを はなれられない」',
-    after:'もんの むこうに、きつねの {王国|おうこく}へ つづく {船|ふね}が あった。ピクルズは {紙|かみ}を だいじに しまう。\n\n「トッドさんに つたえたい。あの日、たにでも みんなが たすけあっていたって」ふたりは {王国|おうこく}へ むかった。'
+    after:'もんの むこうに、きつねの {王国|おうこく}へ つづく {船|ふね}が あった。ピクルズは {紙|かみ}を だいじに しまう。\n\n「トッドさんに つたえたい。あの日、たにでも みんなが たすけあっていたって」ふたりは ぼうけんの {島|しま}へ むかった。'
   },
   {
     before:'{城|しろ}から {海|うみ}を みると、どの {島|しま}も まっくらだ。{城|しろ}の {窓|まど}に、ぽつんと あかりが ともっている。\n\nピーターが {港|みなと}で {歌|うた}を うたうと、{石|いし}の とびらの むこうから、ちいさな にじの {光|ひかり}が もれた。',
@@ -496,8 +499,8 @@ export function storyChapterPages(index){
   const [reason,decision,reaction,reunion]=turningPoints[index]
   const frame=24+index*4
   return {
-    arrival:[{text:story.arrival,art:art[0]},{text:more.before,art:frame}],
-    clue:[{text:story.trial,art:art[1]}],
+    arrival:[{text:story.arrival,art:art[0]},{text:more.before+'\n\n'+studySettings[index][2],art:frame}],
+    clue:[{text:studySettings[index][3]+'\n\n'+story.trial,art:art[1]}],
     dialogue:[{text:reason,art:art[2]},{text:decision,art:index===0?55:48+index}],
     ending:[{text:reaction,art:index===0?56:frame+1},{text:reunion,art:index===0?57:frame+2},{text:more.after.replace('\n\n','\n'),art:frame+3}]
   }
@@ -583,4 +586,86 @@ export function materialsTrial(station,r,random=Math.random){
       instruction:'手がかりから 4つの いしを ならべよう。\n・'+first+'は いちばん 左。\n・'+third+'は '+second+'の すぐ 右。\n・'+fourth+'は '+third+'より 右。'}
   }
   return lightTrial({...storyPuzzles[5],title:'そざいの みずみち'},r+station,random)
+}
+
+export const studyNames=['こくご','えいご','さんすう','しゃかい','プログラミング','まとめ']
+export const studySettings=[
+  ['花畑の手紙','妹たちの船をさがす','手紙を読んで、花の目印までたどりつこう。','船への道が わかったよ！'],
+  ['港からのたのみ','外国の船に合図する','港の船員さんがほしい旗を届けよう。鐘は船が着いた合図だよ。','旗の合図が とどいたよ！'],
+  ['水門のしごと','水車を動かして船を助ける','ちょうどいい重さの石を集めて、水車を回そう。','水門がひらいて 水がながれた！'],
+  ['パンのとどけ先','町のお店へパンを届ける','地図と町の仕事を調べて、パンが届く道を見つけよう。','おみせに パンが とどいたよ！'],
+  ['鉱山のトロッコ','灯台の部品を運ぶ','命令を並べて、トロッコを灯台へ動かそう。','灯台の部品が とどいたよ！'],
+  ['あかりをともす日','手紙と地図を使って灯台をともす','船の合図、荷物、トロッコ。島で覚えたことをつないで灯台をともそう。','灯台が ひかったよ！']
+]
+export const studyLevel=solved=>Math.min(100,1+Math.floor((solved??0)/2))
+const studyRoute=[
+  [['🏠 家','🌉 はし','🌳 木','🌼 白い花','⛵ 船','⛰ 山'],[0,1,4],'家を 出て、右の はしを わたろう。はしの 下に 船が あるよ。'],
+  [['🏠 家','🌉 はし','🌳 木','🌼 白い花','⛵ 船','⛰ 山'],[0,3,4],'家の 下の 白い花へ。花の 右に 船が あるよ。'],
+  [['🏠 家','🌳 木','🌼 花','🌉 はし','📮 ポスト','⛵ 船'],[0,3,4,5],'家を 出て 下の はしまで 行こう。右へ 進み、ポストの 向こうの 船へ。']
+]
+const studyTown=[['🌾 畑','⚙️ 粉ひき小屋','🍞 パン屋','🏪 おみせ'],[0,1,2,3],'麦を 粉に してから パンを やき、おみせに とどけるよ。仕事をする 場所を 左から ならべよう。']
+export function studyTrial(island,step,solved=0,random=Math.random){
+  const rank=studyLevel(solved), level=Math.min(3,rank), pick=Math.floor(random()*3)
+  const subject=island===5?step%5:island
+  const common={subject:island,level:rank,story:studySettings[island][2]}
+  if(subject===0){
+    const [tokens,solution,instruction]=studyRoute[level===3?2:step%2]
+    return {...common,type:'studyRoute',width:3,tokens,solution,instruction,title:'こくご：船への 手紙',hint:'家から はじめよう。上・下・右を 地図の マスで たしかめよう。'}
+  }
+  if(subject===1){
+    const colors=[['blue','青','🟦'],['red','赤','🟥'],['yellow','黄','🟨']]
+    const [english,color,icon]=colors[(step+pick)%3], count=level===1?1:2+(step+pick)%2
+    const phrase=(count===1?'One':count===2?'Two':'Three')+' '+english+' flag'+(count===1?'':'s')+', please.'
+    const cards=[[color,icon,count],[color,icon,count===1?2:count-1],colors.filter(c=>c[1]!==color).map(c=>[c[1],c[2],count])[0]]
+    const order=shuffled([0,1,2],random)
+    return {...common,type:'studyEnglish',title:'えいご：船に 旗を わたそう',instruction:'船員さんが ほしい 旗を えらぼう。',phrase,
+      tokens:order.map(i=>cards[i]),solution:[order.indexOf(0)],hint:english+' は「'+color+'」。One は1、Two は2、Three は3。'}
+  }
+  if(subject===2){
+    if(level>=3&&step%2===0){
+      const target=6+pick
+      const tokens=shuffled([2,target-2,3,target-3],random)
+      return {...common,type:'studyDivide',title:'さんすう：2つの 水車',target,tokens,
+        instruction:'石を ぜんぶ 使って、ふたつの 水車に 同じ かずを のせよう。ひとつに '+target+'こ だよ。',hint:'2つの 山を たして、水車ひとつぶんに できるかな？'}
+    }
+    const target=[6,9,12][level-1]+(step+pick)%3, preset=level===1?0:2+pick
+    return {...common,type:'studySum',title:'さんすう：水車の 石',target,preset,unit:'こ',tokens:shuffled([1,2,3,4,5,6],random),
+      instruction:'水車に 石を '+target+'こ のせよう。'+(preset?'はじめから '+preset+'こ のっているよ。':''),hint:'かごに あと いくつ 入るか、くぼみを かぞえよう。'}
+  }
+  if(subject===3){
+    if(step===0&&level===1){
+      const [tokens,solution,instruction]=studyTown
+      return {...common,type:'order',theme:'study',tokens,solution,layout:unsolvedOrder(solution,random),title:'しゃかい：パンが とどくまで',instruction,hint:'麦を 刈る人、粉に する人、パンを やく人が いるよ。'}
+    }
+    const upper=(step+pick)%2===0
+    return {...common,type:'studyRoute',title:'しゃかい：橋が 通れない！',width:3,
+      tokens:upper?['🏭 倉庫','🚧 工事中','🏪 おみせ','🛣 道','🌳 広場','🛣 道']:['🛣 道','🌳 広場','🛣 道','🏭 倉庫','🚧 工事中','🏪 おみせ'],
+      solution:upper?[0,3,4,5,2]:[3,0,1,2,5],blocked:[upper?1:4],
+      instruction:'倉庫から おみせへ。工事中の 道を さけ、となりの マスを つないで 走ろう。',hint:'工事の ない だんを まわってみよう。'}
+  }
+  const commands=['上へ','右へ','下へ','左へ']
+  if(level>=2)commands.push('右へ 2回')
+  if(level===3)commands.push('右が 岩なら よける')
+  const upper=(step+pick)%2===0
+  return {...common,type:'studyCode',title:'プログラミング：灯台へ はこぼう',width:3,
+    tokens:upper?['🚋 出発','🪨 岩','🏮 灯台','・','・','・']:['・','・','・','🚋 出発','🪨 岩','🏮 灯台'],
+    start:upper?0:3,goal:upper?2:5,blocked:[upper?1:4],commands,limit:level===1?4:3,conditional:level===3,
+    instruction:'命令を ならべて、トロッコを 灯台へ。'+(level===1?'岩は 通れないよ。':level===2?'3つまでの 命令で。くりかえしも 使えるよ。':'「右が 岩なら よける」を 使って、3つまでの 命令で。'),hint:'岩の ない だんへ 曲がってから、灯台へ 向かおう。'}
+}
+export function studyCodeTrace(trial,program){
+  const path=[trial.start]
+  for(const command of program){
+    if(!Number.isInteger(command)||command<0||command>=trial.commands.length)return {path,stuck:true}
+    const current=path.at(-1)
+    if(command===5&&!trial.blocked.includes(current+1))continue
+    const distance=command===4?2:1
+    const direction=command===5?(current<trial.width?2:0):command===4?1:command
+    for(let n=0;n<distance;n++){
+      const current=path.at(-1), dx=[0,1,0,-1][direction],dz=[-1,0,1,0][direction]
+      const column=current%trial.width+dx, next=current+dx+dz*trial.width
+      if(column<0||column>=trial.width||next<0||next>=trial.tokens.length||trial.blocked.includes(next))return {path,stuck:true}
+      path.push(next)
+    }
+  }
+  return {path,stuck:false}
 }

@@ -2,7 +2,7 @@ import {weaponIcon,techniqueIcon,gearIcon,menuIcon,setIcon} from './icons.mjs'
 import {bookArt} from './book-art.mjs'
 import * as art from './art.mjs'
 import {soundEngine} from './audio.mjs'
-import {normalDamage,specialDamage,chargePerHit,terrainHeight,bossDamage,skillArea,skillHits,bossProfiles,islandStory,storyChapterPages,gardenCatalog,gardenLayer,gardenShape,gardenCategory,gardenPosition,nearestGardenCell,fixedGardenObstacles,materialsTrial,houseShare,readHouseShare,islandMazes,mazeWalls,blocksStep,storyPuzzles,hiddenLight,hiddenPaving,unsolvedOrder,islandClues,rotatePipe,pipeReach,puzzleSolved,trialVariant,trails,islands,materials,friends,skills,slots,recipes,shopWear,craftWear,localWear,localFurniture,seasonAt,seasons,pets,petTraits,petGrowth,trainPet,bonuses,collectionSize,collectionEntries,treasureKinds,treasureUses,treasureFurniture,discoveries,wearParts,patterns,insideAttack,claim,record,MAX_HP,defense,power,clamp,defeat,deposit,gainXP,rollVoyage,awardEgg,walkEggs} from './world.mjs'
+import {normalDamage,specialDamage,chargePerHit,terrainHeight,bossDamage,skillArea,skillHits,bossProfiles,islandStory,storyChapterPages,studyNames,studySettings,studyLevel,studyTrial,studyCodeTrace,gardenCatalog,gardenLayer,gardenShape,gardenCategory,gardenPosition,nearestGardenCell,fixedGardenObstacles,houseShare,readHouseShare,islandMazes,mazeWalls,blocksStep,islandClues,puzzleSolved,trails,islands,materials,friends,skills,slots,recipes,shopWear,craftWear,localWear,localFurniture,seasonAt,seasons,pets,petTraits,petGrowth,trainPet,bonuses,collectionSize,collectionEntries,treasureKinds,treasureUses,treasureFurniture,discoveries,wearParts,patterns,insideAttack,claim,record,MAX_HP,defense,power,clamp,defeat,deposit,gainXP,rollVoyage,awardEgg,walkEggs} from './world.mjs'
 import {fresh,load,save,eraseSlot} from './save.mjs'
 
 const get=id=>document.getElementById(id)
@@ -315,8 +315,8 @@ function startGame({scene,draw,project,portrait}) {
       let round=0
       const spots=[[-5,4],[1,-3],[6,-9]]
       for(const [id,[x,z]] of spots.entries())marker('そざいの なぞ '+(id+1),x,z,()=>{
-        const trial=materialsTrial(id,round++)
-        openTrial(trial,()=>{
+        const subject=(id+round++)%5
+        playStudy(subject,round%3,()=>{
           close()
           const material=(id*2+round)%materials.length, count=32+Math.floor(Math.random()*21)
           const x=heroAt().x,z=heroAt().z
@@ -328,7 +328,7 @@ function startGame({scene,draw,project,portrait}) {
           }}
           markers.push(bonus)
           toast('そざいの 山が できたよ！')
-        },true)
+        })
       },'看板')
       return
     }
@@ -405,7 +405,7 @@ function startGame({scene,draw,project,portrait}) {
     trailHazard={x:hx,z:hz,radius,phase:0}
     marker(trail.title,5,-3,()=>toast('赤い じめんは あぶないよ。ころがって よけよう！'),'看板')
     maze.forEach(wall=>groundModel(art.mazeWall(area,wall,data.theme)))
-    const trial=storyPuzzles[index], clues=islandClues[index]
+    const clues=islandClues[index], lessonTitle=studySettings[index][0]
     const trialCount=clues.length+1
     const signposts=[]
     const gateTasks=[]
@@ -419,17 +419,17 @@ function startGame({scene,draw,project,portrait}) {
     }
     clues.forEach((clue,i)=>{
       const solve=()=>{
-        if(!gateLocked()||currentClue()>i){toast('この なぞは とけているよ');return}
+        if(!gateLocked()||currentClue()>i){playStudy(index,i,close);return}
         if(currentClue()<i){toast('ミニマップの きいろい しるしへ いこう');return}
-        openTrial(clue,()=>{
+        playGateStudy(index,i,()=>{
           state.clues[index]=i+1
           updateObjective()
           close();audio.play('find');persist()
           toast((i+1)+' / '+trialCount+' クリア！　つぎの しるしを さがそう')
         })
       }
-      gateTasks.push({name:clue.title,z:clue.z-1.25,fn:solve})
-      signposts.push(marker(clue.title,clue.x,clue.z,solve,'看板'))
+      gateTasks.push({name:lessonTitle+' '+(i+1),z:clue.z-1.25,fn:solve})
+      signposts.push(marker(lessonTitle+' '+(i+1),clue.x,clue.z,solve,'看板'))
     })
     if(gateLocked())for(const [i,z] of [...clues.map(clue=>clue.z-1.25),-20].entries()){
       doors.push({z,model:i>=currentClue()?art.gate(area,z,data.accent,ground):null})
@@ -437,7 +437,8 @@ function startGame({scene,draw,project,portrait}) {
     if(doors.length)marker('もんを しらべる',3.7,-18.73,()=>toast(gateLocked()?'なぞ '+currentClue()+' / '+trialCount+'　きいろい しるしへ':'もんは ひらいているよ'),'看板')
     const solveFinal=()=>{
       if(gateLocked()&&currentClue()<clues.length){toast('さきに きいろい しるしの なぞを とこう');return}
-      openTrial(trial,()=>{
+      if(!gateLocked()){playStudy(index,clues.length,close);return}
+      playGateStudy(index,clues.length,()=>{
         if(!state.gates.includes(index))state.gates.push(index)
         if(!state.routeGates.includes(index))state.routeGates.push(index)
         updateObjective()
@@ -448,8 +449,8 @@ function startGame({scene,draw,project,portrait}) {
         ])
       })
     }
-    gateTasks.push({name:trial.title,z:-20,fn:solveFinal})
-    signposts.push(marker(trial.title,1.05,index===0?-8:-18,solveFinal,'看板'))
+    gateTasks.push({name:lessonTitle+' · さいごの もん',z:-20,fn:solveFinal})
+    signposts.push(marker(lessonTitle+' · さいごの もん',1.05,index===0?-8:-18,solveFinal,'看板'))
     updateObjective()
     spawn(0,-25,{name:data.boss,boss:true,hp:bossProfiles[index].hp,kind:islandBosses[index][0],coat:islandBosses[index][1],variant:index+1})
     ;[[-6,1],[5,-6],[-13,-14],[14,-10],[3,-19]].forEach(([x,z],i)=>spawn(x,z,{hp:25+index*35,pack:(i+index)%3===1?'bat':'slime'}))
@@ -481,303 +482,145 @@ function startGame({scene,draw,project,portrait}) {
     marker('ひみつの とびら',23,-18,puzzle,'看板')
     if(index===2)marker('うみに もぐる',26,2,()=>{enter(index,'deep');toast('海底遺跡を さがそう！')},'石のランプ')
   }
-  function trialCleared(theme){
+  function trialCleared(){
     const banner=get('puzzle-clear')
     banner.hidden=true
-    banner.dataset.theme=theme??''
-    banner.textContent=theme==='flower'?'🌸 はなが さいたよ！':'✦ クリア！'
+    banner.textContent='✦ クリア！'
     void banner.offsetWidth
     banner.hidden=false
     clearUntil=clock+.9
   }
-  let activeTrial=0
-  function openTrial(original,done,fixed=null) {
-    const session=++activeTrial
-    const attempt=state.trialAttempts[original.title]??0
-    state.trialAttempts[original.title]=attempt+1
-    persist()
-    const trial=fixed?original:trialVariant(original,attempt)
-    let selected=-1, turned=-1, swapped=[], sounding=-1, lastFill=0, lastTilt=0
-    const vault=trial.theme==='vault', mirrors=trial.theme==='mirror', flower=trial.theme==='flower'
-    const shells=trial.theme==='shells', scales=trial.theme==='scales', delivery=trial.theme==='delivery', paving=trial.theme==='paving'
-    const bells=trial.theme==='bells', musicbox=trial.theme==='musicbox'
-    const mine=original.title==='こうざんの あかり'
-    const signal=index=>{
-      const lamp=document.createElement('span')
-      lamp.className='mine-signal'
-      lamp.dataset.signal=String(index)
-      lamp.setAttribute?.('aria-hidden','true')
-      return lamp
+  function studyBook(){
+    const rows=studyNames.map((name,i)=>card(name+' Lv.'+studyLevel(state.study[i]),state.study[i]+'もん クリア · '+studySettings[i][1],
+      ['✉','⚑','●','⌂','🚋','🏮'][i],null,button('れんしゅう',()=>{
+        playStudy(i,state.study[i]%(i===5?5:3),()=>studyBook())
+      },{disabled:i>state.unlocked})))
+    open('まなびの てちょう',text('2もん とくと 教科の レベルが 上がるよ。Lv.3から むずかしい 問題に チャレンジ！'),panelGrid(rows))
+  }
+  function playGateStudy(subject,step,complete){
+    const steps=subject===5?[[0,1],[2,3],[4]][step]:[step]
+    const next=i=>playStudy(subject,steps[i],()=>{if(i+1===steps.length)complete();else next(i+1)})
+    next(0)
+  }
+  function playStudy(subject,step,complete){
+    const trial=studyTrial(subject,step,state.study[subject])
+    const initial=()=>trial.layout?.slice()??(trial.type==='studyDivide'?trial.tokens.map(()=>0):[])
+    let value=initial(),selected=-1,trace=null,running=false,finished=false,hint=false
+    const track=document.createElement('section')
+    track.className='study-panel'
+    track.dataset.lesson=trial.type
+    const prompt=()=>text(trial.instruction)
+    const group=(items,style='study-cards')=>{
+      const row=document.createElement('div');row.className=style;row.append(...items);return row
     }
-    let value=trial.layout?.slice()??(trial.type==='balance'?trial.tokens.map(()=>0):[])
-    let clue=false, showing=false, display=[], replay=0, finishing=false
-    const grid=items=>{
-      const row=document.createElement('div')
-      row.className='trial-grid'
-      row.append(...items)
-      return row
+    const markChoice=(node,isSelected)=>{node.setAttribute('aria-pressed',String(isSelected));return node}
+    const ornament=(symbol)=>{
+      const icon=document.createElement('span');icon.className='study-picture';icon.setAttribute('aria-hidden','true');icon.textContent=symbol;return icon
     }
-    function celebrateTrial(){
-      if(finishing)return
-      finishing=true
-      render()
-      const firstVault=vault&&!state.inventory['金庫のごほうび']
-      const caption=text(delivery?'パンが やけた！ かごで おとどけ。':paving?'いしが ひかり、ひみつの とびらが ひらく！':vault?(firstVault?'カチッ！ 金庫が ひらいた！　金 ×5':'カチッ！ 金庫が ひらいた！'):mirrors?'出口に ひかりが とどいた！':'クリア！　水が ながれたよ')
-      if(delivery){
-        const parcel=document.createElement('span')
-        parcel.className='delivery-parcel';parcel.textContent='🥖';parcel.setAttribute('aria-hidden','true')
-        const basket=document.createElement('span');basket.className='delivery-basket';basket.textContent='🧺';basket.setAttribute('aria-hidden','true')
-        caption.append(parcel,basket)
-      }
-      caption.className=delivery?'delivery-clear':paving?'paving-clear':vault||mirrors?'gold-clear':'water-clear'
-      get('menu-body').prepend(caption)
-      get('menu').scrollTop=0
-      audio.play('find')
+    function check(){
+      if(finished)return
+      if(!puzzleSolved(trial,value)){toast('もうすこし。手がかりを たしかめよう。');return}
+      finished=true
+      state.study[subject]=Math.min(9999,state.study[subject]+1)
+      const award=subject+':'+trial.level+'.'+step
+      const earns=!state.studyAwards.includes(award)
+      if(earns){state.studyAwards.push(award);gainXP(state,24+trial.level*12+subject*8)}
+      const levelUp=studyLevel(state.study[subject])>trial.level
+      if(globalThis.speechSynthesis)globalThis.speechSynthesis.cancel()
+      complete()
+      trialCleared()
+      persist();audio.play('find')
+      toast(studySettings[subject][3]+(levelUp?' '+studyNames[subject]+' Lv.'+studyLevel(state.study[subject])+'！':earns?'　けいけんち +'+(24+trial.level*12+subject*8):''))
+      if(mode==='island'&&subject===2)waterFlow()
+      if(mode==='island')burst(heroAt(),subject===2?0x78ddef:0xffdc91,'star',12)
+    }
+    function run(){
+      if(running||!value.length)return
+      const result=studyCodeTrace(trial,value)
+      running=true;trace={path:[trial.start],stuck:false};render()
+      const valid=()=>dialog.open&&track.isConnected
+      result.path.slice(1).forEach((cell,i)=>setTimeout(()=>{
+        if(!valid())return
+        trace.path.push(cell);render()
+      },240*(i+1)))
       setTimeout(()=>{
-        if(!dialog.open||!caption.isConnected)return
-        if(firstVault){
-          state.inventory['金庫のごほうび']=1
-          deposit(state,3,5);mark('material:3');persist()
-        }
-        if(original===storyPuzzles[2])waterFlow()
-        done();trialCleared()
-        if(firstVault)toast('金庫の ごほうび　金 ×5')
-      },vault?1050:mirrors?800:paving?1250:delivery?950:1250)
+        if(!valid())return
+        running=false;trace.stuck=result.stuck;render()
+        if(puzzleSolved(trial,value))check()
+        else toast(result.stuck?'岩か マップの はしで とまったよ。':'灯台まで あと すこし。')
+      },240*result.path.length)
     }
-    function tryWin(message='もうすこし。形や 順番を たしかめよう'){
-      if(puzzleSolved(trial,value)){if(vault||delivery||paving)celebrateTrial();else{done();trialCleared(trial.theme);if(flower)burst(heroAt(),0xffa5cd,'star',14)}return}
-      selected=-1
-      if(trial.type==='memory'){value=[];render()}
-      if(trial.type==='order')render()
-      toast(message)
-    }
-    function render() {
-      const content=[]
-      if(trial.type==='pipes'){
-        const reached=pipeReach(value,trial.width,trial.source)
-        const board=grid(value.map((mask,i)=>{
-          const cell=button('',()=>{
-            turned=i
-            value[i]=rotatePipe(value[i])
-            if(puzzleSolved(trial,value))celebrateTrial()
-            else render()
-          },{disabled:finishing})
-          cell.className='pipe-cell'+(reached.has(i)?' flowing':'')+(mirrors&&i===turned?' mirror-turn':'')
-          const points=[[16,0],[32,16],[16,32],[0,16]]
-          const lines=points.map(([x,y],d)=>mask&(1<<d)?`<path d="M16 16L${x} ${y}"/>`:'').join('')
-          const directions=['上','右','下','左'].filter((_,d)=>mask&(1<<d)).join('・')
-          cell.setAttribute?.('aria-label',Math.floor(i/trial.width)+1+'段目 '+(i%trial.width+1)+'列 '+directions+(i===trial.source?' 水源':i===trial.exit?' 出口':'')+' 回す')
-          cell.innerHTML=`<svg viewBox="0 0 32 32" aria-hidden="true">${lines}<circle cx="16" cy="16" r="4"/></svg>`
-          if(i===trial.source||i===trial.exit){
-            const label=document.createElement('small')
-            label.textContent=i===trial.source?'入口':'出口'
-            cell.append(label)
-          }
-          return cell
-        }))
-        board.className='pipe-board'+(mirrors?' mirror-board':'')+(finishing?' solved':'')
-        board.style.gridTemplateColumns='repeat('+trial.width+',1fr)'
-        content.push(board)
-      }else if(musicbox){
-        const keys=grid(trial.tokens.map((name,i)=>{
-          const key=button(name,()=>{
-            sounding=i;value.push(i);audio.pitch(i);render()
-          },{disabled:showing||value.length===trial.solution.length})
-          key.className='music-key'+(sounding===i?' sounding':'')
-          return key
-        }))
-        keys.className='music-keys'
-        const progress=text((showing?'おてほん':'いれた おと')+'　'+(showing?display.length:value.length)+' / '+trial.solution.length)
-        progress.className='music-progress'
-        progress.setAttribute('aria-live','polite')
-        const listen=button(showing?'とめる':'♪ おてほんを きく',()=>{
-          const id=++replay
-          showing=!showing;display=[];sounding=-1;render()
-          if(!showing)return
-          const current=()=>id===replay&&session===activeTrial&&dialog.open&&get('menu-title').textContent===trial.title
-          trial.solution.forEach((tone,i)=>setTimeout(()=>{
-            if(!current())return
-            display.push(tone);sounding=tone;audio.pitch(tone);render()
-          },90+i*540))
-          setTimeout(()=>{if(current()){showing=false;sounding=-1;render()}},trial.solution.length*540+110)
-        })
-        content.push(listen,keys,progress,button('こたえを たしかめる',()=>{
-          if(!puzzleSolved(trial,value))sounding=-1
-          tryWin('もういちど おてほんを きいてみよう')
-        },{disabled:showing||value.length!==trial.solution.length}))
-      }else if(trial.type==='order'){
-        const row=grid(value.map((token,i)=>{
-          const tile=button(String(trial.tokens[token]),()=>{
-            if(bells){sounding=token;audio.pitch(trial.pitches[token],true)}
-            if(selected<0){selected=i;swapped=[]}
-            else{
-              swapped=i===selected?[]:[i,selected]
-              ;[value[i],value[selected]]=[value[selected],value[i]]
-              selected=-1
-            }
-            render()
-          },{disabled:finishing})
-          tile.setAttribute?.('aria-pressed',String(selected===i))
-          tile.className='order-tile'+(paving?' paving-tile':delivery?' delivery-tile':'')+(vault?' vault-slot':flower?' flower-tile':bells?' bell-tile':'')+(swapped.includes(i)?' swapped':'')
-          if(paving||delivery){tile.dataset.art=String(token);tile.style.setProperty('--stage',String(i))}
-          if(bells){
-            tile.dataset.bell=String(token)
-            tile.classList.toggle('sounding',sounding===token)
-            const bell=document.createElement('span');bell.className='bell-picture';bell.setAttribute('aria-hidden','true')
-            tile.prepend(bell)
-          }
-          if(vault){
-            const gem=document.createElement('span')
-            gem.className='vault-gem';gem.dataset.gem=['rainbow','iron','gold','stone','diamond'][token]
-            gem.setAttribute('aria-hidden','true');tile.prepend(gem)
-          }
-          if(flower||trial.icons?.[token]){
-            const icon=document.createElement('span')
-            icon.textContent=flower?['🌱','🌼','💧'][token]:trial.icons[token];icon.setAttribute('aria-hidden','true')
-            icon.className='trial-stone'
-            tile.prepend(icon)
-          }
+    function render(){
+      const widgets=[text(studyNames[subject]+' Lv.'+trial.level+'　'+trial.story),prompt()]
+      if(trial.type==='studyRoute'||trial.type==='studyCode'){
+        const board=group(trial.tokens.map((name,i)=>{
+          const parts=name.split(' '),visited=(trace?.path??value).includes(i)
+          const tile=button(parts.slice(1).join(' ')||name,()=>{
+            if(value.at(-1)===i){value.pop();render();return}
+            const last=value.at(-1)
+            if(value.includes(i)||trial.blocked?.includes(i)||last!==undefined&&Math.abs(last%3-i%3)+Math.abs(Math.floor(last/3)-Math.floor(i/3))!==1){toast('となりの 通れる マスを えらぼう');return}
+            value.push(i);render()
+          },{disabled:Boolean(trial.blocked?.includes(i))})
+          tile.prepend(ornament(trace?.path.at(-1)===i?'🚋':parts[0]))
+          tile.className='study-tile'+(visited?' painted':'')
+          if(trial.type==='studyCode'){tile.disabled=true;tile.classList.add('code-tile')}
+          else markChoice(tile,visited)
           return tile
-        }))
-        row.className='order-row'+(paving?' paving-row':delivery?' delivery-row':'')+((paving||delivery)&&finishing?' steps-complete':'')+(vault?' vault-row':flower?' flower-row':bells?' bell-row':'')+(vault&&finishing?' vault-open':'')
-        if(bells&&sounding>=0){
-          const height=trial.pitches[sounding]
-          const echo=text('こだま　'+['低い','まんなか','高い'][height]+' おと　'+['●○○','●●○','●●●'][height])
-          echo.className='echo-height';echo.setAttribute('role','status');content.push(echo)
-        }
-        content.push(text(flower?'あそびかた：2まいの 絵を 1まいずつ おすと、場所が いれかわるよ。':'2つの アイコンを おすと いれかわるよ。'),row,button('こたえを たしかめる',()=>tryWin('まだ じゅんばんが ちがうよ。いれかえて みよう'),{disabled:finishing}))
-      }else if(shells){
-        const shell=(kind)=>{const item=document.createElement('span');item.className='shell-piece';item.dataset.shell=String(kind%3);item.setAttribute('aria-hidden','true');return item}
-        const gathered=value.flatMap(i=>Array.from({length:trial.tokens[i]},(_,n)=>(i+n)%3))
-        const basket=document.createElement('div');basket.className='shell-basket'
-        basket.append(...Array.from({length:trial.target},(_,i)=>{
-          const slot=document.createElement('span');slot.className='shell-slot'+(gathered[i]!==undefined&&i>=lastFill?' just-filled':'')
-          if(gathered[i]!==undefined)slot.append(shell(gathered[i]))
-          return slot
-        }))
-        const count=text('かごの かいがら　'+gathered.length+' / '+trial.target+(gathered.length>trial.target?'　おおすぎるよ':''))
-        count.setAttribute('role','status');count.className='shell-count'
-        const piles=grid(trial.tokens.map((amount,i)=>{
-          const used=value.includes(i)
-          const choice=button('',()=>{
-            lastFill=gathered.length
-            value=used?value.filter(j=>j!==i):[...value,i]
-            if(!used)audio.play('find')
-            render()
-          })
-          choice.className='shell-pile'
-          choice.setAttribute('aria-label','かいがら '+amount+'こ')
-          choice.setAttribute('aria-pressed',String(used))
-          choice.dataset.pile=String(i+1)
-          choice.append(...Array.from({length:amount},(_,n)=>shell(i+n)))
-          return choice
-        }))
-        piles.className='shell-piles'
-        content.push(count,basket,piles,button('かずを たしかめる',()=>tryWin()))
-      }else if(scales){
-        const weights=[1,2].map(side=>value.reduce((total,where,i)=>total+(where===side?trial.tokens[i]:0),0))
-        const balanced=weights.every(weight=>weight===trial.target)&&value.every(Boolean)
-        const tilt=Math.max(-12,Math.min(12,(weights[1]-weights[0])*1.55))
-        const scale=document.createElement('div')
-        scale.className='puzzle-scale'+(balanced?' balanced':'')
-        const beam=document.createElement('span');beam.className='scale-beam'
-        beam.style.setProperty('--before-tilt',lastTilt+'deg');beam.style.setProperty('--tilt',tilt+'deg')
-        const pans=[1,2].map(side=>{
-          const pan=button((side===1?'左':'右')+'の さら · '+weights[side-1],()=>{
-            if(selected<0){toast('まず にもつを えらぼう');return}
-            value[selected]=side;selected=-1
-            if(puzzleSolved(trial,value))audio.play('find')
-            render()
-          })
-          pan.className='scale-pan'
-          const direction=side===1?-1:1
-          pan.style.setProperty('--pan-before',lastTilt*direction*1.2+'px')
-          pan.style.setProperty('--pan-after',tilt*direction*1.2+'px')
-          if(selected>=0)pan.classList.add('ready-pan')
-          return pan
-        })
-        scale.append(beam,...pans)
-        lastTilt=tilt
-        const cargo=grid(trial.tokens.map((weight,i)=>{
-          const item=button(weight+'　'+['まだ のせていない','左の さら','右の さら'][value[i]],()=>{selected=selected===i?-1:i;render()})
-          item.className='scale-cargo';item.setAttribute('aria-pressed',String(selected===i))
-          const icon=document.createElement('span');icon.textContent=['📦','🧰','🧱'][i];icon.setAttribute('aria-hidden','true');item.prepend(icon)
-          return item
-        }))
-        cargo.className='scale-cargo-list'
-        content.push(scale,text(balanced?'ぴったり！ 左右が つりあったよ。':'にもつを えらんで、左か 右の さらを おそう。'),cargo,
-          button('えらんだ にもつを おろす',()=>{value[selected]=0;selected=-1;render()},{disabled:selected<0||value[selected]===0}),
-          button('てんびんを たしかめる',()=>tryWin('にもつを ぜんぶ のせて、左と 右を '+trial.target+' に しよう')))
-      }else if(trial.type==='balance'){
-        const totals=value.reduce((sum,side,i)=>{if(side)sum[side-1]+=trial.tokens[i];return sum},[0,trial.base])
-        const pan=text('左 '+totals[0]+'　　右 '+totals[1])
-        pan.className='trial-score'
-        content.push(pan,grid(trial.tokens.map((token,i)=>button(token+' → '+['台','左','右'][value[i]],()=>{
-          value[i]=(value[i]+1)%3
-          render()
-        }))),button('てんびんを たしかめる',()=>tryWin('左右を '+trial.target+' に そろえよう')))
+        }),'study-map')
+        widgets.push(board)
+        if(trial.type==='studyRoute')widgets.push(button('道を たしかめる',check))
+        else widgets.push(text(value.length?value.map(i=>trial.commands[i]).join(' → '):'まだ 命令は ないよ。'),
+          group(trial.commands.map((label,i)=>button(label,()=>{value.push(i);trace=null;render()},{disabled:running||value.length>=trial.limit}))),
+          group([button('1つ もどす',()=>{value.pop();trace=null;render()},{disabled:running||!value.length}),button('▶ はしらせる',run,{disabled:running||!value.length})]))
+      }else if(trial.type==='studyEnglish'){
+        const phrase=text(trial.phrase);phrase.className='study-phrase';phrase.setAttribute('lang','en')
+        widgets.push(phrase,button('🔊 きいてみる',()=>{
+          if(!globalThis.speechSynthesis||!globalThis.SpeechSynthesisUtterance){toast('赤い ふだの 英語を よんでみよう');return}
+          const voice=new SpeechSynthesisUtterance(trial.phrase);voice.lang='en-US';voice.rate=.8
+          voice.onerror=()=>{if(dialog.open&&track.isConnected)toast('英語の ふだを よんでみよう')}
+          globalThis.speechSynthesis.cancel();globalThis.speechSynthesis.speak(voice)
+        }),group(trial.tokens.map(([color,icon,count],i)=>{
+          const tile=button(color+' '+count+'まい',()=>{value=[i];render()})
+          tile.prepend(ornament(icon.repeat(count)));return markChoice(tile,value[0]===i)
+        })),button('旗を わたす',check,{disabled:!value.length}))
+      }else if(trial.type==='studyDivide'){
+        widgets.push(group([1,2].map(side=>{
+          const sum=trial.tokens.reduce((total,amount,i)=>total+(value[i]===side?amount:0),0)
+          const pan=button((side===1?'左':'右')+'の 水車 '+sum+' / '+trial.target,()=>{
+            value[selected]=side;selected=-1;render()
+          },{disabled:selected<0})
+          pan.prepend(ornament('⚙️'));return pan
+        })),group(trial.tokens.map((amount,i)=>{
+          const pile=button(amount+'こ · '+['岸','左','右'][value[i]],()=>{selected=selected===i?-1:i;render()})
+          pile.prepend(ornament('●'.repeat(amount)));return markChoice(pile,selected===i)
+        })),button('水車を まわす',check))
+      }else if(trial.type==='studySum'){
+        const number=trial.preset+value.reduce((sum,i)=>sum+trial.tokens[i],0)
+        const stones=group(Array.from({length:trial.target},(_,i)=>ornament(i<number?'🪨':'○')),'study-stones')
+        widgets.push(text('水車の 石　'+number+' / '+trial.target+(number>trial.target?'　おおすぎるよ':'')),stones,
+          group(trial.tokens.map((number,i)=>{
+            const tile=button(number+'こ',()=>{value=value.includes(i)?value.filter(n=>n!==i):[...value,i];render()})
+            tile.prepend(ornament('●'.repeat(number)));return markChoice(tile,value.includes(i))
+          })),button('水車を まわす',check))
       }else{
-        const memory=trial.type==='memory', sum=trial.type==='sum'
-        const numbers=sum?value.reduce((total,i)=>total+trial.tokens[i],0):null
-        const chart=text(memory&&showing?'お手本　'+display.map(i=>trial.tokens[i]).join(' ・ '):
-          sum?'あつめた かず　'+numbers+' / '+trial.target:value.length?'置いた 順　'+value.map(i=>trial.tokens[i]).join(' ・ '):'まだ えらんでいないよ')
-        chart.className='trial-score'
-        if(mine){
-          chart.classList.add('signal-sequence')
-          chart.textContent=showing?'おてほん':value.length?'えらんだ あかり':'まだ えらんでいないよ'
-          chart.append(...(showing?display:value).map(signal))
-        }
-        content.push(chart)
-        if(memory)content.push(button(showing?'お手本を 閉じる':'お手本を 見る',()=>{
-          showing=!showing
-          const id=++replay
-          display=[]
-          render()
-          if(!showing)return
-          trial.solution.forEach((tone,i)=>setTimeout(()=>{
-            if(id!==replay||!dialog.open||get('menu-title').textContent!==trial.title)return
-            display.push(tone);audio.play('find',tone);render()
-          },i*480))
-          setTimeout(()=>{
-            if(id!==replay||!dialog.open||get('menu-title').textContent!==trial.title)return
-            showing=false;render()
-          },trial.solution.length*480+600)
-        }))
-        content.push(grid(trial.tokens.map((token,i)=>{
-          const used=!memory&&value.includes(i)
-          const label=sum?token+(trial.unit??'こ')+(used?' ✓':''):String(token)
-          const choice=button(label,()=>{
-            if(used&&sum)value=value.filter(j=>i!==j)
-            else if(!used){
-              value.push(i)
-              if(memory)audio.play('find',i)
-              if(memory&&value.length===trial.solution.length&&!puzzleSolved(trial,value)){
-                value=[]
-                toast('もういちど はじめから えらぼう')
-              }
-            }
+        const cards=value.map((token,i)=>{
+          const label=trial.tokens[token].split(' ')
+          const tile=button(label.slice(1).join(' '),()=>{
+            if(selected===-1)selected=i
+            else{[value[i],value[selected]]=[value[selected],value[i]];selected=-1}
             render()
-          },{disabled:showing||used&&!sum||memory&&value.length>=trial.solution.length})
-          if(mine){
-            choice.textContent=''
-            choice.setAttribute?.('aria-label',trial.tokens[i]+'の ランプ')
-            choice.append(signal(i))
-          }
-          return choice
-        })))
-        content.push(button('こたえを たしかめる',()=>tryWin()))
+          })
+          tile.prepend(ornament(label[0]));return markChoice(tile,i===selected)
+        })
+        widgets.push(text('2まいを おすと、場所が いれかわるよ。'),group(cards),button('ならびを たしかめる',check))
       }
-      const help=button(clue?'ヒントを とじる':'ヒントを みる',()=>{clue=!clue;swapped=[];turned=-1;render()},{disabled:finishing})
-      const reset=button('やりなおす',()=>{
-        showing=false;replay++;display=[];selected=-1;swapped=[];turned=-1;sounding=-1;lastFill=0
-        value=trial.theme==='stones'||vault?unsolvedOrder(trial.solution):trial.layout?.slice()??(trial.type==='balance'?trial.tokens.map(()=>0):[])
-        render()
-      },{disabled:finishing})
-      const instruction=text(trial.instruction)
-      instruction.className='lesson-question'+(trial.icons||vault?' illustrated-order':'')
-      open(trial.title,instruction,...content,grid([help,reset]),...(clue?[mine?panelGrid(trial.solution.map(signal)):text(trial.hint)]:[]))
+      widgets.push(group([button(hint?'ヒントを とじる':'ヒント',()=>{hint=!hint;render()}),
+        button('はじめから',()=>{value=initial();selected=-1;trace=null;render()},{disabled:running})]))
+      if(hint)widgets.push(text(trial.hint))
+      track.replaceChildren(...widgets)
     }
     render()
+    open(trial.title,track)
   }
   function treasure() {
     const data=islands[island],i=island
@@ -812,13 +655,7 @@ function startGame({scene,draw,project,portrait}) {
     }
   }
   function puzzle(){
-    const type=islands[island].puzzle
-    const trial=type==='song'?
-      {title:'ひみつの オカリナ',type:'memory',tokens:['ド','ミ','ソ','ラ'],solution:island===5?[3,1,2,0,3]:[0,2,1,3],instruction:'とびらの おとを おぼえて、おなじ じゅんに ならそう。',hint:island===5?'ラ・ミ・ソ・ド・ラ':'ド・ソ・ミ・ラ'}:
-      type==='mirror'?
-      hiddenLight:
-      hiddenPaving
-    openTrial(trial,()=>{close();enter(island,'hidden');toast('ひみつの どうくつへ！')})
+    playStudy(island,2,()=>{close();enter(island,'hidden');toast('ひみつの どうくつへ！')})
   }
   const decorationZone=()=>mode==='island'?'island:'+island:mode==='home'?'home:'+island:mode
   function recognizeGarden(announce=false){
@@ -1439,7 +1276,7 @@ function startGame({scene,draw,project,portrait}) {
     const compass=document.createElement('span');compass.className='sea-compass';compass.textContent='N ✥';compass.setAttribute('aria-hidden','true');mapPanel.append(compass)
     const locations=[
       {name:'おうち',icon:'🏡',note:'なかまと ひとやすみ。庭の かぐを ならべられるよ。',mode:'base'},
-      ...islands.map((data,i)=>({name:data.name,icon:['🌷','🎶','⛲','🏘️','⛰️','🏰'][i],note:['川と 花の こみち','音を たよりに すすむ島','水門で 川の ながれを かえる島','島だけの おみせと いしだたみ','金色の 岩が つらなる こうざん','王国の お城と 海の 灯台'][i],material:materialIcons[i]+' '+materials[i],mode:'island',i,locked:i>state.unlocked})),
+      ...islands.map((data,i)=>({name:data.name,icon:['🌷','🎶','⛲','🏘️','⛰️','🏰'][i],note:studySettings[i][1],material:materialIcons[i]+' '+materials[i],mode:'island',i,locked:i>state.unlocked})),
       {name:'そざいの島',icon:'💎',note:allClear?'なぞを といて たくさんの 素材を ひろおう。':'6つの島を クリアすると いけるよ。',material:allClear?materials.join('・'):'',mode:'materials',locked:!allClear}
     ]
     // The field mode, not the saved story island, identifies the active place.
@@ -1923,7 +1760,7 @@ function startGame({scene,draw,project,portrait}) {
       return tile
     }))
     shortcuts.classList.add('main-menu-grid')
-    open('メニュー',shortcuts,iconTile('ほかのしまへ',menuIcon('travel'),'ふねで おでかけ',travel))
+    open('メニュー',shortcuts,iconTile('まなびの てちょう',menuIcon('book'),'教科の レベルと れんしゅう',studyBook),iconTile('ほかのしまへ',menuIcon('travel'),'ふねで おでかけ',travel))
   }
   get('home-create').onclick=()=>{if(ready()&&(mode==='base'||mode==='home'))editor()}
   get('interact').onclick=interact

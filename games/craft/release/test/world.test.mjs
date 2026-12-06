@@ -394,3 +394,27 @@ test('beach rounds have several combinations and the new market trials keep thei
     }
   }
 })
+
+test('beta study trials have reachable answers through all three difficulty bands',async()=>{
+  const {studyTrial,studyCodeTrace,studyLevel,puzzleSolved}=await import('../src/world.mjs')
+  assert.equal(studyLevel(0),1)
+  assert.equal(studyLevel(2),2)
+  assert.equal(studyLevel(198),100)
+  for(const solved of [0,2,4,40])for(let subject=0;subject<6;subject++){
+    for(let step=0;step<(subject===5?5:3);step++)for(const random of [()=>.1,()=>.45,()=>.9]){
+      const trial=studyTrial(subject,step,solved,random)
+      let answer=trial.solution
+      if(trial.type==='studySum'){
+        answer=Array.from({length:64},(_,mask)=>trial.tokens.map((_,i)=>i).filter(i=>mask&(1<<i))).find(value=>puzzleSolved(trial,value))
+      }
+      if(trial.type==='studyDivide')answer=Array.from({length:16},(_,mask)=>trial.tokens.map((_,i)=>mask&(1<<i)?1:2)).find(value=>puzzleSolved(trial,value))
+      if(trial.type==='studyCode'){
+        const upper=trial.start===0
+        answer=trial.conditional?[5,4,upper?0:2]:trial.level>=2?[upper?2:0,4,upper?0:2]:[upper?2:0,1,1,upper?0:2]
+        assert.ok(studyCodeTrace(trial,[1]).stuck)
+      }
+      assert.ok(answer&&puzzleSolved(trial,answer),trial.title)
+      assert.equal(puzzleSolved(trial,[]),false,trial.title)
+    }
+  }
+})
