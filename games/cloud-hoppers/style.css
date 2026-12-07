@@ -1,0 +1,32 @@
+:root{font:16px system-ui,sans-serif;color:#213a4d;background:#f6f5eb;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0}
+main{width:min(100%,950px);margin:auto;padding:clamp(10px,3vw,28px)}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+header a{color:#304f62;font-weight:700}
+h1{margin:0;flex:1;font-size:clamp(22px,5vw,36px)}
+button,label span{font:inherit;font-weight:750;background:#fefbee;color:#213a4d;border:1px solid #648484;border-radius:12px;padding:10px 14px;cursor:pointer}
+.primary{background:#245e61;color:white;border-color:#245e61;width:100%;margin-top:14px}
+.stage{position:relative;border-radius:22px;overflow:hidden;background:#b9e9ea;border:1px solid #729aa7}
+canvas{display:block;width:100%;height:auto;min-height:240px}
+.overlay{display:grid;position:absolute;inset:0;place-items:center;padding:8px;background:#203a4b33;overflow:auto}
+.card{background:#fffbe9f5;border-radius:19px;padding:clamp(10px,2vw,22px);text-align:center;width:min(100%,380px)}
+h2{font-size:clamp(18px,3vw,25px);margin:0}
+p{margin:8px 0;line-height:1.5}
+fieldset{border:0;padding:0;margin:8px 0 0;display:flex;justify-content:center;gap:6px}
+legend{margin:0 auto 5px}
+label{position:relative}
+label span{display:block;padding:4px 10px}
+label input{position:absolute;opacity:0}
+label input:checked+span{background:#c7e6d6;border-color:#245e61}
+:focus-visible,label input:focus-visible+span{outline:3px solid #944926;outline-offset:2px}
+#hud{position:absolute;inset:8px 8px auto;display:flex;justify-content:space-between;pointer-events:none}
+#hud>*{background:#fff9e8;border-radius:20px;padding:5px 12px}
+#touch{display:flex;gap:8px;margin:10px 0;touch-action:none}
+#touch button{min-width:53px;min-height:48px;touch-action:none}
+#touch button:last-child{margin-left:auto}
+details{margin-top:12px;padding:12px;border:1px solid #b3cac2;border-radius:12px;background:#fffdf5}
+summary{cursor:pointer;font-weight:750}
+ul{padding-left:22px;margin-bottom:0}
+[hidden]{display:none!important}
+@media(max-width:460px){.card p{font-size:.83rem}.primary{margin-top:8px;padding:6px} header button{font-size:.8rem}}
