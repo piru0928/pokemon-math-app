@@ -30,3 +30,47 @@ summary{cursor:pointer;font-weight:750}
 ul{padding-left:22px;margin-bottom:0}
 [hidden]{display:none!important}
 @media(max-width:460px){.card p{font-size:.83rem}.primary{margin-top:8px;padding:6px} header button{font-size:.8rem}}
+
+html,body,body *{
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;
+}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+main{
+  height:100%;height:100dvh;position:relative;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;
+  gap:8px;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right))
+    max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
+}
+header{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:4px;margin:0;min-height:40px}
+header a,header button{font-size:clamp(.66rem,2.8vw,.85rem);white-space:nowrap}
+header button{justify-self:end;padding:7px 5px}
+h1{grid-column:2;font-size:clamp(17px,5vw,30px);white-space:nowrap}
+.stage{display:grid;place-items:center;min-height:0}
+canvas{min-height:0;height:100%;object-fit:contain}
+.overlay{overflow:hidden}
+.overlay .card{max-height:100%;align-content:center}
+#touch{display:grid;grid-template-columns:repeat(var(--players,1),minmax(0,1fr));gap:4px;margin:0}
+.pad{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;
+  border-radius:12px;background:var(--player-color);padding:4px;
+}
+.pad-label{grid-column:1/-1;text-align:center;font-size:.72rem;font-weight:800}
+#touch button{min-width:0;min-height:44px;padding:3px;border-color:#596e6b}
+#touch button[data-action=jump]{grid-column:1/-1;margin:0}
+#touch button.held{color:white;background:#245e61;box-shadow:inset 0 3px 0 #183d41}
+#touch:has(.pad:only-child){width:min(100%,460px);justify-self:center}
+#touch:has(.pad:only-child) .pad{grid-template-columns:1fr 1fr 1.5fr}
+#touch:has(.pad:only-child) button[data-action=jump]{grid-column:auto}
+details{margin:0;padding:5px 9px;font-size:.85rem}
+.help{
+  position:absolute;z-index:2;inset:auto 8px calc(max(8px,env(safe-area-inset-bottom)) + 32px);
+  padding:8px 12px;background:#fffdf5;border:1px solid #8caea4;border-radius:12px;
+}
+@media (orientation:landscape) and (max-height:460px){
+  main{gap:4px}
+  header{min-height:28px}
+  .card p{font-size:.8rem}
+  .pad{grid-template-columns:1fr 1fr 1.5fr}
+  #touch .pad button[data-action=jump]{grid-column:auto}
+  .pad-label{line-height:1}
+  details{padding-block:2px}
+}

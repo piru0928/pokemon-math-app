@@ -3,10 +3,9 @@ const ctx=canvas.getContext('2d')
 const width=canvas.width,height=canvas.height
 const get=id=>document.getElementById(id)
 const controls=[
-  {keys:['ArrowLeft','ArrowRight','ArrowUp'],label:'← → ↑',color:'#ffc472'},
-  {keys:['KeyA','KeyD','KeyW'],label:'A D W',color:'#9ad9ba'},
-  {keys:['KeyJ','KeyL','KeyI'],label:'J L I',color:'#cdb7ed'},
-  {keys:['KeyF','KeyH','KeyT'],label:'F H T',color:'#9edcf3'}
+  {keys:['ArrowLeft','ArrowRight','ArrowUp'],color:'#ffc472'},
+  {keys:['KeyA','KeyD','KeyW'],color:'#9ad9ba'},
+  {keys:['KeyJ','KeyL','KeyI'],color:'#cdb7ed'}
 ]
 const platforms=[[0,458,840],[70,348,183],[303,373,179],[585,343,178],[206,237,170],[478,220,170],[348,126,147]]
 const layouts=[
@@ -19,10 +18,49 @@ const playableKeys=new Set(controls.flatMap(player=>player.keys))
 const sparkles=[]
 let players=[],seeds=[],round=0,total=0,playing=false,nextRound=0
 
-for(const [index,control] of controls.entries()){
-  const entry=document.createElement('li')
-  entry.textContent=(index+1)+'人目　'+control.label
-  get('keys').append(entry)
+const pads=get('touch')
+const menuTouches=new Map()
+const padButtons=[]
+const padActions=[['left','◀','ひだり'],['right','▶','みぎ'],['jump','ふわっ ↑','ジャンプとふわふわ']]
+
+function renderPads(count){
+  padButtons.length=0
+  pads.style.setProperty('--players',count)
+  pads.replaceChildren(...controls.slice(0,count).map(({keys,color},index)=>{
+    const group=document.createElement('section')
+    group.className='pad'
+    group.style.setProperty('--player-color',color)
+    group.setAttribute('aria-label',(index+1)+'人目')
+    const label=document.createElement('span')
+    label.className='pad-label';label.textContent=(index+1)+'P'
+    group.append(label)
+    padActions.forEach(([action,title,name],i)=>{
+      const button=document.createElement('button')
+      button.type='button';button.textContent=title;button.dataset.key=keys[i]
+      button.dataset.action=action
+      button.setAttribute('aria-label',(index+1)+'人目 '+name)
+      group.append(button);padButtons.push(button)
+    })
+    return group
+  }))
+}
+
+function syncPads(){
+  const keys=new Set(touches.values())
+  for(const button of padButtons)button.classList.toggle('held',keys.has(button.dataset.key))
+}
+
+function pressPad(id,button){
+  const key=button.dataset.key
+  touches.set(id,key)
+  if(button.dataset.action==='jump')jumpTaps.add(key)
+  syncPads()
+}
+
+function clearInput(){
+  pressed.clear();touches.clear();jumpTaps.clear();menuTouches.clear()
+  for(const player of players)player.held=false
+  syncPads()
 }
 
 function loadRound(){
@@ -32,7 +70,7 @@ function loadRound(){
 }
 
 function lobby(complete=false){
-  playing=false;pressed.clear();touches.clear();jumpTaps.clear()
+  playing=false;clearInput()
   get('heading').textContent=complete?'風の木が さいたよ！':'風のたねを あつめよう'
   get('intro').textContent=complete?'あつめた たねは '+total+'こ。もういちど あそぶ？':'ポポを はずませて、空に うかぶ たねを あつめよう。ふしぎな 木を みんなで さかせよう！'
   get('start').textContent=complete?'もういちど':'あそぶ'
@@ -46,6 +84,8 @@ get('start').onclick=()=>{
     x:width/2+(index-(count-1)/2)*56,y:458,vx:0,vy:0,color,
     grounded:true,boost:true,held:false,squash:0,face:1
   }))
+  renderPads(count)
+  document.querySelector('details').open=false
   playing=true;round=0;total=0;nextRound=0;sparkles.length=0
   loadRound()
   get('lobby').hidden=true
@@ -62,18 +102,56 @@ addEventListener('keydown',event=>{
   if(!event.repeat&&controls.some(player=>player.keys[2]===event.code))jumpTaps.add(event.code)
 })
 addEventListener('keyup',event=>pressed.delete(event.code))
-addEventListener('blur',()=>{pressed.clear();touches.clear();jumpTaps.clear()})
-document.querySelectorAll('#touch button').forEach(button=>{
-  button.addEventListener('pointerdown',event=>{
-    event.preventDefault()
-    button.setPointerCapture(event.pointerId)
-    touches.set(event.pointerId,button.dataset.key)
-    if(button.dataset.key===controls[0].keys[2])jumpTaps.add(button.dataset.key)
-  })
-  for(const type of ['pointerup','pointercancel','lostpointercapture']){
-    button.addEventListener(type,event=>touches.delete(event.pointerId))
+addEventListener('blur',clearInput)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)clearInput()})
+document.addEventListener('contextmenu',event=>event.preventDefault())
+document.addEventListener('touchstart',event=>{
+  let handled=false
+  for(const touch of event.changedTouches){
+    const button=touch.target.closest('button')
+    if(!button)continue
+    handled=true
+    if(button.dataset.key)pressPad(touch.identifier,button)
+    else menuTouches.set(touch.identifier,button)
   }
+  if(handled&&event.cancelable)event.preventDefault()
+},{passive:false})
+document.addEventListener('touchmove',event=>{
+  if(event.cancelable)event.preventDefault()
+  for(const touch of event.changedTouches){
+    const button=menuTouches.get(touch.identifier)
+    if(button&&!button.contains(document.elementFromPoint(touch.clientX,touch.clientY))){
+      menuTouches.delete(touch.identifier)
+    }
+  }
+},{passive:false})
+function endTouches(event){
+  const taps=new Set()
+  for(const touch of event.changedTouches){
+    touches.delete(touch.identifier)
+    const button=menuTouches.get(touch.identifier)
+    menuTouches.delete(touch.identifier)
+    if(event.type==='touchend'&&button&&!button.hidden&&
+       button.contains(document.elementFromPoint(touch.clientX,touch.clientY)))taps.add(button)
+  }
+  syncPads()
+  if(taps.size&&event.cancelable)event.preventDefault()
+  for(const button of taps)button.click()
+}
+document.addEventListener('touchend',endTouches,{passive:false})
+document.addEventListener('touchcancel',endTouches)
+pads.addEventListener('pointerdown',event=>{
+  const button=event.target.closest('[data-key]')
+  if(event.pointerType==='touch'||event.button!==0||!button)return
+  event.preventDefault()
+  pads.setPointerCapture(event.pointerId)
+  pressPad('pointer-'+event.pointerId,button)
 })
+for(const type of ['pointerup','pointercancel','lostpointercapture']){
+  pads.addEventListener(type,event=>{
+    if(touches.delete('pointer-'+event.pointerId))syncPads()
+  })
+}
 
 function input(index,gamepad){
   const [left,right,jump]=controls[index].keys.map(key=>pressed.has(key)||[...touches.values()].includes(key))
