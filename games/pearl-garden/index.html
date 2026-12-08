@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#073841">
-  <title>しんじゅの にわ β 0.2.0</title>
-  <link rel="stylesheet" href="style.css?v=0.2.0">
-  <script type="module" src="game.js?v=0.2.0"></script>
+  <title>しんじゅの にわ β 0.3.0</title>
+  <link rel="stylesheet" href="style.css?v=0.3.0">
+  <script type="module" src="game.js?v=0.3.0"></script>
 </head>
 <body>
   <main>
-    <header><a href="../../">‹ ゲームいちらん</a><h1>しんじゅの にわ <small>β 0.2.0</small></h1><button id="change-slot" hidden></button></header>
+    <header><a href="../../">‹ ゲームいちらん</a><h1>しんじゅの にわ <small>β 0.3.0</small></h1><button id="change-slot" hidden></button></header>
     <section id="saves" aria-labelledby="save-heading">
       <h2 id="save-heading">データを えらぼう</h2>
       <p>貝に たねを 入れよう。ページを とじている間も しんじゅは 育つよ。</p>
@@ -19,17 +19,13 @@
     <div id="garden" hidden>
       <div class="balance"><span>コイン <strong id="coins"></strong></span><span>しんじゅ <strong id="total"></strong></span></div>
       <p id="status" role="status"></p>
+      <div id="celebration" aria-hidden="true"></div>
       <section id="yard" aria-labelledby="yard-heading">
         <div class="toolbar">
           <h2 id="yard-heading">貝の にわ</h2>
-          <select id="seed" aria-label="たねの しゅるい"></select>
+          <label class="seed-chip">たね <select id="seed" aria-label="選択中のたね"></select></label>
         </div>
         <div id="beds"></div>
-        <div id="pagination" class="toolbar" hidden>
-          <button id="prev" aria-label="まえの 貝">‹</button>
-          <span id="page"></span>
-          <button id="next" aria-label="つぎの 貝">›</button>
-        </div>
         <div class="batch">
           <button id="plant-all">まとめて たね入れ</button>
           <button id="harvest-all">まとめて しゅうかく</button>
@@ -39,11 +35,21 @@
         <h2 id="shop-heading">にわを ひろげる</h2>
         <div class="upgrade"><span id="bed-info"></span><button id="add"></button></div>
         <div class="upgrade"><span id="feed-info"></span><button id="feed"></button></div>
-        <p>えさのレベルを あげると、つぎに まく たねが はやく 育つよ。育てている 貝にも、タップで えさを あげられるよ。</p>
+        <h2>どうぐ</h2>
+        <div id="tools"></div>
+        <button id="sound" aria-pressed="false">おとを つける</button>
       </section>
       <section id="collection" aria-labelledby="book-heading" hidden>
         <h2 id="book-heading">しんじゅの ずかん</h2>
         <ul id="book"></ul>
+        <details><summary>真珠は どうやって 育つ？</summary>
+          <ol>
+            <li><b>核を 入れる</b> 海の養殖では、貝の体に丸い核と、別の貝の外とう膜の小さな切れはしを入れる方法があるよ。</li>
+            <li><b>真珠袋が できる</b> 外とう膜の細胞が核のまわりを包むよ。</li>
+            <li><b>真珠層が かさなる</b> 炭酸カルシウムの小さな結晶とたんぱく質が層になり、光を反射してつやや色が生まれるよ。</li>
+          </ol>
+          <p>本物は数か月以上かけて育つことがあるよ。ゲームの「種」や「えさタップ」は遊びのしくみだよ。</p>
+        </details>
       </section>
       <nav aria-label="にわの メニュー">
         <button data-screen="yard" aria-pressed="true">貝の にわ</button>
