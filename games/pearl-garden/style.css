@@ -205,3 +205,86 @@ header h1 small{padding-inline:3px}
 #garden,#yard,.net{grid-template-columns:minmax(0,1fr)}
 #garden>section,.toolbar,.net-meta,#beds{min-width:0}
 .batch,nav{grid-auto-columns:minmax(0,1fr)}
+
+html,body,main,main *{
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+}
+#beds{
+  overflow:hidden;touch-action:manipulation;align-content:stretch;
+  grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:4px;
+}
+#beds[data-size=few]{grid-template-columns:repeat(2,minmax(0,1fr))}
+#beds:not([data-size=few]) .bed{
+  grid-template-rows:minmax(0,1fr) auto auto;gap:2px;padding:3px;align-items:center;
+  background:#0b35494d;
+}
+.bed,.upgrade{position:relative}
+.bed{touch-action:manipulation}
+#beds:not([data-size=few]) .bed h3,
+#beds:not([data-size=few]) .bed button{
+  position:absolute;width:1px;height:1px;min-height:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;
+}
+#beds:not([data-size=few]) .bed:focus-within{outline:2px solid #fff2a6}
+#beds:not([data-size=few]) .pearl{width:min(100%,54px);height:100%;min-height:0;max-height:58px}
+#beds:not([data-size=few]) .pearl::before{width:54%;height:auto;max-height:90%}
+#beds:not([data-size=few]) .pearl::after{width:76%;height:36%;bottom:5%}
+#beds:not([data-size=few]) .timer{font-size:clamp(.54rem,2.4vw,.7rem);overflow:hidden;text-overflow:ellipsis}
+#beds:not([data-size=few]) progress{height:4px}
+#beds .bed[data-state=ready]{background:#48716a;border-color:#ffe4a4}
+#beds .bed[data-state=empty] .pearl::after{opacity:.55}
+#beds .bed[data-state=empty] progress{opacity:.3}
+@media(orientation:landscape) and (max-height:500px){
+  #beds[data-size=many]{grid-template-columns:repeat(8,minmax(0,1fr))}
+  #beds[data-size=some]{grid-template-columns:repeat(6,minmax(0,1fr))}
+  #beds[data-size=few]{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #beds[data-size=few] .pearl{height:clamp(20px,12vh,58px)}
+}
+.action-spark{
+  position:absolute;z-index:3;pointer-events:none;left:50%;top:34%;
+  width:1.7em;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;
+  color:#fff0b4;font-size:1.15rem;border:1px solid currentColor;
+  background:#174150;box-shadow:0 0 16px currentColor;transform:translate(-50%,-50%);
+  animation:action-rise .65s ease-out both;
+}
+.action-spark.clean{color:#9ef0ef}
+.action-spark.buy{left:auto;right:8px;top:34%;color:#a1f4bf}
+.action-spark.lift{color:#ffe188}
+@keyframes action-rise{0%{opacity:0;scale:.5}20%{opacity:1;scale:1.15}75%{opacity:.95}100%{opacity:0;translate:0 -12px}}
+#celebration{place-items:start center;padding:68px 12px 0}
+#celebration .pearl-flash{
+  width:min(90vw,310px);aspect-ratio:auto;display:grid;
+  grid-template-columns:38px 1fr;grid-template-rows:auto auto;gap:3px 9px;text-align:left;
+  padding:8px 12px;border-radius:15px;color:#fff3d5;font-size:.75rem;
+  background:linear-gradient(125deg,#103747,#266367);border:1px solid var(--pearl);
+  box-shadow:0 0 25px #a0f2e275;animation:harvest-banner 1.95s ease-in-out both;
+}
+.harvest-orb{
+  width:36px;aspect-ratio:1;grid-row:1/3;border-radius:50%;
+  background:radial-gradient(circle at 31% 23%,#fff,transparent 39%),
+    radial-gradient(circle at 39% 41%,var(--pearl) 51%,#7382a2);
+  box-shadow:0 0 15px var(--pearl);
+}
+.pearl-flash strong{font-size:1.02rem;justify-self:start}
+.pearl-flash span:last-child{justify-self:start}
+@keyframes harvest-banner{0%{transform:translateY(-9px) scale(.91);opacity:0}12%,83%{transform:none;opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.action-spark,#celebration .pearl-flash{animation:none}}
+#beds:not([data-size=few]) .bed{grid-template-rows:auto minmax(0,1fr) auto auto}
+#beds:not([data-size=few]) .bed h3{
+  position:static;width:auto;height:auto;clip-path:none;overflow:hidden;
+  font-size:clamp(.5rem,2.05vw,.67rem);gap:3px;
+}
+#beds:not([data-size=few]) .bed h3>span:first-child{flex-shrink:0}
+#beds:not([data-size=few]) .bed .badge{overflow:hidden;text-overflow:ellipsis}
+@media(orientation:landscape) and (max-height:500px){
+  main{gap:2px}
+  header{min-height:28px}
+  #garden,#yard{gap:2px}
+  .balance{padding-block:2px}
+  .net-meta{display:flex;align-items:center;justify-content:space-between}
+  #seed,#sound,#change-slot,#automation button{min-height:25px}
+  .net{padding:7px 4px 4px}
+  .batch button,nav button{min-height:29px}
+  nav{padding-top:3px;margin-top:1px}
+  #beds:not([data-size=few]) .bed{padding:2px;gap:1px}
+}
+#beds:not([data-size=few]) .bed{overflow:hidden}

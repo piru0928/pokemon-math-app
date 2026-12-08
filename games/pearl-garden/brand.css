@@ -80,3 +80,10 @@ a.menu-item.pearl-home-link {
 .pearl-home-link .pearl-wordmark-name span {font-size:inherit;font-weight:inherit}
 .pearl-home-link .pearl-wordmark-name span:first-child {color:#effffb}
 .pearl-home-link .pearl-wordmark-name span:nth-child(4) {font-size:.67em}
+
+.title-scene .title-sign::after{
+  content:"✦";position:absolute;right:-.55em;top:22%;font-size:.46em;
+  color:#fff5cf;text-shadow:0 0 9px #fff1ce;animation:title-pearl-glint 4s ease-in-out infinite alternate;
+}
+@keyframes title-pearl-glint{from{opacity:.42;scale:.85}to{opacity:1;scale:1.16}}
+@media(prefers-reduced-motion:reduce){.title-scene .title-sign::after{animation:none}}

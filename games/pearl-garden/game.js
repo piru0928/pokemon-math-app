@@ -1,4 +1,4 @@
-import {setSound,harvestSound,purchaseSound} from './sound.js?v=0.5.0'
+import {setSound,harvestSound,purchaseSound} from './sound.js?v=0.6.0'
 const baseKey='pearl-garden-beta-v1'
 const slotKey=slot=>slot===1?baseKey:baseKey+':'+slot
 let activeSlot=null
@@ -27,7 +27,7 @@ const tools=[
   {name:'潮通しネット',cost:35,info:'次に入れる核の育成が 25%短くなる'},
   {name:'貝そうじブラシ',cost:25,info:'掃除1回で 1.2秒 → 2.4秒 短くなる'},
   {name:'真珠の レンズ',cost:65,info:'次の核から めずらしい真珠が 出やすくなる'},
-  {name:'自動 核入れ機',cost:140,info:'空いた貝に無料の ちいさな核を入れる'},
+  {name:'自動 核入れ機',cost:140,info:'空いた貝に 選んだ核を入れる。費用は 核ごと'},
   {name:'自動 浜揚げ機',cost:200,info:'育った貝から真珠を回収。閉じている間も最大2時間ぶん'}
 ]
 const get=id=>document.getElementById(id)
@@ -69,6 +69,7 @@ const toolButtons=tools.map(({name,cost,info},index)=>{
   button.onclick=()=>change(()=>{
     if(hasTool(index)||state.coins<cost)return
     state.coins-=cost;state.tools.push(index)
+    flash(button.parentElement,'buy')
     say(name+'を つかえるように なったよ。')
     if(index>=3)state.autoSince=Date.now()
     purchaseFeedback()
@@ -98,17 +99,34 @@ function purchaseFeedback(){
   get('coins').animate([{color:'#ffe481',transform:'scale(1.18)'},{color:'#fff1ad',transform:'scale(1)'}],
     {duration:matchMedia('(prefers-reduced-motion: reduce)').matches?0:350})
 }
-function celebrate(item){
+function celebrate(item,count=1,reward=item.value){
   const effect=get('celebration')
   const glow=document.createElement('button')
   glow.type='button';glow.tabIndex=-1
   glow.onclick=()=>glow.remove()
   glow.className='pearl-flash';glow.style.setProperty('--pearl',item.color)
-  glow.textContent='✦'
+  const pearl=document.createElement('span');pearl.className='harvest-orb'
+  const title=document.createElement('strong')
+  title.textContent=count===1?item.name:'真珠 '+count+'こ！'
+  const detail=document.createElement('span')
+  detail.textContent=item.grade+' · ＋'+reward+'コイン'
+  glow.append(pearl,title,detail)
   effect.replaceChildren(glow)
-  setTimeout(()=>glow.remove(),1000)
+  setTimeout(()=>glow.remove(),1950)
   harvestSound()
 }
+function flash(element,kind){
+  if(!element)return
+  const old=element.querySelector(':scope > .action-spark')
+  if(old)old.remove()
+  const spark=document.createElement('span')
+  spark.className='action-spark '+kind
+  spark.setAttribute('aria-hidden','true')
+  spark.textContent={plant:'＋',clean:'✧',lift:'✦',buy:'✓'}[kind]
+  element.append(spark)
+  setTimeout(()=>spark.remove(),650)
+}
+function flashBed(index,kind){flash(views[index]?.card,kind)}
 function costBed(){return 5*state.beds.length**2}
 function costFeed(){return 10*(state.feed+1)**2}
 function formatTime(ms){
@@ -171,7 +189,9 @@ document.addEventListener('touchend',event=>{
   lastTap={time:now,x:touch.clientX,y:touch.clientY}
   if(repeated&&event.cancelable&&!event.target.closest('a,button,input,select,summary'))event.preventDefault()
 },{passive:false})
-document.addEventListener('dblclick',event=>event.preventDefault())
+for(const type of ['contextmenu','selectstart','dblclick','dragstart']){
+  document.addEventListener(type,event=>event.preventDefault())
+}
 bedList.addEventListener('touchstart',event=>{
   if(event.touches.length!==1){touchButton=null;return}
   const touch=event.changedTouches[0]
@@ -198,14 +218,15 @@ function tend(index){
     const pearl=state.beds[index],now=Date.now()
     if((bedTransitions.get(index)??0)>now)return
     if(!pearl){
-      if(plant(index,now))say('貝に 核を 入れたよ。')
+      if(plant(index,now)){flashBed(index,'plant');say(seedType().name+'を 入れたよ。')}
     }else if(now>=pearl.ready){
       const item=harvest(index,now)
       say(item.name+' · '+item.grade+'！ ＋'+item.value+'コイン')
+      flashBed(index,'lift')
       celebrate(item)
       bedTransitions.set(index,now+400)
     }else{
-      if(feedPearl(pearl,now))say(pearl.ready<=now?'浜揚げ できるよ！':'貝を そうじしたよ。')
+      if(feedPearl(pearl,now)){flashBed(index,'clean');say(pearl.ready<=now?'浜揚げ できるよ！':'貝を そうじしたよ。')}
       if(pearl.ready<=now)bedTransitions.set(index,now+400)
     }
   })
@@ -213,7 +234,7 @@ function tend(index){
 get('plant-all').onclick=()=>change(()=>{
   const now=Date.now()
   let planted=0
-  state.beds.forEach((_,i)=>{if(plant(i,now))planted++})
+  state.beds.forEach((_,i)=>{if(plant(i,now)){planted++;flashBed(i,'plant')}})
   if(planted)say(planted+'つの 貝に 核を 入れたよ。')
 })
 get('clean-all').onclick=()=>change(()=>{
@@ -222,6 +243,7 @@ get('clean-all').onclick=()=>change(()=>{
   state.beds.forEach((pearl,index)=>{
     if(pearl&&pearl.ready>now&&feedPearl(pearl,now)){
       cleaned++
+      flashBed(index,'clean')
       if(pearl.ready<=now)bedTransitions.set(index,now+400)
     }
   })
@@ -233,15 +255,16 @@ get('harvest-all').onclick=()=>change(()=>{
   let count=0,best=null
   state.beds.forEach((_,i)=>{
     const item=harvest(i,now)
-    if(item){count++;if(!best||item.value>best.value)best=item}
+    if(item){count++;flashBed(i,'lift');if(!best||item.value>best.value)best=item}
   })
-  if(best)celebrate(best)
+  if(best)celebrate(best,count,state.coins-before)
   if(count)say('しんじゅ '+count+'こ！ ＋'+(state.coins-before)+'コイン')
 })
 get('add').onclick=()=>change(()=>{
   if(state.beds.length>=maxBeds||state.coins<costBed())return
   state.coins-=costBed()
   state.beds.push(null)
+  flash(get('add').parentElement,'buy')
   say('貝 '+state.beds.length+'を ふやしたよ。')
   purchaseFeedback()
 })
@@ -249,6 +272,7 @@ get('feed').onclick=()=>change(()=>{
   if(state.coins<costFeed())return
   state.coins-=costFeed()
   state.feed++
+  flash(get('feed').parentElement,'buy')
   say('手入れ Lv.'+state.feed+'！ つぎの 核の 育つ時間が 短くなるよ。')
   purchaseFeedback()
 })
@@ -256,7 +280,11 @@ const seedSelect=get('seed')
 seeds.forEach((seed,index)=>seedSelect.add(new Option(seed.name,index)))
 seedSelect.onchange=()=>change(()=>{
   const index=Number(seedSelect.value)
-  if(state.harvests>=seeds[index].unlock)state.seed=index
+  if(state.harvests>=seeds[index].unlock){
+    state.seed=index
+    state.autoSince=Date.now()
+    say('次に入れる核：'+seeds[index].name)
+  }
 })
 function show(screen){
   for(const button of document.querySelectorAll('[data-screen]')){
@@ -292,10 +320,10 @@ function automate(now=Date.now()){
         harvest(i,next)
         changed=true
         if(!insert)break
-        plant(i,next,0)
+        if(plant(i,next)){flashBed(i,'plant')}
       }
     }
-    if(insert&&!state.beds[i]&&plant(i,now,0))changed=true
+    if(insert&&!state.beds[i]&&plant(i,now)){changed=true;flashBed(i,'plant')}
   })
   const collected=state.harvests-before
   if(collected)say('自動で '+collected+'こ 浜揚げしたよ。')
@@ -305,7 +333,7 @@ function refresh(){
   if(activeSlot===null||document.hidden)return
   if(isRunning(3)||isRunning(4)){
     const now=Date.now()
-    const due=state.beds.some(pearl=>pearl?isRunning(4)&&pearl.ready<=now:isRunning(3))
+    const due=state.beds.some(pearl=>pearl?isRunning(4)&&pearl.ready<=now:isRunning(3)&&state.coins>=seedType().cost)
     if(due){
       state=load(activeSlot,state)
       if(automate(now))save()
@@ -407,7 +435,8 @@ function buildBeds(count){
     button.onclick=()=>tend(index)
     return {index,card,badge:heading.lastElementChild,shell,progress,timer,button}
   })
-  get('beds').replaceChildren(...views.map(view=>view.card))
+  bedList.dataset.size=count>12?'many':count>4?'some':'few'
+  bedList.replaceChildren(...views.map(view=>view.card))
 }
 const gradeRows=grades.map(()=>{
   const row=document.createElement('li')
@@ -456,12 +485,13 @@ function render(){
     shell.style.setProperty('--shine',pearl?(.25+fraction*.75):0)
     shell.style.setProperty('--growth',pearl?((.32+fraction*.68)*(planted?.size??1)):.35)
     shell.style.setProperty('--pearl',pearl&&!remaining?species[pearl.kind].color:planted?.tone??'#dfe8fa')
-    timer.textContent=remaining?(fraction<.25?'核':fraction<.55?'真珠袋':'真珠層')+' · '+formatTime(remaining):pearl?'引き上げよう':(seed.cost?seed.cost+'コイン':'むりょう')+' · '+formatTime(duration(seed))
+    timer.textContent=count>4?(remaining?formatTime(remaining):pearl?'浜揚げ':'核入れ'):remaining?(fraction<.25?'核':fraction<.55?'真珠袋':'真珠層')+' · '+formatTime(remaining):pearl?'引き上げよう':(seed.cost?seed.cost+'コイン':'むりょう')+' · '+formatTime(duration(seed))
     button.textContent=remaining?('そうじ 無料 · −'+feedStrength()/1000+'秒'):pearl?'浜揚げ':'核を 入れる'
+    button.setAttribute('aria-label','貝 '+(index+1)+' · '+badge.textContent+' · '+button.textContent)
     button.disabled=!pearl&&state.coins<seed.cost
   })
   const values=seed.kinds.map(kind=>species[kind].value)
-  get('core-info').textContent=(seed.cost?seed.cost+'コイン':'むりょう')+' · '+formatTime(duration(seed))+' · 基本報酬 '+Math.min(...values)+'〜'+Math.max(...values)+'コイン'
+  get('core-info').textContent='次の核 · '+(seed.cost?seed.cost+'コイン':'むりょう')+' · '+formatTime(duration(seed))+' · 基本報酬 '+Math.min(...values)+'〜'+Math.max(...values)+'コイン'
   gradeRows.forEach((row,index)=>{
     const count=state.grades[index]
     row.dataset.award=count>=10?'gold':count>=1?'earned':''
@@ -473,6 +503,7 @@ function render(){
     button.hidden=!hasTool(index)
     button.setAttribute('aria-pressed',String(isRunning(index)))
     button.textContent=(offset?'自動 浜揚げ':'自動 核入れ')+' '+(isRunning(index)?'ON':'OFF')
+    if(!offset&&isRunning(index)&&state.beds.includes(null)&&state.coins<seed.cost)button.textContent+=' 補充待ち'
   })
   get('clean-all').disabled=!state.beds.some(pearl=>pearl&&pearl.ready>now)
   const ready=state.beds.filter(pearl=>pearl&&pearl.ready<=now).length
