@@ -1,4 +1,4 @@
-import {setSound,harvestSound} from './sound.js?v=0.4.0'
+import {setSound,harvestSound,purchaseSound} from './sound.js?v=0.5.0'
 const baseKey='pearl-garden-beta-v1'
 const slotKey=slot=>slot===1?baseKey:baseKey+':'+slot
 let activeSlot=null
@@ -32,7 +32,7 @@ const tools=[
 ]
 const get=id=>document.getElementById(id)
 const grades=['ちいさな真珠','テリのある真円','花珠クラス','バロック真珠']
-const fresh=()=>({coins:0,feed:0,beds:[null],book:Array(species.length).fill(0),harvests:0,seed:0,tools:[],grades:[0,0,0,0]})
+const fresh=()=>({coins:0,feed:0,beds:[null],book:Array(species.length).fill(0),harvests:0,seed:0,tools:[],grades:[0,0,0,0],automationOff:[],autoSince:0})
 function load(slot,fallback=null){
   try{
     const data=JSON.parse(localStorage.getItem(slotKey(slot)))
@@ -70,6 +70,8 @@ const toolButtons=tools.map(({name,cost,info},index)=>{
     if(hasTool(index)||state.coins<cost)return
     state.coins-=cost;state.tools.push(index)
     say(name+'を つかえるように なったよ。')
+    if(index>=3)state.autoSince=Date.now()
+    purchaseFeedback()
   })
   row.append(description,button);get('tools').append(row)
   return button
@@ -79,7 +81,8 @@ let soundWanted=true
 try{soundWanted=localStorage.getItem(soundKey)!=='off'}catch{}
 function soundButton(){
   get('sound').setAttribute('aria-pressed',String(soundWanted))
-  get('sound').textContent=soundWanted?'おとを とめる':'おとを つける'
+  get('sound').textContent=soundWanted?'🔊':'🔇'
+  get('sound').title=soundWanted?'おとを とめる':'おとを つける'
 }
 soundButton()
 function startAudio(){if(soundWanted)setSound(true)}
@@ -89,6 +92,11 @@ get('sound').onclick=()=>{
   try{localStorage.setItem(soundKey,soundWanted?'on':'off')}catch{}
   setSound(soundWanted)
   soundButton()
+}
+function purchaseFeedback(){
+  purchaseSound()
+  get('coins').animate([{color:'#ffe481',transform:'scale(1.18)'},{color:'#fff1ad',transform:'scale(1)'}],
+    {duration:matchMedia('(prefers-reduced-motion: reduce)').matches?0:350})
 }
 function celebrate(item){
   const effect=get('celebration')
@@ -140,15 +148,34 @@ function feedPearl(pearl,now){
   pearl.time=time
   pearl.care=(pearl.care??0)+1
   pearl.ready-=reduction
-  say(pearl.ready<=now?'浜揚げ できるよ！':'貝を そうじしたよ。')
+  return true
 }
 const bedTransitions=new Map()
 let touchButton=null
 const bedList=get('beds')
+let touchOrigin=null,lastTap=null
+document.addEventListener('touchstart',event=>{
+  touchOrigin=event.touches.length===1?event.changedTouches[0]:null
+},{passive:true})
+document.addEventListener('touchcancel',()=>{touchOrigin=null})
+document.addEventListener('touchend',event=>{
+  const origin=touchOrigin
+  touchOrigin=null
+  const touch=event.changedTouches[0]
+  if(!origin||origin.identifier!==touch.identifier||Math.hypot(touch.clientX-origin.clientX,touch.clientY-origin.clientY)>12){
+    lastTap=null
+    return
+  }
+  const now=performance.now()
+  const repeated=lastTap&&now-lastTap.time<340&&Math.hypot(touch.clientX-lastTap.x,touch.clientY-lastTap.y)<32
+  lastTap={time:now,x:touch.clientX,y:touch.clientY}
+  if(repeated&&event.cancelable&&!event.target.closest('a,button,input,select,summary'))event.preventDefault()
+},{passive:false})
+document.addEventListener('dblclick',event=>event.preventDefault())
 bedList.addEventListener('touchstart',event=>{
   if(event.touches.length!==1){touchButton=null;return}
   const touch=event.changedTouches[0]
-  const button=event.target.closest('button')
+  const button=event.target.closest('.bed')?.querySelector('button')
   touchButton=button?{button,id:touch.identifier,x:touch.clientX,y:touch.clientY}:null
 },{passive:true})
 bedList.addEventListener('touchmove',event=>{
@@ -178,7 +205,7 @@ function tend(index){
       celebrate(item)
       bedTransitions.set(index,now+400)
     }else{
-      feedPearl(pearl,now)
+      if(feedPearl(pearl,now))say(pearl.ready<=now?'浜揚げ できるよ！':'貝を そうじしたよ。')
       if(pearl.ready<=now)bedTransitions.set(index,now+400)
     }
   })
@@ -188,6 +215,17 @@ get('plant-all').onclick=()=>change(()=>{
   let planted=0
   state.beds.forEach((_,i)=>{if(plant(i,now))planted++})
   if(planted)say(planted+'つの 貝に 核を 入れたよ。')
+})
+get('clean-all').onclick=()=>change(()=>{
+  const now=Date.now()
+  let cleaned=0
+  state.beds.forEach((pearl,index)=>{
+    if(pearl&&pearl.ready>now&&feedPearl(pearl,now)){
+      cleaned++
+      if(pearl.ready<=now)bedTransitions.set(index,now+400)
+    }
+  })
+  if(cleaned)say(cleaned+'つの 貝を そうじしたよ。')
 })
 get('harvest-all').onclick=()=>change(()=>{
   const now=Date.now()
@@ -205,12 +243,14 @@ get('add').onclick=()=>change(()=>{
   state.coins-=costBed()
   state.beds.push(null)
   say('貝 '+state.beds.length+'を ふやしたよ。')
+  purchaseFeedback()
 })
 get('feed').onclick=()=>change(()=>{
   if(state.coins<costFeed())return
   state.coins-=costFeed()
   state.feed++
   say('手入れ Lv.'+state.feed+'！ つぎの 核の 育つ時間が 短くなるよ。')
+  purchaseFeedback()
 })
 const seedSelect=get('seed')
 seeds.forEach((seed,index)=>seedSelect.add(new Option(seed.name,index)))
@@ -226,8 +266,21 @@ function show(screen){
   }
 }
 for(const button of document.querySelectorAll('[data-screen]'))button.onclick=()=>show(button.dataset.screen)
+const autoControls=[get('auto-core'),get('auto-harvest')]
+function isRunning(index){return hasTool(index)&&!state.automationOff.includes(index)}
+autoControls.forEach((button,offset)=>{
+  const index=offset+3
+  button.onclick=()=>change(()=>{
+    if(!hasTool(index))return
+    if(isRunning(index))state.automationOff.push(index)
+    else{
+      state.automationOff=state.automationOff.filter(value=>value!==index)
+      state.autoSince=Date.now()
+    }
+  })
+})
 function automate(now=Date.now()){
-  const insert=hasTool(3),lift=hasTool(4)
+  const insert=isRunning(3),lift=isRunning(4)
   if(!insert&&!lift)return false
   const before=state.harvests
   let changed=false
@@ -235,7 +288,7 @@ function automate(now=Date.now()){
     let next=now
     if(lift){
       while(state.beds[i]&&state.beds[i].ready<=now){
-        next=Math.max(state.beds[i].ready,now-2*60*60*1000)
+        next=Math.max(state.beds[i].ready,now-2*60*60*1000,state.autoSince)
         harvest(i,next)
         changed=true
         if(!insert)break
@@ -250,9 +303,9 @@ function automate(now=Date.now()){
 }
 function refresh(){
   if(activeSlot===null||document.hidden)return
-  if(hasTool(3)||hasTool(4)){
+  if(isRunning(3)||isRunning(4)){
     const now=Date.now()
-    const due=state.beds.some(pearl=>pearl?hasTool(4)&&pearl.ready<=now:hasTool(3))
+    const due=state.beds.some(pearl=>pearl?isRunning(4)&&pearl.ready<=now:isRunning(3))
     if(due){
       state=load(activeSlot,state)
       if(automate(now))save()
@@ -350,6 +403,7 @@ function buildBeds(count){
     card.innerHTML='<h3><span></span><span class="badge"></span></h3><div class="pearl" aria-hidden="true"></div><progress max="1" aria-label="育ちぐあい"></progress><span class="timer"></span><button type="button"></button>'
     const [heading,shell,progress,timer,button]=card.children
     heading.firstElementChild.textContent='貝 '+(index+1)
+    card.onclick=event=>{if(!event.target.closest('button')&&!button.disabled)tend(index)}
     button.onclick=()=>tend(index)
     return {index,card,badge:heading.lastElementChild,shell,progress,timer,button}
   })
@@ -360,10 +414,30 @@ const gradeRows=grades.map(()=>{
   get('grades').append(row)
   return row
 })
-const pages=species.map(()=>{
+const specimenNotes=[
+  'ミルクのような白に、やわらかな光。','さくらの花びらのように、ほんのり桃色。',
+  '晴れた日の海を映したような青。','見る角度で、色の重なりが変わる。',
+  '月明かりのような淡いすみれ色。','あたたかな光を返す、星のような色。',
+  '朝日がさした海のような橙色。','深い海で光るような、青緑の輝き。',
+  '暗い色に、角度で青や紫がのぞく。','金色に輝き、光の当たるところは明るい。'
+]
+function showPearl(index){
+  if(!state.book[index])return
+  const pearl=species[index]
+  const dialog=get('pearl-dialog')
+  get('pearl-name').textContent=pearl.name
+  dialog.style.setProperty('--pearl',pearl.color)
+  get('pearl-look').textContent=specimenNotes[index]
+  get('pearl-hint').textContent='ヒント：'+seeds.filter(seed=>seed.kinds.includes(index)).map(seed=>seed.name).join('・')+'から 出るよ。'
+  get('pearl-count').textContent='これまでに '+state.book[index]+'こ'
+  dialog.showModal()
+}
+const pages=species.map((_,index)=>{
   const entry=document.createElement('li')
-  get('book').append(entry)
-  return entry
+  const button=document.createElement('button')
+  button.type='button';button.onclick=()=>showPearl(index)
+  entry.append(button);get('book').append(entry)
+  return button
 })
 function render(){
   const now=Date.now()
@@ -388,7 +462,19 @@ function render(){
   })
   const values=seed.kinds.map(kind=>species[kind].value)
   get('core-info').textContent=(seed.cost?seed.cost+'コイン':'むりょう')+' · '+formatTime(duration(seed))+' · 基本報酬 '+Math.min(...values)+'〜'+Math.max(...values)+'コイン'
-  gradeRows.forEach((row,index)=>{row.textContent=grades[index]+' ×'+state.grades[index]})
+  gradeRows.forEach((row,index)=>{
+    const count=state.grades[index]
+    row.dataset.award=count>=10?'gold':count>=1?'earned':''
+    row.textContent=(count>=10?'◆ ':count>=1?'◇ ':'')+grades[index]+' ×'+count
+  })
+  get('automation').hidden=!hasTool(3)&&!hasTool(4)
+  autoControls.forEach((button,offset)=>{
+    const index=offset+3
+    button.hidden=!hasTool(index)
+    button.setAttribute('aria-pressed',String(isRunning(index)))
+    button.textContent=(offset?'自動 浜揚げ':'自動 核入れ')+' '+(isRunning(index)?'ON':'OFF')
+  })
+  get('clean-all').disabled=!state.beds.some(pearl=>pearl&&pearl.ready>now)
   const ready=state.beds.filter(pearl=>pearl&&pearl.ready<=now).length
   get('plant-all').disabled=!state.beds.includes(null)||state.coins<seed.cost
   get('harvest-all').disabled=!ready
@@ -411,10 +497,13 @@ function render(){
   tools.forEach(({cost},index)=>{
     toolButtons[index].textContent=hasTool(index)?'入手ずみ':cost+'コイン'
     toolButtons[index].disabled=hasTool(index)||state.coins<cost
+    toolButtons[index].parentElement.classList.toggle('owned',hasTool(index))
   })
+  get('discoveries').textContent='はっけん：'+state.book.filter(Boolean).length+' / '+species.length+' しゅるい'
   for(const [index,item] of species.entries()){
     pages[index].textContent=state.book[index]?'● '+item.name+' ×'+state.book[index]:'○ ？？？'
-    pages[index].style.color=state.book[index]?item.color:''
+    pages[index].style.setProperty('--pearl',item.color)
+    pages[index].disabled=!state.book[index]
   }
 }
 renderSlots()

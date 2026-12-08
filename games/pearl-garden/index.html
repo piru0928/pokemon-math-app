@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#073841">
-  <title>とびだせ　しんじゅのうみ β 0.4.0</title>
-  <link rel="stylesheet" href="style.css?v=0.4.0">
-  <script type="module" src="game.js?v=0.4.0"></script>
+  <title>とびだせ　しんじゅのうみ β 0.5.0</title>
+  <link rel="stylesheet" href="style.css?v=0.5.0">
+  <script type="module" src="game.js?v=0.5.0"></script>
 </head>
 <body>
   <main>
-    <header><a href="../../">‹ ゲームいちらん</a><h1>しんじゅのうみ <small>β 0.4.0</small></h1><button id="change-slot" hidden></button></header>
+    <header><a href="../../">‹ ゲームいちらん</a><h1>しんじゅのうみ <small>β 0.5.0</small></h1><div class="header-actions"><button id="change-slot" hidden></button><button id="sound" type="button" aria-label="サウンド" aria-pressed="true">🔊</button></div></header>
     <section id="saves" aria-labelledby="save-heading">
       <div class="title-scene" aria-hidden="true">
         <div class="islet"></div><div class="title-raft"></div>
@@ -29,10 +29,17 @@
           <h2 id="yard-heading">ようしょくネット</h2>
           <label class="seed-chip">核 <select id="seed" aria-label="選択中の核"></select></label>
         </div>
-        <p id="core-info"></p>
+        <div class="net-meta">
+          <p id="core-info"></p>
+          <div id="automation" hidden>
+            <button id="auto-core" type="button" hidden></button>
+            <button id="auto-harvest" type="button" hidden></button>
+          </div>
+        </div>
         <div class="net"><div id="beds"></div></div>
         <div class="batch">
           <button id="plant-all">まとめて 核入れ</button>
+          <button id="clean-all">まとめて そうじ</button>
           <button id="harvest-all">まとめて 浜揚げ</button>
         </div>
       </section>
@@ -42,10 +49,10 @@
         <div class="upgrade"><span id="feed-info"></span><button id="feed"></button></div>
         <h2>どうぐ</h2>
         <div id="tools"></div>
-        <button id="sound" aria-pressed="false">おとを つける</button>
       </section>
       <section id="collection" aria-labelledby="book-heading" hidden>
         <h2 id="book-heading">しんじゅの ずかん</h2>
+        <p id="discoveries"></p>
         <ul id="book"></ul>
         <h2>巻きと かたち</h2><ul id="grades"></ul>
         <details><summary>真珠は どうやって 育つ？</summary>
@@ -63,6 +70,14 @@
         <button data-screen="collection" aria-pressed="false">ずかん</button>
       </nav>
     </div>
+    <dialog id="pearl-dialog" aria-labelledby="pearl-name">
+      <h2 id="pearl-name"></h2>
+      <div class="specimen" aria-hidden="true"></div>
+      <p id="pearl-look"></p>
+      <p id="pearl-hint"></p>
+      <p id="pearl-count"></p>
+      <form method="dialog"><button>とじる</button></form>
+    </dialog>
     <dialog id="erase-dialog">
       <form method="dialog">
         <h2 id="erase-heading"></h2>

@@ -159,3 +159,49 @@ dialog::backdrop{background:#08252cbb}
 @media(prefers-reduced-motion:reduce){body::before,[data-state=growing] .pearl::after{animation:none}}
 #yard-heading{white-space:nowrap;font-size:clamp(.76rem,4vw,.95rem)}
 .seed-chip{min-width:0;max-width:calc(100% - 8.5rem)}
+
+html{touch-action:manipulation}
+.header-actions{display:flex;align-items:center;flex-shrink:0;gap:4px}
+#sound{min-width:34px;min-height:34px;padding:3px;font-size:.92rem}
+#sound[aria-pressed=false]{background:#244e5d;color:#e1f3ef}
+header h1{font-size:clamp(.72rem,3.8vw,1.45rem)}
+header h1 small{padding-inline:3px}
+.net-meta{display:grid;gap:3px}
+#automation{display:flex;gap:5px}
+#automation button{min-height:28px;padding:3px 7px;background:#234a59;color:#def4f1}
+#automation button[aria-pressed=true]{background:#a6e5ca;color:#174a42}
+.bed{cursor:pointer}
+.batch button{white-space:normal;line-height:1.15}
+#discoveries{margin:0 0 8px;color:#bff2e9}
+#book li{padding:0}
+#book button{width:100%;background:#194f61;color:#f1fbff;text-align:left}
+#book button::before{
+  content:'';display:inline-block;width:.8em;height:.8em;margin-right:5px;border-radius:50%;
+  background:radial-gradient(circle at 28% 25%,#fff,var(--pearl) 52%,#6386a4);vertical-align:middle;
+}
+#book button:disabled{background:transparent;color:#abc4cb;border:0}
+#book button:disabled::before{background:none;border:1px solid currentColor}
+#grades li[data-award=earned]{color:#c6f3e7}
+#grades li[data-award=gold]{color:#ffe5a0;font-weight:700}
+#pearl-dialog{text-align:center}
+.specimen{
+  width:110px;aspect-ratio:1;margin:14px auto;border-radius:50%;
+  background:radial-gradient(circle at 30% 22%,white,transparent 34%),
+    radial-gradient(circle at 65% 68%,#f0b7e288,transparent 43%),
+    radial-gradient(circle at 46% 37%,var(--pearl) 30%,#5f83a6 82%,#2c4d6b);
+  box-shadow:0 0 22px #96d8eb66;
+}
+#tools{display:flex;flex-direction:column}
+#tools .owned{order:1;opacity:.72}
+.title-raft{animation:raft-sway 5s ease-in-out infinite}
+.title-scene::after{
+  content:'';position:absolute;inset:63% 0 0;pointer-events:none;
+  background:repeating-linear-gradient(164deg,transparent 0 13px,#d7fff02e 14px 15px,transparent 16px 26px);
+  animation:sea-shimmer 6s ease-in-out infinite alternate;
+}
+@keyframes raft-sway{50%{transform:translateY(-3px) rotate(1deg)}}
+@keyframes sea-shimmer{to{transform:translateX(5px);opacity:.35}}
+@media(prefers-reduced-motion:reduce){.title-raft,.title-scene::after{animation:none}}
+#garden,#yard,.net{grid-template-columns:minmax(0,1fr)}
+#garden>section,.toolbar,.net-meta,#beds{min-width:0}
+.batch,nav{grid-auto-columns:minmax(0,1fr)}

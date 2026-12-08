@@ -63,3 +63,10 @@ export function harvestSound(){
     note(master,pitch,now+i*.065,.65,.11,'sine',.018)
   })
 }
+
+export function purchaseSound(){
+  if(!enabled||context.state!=='running')return
+  const now=context.currentTime+.02
+  note(master,69,now,.23,.08,'triangle')
+  note(master,76,now+.085,.43,.09,'sine')
+}
