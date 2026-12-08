@@ -1,0 +1,31 @@
+:root{color-scheme:dark;font:16px system-ui,sans-serif;color:#e6fcfc;background:#073841}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 65% -12%,#317e81 0,transparent 48%),linear-gradient(#0d4a54,#082e43);min-height:100vh}
+main{width:min(100%,680px);margin:auto;padding:16px max(16px,env(safe-area-inset-right)) 42px max(16px,env(safe-area-inset-left))}
+header,.balance,.shop>div{display:flex;align-items:center;justify-content:space-between;gap:8px}
+a{color:#c9f7ed}
+small{padding:3px 10px;border:1px solid #83aebb;border-radius:20px}
+h1{font-size:clamp(30px,8vw,50px);margin:18px 0 4px}
+h2{margin:18px 0 10px;font-size:1.15rem}
+.intro{margin:0 0 14px;line-height:1.6;color:#d1f1ed}
+.balance,.shop,.bed,#book li{border:1px solid #78b9bb77;background:#0b3549bc;border-radius:15px;padding:12px}
+.balance{font-size:.9rem}
+.balance strong{color:#fff1ad;font-variant-numeric:tabular-nums}
+#beds,#book{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.bed{text-align:center;min-width:0}
+.bed h3{margin:0;font-size:.9rem}
+.shell{position:relative;width:82px;height:62px;margin:12px auto;background:repeating-conic-gradient(from -62deg at 50% 100%,#f3b3a7 0deg 8deg,#d77f99 8deg 14deg);border-radius:50% 50% 38% 38%;box-shadow:inset 0 -8px 12px #753e687a,0 5px 14px #071c2b}
+.shell::after{content:'';position:absolute;width:24px;height:24px;border-radius:50%;bottom:8px;left:29px;background:radial-gradient(circle at 32% 25%,white,#dfe8fa 42%,#a869a8);opacity:var(--shine,0);box-shadow:0 0 13px #ffe6ff9e}
+progress{display:block;width:100%;height:9px;accent-color:#9eedce}
+.timer{display:block;margin:6px 0;font-size:.78rem;min-height:1.25em;color:#c8eced}
+button{font:inherit;font-size:.85rem;font-weight:700;min-height:42px;color:#12323b;background:#bcefe0;border:0;border-radius:10px;padding:6px 8px;cursor:pointer;touch-action:manipulation}
+.bed button{width:100%}
+button:disabled{color:#c1d5db;background:#274e60;cursor:default}
+:focus-visible{outline:3px solid #fff2a6;outline-offset:2px}
+#status{min-height:1.5em;font-size:.85rem;margin:7px 0;color:#fff1ad}
+.shop h2{margin-top:0}
+.shop>div+div{margin-top:8px}
+.shop span{font-size:.85rem}
+.shop button{flex-shrink:0}
+#book{padding:0;list-style:none;margin:0}
+#book li{font-size:.9rem}
