@@ -5,14 +5,20 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#073841">
   <title>しんじゅの にわ β版</title>
-  <link rel="stylesheet" href="style.css">
-  <script type="module" src="game.js"></script>
+  <link rel="stylesheet" href="style.css?v=slots">
+  <script type="module" src="game.js?v=slots"></script>
 </head>
 <body>
   <main>
     <header><a href="../../">‹ ゲームいちらん</a><small>β版</small></header>
     <h1>しんじゅの にわ</h1>
     <p class="intro">貝に たねを 入れて、海で しんじゅを 育てよう。<br>ページを とじている間も 育つよ。</p>
+    <section id="saves" aria-labelledby="save-heading">
+      <h2 id="save-heading">データを えらぼう</h2>
+      <div id="slots"></div>
+    </section>
+    <div id="garden" hidden>
+    <div class="slot-bar"><strong id="active-slot"></strong><button id="change-slot" type="button">データを かえる</button></div>
     <div class="balance"><span>コイン <strong id="coins">0</strong></span><span>あつめた しんじゅ <strong id="total">0</strong></span></div>
     <section aria-labelledby="garden-heading">
       <h2 id="garden-heading">貝の にわ</h2>
@@ -28,6 +34,7 @@
       <h2 id="book-heading">しんじゅの ずかん</h2>
       <ul id="book"></ul>
     </section>
+    </div>
   </main>
 </body>
 </html>

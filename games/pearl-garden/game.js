@@ -1,4 +1,6 @@
-const key='pearl-garden-beta-v1'
+const baseKey='pearl-garden-beta-v1'
+const slotKey=slot=>slot===1?baseKey:baseKey+':'+slot
+let activeSlot=null
 const species=[
   {name:'しろい しんじゅ',color:'#f5efff',value:5},
   {name:'さくら しんじゅ',color:'#ffc2dd',value:9},
@@ -7,23 +9,23 @@ const species=[
 ]
 const get=id=>document.getElementById(id)
 const fresh=()=>({coins:0,feed:0,beds:[null],book:[0,0,0,0],harvests:0})
-function load(fallback=fresh()){
+function load(slot,fallback=null){
   try{
-    const data=JSON.parse(localStorage.getItem(key))
+    const data=JSON.parse(localStorage.getItem(slotKey(slot)))
     if(data&&Array.isArray(data.beds)&&data.beds.length>=1&&data.beds.length<=6&&
        Array.isArray(data.book)&&data.book.length===species.length)return data
   }catch{}
   return fallback
 }
-let state=load()
+let state=fresh()
 const beds=get('beds')
 let views=[]
 function save(){
-  try{localStorage.setItem(key,JSON.stringify(state))}
+  try{localStorage.setItem(slotKey(activeSlot),JSON.stringify(state))}
   catch{get('status').textContent='このブラウザでは ほぞん できなかったよ。'}
 }
 function change(action){
-  state=load(state)
+  state=load(activeSlot,state)
   action()
   save()
   if(views.length!==state.beds.length)buildBeds()
@@ -67,11 +69,51 @@ get('feed').onclick=()=>change(()=>{
   state.feed++
   get('status').textContent='つぎに 入れる たねが はやく 育つよ。'
 })
-addEventListener('storage',event=>{
-  if(event.key!==key)return
-  state=load()
-  if(views.length!==state.beds.length)buildBeds()
+function renderSlots(){
+  const options=[1,2,3].map(slot=>{
+    const data=load(slot)
+    const button=document.createElement('button')
+    button.type='button'
+    const title=document.createElement('strong')
+    title.textContent='データ '+slot
+    const detail=document.createElement('span')
+    detail.textContent=data?'しんじゅ '+data.harvests+'こ · 貝 '+data.beds.length+'つ':'はじめる'
+    button.append(title,detail)
+    button.onclick=()=>openSlot(slot)
+    return button
+  })
+  get('slots').replaceChildren(...options)
+}
+function openSlot(slot){
+  activeSlot=slot
+  const saved=load(slot)
+  state=saved??fresh()
+  get('status').textContent=''
+  if(!saved)save()
+  get('saves').hidden=true
+  get('garden').hidden=false
+  get('active-slot').textContent='データ '+slot
+  buildBeds()
   render()
+  get('change-slot').focus()
+}
+get('change-slot').onclick=()=>{
+  const previous=activeSlot
+  activeSlot=null
+  get('garden').hidden=true
+  renderSlots()
+  get('saves').hidden=false
+  get('slots').children[previous-1].focus()
+}
+addEventListener('storage',event=>{
+  if(event.key===null||[1,2,3].some(slot=>event.key===slotKey(slot))){
+    if(activeSlot===null)renderSlots()
+    else if(event.key===null||event.key===slotKey(activeSlot)){
+      state=load(activeSlot)??fresh()
+      if(views.length!==state.beds.length)buildBeds()
+      render()
+    }
+  }
 })
 
 function buildBeds(){
@@ -116,6 +158,5 @@ function render(){
     pages[index].style.color=state.book[index]?item.color:''
   }
 }
-buildBeds()
-render()
-setInterval(render,500)
+renderSlots()
+setInterval(()=>{if(activeSlot!==null)render()},500)
