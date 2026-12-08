@@ -1419,8 +1419,9 @@ function startGame({scene,draw,project,portrait}) {
       const held=state.bag[r.material], owned=state.inventory[r.name]??0
       const ranking=r.kind==='gear', wearable=r.kind==='wear'
       const made=(ranking||wearable)&&owned>0
-      const canMake=!made&&held>=r.cost
-      const make=button(made?'✓ さくせいずみ':!canMake?'そざいが たりない':ranking&&r.rank>state.gear?'Lv.'+state.gear+' → '+r.rank+' にする':'つくる',()=>{
+      const missing=Math.max(0,r.cost-held)
+      const canMake=!made&&missing===0
+      const make=button(made?'✓ さくせいずみ':missing?materials[r.material]+'が あと'+missing+'こ':ranking&&r.rank>state.gear?'Lv.'+state.gear+' → '+r.rank+' にする':'つくる',()=>{
         deposit(state,r.material,-r.cost)
         state.inventory[r.name]=owned+1
         if(ranking&&r.rank>state.gear){
@@ -1434,6 +1435,7 @@ function startGame({scene,draw,project,portrait}) {
       const detail=made?(ranking?'つよさ Lv.'+r.rank:r.part):materialIcons[r.material]+' '+materials[r.material]+' '+held+' / '+r.cost+(ranking?'  ·  Lv.'+r.rank:wearable?'  ·  '+r.part:'')
       const tile=card(r.name,detail,icon,null,make)
       if(canMake)tile.classList.add('available')
+      if(!made&&missing)make.classList.add('craft-shortage')
       if(!ranking&&!wearable&&owned>0)tile.append(button(owned+'こ · おく',()=>{
         if(mode!=='base'&&mode!=='home'){toast('おうちで おけるよ');return}
         editor(r.name)

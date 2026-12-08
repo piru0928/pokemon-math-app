@@ -248,6 +248,7 @@ rt { font-size:.53em; font-weight:650 }
 .craft-grid .panel-card p {margin:0;font-size:.76rem}
 .craft-grid .available {border-color:#7caa7f;background:#f0f7e6}
 .craft-grid .available button {background:#d6eccf}
+.craft-grid .craft-shortage:disabled {opacity:1;color:#604832;background:#f2e7cd;box-shadow:none}
 .bag-strip {grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
 .bag-strip span {padding:3px}
 .portrait-card img {height:108px;background:#e5efd8}
