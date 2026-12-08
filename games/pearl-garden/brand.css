@@ -1,0 +1,82 @@
+@import url('https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@900&text=%E3%81%A8%E3%81%B3%E3%81%A0%E3%81%9B%E3%81%97%E3%82%93%E3%81%98%E3%82%85%E3%81%AE%E3%81%86%E3%81%BF&display=swap');
+
+.pearl-wordmark {
+  display: inline-grid;
+  justify-items: center;
+  gap: .22em;
+  font: 900 1em/1.13 "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Yu Gothic", system-ui, sans-serif;
+  white-space: nowrap;
+}
+.pearl-wordmark-lead {
+  display: block;
+  padding: .16em .58em .24em;
+  border-radius: 65% 55% 60% 50% / 55% 65% 55% 66%;
+  background: #fff3cb;
+  color: #0c5660;
+  box-shadow: 0 .12em #d0a66b;
+  font-size: .54em;
+  letter-spacing: .13em;
+  transform: rotate(-8deg);
+}
+.pearl-wordmark-name {display: flex; align-items: baseline; letter-spacing: -.055em}
+.pearl-wordmark-name span {
+  color: #effffb;
+  -webkit-text-stroke: .065em #185565;
+  paint-order: stroke fill;
+  text-shadow: 0 .085em #164451, 0 .16em .16em #1037417d;
+  transform: translateY(var(--bob,0)) rotate(var(--tilt,0deg));
+}
+.pearl-wordmark-name span:nth-child(1) {--tilt: -9deg}
+.pearl-wordmark-name span:nth-child(2) {--bob: .055em; --tilt: 5deg; color:#c5f0e5}
+.pearl-wordmark-name span:nth-child(3) {--bob: -.045em; --tilt: -4deg; color:#f9dedc}
+.pearl-wordmark-name span:nth-child(4) {font-size:.67em; color:#fff3d3; margin-inline:.025em}
+.pearl-wordmark-name span:nth-child(5) {--tilt: 6deg; color:#bfedf0}
+.pearl-wordmark-name span:nth-child(6) {--bob: -.025em; --tilt: -6deg; color:#e4ebff}
+
+li.pearl-home-entry {grid-column: 1/-1}
+a.menu-item.pearl-home-link {
+  display:grid;
+  justify-items:center;
+  gap:9px;
+  padding:12px 10px;
+  border:1px solid #71a8a6;
+  color:#164c55;
+  background:radial-gradient(circle at 87% 22%,#fff6d0 0 6px,transparent 7px),linear-gradient(145deg,#e7fbf3,#b8e3e6);
+}
+.pearl-home-link .pearl-wordmark {font-size:clamp(22px,7vw,31px)}
+.pearl-home-link small {font-size:.72rem}
+.title-scene .title-sign {
+  margin:19px auto 0;
+  padding:0;
+  border:0;
+  box-shadow:none;
+  background:none;
+  rotate:0deg;
+  font-size:clamp(25px,9.6vw,54px);
+  z-index:1;
+}
+.title-scene .title-shell {
+  --size:clamp(30px,11vw,66px);
+  position:absolute;
+  width:var(--size);
+  height:calc(var(--size) * .57);
+  left:14%;bottom:12%;
+  border-radius:56% 56% 36% 36%;
+  transform:rotate(-13deg);
+  background:repeating-conic-gradient(from -54deg at 50% 92%,#d99b99 0 8deg,#fbd9bd 9deg 16deg);
+  box-shadow:0 4px 9px #0a49566f;
+}
+.title-shell::after {
+  content:"";
+  position:absolute;
+  inset:auto auto 12% 34%;
+  width:35%;aspect-ratio:1;
+  border-radius:50%;
+  background:radial-gradient(circle at 31% 23%,#fff 10%,#dbedf7 49%,#aea4cc 77%);
+  box-shadow:0 0 9px #fff8;
+}
+
+.pearl-home-link .pearl-wordmark-name,
+.pearl-home-link .pearl-wordmark-name span {font-size:inherit;font-weight:inherit}
+.pearl-home-link .pearl-wordmark-name span:first-child {color:#effffb}
+.pearl-home-link .pearl-wordmark-name span:nth-child(4) {font-size:.67em}
