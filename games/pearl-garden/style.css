@@ -94,3 +94,68 @@ details{font-size:.82rem;padding:9px;margin-top:8px;background:#0b3549;border-ra
 }
 @keyframes harvest-glow{0%{transform:scale(.3);opacity:0}24%{transform:scale(1.22);opacity:1}70%{transform:scale(1);opacity:1}100%{transform:translateY(-45px) scale(.75);opacity:0}}
 @media(prefers-reduced-motion:reduce){[data-state=ready] .pearl::before,.pearl-flash{animation:none}}
+
+body{
+  background:radial-gradient(ellipse at 52% -8%,#9cddd080 0,transparent 42%),
+    repeating-conic-gradient(from 158deg at 63% -30%,transparent 0deg 9deg,#99eee512 10deg 14deg,transparent 15deg 24deg),
+    linear-gradient(#144e5c,#082e43);
+}
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;opacity:.5;
+  background:radial-gradient(circle at 24% 48%,#d2fff966 0 2px,transparent 3px),
+    radial-gradient(circle at 80% 67%,#d2fff966 0 1px,transparent 2px),
+    radial-gradient(circle at 65% 25%,#d2fff966 0 2px,transparent 3px);
+  background-size:140px 170px,180px 230px,210px 190px;
+  animation:sea-drift 16s linear infinite;
+}
+@keyframes sea-drift{to{transform:translateY(-35px);opacity:.15}}
+main{position:relative}
+header h1{font-size:clamp(.82rem,4.4vw,1.5rem)}
+#saves{overflow:auto;padding-bottom:5px}
+.title-scene{
+  min-height:175px;position:relative;overflow:hidden;border-radius:18px;margin:4px 0 12px;
+  background:radial-gradient(circle at 83% 25%,#fff4af 0 17px,transparent 18px),
+    linear-gradient(#a4e0e1 0 52%,#56b7bf 53%,#0c697d);
+  box-shadow:inset 0 0 0 2px #d5ffff4d;
+}
+.islet,.title-raft{position:absolute}
+.islet{width:57%;height:33px;left:-8%;bottom:38%;background:#80a985;border-radius:60% 68% 0 0;box-shadow:0 7px #d7c58e}
+.title-raft{width:53%;height:16px;right:8%;bottom:18%;border:2px solid #91704e;border-radius:3px;background:repeating-linear-gradient(90deg,#d8af72 0 14px,#9d7047 15px 16px);box-shadow:0 6px 10px #075969}
+.title-sign{
+  position:relative;margin:29px auto 0;padding:10px 14px;width:max-content;max-width:94%;
+  text-align:center;rotate:-3deg;color:#323f3c;border-radius:10px;border:3px solid #98714e;
+  background:repeating-linear-gradient(0deg,#ead1a4 0 15px,#e2c193 16px 17px);box-shadow:0 6px 0 #72563a;
+  font-weight:800;
+}
+.title-sign strong{display:block;font-size:clamp(1.3rem,6vw,2rem);color:#21514d}
+.slot-row{display:flex;gap:6px}
+#slots .slot-row button:first-child{flex:1;min-width:0}
+.danger{background:#f4d4bd;color:#5f362c}
+dialog{max-width:min(90%,350px);background:#103e4d;color:#ecffff;border:1px solid #82bcbc;border-radius:15px}
+dialog::backdrop{background:#08252cbb}
+#yard{grid-template-rows:auto auto minmax(0,1fr) auto}
+#core-info{margin:0;font-size:.7rem;color:#d8f5ef;min-height:1.3em}
+.net{
+  min-height:0;display:grid;grid-template-rows:minmax(0,1fr);padding:12px 5px 5px;
+  background:repeating-linear-gradient(45deg,#a8ddd12b 0 1px,transparent 1px 15px),
+    repeating-linear-gradient(-45deg,#a8ddd12b 0 1px,transparent 1px 15px),#082f4980;
+  border:3px solid #a48d66;border-radius:8px 8px 22px 22px;position:relative;
+}
+.net::before{content:'';position:absolute;inset:-3px 0 auto;height:9px;border-radius:4px;background:repeating-linear-gradient(-24deg,#d3bf8a 0 5px,#a8916c 5px 7px);pointer-events:none}
+.bed{background:#0b35497a;border-color:#ace0d844}
+.pearl{isolation:isolate}
+.pearl::before{z-index:1}
+.pearl::after{
+  width:80px;height:30px;bottom:7px;border:1px solid #cc9785;border-radius:10% 12% 55% 55%;
+  background:repeating-linear-gradient(82deg,#be8d878c 0 2px,#dba89d96 3px 7px);z-index:2;
+  transform-origin:bottom center;transform:perspective(85px) rotateX(-28deg);
+}
+[data-state=growing] .pearl::after{animation:breathe 4s ease-in-out infinite}
+[data-state=ready] .pearl::after{transform:perspective(85px) rotateX(-56deg)}
+@keyframes breathe{50%{transform:perspective(85px) rotateX(-46deg)}}
+#grades{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0;padding:0;list-style:none;font-size:.76rem}
+#celebration{place-items:start end;padding:76px 14px 0}
+.pearl-flash{width:62px;pointer-events:auto;color:#fff;border:0;min-height:0}
+@media(prefers-reduced-motion:reduce){body::before,[data-state=growing] .pearl::after{animation:none}}
+#yard-heading{white-space:nowrap;font-size:clamp(.76rem,4vw,.95rem)}
+.seed-chip{min-width:0;max-width:calc(100% - 8.5rem)}

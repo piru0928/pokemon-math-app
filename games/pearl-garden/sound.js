@@ -28,13 +28,15 @@ function chord(){
     note(music,pitch,when+.25,.75,.008)
   })
 }
-export async function toggleSound(){
-  if(enabled){
+export async function setSound(wanted){
+  if(!wanted){
+    if(!enabled)return false
     enabled=false
     clearInterval(timer)
     master.gain.setTargetAtTime(0,context.currentTime,.045)
     return false
   }
+  if(enabled)return true
   const Audio=window.AudioContext??window.webkitAudioContext
   if(!Audio)return false
   try{
