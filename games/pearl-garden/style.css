@@ -311,3 +311,36 @@ html,body,main,main *{
 }
 #lots{margin:4px 0 7px;padding:0;list-style:none;font-size:.72rem;color:#c8ebe7}
 #lots li{padding:2px 0}
+
+.net{
+  background:repeating-linear-gradient(45deg,#c4d5b92a 0 1px,transparent 1px 11px),
+    repeating-linear-gradient(-45deg,#c4d5b92a 0 1px,transparent 1px 11px),
+    linear-gradient(#073b4475,#031e29ad),url('aquaculture.webp') center/cover;
+  border-color:#9e9374;
+}
+.net[data-red=true]{
+  background:repeating-linear-gradient(45deg,#d3c3a933 0 1px,transparent 1px 11px),
+    repeating-linear-gradient(-45deg,#d3c3a933 0 1px,transparent 1px 11px),
+    linear-gradient(#762e22ae,#311f23cb),url('aquaculture.webp') center/cover;
+  border-color:#ed9e76;
+}
+#sea-watch{margin:0;font-size:.66rem;color:#b9e2d7}
+#sea-watch[data-alert=true]{color:#ffd6a6;font-weight:750}
+#beds .bed[data-state=dead]{background:#26343a;border-color:#9aaba9}
+.bed[data-state=dead] .pearl{filter:grayscale(1);opacity:.42}
+.bed[data-fouled=true] .pearl::after{
+  background:radial-gradient(ellipse at 19% 62%,#426c35 0 15%,transparent 20%),
+    radial-gradient(ellipse at 68% 24%,#749241 0 14%,transparent 20%),
+    radial-gradient(ellipse at 48% 62%,#385742 0 18%,transparent 23%),
+    repeating-linear-gradient(76deg,#9a8973 1px,#645d49 3px,#a59a86 8px);
+}
+.bed[data-trash=true]{box-shadow:inset 0 0 0 1px #dcad73}
+.bed[data-trash=true] .pearl{
+  background:linear-gradient(135deg,transparent 43%,#d9bb9a 44% 49%,transparent 50%) 80% 55%/27px 18px no-repeat;
+}
+.pearl-stages{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;text-align:center}
+.pearl-stages span{display:grid;justify-items:center;gap:5px}
+.pearl-stages i{width:40px;aspect-ratio:1;border-radius:50%;background:#dfd7c4;border:5px solid #c5a493}
+.pearl-stages .nucleus{scale:.72;border-color:transparent;background:#ede7db}
+.pearl-stages .nacre{background:radial-gradient(circle,#ece7de 36%,#ffe0db 38% 50%,#c5f0ef 52% 66%,#f1dfc4 68%)}
+@media(orientation:landscape) and (max-height:500px){#sea-watch{font-size:.59rem}}

@@ -45,3 +45,39 @@ export function fulfillContract(stock){
   }
   return Math.round(price*1.45)+10
 }
+
+export const careInterval=15_000
+const maxExposure=2*60*60*1000
+
+export function seaConditions(zone,now=Date.now()){
+  const phase=Math.floor(now/120_000)
+  return {
+    redTide:(phase+zone*3)%9===5,
+    debris:(phase+zone)%6===3
+  }
+}
+
+export function advanceShell(pearl,now){
+  if(pearl.dead)return false
+  if(!Number.isFinite(pearl.careAt)){
+    pearl.careAt=now
+    pearl.health=100
+    pearl.fouling=0
+    return true
+  }
+  const start=Math.max(pearl.careAt,now-maxExposure)
+  const steps=Math.floor((now-start)/careInterval)
+  if(steps<1)return false
+  for(let i=1;i<=steps;i++){
+    const at=start+i*careInterval
+    const water=seaConditions(pearl.zone??0,at)
+    pearl.fouling=Math.min(100,pearl.fouling+3)
+    if(water.debris)pearl.trash=true
+    const stress=(water.redTide?12:0)+(pearl.trash?5:0)+(pearl.fouling>=50?4:0)
+    pearl.health=Math.max(0,Math.min(100,pearl.health+(stress?-stress:2)))
+    if(!pearl.health){pearl.dead=true;break}
+    if(pearl.ready>at)pearl.ready+=Math.round(careInterval*(pearl.fouling/370+(pearl.trash?.16:0)+(water.redTide?.30:0)))
+  }
+  pearl.careAt=start+steps*careInterval
+  return true
+}

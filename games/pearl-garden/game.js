@@ -1,5 +1,5 @@
-import {waters,trays,freshFarm,survey,market,stockValue,addStock,contractCount,fulfillContract} from './farm.js?v=0.7.0'
-import {setSound,harvestSound,purchaseSound} from './sound.js?v=0.7.0'
+import {waters,trays,freshFarm,survey,market,stockValue,addStock,contractCount,fulfillContract,careInterval,seaConditions,advanceShell} from './farm.js?v=0.8.0'
+import {setSound,harvestSound,purchaseSound} from './sound.js?v=0.8.0'
 const baseKey='pearl-garden-beta-v1'
 const slotKey=slot=>slot===1?baseKey:baseKey+':'+slot
 let activeSlot=null
@@ -51,6 +51,7 @@ function save(){
 }
 function change(action){
   state=load(activeSlot,state)
+  updateShells(Date.now(),isRunning(4))
   action()
   automate()
   save()
@@ -142,16 +143,16 @@ function plant(index,now,core=state.seed){
   const rarity=state.harvests===0?0:roll<.05?3:roll<.17?2:roll<.42?1:0
   spend(seed.cost)
   state.farm.shells--
-  state.beds[index]={start:now,ready:now+time,time,zone:state.farm.zone,seed:core,kind:seed.kinds[rarity],care:0,baroque:Math.random()<.12}
+  state.beds[index]={start:now,ready:now+time,time,zone:state.farm.zone,seed:core,kind:seed.kinds[rarity],care:0,careAt:now,health:100,fouling:0,baroque:Math.random()<.12}
   return true
 }
 function harvest(index,now){
   const pearl=state.beds[index]
-  if(!pearl||now<pearl.ready)return null
+  if(!pearl||pearl.dead||now<pearl.ready)return null
   const base=species[pearl.kind]
   const time=pearl.time??Math.max(1,pearl.ready-pearl.start)
   const resting=Math.min(1,Math.max(0,(now-pearl.start)/time))
-  const score=resting*.55+Math.min(.6,(pearl.care??0)*.07)
+  const score=resting*.55+Math.min(.6,(pearl.care??0)*.07)-(100-(pearl.health??100))*.004-(pearl.fouling??0)*.002
   const grade=pearl.baroque?3:score>=.81?2:score>=.50?1:0
   const item={...base,grade:grades[grade],value:Math.round(base.value*[1,1.15,1.5,1.3][grade])}
   state.grades[grade]++
@@ -163,8 +164,10 @@ function harvest(index,now){
 }
 function feedPearl(pearl,now){
   const time=pearl.time??pearl.ready-pearl.start
-  const reduction=Math.min(feedStrength(),pearl.ready-now)
-  if(reduction<=0)return
+  if(pearl.dead)return false
+  const reduction=Math.max(0,Math.min(feedStrength(),pearl.ready-now))
+  if(!reduction&&!pearl.fouling)return false
+  pearl.fouling=Math.max(0,(pearl.fouling??0)-28)
   pearl.time=time
   pearl.care=(pearl.care??0)+1
   pearl.ready-=reduction
@@ -221,6 +224,14 @@ function tend(index){
     if((bedTransitions.get(index)??0)>now)return
     if(!pearl){
       if(plant(index,now)){flashBed(index,'plant');say(seedType().name+'を 入れたよ。')}
+    }else if(pearl.dead){
+      state.beds[index]=null
+      bedTransitions.set(index,now+400)
+      say('死んだ貝を ネットから はずしたよ。')
+    }else if(pearl.trash){
+      pearl.trash=false
+      flashBed(index,'clean')
+      say('ネットの ごみを 回収したよ。')
     }else if(now>=pearl.ready){
       const item=harvest(index,now)
       say(item.name+' · '+item.grade+'！ 市場に はこんだよ。')
@@ -239,11 +250,18 @@ get('plant-all').onclick=()=>change(()=>{
   state.beds.forEach((_,i)=>{if(plant(i,now)){planted++;flashBed(i,'plant')}})
   if(planted)say(planted+'つの 貝に 核を 入れたよ。')
 })
+get('trash-all').onclick=()=>change(()=>{
+  let count=0
+  state.beds.forEach((pearl,index)=>{
+    if(pearl?.trash&&!pearl.dead){pearl.trash=false;count++;flashBed(index,'clean')}
+  })
+  if(count)say(count+'つの 区画から ごみを 回収したよ。')
+})
 get('clean-all').onclick=()=>change(()=>{
   const now=Date.now()
   let cleaned=0
   state.beds.forEach((pearl,index)=>{
-    if(pearl&&pearl.ready>now&&feedPearl(pearl,now)){
+    if(pearl&&feedPearl(pearl,now)){
       cleaned++
       flashBed(index,'clean')
       if(pearl.ready<=now)bedTransitions.set(index,now+400)
@@ -343,8 +361,17 @@ const waterCards=waters.map((water,index)=>{
     state.autoSince=Date.now()
     say('つぎの養殖は '+water.name+'で はじめるよ。')
   })
-  card.append(title,reading,button);get('waters-list').append(card)
-  return {reading,button}
+  const evacuate=document.createElement('button')
+  evacuate.textContent='ここへ 貝を 避難'
+  evacuate.onclick=()=>change(()=>{
+    const now=Date.now()
+    if(!state.farm.leases.includes(index)||seaConditions(index,now).redTide)return
+    const moving=state.beds.filter(pearl=>pearl&&!pearl.dead&&seaConditions(pearl.zone??0,now).redTide)
+    for(const pearl of moving){pearl.zone=index;pearl.careAt=now}
+    if(moving.length)say(moving.length+'つの 貝を '+water.name+'へ 移したよ。')
+  })
+  card.append(title,reading,button,evacuate);get('waters-list').append(card)
+  return {reading,button,evacuate}
 })
 get('sell-all').onclick=()=>change(()=>{
   if(!state.farm.stock.length)return
@@ -376,12 +403,16 @@ function renderBusiness(now){
   })
   nurseryCollect.hidden=!nursery
   nurseryCollect.disabled=!nursery||nursery.ready>now
-  waterCards.forEach(({reading,button},index)=>{
+  waterCards.forEach(({reading,button,evacuate},index)=>{
     const info=survey(index,now)
-    reading.textContent=info.temp+'℃ · クロロフィル '+info.chlorophyll+' µg/L · 成長 ×'+info.rate.toFixed(2)
+    const conditions=seaConditions(index,now)
+    reading.textContent=info.temp+'℃ · クロロフィル '+info.chlorophyll+' µg/L · 成長 ×'+info.rate.toFixed(2)+(conditions.redTide?' · 赤潮警報':conditions.debris?' · 漂着ごみ注意':'')
+    evacuate.hidden=!farm.leases.includes(index)||conditions.redTide||
+      !state.beds.some(pearl=>pearl&&!pearl.dead&&seaConditions(pearl.zone??0,now).redTide)
     button.textContent=farm.zone===index?'使用中':farm.leases.includes(index)?'この漁場を 使う':'契約する · '+info.fee+'コイン'
     button.disabled=farm.zone===index||(!farm.leases.includes(index)&&state.coins<info.fee)
   })
+  get('loss-report').textContent='これまでに 死んだ貝 '+(farm.losses??0)+'つ'
   const quote=market(now)
   get('market-rate').textContent='いまの相場 '+Math.round(quote.rate*100)+'% · 更新まで '+formatTime(quote.expires-now)
   const count=farm.stock.reduce((n,lot)=>n+lot.count,0)
@@ -423,6 +454,19 @@ autoControls.forEach((button,offset)=>{
     }
   })
 })
+function assess(pearl,now){
+  const living=!pearl.dead
+  const changed=advanceShell(pearl,now)
+  if(living&&pearl.dead)state.farm.losses=(state.farm.losses??0)+1
+  return changed
+}
+function updateShells(now,autoLift){
+  let changed=false
+  for(const pearl of state.beds){
+    if(pearl&&assess(pearl,autoLift?Math.min(pearl.ready,now):now))changed=true
+  }
+  return changed
+}
 function automate(now=Date.now()){
   const insert=isRunning(3),lift=isRunning(4)
   if(!insert&&!lift)return false
@@ -431,9 +475,12 @@ function automate(now=Date.now()){
   state.beds.forEach((_,i)=>{
     let next=now
     if(lift){
-      while(state.beds[i]&&state.beds[i].ready<=now){
+      while(state.beds[i]&&!state.beds[i].dead&&state.beds[i].ready<=now){
         next=Math.max(state.beds[i].ready,now-2*60*60*1000,state.autoSince)
-        harvest(i,next)
+        const pearl=state.beds[i]
+        if(assess(pearl,Math.min(pearl.ready,next)))changed=true
+        if(pearl.dead||pearl.ready>next)break
+        if(!harvest(i,next))break
         changed=true
         if(!insert)break
         if(plant(i,next)){flashBed(i,'plant')}
@@ -447,18 +494,19 @@ function automate(now=Date.now()){
 }
 function refresh(){
   if(activeSlot===null||document.hidden)return
-  if(isRunning(3)||isRunning(4)){
-    const now=Date.now()
-    const due=state.beds.some(pearl=>pearl?isRunning(4)&&pearl.ready<=now:isRunning(3)&&state.farm.shells>0&&state.coins>=seedType().cost)
-    if(due){
-      state=load(activeSlot,state)
-      if(automate(now))save()
-    }
+  const now=Date.now(),lift=isRunning(4)
+  const due=state.beds.some(pearl=>pearl?!pearl.dead&&
+    (!Number.isFinite(pearl.careAt)||Math.min(lift?pearl.ready:now,now)-pearl.careAt>=careInterval||lift&&pearl.ready<=now):
+    isRunning(3)&&state.farm.shells>0&&state.coins>=seedType().cost)
+  if(due){
+    state=load(activeSlot,state)
+    const changed=updateShells(now,isRunning(4))
+    if(automate(now)||changed)save()
   }
   render()
 }
 function welcome(){
-  const count=state.beds.filter(pearl=>pearl&&pearl.ready<=Date.now()).length
+  const count=state.beds.filter(pearl=>pearl&&!pearl.dead&&pearl.ready<=Date.now()).length
   if(count)say('おかえり！ '+count+'つの 貝で 浜揚げ できるよ。')
 }
 document.addEventListener('visibilitychange',()=>{if(activeSlot!==null&&!document.hidden){refresh();welcome()}})
@@ -511,7 +559,8 @@ function openSlot(slot){
   state=saved??fresh()
   say('')
   show('yard')
-  if(automate()||!saved)save()
+  const changed=updateShells(Date.now(),isRunning(4))
+  if(automate()||changed||!saved)save()
   get('saves').hidden=true
   get('garden').hidden=false
   get('change-slot').hidden=false
@@ -591,18 +640,21 @@ function render(){
   const seed=seedType()
   views.forEach(({index,card,badge,shell,progress,timer,button})=>{
     const pearl=state.beds[index]
+    const dead=Boolean(pearl?.dead)
     const remaining=pearl?Math.max(0,pearl.ready-now):0
     const time=pearl?(pearl.time??pearl.ready-pearl.start):0
     const planted=pearl?seeds[pearl.seed]:null
     const fraction=pearl?Math.max(0,1-remaining/time):0
-    card.dataset.state=remaining?'growing':pearl?'ready':'empty'
-    badge.textContent=remaining?(planted?.name??'育成中'):pearl?'浜揚げOK！':'空き'
-    progress.value=fraction
+    card.dataset.state=dead?'dead':remaining?'growing':pearl?'ready':'empty'
+    card.dataset.fouled=String((pearl?.fouling??0)>=15)
+    card.dataset.trash=String(Boolean(pearl?.trash&&!dead))
+    badge.textContent=dead?'死んだ貝':pearl?.trash?'ごみ':(pearl?.fouling??0)>=15?'付着物':remaining?(planted?.name??'育成中'):pearl?'浜揚げOK！':'空き'
+    progress.value=dead?0:fraction
     shell.style.setProperty('--shine',pearl?(.25+fraction*.75):0)
     shell.style.setProperty('--growth',pearl?((.32+fraction*.68)*(planted?.size??1)):.35)
     shell.style.setProperty('--pearl',pearl&&!remaining?species[pearl.kind].color:planted?.tone??'#dfe8fa')
-    timer.textContent=count>4?(remaining?formatTime(remaining):pearl?'浜揚げ':'核入れ'):remaining?(fraction<.25?'核':fraction<.55?'真珠袋':'真珠層')+' · '+formatTime(remaining):pearl?'引き上げよう':(seed.cost?seed.cost+'コイン':'むりょう')+' · '+formatTime(duration(seed))
-    button.textContent=remaining?('そうじ 無料 · −'+feedStrength()/1000+'秒'):pearl?'浜揚げ':'核を 入れる'
+    timer.textContent=dead?'取りのぞこう':pearl&&pearl.health<90?'元気 '+pearl.health+'%':count>4?(remaining?formatTime(remaining):pearl?'浜揚げ':'核入れ'):remaining?(fraction<.25?'核':fraction<.55?'真珠袋':'真珠層')+' · '+formatTime(remaining):pearl?'引き上げよう':(seed.cost?seed.cost+'コイン':'むりょう')+' · '+formatTime(duration(seed))
+    button.textContent=dead?'貝を はずす':pearl?.trash?'ごみ回収':remaining?('そうじ 無料 · −'+feedStrength()/1000+'秒'):pearl?'浜揚げ':'核を 入れる'
     button.setAttribute('aria-label','貝 '+(index+1)+' · '+badge.textContent+' · '+button.textContent)
     button.disabled=!pearl&&(!state.farm.shells||state.coins<seed.cost)
     if(!pearl&&!state.farm.shells)button.textContent='貝を 育てよう'
@@ -610,6 +662,14 @@ function render(){
   const values=seed.kinds.map(kind=>species[kind].value)
   const water=survey(state.farm.zone,now)
   get('farm-strip').textContent=water.name+' · 育った貝 '+state.farm.shells+'つ · 未販売 '+state.farm.stock.reduce((n,lot)=>n+lot.count,0)+'こ'
+  const living=state.beds.filter(pearl=>pearl&&!pearl.dead)
+  const red=living.some(pearl=>seaConditions(pearl.zone??0,now).redTide)||seaConditions(state.farm.zone,now).redTide
+  const debris=living.filter(pearl=>pearl.trash).length
+  const deadCount=state.beds.filter(pearl=>pearl?.dead).length
+  get('sea-watch').textContent=red?'赤潮警報 · 経営 → 漁場で避難':deadCount?'死んだ貝 '+deadCount+'つ · タップで取りのぞく':debris?'漂着ごみ '+debris+'か所':'海況 おだやか'
+  get('sea-watch').dataset.alert=String(red||deadCount>0||debris>0)
+  bedList.closest('.net').dataset.red=String(red)
+  get('trash-all').hidden=!debris
   renderBusiness(now)
   get('core-info').textContent='次の核 · '+(seed.cost?seed.cost+'コイン':'むりょう')+' · '+formatTime(duration(seed))+' · 基本報酬 '+Math.min(...values)+'〜'+Math.max(...values)+'コイン'
   gradeRows.forEach((row,index)=>{
@@ -628,8 +688,8 @@ function render(){
       else if(state.coins<seed.cost)button.textContent+=' コイン待ち'
     }
   })
-  get('clean-all').disabled=!state.beds.some(pearl=>pearl&&pearl.ready>now)
-  const ready=state.beds.filter(pearl=>pearl&&pearl.ready<=now).length
+  get('clean-all').disabled=!state.beds.some(pearl=>pearl&&!pearl.dead&&(pearl.ready>now||pearl.fouling>0))
+  const ready=state.beds.filter(pearl=>pearl&&!pearl.dead&&pearl.ready<=now).length
   get('plant-all').disabled=!state.beds.includes(null)||!state.farm.shells||state.coins<seed.cost
   get('harvest-all').disabled=!ready
   get('harvest-all').textContent='まとめて 浜揚げ'+(ready?' ('+ready+')':'')
