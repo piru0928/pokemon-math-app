@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#073841">
-  <title>とびだせ　しんじゅのうみ β 0.6.0</title>
-  <link rel="stylesheet" href="style.css?v=0.6.0">
+  <title>とびだせ　しんじゅのうみ β 0.7.0</title>
+  <link rel="stylesheet" href="style.css?v=0.7.0">
   <link rel="stylesheet" href="brand.css?v=2">
-  <script type="module" src="game.js?v=0.6.0"></script>
+  <script type="module" src="game.js?v=0.7.0"></script>
 </head>
 <body>
   <main>
-    <header><a href="../../">‹ ゲームいちらん</a><h1>しんじゅのうみ <small>β 0.6.0</small></h1><div class="header-actions"><button id="change-slot" hidden></button><button id="sound" type="button" aria-label="サウンド" aria-pressed="true">🔊</button></div></header>
+    <header><a href="../../">‹ ゲームいちらん</a><h1>しんじゅのうみ <small>β 0.7.0</small></h1><div class="header-actions"><button id="change-slot" hidden></button><button id="sound" type="button" aria-label="サウンド" aria-pressed="true">🔊</button></div></header>
     <section id="saves" aria-labelledby="save-heading">
       <div class="title-scene" aria-hidden="true">
         <div class="islet"></div><div class="title-raft"></div>
@@ -32,7 +32,7 @@
           <label class="seed-chip">核 <select id="seed" aria-label="選択中の核"></select></label>
         </div>
         <div class="net-meta">
-          <p id="core-info"></p>
+          <p id="core-info"></p><p id="farm-strip"></p>
           <div id="automation" hidden>
             <button id="auto-core" type="button" hidden></button>
             <button id="auto-harvest" type="button" hidden></button>
@@ -43,6 +43,40 @@
           <button id="plant-all">まとめて 核入れ</button>
           <button id="clean-all">まとめて そうじ</button>
           <button id="harvest-all">まとめて 浜揚げ</button>
+        </div>
+      </section>
+      <section id="business" aria-labelledby="business-heading" hidden>
+        <h2 id="business-heading">うみの 経営</h2>
+        <div class="business-tabs" aria-label="経営メニュー">
+          <button data-business="nursery" aria-pressed="true">稚貝</button>
+          <button data-business="waters" aria-pressed="false">漁場</button>
+          <button data-business="market" aria-pressed="false">市場</button>
+        </div>
+        <div id="nursery-panel" class="business-panel">
+          <h3>稚貝（ちがい）を 育てる</h3>
+          <p id="nursery-stock"></p>
+          <p>採苗かごで集めた小さな貝を育て、大きくなった貝に核を入れよう。</p>
+          <p id="nursery-status" role="status"></p>
+          <div id="nursery-actions"></div>
+        </div>
+        <div id="waters-panel" class="business-panel" hidden>
+          <h3>沖へ いかだを 出そう</h3>
+          <p>水温・餌環境・沖の潮通しで成長が変わるよ。選んだ漁場は次に核を入れる貝から使うよ。</p>
+          <div id="waters-list"></div>
+          <p class="field-note">クロロフィルは植物プランクトンの量の目安。数値と成長倍率はゲーム用のモデルだよ。</p>
+        </div>
+        <div id="market-panel" class="business-panel" hidden>
+          <h3>真珠を 売ろう</h3>
+          <p id="market-rate"></p>
+          <p id="market-stock"></p>
+          <ul id="lots" aria-label="販売待ちの真珠"></ul>
+          <button id="sell-all">市場で まとめて売る</button>
+          <div class="business-card">
+            <strong>工房からの注文</strong>
+            <p id="contract-status"></p>
+            <button id="contract">真円・花珠を 3こ納品</button>
+          </div>
+          <p id="ledger"></p>
         </div>
       </section>
       <section id="shop" aria-labelledby="shop-heading" hidden>
@@ -67,7 +101,8 @@
         </details>
       </section>
       <nav aria-label="いかだの メニュー">
-        <button data-screen="yard" aria-pressed="true">ようしょくネット</button>
+        <button data-screen="yard" aria-pressed="true">養殖ネット</button>
+        <button data-screen="business" aria-pressed="false">経営</button>
         <button data-screen="shop" aria-pressed="false">おみせ</button>
         <button data-screen="collection" aria-pressed="false">ずかん</button>
       </nav>

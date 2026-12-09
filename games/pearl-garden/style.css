@@ -288,3 +288,26 @@ html,body,main,main *{
   #beds:not([data-size=few]) .bed{padding:2px;gap:1px}
 }
 #beds:not([data-size=few]) .bed{overflow:hidden}
+#farm-strip{margin:0;font-size:.68rem;color:#bcefeb}
+#business{overflow:auto;overscroll-behavior:contain}
+#business-heading{margin:4px 0 7px}
+.business-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-bottom:6px}
+.business-tabs button[aria-pressed=true]{background:#ffe4a4}
+.business-panel h3{margin:7px 0 4px;font-size:.94rem}
+.business-panel p{margin:5px 0;font-size:.76rem}
+.business-card{padding:7px;margin:5px 0;border:1px solid #8ac7c67d;border-radius:10px;background:#0a354c9e}
+.business-card strong{font-size:.84rem}
+.business-card button,#nursery-actions button,#sell-all{min-height:34px}
+#nursery-actions{display:grid;gap:5px}
+.field-note{color:#add6d9}
+@media(orientation:landscape) and (max-height:500px){
+  #farm-strip{grid-column:1/-1}
+  .net-meta{flex-wrap:wrap}
+}
+@media(orientation:landscape) and (max-height:500px){
+  .net-meta{flex-wrap:nowrap}
+  #core-info,#farm-strip{font-size:.62rem}
+  #automation button{font-size:.66rem}
+}
+#lots{margin:4px 0 7px;padding:0;list-style:none;font-size:.72rem;color:#c8ebe7}
+#lots li{padding:2px 0}
