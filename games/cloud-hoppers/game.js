@@ -73,10 +73,24 @@ function lobby(complete=false){
   playing=false;clearInput()
   get('heading').textContent=complete?'風の木が さいたよ！':'風のたねを あつめよう'
   get('intro').textContent=complete?'あつめた たねは '+total+'こ。もういちど あそぶ？':'ポポを はずませて、空に うかぶ たねを あつめよう。ふしぎな 木を みんなで さかせよう！'
-  get('start').textContent=complete?'もういちど':'あそぶ'
+  get('start').textContent=complete?'もういちど':'はじめる'
   get('hud').hidden=get('touch').hidden=get('reset').hidden=true
   get('lobby').hidden=false
 }
+
+function showTitle(){
+  players=[];seeds=[];total=0;sparkles.length=0
+  lobby()
+  get('lobby').hidden=true
+  get('title-screen').hidden=false
+  get('open-lobby').focus()
+}
+get('open-lobby').onclick=()=>{
+  get('title-screen').hidden=true
+  lobby()
+  get('start').focus()
+}
+get('lobby-back').onclick=showTitle
 
 get('start').onclick=()=>{
   const count=Number(document.querySelector('input[name=players]:checked').value)
@@ -91,10 +105,7 @@ get('start').onclick=()=>{
   get('lobby').hidden=true
   get('hud').hidden=get('touch').hidden=get('reset').hidden=false
 }
-get('reset').onclick=()=>{
-  players=[];seeds=[];total=0;sparkles.length=0;lobby()
-  get('start').focus()
-}
+get('reset').onclick=showTitle
 
 addEventListener('keydown',event=>{
   if(!playing||!playableKeys.has(event.code)||event.metaKey||event.ctrlKey||event.altKey)return
@@ -263,7 +274,7 @@ function draw(time){
   }
   for(const {x,y,color,life} of sparkles)ellipse(x,y,life*7,life*7,color)
   if(players.length)players.forEach((player,index)=>popo(player,time,index))
-  else controls.forEach(({color},i)=>popo({x:125+i*64,y:455+Math.sin(time*3+i)*6,color,squash:0,face:1,vx:0},time,i))
+  else controls.forEach(({color},i)=>popo({x:width/2+(i-1)*64,y:455+Math.sin(time*3+i)*6,color,squash:0,face:1,vx:0},time,i))
 }
 
 let last=performance.now()

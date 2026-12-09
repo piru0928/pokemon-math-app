@@ -1,49 +1,63 @@
+@import url('https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@900&display=swap');
+
 li.game-wordmark-entry{grid-column:1/-1}
 a.menu-item.game-wordmark{
-  display:grid;justify-items:center;gap:5px;position:relative;isolation:isolate;
-  overflow:hidden;min-height:103px;padding:12px;border:1px solid var(--rim);
-  background:var(--scene);color:var(--ink);
+  display:grid;justify-items:center;gap:8px;min-height:105px;padding:12px;
+  border:1px solid var(--rim);background:var(--scene);color:var(--ink);text-align:center;
 }
-.game-wordmark::before,.game-wordmark::after{
-  content:"";position:absolute;pointer-events:none;z-index:-1;
+a.forest-wordmark{--rim:#a3b67d;--ink:#36503a;--scene:linear-gradient(145deg,#fff3d4,#dbe6bc 75%,#c4da9c)}
+a.popo-wordmark{--rim:#a0bbc8;--ink:#394f6d;--scene:linear-gradient(145deg,#e9f4ff,#d5def7 70%,#eaddf2)}
+.game-wordmark small{font-size:.71rem;font-weight:700}
+.forest-logo,.popo-logo{
+  position:relative;display:inline-grid;justify-items:center;
+  font:900 var(--logo-size,clamp(24px,7.2vw,38px))/1.16 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",system-ui,sans-serif;
+  letter-spacing:-.055em;white-space:nowrap;
 }
-a.game-wordmark span.wordmark-title{
-  display:flex;align-items:baseline;gap:.08em;white-space:nowrap;color:var(--ink);
-  font:900 clamp(25px,7.1vw,35px)/1.2 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",system-ui,sans-serif;
-  letter-spacing:-.045em;text-shadow:0 2px #fff8;
+.forest-logo{gap:.04em}
+.forest-logo .forest-tag{
+  position:relative;z-index:1;line-height:1.28;
+  font-size:.49em;font-weight:900;letter-spacing:.03em;
+  color:#fff2a9;background:#2d624e;
+  padding:.1em .65em;border-radius:.19em .46em .23em .42em;
+  box-shadow:0 .15em #1e4839;transform:translate(-.32em,.16em) rotate(-7deg);
 }
-.game-wordmark .wordmark-title b:first-child{transform:rotate(-4deg)}
-.game-wordmark .wordmark-title b:last-child{transform:rotate(5deg)}
-.game-wordmark small{font-size:.71rem;font-weight:700;letter-spacing:.02em}
-a.forest-wordmark{
-  --ink:#294331;--rim:#9db67c;
-  --scene:linear-gradient(145deg,#fff5d4,#dee9bd 66%,#c7db9a);
+.forest-logo .forest-plank{
+  display:flex;align-items:baseline;gap:.06em;
+  padding:.12em .37em .19em;font-size:1em;font-weight:900;line-height:1.15;
+  color:#204839;border:2px solid #936746;border-radius:.19em .11em .18em .14em;
+  background:repeating-linear-gradient(177deg,transparent 0 8px,#95623b26 9px 10px,transparent 11px 15px),linear-gradient(#f5d69a,#dcae69);
+  text-shadow:0 .05em #ffe5b9;box-shadow:0 .11em #78583e,0 .17em .22em #57382146;
+  transform:rotate(2deg);
 }
-a.forest-wordmark span.wordmark-kicker{
-  font-size:.76rem;font-weight:800;color:#fff7dd;background:#42664a;
-  padding:2px 10px;border-radius:7px;transform:rotate(-6deg);
+.forest-plank i{font-size:.61em;font-style:normal;color:#844d36}
+.forest-plank b:last-child{color:#2e693f;font-size:1.08em}
+.forest-plank::after{
+  content:"";position:absolute;right:-.12em;top:-.29em;width:.53em;height:.31em;
+  background:#599a66;border:1px solid #35694d;border-radius:88% 14% 88% 15%;rotate:-32deg;
 }
-.forest-wordmark .wordmark-title i{font-style:normal;font-size:.57em}
-.forest-wordmark .wordmark-title b:last-child{
-  padding:0 .15em;border-radius:32% 45% 35% 40%;background:#487451;color:#fff8d9;text-shadow:0 2px #23482e;
+.popo-logo{padding:.04em .27em .1em;letter-spacing:-.075em;isolation:isolate}
+.popo-logo::before,.popo-logo::after{
+  content:"";position:absolute;z-index:-1;pointer-events:none;
 }
-.forest-wordmark::before,.forest-wordmark::after{
-  width:43px;height:62px;bottom:8px;border-radius:90% 8% 90% 8%;
-  background:repeating-linear-gradient(145deg,#84a86b 0 7px,#9abb79 8px 9px);
+.popo-logo::before{
+  inset:27% -4% 10%;background:#f9faff;border-radius:64% 38% 55% 41%;
+  box-shadow:0 .12em #a2afcb,0 .18em .22em #4d59843f;transform:rotate(-5deg);
 }
-.forest-wordmark::before{left:7%;transform:rotate(-41deg)}
-.forest-wordmark::after{right:7%;transform:rotate(32deg) scale(.78)}
-a.popo-wordmark{
-  --ink:#28576b;--rim:#8ab8ca;
-  --scene:radial-gradient(circle at 82% 18%,#fcdf8d 0 11px,transparent 12px),linear-gradient(155deg,#e2f8fc,#bce4ee);
+.popo-logo::after{
+  width:.29em;aspect-ratio:1;right:.12em;top:19%;transform:rotate(45deg);
+  border-radius:35%;background:#ffeaa1;box-shadow:0 0 .11em #fff2bb;
 }
-.popo-wordmark .wordmark-title b:last-child{
-  color:#933d54;background:#ffe1d5;padding:0 .19em;border-radius:47% 40% 42% 37%;
-  box-shadow:0 3px #dbaab4;text-shadow:0 2px #fff;
+.popo-logo .popo-breeze{
+  color:#285d75;font-size:.49em;letter-spacing:.075em;font-weight:900;
+  transform:translate(-.65em,.11em) rotate(-7deg);
 }
-.popo-wordmark::before,.popo-wordmark::after{
-  width:70px;height:23px;background:#ffffff9c;border-radius:60% 65% 46% 51%;
-  box-shadow:13px -9px 0 -4px #ffffffa8;
+.popo-logo b{
+  color:#eea2b4;font-size:1.25em;line-height:1;transform:rotate(-7deg);
+  -webkit-text-stroke:.064em #623b68;paint-order:stroke fill;
+  text-shadow:0 .07em #9a638c,0 .12em #6a456f,0 .15em .17em #42364e60;
 }
-.popo-wordmark::before{left:9%;bottom:24%}
-.popo-wordmark::after{right:7%;bottom:11%;transform:scale(.73)}
+.game-title-logo{--logo-size:clamp(27px,9.5vw,58px);margin:0;letter-spacing:normal}
+.game-title-logo .forest-logo{font-size:var(--logo-size)}
+a.game-wordmark .forest-logo,a.game-wordmark .popo-logo{
+  font-size:var(--logo-size,clamp(24px,7.2vw,38px));font-weight:900;
+}

@@ -4,8 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>そよかぜポポ</title>
-  <link rel="stylesheet" href="style.css?v=touch3">
-  <script type="module" src="game.js?v=touch3"></script>
+  <link rel="stylesheet" href="style.css?v=logo">
+  <link rel="stylesheet" href="../wordmarks.css?v=2">
+  <script type="module" src="game.js?v=logo"></script>
 </head>
 <body>
   <main>
@@ -13,7 +14,13 @@
     <section class="stage" aria-label="ゲーム画面">
       <canvas width="840" height="520" aria-label="風の庭"></canvas>
       <div id="hud" hidden><span id="round"></span><strong id="score" role="status"></strong></div>
-      <div id="lobby" class="overlay">
+      <div id="title-screen" class="overlay" aria-labelledby="popo-title">
+        <div class="popo-title-card">
+          <h2 id="popo-title" aria-label="そよかぜポポ"><span class="popo-logo"><span class="popo-breeze">そよかぜ</span><b>ポポ</b></span></h2>
+          <button id="open-lobby" class="primary">あそぶ</button>
+        </div>
+      </div>
+      <div id="lobby" class="overlay" hidden>
         <div class="card">
           <h2 id="heading">風のたねを あつめよう</h2>
           <p id="intro">ポポを はずませて、空に うかぶ たねを あつめよう。<br>ふしぎな 木を みんなで さかせよう！</p>
@@ -22,7 +29,8 @@
             <label><input type="radio" name="players" value="2"><span>2人</span></label>
             <label><input type="radio" name="players" value="3"><span>3人</span></label>
           </fieldset>
-          <button id="start" class="primary">あそぶ</button>
+          <button id="start" class="primary">はじめる</button>
+          <button id="lobby-back" type="button">タイトルへ</button>
         </div>
       </div>
     </section>
