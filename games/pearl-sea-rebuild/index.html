@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b292d">
+<title>とびだせ しんじゅのうみ</title>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="game.js"></script>
+<main>
+  <header><div><small><a href="../../">‹ ゲーム一覧</a> · 真珠養殖場</small><h1>とびだせ しんじゅのうみ</h1></div><strong id="coins"></strong></header>
+  <section class="sea" aria-label="養殖場の海中">
+    <div class="sea-top"><span id="day"></span><span id="alert"></span></div>
+    <div class="site"><h2 id="site"></h2><p id="water"></p></div>
+    <div id="fleet" aria-label="養殖中の網"></div>
+  </section>
+  <section id="desk" aria-label="作業台"></section>
+  <p id="note" role="status"></p>
+  <footer>
+    <nav aria-label="仕事を選ぶ"><button data-tab="work" aria-pressed="true">作業台</button><button data-tab="chart" aria-pressed="false">海図</button><button data-tab="market" aria-pressed="false">市場</button></nav>
+    <button id="next">翌朝へ →</button>
+  </footer>
+</main>
+</html>
