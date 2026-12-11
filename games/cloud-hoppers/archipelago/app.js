@@ -1,6 +1,6 @@
-import {abilities, heroes, regions, stages, trials} from './world.js?v=5'
-import {createRun, advance, partyChange, runSave, gatesOpen, canHelp, canInspect} from './engine.js?v=5'
-import {makeView} from './view.js?v=5'
+import {abilities, heroes, regions, stages, trials} from './world.js?v=6'
+import {createRun, advance, partyChange, runSave, gatesOpen, canHelp, canInspect} from './engine.js?v=6'
+import {makeView} from './view.js?v=6'
 import {playMusic, pauseMusic, playEffect, soundEnabled, toggleSound, unlockSound} from './sound.js?v=1'
 
 const $=id=>document.getElementById(id)
@@ -24,7 +24,7 @@ const hasCleared=id=>Boolean(save.cleared[id])
 const people=()=>Object.keys(save.rescues).length
 const tabs=Object.entries(labels)
 const touch=new Map(),keys=new Set(),queued=new Map()
-const flicks=new Map()
+const flicks=new Map(), glideUntil=new Map()
 let gamepadBack=[],padNodes=[],skillNames=[]
 
 function viewport(){
@@ -103,7 +103,7 @@ function changeSetting(field,value){
 }
 
 function helpLine(){
-  return node('p','画面をなぞって移動。タップで風やしらべる。「ふわっ」でジャンプ。')
+  return node('p','画面をなぞって移動。タップで風やしらべる。上へすばやくはじくとジャンプ。')
 }
 function advancedSettings(heading,...contents){
   const details=node('details')
@@ -247,7 +247,7 @@ function renderPads(){
     const move=node('div','','directions')
     const skills=node('div','','actions')
     for(const [key,label] of gestureControls){
-      if(!save.buttons&&key!=='jump')continue
+      if(!save.buttons)continue
       const element=button(label,null)
       element.dataset.control=key;element.dataset.player=index
       element.setAttribute('aria-label',(index+1)+'人目 '+label)
@@ -267,7 +267,7 @@ function renderPads(){
     }
     if(!save.buttons)block.append(node('span','','gesture-label'))
     else block.append(move)
-    block.append(skills)
+    if(save.buttons)block.append(skills)
     return block
   }))
 }
@@ -280,7 +280,7 @@ const actions=['up','left','down','right','jump','attack','guard','interact']
 const codes=new Set(bindings.flat())
 const enqueue=(i,key)=>{if(!queued.has(i))queued.set(i,new Set());queued.get(i).add(key)}
 function clearInput(){
-  keys.clear();touch.clear();flicks.clear();queued.clear();gamepadBack=[]
+  keys.clear();touch.clear();flicks.clear();glideUntil.clear();queued.clear();gamepadBack=[]
   padNodes.forEach(element=>{
     element.classList.remove('is-down')
     if(element.dataset.control==='move')element.firstElementChild.style.transform=''
@@ -376,7 +376,14 @@ for(const type of ['pointerup','pointercancel','lostpointercapture']){
     updateSurface(flag,event)
     const duration=performance.now()-flag.start
     if(flag.moved){
-      if(duration<155)flicks.set(flag.i,{x:flag.x,z:flag.z,until:performance.now()+105})
+      const up=flag.originY-event.clientY
+      const side=Math.abs(event.clientX-flag.originX)
+      if(duration<=190&&up>=24&&up>=side*1.6){
+        enqueue(flag.i,'jump')
+        if(run.players[flag.i].form==='sail')glideUntil.set(flag.i,performance.now()+1850)
+      }else if(duration<155){
+        flicks.set(flag.i,{x:flag.x,z:flag.z,until:performance.now()+105})
+      }
     }else{
       const action=describeAction(flag.i)
       enqueue(flag.i,action!=='わざ'?'interact':duration>320?'charged':'tap')
@@ -392,13 +399,14 @@ function describeAction(i){
 function getInputs(){
   const controllers=Array.from(navigator.getGamepads?.()??[]).filter(Boolean)
   const flags=[...touch.values()]
-  return run.players.map((_,index)=>{
+  return run.players.map((player,index)=>{
     const pad=controllers[index]
     const held=key=>keys.has(bindings[index][actions.indexOf(key)])||flags.some(flag=>flag.i===index&&flag.key===key)
     const gesture=flags.find(flag=>flag.i===index&&flag.key==='surface')
     const flick=flicks.get(index)
     if(flick&&flick.until<=performance.now())flicks.delete(index)
-    const stickTouch=gesture??flags.find(flag=>flag.i===index&&flag.key==='move')??flicks.get(index)
+    const waitingForFlick=gesture&&gesture.z>.48&&gesture.z>Math.abs(gesture.x)*1.6&&performance.now()-gesture.start<=190
+    const stickTouch=(waitingForFlick?{x:0,z:0}:gesture)??flags.find(flag=>flag.i===index&&flag.key==='move')??flicks.get(index)
     const extra=queued.get(index)??new Set()
     const press=buttonId=>Boolean(pad?.buttons[buttonId]?.pressed)
     const stick=(direction)=>Math.abs(pad?.axes[direction]??0)>.20?pad.axes[direction]:0
@@ -413,7 +421,7 @@ function getInputs(){
     return {
       x:Number(held('right')||press(15))-Number(held('left')||press(14))+stick(0)+(stickTouch?.x??0),
       z:Number(held('up')||press(12))-Number(held('down')||press(13))-stick(1)+(stickTouch?.z??0),
-      jump:extra.has('jump')||(now[0]&&!last[0]),holdJump:held('jump')||now[0],
+      jump:extra.has('jump')||(now[0]&&!last[0]),holdJump:held('jump')||now[0]||(player.form==='sail'&&(glideUntil.get(index)??0)>performance.now()),
       attack:held('attack')||press(1),tap:extra.has('tap')||extra.has('charged'),charged:extra.has('charged'),
       guard:held('guard')||press(2)||Boolean(gesture&&!gesture.moved&&performance.now()-gesture.start>320)||(held('attack')&&run.players[index].charge>.29),interact:extra.has('interact')||(now[1]&&!last[1])
     }
@@ -426,7 +434,7 @@ function start(stage,resume){
   view.reset(run.players[0].x,run.players[0].z)
   finishAt=0;lastHud='';clearInput();show('play');window.scrollTo(0,0)
   $('overlay').hidden=true;$('view').dataset.party=save.party.length;renderPads();updateHud()
-  showFeedback(stage.id==='mill'&&!hasCleared('mill')?(save.buttons?'丸でうごく · ふわっで跳ぶ · わざで風':'なぞって移動 · タップで風 · ふわっでジャンプ'):stage.intro??(stage.slalom?'帆でふたつの谷を渡り、空の光を6つ集めよう。':abilities[stage.ability].description),4)
+  showFeedback(stage.id==='mill'&&!hasCleared('mill')?(save.buttons?'丸でうごく · ふわっで跳ぶ · わざで風':'なぞって移動 · タップで風 · 上へはじいてジャンプ'):stage.intro??(stage.slalom?'帆でふたつの谷を渡り、空の光を6つ集めよう。':abilities[stage.ability].description),4)
   playMusic(stage.region)
   changeSetting('resume',runSave(run))
 }
@@ -458,7 +466,7 @@ function updateHud(){
     if(!entry){
       const label=$('pads').children[i]?.querySelector('.gesture-label')
       const action=describeAction(i)
-      if(label)label.textContent=action==='わざ'?'タップ · '+abilities[p.power].name:'タップ · '+action
+      if(label)label.textContent=action==='わざ'?'↑ ジャンプ　·　タップ '+abilities[p.power].name:'タップ · '+action
       return
     }
     const action=describeAction(i)

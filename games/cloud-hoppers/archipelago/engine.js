@@ -1,4 +1,4 @@
-import {abilities, heroes, makeMap, wardens} from './world.js?v=5'
+import {abilities, heroes, makeMap, wardens} from './world.js?v=6'
 
 const length = (x,z)=>Math.hypot(x,z)
 const distance = (a,b)=>length(a.x-b.x,a.z-b.z)
@@ -243,7 +243,7 @@ function advanceHero(run,p,i,input,dt){
   }
   const post=run.map.formPost
   if(post&&p.form!==post.form&&near(p,post,52)){
-    p.form=post.form;run.emit('change',post.form==='sail'?'風の帆！ ジャンプを押したまま滑空':'ばねのくつ！ 高くはねられる')
+    p.form=post.form;run.emit('change',post.form==='sail'?'風の帆！ 空中でふわっと滑空':'ばねのくつ！ 高くはねられる')
   }
   for(const spirit of run.spirits){
     if(spirit.life>0&&near(p,spirit,48)){

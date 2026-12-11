@@ -1,9 +1,9 @@
-import {abilities, regions} from './world.js?v=5'
-import {gatesOpen, floorBelow, canInspect} from './engine.js?v=5'
+import {abilities, regions} from './world.js?v=6'
+import {gatesOpen, floorBelow, canInspect} from './engine.js?v=6'
 
 export function makeView(canvas){
   const ctx=canvas.getContext('2d',{alpha:false})
-  let width=0,height=0,ratio=1,cameraX=0,cameraZ=0
+  let width=0,height=0,ratio=1,cameraX=0,cameraZ=0,cameraZoom=1,cameraLift=0
   const sizeObserver=new ResizeObserver(()=>{
     const box=canvas.getBoundingClientRect()
     ratio=Math.min(devicePixelRatio||1,1.65)
@@ -15,8 +15,8 @@ export function makeView(canvas){
   function project(x,z,y=0){
     const depth=z-cameraZ
     const size=Math.min(1.85,900/Math.max(490,900+depth))
-    const unit=Math.min(width/510,height/390)*size
-    return {x:width*.5+(x-cameraX)*unit,y:height*.75-(depth*.52+y)*unit,s:unit}
+    const unit=Math.min(width/510,height/390)*size*cameraZoom
+    return {x:width*.5+(x-cameraX)*unit,y:height*.75-(depth*.52+y-cameraLift)*unit,s:unit}
   }
 
   function oval(x,y,w,h,color,angle=0){
@@ -209,8 +209,17 @@ export function makeView(canvas){
   function draw(run,time){
     if(!width||!height)return
     const mid=run.players.reduce((v,p)=>({x:v.x+p.x,z:v.z+p.z}),{x:0,z:0})
-    const targetX=mid.x/run.players.length*.87
-    const targetZ=mid.z/run.players.length-93
+    const count=run.players.length
+    const center={x:mid.x/count,z:mid.z/count}
+    const spread=Math.max(...run.players.map(p=>Math.hypot(p.x-center.x,p.z-center.z)))
+    const boss=run.boss?.health&&center.z>2010?run.boss:null
+    const bearing=boss?{x:(center.x*2+boss.x)/3,z:(center.z*3+boss.z)/4}:center
+    const targetX=bearing.x*.87
+    const targetZ=bearing.z-(boss?120:93)
+    const heightLead=Math.max(...run.players.map(p=>p.y))
+    const smoothing=run.settings.lessMotion ? .15 : .055
+    cameraLift+=(Math.max(0,heightLead-95)*.62-cameraLift)*smoothing
+    cameraZoom+=(Math.max(.64,1-spread/880-(boss ? .1 : 0))-cameraZoom)*smoothing
     cameraX+=(targetX-cameraX)*.09
     cameraZ+=(targetZ-cameraZ)*.10
     ctx.setTransform(ratio,0,0,ratio,0,0)
@@ -290,5 +299,5 @@ export function makeView(canvas){
     run.players.forEach((p,i)=>add(p.z,()=>player(p,i,time,run.settings.lessMotion,floorBelow(run,p))))
     commands.sort((a,b)=>b.z-a.z).forEach(({paint})=>paint())
   }
-  return {draw,reset(x,z){cameraX=x;cameraZ=z-90}}
+  return {draw,reset(x,z){cameraX=x;cameraZ=z-90;cameraZoom=1;cameraLift=0}}
 }
