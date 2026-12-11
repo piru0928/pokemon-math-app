@@ -83,7 +83,7 @@ export function makeMap(stage) {
   ] : stage.route === 'bells' ? [
     {x:-120,z:1030,h:0,kind:'echo'}, {x:155,z:1460,h:60,kind:'echo'}, {x:-160,z:1630,h:90,kind:'echo'}
   ] : stage.gate ? [{x:0,z:target,h:0,kind:stage.gate}] : []
-  const glow = stage.slalom ? [{x:-40,z:1110,h:90},{x:-145,z:1370,h:120},{x:120,z:1630,h:110},{x:0,z:2520,h:90},{x:-210,z:2850,h:140},{x:170,z:3170,h:155}] : stage.route === 'vault' ? main.slice(0,5).map((part,i)=>({x:i%2?-65:55,z:part.z+115,h:part.h})) : []
+  const glow = stage.slalom ? [{x:-40,z:1110,h:90},{x:-145,z:1370,h:175},{x:120,z:1630,h:175},{x:0,z:2520,h:90},{x:-210,z:2850,h:140},{x:170,z:3170,h:155}] : stage.route === 'vault' ? main.slice(0,5).map((part,i)=>({x:i%2?-65:55,z:part.z+115,h:part.h})) : []
   const hazards = ['storm','tower','return'].includes(stage.route) ? main.slice(0,4).map((part,i)=>({x:part.x,z:part.z+135,h:part.h,offset:i*.52})) : []
   const currents = ['air','return'].includes(stage.route) ? [
     {x:-75,z:1085,r:190},{x:-35,z:1370,r:220},{x:75,z:1700,r:170},
