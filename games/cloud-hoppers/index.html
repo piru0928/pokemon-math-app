@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>そよかぜポポ</title>
-  <link rel="stylesheet" href="style.css?v=wind-four">
+  <link rel="stylesheet" href="style.css?v=lantern">
   <link rel="stylesheet" href="../wordmarks.css?v=2">
-  <script type="module" src="game.js?v=wind-four"></script>
+  <script type="module" src="game.js?v=lantern"></script>
 </head>
 <body>
   <main>
@@ -15,6 +15,7 @@
       <summary>あそびかた</summary>
       <div class="help">
         <p>じぶんと おなじ色の ボタンを つかおう。◀ ▶ で いどう。ふわっ ↑ で ジャンプ！</p>
+        <p>スマホは横向きがおすすめ。ゲームパッドを人数分つなぐこともできるよ。</p>
         <p>赤い「わざ」で敵や仕掛けにアクション。空でもう一度ジャンプすると浮かべるよ。</p>
       </div>
     </details>
@@ -38,6 +39,9 @@
             <label><input type="radio" name="players" value="3"><span>3人</span></label>
           </fieldset>
           <div id="heroes"></div>
+          <label class="grip" hidden>2人のボタン配置
+            <select id="grip"><option value="right">ふたりとも右手でわざ</option><option value="outside">外側の手でわざ</option></select>
+          </label>
           <button id="start" class="primary">はじめる</button>
           <button id="lobby-back" type="button">タイトルへ</button>
         </div>

@@ -1,8 +1,9 @@
-import {heroes,trails,ground,formName,initialTrail,objective,useSkill,powers,bossPhase} from './trail.js?v=wind-four'
-import {soundEnabled,toggleSound,unlockSound,playMusic,pauseMusic,playEffect} from './audio.js?v=wind-four'
+import {heroes,trails,ground,formName,initialTrail,objective,useSkill,powers,bossPhase} from './trail.js?v=lantern'
+import {soundEnabled,toggleSound,unlockSound,playMusic,pauseMusic,playEffect} from './audio.js?v=lantern'
 const canvas=document.querySelector('canvas')
 const ctx=canvas.getContext('2d')
-const width=canvas.width,height=canvas.height
+let width=canvas.width
+const height=canvas.height
 const get=id=>document.getElementById(id)
 const controls=[
   {keys:['ArrowLeft','ArrowRight','ArrowUp','Slash']},
@@ -27,9 +28,16 @@ function fitViewport(){
 window.visualViewport?.addEventListener('resize',fitViewport)
 window.addEventListener('resize',fitViewport)
 fitViewport()
+const stageView=canvas.closest('.stage')
+new ResizeObserver(([entry])=>{
+  const box=entry.contentRect
+  const visibleWidth=Math.min(1480,Math.max(840,Math.round(height*box.width/Math.max(1,box.height))))
+  if(width!==visibleWidth)canvas.width=width=visibleWidth
+}).observe(stageView)
 const pads=get('touch')
 const menuTouches=new Map()
 const padButtons=[]
+const grip=get('grip')
 const padActions=[['left','◀','ひだり'],['right','▶','みぎ'],['jump','ふわっ ↑','ジャンプとふわふわ'],['skill','わざ','わざ']]
 
 function renderRoster(){
@@ -37,6 +45,7 @@ function renderRoster(){
   const options=get('heroes')
   const choices=[...options.querySelectorAll('select')].map(select=>select.value)
   options.replaceChildren()
+  grip.parentElement.hidden=count!==2
   for(let i=1;i<count;i++){
     const label=document.createElement('label')
     label.textContent=(i+1)+'P'
@@ -51,6 +60,7 @@ document.querySelectorAll('input[name=players]').forEach(input=>input.onchange=r
 function renderPads(){
   padButtons.length=0
   pads.style.setProperty('--players',players.length)
+  pads.dataset.grip=players.length===2?grip.value:''
   pads.replaceChildren(...players.map(({hero},index)=>{
     const {keys}=controls[index]
     const {color}=hero
@@ -94,7 +104,7 @@ function clearInput(){
 function launchRound(){
   progress=initialTrail(round,players.length);camera=0
   players.forEach((player,index)=>Object.assign(player,{
-    x:100+index*42,y:ground,vx:0,vy:0,grounded:true,boost:true,form:null,stun:0,flash:0,actionHeld:false,power:null,cooldown:0,hearts:3
+    x:100+index*42,y:ground,vx:0,vy:0,grounded:true,boost:true,form:null,stun:0,flash:0,actionHeld:false,power:trails[round].bonus?'gust':null,cooldown:0,hearts:3
   }))
   get('round').textContent=trails[round].name+' '+(round+1)+' / '+trails.length
   updateGoal()
@@ -112,7 +122,7 @@ function updateGoal(){
 function lobby(complete=false){
   playing=false;clearInput();pauseMusic()
   get('heading').textContent=complete?'ぼうけん クリア！':'風の ぼうけん'
-  get('intro').textContent=complete?'四つの道を ぬけたよ！':'1Pは ポポ。2P・3Pは なかまを えらべるよ。'
+  get('intro').textContent=complete?'ぼうけんを やりとげたよ！':'1Pは ポポ。2P・3Pは なかまを えらべるよ。'
   get('start').textContent=complete?'もういちど':'はじめる'
   get('hud').hidden=get('touch').hidden=get('reset').hidden=get('area-hint').hidden=true
   get('controls-help').hidden=false
@@ -228,13 +238,15 @@ function advance(dt,time){
   if(nextRound){
     if(time<nextRound)return
     nextRound=0
-    if(round===trails.length-1){lobby(true);return}
+    if(round>=3){lobby(true);return}
     round++;launchRound()
   }
   const stage=trails[round]
   const arena=progress.stone&&progress.bossHp&&players.some(player=>player.x>stage.boss-260)
   if(arena)progress.bossTime+=dt
   const phase=bossPhase(progress,round)
+  const liveBeam=stage.beams?.[Math.floor(time/2.15)%stage.beams.length]
+  const beamOn=time%2.15>1.42
   if(phase.cycle!==progress.target?.cycle){
     progress.target={cycle:phase.cycle,x:players.reduce((lead,player)=>Math.max(lead,player.x),stage.stone+90)}
   }
@@ -248,11 +260,16 @@ function advance(dt,time){
     const [direction,jump,skill,padSkill]=input(index,gamepads[index])
     player.cooldown=Math.max(0,player.cooldown-dt)
     if(!player.cooldown&&(skill||(padSkill&&!player.actionHeld))){
+      if(stage.secret&&!progress.bossHp&&Math.abs(player.x-stage.goal)<43){
+        nextRound=time+.8;playEffect('clear')
+        return
+      }
       const effect=useSkill(stage,progress,player,round)
       player.cooldown=.32
       player.effect=effect
       const burst=effect==='burst'
-      player.flash=burst?.63:.22
+      player.flash=burst?.63:.43
+      player.windFace=player.face
       scatter(player.x+player.face*25,player.y-21,burst?'#fce499':effect==='transform'?'#c5f8ef':player.color)
       playEffect(effect==='win'||burst?'clear':effect==='inherit'?'seed':effect==='transform'?'float':effect==='guard'?'bounce':player.power==='spark'?'seed':player.power==='ripple'?'float':'wind')
       updateGoal()
@@ -272,6 +289,10 @@ function advance(dt,time){
     }
     player.held=jump
     const previousY=player.y
+    if(stage.current&&player.x>=stage.current[0]&&player.x<=stage.current[1]){
+      player.vy=Math.min(player.vy,-115)
+      player.boost=true
+    }
     player.vy+=(player.form==='glider'&&jump?370:900)*dt
     if(jump&&player.vy>90)player.vy=90
     let x=Math.max(20,Math.min(stage.width-20,player.x+player.vx*dt))
@@ -286,7 +307,19 @@ function advance(dt,time){
       player.y=ledge[1];player.vy=0;player.boost=true
     }
     player.grounded=Boolean(ledge)
-    const hazardX=phase.dive?progress.target.x:stage.boss-(phase.time-1.05)*270
+    if(stage.bonus?.[progress.bonus]){
+      const [x,y]=stage.bonus[progress.bonus]
+      if(Math.abs(x-player.x)<33&&Math.abs(y-(player.y-16))<40){
+        progress.bonus++;scatter(x,y,'#fff1b0');playEffect('seed')
+        if(progress.bonus===stage.bonus.length){progress.stone=true;playEffect('clear')}
+        updateGoal()
+      }
+    }
+    if(beamOn&&Math.abs(player.x-liveBeam)<29&&player.y>ground-74&&!player.stun){
+      player.stun=1;player.vy=-205;player.x=liveBeam-42
+      scatter(player.x,player.y-12,'#fce789');playEffect('bounce')
+    }
+    const hazardX=phase.dive?progress.target.x:stage.boss-(phase.time-1.05)*(195+round*24)
     const radius=phase.dive?62:round===3?58:43
     if(arena&&!player.stun&&phase.mode==='attack'&&Math.abs(player.x-hazardX)<radius&&player.y>ground-40){
       player.hearts--;player.stun=1.25;player.vy=-235
@@ -301,17 +334,22 @@ function advance(dt,time){
       }
     }
     if(player.y>height+65){
-      player.x=player.x<stage.wall?stage.station-45:stage.stone+35
+      player.x=stage.beams?stage.station-45:player.x<stage.wall?stage.station-45:stage.stone+35
       player.y=ground-10;player.vy=0;player.boost=true
     }
     player.squash*=Math.pow(.008,dt)
   })
   const lead=players.reduce((best,player)=>player.x>best.x?player:best,players[0])
   for(const player of players){
-    if(lead.x-player.x>690){player.x=lead.x-65;player.y=lead.y-65;player.vy=0;player.boost=true}
+    if(lead.x-player.x>width*.73){player.x=lead.x-65;player.y=lead.y-65;player.vy=0;player.boost=true}
   }
   const target=Math.max(0,Math.min(stage.width-width,lead.x-width*.58))
   camera+=(target-camera)*Math.min(1,dt*7)
+  if(!progress.bossHp&&stage.secret){
+    get('area-hint').textContent='右奥の扉は裏ステージ。星の前で「わざ」を押すとクリア'
+    if(lead.x>=stage.secret-35){round++;launchRound()}
+    return
+  }
   if(!progress.bossHp&&lead.x>=stage.goal-38){
     nextRound=time+.8;get('area-hint').textContent='ゴール！';playEffect('clear')
   }
@@ -324,6 +362,11 @@ function popo(player,time,index){
   const {x,y,color,squash,face,vx}=player
   ctx.save();ctx.translate(x,y-17)
   ctx.scale(1+squash,1-squash);ctx.rotate(vx*.0007)
+  ctx.save();ctx.scale(face,1)
+  ctx.translate(-16,3);ctx.rotate(player.flash?-1.1+player.flash*3:Math.sin(time*8)*.18)
+  ellipse(-7,0,17,7,index?'#fff0d4':'#ffd3e6')
+  ellipse(-17,2,9,3,index?'#fff0d4':'#ffd3e6')
+  ctx.restore()
   const flutter=Math.sin(time*10+index)*.2
   ctx.save();ctx.translate(0,-14);ctx.rotate(flutter)
   ellipse(-8,-10,5,12,'#4d987d');ellipse(7,-9,5,10,'#71b187')
@@ -351,7 +394,40 @@ function draw(time){
     const x=((i*172+time*8-camera*.22)%1100+1100)%1100-105,y=57+(i%3)*80
     ellipse(x,y,61,15,'#f3ffff8f');ellipse(x-7,y-14,31,18,'#f3ffff8f')
   }
-  for(let i=0;i<8;i++)ellipse(35+i*155-camera*.29,473,144,88+(i%3)*33,stage.hill[i%2])
+  for(let i=0;i<13;i++)ellipse(35+i*155-camera*.29,473,144,88+(i%3)*33,stage.hill[i%2])
+  for(let i=0;i<13;i++){
+    const x=i*148-camera*.41
+    const y=405-(i%3)*33
+    ctx.fillStyle=stage.hill[i%2]
+    if(round===0){
+      ctx.fillRect(x-6,y-14,12,132)
+      ellipse(x,y-25,26,49,stage.hill[i%2])
+      ellipse(x-8,y-43,14,25,'#daf4bc40')
+    }else if(round===1){
+      ctx.beginPath();ctx.moveTo(x-24,486);ctx.lineTo(x+8,y-105)
+      ctx.lineTo(x+46,479);ctx.fill()
+      ellipse(x+8,y-42,4,12,'#d4dcffb0')
+    }else if(round===2){
+      ctx.beginPath();ctx.moveTo(x-22,486);ctx.lineTo(x-7,y-46)
+      ctx.lineTo(x+33,y-46);ctx.lineTo(x+49,486);ctx.fill()
+      ctx.fillStyle='#fed6aa47'
+      for(let j=0;j<4;j++)ctx.fillRect(x+1,y-36+j*22,28,3)
+    }else if(round===3){
+      ctx.fillRect(x-12,y-54,46,141)
+      ctx.fillStyle='#bad4d462';ctx.fillRect(x+2,y-49,13,17)
+      ctx.beginPath();ctx.moveTo(x-23,y-54);ctx.lineTo(x+11,y-84)
+      ctx.lineTo(x+44,y-54);ctx.fill()
+    }else{
+      ctx.strokeStyle='#c99db54d';ctx.lineWidth=8;ctx.beginPath()
+      ctx.arc(x,y+9,39,Math.PI,0);ctx.stroke()
+      ellipse(x,y+25,6,11,'#ffcaa5a0')
+    }
+  }
+  for(let i=0;i<18;i++){
+    const x=((i*157-time*14-camera*.53)%1570+1570)%1570
+    const y=125+(i*29)%307+Math.sin(time*1.7+i)*13
+    ellipse(x,y,2+i%3,1+(i%2),round===3?'#d1eeff90':'#fff1c290')
+  }
   ctx.save();ctx.translate(-camera,0)
   for(const [x,y,w] of stage.ledges){
     ctx.fillStyle=stage.ledge[0];ctx.beginPath();ctx.roundRect(x,y,w,y===ground?75:19,9);ctx.fill()
@@ -366,36 +442,66 @@ function draw(time){
     for(let i=0;i<4;i++){ctx.rotate(Math.PI/2);ctx.fillRect(1,-5,34,10)}
     ctx.restore()
   }
+  if(!stage.skipLever&&!stage.switches){
   ellipse(stage.station,ground-7,35,10,'#a3dfd2')
   label(stage.form==='spring'?'ばねの くつ':'風の マント',stage.station,ground-32)
   const [lx,ly]=stage.lever
   ellipse(lx,ly-15,13,15,progress.lever?'#7bc48b':'#f3c66a')
   label('レバー',lx,ly-41)
-  if(!progress.lever)obstacle(stage.wall,ground,'#52795e','水車の門')
+  }
+  stage.switches?.forEach(([x,y],i)=>{
+    ellipse(x,y-14,11,14,i<progress.switches?'#93e3b5':'#ffd689')
+    label(String(i+1),x,y-34)
+  })
+  stage.bonus?.forEach(([x,y],i)=>{
+    if(i>=progress.bonus)ellipse(x,y,8+Math.sin(time*5+i)*2,11,'#ffeda7')
+  })
+  if(stage.current)for(let i=0;i<12;i++){
+    const [from,to]=stage.current
+    const x=from+(i+.5)*(to-from)/12
+    const y=ground-(time*106+i*27)%225
+    ellipse(x,y,4,17,'#d8ffef80')
+  }
+  if(stage.beams){
+    const x=stage.beams[Math.floor(time/2.15)%stage.beams.length]
+    const firing=time%2.15>1.42
+    ctx.fillStyle=firing?'#fff488b0':'#ffab6c50'
+    ctx.fillRect(x-13,ground-(firing?78:8),26,firing?78:8)
+  }
+  if(!progress.lever)obstacle(stage.wall,ground,'#52795e',stage.switches?'風鈴の門':'水車の門')
   if(!progress.stone){
-    ellipse(stage.stone,ground-45,27,53,'#8c788c')
-    label('大岩',stage.stone,ground-112)
+    if(stage.bonus)obstacle(stage.stone,ground,'#724d80','光でひらく扉')
+    else ellipse(stage.stone,ground-45,27,53,'#8c788c')
+    label(stage.bonus?'裏ボスの扉':'大岩',stage.stone,ground-112)
   }
   if(progress.stone&&progress.bossHp){
     const phase=bossPhase(progress,round)
     const x=phase.dive?(progress.target?.x??stage.boss):
-      phase.mode==='attack'?stage.boss-(phase.time-1.05)*270:stage.boss-122
+      phase.mode==='attack'?stage.boss-(phase.time-1.05)*(195+round*24):stage.boss-122
     if(phase.mode!=='open')ellipse(x,ground-5,phase.mode==='warn'&&!phase.dive?145:52,9,phase.mode==='warn'?'#fb767e91':'#ff845d')
     else ellipse(stage.boss,ground-33,49,47,'#ffe99b9c')
-    drawEnemy(stage.boss,ground-31,40,progress.bossHp,time,true)
+    drawBoss(stage,time)
   }
   for(const player of players){
-    const power=powers[player.power]
-    if(!player.flash||!power)continue
+    const power=powers[player.power]??powers.gust
+    if(!player.flash)continue
     const veil=Math.min(1,player.flash/.22)
     ctx.save()
     ctx.globalAlpha=veil
     ctx.strokeStyle=power.color
     ctx.fillStyle=power.color
     ctx.lineWidth=player.power==='stone'?7:4
+    const direction=player.windFace??player.face
+    const travel=(1-Math.min(1,player.flash/.43))*power.reach
+    for(let j=0;j<4;j++){
+      const x=player.x+direction*(19+travel+j*9)
+      ctx.beginPath()
+      ctx.ellipse(x,player.y-24+j*4,16+j*7,4+j*2,-direction*.25,0,Math.PI*1.7)
+      ctx.stroke()
+    }
     for(let i=1;i<=3;i++){
       const reach=i*power.reach/4
-      const x=player.x+player.face*reach*(1.25-veil*.5)
+      const x=player.x+direction*reach*(1.25-veil*.5)
       ctx.beginPath()
       const y=player.y-20
       if(player.power==='spark'){
@@ -414,7 +520,12 @@ function draw(time){
   if(!progress.bossHp){
     ellipse(stage.goal,ground-55,39+Math.sin(time*5)*3,56,'#ffe4a8ad')
     ellipse(stage.goal,ground-55,16,26,'#fff5c2')
-    label('ゴール',stage.goal,ground-127)
+    label(stage.secret?'わざでクリア':'ゴール',stage.goal,ground-127)
+    if(stage.secret){
+      ctx.fillStyle='#74476c';ctx.beginPath();ctx.roundRect(stage.secret-29,ground-103,58,101,[29,29,0,0]);ctx.fill()
+      ellipse(stage.secret,ground-50,19,38,'#211b40')
+      label('うらへの扉 →',stage.secret,ground-117)
+    }
   }
   for(const {x,y,color,life} of sparkles)ellipse(x,y,life*7,life*7,color)
   if(players.length){
@@ -442,6 +553,47 @@ function obstacle(x,bottom,color,name){
   ctx.fillStyle=color;ctx.fillRect(x-11,bottom-145,27,145)
   for(let i=0;i<5;i++)ellipse(x+2,bottom-16-i*28,16,6,'#96b497')
   label(name,x,bottom-165)
+}
+function drawBoss(stage,time){
+  const x=stage.boss,y=ground-32
+  ctx.save();ctx.translate(x,y)
+  const breath=Math.sin(time*7)*3
+  switch(round){
+    case 0:
+      ellipse(0,0,34,35,'#a36b46')
+      ellipse(0,1,23,25,'#e7b27b')
+      ctx.strokeStyle='#aa714d';ctx.lineWidth=3
+      ctx.beginPath();ctx.ellipse(0,2,15,18,0,0,Math.PI*2);ctx.stroke()
+      ellipse(-17,-29,16,8,'#6aaf69');ellipse(15,-35,19,8,'#89c57c')
+      break
+    case 1:
+      ellipse(-24,-6+breath,28,22,'#ac90e2');ellipse(24,-6+breath,28,22,'#ac90e2')
+      ellipse(-25,-9+breath,12,10,'#ead8ff');ellipse(25,-9+breath,12,10,'#ead8ff')
+      ellipse(0,0,13,25,'#67508d')
+      break
+    case 2:
+      for(const side of [-1,1]){
+        ellipse(side*36,4,20,8,'#b74a4f')
+        ellipse(side*43,-11+breath,15,13,'#ec7762')
+      }
+      ellipse(0,3,31,23,'#dc695b');ellipse(0,-4,26,15,'#ff9f79')
+      break
+    case 3:
+      ellipse(0,0,25,34,'#4657a0')
+      ellipse(-27,4+breath,14,27,'#697ccb');ellipse(27,4+breath,14,27,'#697ccb')
+      ellipse(-9,-8,10,13,'#d7e4ff');ellipse(9,-8,10,13,'#d7e4ff')
+      ellipse(0,8,5,8,'#ffd66b')
+      break
+    default:
+      ellipse(0,-2,33,35,'#7751a0')
+      ellipse(0,-5,23,25,'#fa8eb5')
+      ellipse(0,-5,13,18,'#ffd28f')
+      ellipse(0,-37,15,6,'#cda7e1')
+      break
+  }
+  ellipse(-7,-5,3,5,'#29233d');ellipse(7,-5,3,5,'#29233d')
+  ctx.restore()
+  label(stage.bossName+' '+progress.bossHp,x,y-56,16)
 }
 function drawEnemy(x,y,r,hp,time,boss){
   ellipse(x,y+Math.sin(time*6)*3,r,r*.77,boss?'#85669a':'#688497')

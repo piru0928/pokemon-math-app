@@ -116,3 +116,24 @@ main{height:var(--visible-height,100dvh);padding-bottom:max(12px,calc(env(safe-a
 #touch{align-self:end;min-height:max-content}
 #touch button[data-action=skill]{font-size:clamp(.61rem,2.7vw,.86rem);overflow-wrap:anywhere}
 #area-hint{width:max-content;max-width:calc(100% - 12px);white-space:normal;text-align:center}
+
+.grip{display:block;margin:5px 0;font-size:.78rem}
+.grip[hidden]{display:none}
+.grip select{max-width:100%;font:inherit}
+#touch[data-grip]{column-gap:8px}
+#touch[data-grip="outside"] .pad:first-child [data-action="skill"]{grid-column:1;grid-row:3}
+#touch[data-grip="outside"] .pad:first-child [data-action="jump"]{grid-column:2;grid-row:3}
+@media(orientation:landscape) and (max-height:460px){
+  #touch[data-grip="outside"] .pad:first-child [data-action="skill"]{grid-column:1;grid-row:2}
+  #touch[data-grip="outside"] .pad:first-child [data-action="jump"]{grid-column:4;grid-row:2}
+  #touch[data-grip="outside"] .pad:first-child [data-action="left"]{grid-column:2;grid-row:2}
+  #touch[data-grip="outside"] .pad:first-child [data-action="right"]{grid-column:3;grid-row:2}
+}
+#touch .pad{column-gap:6px}
+#touch button[data-action="jump"]:not(.held){background:#e6f7ff;color:#173a67}
+#touch button[data-action="skill"]:not(.held){background:#ffe0bc;color:#663327;border-color:#9c5f39}
+@media(orientation:landscape) and (max-height:460px){
+  #touch[data-grip="right"],#touch[data-grip="outside"]{column-gap:clamp(12px,5vw,54px)}
+  #touch button{min-height:46px}
+  #touch[data-grip="right"] .pad [data-action="jump"]{margin-inline-start:5px}
+}
