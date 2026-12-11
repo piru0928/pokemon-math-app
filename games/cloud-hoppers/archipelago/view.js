@@ -1,5 +1,5 @@
 import {abilities, regions} from './world.js'
-import {gatesOpen} from './engine.js'
+import {gatesOpen, floorBelow, canInspect} from './engine.js?v=2'
 
 export function makeView(canvas){
   const ctx=canvas.getContext('2d',{alpha:false})
@@ -97,11 +97,11 @@ export function makeView(canvas){
     }
   }
 
-  function player(p,index,time,easyMotion){
+  function player(p,index,time,easyMotion,floor){
     const origin=project(p.x,p.z,p.y)
-    const shadow=project(p.x,p.z,0)
+    const shadow=project(p.x,p.z,floor)
     const s=origin.s
-    oval(shadow.x,shadow.y,22*s,8*s,'#2634485a')
+    if(Number.isFinite(floor))oval(shadow.x,shadow.y,22*s,8*s,'#2634485a')
     ctx.save();ctx.translate(origin.x,origin.y);ctx.scale(s,s)
     ctx.globalAlpha=p.down?.39:p.stun&&!easyMotion?.75+.25*Math.sin(time*31):1
     const swing=p.flash>0?-.95*p.flash/.26:Math.sin(time*8+index)*.14
@@ -232,7 +232,13 @@ export function makeView(canvas){
     run.map.recoveries.forEach((item,i)=>{if(!run.recoveries.has(i))add(item.z,()=>point(item,'recovery',time))})
     run.map.glow.forEach((item,i)=>{if(!run.lights.has(i))add(item.z,()=>point(item,'glow',time))})
     if(!run.stage.optional&&!run.stage.trial&&!run.rescued)add(run.map.friend.z,()=>point(run.map.friend,'friend',time))
-    for(const [item,type] of [[run.map.skillPost,'post'],[run.map.formPost,'form']])if(item)add(item.z,()=>point(item,type,time))
+    for(const [item,type] of [[run.map.skillPost,'post'],[run.map.formPost,'form']])if(item)add(item.z,()=>{
+      point(item,type,time)
+      if(type==='post'&&run.players.some(player=>canInspect(player,item))){
+        const q=project(item.x,item.z,item.h)
+        caption('しらべる',q.x,q.y-68*q.s,13)
+      }
+    })
     if(!run.stage.trial)add(run.map.checkpoint.z,()=>point(run.map.checkpoint,'checkpoint',time,run.checkpoint))
     const goal=run.map.finish
     if(gatesOpen(run)&&!run.boss?.health)add(goal.z,()=>point(goal,'door',time,true))
@@ -281,7 +287,7 @@ export function makeView(canvas){
       const q=project(part.x,part.z,part.y)
       oval(q.x,q.y,7*part.life*q.s,7*part.life*q.s,part.color)
     }))
-    run.players.forEach((p,i)=>add(p.z,()=>player(p,i,time,run.settings.lessMotion)))
+    run.players.forEach((p,i)=>add(p.z,()=>player(p,i,time,run.settings.lessMotion,floorBelow(run,p))))
     commands.sort((a,b)=>b.z-a.z).forEach(({paint})=>paint())
   }
   return {draw,reset(x,z){cameraX=x;cameraZ=z-90}}

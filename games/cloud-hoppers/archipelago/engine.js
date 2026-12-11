@@ -144,6 +144,13 @@ function resetPlayer(run,p,defeated=false){
   run.emit('hurt',run.checkpoint?'チェックポイントへ もどったよ':'入り口へ もどったよ')
 }
 
+const onPlate=(x,z,plate)=>Math.abs(x-plate.x)<=plate.w/2&&z>=plate.z&&z<=plate.z+plate.d
+export function floorBelow(run,p){
+  return run.map.platforms.reduce((highest,plate)=>onPlate(p.x,p.z,plate)&&plate.h<=p.y+1?Math.max(highest,plate.h):highest,-Infinity)
+}
+
+export const canInspect=(player,post)=>Boolean(post&&near(player,post,112))
+
 function advanceHero(run,p,i,input,dt){
   if(p.down){
     p.down=Math.max(0,p.down-dt)
@@ -178,11 +185,17 @@ function advanceHero(run,p,i,input,dt){
   }
   if(!input.attack&&!input.tap)p.charge=0
   p.attack=input.attack
-  const oldY=p.y,oldZ=p.z
+  const oldY=p.y,oldZ=p.z,oldX=p.x
   const speed=(p.guard?.6:1)*p.hero.speed
   p.x=bound(p.x+input.x/Math.max(1,size)*speed*dt,-770,770)
   p.z=bound(p.z+input.z/Math.max(1,size)*speed*dt,-205,run.map.finish.z+70)
   if(!gatesOpen(run)&&oldZ<=run.map.gateZ-27)p.z=Math.min(p.z,run.map.gateZ-27)
+  // Raised ledges have solid sides. Walk up shallow steps and jump onto taller ones.
+  for(const plate of run.map.platforms){
+    if(!onPlate(p.x,p.z,plate)||onPlate(oldX,oldZ,plate)||plate.h<=p.y)continue
+    if(p.grounded&&plate.h-p.y<=38){p.y=plate.h;p.vy=0}
+    else if(plate.h-p.y>8){p.x=oldX;p.z=oldZ}
+  }
   const current=run.map.currents.some(w=>distance(p,w)<w.r)
   const gravity=input.holdJump&&p.form==='sail'&&p.vy<0?195:1120
   p.vy-=gravity*dt
@@ -192,8 +205,8 @@ function advanceHero(run,p,i,input,dt){
   }
   p.y+=p.vy*dt
   const surface=run.map.platforms.reduce((highest,plate)=>{
-    const on=Math.abs(p.x-plate.x)<=plate.w/2+7&&p.z>=plate.z-7&&p.z<=plate.z+plate.d+7
-    return on&&p.vy<=0&&oldY>=plate.h-.8&&p.y<=plate.h?Math.max(highest,plate.h):highest
+    const on=onPlate(p.x,p.z,plate)
+    return on&&p.vy<=0&&Math.max(oldY,p.y-p.vy*dt)>=plate.h-.8&&p.y<=plate.h?Math.max(highest,plate.h):highest
   },-Infinity)
   p.grounded=surface!==-Infinity
   if(p.grounded){p.y=surface;p.vy=0;p.extra=true}
@@ -238,7 +251,7 @@ function advanceHero(run,p,i,input,dt){
     }
   }
   const skillPost=run.map.skillPost
-  if(input.interact&&skillPost&&near(p,skillPost,90)){
+  if(input.interact&&canInspect(p,skillPost)){
     p.power=skillPost.kind;run.emit('change',abilities[p.power].name+'を まなんだ！')
   }
   if(!run.checkpoint&&p.z>=1980&&p.grounded&&!run.stage.trial){

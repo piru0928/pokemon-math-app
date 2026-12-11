@@ -1,6 +1,6 @@
 import {abilities, heroes, regions, stages, trials} from './world.js?v=1'
-import {createRun, advance, partyChange, runSave, gatesOpen} from './engine.js?v=1'
-import {makeView} from './view.js?v=1'
+import {createRun, advance, partyChange, runSave, gatesOpen} from './engine.js?v=2'
+import {makeView} from './view.js?v=2'
 import {playMusic, pauseMusic, playEffect, soundEnabled, toggleSound, unlockSound} from './sound.js?v=1'
 
 const $=id=>document.getElementById(id)
