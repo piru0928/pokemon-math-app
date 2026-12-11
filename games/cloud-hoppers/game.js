@@ -1,18 +1,18 @@
-import {areas} from './areas.js?v=wind'
-import {soundEnabled,toggleSound,unlockSound,playMusic,pauseMusic,playEffect} from './audio.js?v=wind'
+import {heroes,trails,ground,formName,initialTrail,objective,useSkill} from './trail.js?v=trail'
+import {soundEnabled,toggleSound,unlockSound,playMusic,pauseMusic,playEffect} from './audio.js?v=trail'
 const canvas=document.querySelector('canvas')
 const ctx=canvas.getContext('2d')
 const width=canvas.width,height=canvas.height
 const get=id=>document.getElementById(id)
 const controls=[
-  {keys:['ArrowLeft','ArrowRight','ArrowUp'],color:'#ffc472'},
-  {keys:['KeyA','KeyD','KeyW'],color:'#9ad9ba'},
-  {keys:['KeyJ','KeyL','KeyI'],color:'#cdb7ed'}
+  {keys:['ArrowLeft','ArrowRight','ArrowUp','Slash']},
+  {keys:['KeyA','KeyD','KeyW','KeyS']},
+  {keys:['KeyJ','KeyL','KeyI','KeyK']}
 ]
-const pressed=new Set(),touches=new Map(),jumpTaps=new Set()
+const pressed=new Set(),touches=new Map(),jumpTaps=new Set(),skillTaps=new Set()
 const playableKeys=new Set(controls.flatMap(player=>player.keys))
 const sparkles=[]
-let players=[],seeds=[],round=0,total=0,playing=false,nextRound=0
+let players=[],round=0,playing=false,nextRound=0,progress=initialTrail(),camera=0
 
 function soundButton(){
   get('sound').textContent=soundEnabled()?'🔊':'🔇'
@@ -24,18 +24,36 @@ document.addEventListener('click',()=>unlockSound(),{once:true,capture:true})
 const pads=get('touch')
 const menuTouches=new Map()
 const padButtons=[]
-const padActions=[['left','◀','ひだり'],['right','▶','みぎ'],['jump','ふわっ ↑','ジャンプとふわふわ']]
+const padActions=[['left','◀','ひだり'],['right','▶','みぎ'],['jump','ふわっ ↑','ジャンプとふわふわ'],['skill','わざ','わざ']]
 
-function renderPads(count){
+function renderRoster(){
+  const count=Number(document.querySelector('input[name=players]:checked').value)
+  const options=get('heroes')
+  const choices=[...options.querySelectorAll('select')].map(select=>select.value)
+  options.replaceChildren()
+  for(let i=1;i<count;i++){
+    const label=document.createElement('label')
+    label.textContent=(i+1)+'P'
+    const select=document.createElement('select')
+    select.setAttribute('aria-label',(i+1)+'人目の なかま')
+    heroes.slice(1).forEach((hero,index)=>select.add(new Option(hero.name,index+1)))
+    select.value=choices[i-1]??String(i)
+    label.append(select);options.append(label)
+  }
+}
+document.querySelectorAll('input[name=players]').forEach(input=>input.onchange=renderRoster)
+function renderPads(){
   padButtons.length=0
-  pads.style.setProperty('--players',count)
-  pads.replaceChildren(...controls.slice(0,count).map(({keys,color},index)=>{
+  pads.style.setProperty('--players',players.length)
+  pads.replaceChildren(...players.map(({hero},index)=>{
+    const {keys}=controls[index]
+    const {color}=hero
     const group=document.createElement('section')
     group.className='pad'
     group.style.setProperty('--player-color',color)
     group.setAttribute('aria-label',(index+1)+'人目')
     const label=document.createElement('span')
-    label.className='pad-label';label.textContent=(index+1)+'P'
+    label.className='pad-label';label.textContent=(index+1)+'P '+hero.name
     group.append(label)
     padActions.forEach(([action,title,name],i)=>{
       const button=document.createElement('button')
@@ -57,35 +75,43 @@ function pressPad(id,button){
   const key=button.dataset.key
   touches.set(id,key)
   if(button.dataset.action==='jump')jumpTaps.add(key)
+  if(button.dataset.action==='skill')skillTaps.add(key)
   syncPads()
 }
 
 function clearInput(){
-  pressed.clear();touches.clear();jumpTaps.clear();menuTouches.clear()
+  pressed.clear();touches.clear();jumpTaps.clear();skillTaps.clear();menuTouches.clear()
   for(const player of players)player.held=false
   syncPads()
 }
 
-function loadRound(){
-  const area=areas[round]
-  seeds=area.seeds.map(([x,y])=>({x,y,found:false}))
-  get('round').textContent=area.name+' '+(round+1)+' / '+areas.length
-  get('score').textContent='たね 0 / '+seeds.length
-  get('area-hint').textContent=area.hint
+function launchRound(){
+  progress=initialTrail();camera=0
+  players.forEach((player,index)=>Object.assign(player,{
+    x:100+index*42,y:ground,vx:0,vy:0,grounded:true,boost:true,form:null,stun:0,flash:0,actionHeld:false
+  }))
+  get('round').textContent=trails[round].name+' '+(round+1)+' / '+trails.length
+  updateGoal()
   playMusic(round)
 }
-
+function updateGoal(){
+  get('score').textContent=progress.bossHp&&!progress.stone?'大技 '+progress.charge+'/3':
+    progress.bossHp?'番人 '+progress.bossHp:'ゴールへ！'
+  get('area-hint').textContent=objective(trails[round],progress)
+}
 function lobby(complete=false){
   playing=false;clearInput();pauseMusic()
-  get('heading').textContent=complete?'風の木が さいたよ！':'風のたねを あつめよう'
-  get('intro').textContent=complete?'あつめた たねは '+total+'こ。もういちど あそぶ？':'ポポを はずませて、空に うかぶ たねを あつめよう。ふしぎな 木を みんなで さかせよう！'
+  get('heading').textContent=complete?'ぼうけん クリア！':'風の ぼうけん'
+  get('intro').textContent=complete?'ふたつの道を ぬけたよ！':'1Pは ポポ。2P・3Pは なかまを えらべるよ。'
   get('start').textContent=complete?'もういちど':'はじめる'
   get('hud').hidden=get('touch').hidden=get('reset').hidden=get('area-hint').hidden=true
+  get('controls-help').hidden=false
+  renderRoster()
   get('lobby').hidden=false
 }
 
 function showTitle(){
-  players=[];seeds=[];total=0;round=0;sparkles.length=0
+  players=[];round=0;camera=0;nextRound=0;progress=initialTrail();sparkles.length=0
   lobby()
   get('lobby').hidden=true
   get('title-screen').hidden=false
@@ -99,15 +125,13 @@ get('open-lobby').onclick=()=>{
 get('lobby-back').onclick=showTitle
 
 get('start').onclick=()=>{
-  const count=Number(document.querySelector('input[name=players]:checked').value)
-  players=controls.slice(0,count).map(({color},index)=>({
-    x:width/2+(index-(count-1)/2)*56,y:458,vx:0,vy:0,color,
-    grounded:true,boost:true,held:false,squash:0,face:1
-  }))
-  renderPads(count)
-  document.querySelector('details').open=false
-  playing=true;round=0;total=0;nextRound=0;sparkles.length=0
-  loadRound()
+  players=[heroes[0],...[...get('heroes').querySelectorAll('select')].map(select=>heroes[Number(select.value)])]
+    .map(hero=>({hero,color:hero.color,held:false,squash:0,face:1}))
+  renderPads()
+  get('controls-help').open=false
+  get('controls-help').hidden=true
+  playing=true;round=0;nextRound=0;sparkles.length=0
+  launchRound()
   get('lobby').hidden=true
   get('hud').hidden=get('touch').hidden=get('reset').hidden=get('area-hint').hidden=false
 }
@@ -117,6 +141,7 @@ addEventListener('keydown',event=>{
   if(!playing||!playableKeys.has(event.code)||event.metaKey||event.ctrlKey||event.altKey)return
   event.preventDefault();pressed.add(event.code)
   if(!event.repeat&&controls.some(player=>player.keys[2]===event.code))jumpTaps.add(event.code)
+  if(!event.repeat&&controls.some(player=>player.keys[3]===event.code))skillTaps.add(event.code)
 })
 addEventListener('keyup',event=>pressed.delete(event.code))
 addEventListener('blur',clearInput)
@@ -177,7 +202,8 @@ function input(index,gamepad){
   return [
     Number(right||axis>.3||Boolean(gamepad?.buttons[15]?.pressed))-
     Number(left||axis<-.3||Boolean(gamepad?.buttons[14]?.pressed)),
-    jump||tapped||Boolean(gamepad?.buttons[0]?.pressed)
+    jump||tapped||Boolean(gamepad?.buttons[0]?.pressed),
+    skillTaps.delete(controls[index].keys[3]), Boolean(gamepad?.buttons[1]?.pressed)
   ]
 }
 
@@ -189,62 +215,72 @@ function scatter(x,y,color){
 }
 
 function advance(dt,time){
-  if(nextRound&&time>=nextRound){
+  if(nextRound){
+    if(time<nextRound)return
     nextRound=0
-    if(round===areas.length-1){lobby(true);return}
-    round++
-    for(const [index,player] of players.entries()){
-      Object.assign(player,{x:width/2+(index-(players.length-1)/2)*56,y:458,vx:0,vy:0,grounded:true,boost:true,inWind:false,bounce:false})
-    }
-    loadRound()
+    if(round===trails.length-1){lobby(true);return}
+    round++;launchRound()
   }
-  const area=areas[round]
+  const stage=trails[round]
   const gamepads=Array.from(navigator.getGamepads?.()??[]).filter(Boolean)
   players.forEach((player,index)=>{
-    const [direction,jump]=input(index,gamepads[index])
-    player.vx+=(direction*238-player.vx)*Math.min(1,dt*12)
+    const [direction,jump,skill,padSkill]=input(index,gamepads[index])
+    if(skill||(padSkill&&!player.actionHeld)){
+      const effect=useSkill(stage,progress,player)
+      const burst=effect==='burst'
+      player.flash=burst?.63:.22
+      scatter(player.x+player.face*25,player.y-21,burst?'#fce499':effect==='transform'?'#c5f8ef':player.color)
+      playEffect(effect==='win'||burst?'clear':effect==='inherit'?'seed':effect==='transform'?'float':'bounce')
+      updateGoal()
+    }
+    player.actionHeld=padSkill
+    player.flash=Math.max(0,player.flash-dt)
+    player.stun=Math.max(0,player.stun-dt)
+    player.vx+=(direction*player.hero.speed-player.vx)*Math.min(1,dt*12)
     if(direction)player.face=direction
     if(jump&&!player.held&&(player.grounded||player.boost)){
       playEffect(player.grounded?'jump':'float')
       if(!player.grounded)player.boost=false
-      player.vy=player.grounded?-426:-345
+      player.vy=player.grounded?(player.form==='spring'?-700:-player.hero.jump):-350
       player.grounded=false;player.squash=-.22
       scatter(player.x,player.y-8,player.color)
     }
     player.held=jump
-    const pastY=player.y
-    player.vy+=900*dt
+    const previousY=player.y
+    player.vy+=(player.form==='glider'&&jump?370:900)*dt
     if(jump&&player.vy>90)player.vy=90
-    const inWind=Boolean(area.wind?.some(([x,bottom,top])=>Math.abs(player.x-x)<35&&player.y<=bottom+7&&player.y>top))
-    if(inWind){
-      player.vy=Math.max(-310,Math.min(player.vy,36)-1850*dt)
-      player.boost=true
-      if(!player.inWind){playEffect('wind');scatter(player.x,player.y-10,'#acece9')}
+    let x=Math.max(20,Math.min(stage.width-20,player.x+player.vx*dt))
+    for(const [wall,open] of [[stage.gate,progress.gate],[stage.wall,progress.lever],[stage.stone,progress.stone]]){
+      if(!open&&player.x<=wall-23&&x>wall-23)x=wall-23
     }
-    player.inWind=inWind
-    player.x=Math.max(20,Math.min(width-20,player.x+player.vx*dt))
+    player.x=x
     player.y+=player.vy*dt
-    const platform=area.platforms.find(([x,y,w])=>player.vy>=0&&pastY<=y&&player.y>=y&&player.x>x-11&&player.x<x+w+11)
-    if(platform){
-      if(!player.grounded&&player.vy>150)player.squash=.28
-      player.y=platform[1];player.vy=0;player.boost=true
+    const ledge=stage.ledges.find(([left,y,w])=>player.vy>=0&&previousY<=y&&player.y>=y&&player.x>left-10&&player.x<left+w+10)
+    if(ledge){
+      if(!player.grounded&&player.vy>150)player.squash=.25
+      player.y=ledge[1];player.vy=0;player.boost=true
     }
-    player.grounded=Boolean(platform)
-    if(platform&&area.flowers?.some(([x,y])=>platform[1]===y&&Math.abs(player.x-x)<23)){
-      player.vy=-535;player.grounded=false;player.squash=-.25
-      playEffect('bounce');scatter(player.x,player.y-3,'#ffc0d7')
+    player.grounded=Boolean(ledge)
+    const bossX=stage.boss+Math.sin(time*2)*20
+    if(!player.stun&&progress.stone&&progress.bossHp&&Math.abs(player.x-bossX)<30&&player.y>ground-48){
+      player.stun=1;player.vy=-235;player.x=Math.max(stage.stone+34,player.x-49)
+      scatter(player.x,player.y-18,'#f5a3ae');playEffect('bounce')
+    }
+    if(player.y>height+65){
+      player.x=player.x<stage.wall?stage.station-45:stage.stone+35
+      player.y=ground-10;player.vy=0;player.boost=true
     }
     player.squash*=Math.pow(.008,dt)
-    for(const seed of seeds){
-      if(seed.found||Math.hypot(seed.x-player.x,seed.y-player.y+19)>27)continue
-      seed.found=true;total++
-      playEffect('seed')
-      scatter(seed.x,seed.y,'#ffe27b')
-      const count=seeds.filter(item=>item.found).length
-      get('score').textContent='たね '+count+' / '+seeds.length
-      if(count===seeds.length){nextRound=time+.95;playEffect('clear');get('area-hint').textContent='たねが そろった！'}
-    }
   })
+  const lead=players.reduce((best,player)=>player.x>best.x?player:best,players[0])
+  for(const player of players){
+    if(lead.x-player.x>690){player.x=lead.x-65;player.y=lead.y-65;player.vy=0;player.boost=true}
+  }
+  const target=Math.max(0,Math.min(stage.width-width,lead.x-width*.58))
+  camera+=(target-camera)*Math.min(1,dt*7)
+  if(!progress.bossHp&&lead.x>=stage.goal-38){
+    nextRound=time+.8;get('area-hint').textContent='ゴール！';playEffect('clear')
+  }
 }
 
 function ellipse(x,y,rx,ry,color){
@@ -272,47 +308,78 @@ function popo(player,time,index){
 }
 
 function draw(time){
-  const area=areas[round]
+  const stage=trails[round]
   const sky=ctx.createLinearGradient(0,0,0,height)
-  sky.addColorStop(0,area.sky[0]);sky.addColorStop(1,area.sky[1])
+  sky.addColorStop(0,stage.sky[0]);sky.addColorStop(1,stage.sky[1])
   ctx.fillStyle=sky;ctx.fillRect(0,0,width,height)
-  ellipse(700,91,49,49,'#fff0ae')
-  for(let i=0;i<5;i++){
-    const x=((i*198+time*9)%990)-75,y=66+(i%3)*80
-    ellipse(x,y,62,15,'#f5ffffad');ellipse(x-7,y-12,30,18,'#f5ffffad')
+  ellipse(704-camera*.08,86,43,43,round?'#f3e3fa':'#fff0ae')
+  for(let i=0;i<7;i++){
+    const x=((i*172+time*8-camera*.22)%1100+1100)%1100-105,y=57+(i%3)*80
+    ellipse(x,y,61,15,'#f3ffff8f');ellipse(x-7,y-14,31,18,'#f3ffff8f')
   }
-  for(let i=0;i<6;i++)ellipse(78+i*152,465,155,94+(i%3)*33,area.hill[i%2])
-  for(const [x,y,w] of area.platforms){
-    ctx.fillStyle=area.ledge[0];ctx.beginPath();ctx.roundRect(x,y,w,y===458?75:21,10);ctx.fill()
-    ctx.fillStyle=area.ledge[1];ctx.beginPath();ctx.roundRect(x,y,w,8,4);ctx.fill()
-    for(let i=20;i<w-8;i+=31)ellipse(x+i,y+6,3,2,i%2?'#fae198':'#d9edb3')
+  for(let i=0;i<8;i++)ellipse(35+i*155-camera*.29,473,144,88+(i%3)*33,stage.hill[i%2])
+  ctx.save();ctx.translate(-camera,0)
+  for(const [x,y,w] of stage.ledges){
+    ctx.fillStyle=stage.ledge[0];ctx.beginPath();ctx.roundRect(x,y,w,y===ground?75:19,9);ctx.fill()
+    ctx.fillStyle=stage.ledge[1];ctx.beginPath();ctx.roundRect(x,y,w,8,4);ctx.fill()
+    for(let j=16;j<w-7;j+=37)ellipse(x+j,y+5,3,2,j%2?'#fae198':'#d9edb3')
   }
-  for(const [x,bottom,top] of area.wind??[]){
-    const stream=ctx.createLinearGradient(0,top,0,bottom)
-    stream.addColorStop(0,'#c9fff500');stream.addColorStop(.35,'#c9fff550');stream.addColorStop(1,'#e5fff698')
-    ctx.fillStyle=stream;ctx.fillRect(x-30,top,60,bottom-top)
-    for(let i=0;i<9;i++){
-      const y=bottom-((time*105+i*26)%(bottom-top))
-      ellipse(x+Math.sin(i*2+time*3)*21,y,2.8,6,'#dbfff0d0')
-    }
+  if(progress.firstHp)drawEnemy(stage.first,ground-20,25,progress.firstHp,time,false)
+  if(!progress.gate){
+    obstacle(stage.gate,ground,'#416c72','風の門')
+    ctx.save();ctx.translate(stage.gate,ground-174);ctx.rotate(time*.7)
+    ctx.fillStyle='#f9de9e'
+    for(let i=0;i<4;i++){ctx.rotate(Math.PI/2);ctx.fillRect(1,-5,34,10)}
+    ctx.restore()
   }
-  for(const [x,y] of area.flowers??[]){
-    for(let i=0;i<5;i++)ellipse(x+(i-2)*8,y-7-Math.cos(time*2+i)*2,10,7,'#f0a4bf')
-    ellipse(x,y-9,9,5,'#ffe4a0')
+  ellipse(stage.station,ground-7,35,10,'#a3dfd2')
+  label(stage.form==='spring'?'ばねの くつ':'風の マント',stage.station,ground-32)
+  const [lx,ly]=stage.lever
+  ellipse(lx,ly-15,13,15,progress.lever?'#7bc48b':'#f3c66a')
+  label('レバー',lx,ly-41)
+  if(!progress.lever)obstacle(stage.wall,ground,'#52795e','水車の門')
+  if(!progress.stone){
+    ellipse(stage.stone,ground-45,27,53,'#8c788c')
+    label('大岩',stage.stone,ground-112)
   }
-  if(!playing&&total>0){
-    ctx.fillStyle='#805a47';ctx.fillRect(409,314,22,144)
-    for(let i=0;i<9;i++)ellipse(420+Math.cos(i*2.4)*65,319+Math.sin(i*2.4)*45,46,37,i%2?'#e9b7bb':'#ffdf95')
-  }
-  for(const seed of seeds){
-    if(seed.found)continue
-    const y=seed.y+Math.sin(time*4+seed.x)*4
-    ellipse(seed.x,y,13,13,'#fff0ab80');ellipse(seed.x,y,7,10,'#ffe17a')
-    ellipse(seed.x-2,y-3,2,3,'#fffbe1')
+  if(progress.stone&&progress.bossHp)drawEnemy(stage.boss+Math.sin(time*2)*20,ground-31,40,progress.bossHp,time,true)
+  if(!progress.bossHp){
+    ellipse(stage.goal,ground-55,39+Math.sin(time*5)*3,56,'#ffe4a8ad')
+    ellipse(stage.goal,ground-55,16,26,'#fff5c2')
+    label('ゴール',stage.goal,ground-127)
   }
   for(const {x,y,color,life} of sparkles)ellipse(x,y,life*7,life*7,color)
-  if(players.length)players.forEach((player,index)=>popo(player,time,index))
-  else controls.forEach(({color},i)=>popo({x:width/2+(i-1)*64,y:455+Math.sin(time*3+i)*6,color,squash:0,face:1,vx:0},time,i))
+  if(players.length){
+    players.forEach((player,index)=>{
+      popo(player,time,index)
+      if(player.form==='spring')ellipse(player.x,player.y-2,13,4,'#f6d377')
+      if(player.form==='glider')ellipse(player.x-player.face*16,player.y-20,16,6,'#9be7ea')
+      if(player.flash>0){
+        ctx.beginPath();ctx.arc(player.x,player.y-22,35+(1-player.flash)*21,0,Math.PI*2)
+        ctx.lineWidth=3;ctx.strokeStyle='#fff2b3aa';ctx.stroke()
+      }
+      label(player.hero.badge,player.x,player.y-55,13)
+    })
+  }else{
+    heroes.slice(0,3).forEach(({color},i)=>popo({x:width/2+(i-1)*64,y:455+Math.sin(time*3+i)*6,color,squash:0,face:1,vx:0},time,i))
+  }
+  ctx.restore()
+}
+function label(value,x,y,size=18){
+  ctx.font='bold '+size+'px system-ui';ctx.textAlign='center'
+  ctx.lineWidth=3;ctx.strokeStyle='#27434c';ctx.strokeText(value,x,y)
+  ctx.fillStyle='#fff6d8';ctx.fillText(value,x,y)
+}
+function obstacle(x,bottom,color,name){
+  ctx.fillStyle=color;ctx.fillRect(x-11,bottom-145,27,145)
+  for(let i=0;i<5;i++)ellipse(x+2,bottom-16-i*28,16,6,'#96b497')
+  label(name,x,bottom-165)
+}
+function drawEnemy(x,y,r,hp,time,boss){
+  ellipse(x,y+Math.sin(time*6)*3,r,r*.77,boss?'#85669a':'#688497')
+  ellipse(x+5,y-4,4,5,'#fff5dc')
+  ellipse(x-8,y-4,4,5,'#fff5dc')
+  if(boss)label('番人 '+hp,x,y-43)
 }
 
 let last=performance.now()

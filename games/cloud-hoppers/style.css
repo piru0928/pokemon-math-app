@@ -91,3 +91,23 @@ details{margin:0;padding:5px 9px;font-size:.85rem}
 #area-hint{position:absolute;z-index:1;left:50%;bottom:7px;transform:translateX(-50%);margin:0;
  padding:3px 9px;border-radius:12px;color:#29474d;background:#fff7e4e8;font-size:clamp(10px,3vw,14px);white-space:nowrap;pointer-events:none}
 @media(max-width:475px){header button#reset{max-width:61px;white-space:normal;line-height:1.2;font-size:.67rem}}
+
+#controls-help{margin:0}
+#controls-help .help{inset:95px 8px auto}
+#heroes{display:flex;gap:5px;justify-content:center;margin-top:6px}
+#heroes label{display:flex;align-items:center;gap:3px;font-size:.73rem}
+#heroes select{font:inherit;max-width:100px;border:1px solid #709489;border-radius:7px;padding:3px;background:#edf7e2;color:#213a4d}
+#touch .pad{grid-template-columns:repeat(2,minmax(0,1fr))}
+#touch .pad button[data-action=jump],#touch .pad button[data-action=skill]{grid-column:auto;margin:0}
+#touch button[data-action=skill]:not(.held){background:#f2b9b7;color:#4e2b39}
+#touch button[data-action=jump]{font-size:clamp(.61rem,2.8vw,.91rem)}
+.pad-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(orientation:landscape) and (max-height:460px){
+ #touch .pad{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+main{grid-template:"heading" auto "help" auto "stage" minmax(0,1fr) "pads" auto / minmax(0,1fr)}
+header{grid-area:heading}
+.stage{grid-area:stage}
+#controls-help{grid-area:help}
+#touch{grid-area:pads}
+#lobby .card{max-height:100%;overflow:auto}
