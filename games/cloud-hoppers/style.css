@@ -111,3 +111,8 @@ header{grid-area:heading}
 #controls-help{grid-area:help}
 #touch{grid-area:pads}
 #lobby .card{max-height:100%;overflow:auto}
+
+main{height:var(--visible-height,100dvh);padding-bottom:max(12px,calc(env(safe-area-inset-bottom) + 5px))}
+#touch{align-self:end;min-height:max-content}
+#touch button[data-action=skill]{font-size:clamp(.61rem,2.7vw,.86rem);overflow-wrap:anywhere}
+#area-hint{width:max-content;max-width:calc(100% - 12px);white-space:normal;text-align:center}

@@ -1,5 +1,5 @@
-import {heroes,trails,ground,formName,initialTrail,objective,useSkill} from './trail.js?v=trail'
-import {soundEnabled,toggleSound,unlockSound,playMusic,pauseMusic,playEffect} from './audio.js?v=trail'
+import {heroes,trails,ground,formName,initialTrail,objective,useSkill,powers,bossPhase} from './trail.js?v=wind-four'
+import {soundEnabled,toggleSound,unlockSound,playMusic,pauseMusic,playEffect} from './audio.js?v=wind-four'
 const canvas=document.querySelector('canvas')
 const ctx=canvas.getContext('2d')
 const width=canvas.width,height=canvas.height
@@ -21,6 +21,12 @@ function soundButton(){
 soundButton()
 get('sound').onclick=()=>{toggleSound();soundButton()}
 document.addEventListener('click',()=>unlockSound(),{once:true,capture:true})
+function fitViewport(){
+  document.documentElement.style.setProperty('--visible-height',Math.floor(window.visualViewport?.height??innerHeight)+'px')
+}
+window.visualViewport?.addEventListener('resize',fitViewport)
+window.addEventListener('resize',fitViewport)
+fitViewport()
 const pads=get('touch')
 const menuTouches=new Map()
 const padButtons=[]
@@ -86,15 +92,19 @@ function clearInput(){
 }
 
 function launchRound(){
-  progress=initialTrail();camera=0
+  progress=initialTrail(round,players.length);camera=0
   players.forEach((player,index)=>Object.assign(player,{
-    x:100+index*42,y:ground,vx:0,vy:0,grounded:true,boost:true,form:null,stun:0,flash:0,actionHeld:false
+    x:100+index*42,y:ground,vx:0,vy:0,grounded:true,boost:true,form:null,stun:0,flash:0,actionHeld:false,power:null,cooldown:0,hearts:3
   }))
   get('round').textContent=trails[round].name+' '+(round+1)+' / '+trails.length
   updateGoal()
   playMusic(round)
 }
 function updateGoal(){
+  players.forEach((player,index)=>{
+    const button=padButtons[index*4+3]
+    if(button)button.textContent=powers[player.power]?.name??'風をおくる'
+  })
   get('score').textContent=progress.bossHp&&!progress.stone?'大技 '+progress.charge+'/3':
     progress.bossHp?'番人 '+progress.bossHp:'ゴールへ！'
   get('area-hint').textContent=objective(trails[round],progress)
@@ -102,7 +112,7 @@ function updateGoal(){
 function lobby(complete=false){
   playing=false;clearInput();pauseMusic()
   get('heading').textContent=complete?'ぼうけん クリア！':'風の ぼうけん'
-  get('intro').textContent=complete?'ふたつの道を ぬけたよ！':'1Pは ポポ。2P・3Pは なかまを えらべるよ。'
+  get('intro').textContent=complete?'四つの道を ぬけたよ！':'1Pは ポポ。2P・3Pは なかまを えらべるよ。'
   get('start').textContent=complete?'もういちど':'はじめる'
   get('hud').hidden=get('touch').hidden=get('reset').hidden=get('area-hint').hidden=true
   get('controls-help').hidden=false
@@ -222,16 +232,31 @@ function advance(dt,time){
     round++;launchRound()
   }
   const stage=trails[round]
+  const arena=progress.stone&&progress.bossHp&&players.some(player=>player.x>stage.boss-260)
+  if(arena)progress.bossTime+=dt
+  const phase=bossPhase(progress,round)
+  if(phase.cycle!==progress.target?.cycle){
+    progress.target={cycle:phase.cycle,x:players.reduce((lead,player)=>Math.max(lead,player.x),stage.stone+90)}
+  }
+  if(arena){
+    get('score').textContent='♥ '+players.map(player=>player.hearts).join(' / ')+'　番人 '+progress.bossHp
+    get('area-hint').textContent=phase.mode==='open'?'今だ！ 光る番人に わざ！':
+      phase.dive?'赤い輪から にげよう！':'波が来る！ ふわっとジャンプ'
+  }
   const gamepads=Array.from(navigator.getGamepads?.()??[]).filter(Boolean)
   players.forEach((player,index)=>{
     const [direction,jump,skill,padSkill]=input(index,gamepads[index])
-    if(skill||(padSkill&&!player.actionHeld)){
-      const effect=useSkill(stage,progress,player)
+    player.cooldown=Math.max(0,player.cooldown-dt)
+    if(!player.cooldown&&(skill||(padSkill&&!player.actionHeld))){
+      const effect=useSkill(stage,progress,player,round)
+      player.cooldown=.32
+      player.effect=effect
       const burst=effect==='burst'
       player.flash=burst?.63:.22
       scatter(player.x+player.face*25,player.y-21,burst?'#fce499':effect==='transform'?'#c5f8ef':player.color)
-      playEffect(effect==='win'||burst?'clear':effect==='inherit'?'seed':effect==='transform'?'float':'bounce')
+      playEffect(effect==='win'||burst?'clear':effect==='inherit'?'seed':effect==='transform'?'float':effect==='guard'?'bounce':player.power==='spark'?'seed':player.power==='ripple'?'float':'wind')
       updateGoal()
+      if(effect==='inherit')get('area-hint').textContent=powers[player.power].name+'を うつしとった！'
     }
     player.actionHeld=padSkill
     player.flash=Math.max(0,player.flash-dt)
@@ -261,10 +286,19 @@ function advance(dt,time){
       player.y=ledge[1];player.vy=0;player.boost=true
     }
     player.grounded=Boolean(ledge)
-    const bossX=stage.boss+Math.sin(time*2)*20
-    if(!player.stun&&progress.stone&&progress.bossHp&&Math.abs(player.x-bossX)<30&&player.y>ground-48){
-      player.stun=1;player.vy=-235;player.x=Math.max(stage.stone+34,player.x-49)
+    const hazardX=phase.dive?progress.target.x:stage.boss-(phase.time-1.05)*270
+    const radius=phase.dive?62:round===3?58:43
+    if(arena&&!player.stun&&phase.mode==='attack'&&Math.abs(player.x-hazardX)<radius&&player.y>ground-40){
+      player.hearts--;player.stun=1.25;player.vy=-235
+      player.x=Math.max(stage.stone+34,player.x-65)
       scatter(player.x,player.y-18,'#f5a3ae');playEffect('bounce')
+      if(!player.hearts){
+        player.hearts=3;player.x=stage.stone+37
+        if(players.length===1){
+          progress.bossHp=initialTrail(round).bossHp
+          progress.bossTime=0;progress.target=null
+        }
+      }
     }
     if(player.y>height+65){
       player.x=player.x<stage.wall?stage.station-45:stage.stone+35
@@ -342,7 +376,41 @@ function draw(time){
     ellipse(stage.stone,ground-45,27,53,'#8c788c')
     label('大岩',stage.stone,ground-112)
   }
-  if(progress.stone&&progress.bossHp)drawEnemy(stage.boss+Math.sin(time*2)*20,ground-31,40,progress.bossHp,time,true)
+  if(progress.stone&&progress.bossHp){
+    const phase=bossPhase(progress,round)
+    const x=phase.dive?(progress.target?.x??stage.boss):
+      phase.mode==='attack'?stage.boss-(phase.time-1.05)*270:stage.boss-122
+    if(phase.mode!=='open')ellipse(x,ground-5,phase.mode==='warn'&&!phase.dive?145:52,9,phase.mode==='warn'?'#fb767e91':'#ff845d')
+    else ellipse(stage.boss,ground-33,49,47,'#ffe99b9c')
+    drawEnemy(stage.boss,ground-31,40,progress.bossHp,time,true)
+  }
+  for(const player of players){
+    const power=powers[player.power]
+    if(!player.flash||!power)continue
+    const veil=Math.min(1,player.flash/.22)
+    ctx.save()
+    ctx.globalAlpha=veil
+    ctx.strokeStyle=power.color
+    ctx.fillStyle=power.color
+    ctx.lineWidth=player.power==='stone'?7:4
+    for(let i=1;i<=3;i++){
+      const reach=i*power.reach/4
+      const x=player.x+player.face*reach*(1.25-veil*.5)
+      ctx.beginPath()
+      const y=player.y-20
+      if(player.power==='spark'){
+        ctx.moveTo(x,y-12);ctx.lineTo(x+7,y);ctx.lineTo(x,y+12);ctx.lineTo(x-7,y)
+        ctx.fill()
+      }else if(player.power==='stone'){
+        ctx.roundRect(x-8,y+3,16,13,3);ctx.stroke()
+      }else if(player.power==='ripple'){
+        ctx.arc(x,y,8+i*4,-1.3,1.3);ctx.stroke()
+      }else{
+        ctx.ellipse(x,y,15,6+i*3,-.6,0,Math.PI*2);ctx.stroke()
+      }
+    }
+    ctx.restore()
+  }
   if(!progress.bossHp){
     ellipse(stage.goal,ground-55,39+Math.sin(time*5)*3,56,'#ffe4a8ad')
     ellipse(stage.goal,ground-55,16,26,'#fff5c2')

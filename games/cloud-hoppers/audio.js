@@ -24,7 +24,7 @@ function tone(output,pitch,at,duration,volume,wave='sine'){
   oscillator.stop(at+duration)
 }
 function schedule(){
-  if(!started||!enabled||document.hidden||ctx.state!=='running')return
+  if(!started||!enabled||document.hidden||ctx?.state!=='running')return
   const score=scores[area]
   const beat=60/score.bpm,unit=beat/2
   if(next<ctx.currentTime)next=ctx.currentTime+.035
