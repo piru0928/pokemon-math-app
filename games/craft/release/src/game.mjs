@@ -1420,7 +1420,7 @@ function startGame({scene,draw,project,portrait}) {
     control.append(image,label,sub)
     return control
   }
-  function craft(page=0,subcategory=0) {
+  function craft(page=0,subcategory=0,onlyAvailable=false) {
     const groups=['つよさ','おしゃれ','かぐ']
     const categories=['くらし・おにわ','あそび・なかま','ぼうけん・しせつ','ギミック・とくべつ']
     const bag=document.createElement('div')
@@ -1430,12 +1430,13 @@ function startGame({scene,draw,project,portrait}) {
       item.textContent=materialIcons[i]+' '+name+' '+state.bag[i]
       bag.append(item)
     })
-    const cards=recipes.filter(r=>page===0?r.kind==='gear':page===1?r.kind==='wear':['building','furniture'].includes(r.kind)&&gardenCategory(r.name)===categories[subcategory]).map(r=>{
+    const cards=recipes.filter(r=>page===0?r.kind==='gear':page===1?r.kind==='wear':['building','furniture'].includes(r.kind)&&gardenCategory(r.name)===categories[subcategory]).flatMap(r=>{
       const held=state.bag[r.material], owned=state.inventory[r.name]??0
       const ranking=r.kind==='gear', wearable=r.kind==='wear'
       const made=(ranking||wearable)&&owned>0
       const missing=Math.max(0,r.cost-held)
       const canMake=!made&&missing===0
+      if(onlyAvailable&&!canMake)return []
       const make=button(made?'✓ さくせいずみ':missing?materials[r.material]+'が あと'+missing+'こ':ranking&&r.rank>state.gear?'Lv.'+state.gear+' → '+r.rank+' にする':'つくる',()=>{
         deposit(state,r.material,-r.cost)
         state.inventory[r.name]=owned+1
@@ -1444,7 +1445,7 @@ function startGame({scene,draw,project,portrait}) {
           state.outfit['服']=r.name
           visual(hero,state.weapon,{...state.outfit,...state.override})
         }
-        persist();craft(page,subcategory);toast(r.name+'が できた！')
+        persist();craft(page,subcategory,onlyAvailable);toast(r.name+'が できた！')
       },{disabled:!canMake})
       const icon=ranking?gearIcon(r.rank):r.icon??(r.kind==='building'?'🏠':gardenIcon(r.name))
       const detail=made?(ranking?'つよさ Lv.'+r.rank:r.part):materialIcons[r.material]+' '+materials[r.material]+' '+held+' / '+r.cost+(ranking?'  ·  Lv.'+r.rank:wearable?'  ·  '+r.part:'')
@@ -1459,8 +1460,10 @@ function startGame({scene,draw,project,portrait}) {
     })
     const grid=panelGrid(cards)
     grid.classList.add('craft-grid')
-    open('クラフト',tabs(groups,page,craft),...(page===2?[tabs(categories,subcategory,i=>craft(2,i))]:[]),bag,
-      ...(page===0?[text('いまの つよさ Lv.'+state.gear+'　ようふくは「そうび」で えらべるよ')]:[]),grid)
+    const filter=button(onlyAvailable?'✓ 作れるものだけ':'作れるものだけ',()=>craft(page,subcategory,!onlyAvailable))
+    filter.setAttribute('aria-pressed',String(onlyAvailable))
+    open('クラフト',tabs(groups,page,i=>craft(i,0,onlyAvailable)),...(page===2?[tabs(categories,subcategory,i=>craft(2,i,onlyAvailable))]:[]),bag,filter,
+      ...(page===0?[text('いまの つよさ Lv.'+state.gear+'　ようふくは「そうび」で えらべるよ')]:[]),onlyAvailable&&!cards.length?text('いま 作れるものは ないよ。'):grid)
   }
   function shop(page=0,local=null) {
     const goods=local===null?[...shopWear,[season.item,wearParts[season.item],180,wearIcon(season.item,wearParts[season.item])]]:
