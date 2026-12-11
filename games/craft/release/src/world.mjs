@@ -654,8 +654,11 @@ export function studyTrial(island,step,solved=0,random=Math.random){
 }
 export function studyCodeTrace(trial,program){
   const path=[trial.start]
-  for(const command of program){
-    if(!Number.isInteger(command)||command<0||command>=trial.commands.length)return {path,stuck:true}
+  const steps=[]
+  for(const [index,command] of program.entries()){
+    const step={index,cells:[]}
+    steps.push(step)
+    if(!Number.isInteger(command)||command<0||command>=trial.commands.length)return {path,stuck:true,steps}
     const current=path.at(-1)
     if(command===5&&!trial.blocked.includes(current+1))continue
     const distance=command===4?2:1
@@ -663,9 +666,10 @@ export function studyCodeTrace(trial,program){
     for(let n=0;n<distance;n++){
       const current=path.at(-1), dx=[0,1,0,-1][direction],dz=[-1,0,1,0][direction]
       const column=current%trial.width+dx, next=current+dx+dz*trial.width
-      if(column<0||column>=trial.width||next<0||next>=trial.tokens.length||trial.blocked.includes(next))return {path,stuck:true}
+      if(column<0||column>=trial.width||next<0||next>=trial.tokens.length||trial.blocked.includes(next))return {path,stuck:true,steps}
       path.push(next)
+      step.cells.push(next)
     }
   }
-  return {path,stuck:false}
+  return {path,stuck:false,steps}
 }

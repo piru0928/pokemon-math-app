@@ -321,7 +321,8 @@ function startGame({scene,draw,project,portrait}) {
           const material=(id*2+round)%materials.length, count=32+Math.floor(Math.random()*21)
           const x=heroAt().x,z=heroAt().z
           const pickup=groundModel(art.resource(area,material,x-.9,z+.75))
-          const bonus={name:materials[material]+' ×'+count+' を ひろう',model:pickup,position:pickup.position,fn:()=>{
+          const beacon=art.rewardBeacon(pickup,material===0?3.45:2.6)
+          const bonus={beacon,name:materials[material]+' ×'+count+' を ひろう',model:pickup,position:pickup.position,fn:()=>{
             deposit(state,material,count);mark('material:'+material)
             markers=markers.filter(p=>p!==bonus);art.remove(pickup)
             audio.play('find');toast(materials[material]+' ×'+count+' ひろったよ');persist()
@@ -537,18 +538,26 @@ function startGame({scene,draw,project,portrait}) {
     function run(){
       if(running||!value.length)return
       const result=studyCodeTrace(trial,value)
-      running=true;trace={path:[trial.start],stuck:false};render()
+      running=true;trace={path:[trial.start],index:0,stuck:false};render()
       const valid=()=>dialog.open&&track.isConnected
-      result.path.slice(1).forEach((cell,i)=>setTimeout(()=>{
-        if(!valid())return
-        trace.path.push(cell);render()
-      },240*(i+1)))
+      let elapsed=0
+      result.steps.forEach(({index,cells})=>{
+        if(index>0)setTimeout(()=>{
+          if(!valid())return
+          trace.index=index;render()
+        },elapsed)
+        cells.forEach((cell,i)=>setTimeout(()=>{
+          if(!valid())return
+          trace.path.push(cell);render()
+        },elapsed+280*(i+1)))
+        elapsed+=280*(cells.length+1)
+      })
       setTimeout(()=>{
         if(!valid())return
         running=false;trace.stuck=result.stuck;render()
         if(puzzleSolved(trial,value))check()
         else toast(result.stuck?'岩か マップの はしで とまったよ。':'灯台まで あと すこし。')
-      },240*result.path.length)
+      },elapsed)
     }
     function render(){
       const widgets=[text(studyNames[subject]+' Lv.'+trial.level+'　'+trial.story),prompt()]
@@ -569,7 +578,13 @@ function startGame({scene,draw,project,portrait}) {
         }),'study-map')
         widgets.push(board)
         if(trial.type==='studyRoute')widgets.push(button('道を たしかめる',check))
-        else widgets.push(text(value.length?value.map(i=>trial.commands[i]).join(' → '):'まだ 命令は ないよ。'),
+        else widgets.push(value.length?group(value.map((command,index)=>{
+          const active=trace?.index===index
+          const label=active?(running?'うごいている':trace.stuck?'ここで とまった':'ここまで'):''
+          const chip=text((index+1)+'. '+trial.commands[command]+(label?' · '+label:''))
+          if(active)chip.className=trace.stuck?'stopped':'current'
+          return chip
+        }),'study-program'):text('まだ 命令は ないよ。'),
           group(trial.commands.map((label,i)=>button(label,()=>{value.push(i);trace=null;render()},{disabled:running||value.length>=trial.limit}))),
           group([button('1つ もどす',()=>{value.pop();trace=null;render()},{disabled:running||!value.length}),button('▶ はしらせる',run,{disabled:running||!value.length})]))
       }else if(trial.type==='studyEnglish'){
@@ -2033,7 +2048,7 @@ function startGame({scene,draw,project,portrait}) {
     for(const gate of gateLines){map.fillStyle='#b6845e';map.fillRect(14,67+gate*1.69,82,2)}
     map.fillStyle='#486e64'
     for(const wall of maze)map.fillRect(55+(wall.x-wall.rx)*1.47,67+(wall.z-wall.rz)*1.69,wall.rx*2*1.47,Math.max(2,wall.rz*2*1.69))
-    for(const node of markers)point(node.position,node.model?.userData.nextClue?'#ffea82':'#d1bc72',node.model?.userData.nextClue?8:3)
+    for(const node of markers)point(node.position,node.beacon?'#fff17a':node.model?.userData.nextClue?'#ffea82':'#d1bc72',node.beacon||node.model?.userData.nextClue?8:3)
     for(const e of enemies)if(e.hp>0)point(e.model.root.position,e.boss?'#a44462':'#ce7481',e.boss?7:3)
     point(heroAt(),'#276859',7)
   }
@@ -2213,6 +2228,7 @@ function startGame({scene,draw,project,portrait}) {
   function frame(ms) {
     const dt=Math.min(.05,(ms-clock*1000)/1000||.017)
     clock=ms/1000;now=Date.now()
+    for(const {beacon} of markers)if(beacon)beacon.scale.setScalar(1+.14*Math.sin(clock*5))
     if(armVictory&&clock>=armVictory.at){
       for(const choice of armVictory.buttons)choice.disabled=false
       armVictory=null

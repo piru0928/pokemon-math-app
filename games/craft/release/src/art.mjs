@@ -728,6 +728,12 @@ export function tulip(parent,x,z,color,scale=1) {
   oval(flower,0xffd56c,0,.367,0,.067)
   oval(flower,0x76ad55,.067,.111,0,.105,.037,.045).rotation.z=.49
 }
+export function rewardBeacon(parent,height) {
+  const pointer=joint(parent,0,height,0)
+  sculpt(pointer,crystal,0x784919,0,0,0,.29,.4,.29)
+  sculpt(pointer,crystal,0xffef76,0,.07,0,.25,.36,.25)
+  return pointer
+}
 export function resource(parent,id,x,z) {
   const tree=joint(parent,x,0,z)
   tree.userData.resource=id
