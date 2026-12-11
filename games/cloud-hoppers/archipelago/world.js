@@ -68,7 +68,9 @@ const step = {
 }
 
 export function makeMap(stage) {
-  const platforms = stage.trial&&!stage.slalom ? [...bridge.slice(0,2),...step.training] : [...bridge,...step[stage.route]]
+  const sailCourse=stage.slalom ? [tile(0,2430,400,230,40),tile(-210,2785,250,185,95),
+    tile(170,3095,290,175,110),tile(0,3410,440,410,30)] : []
+  const platforms = stage.trial&&!stage.slalom ? [...bridge.slice(0,2),...step.training] : [...bridge,...step[stage.route],...sailCourse]
   const main = step[stage.route]
   const p = main[Math.floor(main.length / 2)]
   const alternate = stage.route === 'meadow' ? main[1] : p
@@ -81,16 +83,17 @@ export function makeMap(stage) {
   ] : stage.route === 'bells' ? [
     {x:-120,z:1030,h:0,kind:'echo'}, {x:155,z:1460,h:60,kind:'echo'}, {x:-160,z:1630,h:90,kind:'echo'}
   ] : stage.gate ? [{x:0,z:target,h:0,kind:stage.gate}] : []
-  const glow = stage.slalom ? [{x:-40,z:1110,h:90},{x:-145,z:1370,h:120},{x:120,z:1630,h:110}] : stage.route === 'vault' ? main.slice(0,5).map((part,i)=>({x:i%2?-65:55,z:part.z+115,h:part.h})) : []
+  const glow = stage.slalom ? [{x:-40,z:1110,h:90},{x:-145,z:1370,h:120},{x:120,z:1630,h:110},{x:0,z:2520,h:90},{x:-210,z:2850,h:140},{x:170,z:3170,h:155}] : stage.route === 'vault' ? main.slice(0,5).map((part,i)=>({x:i%2?-65:55,z:part.z+115,h:part.h})) : []
   const hazards = ['storm','tower','return'].includes(stage.route) ? main.slice(0,4).map((part,i)=>({x:part.x,z:part.z+135,h:part.h,offset:i*.52})) : []
   const currents = ['air','return'].includes(stage.route) ? [
-    {x:-75,z:1085,r:190},{x:-35,z:1370,r:220},{x:75,z:1700,r:170}
+    {x:-75,z:1085,r:190},{x:-35,z:1370,r:220},{x:75,z:1700,r:170},
+    ...(stage.slalom?[{x:-55,z:2690,r:210},{x:-25,z:3020,r:270},{x:70,z:3300,r:205}]:[])
   ] : []
   const friend = {x:alternate.x+35,z:alternate.z+120,h:alternate.h}
   return {
     platforms, start, bells, glow, hazards, currents, friend, checkpoint:{x:0,z:1970},
-    gateZ:stage.trial&&!stage.slalom ? 1140 : stage.route==='vault' ? 1890 : 2160,
-    finish:stage.trial&&!stage.slalom ? {x:0,z:1290} : {x:0,z:2480},
+    gateZ:stage.slalom?3570:stage.trial&&!stage.slalom ? 1140 : stage.route==='vault' ? 1890 : 2160,
+    finish:stage.slalom?{x:0,z:3730,h:30}:stage.trial&&!stage.slalom ? {x:0,z:1290} : {x:0,z:2480},
     skillPost:stage.trial||stage.route==='relay'?null:{x:135,z:535,h:0,kind:stage.ability},
     formPost:['canopy','air','return'].includes(stage.route) ? {x:-130,z:550,h:0,form:stage.route==='canopy'?'spring':'sail'} : null,
     enemies:stage.trial||stage.route==='relay'?[]:[

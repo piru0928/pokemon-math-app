@@ -1,4 +1,4 @@
-import {abilities, heroes, makeMap, wardens} from './world.js'
+import {abilities, heroes, makeMap, wardens} from './world.js?v=4'
 
 const length = (x,z)=>Math.hypot(x,z)
 const distance = (a,b)=>length(a.x-b.x,a.z-b.z)
@@ -183,7 +183,7 @@ function advanceHero(run,p,i,input,dt){
   }
   if(input.attack||input.tap)p.charge+=dt
   if((p.attack&&!input.attack||input.tap)&&!p.cooldown){
-    fire(run,p,p.charge);p.charge=0
+    fire(run,p,input.charged?.31:p.charge);p.charge=0
   }
   if(!input.attack&&!input.tap)p.charge=0
   p.attack=input.attack
@@ -262,7 +262,7 @@ function advanceHero(run,p,i,input,dt){
   if(input.interact&&canInspect(p,skillPost)){
     p.power=skillPost.kind;run.emit('change',abilities[p.power].name+'を まなんだ！')
   }
-  if(!run.checkpoint&&p.z>=1980&&p.grounded&&!run.stage.trial){
+  if(!run.checkpoint&&p.z>=1980&&p.grounded&&(!run.stage.trial||run.stage.slalom)){
     run.checkpoint=true
     for(const player of run.players)player.hp=Math.max(player.hp,3)
     run.emit('save','チェックポイント')

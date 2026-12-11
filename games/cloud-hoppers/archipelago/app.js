@@ -1,6 +1,6 @@
-import {abilities, heroes, regions, stages, trials} from './world.js?v=1'
-import {createRun, advance, partyChange, runSave, gatesOpen, canHelp, canInspect} from './engine.js?v=3'
-import {makeView} from './view.js?v=3'
+import {abilities, heroes, regions, stages, trials} from './world.js?v=4'
+import {createRun, advance, partyChange, runSave, gatesOpen, canHelp, canInspect} from './engine.js?v=4'
+import {makeView} from './view.js?v=4'
 import {playMusic, pauseMusic, playEffect, soundEnabled, toggleSound, unlockSound} from './sound.js?v=1'
 
 const $=id=>document.getElementById(id)
@@ -24,6 +24,7 @@ const hasCleared=id=>Boolean(save.cleared[id])
 const people=()=>Object.keys(save.rescues).length
 const tabs=Object.entries(labels)
 const touch=new Map(),keys=new Set(),queued=new Map()
+const flicks=new Map()
 let gamepadBack=[],padNodes=[],skillNames=[]
 
 function viewport(){
@@ -102,7 +103,7 @@ function changeSetting(field,value){
 }
 
 function helpLine(){
-  return node('p','丸をなぞってうごく。「ふわっ」でジャンプ。「わざ」で風を飛ばす。')
+  return node('p','画面をなぞって移動。タップで風やしらべる。「ふわっ」でジャンプ。')
 }
 function advancedSettings(heading,...contents){
   const details=node('details')
@@ -202,10 +203,11 @@ function renderTown(){
       body.append(facility(stage.name,[...findings,track.clean?'ノーダメージ ✓':'ノーダメージ ＋','記録 '+formatTime(save.scores[stage.id])].join('　')))
     }
   }else{
-    body.append(facility('あそびかた','わざは、はなすと風が出る。長押しすると風をためられるよ。',helpLine()),facility('なんにんで あそぶ？','2人以上なら横向きが見やすいよ。',teamSettings()))
+    body.append(facility('あそびかた','その場で少し長押ししてから離すと、強い風が出るよ。',helpLine()),facility('なんにんで あそぶ？','2人以上なら横向きが見やすいよ。',teamSettings()))
     const settings=node('div','','settings')
     settings.append(
       select('むずかしさ',[[0,'いつも'],[1,'ゆっくり']],Number(save.easy),value=>changeSetting('easy',Boolean(Number(value)))),
+      select('タッチの操作',[[0,'画面をなぞる'],[1,'丸とボタン']],Number(Boolean(save.buttons)),value=>changeSetting('buttons',Boolean(Number(value)))),
       select('ひかり・点滅',[[0,'いつも'],[1,'ひかえめ']],Number(save.lessMotion),value=>changeSetting('lessMotion',Boolean(Number(value)))),
       button(soundEnabled()?'おと　ON':'おと　OFF',()=>{toggleSound();renderTown()})
     )
@@ -232,6 +234,8 @@ const gestureControls=[['move','うごく'],['jump','ふわっ'],['attack','わ�
 
 function renderPads(){
   const root=$('pads')
+  $('view').dataset.party=String(run.players.length)
+  $('view').classList.toggle('gesture-mode',!save.buttons)
   root.dataset.count=String(run.players.length);root.style.setProperty('--party',run.players.length)
   padNodes=[];skillNames=[]
   root.replaceChildren(...run.players.map((p,index)=>{
@@ -239,9 +243,11 @@ function renderPads(){
     block.style.setProperty('--hero',p.hero.wing)
     block.dataset.flip=Boolean(save.flip[index])
     block.append(node('div',(index+1)+'P '+p.hero.name,'pad-tag'))
+    if(!save.buttons)block.classList.add('swipe-pad')
     const move=node('div','','directions')
     const skills=node('div','','actions')
     for(const [key,label] of gestureControls){
+      if(!save.buttons&&key!=='jump')continue
       const element=button(label,null)
       element.dataset.control=key;element.dataset.player=index
       element.setAttribute('aria-label',(index+1)+'人目 '+label)
@@ -259,7 +265,9 @@ function renderPads(){
       }
       padNodes.push(element)
     }
-    block.append(move,skills)
+    if(!save.buttons)block.append(node('span','','gesture-label'))
+    else block.append(move)
+    block.append(skills)
     return block
   }))
 }
@@ -272,7 +280,7 @@ const actions=['up','left','down','right','jump','attack','guard','interact']
 const codes=new Set(bindings.flat())
 const enqueue=(i,key)=>{if(!queued.has(i))queued.set(i,new Set());queued.get(i).add(key)}
 function clearInput(){
-  keys.clear();touch.clear();queued.clear();gamepadBack=[]
+  keys.clear();touch.clear();flicks.clear();queued.clear();gamepadBack=[]
   padNodes.forEach(element=>{
     element.classList.remove('is-down')
     if(element.dataset.control==='move')element.firstElementChild.style.transform=''
@@ -334,6 +342,47 @@ addEventListener('keydown',event=>{
   })
 })
 addEventListener('keyup',event=>keys.delete(event.code))
+const surface=$('scene')
+surface.addEventListener('pointerdown',event=>{
+  if(!run||run.pause||run.finished||save.buttons||event.button!==0)return
+  event.preventDefault()
+  const box=surface.getBoundingClientRect()
+  const horizontal=matchMedia('(orientation: landscape)').matches
+  const fraction=horizontal?(event.clientX-box.left)/box.width:(event.clientY-box.top)/box.height
+  const i=Math.max(0,Math.min(run.players.length-1,Math.floor(fraction*run.players.length)))
+  if([...touch.values()].some(flag=>flag.key==='surface'&&flag.i===i))return
+  touch.set(event.pointerId,{i,key:'surface',originX:event.clientX,originY:event.clientY,x:0,z:0,moved:false,start:performance.now()})
+  surface.setPointerCapture(event.pointerId)
+})
+function updateSurface(flag,event){
+  const x=event.clientX-flag.originX,z=flag.originY-event.clientY
+  const distance=Math.hypot(x,z)
+  if(distance>=10)flag.moved=true
+  if(flag.moved){
+    const scale=Math.max(38,distance)
+    flag.x=x/scale;flag.z=z/scale
+  }
+}
+surface.addEventListener('pointermove',event=>{
+  const flag=touch.get(event.pointerId)
+  if(flag?.key==='surface')updateSurface(flag,event)
+})
+for(const type of ['pointerup','pointercancel','lostpointercapture']){
+  surface.addEventListener(type,event=>{
+    const flag=touch.get(event.pointerId)
+    if(flag?.key!=='surface')return
+    touch.delete(event.pointerId)
+    if(type!=='pointerup'||!run||run.pause)return
+    updateSurface(flag,event)
+    const duration=performance.now()-flag.start
+    if(flag.moved){
+      if(duration<155)flicks.set(flag.i,{x:flag.x,z:flag.z,until:performance.now()+105})
+    }else{
+      const action=describeAction(flag.i)
+      enqueue(flag.i,action!=='わざ'?'interact':duration>320?'charged':'tap')
+    }
+  })
+}
 function describeAction(i){
   const player=run.players[i]
   if(canHelp(run,player))return 'たすける'
@@ -346,7 +395,10 @@ function getInputs(){
   return run.players.map((_,index)=>{
     const pad=controllers[index]
     const held=key=>keys.has(bindings[index][actions.indexOf(key)])||flags.some(flag=>flag.i===index&&flag.key===key)
-    const stickTouch=flags.find(flag=>flag.i===index&&flag.key==='move')
+    const gesture=flags.find(flag=>flag.i===index&&flag.key==='surface')
+    const flick=flicks.get(index)
+    if(flick&&flick.until<=performance.now())flicks.delete(index)
+    const stickTouch=gesture??flags.find(flag=>flag.i===index&&flag.key==='move')??flicks.get(index)
     const extra=queued.get(index)??new Set()
     const press=buttonId=>Boolean(pad?.buttons[buttonId]?.pressed)
     const stick=(direction)=>Math.abs(pad?.axes[direction]??0)>.20?pad.axes[direction]:0
@@ -362,8 +414,8 @@ function getInputs(){
       x:Number(held('right')||press(15))-Number(held('left')||press(14))+stick(0)+(stickTouch?.x??0),
       z:Number(held('up')||press(12))-Number(held('down')||press(13))-stick(1)+(stickTouch?.z??0),
       jump:extra.has('jump')||(now[0]&&!last[0]),holdJump:held('jump')||now[0],
-      attack:held('attack')||press(1),tap:extra.has('tap'),
-      guard:held('guard')||press(2)||(held('attack')&&run.players[index].charge>.29),interact:extra.has('interact')||(now[1]&&!last[1])
+      attack:held('attack')||press(1),tap:extra.has('tap')||extra.has('charged'),charged:extra.has('charged'),
+      guard:held('guard')||press(2)||Boolean(gesture&&!gesture.moved&&performance.now()-gesture.start>320)||(held('attack')&&run.players[index].charge>.29),interact:extra.has('interact')||(now[1]&&!last[1])
     }
   })
 }
@@ -373,8 +425,8 @@ function start(stage,resume){
   run=createRun(stage,save.party,save,resume,onEvent)
   view.reset(run.players[0].x,run.players[0].z)
   finishAt=0;lastHud='';clearInput();show('play');window.scrollTo(0,0)
-  $('overlay').hidden=true;renderPads();updateHud()
-  showFeedback(stage.id==='mill'&&!hasCleared('mill')?'丸でうごく · ふわっで跳ぶ · わざで風':stage.intro??(stage.slalom?'帆で気流に乗って、空の光を3つ集めよう。':abilities[stage.ability].description),4)
+  $('overlay').hidden=true;$('view').dataset.party=save.party.length;renderPads();updateHud()
+  showFeedback(stage.id==='mill'&&!hasCleared('mill')?(save.buttons?'丸でうごく · ふわっで跳ぶ · わざで風':'なぞって移動 · タップで風 · ふわっでジャンプ'):stage.intro??(stage.slalom?'帆でふたつの谷を渡り、空の光を6つ集めよう。':abilities[stage.ability].description),4)
   playMusic(stage.region)
   changeSetting('resume',runSave(run))
 }
@@ -403,7 +455,12 @@ function updateHud(){
   }
   run.players.forEach((p,i)=>{
     const entry=skillNames[i]
-    if(!entry)return
+    if(!entry){
+      const label=$('pads').children[i]?.querySelector('.gesture-label')
+      const action=describeAction(i)
+      if(label)label.textContent=action==='わざ'?'タップ · '+abilities[p.power].name:'タップ · '+action
+      return
+    }
     const action=describeAction(i)
     entry.text.nodeValue=action
     entry.ability.textContent=action==='わざ'?abilities[p.power].name:''

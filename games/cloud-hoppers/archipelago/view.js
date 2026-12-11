@@ -1,5 +1,5 @@
-import {abilities, regions} from './world.js'
-import {gatesOpen, floorBelow, canInspect} from './engine.js?v=3'
+import {abilities, regions} from './world.js?v=4'
+import {gatesOpen, floorBelow, canInspect} from './engine.js?v=4'
 
 export function makeView(canvas){
   const ctx=canvas.getContext('2d',{alpha:false})
@@ -239,7 +239,7 @@ export function makeView(canvas){
         caption('しらべる',q.x,q.y-68*q.s,13)
       }
     })
-    if(!run.stage.trial)add(run.map.checkpoint.z,()=>point(run.map.checkpoint,'checkpoint',time,run.checkpoint))
+    if(!run.stage.trial||run.stage.slalom)add(run.map.checkpoint.z,()=>point(run.map.checkpoint,'checkpoint',time,run.checkpoint))
     const goal=run.map.finish
     if(gatesOpen(run)&&!run.boss?.health)add(goal.z,()=>point(goal,'door',time,true))
     if(!gatesOpen(run))add(run.map.gateZ,()=>point({x:0,z:run.map.gateZ},'door',time,false))

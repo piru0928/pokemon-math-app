@@ -115,3 +115,15 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
  #pads:not([data-count="1"]) .compact-pad[data-flip=true]{grid-template-columns:52px minmax(90px,1.35fr) minmax(52px,1fr)}
  #pads:not([data-count="1"]) .compact-pad .pad-tag{grid-column:auto;font-size:.62rem}
 }
+#pads .swipe-pad,#pads .swipe-pad[data-flip=true]{grid-template-columns:minmax(0,1fr) minmax(58px,auto);gap:3px 8px}
+#pads .swipe-pad[data-flip=true] .actions{grid-column:1;grid-row:2}
+#pads .swipe-pad[data-flip=true] .gesture-label{grid-column:2;grid-row:2}
+#pads .swipe-pad .actions{grid-template-columns:1fr}
+#pads .swipe-pad .gesture-label{font-size:.74rem;line-height:1.2}
+#pads .swipe-pad .pad-tag{grid-column:1/-1}
+#view.gesture-mode:not([data-party="1"])::after{content:"";position:absolute;pointer-events:none;inset:0;background:linear-gradient(to right,transparent calc(50% - .5px),#f5fff298 50%,transparent calc(50% + .5px))}
+#view.gesture-mode[data-party="3"]::after{background:linear-gradient(to right,transparent 33%,#f5fff298 33.3%,transparent 33.6%,transparent 66.3%,#f5fff298 66.6%,transparent 66.9%)}
+@media(orientation:portrait){
+ #view.gesture-mode:not([data-party="1"])::after{background:linear-gradient(to bottom,transparent calc(50% - .5px),#f5fff298 50%,transparent calc(50% + .5px))}
+ #view.gesture-mode[data-party="3"]::after{background:linear-gradient(to bottom,transparent 33%,#f5fff298 33.3%,transparent 33.6%,transparent 66.3%,#f5fff298 66.6%,transparent 66.9%)}
+}
