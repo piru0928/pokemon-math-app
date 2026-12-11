@@ -1,6 +1,6 @@
 import {abilities, heroes, regions, stages, trials} from './world.js?v=1'
-import {createRun, advance, partyChange, runSave, gatesOpen} from './engine.js?v=2'
-import {makeView} from './view.js?v=2'
+import {createRun, advance, partyChange, runSave, gatesOpen, canHelp, canInspect} from './engine.js?v=3'
+import {makeView} from './view.js?v=3'
 import {playMusic, pauseMusic, playEffect, soundEnabled, toggleSound, unlockSound} from './sound.js?v=1'
 
 const $=id=>document.getElementById(id)
@@ -101,6 +101,14 @@ function changeSetting(field,value){
   save[field]=value;persist()
 }
 
+function helpLine(){
+  return node('p','丸をなぞってうごく。「ふわっ」でジャンプ。「わざ」で風を飛ばす。')
+}
+function advancedSettings(heading,...contents){
+  const details=node('details')
+  details.append(node('summary',heading),...contents)
+  return details
+}
 function teamSettings(live=false){
   const area=node('div','','settings')
   area.append(select('人数',[[1,'1人'],[2,'2人'],[3,'3人']],save.party.length,value=>{
@@ -194,15 +202,15 @@ function renderTown(){
       body.append(facility(stage.name,[...findings,track.clean?'ノーダメージ ✓':'ノーダメージ ＋','記録 '+formatTime(save.scores[stage.id])].join('　')))
     }
   }else{
-    body.append(facility('スマホとゲームパッド','スマホは横向きで広く見えるよ。コントローラーは人数分つなげるよ。',teamSettings()))
+    body.append(facility('あそびかた','わざは、はなすと風が出る。長押しすると風をためられるよ。',helpLine()),facility('なんにんで あそぶ？','2人以上なら横向きが見やすいよ。',teamSettings()))
     const settings=node('div','','settings')
     settings.append(
       select('むずかしさ',[[0,'いつも'],[1,'ゆっくり']],Number(save.easy),value=>changeSetting('easy',Boolean(Number(value)))),
       select('ひかり・点滅',[[0,'いつも'],[1,'ひかえめ']],Number(save.lessMotion),value=>changeSetting('lessMotion',Boolean(Number(value)))),
       button(soundEnabled()?'おと　ON':'おと　OFF',()=>{toggleSound();renderTown()})
     )
-    body.append(facility('操作の案内','「わざ」は離すと風が出る。少し押しつづけると、強く遠くまで飛ぶ。まもるは押している間だけ。',settings))
-    body.append(facility('キーボード','1P 矢印／Z ジャンプ／X わざ／C まもる／V しらべる。2P WASD／F／G／H／R。3P IJKL／N／M／,／O。'))
+    body.append(advancedSettings('音・むずかしさ・光の設定',settings))
+    body.append(advancedSettings('キーボード・ゲームパッド',node('p','1P 矢印 / Z / X / C / V。2P WASD / F / G / H / R。3P IJKL / N / M / , / O。'),node('p','ゲームパッドは人数分つないでね。')))
   }
 }
 
@@ -220,49 +228,55 @@ function onEvent(kind,message){
   }
 }
 
-const padGroups=[
-  [['up','↑','おく'],['left','←','ひだり'],['down','↓','てまえ'],['right','→','みぎ']],
-  [['jump','ふわっ','ジャンプ'],['attack','わざ','わざ'],['guard','まもる','まもる'],['interact','しらべる','しらべる']]
-]
+const gestureControls=[['move','うごく'],['jump','ふわっ'],['attack','わざ']]
 
 function renderPads(){
   const root=$('pads')
   root.dataset.count=String(run.players.length);root.style.setProperty('--party',run.players.length)
   padNodes=[];skillNames=[]
   root.replaceChildren(...run.players.map((p,index)=>{
-    const block=node('div','','pad')
+    const block=node('div','','pad compact-pad')
     block.style.setProperty('--hero',p.hero.wing)
     block.dataset.flip=Boolean(save.flip[index])
     block.append(node('div',(index+1)+'P '+p.hero.name,'pad-tag'))
-    for(const [part,controls] of padGroups.entries()){
-      const group=node('div','',part?'actions':'directions')
-      for(const [key,text,label] of controls){
-        const element=button(text,null)
-        element.dataset.control=key;element.dataset.player=index
-        element.setAttribute('aria-label',(index+1)+'人目 '+label)
+    const move=node('div','','directions')
+    const skills=node('div','','actions')
+    for(const [key,label] of gestureControls){
+      const element=button(label,null)
+      element.dataset.control=key;element.dataset.player=index
+      element.setAttribute('aria-label',(index+1)+'人目 '+label)
+      if(key==='move'){
+        element.textContent=''
+        element.append(node('span','✣','stick-thumb'))
+        move.append(element)
+      }else{
+        skills.append(element)
         if(key==='attack'){
+          const text=element.firstChild
           const ability=node('small','','attack-label')
-          element.append(ability);skillNames[index]=ability
+          element.append(ability);skillNames[index]={text,ability}
         }
-        padNodes.push(element);group.append(element)
       }
-      block.append(group)
+      padNodes.push(element)
     }
+    block.append(move,skills)
     return block
   }))
 }
-
 const bindings=[
   ['ArrowUp','ArrowLeft','ArrowDown','ArrowRight','KeyZ','KeyX','KeyC','KeyV'],
   ['KeyW','KeyA','KeyS','KeyD','KeyF','KeyG','KeyH','KeyR'],
   ['KeyI','KeyJ','KeyK','KeyL','KeyN','KeyM','Comma','KeyO']
 ]
-const actions=padGroups.flat().map(([key])=>key)
+const actions=['up','left','down','right','jump','attack','guard','interact']
 const codes=new Set(bindings.flat())
 const enqueue=(i,key)=>{if(!queued.has(i))queued.set(i,new Set());queued.get(i).add(key)}
 function clearInput(){
   keys.clear();touch.clear();queued.clear();gamepadBack=[]
-  padNodes.forEach(element=>element.classList.remove('is-down'))
+  padNodes.forEach(element=>{
+    element.classList.remove('is-down')
+    if(element.dataset.control==='move')element.firstElementChild.style.transform=''
+  })
   run?.players.forEach(player=>{player.attack=false;player.charge=0})
 }
 function findControl(e){
@@ -273,15 +287,27 @@ $('pads').addEventListener('pointerdown',event=>{
   if(!control||event.button!==0||run?.pause)return
   event.preventDefault()
   const i=Number(control.dataset.player),key=control.dataset.control
-  touch.set(event.pointerId,{i,key,seen:false})
+  const use=key==='attack'&&describeAction(i)!=='わざ'
+  const activation={i,key:use?'interact':key,seen:false,x:0,z:0,control}
+  touch.set(event.pointerId,activation)
+  if(key==='move')steer(activation,event)
+  if(use)enqueue(i,'interact')
   $('pads').setPointerCapture(event.pointerId)
   if(key==='jump'||key==='interact')enqueue(i,key)
 })
+function steer(activation,event){
+  const box=activation.control.getBoundingClientRect()
+  const x=(event.clientX-box.left-box.width/2)/(box.width*.37)
+  const z=(box.top+box.height/2-event.clientY)/(box.height*.37)
+  const strength=Math.hypot(x,z)
+  activation.x=strength>.16?x/Math.max(1,strength):0
+  activation.z=strength>.16?z/Math.max(1,strength):0
+  const thumb=activation.control.firstElementChild
+  thumb.style.transform='translate('+activation.x*15+'px,'+-activation.z*15+'px)'
+}
 $('pads').addEventListener('pointermove',event=>{
   const activation=touch.get(event.pointerId)
-  if(!activation||!actions.slice(0,4).includes(activation.key))return
-  const slot=document.elementFromPoint(event.clientX,event.clientY)?.closest('[data-control]')
-  if(slot&&Number(slot.dataset.player)===activation.i&&actions.slice(0,4).includes(slot.dataset.control))activation.key=slot.dataset.control
+  if(activation?.key==='move')steer(activation,event)
 })
 for(const name of ['pointerup','pointercancel','lostpointercapture']){
   $('pads').addEventListener(name,event=>{
@@ -291,6 +317,7 @@ for(const name of ['pointerup','pointercancel','lostpointercapture']){
     if(name!=='pointerup'&&activation.key==='attack'&&run?.players[activation.i]){
       const p=run.players[activation.i];p.attack=false;p.charge=0
     }
+    if(activation.key==='move')activation.control.firstElementChild.style.transform=''
     touch.delete(event.pointerId)
   })
 }
@@ -307,12 +334,19 @@ addEventListener('keydown',event=>{
   })
 })
 addEventListener('keyup',event=>keys.delete(event.code))
+function describeAction(i){
+  const player=run.players[i]
+  if(canHelp(run,player))return 'たすける'
+  if(canInspect(player,run.map.skillPost)&&player.power!==run.map.skillPost.kind)return 'しらべる'
+  return 'わざ'
+}
 function getInputs(){
   const controllers=Array.from(navigator.getGamepads?.()??[]).filter(Boolean)
   const flags=[...touch.values()]
   return run.players.map((_,index)=>{
     const pad=controllers[index]
     const held=key=>keys.has(bindings[index][actions.indexOf(key)])||flags.some(flag=>flag.i===index&&flag.key===key)
+    const stickTouch=flags.find(flag=>flag.i===index&&flag.key==='move')
     const extra=queued.get(index)??new Set()
     const press=buttonId=>Boolean(pad?.buttons[buttonId]?.pressed)
     const stick=(direction)=>Math.abs(pad?.axes[direction]??0)>.20?pad.axes[direction]:0
@@ -325,11 +359,11 @@ function getInputs(){
     }
     queued.delete(index)
     return {
-      x:Number(held('right')||press(15))-Number(held('left')||press(14))+stick(0),
-      z:Number(held('up')||press(12))-Number(held('down')||press(13))-stick(1),
+      x:Number(held('right')||press(15))-Number(held('left')||press(14))+stick(0)+(stickTouch?.x??0),
+      z:Number(held('up')||press(12))-Number(held('down')||press(13))-stick(1)+(stickTouch?.z??0),
       jump:extra.has('jump')||(now[0]&&!last[0]),holdJump:held('jump')||now[0],
       attack:held('attack')||press(1),tap:extra.has('tap'),
-      guard:held('guard')||press(2),interact:extra.has('interact')||(now[1]&&!last[1])
+      guard:held('guard')||press(2)||(held('attack')&&run.players[index].charge>.29),interact:extra.has('interact')||(now[1]&&!last[1])
     }
   })
 }
@@ -340,7 +374,7 @@ function start(stage,resume){
   view.reset(run.players[0].x,run.players[0].z)
   finishAt=0;lastHud='';clearInput();show('play');window.scrollTo(0,0)
   $('overlay').hidden=true;renderPads();updateHud()
-  showFeedback(stage.intro??(stage.slalom?'帆で気流に乗って、空の光を3つ集めよう。':abilities[stage.ability].description),4)
+  showFeedback(stage.id==='mill'&&!hasCleared('mill')?'丸でうごく · ふわっで跳ぶ · わざで風':stage.intro??(stage.slalom?'帆で気流に乗って、空の光を3つ集めよう。':abilities[stage.ability].description),4)
   playMusic(stage.region)
   changeSetting('resume',runSave(run))
 }
@@ -367,7 +401,14 @@ function updateHud(){
     const control=button('Ⅱ',()=>pausePanel());control.id='pause';control.setAttribute('aria-label','ポーズ')
     hud.append(control)
   }
-  run.players.forEach((p,i)=>{if(skillNames[i])skillNames[i].textContent=abilities[p.power].name})
+  run.players.forEach((p,i)=>{
+    const entry=skillNames[i]
+    if(!entry)return
+    const action=describeAction(i)
+    entry.text.nodeValue=action
+    entry.ability.textContent=action==='わざ'?abilities[p.power].name:''
+    entry.ability.parentElement.setAttribute('aria-label',(i+1)+'人目 '+action)
+  })
 }
 
 function dialog(title,...items){
@@ -391,7 +432,7 @@ function pausePanel(keepSettings=false){
     persist();playEffect('coin');resumeRun()
   })
   lunch.hidden=!save.lunch
-  dialog('ひとやすみ',node('p','風で仕掛けを動かそう。技はボタンをはなすと出るよ。'),
+  dialog('ひとやすみ',helpLine(),
     button('つづける',resumeRun,'primary'),sound,lunch,
     button('工房へもどる',()=>{changeSetting('resume',runSave(run));goTown()}),settings)
 }

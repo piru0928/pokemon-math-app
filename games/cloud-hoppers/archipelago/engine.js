@@ -132,7 +132,7 @@ function hurt(run,p,origin){
   if(p.hp<=0){
     if(run.players.length>1&&run.players.some(other=>other!==p&&other.hp>0)){
       p.down=3
-      run.emit('hurt',p.hero.name+'の近くで「まもる」と助けられる！')
+      run.emit('hurt',p.hero.name+'に近づいて「たすける」！')
     }else resetPlayer(run,p,true)
   }
 }
@@ -150,6 +150,8 @@ export function floorBelow(run,p){
 }
 
 export const canInspect=(player,post)=>Boolean(post&&near(player,post,112))
+
+export const canHelp=(run,player)=>run.players.some(other=>other!==player&&other.down&&near(player,other,105))
 
 function advanceHero(run,p,i,input,dt){
   if(p.down){
@@ -249,6 +251,12 @@ function advanceHero(run,p,i,input,dt){
       run.emit('change',abilities[p.power].name+'を うつしとった！')
       burst(run,p.x,p.z,p.y+27,abilities[p.power].color,18)
     }
+  }
+  if(input.interact&&canHelp(run,p)){
+    const other=run.players.find(other=>other!==p&&other.down&&near(p,other,105))
+    other.hp=3;other.down=0;other.stun=1
+    run.emit('rescue',other.hero.name+'を助けた！')
+    return
   }
   const skillPost=run.map.skillPost
   if(input.interact&&canInspect(p,skillPost)){

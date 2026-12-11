@@ -1,5 +1,5 @@
 import {abilities, regions} from './world.js'
-import {gatesOpen, floorBelow, canInspect} from './engine.js?v=2'
+import {gatesOpen, floorBelow, canInspect} from './engine.js?v=3'
 
 export function makeView(canvas){
   const ctx=canvas.getContext('2d',{alpha:false})
@@ -234,7 +234,7 @@ export function makeView(canvas){
     if(!run.stage.optional&&!run.stage.trial&&!run.rescued)add(run.map.friend.z,()=>point(run.map.friend,'friend',time))
     for(const [item,type] of [[run.map.skillPost,'post'],[run.map.formPost,'form']])if(item)add(item.z,()=>{
       point(item,type,time)
-      if(type==='post'&&run.players.some(player=>canInspect(player,item))){
+      if(type==='post'&&run.players.some(player=>canInspect(player,item)&&player.power!==item.kind)){
         const q=project(item.x,item.z,item.h)
         caption('しらべる',q.x,q.y-68*q.s,13)
       }

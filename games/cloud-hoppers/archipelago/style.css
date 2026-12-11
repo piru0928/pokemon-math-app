@@ -97,3 +97,21 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
   #pads:not([data-count="1"]) .directions{grid-template-columns:repeat(4,minmax(0,1fr))}
   #pads:not([data-count="1"]) .directions button[data-control]{grid-area:auto}
 }
+/* One analog direction pad and two actions per player. */
+#pads .compact-pad{grid-template-columns:minmax(52px,1fr) minmax(90px,1.35fr);align-items:center;padding:5px}
+#pads .compact-pad[data-flip=true]{grid-template-columns:minmax(90px,1.35fr) minmax(52px,1fr)}
+#pads .compact-pad .pad-tag{grid-column:1/-1;writing-mode:horizontal-tb}
+#pads .compact-pad .directions{display:flex;justify-content:center}
+#pads .compact-pad .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#pads .compact-pad button{min-height:48px}
+#pads .compact-pad button[data-control="move"]{width:72px;height:72px;max-width:100%;border-radius:50%;display:grid;place-items:center;background:#153c48;border:2px solid #a3c5bc;touch-action:none}
+.stick-thumb{pointer-events:none;display:grid;place-items:center;border-radius:50%;width:35px;height:35px;background:#d5e8d9;color:#22434b;font-size:19px;box-shadow:0 3px #335c66}
+#town-body details{margin:12px 0;padding:10px;border-radius:12px;background:#f9fbea}
+@media(orientation:landscape),(max-width:620px){
+ #pads:not([data-count="1"]) .compact-pad button[data-control="move"]{width:57px;height:57px}
+}
+@media(orientation:portrait) and (max-width:620px){
+ #pads:not([data-count="1"]) .compact-pad{grid-template-columns:52px minmax(52px,1fr) minmax(90px,1.35fr);padding:2px 5px}
+ #pads:not([data-count="1"]) .compact-pad[data-flip=true]{grid-template-columns:52px minmax(90px,1.35fr) minmax(52px,1fr)}
+ #pads:not([data-count="1"]) .compact-pad .pad-tag{grid-column:auto;font-size:.62rem}
+}
