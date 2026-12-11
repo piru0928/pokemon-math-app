@@ -1,9 +1,9 @@
-import {abilities, regions} from './world.js?v=6'
-import {gatesOpen, floorBelow, canInspect} from './engine.js?v=6'
+import {abilities, regions} from './world.js?v=7'
+import {gatesOpen, floorBelow, canInspect} from './engine.js?v=7'
 
 export function makeView(canvas){
   const ctx=canvas.getContext('2d',{alpha:false})
-  let width=0,height=0,ratio=1,cameraX=0,cameraZ=0,cameraZoom=1,cameraLift=0
+  let width=0,height=0,ratio=1,cameraX=0,cameraZ=0,cameraZoom=1,cameraLift=0,cameraYaw=0,cameraPitch=.52
   const sizeObserver=new ResizeObserver(()=>{
     const box=canvas.getBoundingClientRect()
     ratio=Math.min(devicePixelRatio||1,1.65)
@@ -13,10 +13,13 @@ export function makeView(canvas){
   sizeObserver.observe(canvas)
 
   function project(x,z,y=0){
-    const depth=z-cameraZ
+    const dx=x-cameraX,dz=z-cameraZ
+    const c=Math.cos(cameraYaw),s=Math.sin(cameraYaw)
+    const depth=dz*c+dx*s
+    const horizontal=dx*c-dz*s
     const size=Math.min(1.85,900/Math.max(490,900+depth))
     const unit=Math.min(width/510,height/390)*size*cameraZoom
-    return {x:width*.5+(x-cameraX)*unit,y:height*.75-(depth*.52+y-cameraLift)*unit,s:unit}
+    return {x:width*.5+horizontal*unit,y:height*.75-(depth*cameraPitch+y-cameraLift)*unit,s:unit}
   }
 
   function oval(x,y,w,h,color,angle=0){
@@ -218,6 +221,11 @@ export function makeView(canvas){
     const targetZ=bearing.z-(boss?120:93)
     const heightLead=Math.max(...run.players.map(p=>p.y))
     const smoothing=run.settings.lessMotion ? .15 : .055
+    const chosen=run.settings.cameraAngle??0
+    const entrance=run.time<4&&!run.settings.lessMotion ? [.09,-.13,.12,-.16][run.stage.region]*(1-run.time/4) : 0
+    cameraYaw+=(chosen+entrance-cameraYaw)*smoothing
+    const pitch=(run.settings.cameraHeight??.52)+(boss ? .035 : 0)
+    cameraPitch+=(pitch-cameraPitch)*smoothing
     cameraLift+=(Math.max(0,heightLead-95)*.62-cameraLift)*smoothing
     cameraZoom+=(Math.max(.64,1-spread/880-(boss ? .1 : 0))-cameraZoom)*smoothing
     cameraX+=(targetX-cameraX)*.09
@@ -236,7 +244,23 @@ export function makeView(canvas){
         drawMotif(q.x,q.y,q.s*4.3,theme,run.stage.region)
       })
     })
-    run.map.bells.forEach((item,i)=>add(item.z,()=>point(item,'bell',time,i<run.marks)))
+    run.map.bells.forEach((item,i)=>add(item.z,()=>{
+      const activated=i<run.marks
+      if(item.kind!=='wind'){
+        point(item,'bell',time,activated)
+        return
+      }
+      const q=project(item.x,item.z,item.h)
+      ctx.save();ctx.translate(q.x,q.y);ctx.scale(q.s,q.s)
+      ctx.fillStyle='#886555';ctx.fillRect(-9,-94,18,94)
+      ctx.translate(0,-95);ctx.rotate(time*(activated?5:.19))
+      for(let blade=0;blade<4;blade++){
+        ctx.rotate(Math.PI/2)
+        polygon([{x:7,y:-4},{x:60,y:-14},{x:52,y:10},{x:7,y:5}],activated?'#fff2a7':'#e8cf9d','#5c6960')
+      }
+      oval(0,0,11,11,'#bd865a')
+      ctx.restore()
+    }))
     run.map.pickups.forEach((item,i)=>{if(!run.collected.has(i))add(item.z,()=>point(item,'coin',time))})
     run.map.recoveries.forEach((item,i)=>{if(!run.recoveries.has(i))add(item.z,()=>point(item,'recovery',time))})
     run.map.glow.forEach((item,i)=>{if(!run.lights.has(i))add(item.z,()=>point(item,'glow',time))})
@@ -249,6 +273,20 @@ export function makeView(canvas){
       }
     })
     if(!run.stage.trial||run.stage.slalom)add(run.map.checkpoint.z,()=>point(run.map.checkpoint,'checkpoint',time,run.checkpoint))
+    if(run.cargo){
+      const cargo=run.cargo
+      add(cargo.target.z,()=>{
+        const q=project(cargo.target.x,cargo.target.z)
+        oval(q.x,q.y,41*q.s,17*q.s,'#ffde8f')
+      })
+      add(cargo.z,()=>{
+        const q=project(cargo.x,cargo.z)
+        const u=q.s
+        ctx.fillStyle='#ad6d51';ctx.fillRect(q.x-22*u,q.y-38*u,44*u,36*u)
+        ctx.fillStyle='#ffd994';ctx.fillRect(q.x-19*u,q.y-40*u,38*u,7*u)
+        ctx.fillStyle='#e5b083';ctx.fillRect(q.x-3*u,q.y-34*u,6*u,28*u)
+      })
+    }
     const goal=run.map.finish
     if(gatesOpen(run)&&!run.boss?.health)add(goal.z,()=>point(goal,'door',time,true))
     if(!gatesOpen(run))add(run.map.gateZ,()=>point({x:0,z:run.map.gateZ},'door',time,false))
@@ -299,5 +337,15 @@ export function makeView(canvas){
     run.players.forEach((p,i)=>add(p.z,()=>player(p,i,time,run.settings.lessMotion,floorBelow(run,p))))
     commands.sort((a,b)=>b.z-a.z).forEach(({paint})=>paint())
   }
-  return {draw,reset(x,z){cameraX=x;cameraZ=z-90;cameraZoom=1;cameraLift=0}}
+  return {
+    draw,
+    worldVector(x,z){
+      const c=Math.cos(cameraYaw),s=Math.sin(cameraYaw)
+      return {x:x*c+z*s,z:z*c-x*s}
+    },
+    reset(x,z,settings){
+      cameraX=x;cameraZ=z-90;cameraZoom=1;cameraLift=0
+      cameraYaw=settings.cameraAngle??0;cameraPitch=settings.cameraHeight??.52
+    }
+  }
 }

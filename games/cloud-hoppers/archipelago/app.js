@@ -1,6 +1,7 @@
-import {abilities, heroes, regions, stages, trials} from './world.js?v=6'
-import {createRun, advance, partyChange, runSave, gatesOpen, canHelp, canInspect} from './engine.js?v=6'
-import {makeView} from './view.js?v=6'
+import {createLink} from './link.js?v=7'
+import {abilities, heroes, regions, stages, trials} from './world.js?v=7'
+import {createRun, advance, partyChange, runSave, gatesOpen, canHelp, canInspect} from './engine.js?v=7'
+import {makeView} from './view.js?v=7'
 import {playMusic, pauseMusic, playEffect, soundEnabled, toggleSound, unlockSound} from './sound.js?v=1'
 
 const $=id=>document.getElementById(id)
@@ -25,6 +26,7 @@ const people=()=>Object.keys(save.rescues).length
 const tabs=Object.entries(labels)
 const touch=new Map(),keys=new Set(),queued=new Map()
 const flicks=new Map(), glideUntil=new Map()
+let hostLink, pairing, lastRemoteAction, nextRemoteSync=0
 let gamepadBack=[],padNodes=[],skillNames=[]
 
 function viewport(){
@@ -131,6 +133,70 @@ function teamSettings(live=false){
   return area
 }
 
+function cameraSettings(){
+  const settings=node('div','','settings')
+  function range(label,field,min,max,fallback){
+    const control=node('input')
+    control.type='range';control.min=min;control.max=max;control.step='.01'
+    control.value=save[field]??fallback
+    control.setAttribute('aria-label',label)
+    control.oninput=()=>changeSetting(field,Number(control.value))
+    const row=node('label',label);row.append(control)
+    return row
+  }
+  settings.append(range('左右の角度','cameraAngle',-.62,.62,0),range('見下ろす角度','cameraHeight',.34,.69,.52))
+  return advancedSettings('カメラの角度',settings)
+}
+
+function connectPanel(){
+  const panel=node('div','','pair-host')
+  const inviteLabel=node('label','招待コード')
+  const invite=node('textarea')
+  invite.readOnly=true;invite.rows=2;inviteLabel.append(invite)
+  const replyLabel=node('label','返事コード')
+  const reply=node('textarea');reply.rows=2;reply.maxLength=45000;replyLabel.append(reply)
+  const status=node('p',hostLink?.isOpen()?'2Pと接続中。':'同じ場所で、相手はホスト画面を見ながら操作します。')
+  status.setAttribute('role','status')
+  const partner=node('a','相手のスマホで「なかまパッド」を開く')
+  partner.href='controller.html?v=7';partner.target='_blank';partner.rel='noopener'
+  function arrival(state){
+    if(state==='connected'){
+      status.textContent='2Pがつながったよ。'
+      if(save.party.length===1){
+        changeSetting('party',[save.party[0],1])
+        if(run){partyChange(run,save.party);renderPads()}
+      }
+    }else status.textContent='接続が切れました。招待コードを作り直せます。'
+  }
+  const start=button('招待コードを作る',async()=>{
+    start.disabled=true
+    try{
+      hostLink?.close()
+      hostLink=createLink('host',arrival)
+      pairing=await hostLink.invite()
+      invite.value=pairing;status.textContent='招待コードを相手に送り、返事コードを受け取ってね。'
+    }catch{status.textContent='招待コードを作れませんでした。2台を同じWi-Fiにつなぎ、もう一度お試しください。'}
+    finally{start.disabled=false}
+  })
+  const copy=button('招待をコピー',async()=>{
+    try{await navigator.clipboard.writeText(invite.value);status.textContent='招待コードをコピーしたよ。'}
+    catch{invite.focus();invite.select()}
+  })
+  const apply=button('返事コードでつなぐ',async()=>{
+    try{
+      if(!hostLink)throw new Error('invite')
+      await hostLink.complete(reply.value);status.textContent='接続を待っています。'
+    }catch{status.textContent='先に招待を作り、相手の返事コードを貼りつけてください。'}
+  })
+  const drop=button('接続を切る',()=>{
+    hostLink?.close();hostLink=null;pairing=null;invite.value='';reply.value=''
+    status.textContent='接続を切りました。'
+  })
+  invite.value=pairing??''
+  panel.append(partner,start,inviteLabel,copy,replyLabel,apply,drop,status)
+  return advancedSettings('別のスマホを2Pにする',panel)
+}
+
 function lunchButton(){
   const buy=button(save.lunch?'おべんとう あり':'おべんとう 3✧',()=>{
     save.coins-=3;save.lunch=true;persist();renderTown();playEffect('coin')
@@ -212,6 +278,7 @@ function renderTown(){
       button(soundEnabled()?'おと　ON':'おと　OFF',()=>{toggleSound();renderTown()})
     )
     body.append(advancedSettings('音・むずかしさ・光の設定',settings))
+    body.append(cameraSettings(),connectPanel())
     body.append(advancedSettings('キーボード・ゲームパッド',node('p','1P 矢印 / Z / X / C / V。2P WASD / F / G / H / R。3P IJKL / N / M / , / O。'),node('p','ゲームパッドは人数分つないでね。')))
   }
 }
@@ -400,6 +467,10 @@ function getInputs(){
   const controllers=Array.from(navigator.getGamepads?.()??[]).filter(Boolean)
   const flags=[...touch.values()]
   return run.players.map((player,index)=>{
+    if(index===1&&hostLink?.isOpen()){
+      const input=hostLink.input()
+      return {...input,...view.worldVector(input.x,input.z)}
+    }
     const pad=controllers[index]
     const held=key=>keys.has(bindings[index][actions.indexOf(key)])||flags.some(flag=>flag.i===index&&flag.key===key)
     const gesture=flags.find(flag=>flag.i===index&&flag.key==='surface')
@@ -418,9 +489,12 @@ function getInputs(){
       if(Number(element.dataset.player)===index)element.classList.toggle('is-down',held(element.dataset.control))
     }
     queued.delete(index)
+    const x=Number(held('right')||press(15))-Number(held('left')||press(14))+stick(0)+(stickTouch?.x??0)
+    const z=Number(held('up')||press(12))-Number(held('down')||press(13))-stick(1)+(stickTouch?.z??0)
+    // Touch and analog sticks follow the view. Keyboard directions stay useful across camera angles.
+    const mapped=stickTouch||pad?view.worldVector(x,z):{x,z}
     return {
-      x:Number(held('right')||press(15))-Number(held('left')||press(14))+stick(0)+(stickTouch?.x??0),
-      z:Number(held('up')||press(12))-Number(held('down')||press(13))-stick(1)+(stickTouch?.z??0),
+      ...mapped,
       jump:extra.has('jump')||(now[0]&&!last[0]),holdJump:held('jump')||now[0]||(player.form==='sail'&&(glideUntil.get(index)??0)>performance.now()),
       attack:held('attack')||press(1),tap:extra.has('tap')||extra.has('charged'),charged:extra.has('charged'),
       guard:held('guard')||press(2)||Boolean(gesture&&!gesture.moved&&performance.now()-gesture.start>320)||(held('attack')&&run.players[index].charge>.29),interact:extra.has('interact')||(now[1]&&!last[1])
@@ -431,7 +505,7 @@ function getInputs(){
 function start(stage,resume){
   unlockSound()
   run=createRun(stage,save.party,save,resume,onEvent)
-  view.reset(run.players[0].x,run.players[0].z)
+  view.reset(run.players[0].x,run.players[0].z,save)
   finishAt=0;lastHud='';clearInput();show('play');window.scrollTo(0,0)
   $('overlay').hidden=true;$('view').dataset.party=save.party.length;renderPads();updateHud()
   showFeedback(stage.id==='mill'&&!hasCleared('mill')?(save.buttons?'丸でうごく · ふわっで跳ぶ · わざで風':'なぞって移動 · タップで風 · 上へはじいてジャンプ'):stage.intro??(stage.slalom?'帆でふたつの谷を渡り、空の光を6つ集めよう。':abilities[stage.ability].description),4)
@@ -443,13 +517,13 @@ function updateHud(){
   const hud=$('hud')
   const boss=run.boss
   const engaging=boss?.health&&run.players.some(player=>player.z>1980)
-  const trail=!gatesOpen(run)?run.map.glow.length?'光 '+run.lights.size+'/'+run.map.glow.length:'仕掛け '+run.marks+'/'+run.map.bells.length:'✧ '+run.coins
+  const trail=run.cargo&&!run.cargo.done?'荷物をはこぶ':!gatesOpen(run)?run.map.glow.length?'光 '+run.lights.size+'/'+run.map.glow.length:'仕掛け '+run.marks+'/'+run.map.bells.length:'✧ '+run.coins
   const hearts=run.players.map((p,i)=>(i+1)+'P '+('♥'.repeat(Math.max(0,p.hp))||'＋')).join('　')
-  const key=[run.stage.id,trail,hearts,engaging?boss.name:'',engaging?boss.health:''].join('|')
+  const key=[run.stage.id,trail,hearts,Boolean(hostLink?.isOpen()),engaging?boss.name:'',engaging?boss.health:''].join('|')
   if(key!==lastHud){
     lastHud=key
     const left=node('div','','hud-detail')
-    left.append(node('div',run.stage.name+'　'+trail,'hud-pill'),node('div',hearts,'hud-pill'))
+    left.append(node('div',run.stage.name+'　'+trail,'hud-pill'),node('div',hearts+(hostLink?.isOpen()?'　2P 接続中':''),'hud-pill'))
     hud.replaceChildren(left)
     if(engaging){
       const status=node('div',boss.name);status.id='boss-meter'
@@ -460,6 +534,12 @@ function updateHud(){
     }
     const control=button('Ⅱ',()=>pausePanel());control.id='pause';control.setAttribute('aria-label','ポーズ')
     hud.append(control)
+  }
+  if(hostLink?.isOpen()&&run.players[1]){
+    const action=describeAction(1)
+    if(action!==lastRemoteAction||performance.now()>=nextRemoteSync){
+      hostLink.send({action});lastRemoteAction=action;nextRemoteSync=performance.now()+700
+    }
   }
   run.players.forEach((p,i)=>{
     const entry=skillNames[i]
@@ -487,6 +567,7 @@ function dialog(title,...items){
 function pausePanel(keepSettings=false){
   if(!run||run.finished)return
   run.pause=true;clearInput();pauseMusic()
+  hostLink?.send({action:'まってね'})
   const settings=node('details')
   settings.open=keepSettings===true
   settings.append(node('summary','人数とボタン配置'),teamSettings(true))
@@ -499,7 +580,7 @@ function pausePanel(keepSettings=false){
   lunch.hidden=!save.lunch
   dialog('ひとやすみ',helpLine(),
     button('つづける',resumeRun,'primary'),sound,lunch,
-    button('工房へもどる',()=>{changeSetting('resume',runSave(run));goTown()}),settings)
+    button('工房へもどる',()=>{changeSetting('resume',runSave(run));goTown()}),settings,cameraSettings(),connectPanel())
 }
 
 function resumeRun(){
@@ -529,8 +610,11 @@ function finish(){
     newRecord?'あたらしい記録 '+formatTime(run.time):'タイム '+formatTime(run.time)
   const results=stage.optional?'記録を ずかんに残したよ。':stage.trial?(first?'◇ 強化のしるし +2':'腕だめしの記録を保存したよ'):
     '✧ '+run.coins+'/4　'+(run.rescued?'住人を助けた！':'住人は寄り道でさがせるよ')
-  dialog(stage.trial?'腕だめし クリア！':'コース クリア！',node('p',text),node('p',results),
-    button('工房へ',()=>goTown(),'primary'),button('もういちど',()=>start(stage)))
+  const next=stage.id==='beacon'?stages.find(item=>item.id==='vault'):
+    !stage.trial&&!stage.optional?stages[stages.indexOf(stage)+1]:null
+  const options=[button('工房へ',()=>goTown(),'primary'),button('もういちど',()=>start(stage))]
+  if(next)options.push(button(stage.id==='beacon'?'灯台のうら階段へ':'次のコースへ',()=>start(next)))
+  dialog(stage.trial?'腕だめし クリア！':'コース クリア！',node('p',text),node('p',results),...options)
 }
 
 addEventListener('blur',clearInput)
@@ -545,6 +629,7 @@ function tick(now){
   const elapsed=Math.min(.04,(now-previous)/1000||0)
   previous=now
   if(run){
+    if(run.pause)hostLink?.input()
     if(!run.pause){
       advance(run,getInputs(),elapsed)
       updateHud()

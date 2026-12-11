@@ -1,0 +1,27 @@
+<!doctype html><html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>そよかぜポポ　なかまパッド</title>
+<link rel="stylesheet" href="style.css?v=7"><script type="module" src="controller.js?v=7"></script>
+</head>
+<body><main class="town remote-town">
+<header class="town-head"><div><span>そよかぜポポ</span><h2>なかまパッド</h2></div></header>
+<section class="facility" id="pair">
+<h3>ホストとつなぐ</h3>
+<ol><li>ホストの招待コードを貼りつける。</li><li>できた返事コードをホストに送る。</li></ol>
+<label for="invite">招待コード</label><textarea id="invite" rows="3" maxlength="45000"></textarea>
+<button class="primary" id="pair-button">返事コードを作る</button>
+<label for="answer">返事コード</label><textarea id="answer" rows="3" readonly></textarea>
+<button id="copy-answer">コードをコピー</button>
+<p><a href="./">タイトルへ</a></p>
+</section>
+<section hidden id="remote-game">
+<p>ホストのゲーム画面を見ながら操作するよ。</p>
+<div id="remote-touch" aria-label="なぞって移動、タップでわざ、上にはじいてジャンプ">
+<strong id="remote-action">わざ</strong><small>なぞって移動　·　上にはじいてジャンプ</small>
+</div>
+<button id="disconnect">つなぎなおす</button>
+</section>
+<p id="remote-status" role="status"></p>
+</main></body></html>

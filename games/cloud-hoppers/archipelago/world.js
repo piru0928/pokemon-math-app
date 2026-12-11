@@ -39,7 +39,8 @@ export const trials = [
   {id:'techo',region:1,name:'遠くの風鈴',ability:'echo',route:'training',trial:true},
   {id:'tstone',region:2,name:'岩扉の道',ability:'stone',route:'training',trial:true},
   {id:'tlight',region:3,name:'消えない道しるべ',ability:'light',route:'training',trial:true},
-  {id:'sail-run',region:1,name:'雲わたりの帆',ability:'echo',route:'air',trial:true,slalom:true}
+  {id:'sail-run',region:1,name:'雲わたりの帆',ability:'echo',route:'air',trial:true,slalom:true},
+  {id:'delivery',region:2,name:'風の荷物はこび',intro:'箱のうしろから風を送り、金色の台へ運ぼう。',ability:'breeze',route:'training',trial:true,delivery:true}
 ]
 
 export const wardens = {
@@ -77,7 +78,7 @@ export function makeMap(stage) {
   const pavilion = main[main.length - 1]
   const target = stage.trial&&!stage.slalom ? 1200 : 2100
   const start = stage.route === 'relay' ? {x:0,z:1810} : {x:0,z:50}
-  const bells = stage.slalom ? [] : stage.trial ? [
+  const bells = stage.slalom||stage.delivery ? [] : stage.trial ? [
     {x:stage.ability==='echo'?195:-110,z:560,h:0,kind:stage.ability},
     {x:0,z:1020,h:0,kind:stage.ability}
   ] : stage.route === 'bells' ? [
@@ -91,7 +92,9 @@ export function makeMap(stage) {
   ] : []
   const friend = {x:alternate.x+35,z:alternate.z+120,h:alternate.h}
   return {
-    platforms, start, bells, glow, hazards, currents, friend, checkpoint:{x:0,z:1970},
+    platforms, start, bells, glow, hazards, currents, friend,
+    delivery:stage.delivery?{x:0,z:628,h:0,target:{x:0,z:1070,h:0}}:null,
+    checkpoint:{x:0,z:1970},
     gateZ:stage.slalom?3570:stage.trial&&!stage.slalom ? 1140 : stage.route==='vault' ? 1890 : 2160,
     finish:stage.slalom?{x:0,z:3730,h:30}:stage.trial&&!stage.slalom ? {x:0,z:1290} : {x:0,z:2480},
     skillPost:stage.trial||stage.route==='relay'?null:{x:135,z:535,h:0,kind:stage.ability},

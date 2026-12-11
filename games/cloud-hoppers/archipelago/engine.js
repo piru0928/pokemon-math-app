@@ -1,4 +1,4 @@
-import {abilities, heroes, makeMap, wardens} from './world.js?v=6'
+import {abilities, heroes, makeMap, wardens} from './world.js?v=7'
 
 const length = (x,z)=>Math.hypot(x,z)
 const distance = (a,b)=>length(a.x-b.x,a.z-b.z)
@@ -28,6 +28,7 @@ export function createRun(stage, selections, settings, resume, emit){
     enemies,projectiles:[],sparks:[],spirits:[],time:0,coins:resume?.coins??0,collected:new Set(resume?.collected??[]),
     marks:resume?.marks??0,lights:new Set(resume?.lights??[]),rescued:resume?.rescued??false,marksMistake:false,
     checkpoint:Boolean(resume?.checkpoint),boss:stage.boss?bossAt(stage.boss,selections.length):null,
+    cargo:map.delivery?{...map.delivery,dx:0,dz:0,done:resume?.delivered??false}:null,
     bossIndex:0,recoveries:new Set(),respawns:0,hits:0,finished:false,pause:false,emit
   }
   if(resume){
@@ -42,7 +43,7 @@ export function createRun(stage, selections, settings, resume, emit){
 
 export function runSave(run){
   return {
-    id:run.stage.id,checkpoint:run.checkpoint,coins:run.coins,collected:[...run.collected],rescued:run.rescued,
+    id:run.stage.id,delivered:run.cargo?.done,checkpoint:run.checkpoint,coins:run.coins,collected:[...run.collected],rescued:run.rescued,
     marks:run.marks,lights:[...run.lights],time:Math.floor(run.time),players:run.players.map(({power,form})=>({power,form}))
   }
 }
@@ -55,7 +56,7 @@ export function partyChange(run,selections){
   })
 }
 
-export const gatesOpen=run=>run.marks>=run.map.bells.length&&run.lights.size>=run.map.glow.length
+export const gatesOpen=run=>(!run.cargo||run.cargo.done)&&run.marks>=run.map.bells.length&&run.lights.size>=run.map.glow.length
 
 function burst(run,x,z,y,color,count=10){
   for(let i=0;i<count;i++){
@@ -75,6 +76,14 @@ function fire(run,p,held){
   })
   p.flash=.26;p.cooldown=.25
   burst(run,p.x,p.z,p.y+33,power.color,5)
+  if(p.hero===heroes[1]&&charged&&p.y<155){
+    p.vy=Math.max(p.vy,225)
+    p.extra=true
+    for(const ally of run.players)if(ally!==p&&near(ally,p,105)){
+      ally.vy=Math.max(ally.vy,165)
+      ally.extra=true
+    }
+  }
   run.emit('wind',charged?'かぜを ためて放った！':'')
 }
 
@@ -291,6 +300,15 @@ function advanceWind(run,dt){
       run.emit('hit','')
       if(enemy.health<=0)run.spirits.push({x:enemy.x,z:enemy.z,h:enemy.h,kind:enemy.kind,life:20})
     }
+    const cargo=run.cargo
+    if(cargo&&!cargo.done&&!bolt.seen.has(cargo)&&near(reach,cargo,bolt.size+42)){
+      bolt.seen.add(cargo)
+      const force=bolt.damage>1?360:248
+      cargo.dx=bolt.dx*force
+      cargo.dz=bolt.dz*force
+      run.emit('hit','箱が うごいた！')
+      burst(run,cargo.x,cargo.z,20,bolt.color,6)
+    }
     const mark=run.map.bells[run.marks]
     if(mark&&near(reach,mark,bolt.size+32)){
       const matched=mark.kind==='wind'||mark.kind===bolt.kind
@@ -324,6 +342,24 @@ function advanceWind(run,dt){
   run.projectiles=run.projectiles.filter(b=>b.left>0)
 }
 
+function advanceCargo(run,dt){
+  const cargo=run.cargo
+  if(!cargo||cargo.done)return
+  cargo.x+=cargo.dx*dt;cargo.z+=cargo.dz*dt
+  cargo.dx*=Math.pow(.065,dt);cargo.dz*=Math.pow(.065,dt)
+  if(!run.map.platforms.some(plate=>onPlate(cargo.x,cargo.z,plate))){
+    Object.assign(cargo,{x:run.map.delivery.x,z:run.map.delivery.z,dx:0,dz:0})
+    run.emit('hurt','箱が落ちたよ。元の場所から もういちど')
+    return
+  }
+  if(distance(cargo,cargo.target)<60){
+    cargo.done=true
+    Object.assign(cargo,{x:cargo.target.x,z:cargo.target.z,dx:0,dz:0})
+    run.emit('rescue','荷物が とどいた！')
+    burst(run,cargo.x,cargo.z,40,'#ffe294',19)
+  }
+}
+
 export function advance(run,inputs,dt){
   if(run.finished||run.pause)return
   run.time+=dt
@@ -343,6 +379,7 @@ export function advance(run,inputs,dt){
     for(const player of run.players)if(!player.down&&near(player,enemy,29))hurt(run,player,enemy)
   })
   advanceWind(run,dt)
+  advanceCargo(run,dt)
   for(const spirit of run.spirits)spirit.life-=dt
   run.spirits=run.spirits.filter(spirit=>spirit.life>0)
   for(const particle of run.sparks){
