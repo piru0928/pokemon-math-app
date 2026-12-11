@@ -1,0 +1,455 @@
+import {abilities, heroes, regions, stages, trials} from './world.js?v=1'
+import {createRun, advance, partyChange, runSave, gatesOpen} from './engine.js?v=1'
+import {makeView} from './view.js?v=1'
+import {playMusic, pauseMusic, playEffect, soundEnabled, toggleSound, unlockSound} from './sound.js?v=1'
+
+const $=id=>document.getElementById(id)
+const storageKey='popo-archipelago-v1'
+const defaults=()=>({
+  coins:0,medals:0,rescues:{},cleared:{},scores:{},trophies:{},upgrades:{},power:'breeze',
+  easy:false,lessMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,
+  party:[0],flip:[false,false,false],resume:null
+})
+let save=defaults()
+try{
+  const stored=JSON.parse(localStorage.getItem(storageKey))
+  if(stored)save={...save,...stored}
+}catch{}
+const persist=()=>{try{localStorage.setItem(storageKey,JSON.stringify(save))}catch{}}
+
+const view=makeView($('scene'))
+let run=null,tab='map',notice=0,previous=0,lastHud='',finishAt=0
+const labels={map:'空の地図',workshop:'工房と住人',trials:'腕だめし',collection:'ずかん',settings:'そうさ'}
+const hasCleared=id=>Boolean(save.cleared[id])
+const people=()=>Object.keys(save.rescues).length
+const tabs=Object.entries(labels)
+const touch=new Map(),keys=new Set(),queued=new Map()
+let gamepadBack=[],padNodes=[],skillNames=[]
+
+function viewport(){
+  document.documentElement.style.setProperty('--viewport',Math.floor(visualViewport?.height??innerHeight)+'px')
+}
+viewport()
+addEventListener('resize',viewport)
+visualViewport?.addEventListener('resize',viewport)
+document.addEventListener('contextmenu',event=>{if(run)event.preventDefault()})
+document.addEventListener('touchmove',event=>{
+  if(run&&!run.pause&&event.cancelable)event.preventDefault()
+},{passive:false})
+
+function button(label,onClick,className=''){
+  const element=document.createElement('button')
+  element.type='button';element.textContent=label;element.className=className;element.onclick=onClick
+  return element
+}
+
+function node(tag,text,cls=''){
+  const element=document.createElement(tag)
+  if(text)element.textContent=text
+  if(cls)element.className=cls
+  return element
+}
+
+function show(screen){
+  ;['title','town','play'].forEach(id=>$(id).hidden=id!==screen)
+  document.body.classList.toggle('in-game',screen==='play')
+}
+
+function goTown(target='map'){
+  pauseMusic();run=null;clearInput();tab=target
+  show('town');renderTown()
+}
+$('begin').onclick=()=>{unlockSound();goTown()}
+$('to-title').onclick=()=>show('title')
+
+function facility(title,body,...items){
+  const box=node('section','','facility')
+  box.append(node('h3',title),node('p',body),...items)
+  return box
+}
+
+function stageAvailable(stage){
+  if(stage.trial)return stage.region===0||hasCleared(stages[stage.region*2-1].id)
+  if(stage.optional)return hasCleared('beacon')&&(stage.id!=='relay'||hasCleared('vault'))
+  const index=stages.indexOf(stage)
+  return index===0||hasCleared(stages[index-1].id)
+}
+
+function stageButton(stage){
+  const available=stageAvailable(stage)
+  const course=button(stage.name,()=>start(stage),'course')
+  course.append(node('small',available?(save.scores[stage.id]?'記録 '+formatTime(save.scores[stage.id]):hasCleared(stage.id)?'クリアずみ':stage.trial?'短いコース':'出発できる'):(stage.optional?'ひとつ前の冒険をクリアすると開く':'前のコースをクリアすると開く')))
+  course.disabled=!available
+  return course
+}
+
+function formatTime(seconds){
+  return Math.floor(seconds/60)+':'+String(Math.floor(seconds%60)).padStart(2,'0')
+}
+
+function select(label,options,value,onChange){
+  const container=node('label',label)
+  const control=node('select')
+  control.setAttribute('aria-label',label)
+  for(const [key,text] of options)control.add(new Option(text,key))
+  control.value=String(value);control.onchange=()=>onChange(control.value)
+  container.append(control)
+  return container
+}
+
+function changeSetting(field,value){
+  save[field]=value;persist()
+}
+
+function teamSettings(live=false){
+  const area=node('div','','settings')
+  area.append(select('人数',[[1,'1人'],[2,'2人'],[3,'3人']],save.party.length,value=>{
+    const limit=Number(value)
+    changeSetting('party',Array.from({length:limit},(_,i)=>save.party[i]??i))
+    if(live){partyChange(run,save.party);renderPads();pausePanel(true)}
+    else renderTown()
+  }))
+  save.party.forEach((hero,index)=>{
+    if(index)area.append(select(index+1+'P の なかま',heroes.slice(1).map((item,i)=>[i+1,item.name]),hero,value=>{
+      save.party[index]=Number(value);persist()
+      if(live){partyChange(run,save.party);renderPads()}
+    }))
+    area.append(select(index+1+'P の そうさ',[[0,'左で移動・右でわざ'],[1,'右で移動・左でわざ']],Number(save.flip[index]),value=>{
+      save.flip[index]=Boolean(Number(value));persist()
+      if(live)renderPads()
+    }))
+  })
+  return area
+}
+
+function lunchButton(){
+  const buy=button(save.lunch?'おべんとう あり':'おべんとう 3✧',()=>{
+    save.coins-=3;save.lunch=true;persist();renderTown();playEffect('coin')
+  })
+  buy.disabled=Boolean(save.lunch)||save.coins<3
+  return buy
+}
+
+function renderTown(){
+  $('wallet').textContent='✧ '+save.coins+'　◇ '+save.medals+'　住人 '+people()+'/8'
+  $('tabs').replaceChildren(...tabs.map(([id,label])=>{
+    const item=button(label,()=>{tab=id;renderTown()})
+    if(id===tab)item.setAttribute('aria-current','page')
+    return item
+  }))
+  const body=$('town-body')
+  body.replaceChildren()
+  if(tab==='map'){
+    const previousStage=[...stages,...trials].find(stage=>stage.id===save.resume?.id)
+    if(previousStage)body.append(facility('まえの冒険',previousStage.name+(save.resume.checkpoint?' · チェックポイント':' · 入り口'),
+      button('つづきから',()=>start(previousStage,save.resume),'primary')))
+    for(const [i,region] of regions.entries()){
+      const box=node('section','','region');box.style.setProperty('--region',region.tint)
+      const heading=node('h3')
+      heading.append(node('span',region.icon),document.createTextNode(region.name))
+      const grid=node('div','','courses')
+      grid.append(...stages.filter(stage=>stage.region===i&&!stage.optional).map(stageButton))
+      box.append(heading,node('p',region.cue),grid);body.append(box)
+    }
+    if(hasCleared('beacon')){
+      const box=node('section','','region')
+      const grid=node('div','','courses')
+      grid.append(...stages.filter(stage=>stage.optional).map(stageButton))
+      box.append(node('h3','灯台に灯がともったあと'),node('p','階段の奥や、風が変わった地域を調べよう。'),grid);body.append(box)
+    }
+  }else if(tab==='workshop'){
+    body.append(facility('住人の広場',people()?people()+'人が あそびに来ているよ。':'コースの寄り道で、風の住人をさがそう。'))
+    if(people())body.append(facility('つばさ食堂','おかえり。おべんとうがあると冒険で一度だけ体力を回復できるよ。',lunchButton()))
+    const rescued=stages.filter(stage=>save.rescues[stage.id])
+    for(const stage of rescued){
+      body.append(facility(stage.name+'で出会った住人',stage.region%2?'遠い目印には、月のなみが よく届くよ。':'草や葉のゆれを見てごらん。風が通る場所があるよ。'))
+    }
+    for(const [key,ability] of Object.entries(abilities)){
+      const current=save.upgrades[key]??0
+      const learned=key==='breeze'||Boolean(save.trophies['ability-'+key])
+      const price=6+current*5
+      const cost=current+1
+      const upgrade=button(current>=2?'さいこうレベル':'強化 '+price+'✧ / '+cost+'◇',()=>{
+        save.coins-=price;save.medals-=cost;save.upgrades[key]=current+1;persist();renderTown();playEffect('change')
+      })
+      upgrade.disabled=!learned||current>=2||save.coins<price||save.medals<cost
+      const equip=button(save.power===key?'えらんでいる':'冒険に持っていく',()=>{
+        changeSetting('power',key);renderTown()
+      })
+      equip.disabled=!learned||save.power===key
+      body.append(facility(ability.icon+' '+ability.name+' · Lv.'+(current+1),ability.description+(learned?'':' コースや腕だめしで見つかるよ。'),equip,upgrade))
+    }
+  }else if(tab==='trials'){
+    body.append(node('h3','風の練習場'),node('p','短いコースで技を試そう。初クリアで強化用のしるしがもらえる。'))
+    const grid=node('div','','courses')
+    grid.append(...trials.map(stageButton));body.append(grid)
+  }else if(tab==='collection'){
+    body.append(node('h3','工房のかざり'),node('p','出会った能力・番人・コースの記録。'))
+    const entries=Object.values(save.trophies)
+    if(!entries.length)body.append(node('p','冒険を始めると、ここに記録されるよ。','muted'))
+    else entries.forEach(item=>body.append(node('div',item,'facility')))
+    for(const stage of stages.filter(stage=>save.cleared[stage.id])){
+      const track=save.cleared[stage.id]
+      const findings=stage.optional?[]:[track.rescued?'住人 ✓':'住人 ＋','光 '+track.coins+'/4']
+      body.append(facility(stage.name,[...findings,track.clean?'ノーダメージ ✓':'ノーダメージ ＋','記録 '+formatTime(save.scores[stage.id])].join('　')))
+    }
+  }else{
+    body.append(facility('スマホとゲームパッド','スマホは横向きで広く見えるよ。コントローラーは人数分つなげるよ。',teamSettings()))
+    const settings=node('div','','settings')
+    settings.append(
+      select('むずかしさ',[[0,'いつも'],[1,'ゆっくり']],Number(save.easy),value=>changeSetting('easy',Boolean(Number(value)))),
+      select('ひかり・点滅',[[0,'いつも'],[1,'ひかえめ']],Number(save.lessMotion),value=>changeSetting('lessMotion',Boolean(Number(value)))),
+      button(soundEnabled()?'おと　ON':'おと　OFF',()=>{toggleSound();renderTown()})
+    )
+    body.append(facility('操作の案内','「わざ」は離すと風が出る。少し押しつづけると、強く遠くまで飛ぶ。まもるは押している間だけ。',settings))
+    body.append(facility('キーボード','1P 矢印／Z ジャンプ／X わざ／C まもる／V しらべる。2P WASD／F／G／H／R。3P IJKL／N／M／,／O。'))
+  }
+}
+
+function showFeedback(text,seconds=2.75){
+  $('feedback').textContent=text;notice=performance.now()+seconds*1000
+}
+
+function onEvent(kind,message){
+  playEffect(kind)
+  if(message)showFeedback(message)
+  if(kind==='save'&&run){changeSetting('resume',runSave(run))}
+  if(kind==='change'&&run){
+    for(const p of run.players)if(p.power!=='breeze')save.trophies['ability-'+p.power]=abilities[p.power].name
+    persist()
+  }
+}
+
+const padGroups=[
+  [['up','↑','おく'],['left','←','ひだり'],['down','↓','てまえ'],['right','→','みぎ']],
+  [['jump','ふわっ','ジャンプ'],['attack','わざ','わざ'],['guard','まもる','まもる'],['interact','しらべる','しらべる']]
+]
+
+function renderPads(){
+  const root=$('pads')
+  root.dataset.count=String(run.players.length);root.style.setProperty('--party',run.players.length)
+  padNodes=[];skillNames=[]
+  root.replaceChildren(...run.players.map((p,index)=>{
+    const block=node('div','','pad')
+    block.style.setProperty('--hero',p.hero.wing)
+    block.dataset.flip=Boolean(save.flip[index])
+    block.append(node('div',(index+1)+'P '+p.hero.name,'pad-tag'))
+    for(const [part,controls] of padGroups.entries()){
+      const group=node('div','',part?'actions':'directions')
+      for(const [key,text,label] of controls){
+        const element=button(text,null)
+        element.dataset.control=key;element.dataset.player=index
+        element.setAttribute('aria-label',(index+1)+'人目 '+label)
+        if(key==='attack'){
+          const ability=node('small','','attack-label')
+          element.append(ability);skillNames[index]=ability
+        }
+        padNodes.push(element);group.append(element)
+      }
+      block.append(group)
+    }
+    return block
+  }))
+}
+
+const bindings=[
+  ['ArrowUp','ArrowLeft','ArrowDown','ArrowRight','KeyZ','KeyX','KeyC','KeyV'],
+  ['KeyW','KeyA','KeyS','KeyD','KeyF','KeyG','KeyH','KeyR'],
+  ['KeyI','KeyJ','KeyK','KeyL','KeyN','KeyM','Comma','KeyO']
+]
+const actions=padGroups.flat().map(([key])=>key)
+const codes=new Set(bindings.flat())
+const enqueue=(i,key)=>{if(!queued.has(i))queued.set(i,new Set());queued.get(i).add(key)}
+function clearInput(){
+  keys.clear();touch.clear();queued.clear();gamepadBack=[]
+  padNodes.forEach(element=>element.classList.remove('is-down'))
+  run?.players.forEach(player=>{player.attack=false;player.charge=0})
+}
+function findControl(e){
+  return e.target.closest('button[data-control]')
+}
+$('pads').addEventListener('pointerdown',event=>{
+  const control=findControl(event)
+  if(!control||event.button!==0||run?.pause)return
+  event.preventDefault()
+  const i=Number(control.dataset.player),key=control.dataset.control
+  touch.set(event.pointerId,{i,key,seen:false})
+  $('pads').setPointerCapture(event.pointerId)
+  if(key==='jump'||key==='interact')enqueue(i,key)
+})
+$('pads').addEventListener('pointermove',event=>{
+  const activation=touch.get(event.pointerId)
+  if(!activation||!actions.slice(0,4).includes(activation.key))return
+  const slot=document.elementFromPoint(event.clientX,event.clientY)?.closest('[data-control]')
+  if(slot&&Number(slot.dataset.player)===activation.i&&actions.slice(0,4).includes(slot.dataset.control))activation.key=slot.dataset.control
+})
+for(const name of ['pointerup','pointercancel','lostpointercapture']){
+  $('pads').addEventListener(name,event=>{
+    const activation=touch.get(event.pointerId)
+    if(!activation)return
+    if(name==='pointerup'&&activation.key==='attack'&&!activation.seen)enqueue(activation.i,'tap')
+    if(name!=='pointerup'&&activation.key==='attack'&&run?.players[activation.i]){
+      const p=run.players[activation.i];p.attack=false;p.charge=0
+    }
+    touch.delete(event.pointerId)
+  })
+}
+addEventListener('keydown',event=>{
+  if(!run||event.altKey||event.metaKey||event.ctrlKey)return
+  if(event.code==='Escape'&&!event.repeat){if(run.pause)resumeRun();else pausePanel();return}
+  if(!codes.has(event.code)||run.pause)return
+  event.preventDefault()
+  keys.add(event.code)
+  if(event.repeat)return
+  bindings.forEach((row,i)=>{
+    const action=actions[row.indexOf(event.code)]
+    if(action==='jump'||action==='interact')enqueue(i,action)
+  })
+})
+addEventListener('keyup',event=>keys.delete(event.code))
+function getInputs(){
+  const controllers=Array.from(navigator.getGamepads?.()??[]).filter(Boolean)
+  const flags=[...touch.values()]
+  return run.players.map((_,index)=>{
+    const pad=controllers[index]
+    const held=key=>keys.has(bindings[index][actions.indexOf(key)])||flags.some(flag=>flag.i===index&&flag.key===key)
+    const extra=queued.get(index)??new Set()
+    const press=buttonId=>Boolean(pad?.buttons[buttonId]?.pressed)
+    const stick=(direction)=>Math.abs(pad?.axes[direction]??0)>.20?pad.axes[direction]:0
+    const now=[press(0),press(3)]
+    const last=gamepadBack[index]??[false,false]
+    gamepadBack[index]=now
+    flags.forEach(flag=>{if(flag.i===index)flag.seen=true})
+    for(const element of padNodes){
+      if(Number(element.dataset.player)===index)element.classList.toggle('is-down',held(element.dataset.control))
+    }
+    queued.delete(index)
+    return {
+      x:Number(held('right')||press(15))-Number(held('left')||press(14))+stick(0),
+      z:Number(held('up')||press(12))-Number(held('down')||press(13))-stick(1),
+      jump:extra.has('jump')||(now[0]&&!last[0]),holdJump:held('jump')||now[0],
+      attack:held('attack')||press(1),tap:extra.has('tap'),
+      guard:held('guard')||press(2),interact:extra.has('interact')||(now[1]&&!last[1])
+    }
+  })
+}
+
+function start(stage,resume){
+  unlockSound()
+  run=createRun(stage,save.party,save,resume,onEvent)
+  view.reset(run.players[0].x,run.players[0].z)
+  finishAt=0;lastHud='';clearInput();show('play');window.scrollTo(0,0)
+  $('overlay').hidden=true;renderPads();updateHud()
+  showFeedback(stage.intro??(stage.slalom?'帆で気流に乗って、空の光を3つ集めよう。':abilities[stage.ability].description),4)
+  playMusic(stage.region)
+  changeSetting('resume',runSave(run))
+}
+
+function updateHud(){
+  const hud=$('hud')
+  const boss=run.boss
+  const engaging=boss?.health&&run.players.some(player=>player.z>1980)
+  const trail=!gatesOpen(run)?run.map.glow.length?'光 '+run.lights.size+'/'+run.map.glow.length:'仕掛け '+run.marks+'/'+run.map.bells.length:'✧ '+run.coins
+  const hearts=run.players.map((p,i)=>(i+1)+'P '+('♥'.repeat(Math.max(0,p.hp))||'＋')).join('　')
+  const key=[run.stage.id,trail,hearts,engaging?boss.name:'',engaging?boss.health:''].join('|')
+  if(key!==lastHud){
+    lastHud=key
+    const left=node('div','','hud-detail')
+    left.append(node('div',run.stage.name+'　'+trail,'hud-pill'),node('div',hearts,'hud-pill'))
+    hud.replaceChildren(left)
+    if(engaging){
+      const status=node('div',boss.name);status.id='boss-meter'
+      const meter=node('progress')
+      meter.max=boss.hp+Math.max(0,run.players.length-1);meter.value=boss.health
+      meter.setAttribute('aria-label',boss.name+'の体力')
+      status.append(meter);hud.append(status)
+    }
+    const control=button('Ⅱ',()=>pausePanel());control.id='pause';control.setAttribute('aria-label','ポーズ')
+    hud.append(control)
+  }
+  run.players.forEach((p,i)=>{if(skillNames[i])skillNames[i].textContent=abilities[p.power].name})
+}
+
+function dialog(title,...items){
+  const panel=node('div','','dialog')
+  panel.setAttribute('role','dialog');panel.setAttribute('aria-label',title)
+  panel.append(node('h2',title),...items)
+  $('overlay').replaceChildren(panel);$('overlay').hidden=false
+  panel.querySelector('button')?.focus({preventScroll:true})
+}
+
+function pausePanel(keepSettings=false){
+  if(!run||run.finished)return
+  run.pause=true;clearInput();pauseMusic()
+  const settings=node('details')
+  settings.open=keepSettings===true
+  settings.append(node('summary','人数とボタン配置'),teamSettings(true))
+  const sound=button(soundEnabled()?'おと ON':'おと OFF',()=>{toggleSound();pausePanel()})
+  const lunch=button('おべんとうで回復',()=>{
+    save.lunch=false
+    for(const p of run.players){p.hp=5;p.down=0}
+    persist();playEffect('coin');resumeRun()
+  })
+  lunch.hidden=!save.lunch
+  dialog('ひとやすみ',node('p','風で仕掛けを動かそう。技はボタンをはなすと出るよ。'),
+    button('つづける',resumeRun,'primary'),sound,lunch,
+    button('工房へもどる',()=>{changeSetting('resume',runSave(run));goTown()}),settings)
+}
+
+function resumeRun(){
+  if(!run||run.finished)return
+  clearInput();run.pause=false;$('overlay').hidden=true;playMusic(run.stage.region)
+}
+
+function finish(){
+  run.pause=true;clearInput();pauseMusic();playEffect('clear')
+  const {stage}=run
+  const best=save.scores[stage.id]
+  const newRecord=!best||run.time<best
+  const first=!save.cleared[stage.id]
+  if(newRecord)save.scores[stage.id]=run.time
+  const past=save.cleared[stage.id]
+  save.cleared[stage.id]={
+    rescued:run.rescued||Boolean(past?.rescued),clean:!run.hits&&!run.respawns||Boolean(past?.clean),
+    coins:Math.max(run.coins,past?.coins??0)
+  }
+  save.coins+=run.coins+(first?3:0)
+  if(stage.trial&&first)save.medals+=2
+  if(run.rescued)save.rescues[stage.id]=true
+  if(stage.trial)save.trophies['ability-'+stage.ability]=abilities[stage.ability].name
+  if(run.boss)save.trophies['boss-'+run.boss.key]=run.boss.name+'を やっつけた'
+  save.resume=null;persist()
+  const text=stage.id==='beacon'?'港に灯がともった。あらしの灯台のうら階段へ行けるよ。':
+    newRecord?'あたらしい記録 '+formatTime(run.time):'タイム '+formatTime(run.time)
+  const results=stage.optional?'記録を ずかんに残したよ。':stage.trial?(first?'◇ 強化のしるし +2':'腕だめしの記録を保存したよ'):
+    '✧ '+run.coins+'/4　'+(run.rescued?'住人を助けた！':'住人は寄り道でさがせるよ')
+  dialog(stage.trial?'腕だめし クリア！':'コース クリア！',node('p',text),node('p',results),
+    button('工房へ',()=>goTown(),'primary'),button('もういちど',()=>start(stage)))
+}
+
+addEventListener('blur',clearInput)
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden&&run&&!run.finished){
+    changeSetting('resume',runSave(run))
+    if(!run.pause)pausePanel()
+  }
+})
+
+function tick(now){
+  const elapsed=Math.min(.04,(now-previous)/1000||0)
+  previous=now
+  if(run){
+    if(!run.pause){
+      advance(run,getInputs(),elapsed)
+      updateHud()
+      if(notice&&now>notice){$('feedback').textContent='';notice=0}
+      if(run.finished){
+        finishAt||=now+420
+        if(now>=finishAt)finish()
+      }
+    }
+    view.draw(run,(run.pause?run.time:now/1000))
+  }
+  requestAnimationFrame(tick)
+}
+requestAnimationFrame(tick)

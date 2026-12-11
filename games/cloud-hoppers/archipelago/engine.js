@@ -1,0 +1,332 @@
+import {abilities, heroes, makeMap, wardens} from './world.js'
+
+const length = (x,z)=>Math.hypot(x,z)
+const distance = (a,b)=>length(a.x-b.x,a.z-b.z)
+const near = (a,b,r)=>distance(a,b)<r&&Math.abs(a.y-(b.h??b.y??0))<90
+const bound=(value,min,max)=>Math.max(min,Math.min(max,value))
+
+function heroAt(index, origin, stage, power){
+  return {
+    hero:heroes[index],x:origin.x,z:origin.z,y:0,vy:0,dx:0,dz:1,
+    hp:5,grounded:true,coyote:0,buffer:0,extra:true,
+    attack:false,charge:0,cooldown:0,guard:false,guardTime:0,
+    stun:0,flash:0,form:null,power:stage.trial?stage.ability:power
+  }
+}
+
+function bossAt(key, partySize){
+  const type=wardens[key]
+  return {key,...type,x:0,z:2290,y:0,health:type.hp+Math.max(0,partySize-1),clock:0,state:'rest',cycle:-1,warnings:[]}
+}
+
+export function createRun(stage, selections, settings, resume, emit){
+  const map=makeMap(stage)
+  const origin=resume?.checkpoint?map.checkpoint:map.start
+  const enemies=map.enemies.map(enemy=>({...enemy,health:enemy.hp,startX:enemy.x,startZ:enemy.z}))
+  const run={
+    stage,map,settings,players:selections.map((index,i)=>heroAt(index,{x:origin.x+(i-1)*55,z:origin.z},stage, i? 'breeze':settings.power)),
+    enemies,projectiles:[],sparks:[],spirits:[],time:0,coins:resume?.coins??0,collected:new Set(resume?.collected??[]),
+    marks:resume?.marks??0,lights:new Set(resume?.lights??[]),rescued:resume?.rescued??false,marksMistake:false,
+    checkpoint:Boolean(resume?.checkpoint),boss:stage.boss?bossAt(stage.boss,selections.length):null,
+    bossIndex:0,recoveries:new Set(),respawns:0,hits:0,finished:false,pause:false,emit
+  }
+  if(resume){
+    run.time=resume.time??0
+    run.players.forEach((player,i)=>{
+      const info=resume.players?.[i]
+      if(info){player.power=abilities[info.power]?info.power:'breeze';player.form=info.form}
+    })
+  }
+  return run
+}
+
+export function runSave(run){
+  return {
+    id:run.stage.id,checkpoint:run.checkpoint,coins:run.coins,collected:[...run.collected],rescued:run.rescued,
+    marks:run.marks,lights:[...run.lights],time:Math.floor(run.time),players:run.players.map(({power,form})=>({power,form}))
+  }
+}
+
+export function partyChange(run,selections){
+  const first=run.players[0]
+  run.players=selections.map((index,i)=>{
+    const player=run.players[i]
+    return player?{...player,hero:heroes[index]}:heroAt(index,{x:first.x+i*44,z:first.z-35},run.stage,'breeze')
+  })
+}
+
+export const gatesOpen=run=>run.marks>=run.map.bells.length&&run.lights.size>=run.map.glow.length
+
+function burst(run,x,z,y,color,count=10){
+  for(let i=0;i<count;i++){
+    const angle=i*2.39996
+    run.sparks.push({x,z,y,dx:Math.cos(angle)*103,dz:Math.sin(angle)*103,dy:75+i*4,life:.48+(i%3)*.11,color})
+  }
+}
+
+function fire(run,p,held){
+  const power=abilities[p.power]
+  const upgrade=run.settings.upgrades[p.power]??0
+  const charged=held>.29
+  run.projectiles.push({
+    sourceX:p.x,x:p.x+p.dx*21,z:p.z+p.dz*21,y:p.y+28,dx:p.dx,dz:p.dz,
+    size:power.size*(charged?1.35:1)+(p.power==='vortex'?upgrade*13:0),damage:power.damage+(charged?1:0)+(p.power==='stone'?upgrade:Math.min(1,upgrade)),
+    left:power.range+(charged?85:0)+upgrade*(p.power==='echo'?75:45),kind:p.power,color:power.color,seen:new Set()
+  })
+  p.flash=.26;p.cooldown=.25
+  burst(run,p.x,p.z,p.y+33,power.color,5)
+  run.emit('wind',charged?'かぜを ためて放った！':'')
+}
+
+function hazardWarnings(boss,lead,cycle){
+  const target={x:lead.x,z:lead.z}
+  switch(boss.key){
+    case 'wood':return [{x:boss.x,z:2210,r:105,line:true}]
+    case 'moth':return [{x:target.x-100,z:target.z-35,r:81},{x:target.x+105,z:target.z+70,r:91}]
+    case 'crab':return [{x:boss.x-134,z:boss.z-60,r:135},{x:boss.x+153,z:boss.z-75,r:102}]
+    case 'owl':return [{...target,r:105},{x:-target.x,z:target.z+150,r:cycle%2?125:84}]
+    default:return [{...target,r:116},{x:target.x-170,z:target.z,r:96},{x:target.x+170,z:target.z,r:96}]
+  }
+}
+
+function advanceBoss(run,dt){
+  const b=run.boss
+  if(!b?.health||!gatesOpen(run)||!run.players.some(p=>p.z>2020))return
+  b.clock+=dt
+  const period=b.period*(run.settings.easy?1.2:1)*(b.health<=b.hp/2?.88:1)
+  const cycle=Math.floor(b.clock/period)
+  const phase=(b.clock/period)%1
+  if(cycle!==b.cycle){
+    b.cycle=cycle
+    const candidate=run.players[cycle%run.players.length]
+    b.warnings=hazardWarnings(b,candidate,cycle)
+    run.emit('warn',b.name+' が身がまえた！')
+  }
+  b.state=phase<.32?'aim':phase<.53?'attack':'open'
+  b.x=b.key==='wood'?Math.sin(b.clock*1.4)*61:b.key==='crab'?Math.sin(b.clock*2)*115:Math.sin(b.clock*.85)*138
+  b.z=b.key==='wood'&&b.state==='attack'?2280-Math.sin((phase-.32)/.21*Math.PI)*120:2310
+  b.y=['moth','owl'].includes(b.key)&&b.state!=='open'?(b.key==='owl'?105:67):0
+  if(b.state==='attack'){
+    for(const p of run.players){
+      if(p.y>61)continue
+      if(b.warnings.some(w=>w.line?Math.abs(p.x-w.x)<w.r&&Math.abs(p.z-w.z)<236:distance(p,w)<w.r))hurt(run,p,b)
+    }
+  }
+}
+
+function hurt(run,p,origin){
+  if(p.stun>0)return
+  if(p.guard){
+    if(p.guardTime<.24){
+      p.stun=.64
+      run.emit('guard','かぜで はじいた！')
+    }
+    return
+  }
+  p.hp--;p.stun=1.05;run.hits++
+  p.vy=210
+  const n=distance(p,origin)||1
+  p.x+=38*(p.x-origin.x)/n;p.z+=38*(p.z-origin.z)/n
+  burst(run,p.x,p.z,p.y+18,'#ffadae',7)
+  run.emit('hurt','')
+  if(p.hp<=0){
+    if(run.players.length>1&&run.players.some(other=>other!==p&&other.hp>0)){
+      p.down=3
+      run.emit('hurt',p.hero.name+'の近くで「まもる」と助けられる！')
+    }else resetPlayer(run,p,true)
+  }
+}
+
+function resetPlayer(run,p,defeated=false){
+  const origin=run.checkpoint?run.map.checkpoint:run.map.start
+  Object.assign(p,{x:origin.x,z:origin.z,y:0,vy:0,grounded:true,extra:true,stun:1.3,down:0,hp:defeated?5:Math.max(1,p.hp)})
+  run.respawns++
+  run.emit('hurt',run.checkpoint?'チェックポイントへ もどったよ':'入り口へ もどったよ')
+}
+
+function advanceHero(run,p,i,input,dt){
+  if(p.down){
+    p.down=Math.max(0,p.down-dt)
+    const helper=run.players.find(other=>other!==p&&other.guard&&near(other,p,96))
+    if(helper||!p.down){
+      if(helper){p.hp=3;p.stun=1;run.emit('clear',p.hero.name+'を助けた！')}
+      else resetPlayer(run,p,true)
+      p.down=0
+    }
+    return
+  }
+  p.stun=Math.max(0,p.stun-dt);p.flash=Math.max(0,p.flash-dt)
+  p.cooldown=Math.max(0,p.cooldown-dt)
+  p.guardTime=input.guard?(p.guard?p.guardTime+dt:0):0
+  if(input.guard&&!p.guard&&!p.grounded)p.vy=Math.min(p.vy,-40)
+  p.guard=input.guard
+  const size=length(input.x,input.z)
+  if(size>.08){p.dx=input.x/size;p.dz=input.z/size}
+  if(input.jump)p.buffer=.16
+  else p.buffer=Math.max(0,p.buffer-dt)
+  p.coyote=p.grounded?.13:Math.max(0,p.coyote-dt)
+  if(p.buffer&&(p.coyote||p.extra)){
+    const groundJump=Boolean(p.coyote)
+    p.vy=groundJump?(p.form==='spring'?630:p.hero.jump):358
+    p.extra=groundJump;p.coyote=0;p.grounded=false;p.buffer=0
+    burst(run,p.x,p.z,p.y+3,p.hero.wing,5)
+    run.emit('jump','')
+  }
+  if(input.attack||input.tap)p.charge+=dt
+  if((p.attack&&!input.attack||input.tap)&&!p.cooldown){
+    fire(run,p,p.charge);p.charge=0
+  }
+  if(!input.attack&&!input.tap)p.charge=0
+  p.attack=input.attack
+  const oldY=p.y,oldZ=p.z
+  const speed=(p.guard?.6:1)*p.hero.speed
+  p.x=bound(p.x+input.x/Math.max(1,size)*speed*dt,-770,770)
+  p.z=bound(p.z+input.z/Math.max(1,size)*speed*dt,-205,run.map.finish.z+70)
+  if(!gatesOpen(run)&&oldZ<=run.map.gateZ-27)p.z=Math.min(p.z,run.map.gateZ-27)
+  const current=run.map.currents.some(w=>distance(p,w)<w.r)
+  const gravity=input.holdJump&&p.form==='sail'&&p.vy<0?195:1120
+  p.vy-=gravity*dt
+  if(current&&p.y<230){
+    p.vy=Math.max(p.vy,p.form==='sail'?150:86)
+    p.extra=true
+  }
+  p.y+=p.vy*dt
+  const surface=run.map.platforms.reduce((highest,plate)=>{
+    const on=Math.abs(p.x-plate.x)<=plate.w/2+7&&p.z>=plate.z-7&&p.z<=plate.z+plate.d+7
+    return on&&p.vy<=0&&oldY>=plate.h-.8&&p.y<=plate.h?Math.max(highest,plate.h):highest
+  },-Infinity)
+  p.grounded=surface!==-Infinity
+  if(p.grounded){p.y=surface;p.vy=0;p.extra=true}
+  if(p.y< -222){resetPlayer(run,p);return}
+
+  for(let index=0;index<run.map.pickups.length;index++){
+    const point=run.map.pickups[index]
+    if(!run.collected.has(index)&&near(p,point,49)){
+      run.collected.add(index);run.coins++;run.emit('coin','')
+      burst(run,point.x,point.z,point.h+15,'#ffe3a4',5)
+    }
+  }
+  for(let index=0;index<run.map.recoveries.length;index++){
+    const point=run.map.recoveries[index]
+    if(!run.recoveries.has(index)&&p.hp<5&&near(p,point,52)){
+      run.recoveries.add(index)
+      for(const member of run.players)if(!member.down)member.hp=Math.min(5,member.hp+2)
+      burst(run,point.x,point.z,point.h+15,'#aaf5bc',11)
+      run.emit('rescue','しずくで 体力が回復した！')
+    }
+  }
+  for(let index=0;index<run.map.glow.length;index++){
+    const point=run.map.glow[index]
+    if(!run.lights.has(index)&&near(p,point,52)){
+      run.lights.add(index);run.emit('coin','光 '+run.lights.size+' / '+run.map.glow.length)
+      burst(run,point.x,point.z,point.h+15,'#ffe3a4')
+    }
+  }
+  if(!run.stage.trial&&!run.stage.optional&&!run.rescued&&near(p,run.map.friend,55)){
+    run.rescued=true;run.emit('rescue','風の住人を助けた！ 工房で会えるよ')
+    burst(run,run.map.friend.x,run.map.friend.z,p.y+24,'#f9de92',19)
+  }
+  const post=run.map.formPost
+  if(post&&p.form!==post.form&&near(p,post,52)){
+    p.form=post.form;run.emit('change',post.form==='sail'?'風の帆！ ジャンプを押したまま滑空':'ばねのくつ！ 高くはねられる')
+  }
+  for(const spirit of run.spirits){
+    if(spirit.life>0&&near(p,spirit,48)){
+      spirit.life=0;p.power=spirit.kind
+      run.emit('change',abilities[p.power].name+'を うつしとった！')
+      burst(run,p.x,p.z,p.y+27,abilities[p.power].color,18)
+    }
+  }
+  const skillPost=run.map.skillPost
+  if(input.interact&&skillPost&&near(p,skillPost,90)){
+    p.power=skillPost.kind;run.emit('change',abilities[p.power].name+'を まなんだ！')
+  }
+  if(!run.checkpoint&&p.z>=1980&&p.grounded&&!run.stage.trial){
+    run.checkpoint=true
+    for(const player of run.players)player.hp=Math.max(player.hp,3)
+    run.emit('save','チェックポイント')
+  }
+  for(const w of run.map.hazards){
+    if((run.time+w.offset)%2.9>2.02&&near(p,w,51)&&p.y<w.h+69)hurt(run,p,w)
+  }
+  if(gatesOpen(run)&&!run.boss?.health&&near(p,run.map.finish,72)){
+    run.finished=true
+    run.emit('clear',run.stage.trial?'腕試し クリア！':'コース クリア！')
+  }
+}
+
+function advanceWind(run,dt){
+  for(const bolt of run.projectiles){
+    const velocity=650*dt
+    bolt.x+=bolt.dx*velocity;bolt.z+=bolt.dz*velocity;bolt.left-=velocity
+    const reach={...bolt,h:bolt.y}
+    for(const enemy of run.enemies){
+      if(enemy.health<=0||bolt.seen.has(enemy)||!near(reach,enemy,bolt.size+20))continue
+      bolt.seen.add(enemy)
+      const shield=enemy.style==='guard'&&bolt.dz>.74&&bolt.kind!=='stone'
+      if(shield){run.emit('guard','よこから 風を当ててみよう');continue}
+      enemy.health-=bolt.damage
+      burst(run,enemy.x,enemy.z,enemy.h+27,bolt.color,8)
+      run.emit('hit','')
+      if(enemy.health<=0)run.spirits.push({x:enemy.x,z:enemy.z,h:enemy.h,kind:enemy.kind,life:20})
+    }
+    const mark=run.map.bells[run.marks]
+    if(mark&&near(reach,mark,bolt.size+32)){
+      const matched=mark.kind==='wind'||mark.kind===bolt.kind
+      if(matched&&!bolt.seen.has(mark)){
+        bolt.seen.add(mark);run.marks++
+        burst(run,mark.x,mark.z,mark.h+50,bolt.color,16)
+        run.emit('coin',run.marks===run.map.bells.length?'仕掛けが ひらいた！':'風鈴 '+run.marks+' / '+run.map.bells.length)
+      }else if(!matched&&!bolt.seen.has(mark)){
+        bolt.seen.add(mark)
+        run.emit('guard',abilities[mark.kind].name+'の印だ。近くで能力をさがそう')
+      }
+    }
+    const boss=run.boss
+    if(boss?.health&&!bolt.seen.has(boss)&&near(reach,boss,bolt.size+52)){
+      bolt.seen.add(boss)
+      const weak=boss.state==='open'||(boss.key==='moth'&&bolt.kind==='echo'&&boss.state!=='attack')
+      const side=boss.key!=='crab'||Math.abs(bolt.sourceX-boss.x)>85||bolt.kind==='stone'
+      const lantern=boss.key!=='lantern'||Math.abs(bolt.sourceX-boss.x)>75||bolt.kind==='vortex'
+      if(weak&&side&&lantern){
+        boss.health=Math.max(0,boss.health-bolt.damage)
+        burst(run,boss.x,boss.z,boss.y+48,bolt.color,18)
+        run.emit('hit','')
+        if(boss.health===0&&run.stage.route==='relay'&&run.bossIndex<4){
+          run.bossIndex++
+          run.boss=bossAt(Object.keys(wardens)[run.bossIndex],run.players.length)
+          run.emit('change','つぎは '+run.boss.name+'！')
+        }else if(!boss.health)run.emit('clear','道が ひらいた！')
+      }else run.emit('guard',side?'光ったすきに 風を当てよう':'よろいを よこからねらおう')
+    }
+  }
+  run.projectiles=run.projectiles.filter(b=>b.left>0)
+}
+
+export function advance(run,inputs,dt){
+  if(run.finished||run.pause)return
+  run.time+=dt
+  advanceBoss(run,dt)
+  run.players.forEach((player,i)=>advanceHero(run,player,i,inputs[i],dt))
+  const leader=run.players.reduce((best,p)=>p.z>best.z?p:best)
+  for(const player of run.players){
+    if(!player.down&&distance(leader,player)>790){
+      Object.assign(player,{x:leader.x-50,z:leader.z-42,y:leader.y+55,vy:0,extra:true,stun:.5})
+      run.emit('change',player.hero.name+'が 合流したよ')
+    }
+  }
+  run.enemies.forEach(enemy=>{
+    if(enemy.health<=0)return
+    enemy.x=enemy.startX+Math.sin(run.time*(enemy.style==='drift'?2:3))*46
+    enemy.z=enemy.startZ+Math.cos(run.time*2)*22
+    for(const player of run.players)if(!player.down&&near(player,enemy,29))hurt(run,player,enemy)
+  })
+  advanceWind(run,dt)
+  for(const spirit of run.spirits)spirit.life-=dt
+  run.spirits=run.spirits.filter(spirit=>spirit.life>0)
+  for(const particle of run.sparks){
+    particle.x+=particle.dx*dt;particle.z+=particle.dz*dt;particle.y+=particle.dy*dt
+    particle.dy-=240*dt;particle.life-=dt
+  }
+  run.sparks=run.sparks.filter(p=>p.life>0)
+}
