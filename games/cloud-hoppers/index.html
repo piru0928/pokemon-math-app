@@ -4,16 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>そよかぜポポ</title>
-  <link rel="stylesheet" href="style.css?v=logo">
+  <link rel="stylesheet" href="style.css?v=wind">
   <link rel="stylesheet" href="../wordmarks.css?v=2">
-  <script type="module" src="game.js?v=logo"></script>
+  <script type="module" src="game.js?v=wind"></script>
 </head>
 <body>
   <main>
-    <header><a href="../../">‹ ゲームいちらん</a><h1>そよかぜポポ</h1><button id="reset" hidden>はじめにもどる</button></header>
+    <header><a href="../../">‹ ゲームいちらん</a><h1>そよかぜポポ</h1><div class="header-actions"><button id="sound" aria-label="サウンド" aria-pressed="true">♪</button><button id="reset" hidden>はじめにもどる</button></div></header>
     <section class="stage" aria-label="ゲーム画面">
       <canvas width="840" height="520" aria-label="風の庭"></canvas>
       <div id="hud" hidden><span id="round"></span><strong id="score" role="status"></strong></div>
+      <p id="area-hint" hidden></p>
       <div id="title-screen" class="overlay" aria-labelledby="popo-title">
         <div class="popo-title-card">
           <h2 id="popo-title" aria-label="そよかぜポポ"><span class="popo-logo"><span class="popo-breeze">そよかぜ</span><b>ポポ</b></span></h2>
@@ -39,7 +40,7 @@
       <summary>あそびかた</summary>
       <div class="help">
         <p>じぶんと おなじ色の ボタンを つかおう。◀ ▶ で いどう。ふわっ ↑ で ジャンプ！</p>
-        <p>空で もう一度 おすと うかぶよ。おしつづけると ゆっくり おりられるよ。</p>
+        <p>空で もう一度 おすと うかぶよ。光る風で のぼり、ピンクの花で はずもう。たねは みんなで あつめられるよ。</p>
       </div>
     </details>
   </main>

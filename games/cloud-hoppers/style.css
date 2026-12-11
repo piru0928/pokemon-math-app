@@ -84,3 +84,10 @@ details{margin:0;padding:5px 9px;font-size:.85rem}
 #lobby-back{margin-top:6px;padding:4px 10px;min-height:26px;font-size:.73rem}
 @media(orientation:landscape) and (max-height:460px){.popo-title-card{gap:10px;--logo-size:clamp(37px,15dvh,64px)}}
 .stage:has(#title-screen:not([hidden])) canvas{object-fit:cover}
+
+.header-actions{justify-self:end;display:flex;align-items:center;gap:4px;white-space:nowrap}
+#sound{min-width:33px;min-height:34px;padding:4px}
+#sound[aria-pressed=false]{background:#deebed}
+#area-hint{position:absolute;z-index:1;left:50%;bottom:7px;transform:translateX(-50%);margin:0;
+ padding:3px 9px;border-radius:12px;color:#29474d;background:#fff7e4e8;font-size:clamp(10px,3vw,14px);white-space:nowrap;pointer-events:none}
+@media(max-width:475px){header button#reset{max-width:61px;white-space:normal;line-height:1.2;font-size:.67rem}}
