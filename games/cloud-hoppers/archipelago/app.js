@@ -1,8 +1,8 @@
-import {createLink} from './link.js?v=7'
-import {abilities, heroes, regions, stages, trials} from './world.js?v=7'
-import {createRun, advance, partyChange, runSave, gatesOpen, canHelp, canInspect} from './engine.js?v=7'
-import {makeView} from './view.js?v=7'
-import {playMusic, pauseMusic, playEffect, soundEnabled, toggleSound, unlockSound} from './sound.js?v=1'
+import {createLink} from './link.js?v=8'
+import {abilities, heroes, regions, stages, trials} from './world.js?v=8'
+import {createRun, advance, partyChange, runSave, gatesOpen, canHelp, canInspect} from './engine.js?v=8'
+import {makeView} from './view.js?v=8'
+import {playMusic, pauseMusic, playEffect, soundEnabled, toggleSound, unlockSound} from './sound.js?v=8'
 
 const $=id=>document.getElementById(id)
 const storageKey='popo-archipelago-v1'
@@ -105,7 +105,7 @@ function changeSetting(field,value){
 }
 
 function helpLine(){
-  return node('p','画面をなぞって移動。タップで風やしらべる。上へすばやくはじくとジャンプ。')
+  return node('p','なぞると あるく。タップで かぜ。上へ さっと はじくと ジャンプ。')
 }
 function advancedSettings(heading,...contents){
   const details=node('details')
@@ -158,7 +158,7 @@ function connectPanel(){
   const status=node('p',hostLink?.isOpen()?'2Pと接続中。':'同じ場所で、相手はホスト画面を見ながら操作します。')
   status.setAttribute('role','status')
   const partner=node('a','相手のスマホで「なかまパッド」を開く')
-  partner.href='controller.html?v=7';partner.target='_blank';partner.rel='noopener'
+  partner.href='controller.html?v=8';partner.target='_blank';partner.rel='noopener'
   function arrival(state){
     if(state==='connected'){
       status.textContent='2Pがつながったよ。'
@@ -410,12 +410,12 @@ addEventListener('keydown',event=>{
 })
 addEventListener('keyup',event=>keys.delete(event.code))
 const surface=$('scene')
+for(const action of ['pointerdown','touchend','keydown'])document.addEventListener(action,()=>{unlockSound()},{capture:true,passive:true})
 surface.addEventListener('pointerdown',event=>{
   if(!run||run.pause||run.finished||save.buttons||event.button!==0)return
   event.preventDefault()
   const box=surface.getBoundingClientRect()
-  const horizontal=matchMedia('(orientation: landscape)').matches
-  const fraction=horizontal?(event.clientX-box.left)/box.width:(event.clientY-box.top)/box.height
+  const fraction=(event.clientX-box.left)/box.width
   const i=Math.max(0,Math.min(run.players.length-1,Math.floor(fraction*run.players.length)))
   if([...touch.values()].some(flag=>flag.key==='surface'&&flag.i===i))return
   touch.set(event.pointerId,{i,key:'surface',originX:event.clientX,originY:event.clientY,x:0,z:0,moved:false,start:performance.now()})
@@ -492,7 +492,7 @@ function getInputs(){
     const x=Number(held('right')||press(15))-Number(held('left')||press(14))+stick(0)+(stickTouch?.x??0)
     const z=Number(held('up')||press(12))-Number(held('down')||press(13))-stick(1)+(stickTouch?.z??0)
     // Touch and analog sticks follow the view. Keyboard directions stay useful across camera angles.
-    const mapped=stickTouch||pad?view.worldVector(x,z):{x,z}
+    const mapped=view.worldVector(x,z)
     return {
       ...mapped,
       jump:extra.has('jump')||(now[0]&&!last[0]),holdJump:held('jump')||now[0]||(player.form==='sail'&&(glideUntil.get(index)??0)>performance.now()),
@@ -508,7 +508,7 @@ function start(stage,resume){
   view.reset(run.players[0].x,run.players[0].z,save)
   finishAt=0;lastHud='';clearInput();show('play');window.scrollTo(0,0)
   $('overlay').hidden=true;$('view').dataset.party=save.party.length;renderPads();updateHud()
-  showFeedback(stage.id==='mill'&&!hasCleared('mill')?(save.buttons?'丸でうごく · ふわっで跳ぶ · わざで風':'なぞって移動 · タップで風 · 上へはじいてジャンプ'):stage.intro??(stage.slalom?'帆でふたつの谷を渡り、空の光を6つ集めよう。':abilities[stage.ability].description),4)
+  showFeedback(stage.id==='mill'&&!hasCleared('mill')?(save.buttons?'丸でうごく · ふわっで跳ぶ · わざで風':'なぞって あるく · タップで かぜ · 上へ はじいて ジャンプ'):stage.intro??(stage.slalom?'帆でふたつの谷を渡り、空の光を6つ集めよう。':abilities[stage.ability].description),4)
   playMusic(stage.region)
   changeSetting('resume',runSave(run))
 }
@@ -546,7 +546,7 @@ function updateHud(){
     if(!entry){
       const label=$('pads').children[i]?.querySelector('.gesture-label')
       const action=describeAction(i)
-      if(label)label.textContent=action==='わざ'?'↑ ジャンプ　·　タップ '+abilities[p.power].name:'タップ · '+action
+      if(label)label.textContent=action==='わざ'?'↑ はじくと ジャンプ　·　タップで '+abilities[p.power].name:'タップ · '+action
       return
     }
     const action=describeAction(i)

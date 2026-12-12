@@ -1,4 +1,4 @@
-import {abilities, heroes, makeMap, wardens} from './world.js?v=7'
+import {abilities, heroes, makeMap, wardens, stages} from './world.js?v=8'
 
 const length = (x,z)=>Math.hypot(x,z)
 const distance = (a,b)=>length(a.x-b.x,a.z-b.z)
@@ -22,7 +22,11 @@ function bossAt(key, partySize){
 export function createRun(stage, selections, settings, resume, emit){
   const map=makeMap(stage)
   const origin=resume?.checkpoint?map.checkpoint:map.start
-  const enemies=map.enemies.map(enemy=>({...enemy,health:enemy.hp,startX:enemy.x,startZ:enemy.z}))
+  const difficulty=Math.min(8,Math.max(0,stages.findIndex(item=>item.id===stage.id)))
+  const enemies=map.enemies.map((enemy,i)=>({...enemy,
+    health:enemy.hp+Math.floor(difficulty/3),startX:enemy.x,startZ:enemy.z,
+    rank:settings.easy?Math.max(0,difficulty-2):difficulty,index:i,pose:'roam',clock:0
+  }))
   const run={
     stage,map,settings,players:selections.map((index,i)=>heroAt(index,{x:origin.x+(i-1)*55,z:origin.z},stage, i? 'breeze':settings.power)),
     enemies,projectiles:[],sparks:[],spirits:[],time:0,coins:resume?.coins??0,collected:new Set(resume?.collected??[]),
@@ -124,7 +128,7 @@ function advanceBoss(run,dt){
 }
 
 function hurt(run,p,origin){
-  if(p.stun>0)return
+  if(p.stun>0||p.down||p.recovering>0)return
   if(p.guard){
     if(p.guardTime<.24){
       p.stun=.64
@@ -146,11 +150,28 @@ function hurt(run,p,origin){
   }
 }
 
+function recoverySpot(run,p,nearby){
+  const origin=nearby??(run.checkpoint?run.map.checkpoint:run.map.start)
+  const offset=(run.players.indexOf(p)-(run.players.length-1)/2)*54
+  const preferred={x:origin.x+offset,z:origin.z}
+  const support=run.map.platforms.filter(plate=>onPlate(preferred.x,preferred.z,plate))
+    .sort((a,b)=>Math.abs(a.h-(origin.y??0))-Math.abs(b.h-(origin.y??0)))[0]
+  if(support)return {...preferred,y:support.h}
+  if(nearby){
+    const y=floorBelow(run,nearby)
+    if(Number.isFinite(y))return {x:nearby.x,z:nearby.z,y}
+    return recoverySpot(run,p)
+  }
+  const first=run.map.platforms[0]
+  return {x:first.x+offset,z:first.z+first.d/2,y:first.h}
+}
+
 function resetPlayer(run,p,defeated=false){
-  const origin=run.checkpoint?run.map.checkpoint:run.map.start
-  Object.assign(p,{x:origin.x,z:origin.z,y:0,vy:0,grounded:true,extra:true,stun:1.3,down:0,hp:defeated?5:Math.max(1,p.hp)})
+  const spot=recoverySpot(run,p)
+  Object.assign(p,{...spot,vy:0,grounded:true,extra:true,stun:1.55,recovering:.48,
+    down:0,coyote:0,buffer:0,attack:false,charge:0,hp:defeated?5:Math.max(1,p.hp)})
   run.respawns++
-  run.emit('hurt',run.checkpoint?'チェックポイントへ もどったよ':'入り口へ もどったよ')
+  run.emit('hurt',run.checkpoint?'しるしへ もどったよ':'いりぐちへ もどったよ')
 }
 
 const onPlate=(x,z,plate)=>Math.abs(x-plate.x)<=plate.w/2&&z>=plate.z&&z<=plate.z+plate.d
@@ -163,6 +184,11 @@ export const canInspect=(player,post)=>Boolean(post&&near(player,post,112))
 export const canHelp=(run,player)=>run.players.some(other=>other!==player&&other.down&&near(player,other,105))
 
 function advanceHero(run,p,i,input,dt){
+  if(p.recovering>0){
+    p.recovering=Math.max(0,p.recovering-dt)
+    p.stun=Math.max(0,p.stun-dt)
+    return
+  }
   if(p.down){
     p.down=Math.max(0,p.down-dt)
     const helper=run.players.find(other=>other!==p&&other.guard&&near(other,p,96))
@@ -219,6 +245,7 @@ function advanceHero(run,p,i,input,dt){
     const on=onPlate(p.x,p.z,plate)
     return on&&p.vy<=0&&Math.max(oldY,p.y-p.vy*dt)>=plate.h-.8&&p.y<=plate.h?Math.max(highest,plate.h):highest
   },-Infinity)
+  p.running=p.grounded&&size>.1
   p.grounded=surface!==-Infinity
   if(p.grounded){p.y=surface;p.vy=0;p.extra=true}
   if(p.y< -222){resetPlayer(run,p);return}
@@ -360,24 +387,49 @@ function advanceCargo(run,dt){
   }
 }
 
+function advanceEnemy(run,enemy,dt){
+  if(enemy.health<=0)return
+  const target=run.players.filter(p=>p.hp>0&&!p.down&&!p.recovering)
+    .sort((a,b)=>distance(a,enemy)-distance(b,enemy))[0]
+  if(!target)return
+  const reach=enemy.style==='drift'?220:170
+  const close=near(target,enemy,reach)
+  if(enemy.pose==='roam'){
+    enemy.x=enemy.startX+Math.sin(run.time*(enemy.style==='drift'?2:3))*37
+    enemy.z=enemy.startZ+Math.cos(run.time*2)*19
+    if(close){
+      enemy.pose='ready';enemy.clock=Math.max(.26,.76-enemy.rank*.062)
+      const span=distance(target,enemy)||1
+      enemy.aimX=(target.x-enemy.x)/span;enemy.aimZ=(target.z-enemy.z)/span
+    }
+  }else{
+    enemy.clock-=dt
+    if(enemy.pose==='ready'&&enemy.clock<=0){enemy.pose='strike';enemy.clock=.24+enemy.rank*.018}
+    if(enemy.pose==='strike'){
+      const speed=125+enemy.rank*23
+      const x=enemy.x+enemy.aimX*speed*dt,z=enemy.z+enemy.aimZ*speed*dt
+      if(run.map.platforms.some(plate=>plate.h===enemy.h&&onPlate(x,z,plate))){enemy.x=x;enemy.z=z}
+      for(const p of run.players)if(near(p,enemy,enemy.style==='guard'?43:35))hurt(run,p,enemy)
+      if(enemy.clock<=0){enemy.pose='rest';enemy.clock=Math.max(.22,.9-enemy.rank*.07)}
+    }
+    if(enemy.pose==='rest'&&enemy.clock<=0)enemy.pose='roam'
+  }
+}
 export function advance(run,inputs,dt){
   if(run.finished||run.pause)return
   run.time+=dt
   advanceBoss(run,dt)
   run.players.forEach((player,i)=>advanceHero(run,player,i,inputs[i],dt))
-  const leader=run.players.reduce((best,p)=>p.z>best.z?p:best)
-  for(const player of run.players){
-    if(!player.down&&distance(leader,player)>790){
-      Object.assign(player,{x:leader.x-50,z:leader.z-42,y:leader.y+55,vy:0,extra:true,stun:.5})
-      run.emit('change',player.hero.name+'が 合流したよ')
-    }
+  // A falling or recently recovered character is never used as a tether anchor.
+  const safe=run.players.filter(p=>p.hp>0&&!p.down&&!p.recovering&&p.grounded&&Number.isFinite(floorBelow(run,p)))
+  const leader=safe.reduce((best,p)=>!best||p.z>best.z?p:best,null)
+  if(leader)for(const player of safe){
+    if(distance(leader,player)<=790)continue
+    const spot=recoverySpot(run,player,leader)
+    Object.assign(player,{...spot,vy:0,grounded:true,extra:true,stun:1,recovering:.4})
+    run.emit('change',player.hero.name+'と ごうりゅう！')
   }
-  run.enemies.forEach(enemy=>{
-    if(enemy.health<=0)return
-    enemy.x=enemy.startX+Math.sin(run.time*(enemy.style==='drift'?2:3))*46
-    enemy.z=enemy.startZ+Math.cos(run.time*2)*22
-    for(const player of run.players)if(!player.down&&near(player,enemy,29))hurt(run,player,enemy)
-  })
+  run.enemies.forEach(enemy=>advanceEnemy(run,enemy,dt))
   advanceWind(run,dt)
   advanceCargo(run,dt)
   for(const spirit of run.spirits)spirit.life-=dt

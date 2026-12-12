@@ -12,7 +12,7 @@ const effects={
 }
 let ctx,bus,music,sfx,timer,next=0,step=0,area=0,started=false
 let enabled=true
-try{enabled=localStorage.getItem('cloud-hoppers-audio')!=='off'}catch{}
+try{enabled=localStorage.getItem('popo-archipelago-sound')!=='off'}catch{}
 export function soundEnabled(){return enabled}
 function tone(output,pitch,at,duration,volume,wave='sine'){
   const oscillator=ctx.createOscillator(), envelope=ctx.createGain()
@@ -25,6 +25,10 @@ function tone(output,pitch,at,duration,volume,wave='sine'){
   oscillator.start(at)
   oscillator.stop(at+duration)
 }
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden)unlockSound()
+})
+
 function schedule(){
   if(!started||!enabled||document.hidden||ctx?.state!=='running')return
   const score=scores[area]
@@ -53,7 +57,7 @@ export async function unlockSound(){
       music.connect(bus);sfx.connect(bus);bus.connect(ctx.destination)
       bus.gain.value=.65
     }
-    await ctx.resume()
+    if(ctx.state!=='running')await ctx.resume()
     if(!enabled)return
     if(!timer)timer=setInterval(schedule,90)
     schedule()
@@ -61,7 +65,7 @@ export async function unlockSound(){
 }
 export function toggleSound(){
   enabled=!enabled
-  try{localStorage.setItem('cloud-hoppers-audio',enabled?'on':'off')}catch{}
+  try{localStorage.setItem('popo-archipelago-sound',enabled?'on':'off')}catch{}
   if(ctx)bus.gain.setTargetAtTime(enabled?.65:0,ctx.currentTime,.035)
   if(enabled)unlockSound()
   return enabled
@@ -69,12 +73,13 @@ export function toggleSound(){
 export function playMusic(index){
   area=index%scores.length;step=0;started=true
   if(ctx)next=ctx.currentTime+.05
+  unlockSound()
   schedule()
 }
 export function pauseMusic(){started=false}
 export function playEffect(name){
   if(!enabled||ctx?.state!=='running')return
-  effects[name].forEach((pitch,index)=>{
+  ;(effects[name]??[]).forEach((pitch,index)=>{
     tone(sfx,pitch,ctx.currentTime+.008+index*.052,name==='clear'?.36:.17,.065,index?'sine':'triangle')
   })
 }

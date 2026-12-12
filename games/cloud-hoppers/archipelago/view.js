@@ -1,5 +1,5 @@
-import {abilities, regions} from './world.js?v=7'
-import {gatesOpen, floorBelow, canInspect} from './engine.js?v=7'
+import {abilities, regions} from './world.js?v=8'
+import {gatesOpen, floorBelow, canInspect} from './engine.js?v=8'
 
 export function makeView(canvas){
   const ctx=canvas.getContext('2d',{alpha:false})
@@ -107,20 +107,34 @@ export function makeView(canvas){
     if(Number.isFinite(floor))oval(shadow.x,shadow.y,22*s,8*s,'#2634485a')
     ctx.save();ctx.translate(origin.x,origin.y);ctx.scale(s,s)
     ctx.globalAlpha=p.down?.39:p.stun&&!easyMotion?.75+.25*Math.sin(time*31):1
-    const swing=p.flash>0?-.95*p.flash/.26:Math.sin(time*8+index)*.14
+    const stride=easyMotion?0:Math.sin(time*18+index)*Number(Boolean(p.running&&p.grounded))
+    const front=p.dz*.86+p.dx*.1
+    const torsoX=p.running?p.dx*.12:0
+    ctx.rotate(torsoX)
+    const stretch=p.grounded?1+Math.abs(stride)*.06:p.vy>10?1.08:.98
+    ctx.scale(1/stretch,stretch)
+    const swing=p.flash>0?-.95*p.flash/.26:p.charge>.16?-.63:p.grounded?Math.sin(time*8+index)*.14:-.18+Math.sin(time*12)*.3
     for(const side of [-1,1]){
       ctx.save();ctx.scale(side,1);ctx.translate(13,-24);ctx.rotate(swing)
       for(let i=0;i<3;i++)oval(12+i*4,3-i*2,17-i,6,p.hero.wing,-.29-i*.21)
       ctx.restore()
     }
     if(p.form==='sail')polygon([{x:-34,y:-42},{x:-10,y:-56},{x:38,y:-49},{x:15,y:-31}], '#e3f3a4','#607f79')
-    oval(-12,-3,10,5,'#8f617b');oval(12,-3,10,5,'#8f617b')
+    oval(-12,-3-Math.max(0,stride)*7,10,5,'#8f617b');oval(12,-3-Math.max(0,-stride)*7,10,5,'#8f617b')
     oval(0,-22,23,22,p.hero.color)
     oval(-10,-31,12,9,'#ffffff51',-.23)
-    oval(0,-47,6,13,'#73c7ac',-.48)
-    oval(7,-46,5,10,'#a9e2b2',.55)
+    if(p.hero.mark==='葉'){
+      oval(-6,-48,6,18,'#279d83',-.54);oval(8,-49,6,14,'#c0ed97',.62)
+      polygon([{x:-18,y:-12},{x:-27,y:0},{x:-5,y:-6}], '#fff4a0')
+      oval(0,-11,18,4,'#f9d386')
+    }else{
+      oval(0,-47,6,13,'#73c7ac',-.48);oval(7,-46,5,10,'#a9e2b2',.55)
+    }
     const look=p.dx*6
-    oval(look-8,-24,2.5,4.8,'#28344a');oval(look+8,-24,2.5,4.8,'#28344a')
+    const blink=!easyMotion&&((time+index*.6)%3.5)<.09
+    if(front<.7||!p.running){
+      oval(look-8,-24,2.5,blink?.7:4.8,'#28344a');oval(look+8,-24,2.5,blink?.7:4.8,'#28344a')
+    }else oval(look,-22,10,11,p.hero.wing)
     oval(look-13,-16,3.7,2.25,'#ee688a');oval(look+13,-16,3.7,2.25,'#ee688a')
     ctx.beginPath();ctx.arc(look,-20,5,.25,Math.PI-.25);ctx.strokeStyle='#593447';ctx.lineWidth=1.7;ctx.stroke()
     if(p.form==='spring'){
@@ -132,6 +146,44 @@ export function makeView(canvas){
     }
     ctx.restore()
     if(p.down||index>0)caption(p.down?'たすけて':(index+1)+'P',origin.x,origin.y-66*s,12)
+  }
+
+  function drawEnemy(enemy,time){
+    const q=project(enemy.x,enemy.z,enemy.h),color=abilities[enemy.kind].color
+    const ready=enemy.pose==='ready',strike=enemy.pose==='strike'
+    if(ready||strike){
+      const r=(strike?44:35)*q.s
+      const target=project(enemy.x+(enemy.aimX??0)*46,enemy.z+(enemy.aimZ??0)*46,enemy.h)
+      oval(target.x,target.y,r,r*.4,strike?'#ffc966a5':'#ff777cba')
+    }
+    oval(q.x,q.y,22*q.s,8*q.s,'#36534e73')
+    ctx.save()
+    ctx.translate(q.x,q.y);ctx.scale(q.s,q.s)
+    const drift=enemy.style==='drift'
+    const shift=ready?5:drift?Math.sin(time*8)*6:0
+    ctx.translate(0,shift)
+    ctx.rotate(strike?(enemy.aimX||.6)*.32:0)
+    if(enemy.style==='guard'){
+      for(const side of [-1,1]){
+        oval(side*22,-9,13,5,'#687c93',side*.53)
+        oval(side*23,-16+Math.sin(time*11)*2,9,10,'#e39b68')
+      }
+      polygon([{x:-24,y:-5},{x:-20,y:-26},{x:-5,y:-35},{x:14,y:-29},{x:25,y:-10},{x:15,y:-4}],color,'#40565e')
+      polygon([{x:-15,y:-11},{x:-9,y:-27},{x:1,y:-29},{x:13,y:-21},{x:17,y:-9}], '#5c8190')
+    }else if(drift){
+      const flap=Math.sin(time*(strike?24:13))*7
+      oval(-14,-24+flap,13,9,color,-.45);oval(14,-24+flap,13,9,color,.45)
+      polygon([{x:-12,y:-24},{x:0,y:-39},{x:12,y:-24},{x:7,y:-8},{x:-7,y:-8}], '#7282bd','#f0e2ff')
+      oval(0,-26,4,5,'#ffd384')
+    }else{
+      polygon([{x:-23,y:-4},{x:-19,y:-21},{x:-7,y:-28},{x:3,y:-37},{x:12,y:-28},{x:22,y:-19},{x:24,y:-5}],color,'#4c7a6c')
+      oval(-11,-4,10,4,'#5f7c5f');oval(12,-4,10,4,'#5f7c5f')
+      oval(-7,-28,9,4,'#60ad76',-.6)
+    }
+    oval(-6,-16,2.5,ready?2:4,'#202f47')
+    oval(6,-16,2.5,ready?2:4,'#202f47')
+    if(strike)oval(0,-9,5,3,'#a85556')
+    ctx.restore()
   }
 
   function warden(b,time){
@@ -185,7 +237,9 @@ export function makeView(canvas){
     const s=p.s
     if(type==='coin'||type==='glow'){
       const bob=Math.sin(time*5+item.x)*4
-      oval(p.x,p.y-15*s+bob,s*(4+Math.abs(Math.sin(time*4))*5),10*s,type==='coin'?'#ffde8c':'#fff6ba')
+      const r=s*(5+Math.abs(Math.sin(time*4))*5),y=p.y-15*s+bob
+      polygon([{x:p.x,y:y-13*s},{x:p.x+r,y:y-3*s},{x:p.x+r*.62,y:y+6*s},{x:p.x,y:y+11*s},{x:p.x-r*.62,y:y+6*s},{x:p.x-r,y:y-3*s}],
+        type==='coin'?'#ffde8c':'#fff6ba','#b48055')
       oval(p.x+2*s,p.y-19*s+bob,2*s,3*s,'#fff9e9')
     }else if(type==='recovery'){
       const y=p.y-17*s+Math.sin(time*4)*3
@@ -222,8 +276,8 @@ export function makeView(canvas){
     const heightLead=Math.max(...run.players.map(p=>p.y))
     const smoothing=run.settings.lessMotion ? .15 : .055
     const chosen=run.settings.cameraAngle??0
-    const entrance=run.time<4&&!run.settings.lessMotion ? [.09,-.13,.12,-.16][run.stage.region]*(1-run.time/4) : 0
-    cameraYaw+=(chosen+entrance-cameraYaw)*smoothing
+    const entrance=0
+    cameraYaw+=(chosen-cameraYaw)*smoothing
     const pitch=(run.settings.cameraHeight??.52)+(boss ? .035 : 0)
     cameraPitch+=(pitch-cameraPitch)*smoothing
     cameraLift+=(Math.max(0,heightLead-95)*.62-cameraLift)*smoothing
@@ -235,7 +289,7 @@ export function makeView(canvas){
     scenery(theme,time,run.stage.region)
     const visible=z=>z-cameraZ>-390&&z-cameraZ<3000
     const commands=[]
-    const add=(z,paint)=>{if(visible(z))commands.push({z,paint})}
+    const add=(z,paint,x=0)=>{if(visible(z))commands.push({z:z*Math.cos(cameraYaw)+x*Math.sin(cameraYaw),paint})}
     run.map.platforms.slice().sort((a,b)=>b.z-a.z).forEach(plate=>{
       if(plate.z+plate.d>cameraZ-380&&visible(Math.max(plate.z,cameraZ-370)))ground(plate,theme,run.stage.region)
       const z=plate.z+plate.d*.62
@@ -311,17 +365,10 @@ export function makeView(canvas){
       })
       add(b.z,()=>warden(b,time))
     }
-    run.enemies.forEach(enemy=>{
-      if(enemy.health<=0)return
-      add(enemy.z,()=>{
-        const q=project(enemy.x,enemy.z,enemy.h)
-        oval(q.x,q.y,19*q.s,6*q.s,'#36534e53')
-        oval(q.x,q.y-14*q.s,17*q.s,14*q.s,abilities[enemy.kind].color)
-        oval(q.x-4*q.s,q.y-16*q.s,2*q.s,3*q.s,'#233e57')
-        oval(q.x+4*q.s,q.y-16*q.s,2*q.s,3*q.s,'#233e57')
-        if(enemy.style==='guard')oval(q.x,q.y-6*q.s,13*q.s,5*q.s,'#77958b')
-      })
-    })
+    for(const enemy of run.enemies){
+      if(enemy.health<=0)continue
+      add(enemy.z,()=>drawEnemy(enemy,time))
+    }
     run.spirits.forEach(item=>add(item.z,()=>point(item,'glow',time)))
     run.projectiles.forEach(bolt=>add(bolt.z,()=>{
       for(let j=0;j<4;j++){
@@ -334,7 +381,7 @@ export function makeView(canvas){
       const q=project(part.x,part.z,part.y)
       oval(q.x,q.y,7*part.life*q.s,7*part.life*q.s,part.color)
     }))
-    run.players.forEach((p,i)=>add(p.z,()=>player(p,i,time,run.settings.lessMotion,floorBelow(run,p))))
+    run.players.forEach((p,i)=>add(p.z,()=>player(p,i,time,run.settings.lessMotion,floorBelow(run,p)),p.x))
     commands.sort((a,b)=>b.z-a.z).forEach(({paint})=>paint())
   }
   return {
