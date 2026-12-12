@@ -1462,8 +1462,12 @@ function startGame({scene,draw,project,portrait}) {
     grid.classList.add('craft-grid')
     const filter=button(onlyAvailable?'✓ 作れるものだけ':'作れるものだけ',()=>craft(page,subcategory,!onlyAvailable))
     filter.setAttribute('aria-pressed',String(onlyAvailable))
+    const contents=onlyAvailable&&!cards.length
+      ? [text('ここで いま 作れるものは ないよ。'),
+        button('すべての レシピを みる',()=>craft(page,subcategory,false))]
+      : [grid]
     open('クラフト',tabs(groups,page,i=>craft(i,0,onlyAvailable)),...(page===2?[tabs(categories,subcategory,i=>craft(2,i,onlyAvailable))]:[]),bag,filter,
-      ...(page===0?[text('いまの つよさ Lv.'+state.gear+'　ようふくは「そうび」で えらべるよ')]:[]),onlyAvailable&&!cards.length?text('いま 作れるものは ないよ。'):grid)
+      ...(page===0?[text('いまの つよさ Lv.'+state.gear+'　ようふくは「そうび」で えらべるよ')]:[]),...contents)
   }
   function shop(page=0,local=null) {
     const goods=local===null?[...shopWear,[season.item,wearParts[season.item],180,wearIcon(season.item,wearParts[season.item])]]:
