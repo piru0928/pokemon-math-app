@@ -9,6 +9,12 @@ const titleScore={bpm:140,root:[48,53,55,48,45,50,55,48],melody:[
   72,76,79,81,77,79,84,79,74,77,83,81,79,76,72,76,
   81,84,88,86,86,81,77,81,79,83,89,86,84,79,76,72
 ]}
+const mapScore={bpm:101,root:[48,45,41,43],melody:[
+  72,76,81,76,69,72,76,79,77,81,84,81,74,77,79,71
+]}
+const bossScore={bpm:157,root:[45,41,50,40],melody:[
+  69,72,76,77,72,77,81,80,74,77,81,84,76,80,83,88
+]}
 const effects={
   jump:[64,71,76],float:[72,76,83],seed:[77,81,89],wind:[62,69,74,81],
   bounce:[55,67,79],clear:[72,76,79,84,88],
@@ -50,7 +56,7 @@ document.addEventListener('visibilitychange',()=>{
 
 function schedule(){
   if(!started||!enabled||document.hidden||ctx?.state!=='running')return
-  const score=area===-1?titleScore:scores[area]
+  const score=area===-1?titleScore:area===-2?mapScore:area===-3?bossScore:scores[area]
   const beat=60/score.bpm,unit=beat/2
   if(next<ctx.currentTime)next=ctx.currentTime+.035
   while(next<ctx.currentTime+.24){
@@ -90,12 +96,16 @@ export function toggleSound(){
   if(enabled)unlockSound()
   return enabled
 }
-export function playMusic(index){
-  area=index%scores.length;step=0;started=true
-  if(ctx)next=ctx.currentTime+.05
+function playTrack(index){
+  if(started&&area===index)return
+  area=index;step=0;started=true
+  if(ctx)next=ctx.currentTime+.035
   unlockSound()
   schedule()
 }
+export const playMusic=index=>playTrack(index%scores.length)
+export const playMapMusic=()=>playTrack(-2)
+export const playBossMusic=()=>playTrack(-3)
 export function pauseMusic(){started=false}
 export function playEffect(name){
   if(!enabled||ctx?.state!=='running')return
@@ -108,11 +118,7 @@ export function playNote(pitch){
   if(enabled&&ctx?.state==='running')tone(sfx,pitch,ctx.currentTime+.01,.33,.13,'sine')
 }
 
-export function playTitleMusic(){
-  area=-1;step=0;started=true
-  if(ctx)next=ctx.currentTime+.035
-  unlockSound()
-}
+export const playTitleMusic=()=>playTrack(-1)
 export function playDeparture(){
   if(!enabled||ctx?.state!=='running')return
   for(const [i,pitch] of [72,76,79,86,91].entries()){

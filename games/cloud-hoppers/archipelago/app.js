@@ -1,9 +1,9 @@
 import {solves} from './riddles.js?v=9'
 import {createLink} from './link.js?v=9'
 import {abilities, heroes, regions, stages, secretStages} from './world.js?v=9'
-import {createRun, advance, partyChange, runSave, gatesOpen, canHelp, canInspect, canRiddle} from './engine.js?v=12'
-import {makeView} from './view.js?v=12'
-import {playMusic, pauseMusic, playEffect, soundEnabled, toggleSound, unlockSound, playNote, playTitleMusic, playDeparture, getVolume, setVolume} from './sound.js?v=12'
+import {createRun, advance, partyChange, runSave, gatesOpen, canHelp, canInspect, canRiddle} from './engine.js?v=13'
+import {makeView} from './view.js?v=13'
+import {playMusic, pauseMusic, playEffect, soundEnabled, toggleSound, unlockSound, playNote, playTitleMusic, playDeparture, playMapMusic, playBossMusic, getVolume, setVolume} from './sound.js?v=13'
 
 const $=id=>document.getElementById(id)
 const storageKey='popo-archipelago-v1'
@@ -59,7 +59,7 @@ function show(screen){
 
 function goTown(){
   pauseMusic();run=null;clearInput();tab='map'
-  show('town');renderTown()
+  show('town');renderTown();playMapMusic()
 }
 $('begin').onclick=()=>{
   $('begin').disabled=true
@@ -70,6 +70,7 @@ $('begin').onclick=()=>{
     goTown();$('title').classList.remove('departing');$('begin').disabled=false
   },save.lessMotion?120:570)
 }
+$('pairing-title').append(connectPanel())
 $('to-title').onclick=()=>{show('title');playTitleMusic()}
 $('map-options').onclick=()=>{tab=tab==='map'?'settings':'map';renderTown()}
 $('title-sound').onclick=()=>{
@@ -112,51 +113,11 @@ function changeSetting(field,value){
   save[field]=value;persist()
 }
 
-function helpLine(){
-  if(save.buttons)return node('p','丸を なぞると あるく。「ふわっ」で うく。「わざ」で かぜ。')
-  return node('p','なぞると あるく。タップで かぜ。「ふわっ」を おすと うくよ。ながく おすと ふわふわ。')
-}
 function advancedSettings(heading,...contents){
   const details=node('details')
   details.append(node('summary',heading),...contents)
   return details
 }
-function teamSettings(live=false){
-  const area=node('div','','settings')
-  area.append(select('人数',[[1,'1人'],[2,'2人'],[3,'3人']],save.party.length,value=>{
-    const limit=Number(value)
-    changeSetting('party',Array.from({length:limit},(_,i)=>save.party[i]??i))
-    if(live){partyChange(run,save.party);renderPads();pausePanel(true)}
-    else renderTown()
-  }))
-  save.party.forEach((hero,index)=>{
-    if(index)area.append(select(index+1+'P の なかま',heroes.slice(1).map((item,i)=>[i+1,item.name]),hero,value=>{
-      save.party[index]=Number(value);persist()
-      if(live){partyChange(run,save.party);renderPads()}
-    }))
-    area.append(select(index+1+'P の そうさ',[[0,'左で移動・右でわざ'],[1,'右で移動・左でわざ']],Number(save.flip[index]),value=>{
-      save.flip[index]=Boolean(Number(value));persist()
-      if(live)renderPads()
-    }))
-  })
-  return area
-}
-
-function cameraSettings(){
-  const settings=node('div','','settings')
-  function range(label,field,min,max,fallback){
-    const control=node('input')
-    control.type='range';control.min=min;control.max=max;control.step='.01'
-    control.value=save[field]??fallback
-    control.setAttribute('aria-label',label)
-    control.oninput=()=>changeSetting(field,Number(control.value))
-    const row=node('label',label);row.append(control)
-    return row
-  }
-  settings.append(range('左右の角度','cameraAngle',-.62,.62,0),range('見下ろす角度','cameraHeight',.34,.69,.52))
-  return advancedSettings('カメラの角度',settings)
-}
-
 function connectPanel(){
   const panel=node('div','','pair-host')
   const inviteLabel=node('label','招待コード')
@@ -277,6 +238,22 @@ function renderMap(body){
   if(previousStage)body.append(button('つづきから · '+previousStage.name,()=>start(previousStage,save.resume),'sky-resume'))
   choose(selected,false)
 }
+function volumeRow(name,channel){
+  const row=node('label',name)
+  const slider=node('input')
+  slider.type='range';slider.min=0;slider.max=100;slider.step=5
+  slider.value=Math.round(getVolume(channel)*100)
+  slider.setAttribute('aria-label',name)
+  const value=node('output',slider.value+'%')
+  slider.oninput=()=>{
+    setVolume(channel,Number(slider.value)/100)
+    value.textContent=slider.value+'%'
+  }
+  row.append(slider,value)
+  return row
+}
+
+
 function renderTown(){
   const body=$('town-body')
   body.replaceChildren()
@@ -289,20 +266,6 @@ function renderTown(){
     settings.append(select('プレイヤー人数',[[1,'1人'],[2,'2人'],[3,'3人']],save.party.length,value=>{
       changeSetting('party',Array.from({length:Number(value)},(_,i)=>save.party[i]??i))
     }))
-    function volumeRow(name,channel){
-      const row=node('label',name)
-      const slider=node('input')
-      slider.type='range';slider.min=0;slider.max=100;slider.step=5
-      slider.value=Math.round(getVolume(channel)*100)
-      slider.setAttribute('aria-label',name)
-      const value=node('output',slider.value+'%')
-      slider.oninput=()=>{
-        setVolume(channel,Number(slider.value)/100)
-        value.textContent=slider.value+'%'
-      }
-      row.append(slider,value)
-      return row
-    }
     settings.append(volumeRow('BGMの おと','music'),volumeRow('こうかおん','effects'))
     body.append(settings,button('タイトルへ もどる',()=>{show('title');playTitleMusic()},'title-return'))
 
@@ -480,13 +443,14 @@ addEventListener('keyup',event=>keys.delete(event.code))
 const surface=$('scene')
 for(const action of ['pointerdown','touchend','keydown'])document.addEventListener(action,()=>{unlockSound()},{capture:true,passive:true})
 surface.addEventListener('pointerdown',event=>{
-  if(!run||run.pause||run.finished||save.buttons||event.button!==0)return
+  if(!run||run.pause||run.finished||event.button!==0)return
   event.preventDefault()
   const box=surface.getBoundingClientRect()
   const fraction=(event.clientX-box.left)/box.width
   const i=Math.max(0,Math.min(run.players.length-1,Math.floor(fraction*run.players.length)))
-  if([...touch.values()].some(flag=>flag.key==='surface'&&flag.i===i))return
-  touch.set(event.pointerId,{i,key:'surface',originX:event.clientX,originY:event.clientY,x:0,z:0,moved:false,drift:0,start:performance.now()})
+  const extraFinger=[...touch.values()].some(flag=>flag.key==='surface'&&flag.i===i&&!flag.tapOnly)
+  if(extraFinger&&[...touch.values()].some(flag=>flag.key==='surface'&&flag.i===i&&flag.tapOnly))return
+  touch.set(event.pointerId,{i,key:'surface',tapOnly:extraFinger||Boolean(save.buttons),originX:event.clientX,originY:event.clientY,x:0,z:0,moved:false,drift:0,start:performance.now()})
   surface.setPointerCapture(event.pointerId)
 })
 function updateSurface(flag,event){
@@ -512,10 +476,10 @@ for(const type of ['pointerup','pointercancel','lostpointercapture']){
     updateSurface(flag,event)
     const duration=performance.now()-flag.start
     if(flag.moved){
-      if(duration<155)flicks.set(flag.i,{x:flag.x,z:flag.z,until:performance.now()+105})
+      if(!flag.tapOnly&&duration<155)flicks.set(flag.i,{x:flag.x,z:flag.z,until:performance.now()+105})
     }else if(flag.drift<=tapRadius){
       const action=describeAction(flag.i)
-      enqueue(flag.i,action!=='わざ'?'interact':duration>=holdDelay?'charged':'tap')
+      enqueue(flag.i,action!=='わざ'?'interact':!flag.tapOnly&&duration>=holdDelay?'charged':'tap')
     }
   })
 }
@@ -536,7 +500,7 @@ function getInputs(){
     }
     const pad=controllers[index]
     const held=key=>keys.has(bindings[index][actions.indexOf(key)])||flags.some(flag=>flag.i===index&&flag.key===key)
-    const gesture=flags.find(flag=>flag.i===index&&flag.key==='surface')
+    const gesture=flags.find(flag=>flag.i===index&&flag.key==='surface'&&!flag.tapOnly)
     const flick=flicks.get(index)
     if(flick&&flick.until<=performance.now())flicks.delete(index)
     const stickTouch=gesture??flags.find(flag=>flag.i===index&&flag.key==='move')??flicks.get(index)
@@ -572,7 +536,7 @@ function start(stage,resume){
   finishAt=0;lastHud='';clearInput();show('play');window.scrollTo(0,0)
   $('overlay').hidden=true;$('cutin').hidden=true;$('view').dataset.party=save.party.length;renderPads();updateHud()
   showFeedback(stage.id==='mill'&&!hasCleared('mill')?(save.buttons?'丸でうごく · ふわっで跳ぶ · わざで風':'なぞって あるく · タップで かぜ · ふわっで うく'):stage.intro??(stage.slalom?'帆でふたつの谷を渡り、空の光を6つ集めよう。':abilities[stage.ability].description),4)
-  playMusic(stage.region)
+  stageMusic()
   changeSetting('resume',runSave(run))
 }
 
@@ -627,25 +591,25 @@ function dialog(title,...items){
   panel.querySelector('button')?.focus({preventScroll:true})
 }
 
-function pausePanel(keepSettings=false){
+function pausePanel(){
   if(!run||run.finished)return
   run.pause=true;clearInput();pauseMusic()
   hostLink?.send({action:'まってね'})
-  const settings=node('details')
-  settings.open=keepSettings===true
-  settings.append(node('summary','人数とボタン配置'),teamSettings(true))
-  const sound=button(soundEnabled()?'おと ON':'おと OFF',()=>{toggleSound();pausePanel()})
-  const controlsMode=button(save.buttons?'タッチ：なぞる に かえる':'タッチ：丸とボタン に かえる',()=>{
-    changeSetting('buttons',!save.buttons);renderPads();pausePanel()
-  })
-  dialog('ひとやすみ',helpLine(),controlsMode,
-    button('つづける',resumeRun,'primary'),sound,
-    button('そらの ちずへ もどる',()=>{changeSetting('resume',runSave(run));goTown()}),settings,cameraSettings(),connectPanel())
+  const volume=node('div','','settings pause-volume')
+  volume.append(volumeRow('BGMの おと','music'),volumeRow('こうかおん','effects'))
+  dialog('ひとやすみ',
+    button('つづける',resumeRun,'primary'),
+    button('そらの ちずへ もどる',()=>{changeSetting('resume',runSave(run));goTown()}),volume)
+}
+function stageMusic(){
+  if(!run||run.finished)return
+  if(run.boss?.health&&gatesOpen(run)&&run.players.some(p=>p.z>2020))playBossMusic()
+  else playMusic(run.stage.region)
 }
 
 function resumeRun(){
   if(!run||run.finished)return
-  clearInput();run.pause=false;$('overlay').hidden=true;playMusic(run.stage.region)
+  clearInput();run.pause=false;$('overlay').hidden=true;stageMusic()
 }
 
 function finish(){
@@ -693,6 +657,7 @@ function tick(now){
     if(run.pause)hostLink?.input()
     if(!run.pause){
       advance(run,getInputs(),elapsed)
+      if(!run.pause)stageMusic()
       updateHud()
       if(notice&&now>notice){$('feedback').textContent='';notice=0}
       if(run.finished){

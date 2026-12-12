@@ -1,32 +1,43 @@
 // Lightweight, articulated meshes projected with the same camera as the terrain.
 const TAU=Math.PI*2
-const rings=5,sides=10
-const points=[],faces=[]
-for(let row=0;row<=rings;row++){
-  const latitude=Math.PI*row/rings
-  for(let column=0;column<sides;column++){
-    const longitude=TAU*column/sides
-    points.push([Math.sin(latitude)*Math.cos(longitude),Math.cos(latitude),Math.sin(latitude)*Math.sin(longitude)])
-    if(row<rings){
-      const a=row*sides+column,b=row*sides+(column+1)%sides
-      faces.push([a,b,b+sides,a+sides])
+function sphere(rings,sides){
+  const points=[],faces=[]
+  for(let row=0;row<=rings;row++){
+    const latitude=Math.PI*row/rings
+    for(let column=0;column<sides;column++){
+      const longitude=TAU*column/sides
+      points.push([Math.sin(latitude)*Math.cos(longitude),Math.cos(latitude),Math.sin(latitude)*Math.sin(longitude)])
+      if(row<rings){
+        const a=row*sides+column,b=row*sides+(column+1)%sides
+        faces.push([a,b,b+sides,a+sides])
+      }
     }
   }
+  return {points,faces}
 }
-const litFaces=faces.map(indices=>{
-  const normal=indices.reduce((sum,index)=>sum+points[index][1]*.56-points[index][0]*.26+points[index][2]*.22,0)/4
-  return {indices,light:Math.max(0,Math.min(10,Math.round(5+normal*8)))}
-})
-const colors=new Map()
+const fullSphere=sphere(12,24),smallSphere=sphere(7,14)
+const materials=new Map()
 function material(hex){
-  if(!colors.has(hex)){
+  if(!materials.has(hex)){
     const rgb=[1,3,5].map(offset=>parseInt(hex.slice(offset,offset+2),16))
-    colors.set(hex,Array.from({length:11},(_,step)=>{
-      const light=.53+step*.061
-      return 'rgb('+rgb.map(value=>Math.min(255,Math.round(value*light+step*1.2))).join(',')+')'
-    }))
+    const color=(gain,white)=>'rgb('+rgb.map(value=>Math.min(255,Math.round(value*gain+white))).join(',')+')'
+    materials.set(hex,[color(.5,122),color(.78,83),color(1,25),color(.91,9),color(.66,9)])
   }
-  return colors.get(hex)
+  return materials.get(hex)
+}
+function softMaterial(ctx,color,points){
+  let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity
+  for(const p of points){
+    left=Math.min(left,p.x);right=Math.max(right,p.x)
+    top=Math.min(top,p.y);bottom=Math.max(bottom,p.y)
+  }
+  const width=right-left,height=bottom-top
+  if(Math.max(width,height)<5)return color
+  const x=left+width*.34,y=top+height*.27
+  const gradient=ctx.createRadialGradient(x,y,0,left+width*.51,top+height*.51,Math.max(width,height)*.65)
+  const shades=material(color)
+  for(const [i,offset] of [0,.15,.34,.67,1].entries())gradient.addColorStop(offset,shades[i])
+  return gradient
 }
 function ellipsoid(parts,color,x,y,z,rx,ry,rz,roll=0,pitch=0){
   parts.push({color,x,y,z,rx,ry,rz,roll,pitch})
@@ -37,14 +48,16 @@ function drawMesh(ctx,project,position,yaw,parts){
   for(const part of parts){
     const r=Math.cos(part.roll),s=Math.sin(part.roll)
     const c=Math.cos(part.pitch),t=Math.sin(part.pitch)
-    const shaded=material(part.color)
+    const center=project(position.x,position.z,position.y+part.y)
+    const {points,faces}=Math.max(part.rx,part.ry,part.rz)*center.s>18?fullSphere:smallSphere
     const projection=points.map(([vx,vy,vz])=>{
       const x=vx*part.rx,baseY=vy*part.ry,baseZ=vz*part.rz
       const y=baseY*c-baseZ*t,z=baseY*t+baseZ*c+part.z
       const turnedX=x*r-y*s+part.x,turnedY=x*s+y*r+part.y
       return project(position.x+turnedX*cos+z*sin,position.z+z*cos-turnedX*sin,position.y+turnedY)
     })
-    for(const {indices,light} of litFaces){
+    const shaded=softMaterial(ctx,part.color,projection)
+    for(const indices of faces){
       const polygon=indices.map(index=>projection[index])
       let area=0
       for(let i=0;i<polygon.length;i++){
@@ -52,12 +65,12 @@ function drawMesh(ctx,project,position,yaw,parts){
         area+=a.x*b.y-b.x*a.y
       }
       if(area<=.03)continue
-      visible.push({polygon,depth:polygon.reduce((sum,p)=>sum+p.depth,0)/4,color:shaded[light]})
+      visible.push({polygon,depth:polygon.reduce((sum,p)=>sum+p.depth,0)/4,color:shaded})
     }
   }
   visible.sort((a,b)=>b.depth-a.depth)
   for(const {polygon,color} of visible){
-    ctx.fillStyle=color;ctx.strokeStyle=color;ctx.lineWidth=.56
+    ctx.fillStyle=color;ctx.strokeStyle=color;ctx.lineWidth=.7
     ctx.beginPath();ctx.moveTo(polygon[0].x,polygon[0].y)
     for(let i=1;i<polygon.length;i++)ctx.lineTo(polygon[i].x,polygon[i].y)
     ctx.closePath();ctx.fill();ctx.stroke()
@@ -71,7 +84,7 @@ export function drawHeroModel(ctx,project,p,y,time,index,lessMotion){
   const bounce=Math.abs(stride)*(p.moveSpeed>205?5:2.8)
   const reaction=p.reaction
   const spring=reaction?Math.cos(reaction.age*21)*Math.exp(-reaction.age*10)*reaction.amount:0
-  const stretch=1+motion*(spring+(p.grounded?0:p.vy>10?.12:-.055))
+  const stretch=1+motion*(spring*1.26+(p.grounded?-.045+Math.abs(stride)*.058:p.vy>10?.15:-.065))
   const attack=p.flash>0?(1-p.flash/.26):0
   const bodyY=27+bounce, bodyLean=(p.running?.12:0)-(p.flash>0?.19:0)
   ellipsoid(parts,shape.color,0,bodyY,0,24/stretch,23*stretch,20,0,bodyLean)

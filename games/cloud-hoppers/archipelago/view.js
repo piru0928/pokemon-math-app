@@ -1,6 +1,6 @@
-import {drawHeroModel,drawBossModel} from './actors.js?v=12'
+import {drawHeroModel,drawBossModel} from './actors.js?v=13'
 import {abilities, regions} from './world.js?v=9'
-import {gatesOpen, floorBelow, canInspect, recoveryTime} from './engine.js?v=12'
+import {gatesOpen, floorBelow, canInspect, recoveryTime} from './engine.js?v=13'
 
 export function makeView(canvas){
   const ctx=canvas.getContext('2d',{alpha:false})
@@ -204,6 +204,12 @@ export function makeView(canvas){
     contactShadow(run,b.x,b.z,b.y,49)
     if(b.state==='open')oval(p.x,p.y-38*p.s,63*p.s,52*p.s,'#ffe3a968')
     drawBossModel(ctx,project,b,time,run.settings.lessMotion)
+    const sinceHit=run.time-(b.hitAt??-Infinity)
+    if(sinceHit<.16){
+      ctx.strokeStyle='#fff1bc';ctx.lineWidth=2
+      const scale=p.s*(1+(run.settings.lessMotion?0:sinceHit*2))
+      ctx.beginPath();ctx.ellipse(p.x,p.y-42*p.s,47*scale,36*scale,0,0,Math.PI*2);ctx.stroke()
+    }
     caption(b.name,p.x,p.y-110*p.s,Math.max(11,Math.min(16,p.s*15)))
   }
 

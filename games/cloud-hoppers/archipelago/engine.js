@@ -414,9 +414,8 @@ function advanceWind(run,dt){
     for(const enemy of run.enemies){
       if(enemy.health<=0||bolt.seen.has(enemy)||!near(reach,enemy,bolt.size+20))continue
       bolt.seen.add(enemy)
-      const shield=enemy.style==='guard'&&bolt.dz>.74&&bolt.kind!=='stone'
-      if(shield){run.emit('guard','よこから 風を当ててみよう');continue}
-      enemy.health-=bolt.damage
+      const shield=enemy.style==='guard'&&enemy.pose!=='strike'&&bolt.dz>.74&&bolt.kind!=='stone'
+      enemy.health-=shield?Math.max(1,Math.ceil(bolt.damage*.6)):bolt.damage
       burst(run,enemy.x,enemy.z,enemy.h+27,bolt.color,8)
       run.emit('hit','')
       if(enemy.health<=0)run.spirits.push({x:enemy.x,z:enemy.z,h:enemy.h,kind:enemy.kind,life:20})
@@ -443,21 +442,21 @@ function advanceWind(run,dt){
       }
     }
     const boss=run.boss
-    if(boss?.health&&!bolt.seen.has(boss)&&near(reach,boss,bolt.size+52)){
+    if(boss?.health&&boss.state!=='rest'&&gatesOpen(run)&&!bolt.seen.has(boss)&&near(reach,boss,bolt.size+52)){
       bolt.seen.add(boss)
-      const weak=boss.state==='open'||(boss.key==='moth'&&bolt.kind==='echo'&&boss.state!=='attack')
-      const side=boss.key!=='crab'||Math.abs(bolt.sourceX-boss.x)>85||bolt.kind==='stone'
-      const lantern=boss.key!=='lantern'||Math.abs(bolt.sourceX-boss.x)>75||bolt.kind==='vortex'
-      if(weak&&side&&lantern){
-        boss.health=Math.max(0,boss.health-bolt.damage)
-        burst(run,boss.x,boss.z,boss.y+48,bolt.color,18)
-        run.emit('hit','')
-        if(boss.health===0&&run.stage.id==='relay'&&run.bossIndex<4){
-          run.bossIndex++
-          run.boss=bossAt(Object.keys(wardens)[run.bossIndex],run.players.length)
-          run.emit('change','つぎは '+run.boss.name+'！')
-        }else if(!boss.health)run.emit('clear','道が ひらいた！')
-      }else run.emit('guard',side?'光ったすきに 風を当てよう':'よろいを よこからねらおう')
+      const armoured=(boss.key==='crab'&&Math.abs(bolt.sourceX-boss.x)<=85&&bolt.kind!=='stone')||
+        (boss.key==='lantern'&&Math.abs(bolt.sourceX-boss.x)<=75&&bolt.kind!=='vortex')
+      const exposed=boss.state==='open'||(boss.key==='moth'&&bolt.kind==='echo')
+      const damage=exposed&&!armoured?bolt.damage:Math.max(1,Math.ceil(bolt.damage*.6))
+      boss.health=Math.max(0,boss.health-damage)
+      boss.hitAt=run.time
+      burst(run,boss.x,boss.z,boss.y+48,bolt.color,18)
+      run.emit('hit','')
+      if(boss.health===0&&run.stage.id==='relay'&&run.bossIndex<4){
+        run.bossIndex++
+        run.boss=bossAt(Object.keys(wardens)[run.bossIndex],run.players.length)
+        run.emit('change','つぎは '+run.boss.name+'！')
+      }else if(!boss.health)run.emit('clear','道が ひらいた！')
     }
   }
   run.projectiles=run.projectiles.filter(b=>b.left>0)
