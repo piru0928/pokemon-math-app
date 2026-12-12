@@ -96,7 +96,7 @@ function drawMesh(ctx,project,position,yaw,parts){
   }
 }
 
-export function drawHeroModel(ctx,project,p,y,time,index,lessMotion,celebration){
+export function drawHeroModel(ctx,project,p,y,time,index,lessMotion,celebration,cameraYaw){
   const parts=[],shape=p.hero
   const motion=lessMotion?.25:1
   const stride=!celebration&&p.running&&p.grounded?Math.sin(time*(p.moveSpeed>205?19:12)+index*.65)*motion:0
@@ -123,14 +123,6 @@ export function drawHeroModel(ctx,project,p,y,time,index,lessMotion,celebration)
         12-feather,5,7,side*(celebration?-flap:flap+.21*feather),p.flash>0?-.54:0)
     }
   }
-  const eyeZ=22
-  const blink=!lessMotion&&((time+index*.8)%4.2)<.09
-  for(const side of [-1,1]){
-    ellipsoid(parts,'#422943',side*7,bodyY+5,eyeZ,2.8,blink?.85:4.8,2.1)
-    if(!blink)ellipsoid(parts,'#fff6dc',side*7-.48,bodyY+7,eyeZ+1.4,.85,1.1,.9)
-    ellipsoid(parts,shape.mark==='葉'?'#f5cf79':'#ec7199',side*13,bodyY-1,16,3.9,2.5,2.3)
-  }
-  ellipsoid(parts,'#713b5a',0,bodyY-2,20,2.4,1.6,1)
   ellipsoid(parts,shape.mark==='葉'?'#379d7d':'#6bc7a4',-5,bodyY+23,0,4,12,5,-.48)
   ellipsoid(parts,'#b8e894',6,bodyY+22,0,4,10,5,.62)
   if(shape.mark==='葉')ellipsoid(parts,'#f3cf70',0,bodyY-12,16,15,3,4)
@@ -140,7 +132,22 @@ export function drawHeroModel(ctx,project,p,y,time,index,lessMotion,celebration)
     ellipsoid(parts,badges[p.power]??'#f6df92',14,bodyY+12,13,6,7,4,.27)
   }
   const yaw=Math.atan2(p.dx,p.dz)+(celebration&&!lessMotion?celebration.progress*Math.PI*2:0)
-  drawMesh(ctx,project,{x:p.x,z:p.z,y},yaw,parts)
+  const position={x:p.x,z:p.z,y}
+  drawMesh(ctx,project,position,yaw,parts)
+
+  // Keep both eyes on the visible side while the body follows the movement direction.
+  const front=cameraYaw+Math.PI
+  const faceYaw=front+Math.sin(yaw-front)*.46
+  const face=[]
+  const eyeZ=21
+  const blink=!lessMotion&&((time+index*.8)%4.2)<.09
+  for(const side of [-1,1]){
+    ellipsoid(face,'#422943',side*7,bodyY+5,eyeZ,2.8,blink?.85:4.8,2.1)
+    if(!blink)ellipsoid(face,'#fff6dc',side*7-.48,bodyY+7,eyeZ+1.4,.85,1.1,.9)
+    ellipsoid(face,shape.mark==='葉'?'#f5cf79':'#ec7199',side*13,bodyY-1,16,3.9,2.5,2.3)
+  }
+  ellipsoid(face,'#713b5a',0,bodyY-2,20,2.4,1.6,1)
+  drawMesh(ctx,project,position,faceYaw,face)
 }
 
 export function drawBossModel(ctx,project,b,time,lessMotion){

@@ -1,4 +1,4 @@
-import {drawHeroModel,drawBossModel} from './actors.js?v=17'
+import {drawHeroModel,drawBossModel} from './actors.js?v=18'
 import {abilities, regions} from './world.js?v=9'
 import {gatesOpen, floorBelow, canInspect, recoveryTime, pickupDuration} from './engine.js?v=17'
 
@@ -158,7 +158,7 @@ export function makeView(canvas){
       ctx.beginPath();ctx.ellipse(origin.x,origin.y-26*s,35*s,31*s,0,0,Math.PI*2);ctx.stroke()
     }
     const celebration=run.pickup?.player===p?{progress:Math.min(1,run.pickup.elapsed/pickupDuration)}:null
-    drawHeroModel(ctx,project,p,visualY,time,index,easyMotion,celebration)
+    drawHeroModel(ctx,project,p,visualY,time,index,easyMotion,celebration,cameraYaw)
     if(p.power!=='breeze')caption(abilities[p.power].icon,origin.x+17*s,origin.y-42*s,11,abilities[p.power].color)
     ctx.restore()
     if(p.down||index>0)caption(p.down?'たすけて':(index+1)+'P',origin.x,origin.y-66*s,12)
