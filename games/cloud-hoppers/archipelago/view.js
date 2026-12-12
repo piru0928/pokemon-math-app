@@ -1,4 +1,4 @@
-import {drawHeroModel,drawBossModel} from './actors.js?v=21'
+import {drawHeroModel,drawBossModel} from './actors.js?v=22'
 import {abilities, regions} from './world.js?v=21'
 import {gatesOpen, floorBelow, canInspect, recoveryTime, pickupDuration} from './engine.js?v=21'
 
@@ -290,7 +290,7 @@ export function makeView(canvas){
     const p=project(b.x,b.z,b.y)
     contactShadow(run,b.x,b.z,b.y,49)
     if(b.state==='open')oval(p.x,p.y-38*p.s,63*p.s,52*p.s,'#ffe3a968')
-    drawBossModel(ctx,project,b,time,run.settings.lessMotion)
+    drawBossModel(ctx,project,b,time,run.settings.lessMotion,cameraYaw,cameraPitch)
     const sinceHit=run.time-(b.hitAt??-Infinity)
     if(sinceHit<.16){
       ctx.strokeStyle='#fff1bc';ctx.lineWidth=2

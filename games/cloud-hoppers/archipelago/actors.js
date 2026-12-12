@@ -158,7 +158,7 @@ export function drawHeroModel(ctx,project,p,y,time,index,lessMotion,celebration,
   drawMesh(ctx,project,position,yaw,face)
 }
 
-export function drawBossModel(ctx,project,b,time,lessMotion){
+export function drawBossModel(ctx,project,b,time,lessMotion,cameraYaw,cameraPitch){
   const parts=[]
   const motion=lessMotion?.28:1
   const preparing=b.state==='aim',launch=b.state==='attack'
@@ -176,7 +176,7 @@ export function drawBossModel(ctx,project,b,time,lessMotion){
   const part=(color,x,y,z,rx,ry,rz,roll=0,pitch=0)=>ellipsoid(parts,color,
     x*scaleX,y*scaleY,z*scaleZ,rx*scaleX,ry*scaleY,rz*scaleZ,roll,pitch)
   switch(b.shape){
-    case 'log':
+    case 'log':{
       const roll=(launch?progress*TAU*2:-windup*.35)*motion
       const rollingPart=(color,x,y,z,rx,ry,rz,tilt=0)=>{
         const dy=y-40
@@ -190,12 +190,28 @@ export function drawBossModel(ctx,project,b,time,lessMotion){
         rollingPart(accent,side*24,79,0,10,17,8,side*.63)
         rollingPart('#765740',side*26,9,0,12,11,16,side*.25)
       }
-      for(const side of [-1,1]){
-        rollingPart('#29263e',side*12,eyeY,42,4.6,6.7,3.2)
-        rollingPart('#fff8e1',side*12-1,eyeY+2,44.6,1.35,1.5,1)
+      drawMesh(ctx,project,b,yaw,parts)
+
+      // The face is painted onto the end grain and turns with it as the log rolls.
+      parts.length=0
+      const relativeYaw=yaw-cameraYaw
+      const seesFace=(x,y,z)=>{
+        const dy=(y-40)/42
+        const forward=z/40
+        const normalY=dy*Math.cos(roll)-forward*Math.sin(roll)
+        const normalZ=dy*Math.sin(roll)+forward*Math.cos(roll)
+        return Math.sin(relativeYaw)*x/46+cameraPitch*normalY-Math.cos(relativeYaw)*normalZ>0
       }
+      for(const side of [-1,1]){
+        const x=side*12
+        if(!seesFace(x,eyeY,42))continue
+        rollingPart('#29263e',x,eyeY,42,4.6,preparing?3:6.7,2.2,preparing?side*-.24:0)
+        if(!preparing)rollingPart('#fff8e1',x-1,eyeY+2,44.1,1.35,1.5,.9)
+      }
+      if(seesFace(0,33,42))rollingPart('#65412e',0,33,42,preparing?5:7,b.state==='open'?3.4:2,1.5)
       drawMesh(ctx,project,b,yaw,parts)
       return
+    }
     case 'moth':
       part('#67528c',0,43,0,18,36,21)
       for(const side of [-1,1]){
