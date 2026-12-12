@@ -166,3 +166,13 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 .sky-actions button,.sky-resume{min-height:43px;padding:6px 12px}
 @media(orientation:landscape) and (max-height:520px){.sky-map{height:310px}}
 @media(prefers-reduced-motion:reduce){.sky-rider,#title{transition:none}}
+.compact-options{margin:12px 0;padding:13px;background:#f9fbea;border:1px solid #b7cdb2;border-radius:15px}
+.compact-options label{min-height:44px;font-weight:750}
+.compact-options output{min-width:3em;text-align:right;font-size:.8rem}
+.compact-options input[type=range]{min-width:70px;width:37%;accent-color:#286c6a}
+.title-return{min-height:46px;padding:6px 14px}
+#pads[data-count] .swipe-pad .pad-tag{grid-column:1/-1;writing-mode:horizontal-tb;white-space:nowrap}
+@media(orientation:portrait) and (max-width:620px){
+ #pads[data-count="3"] .swipe-pad{grid-template-columns:minmax(0,1fr)}
+ #pads[data-count="3"] .swipe-pad .gesture-label{font-size:.66rem}
+}

@@ -319,6 +319,7 @@ function advanceHero(run,p,i,input,dt){
   const wasGrounded=p.grounded
   const moving=size>.1
   if(wasGrounded&&moving&&!p.running&&(!p.reaction||p.reaction.age>.23))pose(p,'step',-.13)
+  p.moveSpeed=Math.min(1,size)*speed
   p.running=wasGrounded&&moving
   p.grounded=surface!==-Infinity
   if(p.grounded){

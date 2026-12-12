@@ -1,5 +1,6 @@
+import {drawHeroModel,drawBossModel} from './actors.js?v=12'
 import {abilities, regions} from './world.js?v=9'
-import {gatesOpen, floorBelow, canInspect, recoveryTime} from './engine.js?v=11'
+import {gatesOpen, floorBelow, canInspect, recoveryTime} from './engine.js?v=12'
 
 export function makeView(canvas){
   const ctx=canvas.getContext('2d',{alpha:false})
@@ -19,7 +20,7 @@ export function makeView(canvas){
     const horizontal=dx*c-dz*s
     const size=Math.min(1.85,900/Math.max(490,900+depth))
     const unit=Math.min(width/510,height/390)*size*cameraZoom
-    return {x:width*.5+horizontal*unit,y:height*.75-(depth*cameraPitch+y-cameraLift)*unit,s:unit}
+    return {x:width*.5+horizontal*unit,y:height*.75-(depth*cameraPitch+y-cameraLift)*unit,s:unit,depth:depth-y*.42}
   }
 
   function oval(x,y,w,h,color,angle=0){
@@ -148,53 +149,14 @@ export function makeView(canvas){
       ctx.beginPath();ctx.ellipse(q.x,q.y,26*q.s,9*q.s,0,0,Math.PI*2);ctx.stroke()
       caption('もどってる',origin.x,origin.y-70*s,12)
     }
-    ctx.save();ctx.translate(origin.x,origin.y);ctx.scale(s,s)
-    ctx.globalAlpha=p.down?.39:p.stun&&!easyMotion?.75+.25*Math.sin(time*31):1
-    const stride=easyMotion?0:Math.sin(time*18+index)*Number(Boolean(p.running&&p.grounded))
-    const front=p.dz*.86+p.dx*.1
-    const torsoX=p.running?p.dx*.12:0
-    ctx.rotate(torsoX)
-    const r=p.reaction
-    const spring=r?Math.cos(r.age*21)*Math.exp(-r.age*10)*r.amount:0
-    const stretch=1+(easyMotion?.22:1)*(spring+(p.grounded?Math.abs(stride)*.06:p.vy>10?.08:-.02))
-    ctx.scale(1/stretch,stretch)
-    const swing=p.flash>0?-.95*p.flash/.26:p.charge>.16?-.63:p.grounded?Math.sin(time*8+index)*.14:-.18+Math.sin(time*12)*.3
-    for(const side of [-1,1]){
-      ctx.save();ctx.scale(side,1);ctx.translate(13,-24);ctx.rotate(swing*(easyMotion?.24:1))
-      for(let i=0;i<3;i++)oval(12+i*4,3-i*2,17-i,6,p.hero.wing,-.29-i*.21)
-      ctx.restore()
-    }
-    if(p.floating)oval(0,-25,33,26,'#fff5cd41')
-    if(p.form==='sail')polygon([{x:-34,y:-42},{x:-10,y:-56},{x:38,y:-49},{x:15,y:-31}], '#e3f3a4','#607f79')
-    oval(-12,-3-Math.max(0,stride)*7,10,5,'#8f617b');oval(12,-3-Math.max(0,-stride)*7,10,5,'#8f617b')
-    oval(0,-22,23,22,p.hero.color)
-    oval(-10,-31,12,9,'#ffffff51',-.23)
-    if(p.hero.mark==='葉'){
-      oval(-6,-48,6,18,'#279d83',-.54);oval(8,-49,6,14,'#c0ed97',.62)
-      polygon([{x:-18,y:-12},{x:-27,y:0},{x:-5,y:-6}], '#fff4a0')
-      oval(0,-11,18,4,'#f9d386')
-    }else{
-      oval(0,-47,6,13,'#73c7ac',-.48);oval(7,-46,5,10,'#a9e2b2',.55)
-    }
-    const look=p.dx*6
-    const blink=!easyMotion&&((time+index*.6)%3.5)<.09
-    if(front<.7||!p.running){
-      oval(look-8,-24,2.5,blink?.7:4.8,'#28344a');oval(look+8,-24,2.5,blink?.7:4.8,'#28344a')
-    }else oval(look,-22,10,11,p.hero.wing)
-    oval(look-13,-16,3.7,2.25,'#ee688a');oval(look+13,-16,3.7,2.25,'#ee688a')
-    ctx.beginPath();ctx.arc(look,-20,5,.25,Math.PI-.25);ctx.strokeStyle='#593447';ctx.lineWidth=1.7;ctx.stroke()
-    if(p.form==='spring'){
-      oval(-12,-3,11,4,'#f9d880');oval(12,-3,11,4,'#f9d880')
-    }
-    if(p.power!=='breeze'){
-      const power=abilities[p.power]
-      polygon([{x:12,y:-41},{x:25,y:-40},{x:30,y:-33},{x:21,y:-25},{x:12,y:-30}],power.color,'#506d6d')
-      caption(power.icon,21,-32,9,'#34495b')
-    }
+    ctx.save()
+    ctx.globalAlpha=p.down?.48:p.stun&&!easyMotion?.78+.22*Math.sin(time*31):1
     if(p.guard||p.charge>.28){
-      ctx.strokeStyle=p.guard?'#bdedff':'#fff1a9';ctx.lineWidth=3
-      ctx.beginPath();ctx.ellipse(0,-22,31,29,0,0,Math.PI*2);ctx.stroke()
+      ctx.strokeStyle=p.guard?'#bdeaff':'#fff1a9';ctx.lineWidth=2.4
+      ctx.beginPath();ctx.ellipse(origin.x,origin.y-26*s,35*s,31*s,0,0,Math.PI*2);ctx.stroke()
     }
+    drawHeroModel(ctx,project,p,visualY,time,index,easyMotion)
+    if(p.power!=='breeze')caption(abilities[p.power].icon,origin.x+17*s,origin.y-42*s,11,abilities[p.power].color)
     ctx.restore()
     if(p.down||index>0)caption(p.down?'たすけて':(index+1)+'P',origin.x,origin.y-66*s,12)
   }
@@ -240,45 +202,8 @@ export function makeView(canvas){
   function warden(run,b,time){
     const p=project(b.x,b.z,b.y)
     contactShadow(run,b.x,b.z,b.y,49)
-    ctx.save();ctx.translate(p.x,p.y);ctx.scale(p.s,p.s)
-    const flap=Math.sin(time*8)*8
-    if(b.state==='open')oval(0,-38,63,52,'#ffe3a968')
-    if(b.shape==='log'){
-      oval(0,-43,49,49,b.color)
-      oval(0,-42,33,35,'#efbd86')
-      ctx.strokeStyle='#ab7955';ctx.lineWidth=3
-      for(let i=1;i<4;i++){
-        ctx.beginPath();ctx.ellipse(0,-42,i*8,i*9,0,0,Math.PI*2);ctx.stroke()
-      }
-      oval(-24,-84,23,10,b.accent,-.3);oval(26,-83,22,11,b.accent,.35)
-    }else if(b.shape==='moth'){
-      for(const side of [-1,1]){
-        oval(side*38,-43+flap,36,33,b.color,side*.48)
-        oval(side*41,-49+flap,22,18,b.accent,side*.45)
-        oval(side*50,-49+flap,7,9,'#605990')
-      }
-      oval(0,-36,19,39,'#665087')
-    }else if(b.shape==='crab'){
-      for(const side of [-1,1]){
-        for(let n=0;n<3;n++)oval(side*(35+n*5),-9-n*5,22,5,b.color,side*.65)
-        oval(side*57,-36+flap,21,18,b.accent,side*.5)
-        oval(side*64,-45+flap,12,10,b.color,side*.6)
-      }
-      oval(0,-30,46,27,b.color);oval(0,-42,34,18,b.accent)
-    }else if(b.shape==='owl'){
-      oval(0,-40,37,49,b.color)
-      for(const side of [-1,1]){
-        oval(side*36,-33+flap,16,35,b.color,side*.38)
-        oval(side*13,-53,14,17,'#e8eeff')
-      }
-      polygon([{x:-8,y:-39},{x:8,y:-39},{x:0,y:-24}],b.accent)
-    }else{
-      polygon([{x:-47,y:-9},{x:-32,y:-75},{x:32,y:-75},{x:47,y:-9}],b.color,'#edafde')
-      oval(0,-45,28,29,b.accent);oval(0,-55,12,15,'#fff1b8')
-      oval(0,-76,42,7,'#64466e');oval(0,-12,46,10,'#64466e')
-    }
-    oval(-13,-46,4.4,7,'#24334b');oval(13,-46,4.4,7,'#24334b')
-    ctx.restore()
+    if(b.state==='open')oval(p.x,p.y-38*p.s,63*p.s,52*p.s,'#ffe3a968')
+    drawBossModel(ctx,project,b,time,run.settings.lessMotion)
     caption(b.name,p.x,p.y-110*p.s,Math.max(11,Math.min(16,p.s*15)))
   }
 

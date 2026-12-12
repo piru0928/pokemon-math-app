@@ -16,6 +16,21 @@ const effects={
 }
 let ctx,bus,music,sfx,timer,next=0,step=0,area=0,started=false
 let enabled=true
+const volumes={music:1,effects:1}
+try{
+  const saved=JSON.parse(localStorage.getItem('popo-archipelago-volumes')??'{}')
+  for(const channel of Object.keys(volumes))if(Number.isFinite(saved?.[channel]))volumes[channel]=Math.max(0,Math.min(1,saved[channel]))
+}catch{}
+export const getVolume=channel=>volumes[channel]
+export function setVolume(channel,level){
+  if(!Object.hasOwn(volumes,channel)||!Number.isFinite(level))return
+  volumes[channel]=Math.max(0,Math.min(1,level))
+  const gain=channel==='music'?music:sfx
+  if(gain)gain.gain.setTargetAtTime(volumes[channel],ctx.currentTime,.035)
+  try{localStorage.setItem('popo-archipelago-volumes',JSON.stringify(volumes))}catch{}
+  if(!enabled&&volumes[channel]>0)toggleSound()
+  else unlockSound()
+}
 try{enabled=localStorage.getItem('popo-archipelago-sound')!=='off'}catch{}
 export function soundEnabled(){return enabled}
 function tone(output,pitch,at,duration,volume,wave='sine'){
@@ -60,6 +75,7 @@ export async function unlockSound(){
       bus=ctx.createGain();music=ctx.createGain();sfx=ctx.createGain()
       music.connect(bus);sfx.connect(bus);bus.connect(ctx.destination)
       bus.gain.value=.65
+      music.gain.value=volumes.music;sfx.gain.value=volumes.effects
     }
     if(ctx.state!=='running')await ctx.resume()
     if(!enabled)return

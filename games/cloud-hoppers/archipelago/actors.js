@@ -1,0 +1,186 @@
+// Lightweight, articulated meshes projected with the same camera as the terrain.
+const TAU=Math.PI*2
+const rings=5,sides=10
+const points=[],faces=[]
+for(let row=0;row<=rings;row++){
+  const latitude=Math.PI*row/rings
+  for(let column=0;column<sides;column++){
+    const longitude=TAU*column/sides
+    points.push([Math.sin(latitude)*Math.cos(longitude),Math.cos(latitude),Math.sin(latitude)*Math.sin(longitude)])
+    if(row<rings){
+      const a=row*sides+column,b=row*sides+(column+1)%sides
+      faces.push([a,b,b+sides,a+sides])
+    }
+  }
+}
+const litFaces=faces.map(indices=>{
+  const normal=indices.reduce((sum,index)=>sum+points[index][1]*.56-points[index][0]*.26+points[index][2]*.22,0)/4
+  return {indices,light:Math.max(0,Math.min(10,Math.round(5+normal*8)))}
+})
+const colors=new Map()
+function material(hex){
+  if(!colors.has(hex)){
+    const rgb=[1,3,5].map(offset=>parseInt(hex.slice(offset,offset+2),16))
+    colors.set(hex,Array.from({length:11},(_,step)=>{
+      const light=.53+step*.061
+      return 'rgb('+rgb.map(value=>Math.min(255,Math.round(value*light+step*1.2))).join(',')+')'
+    }))
+  }
+  return colors.get(hex)
+}
+function ellipsoid(parts,color,x,y,z,rx,ry,rz,roll=0,pitch=0){
+  parts.push({color,x,y,z,rx,ry,rz,roll,pitch})
+}
+function drawMesh(ctx,project,position,yaw,parts){
+  const cos=Math.cos(yaw),sin=Math.sin(yaw)
+  const visible=[]
+  for(const part of parts){
+    const r=Math.cos(part.roll),s=Math.sin(part.roll)
+    const c=Math.cos(part.pitch),t=Math.sin(part.pitch)
+    const shaded=material(part.color)
+    const projection=points.map(([vx,vy,vz])=>{
+      const x=vx*part.rx,baseY=vy*part.ry,baseZ=vz*part.rz
+      const y=baseY*c-baseZ*t,z=baseY*t+baseZ*c+part.z
+      const turnedX=x*r-y*s+part.x,turnedY=x*s+y*r+part.y
+      return project(position.x+turnedX*cos+z*sin,position.z+z*cos-turnedX*sin,position.y+turnedY)
+    })
+    for(const {indices,light} of litFaces){
+      const polygon=indices.map(index=>projection[index])
+      let area=0
+      for(let i=0;i<polygon.length;i++){
+        const a=polygon[i],b=polygon[(i+1)%polygon.length]
+        area+=a.x*b.y-b.x*a.y
+      }
+      if(area<=.03)continue
+      visible.push({polygon,depth:polygon.reduce((sum,p)=>sum+p.depth,0)/4,color:shaded[light]})
+    }
+  }
+  visible.sort((a,b)=>b.depth-a.depth)
+  for(const {polygon,color} of visible){
+    ctx.fillStyle=color;ctx.strokeStyle=color;ctx.lineWidth=.56
+    ctx.beginPath();ctx.moveTo(polygon[0].x,polygon[0].y)
+    for(let i=1;i<polygon.length;i++)ctx.lineTo(polygon[i].x,polygon[i].y)
+    ctx.closePath();ctx.fill();ctx.stroke()
+  }
+}
+
+export function drawHeroModel(ctx,project,p,y,time,index,lessMotion){
+  const parts=[],shape=p.hero
+  const motion=lessMotion?.25:1
+  const stride=p.running&&p.grounded?Math.sin(time*(p.moveSpeed>205?19:12)+index*.65)*motion:0
+  const bounce=Math.abs(stride)*(p.moveSpeed>205?5:2.8)
+  const reaction=p.reaction
+  const spring=reaction?Math.cos(reaction.age*21)*Math.exp(-reaction.age*10)*reaction.amount:0
+  const stretch=1+motion*(spring+(p.grounded?0:p.vy>10?.12:-.055))
+  const attack=p.flash>0?(1-p.flash/.26):0
+  const bodyY=27+bounce, bodyLean=(p.running?.12:0)-(p.flash>0?.19:0)
+  ellipsoid(parts,shape.color,0,bodyY,0,24/stretch,23*stretch,20,0,bodyLean)
+  ellipsoid(parts,shape.wing,0,bodyY-6,10,17,13,11)
+  for(const side of [-1,1]){
+    const step=stride*side
+    const flight=p.grounded?0:7
+    const stepUp=Math.max(0,step)*8
+    const sole=p.form==='spring'?'#e9b658':shape.mark==='葉'?'#247b72':'#b64977'
+    const footZ=p.grounded?step*12:0
+    ellipsoid(parts,sole,side*10,5+stepUp+flight,footZ,8,5,12,side*.1,step*.35)
+    if(p.form==='spring')ellipsoid(parts,'#f8e28c',side*10,8+stepUp+flight,footZ,7,2,9)
+    const flap=p.flash>0?-.9+attack*2.4:p.charge>.13?-.85:Math.sin(time*(p.floating?21:10)+index)*.62*motion
+    const wing=side*(p.floating?22:19)
+    for(let feather=0;feather<3;feather++){
+      ellipsoid(parts,shape.wing,wing+side*feather*4,bodyY+3-feather*3,p.flash>0?12*attack:0,
+        12-feather,5,7,side*(flap+.21*feather),p.flash>0?-.54:0)
+    }
+  }
+  const blink=!lessMotion&&((time+index*.8)%4.2)<.09
+  for(const side of [-1,1]){
+    ellipsoid(parts,'#422943',side*7,bodyY+5,18,2.8,blink?.85:4.8,2.1)
+    if(!blink)ellipsoid(parts,'#fff6dc',side*7-.48,bodyY+7,19.4,.85,1.1,.9)
+    ellipsoid(parts,shape.mark==='葉'?'#f5cf79':'#ec7199',side*13,bodyY-1,16,3.9,2.5,2.3)
+  }
+  ellipsoid(parts,'#713b5a',0,bodyY-2,20,2.4,1.6,1)
+  ellipsoid(parts,shape.mark==='葉'?'#379d7d':'#6bc7a4',-5,bodyY+23,0,4,12,5,-.48)
+  ellipsoid(parts,'#b8e894',6,bodyY+22,0,4,10,5,.62)
+  if(shape.mark==='葉')ellipsoid(parts,'#f3cf70',0,bodyY-12,16,15,3,4)
+  if(p.form==='sail')ellipsoid(parts,'#dcf095',0,bodyY+11,-14,26,4,13,0,-.55)
+  if(p.power!=='breeze'){
+    const badges={stone:'#e7ab72',light:'#f5df75',echo:'#9bb8ee',vortex:'#86d5ad'}
+    ellipsoid(parts,badges[p.power]??'#f6df92',14,bodyY+12,13,6,7,4,.27)
+  }
+  const yaw=Math.atan2(p.dx,p.dz)
+  drawMesh(ctx,project,{x:p.x,z:p.z,y},yaw,parts)
+}
+
+export function drawBossModel(ctx,project,b,time,lessMotion){
+  const parts=[]
+  const motion=lessMotion?.28:1
+  const preparing=b.state==='aim',launch=b.state==='attack',open=b.state==='open'
+  const beat=Math.sin(time*(launch?18:7))*motion
+  const yaw=Math.PI+(open?-.2:beat*.16)
+  const shell=b.color, accent=b.accent
+  let eyeY=44,eyeZ=30
+  const part=(...args)=>ellipsoid(parts,...args)
+  switch(b.shape){
+    case 'log':
+      part(shell,0,40,0,46,launch?38:42,40,launch?time*11:preparing?-.28:0)
+      part('#e8af76',0,42,29,33,32,10)
+      part('#bb854d',0,42,37,25,24,3)
+      part('#f0c887',0,42,39,19,18,3)
+      for(const side of [-1,1]){
+        const roll=launch?time*11:preparing?-.28:0
+        const leafX=side*24*Math.cos(roll)-39*Math.sin(roll)
+        const leafY=40+side*24*Math.sin(roll)+39*Math.cos(roll)
+        part(accent,leafX,leafY+beat*4,0,10,17,8,side*.63+roll)
+        part('#765740',side*26,9,0,12,11,16,side*.25)
+      }
+      eyeZ=42
+      break
+    case 'moth':
+      part('#67528c',0,43,0,18,36,21)
+      for(const side of [-1,1]){
+        const flap=beat*(launch?.65:.3)
+        part(shell,side*34,47+beat*8,0,30,26,8,side*(.47+flap),flap)
+        part(accent,side*46,48+beat*10,5,15,12,4,side*(.36+flap))
+        part('#6a5194',side*45,47+beat*10,8,6,6,3)
+        part(accent,side*11,79,7,4,13,4,side*.55)
+      }
+      eyeY=61;eyeZ=18
+      break
+    case 'crab':
+      part(shell,0,31,0,42,28,36)
+      part(accent,0,43,8,38,13,28)
+      for(const side of [-1,1]){
+        for(let i=0;i<3;i++)part(shell,side*(29+i*4),11,-17+i*15,14,5,5,side*(-.3+beat*.33))
+        const claws=(preparing?25:launch?-6:5)+beat*4
+        part(shell,side*43,31+claws,14,14,8,13,side*.48)
+        part(accent,side*53,38+claws,21,17,13,16,side*.41)
+        part(shell,side*50,44+claws,34,10,6,9)
+        part(accent,side*61,36+claws,31,8,5,10)
+      }
+      eyeY=47;eyeZ=31
+      break
+    case 'owl':
+      part(shell,0,41,0,34,41,30)
+      for(const side of [-1,1]){
+        const wing=beat*(launch?16:9)
+        part(shell,side*34,38+wing,0,13,29,11,side*(.43+beat*.45))
+        part(accent,side*37,29+wing,3,10,15,7,side*.4)
+        part('#f1e8dc',side*13,60,20,14,16,10)
+        part(shell,side*19,80,0,7,14,6,side*.4)
+      }
+      part('#ecb85e',0,46,29,7,8,8)
+      eyeY=61;eyeZ=30
+      break
+    default:
+      part(shell,0,39,0,36,38,31)
+      part('#65486d',0,74,0,39,8,33)
+      part('#65486d',0,9,0,40,10,33)
+      part(accent,0,43,22,(launch?21:16)+beat*3,26,12)
+      part('#fff2bc',0,45,31,8+beat*2,18,4)
+      eyeY=51;eyeZ=34
+  }
+  for(const side of [-1,1]){
+    part('#29263e',side*12,eyeY,eyeZ,4.6,preparing?2.6:6.7,3.2,side*(preparing?-.5:.05))
+    part('#fff8e1',side*12-1,eyeY+2,eyeZ+2.6,1.35,1.5,1)
+  }
+  drawMesh(ctx,project,b,yaw,parts)
+}

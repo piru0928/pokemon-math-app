@@ -1,9 +1,9 @@
 import {solves} from './riddles.js?v=9'
 import {createLink} from './link.js?v=9'
 import {abilities, heroes, regions, stages, secretStages} from './world.js?v=9'
-import {createRun, advance, partyChange, runSave, gatesOpen, canHelp, canInspect, canRiddle} from './engine.js?v=11'
-import {makeView} from './view.js?v=11'
-import {playMusic, pauseMusic, playEffect, soundEnabled, toggleSound, unlockSound, playNote, playTitleMusic, playDeparture} from './sound.js?v=11'
+import {createRun, advance, partyChange, runSave, gatesOpen, canHelp, canInspect, canRiddle} from './engine.js?v=12'
+import {makeView} from './view.js?v=12'
+import {playMusic, pauseMusic, playEffect, soundEnabled, toggleSound, unlockSound, playNote, playTitleMusic, playDeparture, getVolume, setVolume} from './sound.js?v=12'
 
 const $=id=>document.getElementById(id)
 const storageKey='popo-archipelago-v1'
@@ -87,7 +87,9 @@ function facility(title,body,...items){
 
 function stageAvailable(stage){
   if(stage.hiddenBoss)return hasCleared(stage.source)
-  if(stage.optional)return hasCleared('beacon')&&(stage.id!=='relay'||hasCleared('vault'))
+  if(hasCleared(stage.id))return true
+  if(stage.id==='relay')return hasCleared('return')||(hasCleared('beacon')&&hasCleared('vault'))
+  if(stage.optional)return hasCleared('beacon')
   const index=stages.indexOf(stage)
   return index===0||hasCleared(stages[index-1].id)
 }
@@ -207,7 +209,7 @@ function connectPanel(){
 // Shared route positions for the pins, flight path and cursor.
 const courseSpots=[[18,81],[40,72],[65,77],[81,60],[63,47],[37,50],[19,32],[45,22],[79,19],[63,32],[89,38]]
 function renderMap(body){
-  const routes=stages.filter(stage=>!stage.optional||hasCleared('beacon'))
+  const routes=stages.filter(stage=>!stage.optional||hasCleared('beacon')||stageAvailable(stage))
   const selected=routes.find(stage=>stage.id===mapSelected)??routes.filter(stageAvailable).at(-1)??routes[0]
   const board=node('section','','sky-map')
   board.setAttribute('aria-label','そらの ちず')
@@ -283,17 +285,27 @@ function renderTown(){
   if(tab==='map'){
     renderMap(body)
   }else{
-    body.append(facility('あそびかた','その場で少し長押ししてから離すと、強い風が出るよ。',helpLine()),facility('なんにんで あそぶ？','2人以上なら横向きが見やすいよ。',teamSettings()))
-    const settings=node('div','','settings')
-    settings.append(
-      select('むずかしさ',[[0,'いつも'],[1,'ゆっくり']],Number(save.easy),value=>changeSetting('easy',Boolean(Number(value)))),
-      select('タッチの操作',[[0,'画面をなぞる'],[1,'丸とボタン']],Number(Boolean(save.buttons)),value=>changeSetting('buttons',Boolean(Number(value)))),
-      select('ひかり・点滅',[[0,'いつも'],[1,'ひかえめ']],Number(save.lessMotion),value=>changeSetting('lessMotion',Boolean(Number(value)))),
-      button(soundEnabled()?'おと　ON':'おと　OFF',()=>{toggleSound();renderTown()})
-    )
-    body.append(advancedSettings('音・むずかしさ・光の設定',settings))
-    body.append(cameraSettings(),connectPanel())
-    body.append(advancedSettings('キーボード・ゲームパッド',node('p','1P 矢印 / Z / X / C / V。2P WASD / F / G / H / R。3P IJKL / N / M / , / O。'),node('p','ゲームパッドは人数分つないでね。')))
+    const settings=node('div','','settings compact-options')
+    settings.append(select('プレイヤー人数',[[1,'1人'],[2,'2人'],[3,'3人']],save.party.length,value=>{
+      changeSetting('party',Array.from({length:Number(value)},(_,i)=>save.party[i]??i))
+    }))
+    function volumeRow(name,channel){
+      const row=node('label',name)
+      const slider=node('input')
+      slider.type='range';slider.min=0;slider.max=100;slider.step=5
+      slider.value=Math.round(getVolume(channel)*100)
+      slider.setAttribute('aria-label',name)
+      const value=node('output',slider.value+'%')
+      slider.oninput=()=>{
+        setVolume(channel,Number(slider.value)/100)
+        value.textContent=slider.value+'%'
+      }
+      row.append(slider,value)
+      return row
+    }
+    settings.append(volumeRow('BGMの おと','music'),volumeRow('こうかおん','effects'))
+    body.append(settings,button('タイトルへ もどる',()=>{show('title');playTitleMusic()},'title-return'))
+
   }
 }
 
@@ -658,8 +670,7 @@ function finish(){
     newRecord?'あたらしい記録 '+formatTime(run.time):'タイム '+formatTime(run.time)
   const results=stage.optional||stage.hiddenBoss?'クリアの きろくを のこしたよ。':stage.trial?(first?'◇ 強化のしるし +2':'腕だめしの記録を保存したよ'):
     '✧ '+run.coins+'/4　'+(run.rescued?'なかまを たすけた！':'コース クリア！')
-  const next=stage.id==='beacon'?stages.find(item=>item.id==='vault'):
-    !stage.trial&&!stage.optional&&!stage.hiddenBoss?stages[stages.indexOf(stage)+1]:null
+  const next=!stage.trial&&!stage.hiddenBoss?stages[stages.indexOf(stage)+1]:null
   const options=[button('そらの ちずへ',()=>goTown(),'primary'),button('もういちど',()=>start(stage))]
   const secret=secretStages.find(item=>item.source===stage.id)
   if(secret)options.push(button('ひみつの ボスへ',()=>start(secret)))
