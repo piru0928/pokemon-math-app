@@ -96,7 +96,7 @@ function drawMesh(ctx,project,position,yaw,parts){
   }
 }
 
-export function drawHeroModel(ctx,project,p,y,time,index,lessMotion,celebration,cameraYaw){
+export function drawHeroModel(ctx,project,p,y,time,index,lessMotion,celebration,cameraYaw,cameraPitch){
   const parts=[],shape=p.hero
   const motion=lessMotion?.25:1
   const stride=!celebration&&p.running&&p.grounded?Math.sin(time*(p.moveSpeed>205?19:12)+index*.65)*motion:0
@@ -135,19 +135,26 @@ export function drawHeroModel(ctx,project,p,y,time,index,lessMotion,celebration,
   const position={x:p.x,z:p.z,y}
   drawMesh(ctx,project,position,yaw,parts)
 
-  // Keep both eyes on the visible side while the body follows the movement direction.
-  const front=cameraYaw+Math.PI
-  const faceYaw=front+Math.sin(yaw-front)*.46
+  // Paint only the facial details on the camera-facing surface of the body.
+  const relativeYaw=yaw-cameraYaw
+  const viewX=Math.sin(relativeYaw)
+  const viewZ=-Math.cos(relativeYaw)
+  const facesCamera=(x,y,z)=>viewX*x/(24*24)+cameraPitch*y/(23*23)+viewZ*z/(20*20)>0
   const face=[]
   const eyeZ=21
   const blink=!lessMotion&&((time+index*.8)%4.2)<.09
   for(const side of [-1,1]){
-    ellipsoid(face,'#422943',side*7,bodyY+5,eyeZ,2.8,blink?.85:4.8,2.1)
-    if(!blink)ellipsoid(face,'#fff6dc',side*7-.48,bodyY+7,eyeZ+1.4,.85,1.1,.9)
-    ellipsoid(face,shape.mark==='葉'?'#f5cf79':'#ec7199',side*13,bodyY-1,16,3.9,2.5,2.3)
+    const eyeX=side*7
+    if(facesCamera(eyeX,5,eyeZ)){
+      ellipsoid(face,'#422943',eyeX,bodyY+5,eyeZ,2.8,blink?.85:4.8,2.1)
+      if(!blink)ellipsoid(face,'#fff6dc',eyeX-.48,bodyY+7,eyeZ+1.4,.85,1.1,.9)
+    }
+    if(facesCamera(side*13,-1,16)){
+      ellipsoid(face,shape.mark==='葉'?'#f5cf79':'#ec7199',side*13,bodyY-1,16,3.9,2.5,2.3)
+    }
   }
-  ellipsoid(face,'#713b5a',0,bodyY-2,20,2.4,1.6,1)
-  drawMesh(ctx,project,position,faceYaw,face)
+  if(facesCamera(0,-2,20))ellipsoid(face,'#713b5a',0,bodyY-2,20,2.4,1.6,1)
+  drawMesh(ctx,project,position,yaw,face)
 }
 
 export function drawBossModel(ctx,project,b,time,lessMotion){

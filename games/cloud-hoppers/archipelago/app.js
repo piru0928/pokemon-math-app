@@ -2,7 +2,7 @@ import {solves} from './riddles.js?v=9'
 import {createLink} from './link.js?v=9'
 import {abilities, heroes, regions, stages, secretStages} from './world.js?v=9'
 import {createRun, advance, partyChange, runSave, gatesOpen, canHelp, canInspect, canRiddle, pickupDuration} from './engine.js?v=17'
-import {makeView} from './view.js?v=18'
+import {makeView} from './view.js?v=19'
 import {playMusic, pauseMusic, playEffect, soundEnabled, toggleSound, unlockSound, playNote, playTitleMusic, playDeparture, playMapMusic, playBossMusic, getVolume, setVolume} from './sound.js?v=13'
 
 const $=id=>document.getElementById(id)
