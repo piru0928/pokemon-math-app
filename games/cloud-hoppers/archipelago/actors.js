@@ -1,8 +1,8 @@
 // Lightweight, articulated meshes projected with the same camera as the terrain.
 const TAU=Math.PI*2
 function sphere(rings,sides){
-  const points=[]
-  for(let row=0;row<=rings;row++){
+  const points=[[0,1,0],[0,-1,0]]
+  for(let row=1;row<rings;row++){
     const latitude=Math.PI*row/rings
     for(let column=0;column<sides;column++){
       const longitude=TAU*column/sides
@@ -32,7 +32,14 @@ function softMaterial(ctx,color,{left,right,top,bottom}){
 }
 
 // The projected outline of a convex part is the hull of its existing mesh.
-function silhouette(projected){
+function silhouette(projected,extremes){
+  if(projected.length>128){
+    // Points strictly inside the diamond of known mesh points cannot affect the outline.
+    const [top,right,bottom,left]=extremes
+    const edge=(a,b)=>({x:b.x-a.x,y:b.y-a.y,k:(b.y-a.y)*a.x-(b.x-a.x)*a.y})
+    const edges=[edge(top,right),edge(right,bottom),edge(bottom,left),edge(left,top)]
+    projected=projected.filter(point=>edges.some(e=>e.x*point.y-e.y*point.x+e.k<.00001))
+  }
   projected.sort((a,b)=>a.x-b.x||a.y-b.y)
   const hull=[]
   function append(point,limit){
@@ -61,19 +68,21 @@ function drawMesh(ctx,project,position,yaw,parts){
     const center=project(position.x,position.z,position.y+part.y)
     const points=Math.max(part.rx,part.ry,part.rz)*center.s>18?fullSphere:smallSphere
     const projection=[]
-    let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity,depth=Infinity
+    let left,top,right,bottom,depth=Infinity
     for(const [vx,vy,vz] of points){
       const x=vx*part.rx,baseY=vy*part.ry,baseZ=vz*part.rz
       const y=baseY*c-baseZ*t,z=baseY*t+baseZ*c+part.z
       const turnedX=x*r-y*s+part.x,turnedY=x*s+y*r+part.y
       const q=project(position.x+turnedX*cos+z*sin,position.z+z*cos-turnedX*sin,position.y+turnedY)
       projection.push(q)
-      left=Math.min(left,q.x);right=Math.max(right,q.x)
-      top=Math.min(top,q.y);bottom=Math.max(bottom,q.y)
+      if(!left||q.x<left.x)left=q
+      if(!right||q.x>right.x)right=q
+      if(!top||q.y<top.y)top=q
+      if(!bottom||q.y>bottom.y)bottom=q
       depth=Math.min(depth,q.depth)
     }
-    const outline=silhouette(projection)
-    if(outline.length>2)visible.push({outline,depth,color:part.color,left,right,top,bottom})
+    const outline=silhouette(projection,[top,right,bottom,left])
+    if(outline.length>2)visible.push({outline,depth,color:part.color,left:left.x,right:right.x,top:top.y,bottom:bottom.y})
   }
   visible.sort((a,b)=>b.depth-a.depth)
   ctx.lineWidth=.7

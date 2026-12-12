@@ -1,15 +1,18 @@
-import {drawHeroModel,drawBossModel} from './actors.js?v=14'
+import {drawHeroModel,drawBossModel} from './actors.js?v=15'
 import {abilities, regions} from './world.js?v=9'
 import {gatesOpen, floorBelow, canInspect, recoveryTime} from './engine.js?v=13'
 
 export function makeView(canvas){
   const ctx=canvas.getContext('2d',{alpha:false})
   let width=0,height=0,ratio=1,cameraX=0,cameraZ=0,cameraZoom=1,cameraLift=0,cameraYaw=0,cameraPitch=.52,viewCos=1,viewSin=0,projectionScale=1
+  let needsDraw=true
   const sizeObserver=new ResizeObserver(()=>{
     const box=canvas.getBoundingClientRect()
     ratio=Math.min(devicePixelRatio||1,1.65)
     width=box.width;height=box.height
-    canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio)
+    const pixelWidth=Math.round(width*ratio),pixelHeight=Math.round(height*ratio)
+    if(canvas.width===pixelWidth&&canvas.height===pixelHeight)return
+    canvas.width=pixelWidth;canvas.height=pixelHeight;needsDraw=true
   })
   sizeObserver.observe(canvas)
 
@@ -247,7 +250,8 @@ export function makeView(canvas){
   }
 
   function draw(run,time){
-    if(!width||!height)return
+    if(!width||!height||run.pause&&!needsDraw)return
+    needsDraw=!run.pause
     const mid=run.players.reduce((v,p)=>({x:v.x+p.x,z:v.z+p.z}),{x:0,z:0})
     const count=run.players.length
     const center={x:mid.x/count,z:mid.z/count}
@@ -425,6 +429,7 @@ export function makeView(canvas){
       return {x:x*c+z*s,z:z*c-x*s}
     },
     reset(x,z,settings){
+      needsDraw=true
       cameraX=x;cameraZ=z-90;cameraZoom=1;cameraLift=0
       cameraYaw=settings.cameraAngle??0;cameraPitch=settings.cameraHeight??.52
     }
