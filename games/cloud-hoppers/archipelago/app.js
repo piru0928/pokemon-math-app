@@ -1,8 +1,8 @@
 import {solves} from './riddles.js?v=9'
 import {createLink} from './link.js?v=9'
 import {abilities, heroes, regions, stages, trials, secretStages} from './world.js?v=9'
-import {createRun, advance, partyChange, runSave, gatesOpen, canHelp, canInspect, canRiddle} from './engine.js?v=9'
-import {makeView} from './view.js?v=9'
+import {createRun, advance, partyChange, runSave, gatesOpen, canHelp, canInspect, canRiddle} from './engine.js?v=10'
+import {makeView} from './view.js?v=10'
 import {playMusic, pauseMusic, playEffect, soundEnabled, toggleSound, unlockSound, playNote} from './sound.js?v=9'
 
 const $=id=>document.getElementById(id)
@@ -27,6 +27,7 @@ const people=()=>Object.keys(save.rescues).length
 const tabs=Object.entries(labels)
 const touch=new Map(),keys=new Set(),queued=new Map()
 const flicks=new Map()
+const swipeDeadZone=16,tapRadius=8,holdDelay=440
 let hostLink, pairing, lastRemoteAction, nextRemoteSync=0
 let gamepadBack=[],padNodes=[],skillNames=[]
 
@@ -107,6 +108,7 @@ function changeSetting(field,value){
 }
 
 function helpLine(){
+  if(save.buttons)return node('p','丸を なぞると あるく。「ふわっ」で うく。「わざ」で かぜ。')
   return node('p','なぞると あるく。タップで かぜ。「ふわっ」を おすと うくよ。ながく おすと ふわふわ。')
 }
 function advancedSettings(heading,...contents){
@@ -365,7 +367,7 @@ function renderPads(){
       element.setAttribute('aria-label',(index+1)+'人目 '+label)
       if(key==='move'){
         element.textContent=''
-        element.append(node('span','✣','stick-thumb'))
+        element.append(node('span','✣','stick-thumb'),node('small','うごく','stick-label'))
         move.append(element)
       }else{
         skills.append(element)
@@ -397,7 +399,7 @@ function clearInput(){
     element.classList.remove('is-down')
     if(element.dataset.control==='move')element.firstElementChild.style.transform=''
   })
-  run?.players.forEach(player=>{player.attack=false;player.charge=0})
+  run?.players.forEach(player=>{player.attack=false;player.charge=0;player.shot=null})
 }
 function findControl(e){
   return e.target.closest('button[data-control]')
@@ -463,16 +465,17 @@ surface.addEventListener('pointerdown',event=>{
   const fraction=(event.clientX-box.left)/box.width
   const i=Math.max(0,Math.min(run.players.length-1,Math.floor(fraction*run.players.length)))
   if([...touch.values()].some(flag=>flag.key==='surface'&&flag.i===i))return
-  touch.set(event.pointerId,{i,key:'surface',originX:event.clientX,originY:event.clientY,x:0,z:0,moved:false,start:performance.now()})
+  touch.set(event.pointerId,{i,key:'surface',originX:event.clientX,originY:event.clientY,x:0,z:0,moved:false,drift:0,start:performance.now()})
   surface.setPointerCapture(event.pointerId)
 })
 function updateSurface(flag,event){
   const x=event.clientX-flag.originX,z=flag.originY-event.clientY
   const distance=Math.hypot(x,z)
-  if(distance>=10)flag.moved=true
+  flag.drift=Math.max(flag.drift,distance)
+  if(distance>=swipeDeadZone)flag.moved=true
   if(flag.moved){
-    const scale=Math.max(38,distance)
-    flag.x=x/scale;flag.z=z/scale
+    const strength=Math.max(0,Math.min(1,(distance-tapRadius)/34))
+    flag.x=x/Math.max(1,distance)*strength;flag.z=z/Math.max(1,distance)*strength
   }
 }
 surface.addEventListener('pointermove',event=>{
@@ -489,9 +492,9 @@ for(const type of ['pointerup','pointercancel','lostpointercapture']){
     const duration=performance.now()-flag.start
     if(flag.moved){
       if(duration<155)flicks.set(flag.i,{x:flag.x,z:flag.z,until:performance.now()+105})
-    }else{
+    }else if(flag.drift<=tapRadius){
       const action=describeAction(flag.i)
-      enqueue(flag.i,action!=='わざ'?'interact':duration>320?'charged':'tap')
+      enqueue(flag.i,action!=='わざ'?'interact':duration>=holdDelay?'charged':'tap')
     }
   })
 }
@@ -535,7 +538,7 @@ function getInputs(){
       ...mapped,
       jump:extra.has('jump')||(now[0]&&!last[0]),holdJump:held('jump')||now[0],
       attack:held('attack')||press(1),tap:extra.has('tap')||extra.has('charged'),charged:extra.has('charged'),
-      guard:held('guard')||press(2)||Boolean(gesture&&!gesture.moved&&performance.now()-gesture.start>320)||(held('attack')&&run.players[index].charge>.29),interact:extra.has('interact')||(now[1]&&!last[1])
+      guard:held('guard')||press(2)||Boolean(gesture&&!gesture.moved&&gesture.drift<=tapRadius&&performance.now()-gesture.start>=holdDelay&&describeAction(index)==='わざ')||(held('attack')&&run.players[index].charge>.29),interact:extra.has('interact')||(now[1]&&!last[1])
     }
   })
 }
@@ -616,7 +619,10 @@ function pausePanel(keepSettings=false){
     persist();playEffect('coin');resumeRun()
   })
   lunch.hidden=!save.lunch
-  dialog('ひとやすみ',helpLine(),
+  const controlsMode=button(save.buttons?'タッチ：なぞる に かえる':'タッチ：丸とボタン に かえる',()=>{
+    changeSetting('buttons',!save.buttons);renderPads();pausePanel()
+  })
+  dialog('ひとやすみ',helpLine(),controlsMode,
     button('つづける',resumeRun,'primary'),sound,lunch,
     button('こうぼうへ もどる',()=>{changeSetting('resume',runSave(run));goTown()}),settings,cameraSettings(),connectPanel())
 }

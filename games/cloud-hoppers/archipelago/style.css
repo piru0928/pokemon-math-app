@@ -138,3 +138,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 #cutin span{font-size:.75rem}
 .riddle-options{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
 #remote-float{min-width:100px;min-height:50px;touch-action:none;margin-right:8px}
+#pads .stick-label{position:absolute;bottom:3px;font-size:.65rem;font-weight:800;color:#effced;pointer-events:none}
+#pads button[data-control="move"]{position:relative}
+#pads button[data-control="jump"]{border-color:#83b5d5}
+#pads button[data-control="attack"]{border-color:#cf9b62}

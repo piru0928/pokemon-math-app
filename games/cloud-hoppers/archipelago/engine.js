@@ -68,10 +68,16 @@ export function partyChange(run,selections){
 
 export const gatesOpen=run=>(!run.map.riddle||run.riddleSolved)&&(!run.cargo||run.cargo.done)&&run.marks>=run.map.bells.length&&run.lights.size>=run.map.glow.length
 
-function burst(run,x,z,y,color,count=10){
+export const recoveryTime=.48
+
+function pose(p,kind,amount){
+  p.reaction={kind,amount,age:0}
+}
+
+function burst(run,x,z,y,color,count=10,kind='spark'){
   for(let i=0;i<count;i++){
     const angle=i*2.39996
-    run.sparks.push({x,z,y,dx:Math.cos(angle)*103,dz:Math.sin(angle)*103,dy:75+i*4,life:.48+(i%3)*.11,color})
+    run.sparks.push({x,z,y,dx:Math.cos(angle)*103,dz:Math.sin(angle)*103,dy:75+i*4,life:.48+(i%3)*.11,color,kind})
   }
 }
 
@@ -84,8 +90,9 @@ function fire(run,p,held){
     size:power.size*(charged?1.35:1)+(p.power==='vortex'?upgrade*13:0),damage:power.damage+(charged?1:0)+(p.power==='stone'?upgrade:Math.min(1,upgrade)),
     left:power.range+(charged?85:0)+upgrade*(p.power==='echo'?75:45),kind:p.power,color:power.color,seen:new Set()
   })
-  p.flash=.26;p.cooldown=.25
-  burst(run,p.x,p.z,p.y+33,power.color,5)
+  p.flash=.26;p.cooldown=charged?.3:.21
+  pose(p,'attack',charged?.24:.16)
+  burst(run,p.x,p.z,p.y+33,power.color,7,p.power)
   if(p.hero===heroes[1]&&charged&&p.y<155){
     p.vy=Math.max(p.vy,225)
     p.extra=true
@@ -146,7 +153,7 @@ function hurt(run,p,origin){
     }
     return
   }
-  p.hp--;p.stun=1.05;run.hits++
+  p.hp--;p.stun=1.05;run.hits++;pose(p,'hurt',-.25)
   p.vy=210
   const n=distance(p,origin)||1
   p.x+=38*(p.x-origin.x)/n;p.z+=38*(p.z-origin.z)/n
@@ -178,8 +185,9 @@ function recoverySpot(run,p,nearby){
 
 function resetPlayer(run,p,defeated=false){
   const spot=recoverySpot(run,p)
-  Object.assign(p,{...spot,vy:0,grounded:true,extra:true,stun:1.55,recovering:.48,
+  Object.assign(p,{...spot,vy:0,grounded:true,extra:true,stun:1.55,recovering:recoveryTime,shot:null,floating:false,returning:true,
     down:0,coyote:0,buffer:0,attack:false,charge:0,hp:defeated?5:Math.max(1,p.hp)})
+  burst(run,spot.x,spot.z,spot.y+12,p.hero.wing,12,'ring')
   run.respawns++
   run.emit('hurt',run.checkpoint?'しるしへ もどったよ':'いりぐちへ もどったよ')
 }
@@ -196,9 +204,11 @@ export const canRiddle=(run,p)=>Boolean(run.map.riddle&&!run.riddleSolved&&near(
 export const canHelp=(run,player)=>run.players.some(other=>other!==player&&other.down&&near(player,other,105))
 
 function advanceHero(run,p,i,input,dt){
+  if(p.reaction)p.reaction.age+=dt
   if(p.recovering>0){
     p.recovering=Math.max(0,p.recovering-dt)
     p.stun=Math.max(0,p.stun-dt)
+    if(!p.recovering){p.returning=false;pose(p,'land',-.19)}
     return
   }
   if(p.down){
@@ -226,14 +236,20 @@ function advanceHero(run,p,i,input,dt){
     p.vy=groundJump?(p.form==='spring'?630:p.hero.jump):358
     p.extra=groundJump;p.coyote=0;p.grounded=false;p.buffer=0
     if(groundJump||!Number.isFinite(p.floatCeiling))p.floatCeiling=p.y+(p.form==='sail'?184:127)
+    pose(p,'jump',.23)
     burst(run,p.x,p.z,p.y+3,p.hero.wing,5)
     run.emit('jump','')
   }
-  if(input.attack||input.tap)p.charge+=dt
-  if((p.attack&&!input.attack||input.tap)&&!p.cooldown){
-    fire(run,p,input.charged?.31:p.charge);p.charge=0
+  if(input.attack)p.charge+=dt
+  if((p.attack&&!input.attack)||input.tap){
+    const held=input.charged?.31:p.charge
+    p.shot={held:Math.max(held,p.shot?.held??0),left:.22}
+    p.charge=0
   }
-  if(!input.attack&&!input.tap)p.charge=0
+  if(p.shot){
+    if(!p.cooldown){fire(run,p,p.shot.held);p.shot=null}
+    else if((p.shot.left-=dt)<=0)p.shot=null
+  }
   p.attack=input.attack
   const oldY=p.y,oldZ=p.z,oldX=p.x
   const speed=(p.guard?.6:1)*p.hero.speed
@@ -253,12 +269,17 @@ function advanceHero(run,p,i,input,dt){
     else if(plate.h-p.y>8){p.x=oldX;p.z=oldZ}
   }
   const current=run.map.currents.some(w=>distance(p,w)<w.r)
-  const floating=input.holdJump&&!p.grounded&&Number.isFinite(p.floatCeiling)
-  if(floating&&!run.stage.slalom&&p.y<p.floatCeiling&&p.vy<38)p.vy=54
-  if(floating&&!run.stage.slalom&&p.y>=p.floatCeiling&&p.vy>0)p.vy=0
-  const gravity=run.stage.slalom?(input.holdJump&&p.form==='sail'&&p.vy<0?195:1120):floating?160:1120
+  const floating=Boolean(input.holdJump&&!p.grounded)
+  const easy=run.settings.easy
+  const sailCourse=run.stage.slalom&&p.form==='sail'
   p.floating=floating
+  if(floating&&!sailCourse&&p.y>=p.floatCeiling&&p.vy>0)p.vy=0
+  const gravity=floating?(sailCourse&&p.vy>=0?1120:easy?130:195):1120
   p.vy-=gravity*dt
+  if(floating){
+    const descent=easy?64:p.form==='sail'?135:105
+    p.vy=Math.max(-descent,p.vy)
+  }
   if(current&&p.y<230){
     p.vy=Math.max(p.vy,p.form==='sail'?150:86)
     p.extra=true
@@ -268,16 +289,25 @@ function advanceHero(run,p,i,input,dt){
     const on=onPlate(p.x,p.z,plate)
     return on&&p.vy<=0&&Math.max(oldY,p.y-p.vy*dt)>=plate.h-.8&&p.y<=plate.h?Math.max(highest,plate.h):highest
   },-Infinity)
-  p.running=p.grounded&&size>.1
+  const wasGrounded=p.grounded
+  const moving=size>.1
+  if(wasGrounded&&moving&&!p.running&&(!p.reaction||p.reaction.age>.23))pose(p,'step',-.13)
+  p.running=wasGrounded&&moving
   p.grounded=surface!==-Infinity
-  if(p.grounded){p.y=surface;p.vy=0;p.extra=true}
+  if(p.grounded){
+    if(!wasGrounded&&p.vy<-70){
+      pose(p,'land',-Math.min(.29,-p.vy*.00065))
+      burst(run,p.x,p.z,surface+3,p.hero.wing,5,'ring')
+    }
+    p.y=surface;p.vy=0;p.extra=true;p.floatCeiling=undefined
+  }
   if(p.y< -222){resetPlayer(run,p);return}
 
   for(let index=0;index<run.map.pickups.length;index++){
     const point=run.map.pickups[index]
     if(!run.collected.has(index)&&near(p,point,49)){
       run.collected.add(index);run.coins++;run.emit('coin','')
-      burst(run,point.x,point.z,point.h+15,'#ffe3a4',5)
+      burst(run,point.x,point.z,point.h+15,'#ffe3a4',9,'light')
     }
   }
   for(let index=0;index<run.map.recoveries.length;index++){
@@ -302,13 +332,13 @@ function advanceHero(run,p,i,input,dt){
   }
   const post=run.map.formPost
   if(post&&p.form!==post.form&&near(p,post,52)){
-    p.form=post.form;run.emit('equip',post.form==='sail'?'かぜの ほ':'ばねの くつ',{player:p,item:post.form})
+    p.form=post.form;burst(run,p.x,p.z,p.y+22,p.hero.wing,13,'ring');run.emit('equip',post.form==='sail'?'かぜの ほ':'ばねの くつ',{player:p,item:post.form})
   }
   for(const spirit of run.spirits){
     if(spirit.life>0&&near(p,spirit,48)){
       spirit.life=0;p.power=spirit.kind
       run.emit('equip',abilities[p.power].name,{player:p,item:p.power})
-      burst(run,p.x,p.z,p.y+27,abilities[p.power].color,18)
+      burst(run,p.x,p.z,p.y+27,abilities[p.power].color,18,p.power)
     }
   }
   if(input.interact&&canHelp(run,p)){
@@ -323,7 +353,7 @@ function advanceHero(run,p,i,input,dt){
     return
   }
   if(input.interact&&canInspect(p,skillPost)){
-    p.power=skillPost.kind;run.emit('equip',abilities[p.power].name,{player:p,item:p.power})
+    p.power=skillPost.kind;burst(run,p.x,p.z,p.y+27,abilities[p.power].color,16,p.power);run.emit('equip',abilities[p.power].name,{player:p,item:p.power})
   }
   if(!run.checkpoint&&p.z>=1980&&p.grounded&&(!run.stage.trial||run.stage.slalom)){
     run.checkpoint=true

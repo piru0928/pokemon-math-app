@@ -1,5 +1,5 @@
 import {abilities, regions} from './world.js?v=9'
-import {gatesOpen, floorBelow, canInspect} from './engine.js?v=9'
+import {gatesOpen, floorBelow, canInspect, recoveryTime} from './engine.js?v=10'
 
 export function makeView(canvas){
   const ctx=canvas.getContext('2d',{alpha:false})
@@ -48,13 +48,22 @@ export function makeView(canvas){
       oval(x,y,width*.095,height*.038,'#f8fff385')
       oval(x+width*.016,y-height*.015,width*.053,height*.039,'#fffdeaa0')
     }
-    for(let i=0;i<8;i++){
-      const y=height*(.40+(i%3)*.086)
-      const x=i*width*.18-cameraX*.09-Math.sin(cameraZ*.001)*width*.04
-      polygon([{x:x-width*.08,y},{x:x+width*.06,y:y-height*.027},{x:x+width*.105,y:y+height*.012},
-        {x:x+width*.031,y:y+height*.135},{x:x-width*.022,y:y+height*.107}],theme.side+'75')
-      oval(x+width*.016,y-height*.002,width*.09,height*.018,theme.land+'8f')
-      if(i%2)drawMotif(x,y-height*.009,height*.009,theme,region)
+    for(const layer of [0,1,2]){
+      const depth=(layer+1)/3
+      const drift=cameraX*(.016+depth*.062)+cameraZ*(.011+depth*.034)
+      ctx.save();ctx.globalAlpha=.28+depth*.64
+      for(let i=0;i<7;i++){
+        const x=((i*width*.247-drift*(i%2?.65:1))%(width*1.7)+width*1.7)%(width*1.7)-width*.23
+        const y=height*(.33+depth*.25+(i%3)*.038)
+        const span=width*(.055+depth*.09)*(i%2?.83:1)
+        const rock=height*(.028+depth*.12)
+        polygon([{x:x-span*.76,y},{x:x+span*.61,y:y-rock*.16},{x:x+span,y:y+rock*.12},
+          {x:x+span*.24,y:y+rock},{x:x-span*.42,y:y+rock*.69}],theme.side)
+        oval(x+span*.075,y,span*.85,rock*.15,theme.land)
+        if(i%2)drawMotif(x,y-rock*.07,rock*.094,theme,region)
+        if(i%3===1)oval(x-span*.55,y+rock*.39,span*.9,rock*.105,'#f1fcf0ad')
+      }
+      ctx.restore()
     }
     const haze=ctx.createLinearGradient(0,height*.43,0,height)
     haze.addColorStop(0,'#eaf4e600');haze.addColorStop(1,'#eefbf5ba')
@@ -85,7 +94,11 @@ export function makeView(canvas){
     polygon([a,b,project(x+w/2,z,h-80),project(x-w/2,z,h-80)],theme.side,'#253e4b40')
     polygon([b,c,project(x+w/2,z+d,h-80),project(x+w/2,z,h-80)],'#29485a80')
     polygon([a,e,project(x-w/2,z+d,h-80),project(x-w/2,z,h-80)],theme.side)
-    polygon([a,b,c,e],theme.land,'#fff4bc')
+    polygon([a,b,c,e],theme.land,'#263f4d')
+    ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.lineTo(c.x,c.y);ctx.lineTo(e.x,e.y);ctx.closePath()
+    ctx.strokeStyle='#fff4c7';ctx.lineWidth=2;ctx.stroke()
+    const rim=project(x+w/2,z,h-7),rimLeft=project(x-w/2,z,h-7)
+    polygon([a,b,rim,rimLeft],'#3a5258a6')
     if(rail){
       for(const side of [-1,1]){
         const xEdge=x+side*w/2
@@ -113,22 +126,41 @@ export function makeView(canvas){
     }
   }
 
-  function player(p,index,time,easyMotion,floor){
-    const origin=project(p.x,p.z,p.y)
-    const shadow=project(p.x,p.z,floor)
+  function contactShadow(run,x,z,y,radius){
+    const h=floorBelow(run,{x,z,y})
+    if(!Number.isFinite(h))return
+    const floor=project(x,z,h)
+    const spread=Math.min(1,Math.max(0,y-h)/190)
+    const w=radius*floor.s*(1+spread*.43),v=w*.34
+    oval(floor.x,floor.y,w,v,'rgba(16,34,48,'+(.28-spread*.17)+')')
+    oval(floor.x,floor.y,w*.68,v*.68,'rgba(22,37,49,'+(.23-spread*.19)+')')
+  }
+
+  function player(run,p,index,time,easyMotion){
+    const recovery=p.returning?Math.max(0,p.recovering/recoveryTime):0
+    const visualY=p.y+(easyMotion?16:84)*recovery**1.45
+    const origin=project(p.x,p.z,visualY)
     const s=origin.s
-    if(Number.isFinite(floor))oval(shadow.x,shadow.y,22*s,8*s,'#2634485a')
+    contactShadow(run,p.x,p.z,visualY,22)
+    if(recovery){
+      const q=project(p.x,p.z,p.y)
+      ctx.strokeStyle=p.hero.wing;ctx.lineWidth=2
+      ctx.beginPath();ctx.ellipse(q.x,q.y,26*q.s,9*q.s,0,0,Math.PI*2);ctx.stroke()
+      caption('もどってる',origin.x,origin.y-70*s,12)
+    }
     ctx.save();ctx.translate(origin.x,origin.y);ctx.scale(s,s)
     ctx.globalAlpha=p.down?.39:p.stun&&!easyMotion?.75+.25*Math.sin(time*31):1
     const stride=easyMotion?0:Math.sin(time*18+index)*Number(Boolean(p.running&&p.grounded))
     const front=p.dz*.86+p.dx*.1
     const torsoX=p.running?p.dx*.12:0
     ctx.rotate(torsoX)
-    const stretch=p.grounded?1+Math.abs(stride)*.06:p.vy>10?1.08:.98
+    const r=p.reaction
+    const spring=r?Math.cos(r.age*21)*Math.exp(-r.age*10)*r.amount:0
+    const stretch=1+(easyMotion?.22:1)*(spring+(p.grounded?Math.abs(stride)*.06:p.vy>10?.08:-.02))
     ctx.scale(1/stretch,stretch)
     const swing=p.flash>0?-.95*p.flash/.26:p.charge>.16?-.63:p.grounded?Math.sin(time*8+index)*.14:-.18+Math.sin(time*12)*.3
     for(const side of [-1,1]){
-      ctx.save();ctx.scale(side,1);ctx.translate(13,-24);ctx.rotate(swing)
+      ctx.save();ctx.scale(side,1);ctx.translate(13,-24);ctx.rotate(swing*(easyMotion?.24:1))
       for(let i=0;i<3;i++)oval(12+i*4,3-i*2,17-i,6,p.hero.wing,-.29-i*.21)
       ctx.restore()
     }
@@ -167,7 +199,7 @@ export function makeView(canvas){
     if(p.down||index>0)caption(p.down?'たすけて':(index+1)+'P',origin.x,origin.y-66*s,12)
   }
 
-  function drawEnemy(enemy,time){
+  function drawEnemy(run,enemy,time){
     const q=project(enemy.x,enemy.z,enemy.h),color=abilities[enemy.kind].color
     const ready=enemy.pose==='ready',strike=enemy.pose==='strike'
     if(ready||strike){
@@ -175,7 +207,7 @@ export function makeView(canvas){
       const target=project(enemy.x+(enemy.aimX??0)*46,enemy.z+(enemy.aimZ??0)*46,enemy.h)
       oval(target.x,target.y,r,r*.4,strike?'#ffc966a5':'#ff777cba')
     }
-    oval(q.x,q.y,22*q.s,8*q.s,'#36534e73')
+    contactShadow(run,enemy.x,enemy.z,enemy.h,22)
     ctx.save()
     ctx.translate(q.x,q.y);ctx.scale(q.s,q.s)
     const drift=enemy.style==='drift'
@@ -205,10 +237,9 @@ export function makeView(canvas){
     ctx.restore()
   }
 
-  function warden(b,time){
+  function warden(run,b,time){
     const p=project(b.x,b.z,b.y)
-    const floor=project(b.x,b.z)
-    oval(floor.x,floor.y,55*floor.s,15*floor.s,'#243b4d66')
+    contactShadow(run,b.x,b.z,b.y,49)
     ctx.save();ctx.translate(p.x,p.y);ctx.scale(p.s,p.s)
     const flap=Math.sin(time*8)*8
     if(b.state==='open')oval(0,-38,63,52,'#ffe3a968')
@@ -251,17 +282,20 @@ export function makeView(canvas){
     caption(b.name,p.x,p.y-110*p.s,Math.max(11,Math.min(16,p.s*15)))
   }
 
-  function point(item,type,time,cleared=false){
+  function point(run,item,type,time,cleared=false){
     const p=project(item.x,item.z,item.h??0)
     const s=p.s
     if(type==='coin'||type==='glow'){
-      const bob=Math.sin(time*5+item.x)*4
+      const bob=run.settings.lessMotion?0:Math.sin(time*5+item.x)*4
+      contactShadow(run,item.x,item.z,(item.h??0)+15+bob,12)
       const r=s*(5+Math.abs(Math.sin(time*4))*5),y=p.y-15*s+bob
       polygon([{x:p.x,y:y-13*s},{x:p.x+r,y:y-3*s},{x:p.x+r*.62,y:y+6*s},{x:p.x,y:y+11*s},{x:p.x-r*.62,y:y+6*s},{x:p.x-r,y:y-3*s}],
         type==='coin'?'#ffde8c':'#fff6ba','#b48055')
       oval(p.x+2*s,p.y-19*s+bob,2*s,3*s,'#fff9e9')
     }else if(type==='recovery'){
-      const y=p.y-17*s+Math.sin(time*4)*3
+      const bob=run.settings.lessMotion?0:Math.sin(time*4)*3
+      contactShadow(run,item.x,item.z,(item.h??0)+17-bob,12)
+      const y=p.y-17*s+bob
       oval(p.x,y,9*s,11*s,'#b7f9b8')
       caption('+',p.x,y+4*s,Math.max(10,14*s))
     }else if(type==='friend'){
@@ -305,7 +339,7 @@ export function makeView(canvas){
     cameraZ+=(targetZ-cameraZ)*.10
     ctx.setTransform(ratio,0,0,ratio,0,0)
     const theme=regions[run.stage.region]
-    scenery(theme,time,run.stage.region)
+    scenery(theme,run.settings.lessMotion?0:time,run.stage.region)
     const visible=z=>z-cameraZ>-390&&z-cameraZ<3000
     const commands=[]
     const add=(z,paint,x=0)=>{if(visible(z))commands.push({z:z*Math.cos(cameraYaw)+x*Math.sin(cameraYaw),paint})}
@@ -332,7 +366,7 @@ export function makeView(canvas){
     run.map.bells.forEach((item,i)=>add(item.z,()=>{
       const activated=i<run.marks
       if(item.kind!=='wind'){
-        point(item,'bell',time,activated)
+        point(run,item,'bell',time,activated)
         return
       }
       const q=project(item.x,item.z,item.h)
@@ -346,18 +380,18 @@ export function makeView(canvas){
       oval(0,0,11,11,'#bd865a')
       ctx.restore()
     }))
-    run.map.pickups.forEach((item,i)=>{if(!run.collected.has(i))add(item.z,()=>point(item,'coin',time))})
-    run.map.recoveries.forEach((item,i)=>{if(!run.recoveries.has(i))add(item.z,()=>point(item,'recovery',time))})
-    run.map.glow.forEach((item,i)=>{if(!run.lights.has(i))add(item.z,()=>point(item,'glow',time))})
-    if(!run.stage.optional&&!run.stage.hiddenBoss&&!run.stage.trial&&!run.rescued)add(run.map.friend.z,()=>point(run.map.friend,'friend',time))
+    run.map.pickups.forEach((item,i)=>{if(!run.collected.has(i))add(item.z,()=>point(run,item,'coin',time))})
+    run.map.recoveries.forEach((item,i)=>{if(!run.recoveries.has(i))add(item.z,()=>point(run,item,'recovery',time))})
+    run.map.glow.forEach((item,i)=>{if(!run.lights.has(i))add(item.z,()=>point(run,item,'glow',time))})
+    if(!run.stage.optional&&!run.stage.hiddenBoss&&!run.stage.trial&&!run.rescued)add(run.map.friend.z,()=>point(run,run.map.friend,'friend',time))
     for(const [item,type] of [[run.map.skillPost,'post'],[run.map.formPost,'form']])if(item)add(item.z,()=>{
-      point(item,type,time)
+      point(run,item,type,time)
       if(type==='post'&&run.players.some(player=>canInspect(player,item)&&player.power!==item.kind)){
         const q=project(item.x,item.z,item.h)
         caption('しらべる',q.x,q.y-68*q.s,13)
       }
     })
-    if(!run.stage.trial||run.stage.slalom)add(run.map.checkpoint.z,()=>point(run.map.checkpoint,'checkpoint',time,run.checkpoint))
+    if(!run.stage.trial||run.stage.slalom)add(run.map.checkpoint.z,()=>point(run,run.map.checkpoint,'checkpoint',time,run.checkpoint))
     if(run.cargo){
       const cargo=run.cargo
       add(cargo.target.z,()=>{
@@ -373,8 +407,8 @@ export function makeView(canvas){
       })
     }
     const goal=run.map.finish
-    if(gatesOpen(run)&&!run.boss?.health)add(goal.z,()=>point(goal,'door',time,true))
-    if(!gatesOpen(run))add(run.map.gateZ,()=>point({x:0,z:run.map.gateZ},'door',time,false))
+    if(gatesOpen(run)&&!run.boss?.health)add(goal.z,()=>point(run,goal,'door',time,true))
+    if(!gatesOpen(run))add(run.map.gateZ,()=>point(run,{x:0,z:run.map.gateZ},'door',time,false))
     run.map.currents.forEach(area=>add(area.z,()=>{
       for(let i=0;i<6;i++){
         const q=project(area.x+Math.sin(time*3+i)*75,area.z,(time*105+i*27)%190)
@@ -394,26 +428,63 @@ export function makeView(canvas){
         const q=project(w.x,w.z)
         oval(q.x,q.y,w.r*q.s,(w.line?129:w.r*.4)*q.s,b.state==='aim'?'#fb7778af':'#ffd394da')
       })
-      add(b.z,()=>warden(b,time))
+      add(b.z,()=>warden(run,b,time))
     }
     for(const enemy of run.enemies){
       if(enemy.health<=0)continue
-      add(enemy.z,()=>drawEnemy(enemy,time))
+      add(enemy.z,()=>drawEnemy(run,enemy,time))
     }
-    run.spirits.forEach(item=>add(item.z,()=>point(item,'glow',time)))
+    run.spirits.forEach(item=>add(item.z,()=>point(run,item,'glow',time)))
     run.projectiles.forEach(bolt=>add(bolt.z,()=>{
-      for(let j=0;j<4;j++){
-        const q=project(bolt.x-bolt.dx*j*21,bolt.z-bolt.dz*j*21,bolt.y+j*4)
-        ctx.lineWidth=(4-j*.6)*q.s;ctx.strokeStyle=bolt.color
-        ctx.beginPath();ctx.ellipse(q.x,q.y,(bolt.size*.57+j*3)*q.s,(7+j*2.3)*q.s,bolt.dx*.28,.1,Math.PI*1.64);ctx.stroke()
+      const count=run.settings.lessMotion?2:5
+      for(let j=0;j<count;j++){
+        const q=project(bolt.x-bolt.dx*j*19,bolt.z-bolt.dz*j*19,bolt.y+j*3)
+        const spin=run.settings.lessMotion?0:time*7+j*.57
+        ctx.strokeStyle=bolt.color;ctx.lineWidth=Math.max(1,(4-j*.53)*q.s)
+        if(bolt.kind==='stone'||bolt.kind==='light'){
+          const r=(bolt.kind==='light'?9:13)*q.s*(1-j*.11)
+          polygon(Array.from({length:8},(_,i)=>{
+            const angle=i*Math.PI/4+spin, radius=i%2?r*.35:r
+            return {x:q.x+Math.cos(angle)*radius,y:q.y+Math.sin(angle)*radius}
+          }),j%2?'#fff3bb':bolt.color)
+        }else{
+          ctx.beginPath()
+          ctx.ellipse(q.x,q.y,(bolt.size*.54+j*3)*q.s,(6+j*2.1)*q.s,bolt.dx*.32,spin,spin+Math.PI*(bolt.kind==='echo'?1.08:1.64))
+          ctx.stroke()
+        }
       }
     }))
     run.sparks.forEach(part=>add(part.z,()=>{
       const q=project(part.x,part.z,part.y)
-      oval(q.x,q.y,7*part.life*q.s,7*part.life*q.s,part.color)
+      const r=6*part.life*q.s
+      if(run.settings.lessMotion&&part.kind==='spark')return
+      if(part.kind==='ring'){
+        ctx.strokeStyle=part.color;ctx.lineWidth=1.5
+        ctx.beginPath();ctx.ellipse(q.x,q.y,Math.max(.5,(9-r)*q.s),3*q.s,0,0,Math.PI*2);ctx.stroke()
+      }else if(part.kind==='light'||part.kind==='stone'){
+        polygon([{x:q.x,y:q.y-r*1.6},{x:q.x+r,y:q.y},{x:q.x,y:q.y+r*1.6},{x:q.x-r,y:q.y}],part.color)
+      }else oval(q.x,q.y,r,r*.68,part.color)
     }))
-    run.players.forEach((p,i)=>add(p.z,()=>player(p,i,time,run.settings.lessMotion,floorBelow(run,p)),p.x))
+    run.players.forEach((p,i)=>add(p.z,()=>player(run,p,i,time,run.settings.lessMotion),p.x))
     commands.sort((a,b)=>b.z-a.z).forEach(({paint})=>paint())
+    function edge(target,label,tint,force=false){
+      const q=project(target.x,target.z,(target.y??target.h??0)+35)
+      const pad=width<340?46:59,top=84,bottom=height-37
+      if(bottom<=top+12)return
+      if(!force&&q.x>pad&&q.x<width-pad&&q.y>top&&q.y<bottom)return
+      const x=Math.max(pad,Math.min(width-pad,q.x))
+      const y=Math.max(top,Math.min(bottom,q.y))
+      const angle=Math.atan2(q.y-height*.5,q.x-width*.5)
+      ctx.save();ctx.translate(x,y);ctx.rotate(angle)
+      polygon([{x:13,y:0},{x:-7,y:-9},{x:-3,y:0},{x:-7,y:9}],tint,'#274a50')
+      ctx.restore()
+      caption(label,x,y+19,11,tint)
+    }
+    if(count>1)run.players.forEach((p,i)=>{
+      edge(p,p.down?'♥ '+(i+1)+'P たすけて':(i+1)+'P '+p.hero.name,p.down?'#ffabae':p.hero.wing)
+    })
+    const objective=run.map.riddle&&!run.riddleSolved?run.map.riddle:run.boss?.health?run.boss:gatesOpen(run)?run.map.finish:run.map.bells[run.marks]
+    if(objective)edge(objective,objective===run.map.riddle?'なぞ':objective===run.map.finish?'ゴール':objective===run.boss?'ボス':'めじるし','#fff2ad')
   }
   return {
     draw,
