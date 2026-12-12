@@ -78,15 +78,58 @@ const step = {
   training:[tile(0,925,600,420)]
 }
 
+// Each entry gives three alternate turn positions. The walkways between
+// turns are at different heights; the crosswalks also serve as landings.
+const courseTurns={
+  meadow:[-305,300,-245],canopy:[330,-280,315],air:[-365,270,-290],
+  bells:[295,-340,225],terrace:[-285,320,320],quarry:[365,-305,-305],
+  storm:[-330,345,-330],tower:[340,-320,270],vault:[-310,310,-280],
+  return:[330,-345,330]
+}
+
+function windingCourse(turns){
+  const [first,second,third]=turns
+  const width=188
+  const nodes=[
+    {x:0,z:50},{x:0,z:370},{x:first,z:370},{x:first,z:785},
+    {x:second,z:785},{x:second,z:1230},{x:third,z:1230},{x:third,z:1680},
+    {x:0,z:1680},{x:0,z:1970},{x:0,z:2480}
+  ]
+  const platforms=[tile(0,-125,360,410)]
+  for(let i=1;i<nodes.length-1;i++){
+    const from=nodes[i-1],to=nodes[i]
+    const h=[0,0,0,26,52,78,104,78,52,26][i]
+    if(from.z===to.z){
+      platforms.push(tile((from.x+to.x)/2,to.z-width/2,Math.abs(to.x-from.x)+width,width,h))
+    }else{
+      const start=i===1?285:from.z+width/2
+      const end=to.z+(i===9?-50:-width/2)
+      platforms.push(tile(to.x,start,width,end-start,h))
+    }
+  }
+  // Keep the final plaza at ground height for the checkpoints and boss arenas.
+  platforms.push(tile(0,1920,850,690))
+  return {platforms,nodes}
+}
+
+function placeOnCourse(point,platforms){
+  if(!point||point.z>=1920)return point
+  const candidates=platforms.filter(p=>point.z>=p.z&&point.z<=p.z+p.d)
+  const plate=candidates.reduce((best,p)=>!best||Math.abs(p.x-point.x)<Math.abs(best.x-point.x)?p:best,null)
+  if(!plate)return point
+  const room=Math.min(plate.w/2-38,plate.d<=188?plate.w/2-38:55)
+  return {...point,x:Math.max(plate.x-room,Math.min(plate.x+room,point.x)),h:plate.h}
+}
+
 export function makeMap(stage) {
   const sailCourse=stage.slalom ? [tile(0,2430,400,230,40),tile(-210,2785,250,185,95),
     tile(170,3095,290,175,110),tile(0,3410,440,410,30)] : []
   const riddle=riddles[stage.id]?{...riddles[stage.id],x:0,z:820,h:0}:null
   const walking=Boolean(riddle||stage.hiddenBoss||stage.optional)
-  const bend=[-55,52,-72,62,43,-67,58,-40][stages.indexOf(stage)]??0
-  const path=riddle?[tile(0,-125,730,715),tile(bend,590,710,520),
-    tile(-bend,1110,790,620),tile(0,1730,850,925)]:[tile(0,-125,stage.hiddenBoss?760:850,2780)]
-  const platforms = walking?path:stage.trial&&!stage.slalom ? [...bridge.slice(0,2),...step.training] : [...bridge,...step[stage.route],...sailCourse]
+  const course=!stage.trial&&!stage.hiddenBoss&&courseTurns[stage.route]?windingCourse(courseTurns[stage.route]):null
+  const platforms=course?.platforms??(walking?[tile(0,1720,850,935)]:stage.trial&&!stage.slalom
+    ?[...bridge.slice(0,2),...step.training]:[...bridge,...step[stage.route],...sailCourse])
+  const place=point=>course?placeOnCourse(point,platforms):point
   const main = step[stage.route]
   const p = main[Math.floor(main.length / 2)]
   const alternate = stage.route === 'meadow' ? main[1] : p
@@ -107,19 +150,23 @@ export function makeMap(stage) {
   ] : []
   const friend = walking?{x:[-260,215,-215,270,248,-227,218,-245][stages.indexOf(stage)]??-220,z:1520,h:0}:{x:alternate.x+35,z:alternate.z+120,h:alternate.h}
   return {
-    platforms, start, bells, glow, hazards, currents, friend, riddle,walkable:walking,
+    platforms,start,bells:bells.map(place),glow:glow.map(place),hazards:hazards.map(place),currents,
+    friend:place(friend),riddle:place(riddle),walkable:walking||Boolean(course),course:course?.nodes,
+    cameraRoute:stage.slalom?[start,{x:0,z:900},{x:-185,z:1370},{x:172,z:1610},
+      {x:0,z:2510},{x:-210,z:2850},{x:170,z:3170},{x:0,z:3730}]:[start,{x:0,z:target}],
     delivery:stage.delivery?{x:0,z:628,h:0,target:{x:0,z:1070,h:0}}:null,
     checkpoint:{x:0,z:1970},
+    gateH:course&&stage.route==='vault'?26:0,
     gateZ:stage.slalom?3570:stage.trial&&!stage.slalom ? 1140 : stage.route==='vault' ? 1890 : 2160,
     finish:stage.slalom?{x:0,z:3730,h:30}:stage.trial&&!stage.slalom ? {x:0,z:1290} : {x:0,z:2480},
-    skillPost:stage.trial||stage.route==='relay'?null:{x:135,z:535,h:0,kind:stage.ability},
-    formPost:['canopy','air','return'].includes(stage.route) ? {x:-130,z:550,h:0,form:stage.route==='canopy'?'spring':'sail'} : null,
+    skillPost:stage.trial||stage.route==='relay'?null:place({x:135,z:535,h:0,kind:stage.ability}),
+    formPost:['canopy','air','return'].includes(stage.route) ? place({x:-130,z:570,h:0,form:stage.route==='canopy'?'spring':'sail'}) : null,
     enemies:stage.trial||stage.route==='relay'?[]:[
       {x:30,z:410,h:0,kind:stage.ability,hp:2,style:'bumper'},
       {x:pavilion.x,z:pavilion.z+110,h:walking?0:pavilion.h,kind:stage.ability,hp:2,style:stage.region%2?'drift':'guard'},
       ...(['quarry','tower'].includes(stage.route)?[{x:175,z:2020,h:0,kind:stage.ability,hp:4,style:'guard'}]:[])
-    ],
+    ].map(place),
     recoveries:stage.trial?[]:[{x:225,z:2020,h:0}],
-    pickups:stage.trial?[]:[{x:-95,z:200,h:0},{x:0,z:710,h:0},{x:walking?Math.min(270,p.x+60):p.x+60,z:p.z+100,h:walking?0:p.h},{x:-200,z:2030,h:0}]
+    pickups:stage.trial?[]:[{x:-95,z:200,h:0},{x:0,z:710,h:0},{x:walking?Math.min(270,p.x+60):p.x+60,z:p.z+100,h:walking?0:p.h},{x:-200,z:2030,h:0}].map(place)
   }
 }

@@ -1,6 +1,32 @@
 import {drawHeroModel,drawBossModel} from './actors.js?v=23'
-import {abilities, regions} from './world.js?v=21'
-import {gatesOpen, floorBelow, canInspect, recoveryTime, pickupDuration} from './engine.js?v=21'
+import {abilities, regions} from './world.js?v=24'
+import {gatesOpen, floorBelow, canInspect, recoveryTime, pickupDuration} from './engine.js?v=24'
+
+// Follow the next stretch of the course rather than rotating under a held
+// screen-relative movement input. Look ahead through corners for a smooth turn.
+function courseHeading(nodes,player){
+  let nearest=Infinity,index=1,progress=0
+  for(let i=1;i<nodes.length;i++){
+    const a=nodes[i-1],b=nodes[i],dx=b.x-a.x,dz=b.z-a.z
+    const length=dx*dx+dz*dz
+    if(!length)continue
+    const t=Math.max(0,Math.min(1,((player.x-a.x)*dx+(player.z-a.z)*dz)/length))
+    const distance=(player.x-a.x-t*dx)**2+(player.z-a.z-t*dz)**2
+    if(distance<nearest){nearest=distance;index=i;progress=t}
+  }
+  const from=nodes[index-1],to=nodes[index]
+  let x=from.x+(to.x-from.x)*progress,z=from.z+(to.z-from.z)*progress
+  const startX=x,startZ=z
+  let ahead=155
+  for(let i=index;i<nodes.length&&ahead>0;i++){
+    const target=nodes[i],dx=target.x-x,dz=target.z-z
+    const length=Math.hypot(dx,dz)
+    if(length<=ahead){x=target.x;z=target.z;ahead-=length}
+    else {x+=dx*ahead/length;z+=dz*ahead/length;ahead=0}
+  }
+  return Math.abs(x-startX)+Math.abs(z-startZ)>1
+    ?Math.atan2(x-startX,z-startZ):Math.atan2(to.x-from.x,to.z-from.z)
+}
 
 export function makeView(canvas){
   const ctx=canvas.getContext('2d',{alpha:false})
@@ -91,7 +117,7 @@ export function makeView(canvas){
     }
   }
 
-  function ground(plate,theme,region,rail){
+  function ground(plate,theme,region,rail,platforms){
     const {x,z,w,d,h}=plate
     const a=project(x-w/2,z,h),b=project(x+w/2,z,h),c=project(x+w/2,z+d,h),e=project(x-w/2,z+d,h)
     polygon([a,b,project(x+w/2,z,h-80),project(x-w/2,z,h-80)],theme.side,'#253e4b40')
@@ -103,12 +129,20 @@ export function makeView(canvas){
     const rim=project(x+w/2,z,h-7),rimLeft=project(x-w/2,z,h-7)
     polygon([a,b,rim,rimLeft],'#3a5258a6')
     if(rail){
-      for(const side of [-1,1]){
-        const xEdge=x+side*w/2
-        for(let offset=16;offset<d-15;offset+=72){
-          const base=project(xEdge,z+offset,h)
-          const top=project(xEdge,z+offset,h+24)
-          const reach=project(xEdge,z+Math.min(offset+72,d-15),h+24)
+      const edges=[
+        [x-w/2,z,0,1,d,-1,0],[x+w/2,z,0,1,d,1,0],
+        [x-w/2,z,1,0,w,0,-1],[x-w/2,z+d,1,0,w,0,1]
+      ]
+      for(const [sx,sz,dx,dz,length,nx,nz] of edges){
+        for(let offset=0;offset<length;offset+=56){
+          const end=Math.min(offset+56,length),middle=(offset+end)/2
+          const px=sx+dx*middle+nx*3,pz=sz+dz*middle+nz*3
+          const joins=platforms.some(other=>other!==plate&&Math.abs(other.h-h)<=38&&
+            Math.abs(px-other.x)<=other.w/2&&pz>=other.z&&pz<=other.z+other.d)
+          if(joins)continue
+          const base=project(sx+dx*offset,sz+dz*offset,h)
+          const top=project(sx+dx*offset,sz+dz*offset,h+24)
+          const reach=project(sx+dx*end,sz+dz*end,h+24)
           ctx.strokeStyle='#fff4bd';ctx.lineWidth=Math.max(1,3*top.s)
           ctx.beginPath();ctx.moveTo(base.x,base.y);ctx.lineTo(top.x,top.y)
           ctx.lineTo(reach.x,reach.y);ctx.stroke()
@@ -342,20 +376,25 @@ export function makeView(canvas){
     const center={x:mid.x/count,z:mid.z/count}
     const spread=Math.max(...run.players.map(p=>Math.hypot(p.x-center.x,p.z-center.z)))
     const boss=run.boss?.health&&center.z>=1920?run.boss:null
-    const bearing=boss?{x:(center.x*2+boss.x)/3,z:(center.z*3+boss.z)/4}:center
-    const targetX=bearing.x*.87
-    const targetZ=bearing.z-(boss?120:93)
-    const heightLead=Math.max(...run.players.map(p=>p.y))
-    const smoothing=run.settings.lessMotion ? .15 : .055
-    const chosen=run.settings.cameraAngle??0
-    const entrance=0
-    cameraYaw+=(chosen-cameraYaw)*smoothing
-    const pitch=(run.settings.cameraHeight??.52)+(boss ? .035 : 0)
+    const leader=run.players.find(p=>!p.down)??run.players[0]
+    const route=run.map.course
+    const facing=Math.atan2(leader.dx,leader.dz)
+    const course=courseHeading(route??run.map.cameraRoute,leader)
+    const turn=Math.atan2(Math.sin(facing-course),Math.cos(facing-course))
+    const heading=course+(Math.abs(turn)<.65?turn*.24:0)
+    const chosen=boss?Math.atan2(boss.x-center.x,Math.max(120,boss.z-center.z)):heading
+    const smoothing=run.settings.lessMotion?.035:.065
+    const difference=Math.atan2(Math.sin(chosen-cameraYaw),Math.cos(chosen-cameraYaw))
+    cameraYaw+=difference*smoothing
+    const pitch=run.settings.cameraHeight??.59
     cameraPitch+=(pitch-cameraPitch)*smoothing
-    cameraLift+=(Math.max(0,heightLead-95)*.62-cameraLift)*smoothing
-    cameraZoom+=(Math.max(.64,1-spread/880-(boss ? .1 : 0))-cameraZoom)*smoothing
-    cameraX+=(targetX-cameraX)*.09
-    cameraZ+=(targetZ-cameraZ)*.10
+    const followDistance=boss?145:125
+    const targetX=center.x-Math.sin(cameraYaw)*followDistance
+    const targetZ=center.z-Math.cos(cameraYaw)*followDistance
+    cameraX+=(targetX-cameraX)*.11
+    cameraZ+=(targetZ-cameraZ)*.11
+    cameraLift+=(leader.y-cameraLift)*.09
+    cameraZoom+=(Math.max(.62,1-spread/880-(boss?.12:0))-cameraZoom)*smoothing
     const normalCamera=run.pickup?[cameraX,cameraZ,cameraYaw,cameraPitch,cameraZoom,cameraLift]:null
     if(run.pickup){
       const {player,elapsed}=run.pickup
@@ -371,21 +410,43 @@ export function makeView(canvas){
     ctx.setTransform(ratio,0,0,ratio,0,0)
     const theme=regions[run.stage.region]
     scenery(theme,run.settings.lessMotion?0:time,run.stage.region)
-    const visible=z=>z-cameraZ>-390&&z-cameraZ<3000
+    const depth=(x,z)=>(z-cameraZ)*viewCos+(x-cameraX)*viewSin
+    const visible=(x,z,margin=0)=>{
+      const d=depth(x,z)
+      return d>-370-margin&&d<2800+margin
+    }
     const commands=[]
-    const add=(z,paint,x=0)=>{if(visible(z))commands.push({z:z*Math.cos(cameraYaw)+x*Math.sin(cameraYaw),paint})}
-    run.map.platforms.slice().sort((a,b)=>b.z-a.z).forEach(plate=>{
-      if(plate.z+plate.d>cameraZ-380&&visible(Math.max(plate.z,cameraZ-370)))ground(plate,theme,run.stage.region,run.map.walkable)
+    const add=(z,paint,x=0)=>{
+      if(visible(x,z,480))commands.push({z:depth(x,z),paint})
+    }
+    run.map.platforms.slice().sort((a,b)=>depth(b.x,b.z+b.d/2)-depth(a.x,a.z+a.d/2)).forEach(plate=>{
+      if(visible(plate.x,plate.z+plate.d/2,Math.hypot(plate.w,plate.d)/2)){
+        ground(plate,theme,run.stage.region,run.map.walkable,run.map.platforms)
+      }
       const z=plate.z+plate.d*.62
       if(plate.w>260)add(z,()=>{
         const q=project(plate.x-plate.w*.46,z,plate.h)
         drawMotif(q.x,q.y,q.s*4.3,theme,run.stage.region)
       })
     })
+    if(route)for(let i=1;i<route.length-2;i++){
+      const {x,z}=route[i],next=route[i+1]
+      const h=floorBelow(run,{x,z,y:Infinity})
+      const length=Math.hypot(next.x-x,next.z-z)
+      if(!Number.isFinite(h)||!length||!visible(x,z))continue
+      const dx=(next.x-x)/length,dz=(next.z-z)/length
+      ctx.beginPath()
+      for(const [side,forward] of [[-12,-7],[0,8],[12,-7]]){
+        const q=project(x+dx*forward+dz*side,z+dz*forward-dx*side,h+.6)
+        if(side===-12)ctx.moveTo(q.x,q.y)
+        else ctx.lineTo(q.x,q.y)
+      }
+      ctx.strokeStyle='#fff9cfb5';ctx.lineWidth=2;ctx.stroke()
+    }
     if(run.map.riddle){
       const riddle=run.map.riddle
       add(riddle.z,()=>{
-        const q=project(riddle.x,riddle.z)
+        const q=project(riddle.x,riddle.z,riddle.h)
         const icons={wind:'✿',tree:'🌱',moon:'☾',crystal:'🔔',rock:'◆',storm:'ϟ',light:'✦'}
         oval(q.x,q.y,33*q.s,10*q.s,'#31555070')
         ctx.fillStyle='#725f5b';ctx.fillRect(q.x-4*q.s,q.y-49*q.s,8*q.s,47*q.s)
@@ -439,7 +500,7 @@ export function makeView(canvas){
     }
     const goal=run.map.finish
     if(gatesOpen(run)&&!run.boss?.health)add(goal.z,()=>point(run,goal,'door',time,true))
-    if(!gatesOpen(run))add(run.map.gateZ,()=>point(run,{x:0,z:run.map.gateZ},'door',time,false))
+    if(!gatesOpen(run))add(run.map.gateZ,()=>point(run,{x:0,z:run.map.gateZ,h:run.map.gateH},'door',time,false))
     run.map.currents.forEach(area=>add(area.z,()=>{
       for(let i=0;i<6;i++){
         const q=project(area.x+Math.sin(time*3+i)*75,area.z,(time*105+i*27)%190)

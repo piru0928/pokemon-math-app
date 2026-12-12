@@ -1,4 +1,4 @@
-import {abilities, heroes, makeMap, wardens, stages} from './world.js?v=21'
+import {abilities, heroes, makeMap, wardens, stages} from './world.js?v=24'
 
 const length = (x,z)=>Math.hypot(x,z)
 const distance = (a,b)=>length(a.x-b.x,a.z-b.z)
