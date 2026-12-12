@@ -5,6 +5,10 @@ const scores=[
   {bpm:122,root:[48,52,53,55],melody:[79,76,72,76,83,79,76,79,84,81,77,81,86,83,79,74]},
   {bpm:132,root:[45,41,48,43],melody:[69,76,77,76,65,72,76,72,72,79,81,79,67,74,77,83]}
 ]
+const titleScore={bpm:140,root:[48,53,55,48,45,50,55,48],melody:[
+  72,76,79,81,77,79,84,79,74,77,83,81,79,76,72,76,
+  81,84,88,86,86,81,77,81,79,83,89,86,84,79,76,72
+]}
 const effects={
   jump:[64,71,76],float:[72,76,83],seed:[77,81,89],wind:[62,69,74,81],
   bounce:[55,67,79],clear:[72,76,79,84,88],
@@ -31,7 +35,7 @@ document.addEventListener('visibilitychange',()=>{
 
 function schedule(){
   if(!started||!enabled||document.hidden||ctx?.state!=='running')return
-  const score=scores[area]
+  const score=area===-1?titleScore:scores[area]
   const beat=60/score.bpm,unit=beat/2
   if(next<ctx.currentTime)next=ctx.currentTime+.035
   while(next<ctx.currentTime+.24){
@@ -86,4 +90,16 @@ export function playEffect(name){
 
 export function playNote(pitch){
   if(enabled&&ctx?.state==='running')tone(sfx,pitch,ctx.currentTime+.01,.33,.13,'sine')
+}
+
+export function playTitleMusic(){
+  area=-1;step=0;started=true
+  if(ctx)next=ctx.currentTime+.035
+  unlockSound()
+}
+export function playDeparture(){
+  if(!enabled||ctx?.state!=='running')return
+  for(const [i,pitch] of [72,76,79,86,91].entries()){
+    tone(sfx,pitch,ctx.currentTime+.02+i*.065,.2+i*.03,.085,i%2?'sine':'triangle')
+  }
 }

@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>そよかぜポポ　風めぐる空の島</title>
-<link rel="stylesheet" href="style.css?v=10">
-<script type="module" src="app.js?v=10"></script>
+<link rel="stylesheet" href="style.css?v=11">
+<script type="module" src="app.js?v=11"></script>
 </head>
 <body>
 <main id="shell">
@@ -15,16 +15,16 @@
       <h1><span>そよかぜ</span>ポポ</h1>
       <p>風めぐる空の島</p>
       <button class="primary" id="begin">ぼうけんへ <span aria-hidden="true">➜</span></button>
+      <button id="title-sound" type="button">おと ON</button>
       <small>1〜3人 · おなじ画面で協力</small>
     </div>
   </section>
   <section id="town" class="town" hidden>
     <header class="town-head">
       <button id="to-title" type="button" aria-label="タイトルに戻る">‹</button>
-      <div><span>そよかぜポポ</span><h2>風の工房</h2></div>
-      <div id="wallet" class="wallet"></div>
+      <div><span>そよかぜポポ</span><h2 id="map-heading">そらの ちず</h2></div>
+      <button id="map-options" type="button">オプション</button>
     </header>
-    <nav id="tabs" aria-label="工房の施設"></nav>
     <div id="town-body"></div>
   </section>
   <section id="play" class="play" hidden aria-label="ゲーム画面">

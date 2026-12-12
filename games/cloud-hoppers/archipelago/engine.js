@@ -81,14 +81,41 @@ function burst(run,x,z,y,color,count=10,kind='spark'){
   }
 }
 
+function windTarget(run,p,range){
+  const mark=run.map.bells[run.marks]
+  const ahead=target=>{
+    if(!target)return false
+    const x=target.x-p.x,z=target.z-p.z,d=Math.hypot(x,z)
+    return d<=range+32&&Math.abs((target.h??0)-p.y)<85&&x*p.dx+z*p.dz>=d*.78
+  }
+  // If the player is aiming at a bell or a crate, preserve the intentional shot.
+  if(ahead(mark)||(!run.cargo?.done&&ahead(run.cargo)))return null
+  const targets=run.boss?.health&&gatesOpen(run)?[...run.enemies,run.boss]:run.enemies
+  let best=null,score=Infinity
+  for(const target of targets){
+    const d=distance(p,target)
+    const h=target.h??target.y??0
+    if(!target.health||target.health<0||d>Math.min(360,range+44)||Math.abs(h-p.y)>144)continue
+    const facing=((target.x-p.x)*p.dx+(target.z-p.z)*p.dz)/Math.max(d,1)
+    const weight=d+(1-facing)*52
+    if(weight<score){best=target;score=weight}
+  }
+  return best
+}
+
 function fire(run,p,held){
   const power=abilities[p.power]
   const upgrade=run.settings.upgrades[p.power]??0
   const charged=held>.29
+  const range=power.range+(charged?85:0)+upgrade*(p.power==='echo'?75:45)
+  const target=windTarget(run,p,range)
+  const direction=target&&distance(p,target)>1
+    ? {dx:(target.x-p.x)/distance(p,target),dz:(target.z-p.z)/distance(p,target)}
+    : {dx:p.dx,dz:p.dz}
   run.projectiles.push({
-    sourceX:p.x,x:p.x+p.dx*21,z:p.z+p.dz*21,y:p.y+28,dx:p.dx,dz:p.dz,
+    target,sourceX:p.x,x:p.x+(target?0:p.dx*21),z:p.z+(target?0:p.dz*21),y:p.y+28,...direction,
     size:power.size*(charged?1.35:1)+(p.power==='vortex'?upgrade*13:0),damage:power.damage+(charged?1:0)+(p.power==='stone'?upgrade:Math.min(1,upgrade)),
-    left:power.range+(charged?85:0)+upgrade*(p.power==='echo'?75:45),kind:p.power,color:power.color,seen:new Set()
+    left:range,kind:p.power,color:power.color,seen:new Set()
   })
   p.flash=.26;p.cooldown=charged?.3:.21
   pose(p,'attack',charged?.24:.16)
@@ -327,7 +354,7 @@ function advanceHero(run,p,i,input,dt){
     }
   }
   if(!run.stage.trial&&!run.stage.optional&&!run.stage.hiddenBoss&&!run.rescued&&near(p,run.map.friend,55)){
-    run.rescued=true;run.emit('rescue','風の住人を助けた！ 工房で会えるよ')
+    run.rescued=true;run.emit('rescue','風の住人を助けた！ ありがとう！')
     burst(run,run.map.friend.x,run.map.friend.z,p.y+24,'#f9de92',19)
   }
   const post=run.map.formPost
@@ -371,6 +398,15 @@ function advanceHero(run,p,i,input,dt){
 
 function advanceWind(run,dt){
   for(const bolt of run.projectiles){
+    if(bolt.target?.health>0&&!bolt.seen.has(bolt.target)){
+      const target=bolt.target
+      const dx=target.x-bolt.x,dz=target.z-bolt.z
+      const current=Math.atan2(bolt.dz,bolt.dx),desired=Math.atan2(dz,dx)
+      const delta=Math.atan2(Math.sin(desired-current),Math.cos(desired-current))
+      const angle=current+bound(delta,-14*dt,14*dt)
+      bolt.dx=Math.cos(angle);bolt.dz=Math.sin(angle)
+      bolt.y+=bound((target.h??target.y??0)+25-bolt.y,-200*dt,200*dt)
+    }
     const velocity=650*dt
     bolt.x+=bolt.dx*velocity;bolt.z+=bolt.dz*velocity;bolt.left-=velocity
     const reach={...bolt,h:bolt.y}

@@ -1,5 +1,5 @@
 import {abilities, regions} from './world.js?v=9'
-import {gatesOpen, floorBelow, canInspect, recoveryTime} from './engine.js?v=10'
+import {gatesOpen, floorBelow, canInspect, recoveryTime} from './engine.js?v=11'
 
 export function makeView(canvas){
   const ctx=canvas.getContext('2d',{alpha:false})

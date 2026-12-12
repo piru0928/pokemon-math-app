@@ -1,9 +1,9 @@
 import {solves} from './riddles.js?v=9'
 import {createLink} from './link.js?v=9'
-import {abilities, heroes, regions, stages, trials, secretStages} from './world.js?v=9'
-import {createRun, advance, partyChange, runSave, gatesOpen, canHelp, canInspect, canRiddle} from './engine.js?v=10'
-import {makeView} from './view.js?v=10'
-import {playMusic, pauseMusic, playEffect, soundEnabled, toggleSound, unlockSound, playNote} from './sound.js?v=9'
+import {abilities, heroes, regions, stages, secretStages} from './world.js?v=9'
+import {createRun, advance, partyChange, runSave, gatesOpen, canHelp, canInspect, canRiddle} from './engine.js?v=11'
+import {makeView} from './view.js?v=11'
+import {playMusic, pauseMusic, playEffect, soundEnabled, toggleSound, unlockSound, playNote, playTitleMusic, playDeparture} from './sound.js?v=11'
 
 const $=id=>document.getElementById(id)
 const storageKey='popo-archipelago-v1'
@@ -20,11 +20,8 @@ try{
 const persist=()=>{try{localStorage.setItem(storageKey,JSON.stringify(save))}catch{}}
 
 const view=makeView($('scene'))
-let run=null,tab='map',notice=0,previous=0,lastHud='',finishAt=0
-const labels={map:'そらの ちず',workshop:'こうぼうと なかま',trials:'うでだめし',collection:'ずかん',settings:'そうさ'}
+let run=null,tab='map',notice=0,previous=0,lastHud='',finishAt=0,mapSelected=null,mapSpot=null
 const hasCleared=id=>Boolean(save.cleared[id])
-const people=()=>Object.keys(save.rescues).length
-const tabs=Object.entries(labels)
 const touch=new Map(),keys=new Set(),queued=new Map()
 const flicks=new Map()
 const swipeDeadZone=16,tapRadius=8,holdDelay=440
@@ -60,12 +57,27 @@ function show(screen){
   document.body.classList.toggle('in-game',screen==='play')
 }
 
-function goTown(target='map'){
-  pauseMusic();run=null;clearInput();tab=target
+function goTown(){
+  pauseMusic();run=null;clearInput();tab='map'
   show('town');renderTown()
 }
-$('begin').onclick=()=>{unlockSound();goTown()}
-$('to-title').onclick=()=>show('title')
+$('begin').onclick=()=>{
+  $('begin').disabled=true
+  $('title').classList.add('departing')
+  pauseMusic()
+  unlockSound().then(playDeparture)
+  setTimeout(()=>{
+    goTown();$('title').classList.remove('departing');$('begin').disabled=false
+  },save.lessMotion?120:570)
+}
+$('to-title').onclick=()=>{show('title');playTitleMusic()}
+$('map-options').onclick=()=>{tab=tab==='map'?'settings':'map';renderTown()}
+$('title-sound').onclick=()=>{
+  if(!soundEnabled())toggleSound()
+  playTitleMusic()
+}
+$('title-sound').textContent='♪ タイトルの きょく'
+playTitleMusic()
 
 function facility(title,body,...items){
   const box=node('section','','facility')
@@ -75,18 +87,9 @@ function facility(title,body,...items){
 
 function stageAvailable(stage){
   if(stage.hiddenBoss)return hasCleared(stage.source)
-  if(stage.trial)return stage.region===0||hasCleared(stages[stage.region*2-1].id)
   if(stage.optional)return hasCleared('beacon')&&(stage.id!=='relay'||hasCleared('vault'))
   const index=stages.indexOf(stage)
   return index===0||hasCleared(stages[index-1].id)
-}
-
-function stageButton(stage){
-  const available=stageAvailable(stage)
-  const course=button(stage.name,()=>start(stage),'course')
-  course.append(node('small',available?(save.scores[stage.id]?'記録 '+formatTime(save.scores[stage.id]):hasCleared(stage.id)?'クリアずみ':stage.trial?'短いコース':'出発できる'):(stage.optional?'ひとつ前の冒険をクリアすると開く':'前のコースをクリアすると開く')))
-  course.disabled=!available
-  return course
 }
 
 function formatTime(seconds){
@@ -201,78 +204,84 @@ function connectPanel(){
   return advancedSettings('別のスマホを2Pにする',panel)
 }
 
-function lunchButton(){
-  const buy=button(save.lunch?'おべんとう あり':'おべんとう 3✧',()=>{
-    save.coins-=3;save.lunch=true;persist();renderTown();playEffect('coin')
+// Shared route positions for the pins, flight path and cursor.
+const courseSpots=[[18,81],[40,72],[65,77],[81,60],[63,47],[37,50],[19,32],[45,22],[79,19],[63,32],[89,38]]
+function renderMap(body){
+  const routes=stages.filter(stage=>!stage.optional||hasCleared('beacon'))
+  const selected=routes.find(stage=>stage.id===mapSelected)??routes.filter(stageAvailable).at(-1)??routes[0]
+  const board=node('section','','sky-map')
+  board.setAttribute('aria-label','そらの ちず')
+  const detail=node('section','','sky-detail')
+  const title=node('h3')
+  const cue=node('p')
+  const actions=node('div','','sky-actions')
+  detail.append(title,cue,actions)
+  const rider=node('span','','sky-rider')
+  rider.setAttribute('aria-hidden','true')
+  rider.append(node('i','','sky-glider'),node('i','','sky-popo'))
+  const painter=document.createElementNS('http://www.w3.org/2000/svg','svg')
+  painter.classList.add('sky-path')
+  painter.setAttribute('aria-hidden','true')
+  painter.setAttribute('viewBox','0 0 100 100')
+  painter.setAttribute('preserveAspectRatio','none')
+  for(let i=1;i<routes.length;i++){
+    const [x,z]=courseSpots[i-1], [endX,endZ]=courseSpots[i]
+    const path=document.createElementNS(painter.namespaceURI,'line')
+    path.setAttribute('x1',x);path.setAttribute('y1',z);path.setAttribute('x2',endX);path.setAttribute('y2',endZ)
+    painter.append(path)
+  }
+  board.append(painter)
+  const pins=routes.map((stage,i)=>{
+    const region=regions[stage.region], spot=courseSpots[i]
+    const pin=button('',()=>choose(stage),'sky-pin')
+    pin.style.setProperty('--pin-x',spot[0]+'%');pin.style.setProperty('--pin-y',spot[1]+'%')
+    pin.style.setProperty('--island',region.tint)
+    pin.setAttribute('aria-label',stage.name);pin.dataset.locked=String(!stageAvailable(stage))
+    pin.append(node('span',stageAvailable(stage)?region.icon:'🔒','sky-island'),node('small',String(i+1)))
+    board.append(pin);return pin
   })
-  buy.disabled=Boolean(save.lunch)||save.coins<3
-  return buy
+  let flight=0
+  function choose(stage,animate=true){
+    const i=routes.indexOf(stage), spot=courseSpots[i]
+    const available=stageAvailable(stage)
+    mapSelected=stage.id
+    pins.forEach((pin,index)=>pin.setAttribute('aria-pressed',String(index===i)))
+    title.textContent=stage.name
+    cue.textContent=available?(hasCleared(stage.id)?'クリアずみ · ': '')+regions[stage.region].cue:'まえの コースを クリアすると ひらくよ。'
+    const depart=button('この コースへ',()=>start(stage),'primary')
+    depart.disabled=!available
+    actions.replaceChildren(depart)
+    const secret=secretStages.find(item=>item.source===stage.id&&stageAvailable(item))
+    if(secret)actions.append(button('ひみつの ボスへ',()=>start(secret)))
+    if(available){
+      if(animate&&mapSpot!==i){
+        playEffect('coin')
+        if(!save.lessMotion){
+          const marker=++flight
+          depart.disabled=true
+          setTimeout(()=>{if(marker===flight)depart.disabled=false},385)
+        }
+      }
+      mapSpot=i
+      rider.style.left=spot[0]+'%';rider.style.top=spot[1]+'%'
+    }
+  }
+  if(mapSpot!==null&&courseSpots[mapSpot]){
+    rider.style.left=courseSpots[mapSpot][0]+'%';rider.style.top=courseSpots[mapSpot][1]+'%'
+  }
+  board.append(rider)
+  body.append(board,detail)
+  const previousStage=[...routes,...secretStages].find(stage=>stage.id===save.resume?.id&&stageAvailable(stage))
+  if(previousStage)body.append(button('つづきから · '+previousStage.name,()=>start(previousStage,save.resume),'sky-resume'))
+  choose(selected,false)
 }
-
 function renderTown(){
-  $('wallet').textContent='✧ '+save.coins+'　◇ '+save.medals+'　住人 '+people()+'/8'
-  $('tabs').replaceChildren(...tabs.map(([id,label])=>{
-    const item=button(label,()=>{tab=id;renderTown()})
-    if(id===tab)item.setAttribute('aria-current','page')
-    return item
-  }))
   const body=$('town-body')
   body.replaceChildren()
+  $('map-options').textContent=tab==='map'?'オプション':'ちずへ'
+  $('map-heading').textContent=tab==='map'?'そらの ちず':'オプション'
   if(tab==='map'){
-    const previousStage=[...stages,...trials,...secretStages].find(stage=>stage.id===save.resume?.id)
-    if(previousStage)body.append(facility('まえの冒険',previousStage.name+(save.resume.checkpoint?' · チェックポイント':' · 入り口'),
-      button('つづきから',()=>start(previousStage,save.resume),'primary')))
-    for(const [i,region] of regions.entries()){
-      const box=node('section','','region');box.style.setProperty('--region',region.tint)
-      const heading=node('h3')
-      heading.append(node('span',region.icon),document.createTextNode(region.name))
-      const grid=node('div','','courses')
-      grid.append(...stages.filter(stage=>stage.region===i&&!stage.optional).map(stageButton))
-      grid.append(...secretStages.filter(stage=>stage.region===i&&stageAvailable(stage)).map(stageButton))
-      box.append(heading,node('p',region.cue),grid);body.append(box)
-    }
-    if(hasCleared('beacon')){
-      const box=node('section','','region')
-      const grid=node('div','','courses')
-      grid.append(...stages.filter(stage=>stage.optional).map(stageButton))
-      box.append(node('h3','灯台に灯がともったあと'),node('p','階段の奥や、風が変わった地域を調べよう。'),grid);body.append(box)
-    }
-  }else if(tab==='workshop'){
-    body.append(facility('住人の広場',people()?people()+'人が あそびに来ているよ。':'コースの寄り道で、風の住人をさがそう。'))
-    if(people())body.append(facility('つばさ食堂','おかえり。おべんとうがあると冒険で一度だけ体力を回復できるよ。',lunchButton()))
-    const rescued=stages.filter(stage=>save.rescues[stage.id])
-    for(const stage of rescued){
-      body.append(facility(stage.name+'で出会った住人',stage.region%2?'遠い目印には、月のなみが よく届くよ。':'草や葉のゆれを見てごらん。風が通る場所があるよ。'))
-    }
-    for(const [key,ability] of Object.entries(abilities)){
-      const current=save.upgrades[key]??0
-      const learned=key==='breeze'||Boolean(save.trophies['ability-'+key])
-      const price=6+current*5
-      const cost=current+1
-      const upgrade=button(current>=2?'さいこうレベル':'強化 '+price+'✧ / '+cost+'◇',()=>{
-        save.coins-=price;save.medals-=cost;save.upgrades[key]=current+1;persist();renderTown();playEffect('change')
-      })
-      upgrade.disabled=!learned||current>=2||save.coins<price||save.medals<cost
-      const equip=button(save.power===key?'えらんでいる':'冒険に持っていく',()=>{
-        changeSetting('power',key);renderTown()
-      })
-      equip.disabled=!learned||save.power===key
-      body.append(facility(ability.icon+' '+ability.name+' · Lv.'+(current+1),ability.description+(learned?'':' コースや腕だめしで見つかるよ。'),equip,upgrade))
-    }
-  }else if(tab==='trials'){
-    body.append(node('h3','風の練習場'),node('p','短いコースで技を試そう。初クリアで強化用のしるしがもらえる。'))
-    const grid=node('div','','courses')
-    grid.append(...trials.map(stageButton));body.append(grid)
-  }else if(tab==='collection'){
-    body.append(node('h3','工房のかざり'),node('p','出会った能力・番人・コースの記録。'))
-    const entries=Object.values(save.trophies)
-    if(!entries.length)body.append(node('p','冒険を始めると、ここに記録されるよ。','muted'))
-    else entries.forEach(item=>body.append(node('div',item,'facility')))
-    for(const stage of stages.filter(stage=>save.cleared[stage.id])){
-      const track=save.cleared[stage.id]
-      const findings=stage.optional?[]:[track.rescued?'住人 ✓':'住人 ＋','光 '+track.coins+'/4']
-      body.append(facility(stage.name,[...findings,track.clean?'ノーダメージ ✓':'ノーダメージ ＋','記録 '+formatTime(save.scores[stage.id])].join('　')))
-    }
+    renderMap(body)
   }else{
     body.append(facility('あそびかた','その場で少し長押ししてから離すと、強い風が出るよ。',helpLine()),facility('なんにんで あそぶ？','2人以上なら横向きが見やすいよ。',teamSettings()))
     const settings=node('div','','settings')
@@ -545,6 +554,7 @@ function getInputs(){
 
 function start(stage,resume){
   unlockSound()
+  if(!stage.hiddenBoss)mapSelected=stage.id
   run=createRun(stage,save.party,save,resume,onEvent)
   view.reset(run.players[0].x,run.players[0].z,save)
   finishAt=0;lastHud='';clearInput();show('play');window.scrollTo(0,0)
@@ -613,18 +623,12 @@ function pausePanel(keepSettings=false){
   settings.open=keepSettings===true
   settings.append(node('summary','人数とボタン配置'),teamSettings(true))
   const sound=button(soundEnabled()?'おと ON':'おと OFF',()=>{toggleSound();pausePanel()})
-  const lunch=button('おべんとうで回復',()=>{
-    save.lunch=false
-    for(const p of run.players){p.hp=5;p.down=0}
-    persist();playEffect('coin');resumeRun()
-  })
-  lunch.hidden=!save.lunch
   const controlsMode=button(save.buttons?'タッチ：なぞる に かえる':'タッチ：丸とボタン に かえる',()=>{
     changeSetting('buttons',!save.buttons);renderPads();pausePanel()
   })
   dialog('ひとやすみ',helpLine(),controlsMode,
-    button('つづける',resumeRun,'primary'),sound,lunch,
-    button('こうぼうへ もどる',()=>{changeSetting('resume',runSave(run));goTown()}),settings,cameraSettings(),connectPanel())
+    button('つづける',resumeRun,'primary'),sound,
+    button('そらの ちずへ もどる',()=>{changeSetting('resume',runSave(run));goTown()}),settings,cameraSettings(),connectPanel())
 }
 
 function resumeRun(){
@@ -652,11 +656,11 @@ function finish(){
   save.resume=null;persist()
   const text=stage.id==='beacon'?'港に灯がともった。あらしの灯台のうら階段へ行けるよ。':
     newRecord?'あたらしい記録 '+formatTime(run.time):'タイム '+formatTime(run.time)
-  const results=stage.optional||stage.hiddenBoss?'記録を ずかんに残したよ。':stage.trial?(first?'◇ 強化のしるし +2':'腕だめしの記録を保存したよ'):
-    '✧ '+run.coins+'/4　'+(run.rescued?'住人を助けた！':'住人は寄り道でさがせるよ')
+  const results=stage.optional||stage.hiddenBoss?'クリアの きろくを のこしたよ。':stage.trial?(first?'◇ 強化のしるし +2':'腕だめしの記録を保存したよ'):
+    '✧ '+run.coins+'/4　'+(run.rescued?'なかまを たすけた！':'コース クリア！')
   const next=stage.id==='beacon'?stages.find(item=>item.id==='vault'):
     !stage.trial&&!stage.optional&&!stage.hiddenBoss?stages[stages.indexOf(stage)+1]:null
-  const options=[button('こうぼうへ',()=>goTown(),'primary'),button('もういちど',()=>start(stage))]
+  const options=[button('そらの ちずへ',()=>goTown(),'primary'),button('もういちど',()=>start(stage))]
   const secret=secretStages.find(item=>item.source===stage.id)
   if(secret)options.push(button('ひみつの ボスへ',()=>start(secret)))
   if(next)options.push(button(stage.id==='beacon'?'とうだいの うらへ':'つぎの コースへ',()=>start(next)))
