@@ -1,6 +1,6 @@
-import {drawHeroModel,drawBossModel} from './actors.js?v=16'
+import {drawHeroModel,drawBossModel} from './actors.js?v=17'
 import {abilities, regions} from './world.js?v=9'
-import {gatesOpen, floorBelow, canInspect, recoveryTime} from './engine.js?v=13'
+import {gatesOpen, floorBelow, canInspect, recoveryTime, pickupDuration} from './engine.js?v=17'
 
 export function makeView(canvas){
   const ctx=canvas.getContext('2d',{alpha:false})
@@ -157,7 +157,8 @@ export function makeView(canvas){
       ctx.strokeStyle=p.guard?'#bdeaff':'#fff1a9';ctx.lineWidth=2.4
       ctx.beginPath();ctx.ellipse(origin.x,origin.y-26*s,35*s,31*s,0,0,Math.PI*2);ctx.stroke()
     }
-    drawHeroModel(ctx,project,p,visualY,time,index,easyMotion)
+    const celebration=run.pickup?.player===p?{progress:Math.min(1,run.pickup.elapsed/pickupDuration)}:null
+    drawHeroModel(ctx,project,p,visualY,time,index,easyMotion,celebration)
     if(p.power!=='breeze')caption(abilities[p.power].icon,origin.x+17*s,origin.y-42*s,11,abilities[p.power].color)
     ctx.restore()
     if(p.down||index>0)caption(p.down?'たすけて':(index+1)+'P',origin.x,origin.y-66*s,12)
@@ -271,6 +272,16 @@ export function makeView(canvas){
     cameraZoom+=(Math.max(.64,1-spread/880-(boss ? .1 : 0))-cameraZoom)*smoothing
     cameraX+=(targetX-cameraX)*.09
     cameraZ+=(targetZ-cameraZ)*.10
+    const normalCamera=run.pickup?[cameraX,cameraZ,cameraYaw,cameraPitch,cameraZoom,cameraLift]:null
+    if(run.pickup){
+      const {player,elapsed}=run.pickup
+      cameraYaw=Math.atan2(player.dx,player.dz)+Math.PI+.38
+      cameraPitch=.3
+      cameraZoom=run.settings.lessMotion?1.9:1.9+.7*Math.min(1,elapsed/.16)
+      cameraX=player.x-95*Math.sin(cameraYaw)
+      cameraZ=player.z-95*Math.cos(cameraYaw)
+      cameraLift=player.y-45
+    }
     viewCos=Math.cos(cameraYaw);viewSin=Math.sin(cameraYaw)
     projectionScale=Math.min(width/510,height/390)*cameraZoom
     ctx.setTransform(ratio,0,0,ratio,0,0)
@@ -421,6 +432,7 @@ export function makeView(canvas){
     })
     const objective=run.map.riddle&&!run.riddleSolved?run.map.riddle:run.boss?.health?run.boss:gatesOpen(run)?run.map.finish:run.map.bells[run.marks]
     if(objective)edge(objective,objective===run.map.riddle?'なぞ':objective===run.map.finish?'ゴール':objective===run.boss?'ボス':'めじるし','#fff2ad')
+    if(normalCamera)[cameraX,cameraZ,cameraYaw,cameraPitch,cameraZoom,cameraLift]=normalCamera
   }
   return {
     draw,

@@ -1,8 +1,8 @@
 import {solves} from './riddles.js?v=9'
 import {createLink} from './link.js?v=9'
 import {abilities, heroes, regions, stages, secretStages} from './world.js?v=9'
-import {createRun, advance, partyChange, runSave, gatesOpen, canHelp, canInspect, canRiddle} from './engine.js?v=13'
-import {makeView} from './view.js?v=16'
+import {createRun, advance, partyChange, runSave, gatesOpen, canHelp, canInspect, canRiddle, pickupDuration} from './engine.js?v=17'
+import {makeView} from './view.js?v=17'
 import {playMusic, pauseMusic, playEffect, soundEnabled, toggleSound, unlockSound, playNote, playTitleMusic, playDeparture, playMapMusic, playBossMusic, getVolume, setVolume} from './sound.js?v=13'
 
 const $=id=>document.getElementById(id)
@@ -304,22 +304,19 @@ function showRiddle(){
   render()
 }
 
-let cutinTimer
-function equipmentCutin(message,detail){
+function pickupCutin(message,detail){
   const card=$('cutin')
-  clearTimeout(cutinTimer)
-  const icon=abilities[detail.item]?.icon??(detail.item==='sail'?'⛵':'↟')
+  const icon=detail.icon??abilities[detail.item]?.icon??(detail.item==='sail'?'⛵':'↟')
   card.replaceChildren(node('b',icon),node('span','てに いれた！'),node('strong',detail.player.hero.name+' · '+message))
   card.style.setProperty('--equip-color',abilities[detail.item]?.color??detail.player.hero.wing)
   card.hidden=false
   card.getAnimations().forEach(animation=>animation.cancel())
   if(!save.lessMotion)card.animate([{opacity:0,transform:'translate(-50%, -18px) scale(.82)'},{opacity:1,transform:'translate(-50%, 0) scale(1)'}],{duration:240,easing:'ease-out'})
-  cutinTimer=setTimeout(()=>{card.hidden=true},1650)
 }
 function onEvent(kind,message,detail){
   if(kind==='riddle'){showRiddle();return}
   playEffect(kind==='equip'?'change':kind)
-  if(kind==='equip')equipmentCutin(message,detail)
+  if(run?.pickup&&detail?.player)pickupCutin(message,detail)
   else if(message)showFeedback(message)
   if(kind==='save'&&run){changeSetting('resume',runSave(run))}
   if((kind==='change'||kind==='equip')&&run){
@@ -646,12 +643,20 @@ document.addEventListener('visibilitychange',()=>{
 })
 
 function tick(now){
-  const elapsed=Math.min(.04,(now-previous)/1000||0)
+  const frameTime=(now-previous)/1000||0
+  const elapsed=Math.min(.04,frameTime)
   previous=now
   if(run){
     if(run.pause)hostLink?.input()
     if(!run.pause){
-      advance(run,getInputs(),elapsed)
+      const inputs=getInputs()
+      if(run.pickup){
+        run.pickup.elapsed+=frameTime
+        if(run.pickup.elapsed>=pickupDuration){
+          run.pickup=null
+          $('cutin').hidden=true
+        }
+      }else advance(run,inputs,elapsed)
       if(!run.pause)stageMusic()
       updateHud()
       if(notice&&now>notice){$('feedback').textContent='';notice=0}
@@ -660,7 +665,7 @@ function tick(now){
         if(now>=finishAt)finish()
       }
     }
-    view.draw(run,(run.pause?run.time:now/1000))
+    view.draw(run,(run.pause||run.pickup?run.time:now/1000))
   }
   requestAnimationFrame(tick)
 }

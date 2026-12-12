@@ -96,10 +96,10 @@ function drawMesh(ctx,project,position,yaw,parts){
   }
 }
 
-export function drawHeroModel(ctx,project,p,y,time,index,lessMotion){
+export function drawHeroModel(ctx,project,p,y,time,index,lessMotion,celebration){
   const parts=[],shape=p.hero
   const motion=lessMotion?.25:1
-  const stride=p.running&&p.grounded?Math.sin(time*(p.moveSpeed>205?19:12)+index*.65)*motion:0
+  const stride=!celebration&&p.running&&p.grounded?Math.sin(time*(p.moveSpeed>205?19:12)+index*.65)*motion:0
   const bounce=Math.abs(stride)*(p.moveSpeed>205?5:2.8)
   const reaction=p.reaction
   const spring=reaction?Math.cos(reaction.age*21)*Math.exp(-reaction.age*10)*reaction.amount:0
@@ -116,11 +116,11 @@ export function drawHeroModel(ctx,project,p,y,time,index,lessMotion){
     const footZ=p.grounded?step*12:0
     ellipsoid(parts,sole,side*10,5+stepUp+flight,footZ,8,5,12,side*.1,step*.35)
     if(p.form==='spring')ellipsoid(parts,'#f8e28c',side*10,8+stepUp+flight,footZ,7,2,9)
-    const flap=p.flash>0?-.9+attack*2.4:p.charge>.13?-.85:Math.sin(time*(p.floating?21:10)+index)*.62*motion
+    const flap=celebration?-.95:p.flash>0?-.9+attack*2.4:p.charge>.13?-.85:Math.sin(time*(p.floating?21:10)+index)*.62*motion
     const wing=side*(p.floating?22:19)
     for(let feather=0;feather<3;feather++){
-      ellipsoid(parts,shape.wing,wing+side*feather*4,bodyY+3-feather*3,p.flash>0?12*attack:0,
-        12-feather,5,7,side*(flap+.21*feather),p.flash>0?-.54:0)
+      ellipsoid(parts,shape.wing,wing+side*feather*(celebration?1:4),bodyY+(celebration?13+feather*5:3-feather*3),p.flash>0?12*attack:0,
+        12-feather,5,7,side*(celebration?-flap:flap+.21*feather),p.flash>0?-.54:0)
     }
   }
   const eyeZ=22
@@ -139,7 +139,7 @@ export function drawHeroModel(ctx,project,p,y,time,index,lessMotion){
     const badges={stone:'#e7ab72',light:'#f5df75',echo:'#9bb8ee',vortex:'#86d5ad'}
     ellipsoid(parts,badges[p.power]??'#f6df92',14,bodyY+12,13,6,7,4,.27)
   }
-  const yaw=Math.atan2(p.dx,p.dz)
+  const yaw=Math.atan2(p.dx,p.dz)+(celebration&&!lessMotion?celebration.progress*Math.PI*2:0)
   drawMesh(ctx,project,{x:p.x,z:p.z,y},yaw,parts)
 }
 

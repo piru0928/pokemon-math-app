@@ -5,10 +5,18 @@ const distance = (a,b)=>length(a.x-b.x,a.z-b.z)
 const near = (a,b,r)=>distance(a,b)<r&&Math.abs(a.y-(b.h??b.y??0))<90
 const bound=(value,min,max)=>Math.max(min,Math.min(max,value))
 
+const airBoostLimit=5
+export const pickupDuration=.8
+
+function collect(run,player,sound,message,item,icon){
+  run.pickup={player,elapsed:0}
+  run.emit(sound,message,{player,item,icon})
+}
+
 function heroAt(index, origin, stage, power){
   return {
     hero:heroes[index],x:origin.x,z:origin.z,y:0,vy:0,dx:0,dz:1,
-    hp:5,grounded:true,coyote:0,buffer:0,extra:true,
+    hp:5,grounded:true,coyote:0,buffer:0,airBoosts:0,
     attack:false,charge:0,cooldown:0,guard:false,guardTime:0,
     stun:0,flash:0,form:null,power:stage.trial?stage.ability:power
   }
@@ -122,10 +130,8 @@ function fire(run,p,held){
   burst(run,p.x,p.z,p.y+33,power.color,7,p.power)
   if(p.hero===heroes[1]&&charged&&p.y<155){
     p.vy=Math.max(p.vy,225)
-    p.extra=true
     for(const ally of run.players)if(ally!==p&&near(ally,p,105)){
       ally.vy=Math.max(ally.vy,165)
-      ally.extra=true
     }
   }
   run.emit('wind',charged?'かぜを ためて放った！':'')
@@ -212,7 +218,7 @@ function recoverySpot(run,p,nearby){
 
 function resetPlayer(run,p,defeated=false){
   const spot=recoverySpot(run,p)
-  Object.assign(p,{...spot,vy:0,grounded:true,extra:true,stun:1.55,recovering:recoveryTime,shot:null,floating:false,returning:true,
+  Object.assign(p,{...spot,vy:0,grounded:true,airBoosts:0,stun:1.55,recovering:recoveryTime,shot:null,floating:false,returning:true,
     down:0,coyote:0,buffer:0,attack:false,charge:0,hp:defeated?5:Math.max(1,p.hp)})
   burst(run,spot.x,spot.z,spot.y+12,p.hero.wing,12,'ring')
   run.respawns++
@@ -258,11 +264,17 @@ function advanceHero(run,p,i,input,dt){
   if(input.jump)p.buffer=.16
   else p.buffer=Math.max(0,p.buffer-dt)
   p.coyote=p.grounded?.13:Math.max(0,p.coyote-dt)
-  if(p.buffer&&(p.coyote||p.extra)){
+  if(p.buffer&&(p.coyote||p.airBoosts<airBoostLimit)){
     const groundJump=Boolean(p.coyote)
-    p.vy=groundJump?(p.form==='spring'?630:p.hero.jump):358
-    p.extra=groundJump;p.coyote=0;p.grounded=false;p.buffer=0
-    if(groundJump||!Number.isFinite(p.floatCeiling))p.floatCeiling=p.y+(p.form==='sail'?184:127)
+    if(groundJump){
+      p.vy=p.form==='spring'?630:p.hero.jump
+      p.airBoosts=0
+    }else{
+      p.vy=Math.min(360,Math.max(0,p.vy)+245)
+      p.airBoosts++
+    }
+    p.coyote=0;p.grounded=false;p.buffer=0
+    p.floatCeiling=p.y+(groundJump?(p.form==='sail'?184:127):76)
     pose(p,'jump',.23)
     burst(run,p.x,p.z,p.y+3,p.hero.wing,5)
     run.emit('jump','')
@@ -309,7 +321,6 @@ function advanceHero(run,p,i,input,dt){
   }
   if(current&&p.y<230){
     p.vy=Math.max(p.vy,p.form==='sail'?150:86)
-    p.extra=true
   }
   p.y+=p.vy*dt
   const surface=run.map.platforms.reduce((highest,plate)=>{
@@ -327,15 +338,16 @@ function advanceHero(run,p,i,input,dt){
       pose(p,'land',-Math.min(.29,-p.vy*.00065))
       burst(run,p.x,p.z,surface+3,p.hero.wing,5,'ring')
     }
-    p.y=surface;p.vy=0;p.extra=true;p.floatCeiling=undefined
+    p.y=surface;p.vy=0;p.airBoosts=0;p.floatCeiling=undefined
   }
   if(p.y< -222){resetPlayer(run,p);return}
 
   for(let index=0;index<run.map.pickups.length;index++){
     const point=run.map.pickups[index]
     if(!run.collected.has(index)&&near(p,point,49)){
-      run.collected.add(index);run.coins++;run.emit('coin','')
+      run.collected.add(index);run.coins++
       burst(run,point.x,point.z,point.h+15,'#ffe3a4',9,'light')
+      collect(run,p,'coin','きらめき',null,'✧');return
     }
   }
   for(let index=0;index<run.map.recoveries.length;index++){
@@ -344,14 +356,15 @@ function advanceHero(run,p,i,input,dt){
       run.recoveries.add(index)
       for(const member of run.players)if(!member.down)member.hp=Math.min(5,member.hp+2)
       burst(run,point.x,point.z,point.h+15,'#aaf5bc',11)
-      run.emit('rescue','しずくで 体力が回復した！')
+      collect(run,p,'rescue','かいふくの しずく',null,'♥');return
     }
   }
   for(let index=0;index<run.map.glow.length;index++){
     const point=run.map.glow[index]
     if(!run.lights.has(index)&&near(p,point,52)){
-      run.lights.add(index);run.emit('coin','光 '+run.lights.size+' / '+run.map.glow.length)
+      run.lights.add(index)
       burst(run,point.x,point.z,point.h+15,'#ffe3a4')
+      collect(run,p,'coin','ひかり '+run.lights.size+' / '+run.map.glow.length,null,'✦');return
     }
   }
   if(!run.stage.trial&&!run.stage.optional&&!run.stage.hiddenBoss&&!run.rescued&&near(p,run.map.friend,55)){
@@ -360,13 +373,13 @@ function advanceHero(run,p,i,input,dt){
   }
   const post=run.map.formPost
   if(post&&p.form!==post.form&&near(p,post,52)){
-    p.form=post.form;burst(run,p.x,p.z,p.y+22,p.hero.wing,13,'ring');run.emit('equip',post.form==='sail'?'かぜの ほ':'ばねの くつ',{player:p,item:post.form})
+    p.form=post.form;burst(run,p.x,p.z,p.y+22,p.hero.wing,13,'ring');collect(run,p,'equip',post.form==='sail'?'かぜの ほ':'ばねの くつ',post.form);return
   }
   for(const spirit of run.spirits){
     if(spirit.life>0&&near(p,spirit,48)){
       spirit.life=0;p.power=spirit.kind
-      run.emit('equip',abilities[p.power].name,{player:p,item:p.power})
       burst(run,p.x,p.z,p.y+27,abilities[p.power].color,18,p.power)
+      collect(run,p,'equip',abilities[p.power].name,p.power);return
     }
   }
   if(input.interact&&canHelp(run,p)){
@@ -381,7 +394,7 @@ function advanceHero(run,p,i,input,dt){
     return
   }
   if(input.interact&&canInspect(p,skillPost)){
-    p.power=skillPost.kind;burst(run,p.x,p.z,p.y+27,abilities[p.power].color,16,p.power);run.emit('equip',abilities[p.power].name,{player:p,item:p.power})
+    p.power=skillPost.kind;burst(run,p.x,p.z,p.y+27,abilities[p.power].color,16,p.power);collect(run,p,'equip',abilities[p.power].name,p.power);return
   }
   if(!run.checkpoint&&p.z>=1980&&p.grounded&&(!run.stage.trial||run.stage.slalom)){
     run.checkpoint=true
@@ -509,17 +522,21 @@ function advanceEnemy(run,enemy,dt){
   }
 }
 export function advance(run,inputs,dt){
-  if(run.finished||run.pause)return
+  if(run.finished||run.pause||run.pickup)return
   run.time+=dt
   advanceBoss(run,dt)
-  run.players.forEach((player,i)=>{if(!run.pause)advanceHero(run,player,i,inputs[i],dt)})
+  for(const [i,player] of run.players.entries()){
+    if(run.pause||run.pickup)break
+    advanceHero(run,player,i,inputs[i],dt)
+  }
+  if(run.pickup)return
   // A falling or recently recovered character is never used as a tether anchor.
   const safe=run.players.filter(p=>p.hp>0&&!p.down&&!p.recovering&&p.grounded&&Number.isFinite(floorBelow(run,p)))
   const leader=safe.reduce((best,p)=>!best||p.z>best.z?p:best,null)
   if(leader)for(const player of safe){
     if(distance(leader,player)<=790)continue
     const spot=recoverySpot(run,player,leader)
-    Object.assign(player,{...spot,vy:0,grounded:true,extra:true,stun:1,recovering:.4})
+    Object.assign(player,{...spot,vy:0,grounded:true,airBoosts:0,stun:1,recovering:.4})
     run.emit('change',player.hero.name+'と ごうりゅう！')
   }
   run.enemies.forEach(enemy=>advanceEnemy(run,enemy,dt))
