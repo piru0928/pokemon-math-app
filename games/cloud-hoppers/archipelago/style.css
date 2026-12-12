@@ -16,7 +16,7 @@ button.primary{background:#ffe098;color:#3c3029;border-color:#fff0be;box-shadow:
 .title-copy{padding-block:12px clamp(24px,7vh,74px);width:max-content;max-width:100%;display:grid;justify-items:start;gap:10px}
 .title h1{font-size:clamp(68px,15vw,143px);line-height:.95;margin:0;color:#ffb9cb;letter-spacing:-.06em;text-shadow:0 5px #8a5670,0 10px #153a46;-webkit-text-stroke:1px #fee9d1}
 .title h1 span{display:block;font-size:.48em;letter-spacing:0;margin-bottom:8px;color:#d4f2b8}
-.title p{font-size:clamp(20px,5vw,33px);font-weight:850;margin:5px 0 9px;letter-spacing:.085em}
+.title-copy > p{font-size:clamp(20px,5vw,33px);font-weight:850;margin:5px 0 9px;letter-spacing:.085em}
 .title-copy button{min-width:min(245px,100%);min-height:53px;padding:12px 22px;text-align:left;display:flex;justify-content:space-between;gap:19px}
 .title-copy small{padding-top:5px}
 .town{max-width:1150px;margin:auto;min-height:var(--viewport);background:#edf3df;padding:clamp(12px,4vw,36px)}
@@ -188,4 +188,4 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 
 .release-notes{max-width:min(82vw,390px);padding:2px 7px;border-radius:5px;background:#183d46d9;color:#fff8df;font-size:.7rem;line-height:1.35}
 .release-notes summary{cursor:pointer}
-.release-notes p{margin:4px 0 1px}
+.release-notes p{margin:4px 0 1px;font-size:inherit;font-weight:400;letter-spacing:normal}

@@ -172,7 +172,8 @@ export function drawBossModel(ctx,project,b,time,lessMotion,cameraYaw,cameraPitc
   const scaleY=lantern?1+(strike*.21-windup*.27)*motion:1
   const scaleZ=scaleX
   const shell=b.color, accent=b.accent
-  let eyeY=44,eyeZ=30
+  const eyeY=44
+  let face
   const part=(color,x,y,z,rx,ry,rz,roll=0,pitch=0)=>ellipsoid(parts,color,
     x*scaleX,y*scaleY,z*scaleZ,rx*scaleX,ry*scaleY,rz*scaleZ,roll,pitch)
   switch(b.shape){
@@ -221,7 +222,7 @@ export function drawBossModel(ctx,project,b,time,lessMotion,cameraYaw,cameraPitc
         part('#6a5194',side*45,47+wingBeat*10,8,6,6,3)
         part(accent,side*11,79,7,4,13,4,side*.55)
       }
-      eyeY=61;eyeZ=18
+      face={eyeY:61,eyeZ:20,eyeX:10,mouthY:49,mouthZ:22,mouthColor:'#513a73'}
       break
     case 'crab':
       part(shell,0,31,0,42,28,36)
@@ -236,7 +237,7 @@ export function drawBossModel(ctx,project,b,time,lessMotion,cameraYaw,cameraPitc
         part(shell,side*50,44+lift+windup*6,34+reach,10,6,9,swing)
         part(accent,side*61,36+lift-windup*6,31+reach,8,5,10,swing)
       }
-      eyeY=47;eyeZ=31
+      face={eyeY:47,eyeZ:35,eyeX:12,mouthY:35,mouthZ:36,mouthColor:'#7e362e'}
       break
     case 'owl':
       part(shell,0,41,0,34,41,30)
@@ -247,8 +248,7 @@ export function drawBossModel(ctx,project,b,time,lessMotion,cameraYaw,cameraPitc
         part('#f1e8dc',side*13,60,20,14,16,10)
         part(shell,side*19,80,0,7,14,6,side*.4)
       }
-      part('#ecb85e',0,46,29,7,8,8)
-      eyeY=61;eyeZ=30
+      face={eyeY:61,eyeZ:31,eyeX:13,mouthY:46,mouthZ:34,mouthColor:'#ecb85e'}
       break
     default:
       part(shell,0,39,0,36,38,31)
@@ -256,12 +256,23 @@ export function drawBossModel(ctx,project,b,time,lessMotion,cameraYaw,cameraPitc
       part('#65486d',0,9,0,40,10,33)
       part(accent,0,43,22,16+strike*10-windup*6,26,12)
       part('#fff2bc',0,45,31,8+strike*4-windup*3,18,4)
-      eyeY=51;eyeZ=34
+      face={eyeY:51,eyeZ:36,eyeX:8,mouthY:41,mouthZ:36,mouthColor:'#74402e'}
   }
-  eyeZ+=3
+  drawMesh(ctx,project,b,yaw,parts)
+  parts.length=0
+  // Paint facial features over the shell while their surface faces the camera.
+  const relativeYaw=yaw-cameraYaw
+  const viewX=Math.sin(relativeYaw),viewZ=-Math.cos(relativeYaw)
+  const {eyeX,eyeY:height,eyeZ,mouthY,mouthZ,mouthColor}=face
   for(const side of [-1,1]){
-    part('#29263e',side*12,eyeY,eyeZ,4.6,preparing?2.6:6.7,3.2,side*(preparing?-.5:.05))
-    part('#fff8e1',side*12-1,eyeY+2,eyeZ+2.6,1.35,1.5,1)
+    const x=side*eyeX
+    if(viewX*side*.31+viewZ+cameraPitch*.12<=0)continue
+    part('#29263e',x,height,eyeZ,4.6,preparing?3.4:6.7,2.2,side*(preparing?-.27:.05))
+    part('#fff8e1',x-1,height+(preparing?1:2),eyeZ+2,1.35,1.5,.9)
+  }
+  if(viewZ>0){
+    const beak=b.shape==='owl'
+    part(mouthColor,0,mouthY,mouthZ,beak?6:5,beak?6:launch?3.4:2.1,beak?4:1.6)
   }
   drawMesh(ctx,project,b,yaw,parts)
 }

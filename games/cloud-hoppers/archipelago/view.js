@@ -1,4 +1,4 @@
-import {drawHeroModel,drawBossModel} from './actors.js?v=22'
+import {drawHeroModel,drawBossModel} from './actors.js?v=23'
 import {abilities, regions} from './world.js?v=21'
 import {gatesOpen, floorBelow, canInspect, recoveryTime, pickupDuration} from './engine.js?v=21'
 
