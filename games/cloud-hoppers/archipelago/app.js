@@ -1,8 +1,9 @@
-import {createLink} from './link.js?v=8'
-import {abilities, heroes, regions, stages, trials} from './world.js?v=8'
-import {createRun, advance, partyChange, runSave, gatesOpen, canHelp, canInspect} from './engine.js?v=8'
-import {makeView} from './view.js?v=8'
-import {playMusic, pauseMusic, playEffect, soundEnabled, toggleSound, unlockSound} from './sound.js?v=8'
+import {solves} from './riddles.js?v=9'
+import {createLink} from './link.js?v=9'
+import {abilities, heroes, regions, stages, trials, secretStages} from './world.js?v=9'
+import {createRun, advance, partyChange, runSave, gatesOpen, canHelp, canInspect, canRiddle} from './engine.js?v=9'
+import {makeView} from './view.js?v=9'
+import {playMusic, pauseMusic, playEffect, soundEnabled, toggleSound, unlockSound, playNote} from './sound.js?v=9'
 
 const $=id=>document.getElementById(id)
 const storageKey='popo-archipelago-v1'
@@ -20,12 +21,12 @@ const persist=()=>{try{localStorage.setItem(storageKey,JSON.stringify(save))}cat
 
 const view=makeView($('scene'))
 let run=null,tab='map',notice=0,previous=0,lastHud='',finishAt=0
-const labels={map:'空の地図',workshop:'工房と住人',trials:'腕だめし',collection:'ずかん',settings:'そうさ'}
+const labels={map:'そらの ちず',workshop:'こうぼうと なかま',trials:'うでだめし',collection:'ずかん',settings:'そうさ'}
 const hasCleared=id=>Boolean(save.cleared[id])
 const people=()=>Object.keys(save.rescues).length
 const tabs=Object.entries(labels)
 const touch=new Map(),keys=new Set(),queued=new Map()
-const flicks=new Map(), glideUntil=new Map()
+const flicks=new Map()
 let hostLink, pairing, lastRemoteAction, nextRemoteSync=0
 let gamepadBack=[],padNodes=[],skillNames=[]
 
@@ -72,6 +73,7 @@ function facility(title,body,...items){
 }
 
 function stageAvailable(stage){
+  if(stage.hiddenBoss)return hasCleared(stage.source)
   if(stage.trial)return stage.region===0||hasCleared(stages[stage.region*2-1].id)
   if(stage.optional)return hasCleared('beacon')&&(stage.id!=='relay'||hasCleared('vault'))
   const index=stages.indexOf(stage)
@@ -105,7 +107,7 @@ function changeSetting(field,value){
 }
 
 function helpLine(){
-  return node('p','なぞると あるく。タップで かぜ。上へ さっと はじくと ジャンプ。')
+  return node('p','なぞると あるく。タップで かぜ。「ふわっ」を おすと うくよ。ながく おすと ふわふわ。')
 }
 function advancedSettings(heading,...contents){
   const details=node('details')
@@ -158,7 +160,7 @@ function connectPanel(){
   const status=node('p',hostLink?.isOpen()?'2Pと接続中。':'同じ場所で、相手はホスト画面を見ながら操作します。')
   status.setAttribute('role','status')
   const partner=node('a','相手のスマホで「なかまパッド」を開く')
-  partner.href='controller.html?v=8';partner.target='_blank';partner.rel='noopener'
+  partner.href='controller.html?v=9';partner.target='_blank';partner.rel='noopener'
   function arrival(state){
     if(state==='connected'){
       status.textContent='2Pがつながったよ。'
@@ -215,7 +217,7 @@ function renderTown(){
   const body=$('town-body')
   body.replaceChildren()
   if(tab==='map'){
-    const previousStage=[...stages,...trials].find(stage=>stage.id===save.resume?.id)
+    const previousStage=[...stages,...trials,...secretStages].find(stage=>stage.id===save.resume?.id)
     if(previousStage)body.append(facility('まえの冒険',previousStage.name+(save.resume.checkpoint?' · チェックポイント':' · 入り口'),
       button('つづきから',()=>start(previousStage,save.resume),'primary')))
     for(const [i,region] of regions.entries()){
@@ -224,6 +226,7 @@ function renderTown(){
       heading.append(node('span',region.icon),document.createTextNode(region.name))
       const grid=node('div','','courses')
       grid.append(...stages.filter(stage=>stage.region===i&&!stage.optional).map(stageButton))
+      grid.append(...secretStages.filter(stage=>stage.region===i&&stageAvailable(stage)).map(stageButton))
       box.append(heading,node('p',region.cue),grid);body.append(box)
     }
     if(hasCleared('beacon')){
@@ -287,11 +290,53 @@ function showFeedback(text,seconds=2.75){
   $('feedback').textContent=text;notice=performance.now()+seconds*1000
 }
 
-function onEvent(kind,message){
-  playEffect(kind)
-  if(message)showFeedback(message)
+function showRiddle(){
+  if(!run||run.pause||run.riddleSolved)return
+  const {riddle}=run.map
+  let picks=[]
+  run.pause=true;clearInput()
+  function render(missed=false){
+    const options=node('div','','riddle-options')
+    const sequence=node('p',picks.length?picks.map(i=>riddle.options[i]).join(' → '):'こたえを えらんでね')
+    sequence.setAttribute('role','status')
+    for(const [index,label] of riddle.options.entries()){
+      options.append(button(label,()=>{
+        if(riddle.sounds)playNote(riddle.sounds[index])
+        picks.push(index)
+        if(picks.length<riddle.answer.length){render();return}
+        if(solves(riddle,picks)){
+          run.riddleSolved=true;run.pause=false;$('overlay').hidden=true;clearInput()
+          changeSetting('resume',runSave(run))
+          playEffect('clear');showFeedback('せいかい！ とびらが ひらいたよ。')
+        }else{picks=[];playEffect('guard');render(true)}
+      }))
+    }
+    const back=button('やめる',()=>{run.pause=false;$('overlay').hidden=true;clearInput()})
+    dialog(riddle.title,node('p',riddle.prompt),sequence,options,
+      node('p',missed?'もういちど。 '+riddle.hint:''),button('ヒント',()=>render(true)),back)
+  }
+  render()
+}
+
+let cutinTimer
+function equipmentCutin(message,detail){
+  const card=$('cutin')
+  clearTimeout(cutinTimer)
+  const icon=abilities[detail.item]?.icon??(detail.item==='sail'?'⛵':'↟')
+  card.replaceChildren(node('b',icon),node('span','てに いれた！'),node('strong',detail.player.hero.name+' · '+message))
+  card.style.setProperty('--equip-color',abilities[detail.item]?.color??detail.player.hero.wing)
+  card.hidden=false
+  card.getAnimations().forEach(animation=>animation.cancel())
+  if(!save.lessMotion)card.animate([{opacity:0,transform:'translate(-50%, -18px) scale(.82)'},{opacity:1,transform:'translate(-50%, 0) scale(1)'}],{duration:240,easing:'ease-out'})
+  cutinTimer=setTimeout(()=>{card.hidden=true},1650)
+}
+function onEvent(kind,message,detail){
+  if(kind==='riddle'){showRiddle();return}
+  playEffect(kind==='equip'?'change':kind)
+  if(kind==='equip')equipmentCutin(message,detail)
+  else if(message)showFeedback(message)
   if(kind==='save'&&run){changeSetting('resume',runSave(run))}
-  if(kind==='change'&&run){
+  if((kind==='change'||kind==='equip')&&run){
     for(const p of run.players)if(p.power!=='breeze')save.trophies['ability-'+p.power]=abilities[p.power].name
     persist()
   }
@@ -314,7 +359,7 @@ function renderPads(){
     const move=node('div','','directions')
     const skills=node('div','','actions')
     for(const [key,label] of gestureControls){
-      if(!save.buttons)continue
+      if(!save.buttons&&key!=='jump')continue
       const element=button(label,null)
       element.dataset.control=key;element.dataset.player=index
       element.setAttribute('aria-label',(index+1)+'人目 '+label)
@@ -334,7 +379,7 @@ function renderPads(){
     }
     if(!save.buttons)block.append(node('span','','gesture-label'))
     else block.append(move)
-    if(save.buttons)block.append(skills)
+    block.append(skills)
     return block
   }))
 }
@@ -347,7 +392,7 @@ const actions=['up','left','down','right','jump','attack','guard','interact']
 const codes=new Set(bindings.flat())
 const enqueue=(i,key)=>{if(!queued.has(i))queued.set(i,new Set());queued.get(i).add(key)}
 function clearInput(){
-  keys.clear();touch.clear();flicks.clear();glideUntil.clear();queued.clear();gamepadBack=[]
+  keys.clear();touch.clear();flicks.clear();queued.clear();gamepadBack=[]
   padNodes.forEach(element=>{
     element.classList.remove('is-down')
     if(element.dataset.control==='move')element.firstElementChild.style.transform=''
@@ -443,14 +488,7 @@ for(const type of ['pointerup','pointercancel','lostpointercapture']){
     updateSurface(flag,event)
     const duration=performance.now()-flag.start
     if(flag.moved){
-      const up=flag.originY-event.clientY
-      const side=Math.abs(event.clientX-flag.originX)
-      if(duration<=190&&up>=24&&up>=side*1.6){
-        enqueue(flag.i,'jump')
-        if(run.players[flag.i].form==='sail')glideUntil.set(flag.i,performance.now()+1850)
-      }else if(duration<155){
-        flicks.set(flag.i,{x:flag.x,z:flag.z,until:performance.now()+105})
-      }
+      if(duration<155)flicks.set(flag.i,{x:flag.x,z:flag.z,until:performance.now()+105})
     }else{
       const action=describeAction(flag.i)
       enqueue(flag.i,action!=='わざ'?'interact':duration>320?'charged':'tap')
@@ -460,6 +498,7 @@ for(const type of ['pointerup','pointercancel','lostpointercapture']){
 function describeAction(i){
   const player=run.players[i]
   if(canHelp(run,player))return 'たすける'
+  if(canRiddle(run,player))return 'なぞを とく'
   if(canInspect(player,run.map.skillPost)&&player.power!==run.map.skillPost.kind)return 'しらべる'
   return 'わざ'
 }
@@ -476,8 +515,7 @@ function getInputs(){
     const gesture=flags.find(flag=>flag.i===index&&flag.key==='surface')
     const flick=flicks.get(index)
     if(flick&&flick.until<=performance.now())flicks.delete(index)
-    const waitingForFlick=gesture&&gesture.z>.48&&gesture.z>Math.abs(gesture.x)*1.6&&performance.now()-gesture.start<=190
-    const stickTouch=(waitingForFlick?{x:0,z:0}:gesture)??flags.find(flag=>flag.i===index&&flag.key==='move')??flicks.get(index)
+    const stickTouch=gesture??flags.find(flag=>flag.i===index&&flag.key==='move')??flicks.get(index)
     const extra=queued.get(index)??new Set()
     const press=buttonId=>Boolean(pad?.buttons[buttonId]?.pressed)
     const stick=(direction)=>Math.abs(pad?.axes[direction]??0)>.20?pad.axes[direction]:0
@@ -495,7 +533,7 @@ function getInputs(){
     const mapped=view.worldVector(x,z)
     return {
       ...mapped,
-      jump:extra.has('jump')||(now[0]&&!last[0]),holdJump:held('jump')||now[0]||(player.form==='sail'&&(glideUntil.get(index)??0)>performance.now()),
+      jump:extra.has('jump')||(now[0]&&!last[0]),holdJump:held('jump')||now[0],
       attack:held('attack')||press(1),tap:extra.has('tap')||extra.has('charged'),charged:extra.has('charged'),
       guard:held('guard')||press(2)||Boolean(gesture&&!gesture.moved&&performance.now()-gesture.start>320)||(held('attack')&&run.players[index].charge>.29),interact:extra.has('interact')||(now[1]&&!last[1])
     }
@@ -507,8 +545,8 @@ function start(stage,resume){
   run=createRun(stage,save.party,save,resume,onEvent)
   view.reset(run.players[0].x,run.players[0].z,save)
   finishAt=0;lastHud='';clearInput();show('play');window.scrollTo(0,0)
-  $('overlay').hidden=true;$('view').dataset.party=save.party.length;renderPads();updateHud()
-  showFeedback(stage.id==='mill'&&!hasCleared('mill')?(save.buttons?'丸でうごく · ふわっで跳ぶ · わざで風':'なぞって あるく · タップで かぜ · 上へ はじいて ジャンプ'):stage.intro??(stage.slalom?'帆でふたつの谷を渡り、空の光を6つ集めよう。':abilities[stage.ability].description),4)
+  $('overlay').hidden=true;$('cutin').hidden=true;$('view').dataset.party=save.party.length;renderPads();updateHud()
+  showFeedback(stage.id==='mill'&&!hasCleared('mill')?(save.buttons?'丸でうごく · ふわっで跳ぶ · わざで風':'なぞって あるく · タップで かぜ · ふわっで うく'):stage.intro??(stage.slalom?'帆でふたつの谷を渡り、空の光を6つ集めよう。':abilities[stage.ability].description),4)
   playMusic(stage.region)
   changeSetting('resume',runSave(run))
 }
@@ -517,7 +555,7 @@ function updateHud(){
   const hud=$('hud')
   const boss=run.boss
   const engaging=boss?.health&&run.players.some(player=>player.z>1980)
-  const trail=run.cargo&&!run.cargo.done?'荷物をはこぶ':!gatesOpen(run)?run.map.glow.length?'光 '+run.lights.size+'/'+run.map.glow.length:'仕掛け '+run.marks+'/'+run.map.bells.length:'✧ '+run.coins
+  const trail=run.map.riddle&&!run.riddleSolved?'なぞを とこう':run.cargo&&!run.cargo.done?'荷物をはこぶ':!gatesOpen(run)?run.map.glow.length?'光 '+run.lights.size+'/'+run.map.glow.length:'仕掛け '+run.marks+'/'+run.map.bells.length:'✧ '+run.coins
   const hearts=run.players.map((p,i)=>(i+1)+'P '+('♥'.repeat(Math.max(0,p.hp))||'＋')).join('　')
   const key=[run.stage.id,trail,hearts,Boolean(hostLink?.isOpen()),engaging?boss.name:'',engaging?boss.health:''].join('|')
   if(key!==lastHud){
@@ -546,7 +584,7 @@ function updateHud(){
     if(!entry){
       const label=$('pads').children[i]?.querySelector('.gesture-label')
       const action=describeAction(i)
-      if(label)label.textContent=action==='わざ'?'↑ はじくと ジャンプ　·　タップで '+abilities[p.power].name:'タップ · '+action
+      if(label)label.textContent=action==='わざ'?'タップで '+abilities[p.power].name:'タップ · '+action
       return
     }
     const action=describeAction(i)
@@ -580,7 +618,7 @@ function pausePanel(keepSettings=false){
   lunch.hidden=!save.lunch
   dialog('ひとやすみ',helpLine(),
     button('つづける',resumeRun,'primary'),sound,lunch,
-    button('工房へもどる',()=>{changeSetting('resume',runSave(run));goTown()}),settings,cameraSettings(),connectPanel())
+    button('こうぼうへ もどる',()=>{changeSetting('resume',runSave(run));goTown()}),settings,cameraSettings(),connectPanel())
 }
 
 function resumeRun(){
@@ -604,16 +642,18 @@ function finish(){
   if(stage.trial&&first)save.medals+=2
   if(run.rescued)save.rescues[stage.id]=true
   if(stage.trial)save.trophies['ability-'+stage.ability]=abilities[stage.ability].name
-  if(run.boss)save.trophies['boss-'+run.boss.key]=run.boss.name+'を やっつけた'
+  if(run.boss)save.trophies['boss-'+(stage.hiddenBoss?stage.id:run.boss.key)]=run.boss.name+'を やっつけた'
   save.resume=null;persist()
   const text=stage.id==='beacon'?'港に灯がともった。あらしの灯台のうら階段へ行けるよ。':
     newRecord?'あたらしい記録 '+formatTime(run.time):'タイム '+formatTime(run.time)
-  const results=stage.optional?'記録を ずかんに残したよ。':stage.trial?(first?'◇ 強化のしるし +2':'腕だめしの記録を保存したよ'):
+  const results=stage.optional||stage.hiddenBoss?'記録を ずかんに残したよ。':stage.trial?(first?'◇ 強化のしるし +2':'腕だめしの記録を保存したよ'):
     '✧ '+run.coins+'/4　'+(run.rescued?'住人を助けた！':'住人は寄り道でさがせるよ')
   const next=stage.id==='beacon'?stages.find(item=>item.id==='vault'):
-    !stage.trial&&!stage.optional?stages[stages.indexOf(stage)+1]:null
-  const options=[button('工房へ',()=>goTown(),'primary'),button('もういちど',()=>start(stage))]
-  if(next)options.push(button(stage.id==='beacon'?'灯台のうら階段へ':'次のコースへ',()=>start(next)))
+    !stage.trial&&!stage.optional&&!stage.hiddenBoss?stages[stages.indexOf(stage)+1]:null
+  const options=[button('こうぼうへ',()=>goTown(),'primary'),button('もういちど',()=>start(stage))]
+  const secret=secretStages.find(item=>item.source===stage.id)
+  if(secret)options.push(button('ひみつの ボスへ',()=>start(secret)))
+  if(next)options.push(button(stage.id==='beacon'?'とうだいの うらへ':'つぎの コースへ',()=>start(next)))
   dialog(stage.trial?'腕だめし クリア！':'コース クリア！',node('p',text),node('p',results),...options)
 }
 

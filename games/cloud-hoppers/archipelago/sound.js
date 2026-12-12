@@ -83,3 +83,7 @@ export function playEffect(name){
     tone(sfx,pitch,ctx.currentTime+.008+index*.052,name==='clear'?.36:.17,.065,index?'sine':'triangle')
   })
 }
+
+export function playNote(pitch){
+  if(enabled&&ctx?.state==='running')tone(sfx,pitch,ctx.currentTime+.01,.33,.13,'sine')
+}

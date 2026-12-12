@@ -43,7 +43,7 @@ export function createLink(mode,changed){
       try{
         const input=JSON.parse(event.data)
         if(mode==='guest'){
-          if(['わざ','しらべる','たすける','まってね'].includes(input.action))changed('action',input.action)
+          if(['わざ','しらべる','たすける','まってね','なぞを とく'].includes(input.action))changed('action',input.action)
           return
         }
         if(input.kind!=='control')return

@@ -1,10 +1,10 @@
-import {createLink} from './link.js?v=7'
+import {createLink} from './link.js?v=9'
 const $=id=>document.getElementById(id)
-let link,pointer=null,action='わざ',glide=0
+let link,pointer=null,action='わざ',floatPointer=null
 let pulse
 const status=message=>{$('remote-status').textContent=message}
 function stop(){
-  clearInterval(pulse);pointer=null;glide=0
+  clearInterval(pulse);pointer=null;floatPointer=null
   $('pair').hidden=false;$('remote-game').hidden=true
 }
 $('pair-button').onclick=async()=>{
@@ -34,7 +34,7 @@ function send(eventAction){
   const hold=pointer&&!pointer.moved&&performance.now()-pointer.start>320
   link?.send({
     kind:'control',x:pointer?.dx??0,z:pointer?.dz??0,action:eventAction,
-    guard:Boolean(hold),glide:performance.now()<glide
+    guard:Boolean(hold),glide:floatPointer!==null
   })
 }
 const surface=$('remote-touch')
@@ -50,8 +50,7 @@ function update(event){
   if(length>=10)pointer.moved=true
   if(pointer.moved){
     const scale=Math.max(38,length)
-    const pendingUp=z>=24&&z>=Math.abs(x)*1.6&&performance.now()-pointer.start<=190
-    pointer.dx=pendingUp?0:x/scale;pointer.dz=pendingUp?0:z/scale
+    pointer.dx=x/scale;pointer.dz=z/scale
   }
 }
 surface.addEventListener('pointermove',event=>{if(pointer?.id===event.pointerId)update(event)})
@@ -60,16 +59,25 @@ for(const type of ['pointerup','pointercancel','lostpointercapture']){
     if(pointer?.id!==event.pointerId)return
     update(event)
     const time=performance.now(),elapsed=time-pointer.start
-    const up=pointer.y-event.clientY,side=Math.abs(pointer.x-event.clientX)
     let pending
     if(type==='pointerup'){
-      if(pointer.moved&&elapsed<=190&&up>=24&&up>=side*1.6){pending='jump';glide=time+1850}
-      else if(!pointer.moved)pending=['たすける','しらべる'].includes(action)?'interact':elapsed>320?'charged':'tap'
+      if(!pointer.moved)pending=['たすける','しらべる','なぞを とく'].includes(action)?'interact':elapsed>320?'charged':'tap'
     }
     pointer=null;send(pending)
   })
 }
 document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){pointer=null;glide=0;send()}
+  if(document.hidden){pointer=null;floatPointer=null;send()}
 })
+const float=$('remote-float')
+float.addEventListener('pointerdown',event=>{
+  if(floatPointer!==null||event.button!==0)return
+  event.preventDefault()
+  floatPointer=event.pointerId;float.setPointerCapture(event.pointerId);send('jump')
+})
+for(const type of ['pointerup','pointercancel','lostpointercapture']){
+  float.addEventListener(type,event=>{
+    if(floatPointer===event.pointerId){floatPointer=null;send()}
+  })
+}
 window.addEventListener('pagehide',()=>link?.close())

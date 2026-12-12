@@ -1,5 +1,5 @@
-import {abilities, regions} from './world.js?v=8'
-import {gatesOpen, floorBelow, canInspect} from './engine.js?v=8'
+import {abilities, regions} from './world.js?v=9'
+import {gatesOpen, floorBelow, canInspect} from './engine.js?v=9'
 
 export function makeView(canvas){
   const ctx=canvas.getContext('2d',{alpha:false})
@@ -79,13 +79,26 @@ export function makeView(canvas){
     }
   }
 
-  function ground(plate,theme,region){
+  function ground(plate,theme,region,rail){
     const {x,z,w,d,h}=plate
     const a=project(x-w/2,z,h),b=project(x+w/2,z,h),c=project(x+w/2,z+d,h),e=project(x-w/2,z+d,h)
     polygon([a,b,project(x+w/2,z,h-80),project(x-w/2,z,h-80)],theme.side,'#253e4b40')
     polygon([b,c,project(x+w/2,z+d,h-80),project(x+w/2,z,h-80)],'#29485a80')
     polygon([a,e,project(x-w/2,z+d,h-80),project(x-w/2,z,h-80)],theme.side)
-    polygon([a,b,c,e],theme.land,'#f2f1c388')
+    polygon([a,b,c,e],theme.land,'#fff4bc')
+    if(rail){
+      for(const side of [-1,1]){
+        const xEdge=x+side*w/2
+        for(let offset=16;offset<d-15;offset+=72){
+          const base=project(xEdge,z+offset,h)
+          const top=project(xEdge,z+offset,h+24)
+          const reach=project(xEdge,z+Math.min(offset+72,d-15),h+24)
+          ctx.strokeStyle='#fff4bd';ctx.lineWidth=Math.max(1,3*top.s)
+          ctx.beginPath();ctx.moveTo(base.x,base.y);ctx.lineTo(top.x,top.y)
+          ctx.lineTo(reach.x,reach.y);ctx.stroke()
+        }
+      }
+    }
     for(let i=0;i<7;i++){
       const pos=project(x-w*.45+i*w*.15,z+10,h-14)
       const low=project(x-w*.39+i*w*.13,z+10,h-68)
@@ -119,6 +132,7 @@ export function makeView(canvas){
       for(let i=0;i<3;i++)oval(12+i*4,3-i*2,17-i,6,p.hero.wing,-.29-i*.21)
       ctx.restore()
     }
+    if(p.floating)oval(0,-25,33,26,'#fff5cd41')
     if(p.form==='sail')polygon([{x:-34,y:-42},{x:-10,y:-56},{x:38,y:-49},{x:15,y:-31}], '#e3f3a4','#607f79')
     oval(-12,-3-Math.max(0,stride)*7,10,5,'#8f617b');oval(12,-3-Math.max(0,-stride)*7,10,5,'#8f617b')
     oval(0,-22,23,22,p.hero.color)
@@ -139,6 +153,11 @@ export function makeView(canvas){
     ctx.beginPath();ctx.arc(look,-20,5,.25,Math.PI-.25);ctx.strokeStyle='#593447';ctx.lineWidth=1.7;ctx.stroke()
     if(p.form==='spring'){
       oval(-12,-3,11,4,'#f9d880');oval(12,-3,11,4,'#f9d880')
+    }
+    if(p.power!=='breeze'){
+      const power=abilities[p.power]
+      polygon([{x:12,y:-41},{x:25,y:-40},{x:30,y:-33},{x:21,y:-25},{x:12,y:-30}],power.color,'#506d6d')
+      caption(power.icon,21,-32,9,'#34495b')
     }
     if(p.guard||p.charge>.28){
       ctx.strokeStyle=p.guard?'#bdedff':'#fff1a9';ctx.lineWidth=3
@@ -291,13 +310,25 @@ export function makeView(canvas){
     const commands=[]
     const add=(z,paint,x=0)=>{if(visible(z))commands.push({z:z*Math.cos(cameraYaw)+x*Math.sin(cameraYaw),paint})}
     run.map.platforms.slice().sort((a,b)=>b.z-a.z).forEach(plate=>{
-      if(plate.z+plate.d>cameraZ-380&&visible(Math.max(plate.z,cameraZ-370)))ground(plate,theme,run.stage.region)
+      if(plate.z+plate.d>cameraZ-380&&visible(Math.max(plate.z,cameraZ-370)))ground(plate,theme,run.stage.region,run.map.walkable)
       const z=plate.z+plate.d*.62
       if(plate.w>260)add(z,()=>{
         const q=project(plate.x-plate.w*.46,z,plate.h)
         drawMotif(q.x,q.y,q.s*4.3,theme,run.stage.region)
       })
     })
+    if(run.map.riddle){
+      const riddle=run.map.riddle
+      add(riddle.z,()=>{
+        const q=project(riddle.x,riddle.z)
+        const icons={wind:'✿',tree:'🌱',moon:'☾',crystal:'🔔',rock:'◆',storm:'ϟ',light:'✦'}
+        oval(q.x,q.y,33*q.s,10*q.s,'#31555070')
+        ctx.fillStyle='#725f5b';ctx.fillRect(q.x-4*q.s,q.y-49*q.s,8*q.s,47*q.s)
+        oval(q.x,q.y-44*q.s,26*q.s,23*q.s,theme.tint)
+        caption(run.riddleSolved?'✓':icons[riddle.theme],q.x,q.y-37*q.s,20*q.s)
+        caption(run.riddleSolved?'とけた！':'タップで なぞ',q.x,q.y-75*q.s,15)
+      })
+    }
     run.map.bells.forEach((item,i)=>add(item.z,()=>{
       const activated=i<run.marks
       if(item.kind!=='wind'){
@@ -318,7 +349,7 @@ export function makeView(canvas){
     run.map.pickups.forEach((item,i)=>{if(!run.collected.has(i))add(item.z,()=>point(item,'coin',time))})
     run.map.recoveries.forEach((item,i)=>{if(!run.recoveries.has(i))add(item.z,()=>point(item,'recovery',time))})
     run.map.glow.forEach((item,i)=>{if(!run.lights.has(i))add(item.z,()=>point(item,'glow',time))})
-    if(!run.stage.optional&&!run.stage.trial&&!run.rescued)add(run.map.friend.z,()=>point(run.map.friend,'friend',time))
+    if(!run.stage.optional&&!run.stage.hiddenBoss&&!run.stage.trial&&!run.rescued)add(run.map.friend.z,()=>point(run.map.friend,'friend',time))
     for(const [item,type] of [[run.map.skillPost,'post'],[run.map.formPost,'form']])if(item)add(item.z,()=>{
       point(item,type,time)
       if(type==='post'&&run.players.some(player=>canInspect(player,item)&&player.power!==item.kind)){

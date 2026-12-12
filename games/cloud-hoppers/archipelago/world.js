@@ -1,9 +1,10 @@
+import {riddles} from './riddles.js?v=9'
 export const abilities = {
-  breeze: {name:'そよかぜ',color:'#b8fff1',icon:'〰',range:245,size:40,damage:1,description:'羽からまっすぐ風を飛ばす。'},
-  vortex: {name:'つむじ風',color:'#86f1bd',icon:'◎',range:190,size:92,damage:1,description:'広がる風で近くの敵や風鈴を巻きこむ。'},
-  echo: {name:'月のなみ',color:'#a6caff',icon:'☽',range:430,size:42,damage:1,description:'遠くの風鈴にも届く長い波。'},
-  stone: {name:'岩くだき',color:'#ffca87',icon:'◆',range:170,size:71,damage:2,description:'重い岩戸や敵の鎧をくずせる。'},
-  light: {name:'ほしの灯',color:'#ffe67f',icon:'✦',range:315,size:52,damage:1,description:'暗い道を照らし、光の扉をひらく。'}
+  breeze: {name:'そよかぜ',color:'#b8fff1',icon:'〰',range:245,size:40,damage:1,description:'はねから まっすぐ かぜを とばす。'},
+  vortex: {name:'つむじかぜ',color:'#86f1bd',icon:'◎',range:190,size:92,damage:1,description:'ひろがる かぜで、ちかくの てきや ベルを まきこむ。'},
+  echo: {name:'つきの なみ',color:'#a6caff',icon:'☽',range:430,size:42,damage:1,description:'とおくの ベルにも とどく ながい なみ。'},
+  stone: {name:'いわくだき',color:'#ffca87',icon:'◆',range:170,size:71,damage:2,description:'おもい いわや、てきの よろいを くずせる。'},
+  light: {name:'ほしの ひかり',color:'#ffe67f',icon:'✦',range:315,size:52,damage:1,description:'くらい みちを てらし、ひかる とびらを ひらく。'}
 }
 
 export const heroes = [
@@ -14,28 +15,37 @@ export const heroes = [
 ]
 
 export const regions = [
-  {name:'若葉の丘',cue:'芽吹く風車と雲の橋',icon:'❋',tint:'#77c99b',sky:['#73bebb','#ebefbb'],land:'#5aab74',side:'#4c7059',motif:'tree'},
-  {name:'月影の渓谷',cue:'気流と響きの谷',icon:'☾',tint:'#9dafea',sky:['#555f9c','#d9bedf'],land:'#8e9bd1',side:'#515d8a',motif:'crystal'},
-  {name:'夕映えの採石場',cue:'岩壁の向こうへ',icon:'◆',tint:'#e4ab71',sky:['#bc7585','#f9d5a4'],land:'#d19c72',side:'#936c69',motif:'rock'},
-  {name:'嵐の灯台',cue:'雷雲の上に灯を',icon:'✦',tint:'#8acedb',sky:['#3d537a','#aac8d3'],land:'#73b5b6',side:'#415c77',motif:'tower'}
+  {name:'わかばの おか',cue:'かざぐるまと くもの はし',icon:'❋',tint:'#77c99b',sky:['#73bebb','#ebefbb'],land:'#5aab74',side:'#4c7059',motif:'tree'},
+  {name:'つきかげの たに',cue:'つきと ベルの たに',icon:'☾',tint:'#9dafea',sky:['#555f9c','#d9bedf'],land:'#8e9bd1',side:'#515d8a',motif:'crystal'},
+  {name:'ゆうやけの いしば',cue:'いわの むこうへ',icon:'◆',tint:'#e4ab71',sky:['#bc7585','#f9d5a4'],land:'#d19c72',side:'#936c69',motif:'rock'},
+  {name:'あらしの とうだい',cue:'かみなりぐもの うえへ',icon:'✦',tint:'#8acedb',sky:['#3d537a','#aac8d3'],land:'#73b5b6',side:'#415c77',motif:'tower'}
 ]
 
 export const stages = [
-  {id:'mill',region:0,name:'風車の小道',intro:'風車に風を当ててみよう。揺れる草の先には…？',ability:'vortex',route:'meadow',gate:'wind'},
-  {id:'canopy',region:0,name:'雲の樹冠',intro:'ばねで枝の上へ。木のゴロンの足元に気をつけよう。',ability:'vortex',route:'canopy',boss:'wood'},
-  {id:'valley',region:1,name:'月の気流',intro:'帆をひろげ、上昇気流を乗りつごう。',ability:'echo',route:'air',gate:'echo'},
-  {id:'bells',region:1,name:'こだまの水晶洞',intro:'風鈴をよく見て、遠い台へ波を送ろう。',ability:'echo',route:'bells',boss:'moth'},
-  {id:'terrace',region:2,name:'夕焼けの岩棚',intro:'岩の割れ目を観察し、重い戸を押し開けよう。',ability:'stone',route:'terrace',gate:'stone'},
-  {id:'quarry',region:2,name:'よろいの採石場',intro:'よろいの正面を避け、横から風を送ろう。',ability:'stone',route:'quarry',boss:'crab'},
-  {id:'tower',region:3,name:'雷雲の足場',intro:'雷が落ちる前の光を見て、足場を渡ろう。',ability:'light',route:'storm',gate:'light'},
-  {id:'beacon',region:3,name:'灯台の屋上',intro:'灯をともすには、雷のフクロウを空からおろそう。',ability:'light',route:'tower',boss:'owl'},
-  {id:'vault',region:3,name:'灯台のうら階段',intro:'階段に散った光を集めると、番人の扉が開く。',ability:'vortex',route:'vault',boss:'lantern',optional:true},
-  {id:'return',region:1,name:'風の戻った夜の渓谷',intro:'強い風と雷で、以前とは道が変わった。',ability:'echo',route:'return',boss:'moth',optional:true},
-  {id:'relay',region:3,name:'五番人との連戦',intro:'次々と現れる番人を倒そう。',ability:'breeze',route:'relay',boss:'wood',optional:true}
+  {id:'mill',region:0,name:'かざぐるまの こみち',intro:'かざぐるまの そばで なぞを とこう。',ability:'vortex',route:'meadow',gate:'wind'},
+  {id:'canopy',region:0,name:'くもの き',intro:'たねが きに なる じゅんを かんがえよう。',ability:'vortex',route:'canopy',boss:'wood'},
+  {id:'valley',region:1,name:'つきの かぜ',intro:'つきの かたちを くらべてみよう。',ability:'echo',route:'air',gate:'echo'},
+  {id:'bells',region:1,name:'こだまの どうくつ',intro:'ベルの おとを きいてみよう。',ability:'echo',route:'bells',boss:'moth'},
+  {id:'terrace',region:2,name:'ゆうやけの いわだな',intro:'いしの おもさを かぞえよう。',ability:'stone',route:'terrace',gate:'stone'},
+  {id:'quarry',region:2,name:'よろいの いしば',intro:'はこの いろの ならびを あてよう。',ability:'stone',route:'quarry',boss:'crab'},
+  {id:'tower',region:3,name:'かみなりぐもの みち',intro:'ひかりの しるしを よくみよう。',ability:'light',route:'storm',gate:'light'},
+  {id:'beacon',region:3,name:'とうだいの てっぺん',intro:'ひかりの あいずを おくろう。',ability:'light',route:'tower',boss:'owl'},
+  {id:'vault',region:3,name:'とうだいの うら',intro:'階段に散った光を集めると、番人の扉が開く。',ability:'vortex',route:'vault',boss:'lantern',optional:true},
+  {id:'return',region:1,name:'かぜが もどった よるの たに',intro:'強い風と雷で、以前とは道が変わった。',ability:'echo',route:'return',boss:'moth',optional:true},
+  {id:'relay',region:3,name:'5にんの ばんにん',intro:'次々と現れる番人を倒そう。',ability:'breeze',route:'relay',boss:'wood',optional:true}
 ]
 
+const secretNames=['はねの モグラ','ねむりの オオグモ','つきの トビウオ','こだまの コウモリ','いわの タヌキ','あかよろいの ザリガニ','いなずまの ツバメ','まよいびの ランタン','まっくら コウモリ','よぎりの クジャク','かぜの おおゴロン']
+const secretDesigns=['wood','crab','moth','moth','wood','crab','owl','lantern','moth','owl','wood']
+export const secretStages=stages.map((stage,i)=>({
+  id:'secret-'+stage.id,source:stage.id,region:stage.region,name:secretNames[i],
+  intro:'ひみつの ボスだ。あしもとの しるしを よけて、ひかったら かぜ！',
+  ability:stage.ability,route:'relay',boss:secretDesigns[i],hiddenBoss:true,
+  bossTitle:secretNames[i],bossRank:i
+}))
+
 export const trials = [
-  {id:'tvortex',region:0,name:'つむじ風の輪',ability:'vortex',route:'training',trial:true},
+  {id:'tvortex',region:0,name:'つむじかぜの輪',ability:'vortex',route:'training',trial:true},
   {id:'techo',region:1,name:'遠くの風鈴',ability:'echo',route:'training',trial:true},
   {id:'tstone',region:2,name:'岩扉の道',ability:'stone',route:'training',trial:true},
   {id:'tlight',region:3,name:'消えない道しるべ',ability:'light',route:'training',trial:true},
@@ -44,11 +54,11 @@ export const trials = [
 ]
 
 export const wardens = {
-  wood:{name:'木のゴロン',color:'#a36f4e',accent:'#a5e378',hp:5,shape:'log',period:5.0},
+  wood:{name:'きの ゴロン',color:'#a36f4e',accent:'#a5e378',hp:5,shape:'log',period:5.0},
   moth:{name:'ミカヅキガ',color:'#9277cd',accent:'#e9cbff',hp:6,shape:'moth',period:4.6},
   crab:{name:'よろいのカニ',color:'#cf6357',accent:'#ffc59a',hp:7,shape:'crab',period:4.2},
-  owl:{name:'雷のフクロウ',color:'#6682c8',accent:'#fff0a5',hp:8,shape:'owl',period:4.1},
-  lantern:{name:'風喰いランタン',color:'#8a4a9f',accent:'#ffc878',hp:10,shape:'lantern',period:3.9}
+  owl:{name:'かみなり フクロウ',color:'#6682c8',accent:'#fff0a5',hp:8,shape:'owl',period:4.1},
+  lantern:{name:'かぜくい ランタン',color:'#8a4a9f',accent:'#ffc878',hp:10,shape:'lantern',period:3.9}
 }
 
 const tile = (x,z,w,d,h=0) => ({x,z,w,d,h})
@@ -71,28 +81,33 @@ const step = {
 export function makeMap(stage) {
   const sailCourse=stage.slalom ? [tile(0,2430,400,230,40),tile(-210,2785,250,185,95),
     tile(170,3095,290,175,110),tile(0,3410,440,410,30)] : []
-  const platforms = stage.trial&&!stage.slalom ? [...bridge.slice(0,2),...step.training] : [...bridge,...step[stage.route],...sailCourse]
+  const riddle=riddles[stage.id]?{...riddles[stage.id],x:0,z:820,h:0}:null
+  const walking=Boolean(riddle||stage.hiddenBoss||stage.optional)
+  const bend=[-55,52,-72,62,43,-67,58,-40][stages.indexOf(stage)]??0
+  const path=riddle?[tile(0,-125,730,715),tile(bend,590,710,520),
+    tile(-bend,1110,790,620),tile(0,1730,850,925)]:[tile(0,-125,stage.hiddenBoss?760:850,2780)]
+  const platforms = walking?path:stage.trial&&!stage.slalom ? [...bridge.slice(0,2),...step.training] : [...bridge,...step[stage.route],...sailCourse]
   const main = step[stage.route]
   const p = main[Math.floor(main.length / 2)]
   const alternate = stage.route === 'meadow' ? main[1] : p
   const pavilion = main[main.length - 1]
   const target = stage.trial&&!stage.slalom ? 1200 : 2100
   const start = stage.route === 'relay' ? {x:0,z:1810} : {x:0,z:50}
-  const bells = stage.slalom||stage.delivery ? [] : stage.trial ? [
+  const bells = riddle||stage.slalom||stage.delivery ? [] : stage.trial ? [
     {x:stage.ability==='echo'?195:-110,z:560,h:0,kind:stage.ability},
     {x:0,z:1020,h:0,kind:stage.ability}
   ] : stage.route === 'bells' ? [
     {x:-120,z:1030,h:0,kind:'echo'}, {x:155,z:1460,h:60,kind:'echo'}, {x:-160,z:1630,h:90,kind:'echo'}
   ] : stage.gate ? [{x:0,z:target,h:0,kind:stage.gate}] : []
-  const glow = stage.slalom ? [{x:-40,z:1110,h:90},{x:-145,z:1370,h:175},{x:120,z:1630,h:175},{x:0,z:2520,h:90},{x:-210,z:2850,h:140},{x:170,z:3170,h:155}] : stage.route === 'vault' ? main.slice(0,5).map((part,i)=>({x:i%2?-65:55,z:part.z+115,h:part.h})) : []
-  const hazards = ['storm','tower','return'].includes(stage.route) ? main.slice(0,4).map((part,i)=>({x:part.x,z:part.z+135,h:part.h,offset:i*.52})) : []
-  const currents = ['air','return'].includes(stage.route) ? [
+  const glow = stage.slalom ? [{x:-40,z:1110,h:90},{x:-145,z:1370,h:175},{x:120,z:1630,h:175},{x:0,z:2520,h:90},{x:-210,z:2850,h:140},{x:170,z:3170,h:155}] : stage.route === 'vault' ? main.slice(0,5).map((part,i)=>({x:i%2?-65:55,z:part.z+115,h:0})) : []
+  const hazards = ['storm','tower','return'].includes(stage.route) ? main.slice(0,4).map((part,i)=>({x:part.x,z:part.z+135,h:walking?0:part.h,offset:i*.52})) : []
+  const currents = !walking&&['air','return'].includes(stage.route) ? [
     {x:-75,z:1085,r:190},{x:-35,z:1370,r:220},{x:75,z:1700,r:170},
     ...(stage.slalom?[{x:-55,z:2690,r:210},{x:-25,z:3020,r:270},{x:70,z:3300,r:205}]:[])
   ] : []
-  const friend = {x:alternate.x+35,z:alternate.z+120,h:alternate.h}
+  const friend = walking?{x:[-260,215,-215,270,248,-227,218,-245][stages.indexOf(stage)]??-220,z:1520,h:0}:{x:alternate.x+35,z:alternate.z+120,h:alternate.h}
   return {
-    platforms, start, bells, glow, hazards, currents, friend,
+    platforms, start, bells, glow, hazards, currents, friend, riddle,walkable:walking,
     delivery:stage.delivery?{x:0,z:628,h:0,target:{x:0,z:1070,h:0}}:null,
     checkpoint:{x:0,z:1970},
     gateZ:stage.slalom?3570:stage.trial&&!stage.slalom ? 1140 : stage.route==='vault' ? 1890 : 2160,
@@ -101,10 +116,10 @@ export function makeMap(stage) {
     formPost:['canopy','air','return'].includes(stage.route) ? {x:-130,z:550,h:0,form:stage.route==='canopy'?'spring':'sail'} : null,
     enemies:stage.trial||stage.route==='relay'?[]:[
       {x:30,z:410,h:0,kind:stage.ability,hp:2,style:'bumper'},
-      {x:pavilion.x,z:pavilion.z+110,h:pavilion.h,kind:stage.ability,hp:2,style:stage.region%2?'drift':'guard'},
+      {x:pavilion.x,z:pavilion.z+110,h:walking?0:pavilion.h,kind:stage.ability,hp:2,style:stage.region%2?'drift':'guard'},
       ...(['quarry','tower'].includes(stage.route)?[{x:175,z:2020,h:0,kind:stage.ability,hp:4,style:'guard'}]:[])
     ],
     recoveries:stage.trial?[]:[{x:225,z:2020,h:0}],
-    pickups:stage.trial?[]:[{x:-95,z:200,h:0},{x:0,z:710,h:0},{x:p.x+60,z:p.z+100,h:p.h},{x:-200,z:2030,h:0}]
+    pickups:stage.trial?[]:[{x:-95,z:200,h:0},{x:0,z:710,h:0},{x:walking?Math.min(270,p.x+60):p.x+60,z:p.z+100,h:walking?0:p.h},{x:-200,z:2030,h:0}]
   }
 }
