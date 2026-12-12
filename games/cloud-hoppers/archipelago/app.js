@@ -2,7 +2,7 @@ import {solves} from './riddles.js?v=9'
 import {createLink} from './link.js?v=9'
 import {abilities, heroes, regions, stages, secretStages} from './world.js?v=9'
 import {createRun, advance, partyChange, runSave, gatesOpen, canHelp, canInspect, canRiddle} from './engine.js?v=13'
-import {makeView} from './view.js?v=15'
+import {makeView} from './view.js?v=16'
 import {playMusic, pauseMusic, playEffect, soundEnabled, toggleSound, unlockSound, playNote, playTitleMusic, playDeparture, playMapMusic, playBossMusic, getVolume, setVolume} from './sound.js?v=13'
 
 const $=id=>document.getElementById(id)
@@ -336,11 +336,9 @@ function renderPads(){
   $('view').classList.toggle('gesture-mode',!save.buttons)
   root.dataset.count=String(run.players.length);root.style.setProperty('--party',run.players.length)
   padNodes=[];skillNames=[]
-  root.replaceChildren(...run.players.map((p,index)=>{
+  root.replaceChildren(...run.players.map((_,index)=>{
     const block=node('div','','pad compact-pad')
-    block.style.setProperty('--hero',p.hero.wing)
     block.dataset.flip=Boolean(save.flip[index])
-    block.append(node('div',(index+1)+'P '+p.hero.name,'pad-tag'))
     if(!save.buttons)block.classList.add('swipe-pad')
     const move=node('div','','directions')
     const skills=node('div','','actions')
@@ -363,8 +361,7 @@ function renderPads(){
       }
       padNodes.push(element)
     }
-    if(!save.buttons)block.append(node('span','','gesture-label'))
-    else block.append(move)
+    if(save.buttons)block.append(move)
     block.append(skills)
     return block
   }))
@@ -570,13 +567,7 @@ function updateHud(){
   }
   run.players.forEach((p,i)=>{
     const entry=skillNames[i]
-    if(!entry){
-      const label=$('pads').children[i]?.querySelector('.gesture-label')
-      const action=describeAction(i)
-      const text=action==='わざ'?'タップで '+abilities[p.power].name:'タップ · '+action
-      if(label&&label.textContent!==text)label.textContent=text
-      return
-    }
+    if(!entry)return
     const action=describeAction(i)
     if(entry.text.nodeValue!==action){
       entry.text.nodeValue=action

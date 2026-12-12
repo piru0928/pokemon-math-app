@@ -123,10 +123,11 @@ export function drawHeroModel(ctx,project,p,y,time,index,lessMotion){
         12-feather,5,7,side*(flap+.21*feather),p.flash>0?-.54:0)
     }
   }
+  const eyeZ=22
   const blink=!lessMotion&&((time+index*.8)%4.2)<.09
   for(const side of [-1,1]){
-    ellipsoid(parts,'#422943',side*7,bodyY+5,18,2.8,blink?.85:4.8,2.1)
-    if(!blink)ellipsoid(parts,'#fff6dc',side*7-.48,bodyY+7,19.4,.85,1.1,.9)
+    ellipsoid(parts,'#422943',side*7,bodyY+5,eyeZ,2.8,blink?.85:4.8,2.1)
+    if(!blink)ellipsoid(parts,'#fff6dc',side*7-.48,bodyY+7,eyeZ+1.4,.85,1.1,.9)
     ellipsoid(parts,shape.mark==='葉'?'#f5cf79':'#ec7199',side*13,bodyY-1,16,3.9,2.5,2.3)
   }
   ellipsoid(parts,'#713b5a',0,bodyY-2,20,2.4,1.6,1)
@@ -210,6 +211,7 @@ export function drawBossModel(ctx,project,b,time,lessMotion){
       part('#fff2bc',0,45,31,8+beat*2,18,4)
       eyeY=51;eyeZ=34
   }
+  eyeZ+=3
   for(const side of [-1,1]){
     part('#29263e',side*12,eyeY,eyeZ,4.6,preparing?2.6:6.7,3.2,side*(preparing?-.5:.05))
     part('#fff8e1',side*12-1,eyeY+2,eyeZ+2.6,1.35,1.5,1)
