@@ -730,3 +730,4 @@ h1 {-webkit-text-stroke:.4px #f8efb9;paint-order:stroke fill}
 .study-program > * {padding:4px 7px;border-radius:6px;background:#eee2bc}
 .study-program .current {background:#d0e9d5;outline:2px solid #41775c}
 .study-program .stopped {background:#f5d7ca;outline:2px solid #a44f3a}
+#menu-body .study-hint {margin:0;padding:8px 10px;border-inline-start:4px solid #ab793f;border-radius:7px;background:#fff0cb;color:#4d3b2c}

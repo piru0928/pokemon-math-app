@@ -629,9 +629,21 @@ function startGame({scene,draw,project,portrait}) {
         })
         widgets.push(text('2まいを おすと、場所が いれかわるよ。'),group(cards),button('ならびを たしかめる',check))
       }
-      widgets.push(group([button(hint?'ヒントを とじる':'ヒント',()=>{hint=!hint;render()}),
-        button('はじめから',()=>{value=initial();selected=-1;trace=null;render()},{disabled:running})]))
-      if(hint)widgets.push(text(trial.hint))
+      const hintButton=button(hint?'ヒントを とじる':'ヒント',()=>{
+        hint=!hint
+        render()
+        const target=hint?track.querySelector('.study-hint'):track.querySelector('[aria-controls="study-hint"]')
+        target?.focus({preventScroll:true})
+        target?.scrollIntoView({block:'nearest'})
+      })
+      hintButton.setAttribute('aria-expanded',String(hint))
+      hintButton.setAttribute('aria-controls','study-hint')
+      widgets.push(group([hintButton,button('はじめから',()=>{value=initial();selected=-1;trace=null;render()},{disabled:running})]))
+      if(hint){
+        const clue=text(trial.hint)
+        clue.className='study-hint';clue.id='study-hint';clue.tabIndex=-1
+        widgets.push(clue)
+      }
       track.replaceChildren(...widgets)
     }
     render()
