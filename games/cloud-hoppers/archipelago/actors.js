@@ -131,7 +131,8 @@ export function drawHeroModel(ctx,project,p,y,time,index,lessMotion,celebration,
     const badges={stone:'#e7ab72',light:'#f5df75',echo:'#9bb8ee',vortex:'#86d5ad'}
     ellipsoid(parts,badges[p.power]??'#f6df92',14,bodyY+12,13,6,7,4,.27)
   }
-  const yaw=Math.atan2(p.dx,p.dz)+(celebration&&!lessMotion?celebration.progress*Math.PI*2:0)
+  const spin=celebration?celebration.progress:p.flash>0?attack:0
+  const yaw=Math.atan2(p.dx,p.dz)+(lessMotion?0:spin*TAU)
   const position={x:p.x,z:p.z,y}
   drawMesh(ctx,project,position,yaw,parts)
 
@@ -162,10 +163,18 @@ export function drawBossModel(ctx,project,b,time,lessMotion){
   const motion=lessMotion?.28:1
   const preparing=b.state==='aim',launch=b.state==='attack',open=b.state==='open'
   const beat=Math.sin(time*(launch?18:7))*motion
-  const yaw=Math.PI+(open?-.2:beat*.16)
+  const windup=preparing?(b.poseProgress??0)**.65:0
+  const strike=launch?Math.sin(Math.PI*Math.min(1,(b.poseProgress??0)*1.22))**.65:0
+  const yaw=(b.attackYaw??Math.PI)+(windup*-.28+strike*.2)*motion+(open?-.2:beat*.16)
+  const thrust=(strike*(b.shape==='log'?17:55)-windup*14)*motion
+  const position={x:b.x+Math.sin(yaw)*thrust,z:b.z+Math.cos(yaw)*thrust,y:b.y}
+  const scaleX=1+(strike*.19-windup*.09)*motion
+  const scaleY=1+(windup*.23-strike*.13)*motion
+  const scaleZ=1+(strike*.24-windup*.12)*motion
   const shell=b.color, accent=b.accent
   let eyeY=44,eyeZ=30
-  const part=(...args)=>ellipsoid(parts,...args)
+  const part=(color,x,y,z,rx,ry,rz,roll=0,pitch=0)=>ellipsoid(parts,color,
+    x*scaleX,y*scaleY,z*scaleZ,rx*scaleX,ry*scaleY,rz*scaleZ,roll,pitch+(windup*.24-strike*.31)*motion)
   switch(b.shape){
     case 'log':
       part(shell,0,40,0,46,launch?38:42,40,launch?time*11:preparing?-.28:0)
@@ -197,11 +206,13 @@ export function drawBossModel(ctx,project,b,time,lessMotion){
       part(accent,0,43,8,38,13,28)
       for(const side of [-1,1]){
         for(let i=0;i<3;i++)part(shell,side*(29+i*4),11,-17+i*15,14,5,5,side*(-.3+beat*.33))
-        const claws=(preparing?25:launch?-6:5)+beat*4
-        part(shell,side*43,31+claws,14,14,8,13,side*.48)
-        part(accent,side*53,38+claws,21,17,13,16,side*.41)
-        part(shell,side*50,44+claws,34,10,6,9)
-        part(accent,side*61,36+claws,31,8,5,10)
+        const lift=5+(windup*41-strike*12)*motion
+        const reach=(strike*42-windup*13)*motion
+        const swing=side*(.45+windup*.66-strike*.57)
+        part(shell,side*43,31+lift,14+reach*.6,14,8,17,swing)
+        part(accent,side*53,38+lift,21+reach,17,13,16,swing)
+        part(shell,side*50,44+lift+windup*6,34+reach,10,6,9,swing)
+        part(accent,side*61,36+lift-windup*6,31+reach,8,5,10,swing)
       }
       eyeY=47;eyeZ=31
       break
@@ -230,5 +241,5 @@ export function drawBossModel(ctx,project,b,time,lessMotion){
     part('#29263e',side*12,eyeY,eyeZ,4.6,preparing?2.6:6.7,3.2,side*(preparing?-.5:.05))
     part('#fff8e1',side*12-1,eyeY+2,eyeZ+2.6,1.35,1.5,1)
   }
-  drawMesh(ctx,project,b,yaw,parts)
+  drawMesh(ctx,project,position,yaw,parts)
 }

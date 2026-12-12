@@ -1,6 +1,6 @@
-import {drawHeroModel,drawBossModel} from './actors.js?v=19'
+import {drawHeroModel,drawBossModel} from './actors.js?v=20'
 import {abilities, regions} from './world.js?v=9'
-import {gatesOpen, floorBelow, canInspect, recoveryTime, pickupDuration} from './engine.js?v=17'
+import {gatesOpen, floorBelow, canInspect, recoveryTime, pickupDuration} from './engine.js?v=20'
 
 export function makeView(canvas){
   const ctx=canvas.getContext('2d',{alpha:false})
@@ -159,6 +159,28 @@ export function makeView(canvas){
     }
     const celebration=run.pickup?.player===p?{progress:Math.min(1,run.pickup.elapsed/pickupDuration)}:null
     drawHeroModel(ctx,project,p,visualY,time,index,easyMotion,celebration,cameraYaw,cameraPitch)
+    if(p.flash>0&&p.attackDirection){
+      const {dx,dz}=p.attackDirection
+      const progress=1-p.flash/.26
+      const rings=easyMotion?1:3
+      for(let ring=0;ring<rings;ring++){
+        const reach=24+progress*96+ring*16
+        const radius=13+progress*31+ring*4
+        ctx.globalAlpha=(1-progress)*(.93-ring*.17)
+        ctx.strokeStyle='#f5ffff'
+        ctx.lineWidth=Math.max(1.4,s*(ring===0?4:2.6))
+        ctx.beginPath()
+        for(let step=0;step<=20;step++){
+          const angle=step/20*Math.PI*(ring===0?2:1.26)+ring*1.2
+          const side=Math.cos(angle)*radius
+          const point=project(p.x+dx*reach+dz*side,p.z+dz*reach-dx*side,visualY+28+Math.sin(angle)*radius*.64)
+          if(step===0)ctx.moveTo(point.x,point.y)
+          else ctx.lineTo(point.x,point.y)
+        }
+        ctx.stroke()
+      }
+      ctx.globalAlpha=1
+    }
     if(p.power!=='breeze')caption(abilities[p.power].icon,origin.x+17*s,origin.y-42*s,11,abilities[p.power].color)
     ctx.restore()
     if(p.down||index>0)caption(p.down?'たすけて':(index+1)+'P',origin.x,origin.y-66*s,12)
@@ -167,18 +189,15 @@ export function makeView(canvas){
   function drawEnemy(run,enemy,time){
     const q=project(enemy.x,enemy.z,enemy.h),color=abilities[enemy.kind].color
     const ready=enemy.pose==='ready',strike=enemy.pose==='strike'
-    if(ready||strike){
-      const r=(strike?44:35)*q.s
-      const target=project(enemy.x+(enemy.aimX??0)*46,enemy.z+(enemy.aimZ??0)*46,enemy.h)
-      oval(target.x,target.y,r,r*.4,strike?'#ffc966a5':'#ff777cba')
-    }
     contactShadow(run,enemy.x,enemy.z,enemy.h,22)
     ctx.save()
     ctx.translate(q.x,q.y);ctx.scale(q.s,q.s)
     const drift=enemy.style==='drift'
     const shift=ready?5:drift?Math.sin(time*8)*6:0
     ctx.translate(0,shift)
-    ctx.rotate(strike?(enemy.aimX||.6)*.32:0)
+    const lean=enemy.aimX||.55
+    ctx.rotate(strike?lean*.38:ready?-lean*.29:0)
+    ctx.scale(strike?1.2:ready?.86:1,strike?.8:ready?1.21:1)
     if(enemy.style==='guard'){
       for(const side of [-1,1]){
         oval(side*22,-9,13,5,'#687c93',side*.53)
@@ -365,18 +384,15 @@ export function makeView(canvas){
     run.map.hazards.forEach(item=>add(item.z,()=>{
       const q=project(item.x,item.z,item.h)
       const phase=(run.time+item.offset)%2.9
-      oval(q.x,q.y,46*q.s,17*q.s,phase>2.02?'#fce9a0c9':'#f284808f')
+      if(phase<=2.02){
+        const tip=q.y-(18+Math.sin(phase*10)*6)*q.s
+        polygon([{x:q.x-6*q.s,y:tip},{x:q.x,y:tip-13*q.s},{x:q.x+6*q.s,y:tip},{x:q.x,y:tip+9*q.s}],'#ffefad')
+      }
       if(phase>2.02)polygon([{x:q.x-18*q.s,y:q.y-113*q.s},{x:q.x+11*q.s,y:q.y-113*q.s},
         {x:q.x-4*q.s,y:q.y-57*q.s},{x:q.x+17*q.s,y:q.y-58*q.s},{x:q.x-7*q.s,y:q.y}], '#fff2aacc')
     }))
     const b=run.boss
-    if(b?.health){
-      if(['aim','attack'].includes(b.state))for(const w of b.warnings)add(w.z,()=>{
-        const q=project(w.x,w.z)
-        oval(q.x,q.y,w.r*q.s,(w.line?129:w.r*.4)*q.s,b.state==='aim'?'#fb7778af':'#ffd394da')
-      })
-      add(b.z,()=>warden(run,b,time))
-    }
+    if(b?.health)add(b.z,()=>warden(run,b,time))
     for(const enemy of run.enemies){
       if(enemy.health<=0)continue
       add(enemy.z,()=>drawEnemy(run,enemy,time))

@@ -24,7 +24,7 @@ function heroAt(index, origin, stage, power){
 
 function bossAt(key, partySize){
   const type=wardens[key]
-  return {key,...type,x:0,z:2290,y:0,health:type.hp+Math.max(0,partySize-1),clock:0,state:'rest',cycle:-1,warnings:[]}
+  return {key,...type,x:0,z:2290,y:0,health:type.hp+Math.max(0,partySize-1),clock:0,state:'rest',cycle:-1,hitZones:[]}
 }
 
 export function createRun(stage, selections, settings, resume, emit){
@@ -125,7 +125,7 @@ function fire(run,p,held){
     size:power.size*(charged?1.35:1)+(p.power==='vortex'?upgrade*13:0),damage:power.damage+(charged?1:0)+(p.power==='stone'?upgrade:Math.min(1,upgrade)),
     left:range,kind:p.power,color:power.color,seen:new Set()
   })
-  p.flash=.26;p.cooldown=charged?.3:.21
+  p.flash=.26;p.attackDirection=direction;p.cooldown=charged?.3:.21
   pose(p,'attack',charged?.24:.16)
   burst(run,p.x,p.z,p.y+33,power.color,7,p.power)
   if(p.hero===heroes[1]&&charged&&p.y<155){
@@ -137,7 +137,7 @@ function fire(run,p,held){
   run.emit('wind',charged?'かぜを ためて放った！':'')
 }
 
-function hazardWarnings(boss,lead,cycle){
+function bossHitZones(boss,lead,cycle){
   const target={x:lead.x,z:lead.z}
   switch(boss.key){
     case 'wood':return [{x:boss.x,z:2210,r:105,line:true}]
@@ -158,21 +158,23 @@ function advanceBoss(run,dt){
   if(cycle!==b.cycle){
     b.cycle=cycle
     const candidate=run.players[cycle%run.players.length]
-    b.warnings=hazardWarnings(b,candidate,cycle)
+    b.attackYaw=Math.atan2(candidate.x-b.x,candidate.z-b.z)
+    b.hitZones=bossHitZones(b,candidate,cycle)
     if(b.secretRank!==undefined&&cycle%2===1){
       const angle=b.secretRank*Math.PI*.47+cycle
-      b.warnings.push({x:candidate.x+Math.cos(angle)*118,z:candidate.z+Math.sin(angle)*118,r:65+b.secretRank*2})
+      b.hitZones.push({x:candidate.x+Math.cos(angle)*118,z:candidate.z+Math.sin(angle)*118,r:65+b.secretRank*2})
     }
     run.emit('warn',b.name+' が身がまえた！')
   }
   b.state=phase<.32?'aim':phase<.53?'attack':'open'
+  b.poseProgress=b.state==='aim'?phase/.32:b.state==='attack'?(phase-.32)/.21:0
   b.x=b.key==='wood'?Math.sin(b.clock*1.4)*61:b.key==='crab'?Math.sin(b.clock*2)*115:Math.sin(b.clock*.85)*138
   b.z=b.key==='wood'&&b.state==='attack'?2280-Math.sin((phase-.32)/.21*Math.PI)*120:2310
   b.y=['moth','owl'].includes(b.key)&&b.state!=='open'?(b.key==='owl'?105:67):0
   if(b.state==='attack'){
     for(const p of run.players){
       if(p.y>61)continue
-      if(b.warnings.some(w=>w.line?Math.abs(p.x-w.x)<w.r&&Math.abs(p.z-w.z)<236:distance(p,w)<w.r))hurt(run,p,b)
+      if(b.hitZones.some(w=>w.line?Math.abs(p.x-w.x)<w.r&&Math.abs(p.z-w.z)<236:distance(p,w)<w.r))hurt(run,p,b)
     }
   }
 }

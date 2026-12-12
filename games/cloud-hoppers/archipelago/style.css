@@ -185,3 +185,8 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 #pads [data-control="jump"]:not(.is-down){background:#d6f2ffb8}
 #feedback{bottom:calc(max(9px,env(safe-area-inset-bottom)) + 54px)}
 #overlay{z-index:4}
+
+.release-notes{max-width:min(82vw,390px);padding:9px 13px;border-radius:12px;background:#183d46e8;color:#fff8df;font-size:.78rem;line-height:1.45}
+.release-notes p{margin:0}
+.release-notes time{margin-inline-start:.4em;color:#d4f2b8}
+.release-notes ul{margin:4px 0 0;padding-inline-start:1.2em}
