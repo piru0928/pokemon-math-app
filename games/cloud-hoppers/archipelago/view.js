@@ -1,10 +1,10 @@
-import {drawHeroModel,drawBossModel} from './actors.js?v=13'
+import {drawHeroModel,drawBossModel} from './actors.js?v=14'
 import {abilities, regions} from './world.js?v=9'
 import {gatesOpen, floorBelow, canInspect, recoveryTime} from './engine.js?v=13'
 
 export function makeView(canvas){
   const ctx=canvas.getContext('2d',{alpha:false})
-  let width=0,height=0,ratio=1,cameraX=0,cameraZ=0,cameraZoom=1,cameraLift=0,cameraYaw=0,cameraPitch=.52
+  let width=0,height=0,ratio=1,cameraX=0,cameraZ=0,cameraZoom=1,cameraLift=0,cameraYaw=0,cameraPitch=.52,viewCos=1,viewSin=0,projectionScale=1
   const sizeObserver=new ResizeObserver(()=>{
     const box=canvas.getBoundingClientRect()
     ratio=Math.min(devicePixelRatio||1,1.65)
@@ -15,11 +15,10 @@ export function makeView(canvas){
 
   function project(x,z,y=0){
     const dx=x-cameraX,dz=z-cameraZ
-    const c=Math.cos(cameraYaw),s=Math.sin(cameraYaw)
-    const depth=dz*c+dx*s
-    const horizontal=dx*c-dz*s
+    const depth=dz*viewCos+dx*viewSin
+    const horizontal=dx*viewCos-dz*viewSin
     const size=Math.min(1.85,900/Math.max(490,900+depth))
-    const unit=Math.min(width/510,height/390)*size*cameraZoom
+    const unit=projectionScale*size
     return {x:width*.5+horizontal*unit,y:height*.75-(depth*cameraPitch+y-cameraLift)*unit,s:unit,depth:depth-y*.42}
   }
 
@@ -268,6 +267,8 @@ export function makeView(canvas){
     cameraZoom+=(Math.max(.64,1-spread/880-(boss ? .1 : 0))-cameraZoom)*smoothing
     cameraX+=(targetX-cameraX)*.09
     cameraZ+=(targetZ-cameraZ)*.10
+    viewCos=Math.cos(cameraYaw);viewSin=Math.sin(cameraYaw)
+    projectionScale=Math.min(width/510,height/390)*cameraZoom
     ctx.setTransform(ratio,0,0,ratio,0,0)
     const theme=regions[run.stage.region]
     scenery(theme,run.settings.lessMotion?0:time,run.stage.region)

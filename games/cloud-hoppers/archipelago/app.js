@@ -2,7 +2,7 @@ import {solves} from './riddles.js?v=9'
 import {createLink} from './link.js?v=9'
 import {abilities, heroes, regions, stages, secretStages} from './world.js?v=9'
 import {createRun, advance, partyChange, runSave, gatesOpen, canHelp, canInspect, canRiddle} from './engine.js?v=13'
-import {makeView} from './view.js?v=13'
+import {makeView} from './view.js?v=14'
 import {playMusic, pauseMusic, playEffect, soundEnabled, toggleSound, unlockSound, playNote, playTitleMusic, playDeparture, playMapMusic, playBossMusic, getVolume, setVolume} from './sound.js?v=13'
 
 const $=id=>document.getElementById(id)
@@ -573,13 +573,17 @@ function updateHud(){
     if(!entry){
       const label=$('pads').children[i]?.querySelector('.gesture-label')
       const action=describeAction(i)
-      if(label)label.textContent=action==='わざ'?'タップで '+abilities[p.power].name:'タップ · '+action
+      const text=action==='わざ'?'タップで '+abilities[p.power].name:'タップ · '+action
+      if(label&&label.textContent!==text)label.textContent=text
       return
     }
     const action=describeAction(i)
-    entry.text.nodeValue=action
-    entry.ability.textContent=action==='わざ'?abilities[p.power].name:''
-    entry.ability.parentElement.setAttribute('aria-label',(i+1)+'人目 '+action)
+    if(entry.text.nodeValue!==action){
+      entry.text.nodeValue=action
+      entry.ability.parentElement.setAttribute('aria-label',(i+1)+'人目 '+action)
+    }
+    const ability=action==='わざ'?abilities[p.power].name:''
+    if(entry.ability.textContent!==ability)entry.ability.textContent=ability
   })
 }
 

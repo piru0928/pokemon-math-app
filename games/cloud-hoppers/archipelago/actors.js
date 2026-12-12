@@ -1,19 +1,15 @@
 // Lightweight, articulated meshes projected with the same camera as the terrain.
 const TAU=Math.PI*2
 function sphere(rings,sides){
-  const points=[],faces=[]
+  const points=[]
   for(let row=0;row<=rings;row++){
     const latitude=Math.PI*row/rings
     for(let column=0;column<sides;column++){
       const longitude=TAU*column/sides
       points.push([Math.sin(latitude)*Math.cos(longitude),Math.cos(latitude),Math.sin(latitude)*Math.sin(longitude)])
-      if(row<rings){
-        const a=row*sides+column,b=row*sides+(column+1)%sides
-        faces.push([a,b,b+sides,a+sides])
-      }
     }
   }
-  return {points,faces}
+  return points
 }
 const fullSphere=sphere(12,24),smallSphere=sphere(7,14)
 const materials=new Map()
@@ -25,12 +21,7 @@ function material(hex){
   }
   return materials.get(hex)
 }
-function softMaterial(ctx,color,points){
-  let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity
-  for(const p of points){
-    left=Math.min(left,p.x);right=Math.max(right,p.x)
-    top=Math.min(top,p.y);bottom=Math.max(bottom,p.y)
-  }
+function softMaterial(ctx,color,{left,right,top,bottom}){
   const width=right-left,height=bottom-top
   if(Math.max(width,height)<5)return color
   const x=left+width*.34,y=top+height*.27
@@ -38,6 +29,25 @@ function softMaterial(ctx,color,points){
   const shades=material(color)
   for(const [i,offset] of [0,.15,.34,.67,1].entries())gradient.addColorStop(offset,shades[i])
   return gradient
+}
+
+// The projected outline of a convex part is the hull of its existing mesh.
+function silhouette(projected){
+  projected.sort((a,b)=>a.x-b.x||a.y-b.y)
+  const hull=[]
+  function append(point,limit){
+    while(hull.length>limit){
+      const a=hull[hull.length-2],b=hull[hull.length-1]
+      if((b.x-a.x)*(point.y-a.y)>(b.y-a.y)*(point.x-a.x))break
+      hull.pop()
+    }
+    hull.push(point)
+  }
+  for(const point of projected)append(point,1)
+  const lower=hull.length
+  for(let i=projected.length-2;i>=0;i--)append(projected[i],lower)
+  hull.pop()
+  return hull
 }
 function ellipsoid(parts,color,x,y,z,rx,ry,rz,roll=0,pitch=0){
   parts.push({color,x,y,z,rx,ry,rz,roll,pitch})
@@ -49,30 +59,30 @@ function drawMesh(ctx,project,position,yaw,parts){
     const r=Math.cos(part.roll),s=Math.sin(part.roll)
     const c=Math.cos(part.pitch),t=Math.sin(part.pitch)
     const center=project(position.x,position.z,position.y+part.y)
-    const {points,faces}=Math.max(part.rx,part.ry,part.rz)*center.s>18?fullSphere:smallSphere
-    const projection=points.map(([vx,vy,vz])=>{
+    const points=Math.max(part.rx,part.ry,part.rz)*center.s>18?fullSphere:smallSphere
+    const projection=[]
+    let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity,depth=Infinity
+    for(const [vx,vy,vz] of points){
       const x=vx*part.rx,baseY=vy*part.ry,baseZ=vz*part.rz
       const y=baseY*c-baseZ*t,z=baseY*t+baseZ*c+part.z
       const turnedX=x*r-y*s+part.x,turnedY=x*s+y*r+part.y
-      return project(position.x+turnedX*cos+z*sin,position.z+z*cos-turnedX*sin,position.y+turnedY)
-    })
-    const shaded=softMaterial(ctx,part.color,projection)
-    for(const indices of faces){
-      const polygon=indices.map(index=>projection[index])
-      let area=0
-      for(let i=0;i<polygon.length;i++){
-        const a=polygon[i],b=polygon[(i+1)%polygon.length]
-        area+=a.x*b.y-b.x*a.y
-      }
-      if(area<=.03)continue
-      visible.push({polygon,depth:polygon.reduce((sum,p)=>sum+p.depth,0)/4,color:shaded})
+      const q=project(position.x+turnedX*cos+z*sin,position.z+z*cos-turnedX*sin,position.y+turnedY)
+      projection.push(q)
+      left=Math.min(left,q.x);right=Math.max(right,q.x)
+      top=Math.min(top,q.y);bottom=Math.max(bottom,q.y)
+      depth=Math.min(depth,q.depth)
     }
+    const outline=silhouette(projection)
+    if(outline.length>2)visible.push({outline,depth,color:part.color,left,right,top,bottom})
   }
   visible.sort((a,b)=>b.depth-a.depth)
-  for(const {polygon,color} of visible){
-    ctx.fillStyle=color;ctx.strokeStyle=color;ctx.lineWidth=.7
-    ctx.beginPath();ctx.moveTo(polygon[0].x,polygon[0].y)
-    for(let i=1;i<polygon.length;i++)ctx.lineTo(polygon[i].x,polygon[i].y)
+  ctx.lineWidth=.7
+  for(const part of visible){
+    const {outline,color}=part
+    const shading=softMaterial(ctx,color,part)
+    ctx.fillStyle=shading;ctx.strokeStyle=shading
+    ctx.beginPath();ctx.moveTo(outline[0].x,outline[0].y)
+    for(let i=1;i<outline.length;i++) ctx.lineTo(outline[i].x,outline[i].y)
     ctx.closePath();ctx.fill();ctx.stroke()
   }
 }
