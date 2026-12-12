@@ -1,6 +1,6 @@
-import {drawHeroModel,drawBossModel} from './actors.js?v=20'
-import {abilities, regions} from './world.js?v=9'
-import {gatesOpen, floorBelow, canInspect, recoveryTime, pickupDuration} from './engine.js?v=20'
+import {drawHeroModel,drawBossModel} from './actors.js?v=21'
+import {abilities, regions} from './world.js?v=21'
+import {gatesOpen, floorBelow, canInspect, recoveryTime, pickupDuration} from './engine.js?v=21'
 
 export function makeView(canvas){
   const ctx=canvas.getContext('2d',{alpha:false})
@@ -221,6 +221,71 @@ export function makeView(canvas){
     ctx.restore()
   }
 
+  function bossAttack(b){
+    const effect=b.attackEffect
+    const dx=Math.sin(b.attackYaw),dz=Math.cos(b.attackYaw)
+    function trace(points,color,width){
+      ctx.strokeStyle=color
+      ctx.lineWidth=width
+      ctx.beginPath()
+      points.forEach((point,i)=>i?ctx.lineTo(point.x,point.y):ctx.moveTo(point.x,point.y))
+      ctx.stroke()
+    }
+    if(!effect){
+      if(b.state==='aim'&&b.patternType==='lightning'){
+        const q=project(b.target.x,b.target.z,92+b.poseProgress*32)
+        trace([{x:q.x-8,y:q.y-12},{x:q.x+3,y:q.y-6},{x:q.x-3,y:q.y+3},{x:q.x+8,y:q.y+8}],'#fff1a3',2)
+      }
+      return
+    }
+    switch(b.patternType){
+      case 'roll':{
+        const q=project(effect.x-dx*28,effect.z-dz*28,9)
+        oval(q.x,q.y,effect.radius*q.s,9*q.s,'#e8dab0aa')
+        break
+      }
+      case 'crescent':{
+        const points=Array.from({length:19},(_,i)=>{
+          const f=i/9-1,side=effect.width*f,back=effect.depth*f*f
+          return project(effect.x+dz*side-dx*back,effect.z-dx*side-dz*back,27+18*(1-f*f))
+        })
+        trace(points,'#d6b8fff2',9)
+        trace(points,'#fff6ff',3)
+        break
+      }
+      case 'sweep':{
+        const points=Array.from({length:21},(_,i)=>{
+          const a=b.attackYaw+effect.angle*(i/10-1)
+          return project(effect.x+Math.sin(a)*effect.radius,effect.z+Math.cos(a)*effect.radius,24)
+        })
+        trace(points,'#ffd7a7e8',8)
+        trace(points,'#fff4dd',3)
+        break
+      }
+      case 'lightning':{
+        const q=project(effect.x,effect.z,0)
+        const top=project(effect.x,effect.z,245)
+        const points=[top,{x:q.x-21*q.s,y:q.y-120*q.s},{x:q.x+13*q.s,y:q.y-91*q.s},{x:q.x-9*q.s,y:q.y-42*q.s},q]
+        trace(points,'#ffcf70',10)
+        trace(points,'#fff8d6',4)
+        for(let i=0;i<6;i++){
+          const a=i*Math.PI/3
+          trace([q,project(effect.x+Math.sin(a)*effect.radius,effect.z+Math.cos(a)*effect.radius,13)],'#fff3aa',2)
+        }
+        break
+      }
+      case 'shockwave':{
+        const points=Array.from({length:33},(_,i)=>{
+          const a=i*Math.PI/16
+          return project(effect.x+Math.sin(a)*effect.radius,effect.z+Math.cos(a)*effect.radius,24)
+        })
+        trace(points,'#f2ceffa8',11)
+        trace(points,'#fff4ff',3)
+        break
+      }
+    }
+  }
+
   function warden(run,b,time){
     const p=project(b.x,b.z,b.y)
     contactShadow(run,b.x,b.z,b.y,49)
@@ -276,7 +341,7 @@ export function makeView(canvas){
     const count=run.players.length
     const center={x:mid.x/count,z:mid.z/count}
     const spread=Math.max(...run.players.map(p=>Math.hypot(p.x-center.x,p.z-center.z)))
-    const boss=run.boss?.health&&center.z>2010?run.boss:null
+    const boss=run.boss?.health&&center.z>=1920?run.boss:null
     const bearing=boss?{x:(center.x*2+boss.x)/3,z:(center.z*3+boss.z)/4}:center
     const targetX=bearing.x*.87
     const targetZ=bearing.z-(boss?120:93)
@@ -392,7 +457,11 @@ export function makeView(canvas){
         {x:q.x-4*q.s,y:q.y-57*q.s},{x:q.x+17*q.s,y:q.y-58*q.s},{x:q.x-7*q.s,y:q.y}], '#fff2aacc')
     }))
     const b=run.boss
-    if(b?.health)add(b.z,()=>warden(run,b,time))
+    if(b?.health){
+      const effect=b.attackEffect??b.target
+      if(effect)add(effect.z,()=>bossAttack(b),effect.x)
+      add(b.z,()=>warden(run,b,time),b.x)
+    }
     for(const enemy of run.enemies){
       if(enemy.health<=0)continue
       add(enemy.z,()=>drawEnemy(run,enemy,time))

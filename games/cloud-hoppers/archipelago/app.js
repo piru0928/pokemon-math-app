@@ -1,8 +1,8 @@
 import {solves} from './riddles.js?v=9'
 import {createLink} from './link.js?v=9'
-import {abilities, heroes, regions, stages, secretStages} from './world.js?v=9'
-import {createRun, advance, partyChange, runSave, gatesOpen, canHelp, canInspect, canRiddle, pickupDuration} from './engine.js?v=20'
-import {makeView} from './view.js?v=20'
+import {abilities, heroes, regions, stages, secretStages} from './world.js?v=21'
+import {createRun, advance, partyChange, runSave, gatesOpen, canHelp, canInspect, canRiddle, pickupDuration} from './engine.js?v=21'
+import {makeView} from './view.js?v=21'
 import {playMusic, pauseMusic, playEffect, soundEnabled, toggleSound, unlockSound, playNote, playTitleMusic, playDeparture, playMapMusic, playBossMusic, getVolume, setVolume} from './sound.js?v=13'
 
 const $=id=>document.getElementById(id)
@@ -595,7 +595,7 @@ function pausePanel(){
 }
 function stageMusic(){
   if(!run||run.finished)return
-  if(run.boss?.health&&gatesOpen(run)&&run.players.some(p=>p.z>2020))playBossMusic()
+  if(run.boss?.health&&gatesOpen(run)&&run.players.some(p=>p.z>=1920))playBossMusic()
   else playMusic(run.stage.region)
 }
 

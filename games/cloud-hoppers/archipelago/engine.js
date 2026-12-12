@@ -1,4 +1,4 @@
-import {abilities, heroes, makeMap, wardens, stages} from './world.js?v=9'
+import {abilities, heroes, makeMap, wardens, stages} from './world.js?v=21'
 
 const length = (x,z)=>Math.hypot(x,z)
 const distance = (a,b)=>length(a.x-b.x,a.z-b.z)
@@ -24,7 +24,7 @@ function heroAt(index, origin, stage, power){
 
 function bossAt(key, partySize){
   const type=wardens[key]
-  return {key,...type,x:0,z:2290,y:0,health:type.hp+Math.max(0,partySize-1),clock:0,state:'rest',cycle:-1,hitZones:[]}
+  return {key,...type,x:0,z:2290,y:0,health:type.hp+Math.max(0,partySize-1),state:'rest',phaseTime:0,cooldown:0,attackYaw:Math.PI}
 }
 
 export function createRun(stage, selections, settings, resume, emit){
@@ -46,7 +46,7 @@ export function createRun(stage, selections, settings, resume, emit){
   if(stage.hiddenBoss){
     const boss=run.boss
     boss.name=stage.bossTitle;boss.hp+=2+Math.floor(stage.bossRank/2);boss.health+=2+Math.floor(stage.bossRank/2)
-    boss.period=Math.max(3.05,boss.period-stage.bossRank*.11);boss.secretRank=stage.bossRank
+    boss.attackInterval=Math.max(boss.windup+boss.activeTime+.85,boss.attackInterval-stage.bossRank*.1)
     boss.color=['#675383','#ac5974','#6689b8','#8454a3','#627462','#9d434a','#515cc4','#8a4a9f','#48346b','#398494','#677c3f'][stage.bossRank]
   }
   if(resume){
@@ -137,46 +137,104 @@ function fire(run,p,held){
   run.emit('wind',charged?'かぜを ためて放った！':'')
 }
 
-function bossHitZones(boss,lead,cycle){
-  const target={x:lead.x,z:lead.z}
-  switch(boss.key){
-    case 'wood':return [{x:boss.x,z:2210,r:105,line:true}]
-    case 'moth':return [{x:target.x-100,z:target.z-35,r:81},{x:target.x+105,z:target.z+70,r:91}]
-    case 'crab':return [{x:boss.x-134,z:boss.z-60,r:135},{x:boss.x+153,z:boss.z-75,r:102}]
-    case 'owl':return [{...target,r:105},{x:-target.x,z:target.z+150,r:cycle%2?125:84}]
-    default:return [{...target,r:116},{x:target.x-170,z:target.z,r:96},{x:target.x+170,z:target.z,r:96}]
+function bossPoint(b,forward){
+  return {x:b.origin.x+Math.sin(b.attackYaw)*forward,z:b.origin.z+Math.cos(b.attackYaw)*forward}
+}
+
+const bossPatterns={
+  roll(b,t){
+    const range=b.attackRange
+    const point=bossPoint(b,range.length*t)
+    b.x=bound(point.x,-365,365)
+    b.z=bound(point.z,1975,2550)
+    const trail={x:b.x,z:b.z,radius:range.radius}
+    b.attackEffect=trail
+    return p=>distance(p,trail)<=range.radius
+  },
+  crescent(b,t){
+    const {length,width,depth}=b.attackRange
+    const point=bossPoint(b,35+length*t)
+    const halfWidth=width*(.47+.53*t)
+    b.attackEffect={...point,width:halfWidth,depth}
+    const dx=Math.sin(b.attackYaw),dz=Math.cos(b.attackYaw)
+    return p=>{
+      const x=p.x-point.x,z=p.z-point.z
+      const side=x*dz-z*dx
+      const forward=x*dx+z*dz
+      return Math.abs(side)<=halfWidth&&Math.abs(forward+depth*(side/halfWidth)**2)<=depth
+    }
+  },
+  sweep(b,t){
+    const {radius,angle}=b.attackRange
+    const active=t>.17&&t<.92
+    b.attackEffect=active?{...b.origin,radius,angle}:null
+    const dx=Math.sin(b.attackYaw),dz=Math.cos(b.attackYaw)
+    return p=>{
+      const x=p.x-b.origin.x,z=p.z-b.origin.z
+      return active&&Math.hypot(x,z)<=radius&&Math.abs(Math.atan2(x*dz-z*dx,x*dx+z*dz))<=angle
+    }
+  },
+  lightning(b,t){
+    const active=t>=.18&&t<=.76
+    b.attackEffect=active?{...b.target,radius:b.attackRange.radius}:null
+    return p=>active&&distance(p,b.target)<=b.attackRange.radius
+  },
+  shockwave(b,t){
+    const {radius,width}=b.attackRange
+    const wave=radius*t
+    b.attackEffect={...b.origin,radius:wave,width}
+    return p=>Math.abs(distance(p,b.origin)-wave)<=width
   }
 }
 
 function advanceBoss(run,dt){
   const b=run.boss
-  if(!b?.health||!gatesOpen(run)||!run.players.some(p=>p.z>2020))return
-  b.clock+=dt
-  const period=b.period*(run.settings.easy?1.2:1)*(b.health<=b.hp/2?.88:1)
-  const cycle=Math.floor(b.clock/period)
-  const phase=(b.clock/period)%1
-  if(cycle!==b.cycle){
-    b.cycle=cycle
-    const candidate=run.players[cycle%run.players.length]
-    b.attackYaw=Math.atan2(candidate.x-b.x,candidate.z-b.z)
-    b.hitZones=bossHitZones(b,candidate,cycle)
-    if(b.secretRank!==undefined&&cycle%2===1){
-      const angle=b.secretRank*Math.PI*.47+cycle
-      b.hitZones.push({x:candidate.x+Math.cos(angle)*118,z:candidate.z+Math.sin(angle)*118,r:65+b.secretRank*2})
+  if(!b?.health||!gatesOpen(run))return
+  const contenders=run.players.filter(p=>p.hp>0&&!p.down&&!p.recovering&&p.z>=1920)
+  if(b.state==='rest'&&!contenders.length)return
+  b.cooldown=Math.max(0,b.cooldown-dt)
+  if(b.state==='rest'||b.state==='open'){
+    if(b.patternType==='roll'&&b.returnFrom){
+      b.phaseTime=Math.min(.6,b.phaseTime+dt)
+      const t=b.phaseTime/.6
+      b.x=b.returnFrom.x+(b.origin.x-b.returnFrom.x)*t
+      b.z=b.returnFrom.z+(b.origin.z-b.returnFrom.z)*t
+      if(t===1)b.returnFrom=null
     }
+    b.state='open'
+    if(b.cooldown>0||b.returnFrom)return
+    const target=contenders.reduce((closest,p)=>!closest||distance(p,b)<distance(closest,b)?p:closest,null)
+    if(!target||distance(target,b)>b.triggerDistance)return
+    b.origin={x:b.x,z:b.z}
+    b.target={x:target.x,z:target.z}
+    if(distance(target,b)>1)b.attackYaw=Math.atan2(target.x-b.x,target.z-b.z)
+    b.cooldown=Math.max(b.windup+b.activeTime+.65,b.attackInterval*(run.settings.easy?1.2:1)*(b.health<=b.hp/2?.88:1))
+    b.state='aim';b.phaseTime=0;b.poseProgress=0;b.struck=new Set()
     run.emit('warn',b.name+' が身がまえた！')
+    return
   }
-  b.state=phase<.32?'aim':phase<.53?'attack':'open'
-  b.poseProgress=b.state==='aim'?phase/.32:b.state==='attack'?(phase-.32)/.21:0
-  b.x=b.key==='wood'?Math.sin(b.clock*1.4)*61:b.key==='crab'?Math.sin(b.clock*2)*115:Math.sin(b.clock*.85)*138
-  b.z=b.key==='wood'&&b.state==='attack'?2280-Math.sin((phase-.32)/.21*Math.PI)*120:2310
-  b.y=['moth','owl'].includes(b.key)&&b.state!=='open'?(b.key==='owl'?105:67):0
-  if(b.state==='attack'){
-    for(const p of run.players){
-      if(p.y>61)continue
-      if(b.hitZones.some(w=>w.line?Math.abs(p.x-w.x)<w.r&&Math.abs(p.z-w.z)<236:distance(p,w)<w.r))hurt(run,p,b)
-    }
+  b.phaseTime+=dt
+  if(b.state==='aim'){
+    b.poseProgress=Math.min(1,b.phaseTime/b.windup)
+    if(b.poseProgress<1)return
+    b.state='attack';b.phaseTime=0
   }
+  const t=b.poseProgress=Math.min(1,b.phaseTime/b.activeTime)
+  const hits=bossPatterns[b.patternType](b,t)
+  for(const p of contenders){
+    if(p.y>b.attackRange.height||b.struck.has(p)||!hits(p))continue
+    b.struck.add(p)
+    hurt(run,p,b)
+  }
+  if(t<1)return
+  if(b.patternType==='roll')b.returnFrom={x:b.x,z:b.z}
+  b.state='open';b.phaseTime=0;b.poseProgress=0;b.attackEffect=null
+}
+
+function bossElevation(b){
+  const height=b.patternType==='lightning'?105:b.patternType==='crescent'?67:0
+  if(b.state==='aim')return height*Math.min(1,b.poseProgress*2.5)
+  return b.state==='attack'?height:0
 }
 
 function hurt(run,p,origin){
@@ -527,6 +585,10 @@ export function advance(run,inputs,dt){
   if(run.finished||run.pause||run.pickup)return
   run.time+=dt
   advanceBoss(run,dt)
+  if(run.boss){
+    const height=bossElevation(run.boss)
+    run.boss.y=Math.max(height,run.boss.y-260*dt)
+  }
   for(const [i,player] of run.players.entries()){
     if(run.pause||run.pickup)break
     advanceHero(run,player,i,inputs[i],dt)

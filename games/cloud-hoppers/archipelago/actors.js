@@ -161,42 +161,48 @@ export function drawHeroModel(ctx,project,p,y,time,index,lessMotion,celebration,
 export function drawBossModel(ctx,project,b,time,lessMotion){
   const parts=[]
   const motion=lessMotion?.28:1
-  const preparing=b.state==='aim',launch=b.state==='attack',open=b.state==='open'
-  const beat=Math.sin(time*(launch?18:7))*motion
-  const windup=preparing?(b.poseProgress??0)**.65:0
-  const strike=launch?Math.sin(Math.PI*Math.min(1,(b.poseProgress??0)*1.22))**.65:0
-  const yaw=(b.attackYaw??Math.PI)+(windup*-.28+strike*.2)*motion+(open?-.2:beat*.16)
-  const thrust=(strike*(b.shape==='log'?17:55)-windup*14)*motion
-  const position={x:b.x+Math.sin(yaw)*thrust,z:b.z+Math.cos(yaw)*thrust,y:b.y}
-  const scaleX=1+(strike*.19-windup*.09)*motion
-  const scaleY=1+(windup*.23-strike*.13)*motion
-  const scaleZ=1+(strike*.24-windup*.12)*motion
+  const preparing=b.state==='aim',launch=b.state==='attack'
+  const progress=b.poseProgress??0
+  const windup=preparing?progress**.65:0
+  const strike=launch?Math.sin(Math.PI*progress):0
+  const yaw=b.attackYaw??Math.PI
+  const wingBeat=Math.sin(time*(launch?21:12))*motion
+  const lantern=b.shape==='lantern'
+  const scaleX=lantern?1+(strike*.28-windup*.32)*motion:1
+  const scaleY=lantern?1+(strike*.21-windup*.27)*motion:1
+  const scaleZ=scaleX
   const shell=b.color, accent=b.accent
   let eyeY=44,eyeZ=30
   const part=(color,x,y,z,rx,ry,rz,roll=0,pitch=0)=>ellipsoid(parts,color,
-    x*scaleX,y*scaleY,z*scaleZ,rx*scaleX,ry*scaleY,rz*scaleZ,roll,pitch+(windup*.24-strike*.31)*motion)
+    x*scaleX,y*scaleY,z*scaleZ,rx*scaleX,ry*scaleY,rz*scaleZ,roll,pitch)
   switch(b.shape){
     case 'log':
-      part(shell,0,40,0,46,launch?38:42,40,launch?time*11:preparing?-.28:0)
-      part('#e8af76',0,42,29,33,32,10)
-      part('#bb854d',0,42,37,25,24,3)
-      part('#f0c887',0,42,39,19,18,3)
-      for(const side of [-1,1]){
-        const roll=launch?time*11:preparing?-.28:0
-        const leafX=side*24*Math.cos(roll)-39*Math.sin(roll)
-        const leafY=40+side*24*Math.sin(roll)+39*Math.cos(roll)
-        part(accent,leafX,leafY+beat*4,0,10,17,8,side*.63+roll)
-        part('#765740',side*26,9,0,12,11,16,side*.25)
+      const roll=(launch?progress*TAU*2:-windup*.35)*motion
+      const rollingPart=(color,x,y,z,rx,ry,rz,tilt=0)=>{
+        const dy=y-40
+        part(color,x,40+dy*Math.cos(roll)-z*Math.sin(roll),dy*Math.sin(roll)+z*Math.cos(roll),rx,ry,rz,tilt,roll)
       }
-      eyeZ=42
-      break
+      rollingPart(shell,0,40,0,46,launch?38:42,40)
+      rollingPart('#e8af76',0,42,29,33,32,10)
+      rollingPart('#bb854d',0,42,37,25,24,3)
+      rollingPart('#f0c887',0,42,39,19,18,3)
+      for(const side of [-1,1]){
+        rollingPart(accent,side*24,79,0,10,17,8,side*.63)
+        rollingPart('#765740',side*26,9,0,12,11,16,side*.25)
+      }
+      for(const side of [-1,1]){
+        rollingPart('#29263e',side*12,eyeY,42,4.6,6.7,3.2)
+        rollingPart('#fff8e1',side*12-1,eyeY+2,44.6,1.35,1.5,1)
+      }
+      drawMesh(ctx,project,b,yaw,parts)
+      return
     case 'moth':
       part('#67528c',0,43,0,18,36,21)
       for(const side of [-1,1]){
-        const flap=beat*(launch?.65:.3)
-        part(shell,side*34,47+beat*8,0,30,26,8,side*(.47+flap),flap)
-        part(accent,side*46,48+beat*10,5,15,12,4,side*(.36+flap))
-        part('#6a5194',side*45,47+beat*10,8,6,6,3)
+        const flap=wingBeat*(launch?.65:.3)
+        part(shell,side*34,47+wingBeat*8,0,30,26,8,side*(.47+flap),flap)
+        part(accent,side*46,48+wingBeat*10,5,15,12,4,side*(.36+flap))
+        part('#6a5194',side*45,47+wingBeat*10,8,6,6,3)
         part(accent,side*11,79,7,4,13,4,side*.55)
       }
       eyeY=61;eyeZ=18
@@ -205,7 +211,7 @@ export function drawBossModel(ctx,project,b,time,lessMotion){
       part(shell,0,31,0,42,28,36)
       part(accent,0,43,8,38,13,28)
       for(const side of [-1,1]){
-        for(let i=0;i<3;i++)part(shell,side*(29+i*4),11,-17+i*15,14,5,5,side*(-.3+beat*.33))
+        for(let i=0;i<3;i++)part(shell,side*(29+i*4),11,-17+i*15,14,5,5,side*(-.3+windup*.14-strike*.2))
         const lift=5+(windup*41-strike*12)*motion
         const reach=(strike*42-windup*13)*motion
         const swing=side*(.45+windup*.66-strike*.57)
@@ -219,8 +225,8 @@ export function drawBossModel(ctx,project,b,time,lessMotion){
     case 'owl':
       part(shell,0,41,0,34,41,30)
       for(const side of [-1,1]){
-        const wing=beat*(launch?16:9)
-        part(shell,side*34,38+wing,0,13,29,11,side*(.43+beat*.45))
+        const wing=(wingBeat*(preparing?15:7)+strike*13)*motion
+        part(shell,side*34,38+wing,0,13,29,11,side*(.43+wingBeat*.45))
         part(accent,side*37,29+wing,3,10,15,7,side*.4)
         part('#f1e8dc',side*13,60,20,14,16,10)
         part(shell,side*19,80,0,7,14,6,side*.4)
@@ -232,8 +238,8 @@ export function drawBossModel(ctx,project,b,time,lessMotion){
       part(shell,0,39,0,36,38,31)
       part('#65486d',0,74,0,39,8,33)
       part('#65486d',0,9,0,40,10,33)
-      part(accent,0,43,22,(launch?21:16)+beat*3,26,12)
-      part('#fff2bc',0,45,31,8+beat*2,18,4)
+      part(accent,0,43,22,16+strike*10-windup*6,26,12)
+      part('#fff2bc',0,45,31,8+strike*4-windup*3,18,4)
       eyeY=51;eyeZ=34
   }
   eyeZ+=3
@@ -241,5 +247,5 @@ export function drawBossModel(ctx,project,b,time,lessMotion){
     part('#29263e',side*12,eyeY,eyeZ,4.6,preparing?2.6:6.7,3.2,side*(preparing?-.5:.05))
     part('#fff8e1',side*12-1,eyeY+2,eyeZ+2.6,1.35,1.5,1)
   }
-  drawMesh(ctx,project,position,yaw,parts)
+  drawMesh(ctx,project,b,yaw,parts)
 }

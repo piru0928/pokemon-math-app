@@ -54,11 +54,11 @@ export const trials = [
 ]
 
 export const wardens = {
-  wood:{name:'きの ゴロン',color:'#a36f4e',accent:'#a5e378',hp:5,shape:'log',period:5.0},
-  moth:{name:'ミカヅキガ',color:'#9277cd',accent:'#e9cbff',hp:6,shape:'moth',period:4.6},
-  crab:{name:'よろいのカニ',color:'#cf6357',accent:'#ffc59a',hp:7,shape:'crab',period:4.2},
-  owl:{name:'かみなり フクロウ',color:'#6682c8',accent:'#fff0a5',hp:8,shape:'owl',period:4.1},
-  lantern:{name:'かぜくい ランタン',color:'#8a4a9f',accent:'#ffc878',hp:10,shape:'lantern',period:3.9}
+  wood:{name:'きの ゴロン',color:'#a36f4e',accent:'#a5e378',hp:5,shape:'log',attackInterval:5,triggerDistance:325,patternType:'roll',windup:.92,activeTime:.68,attackRange:{length:290,radius:54,height:66}},
+  moth:{name:'ミカヅキガ',color:'#9277cd',accent:'#e9cbff',hp:6,shape:'moth',attackInterval:4.5,triggerDistance:440,patternType:'crescent',windup:.74,activeTime:1.08,attackRange:{length:470,width:107,depth:27,height:70}},
+  crab:{name:'よろいのカニ',color:'#cf6357',accent:'#ffc59a',hp:7,shape:'crab',attackInterval:3.55,triggerDistance:235,patternType:'sweep',windup:1.13,activeTime:.46,attackRange:{radius:218,angle:1.12,height:62}},
+  owl:{name:'かみなり フクロウ',color:'#6682c8',accent:'#fff0a5',hp:8,shape:'owl',attackInterval:4.85,triggerDistance:425,patternType:'lightning',windup:1.34,activeTime:.42,attackRange:{radius:83,height:240}},
+  lantern:{name:'かぜくい ランタン',color:'#8a4a9f',accent:'#ffc878',hp:10,shape:'lantern',attackInterval:3.95,triggerDistance:245,patternType:'shockwave',windup:.83,activeTime:.76,attackRange:{radius:252,width:23,height:42}}
 }
 
 const tile = (x,z,w,d,h=0) => ({x,z,w,d,h})
