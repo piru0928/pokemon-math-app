@@ -96,12 +96,26 @@ function windingCourse(turns){
     {x:0,z:1680},{x:0,z:1970},{x:0,z:2480}
   ]
   const platforms=[tile(0,-125,360,410)]
+  const bridge=tile(second,879,width,257,118)
+  const moving=tile(first,555,132,82,30)
+  moving.motion={x:first,z:555,h:30,side:43,lift:24}
+  const branchX=third+(third>0?-1:1)*174
+  const key={x:branchX,z:1380,h:278}
+  const fan={x:first,z:772,h:146}
+  const turbine={x:second,z:840,h:146}
+  const updraft={x:third,z:1354,h:184,r:68}
+  const seal={x:0,z:1865,h:26}
+
   for(let i=1;i<nodes.length-1;i++){
     const from=nodes[i-1],to=nodes[i]
-    const h=[0,0,0,26,52,78,104,78,52,26][i]
+    const h=[0,0,0,26,146,118,184,184,78,26][i]
     if(from.z===to.z){
       platforms.push(tile((from.x+to.x)/2,to.z-width/2,Math.abs(to.x-from.x)+width,width,h))
-    }else{
+    }else if(i===3){
+      platforms.push(tile(first,464,width,26,0),moving)
+    }else if(i===7){
+      platforms.push(tile(third,1324,width,72,184),tile(branchX,1324,122,118,278))
+    }else if(i!==5){
       const start=i===1?285:from.z+width/2
       const end=to.z+(i===9?-50:-width/2)
       platforms.push(tile(to.x,start,width,end-start,h))
@@ -109,14 +123,18 @@ function windingCourse(turns){
   }
   // Keep the final plaza at ground height for the checkpoints and boss arenas.
   platforms.push(tile(0,1920,850,690))
-  return {platforms,nodes}
+  return {platforms,nodes,devices:{bridge,key,fan,turbine,updraft,seal,movingX:first}}
 }
 
 function placeOnCourse(point,platforms){
   if(!point||point.z>=1920)return point
-  const candidates=platforms.filter(p=>point.z>=p.z&&point.z<=p.z+p.d)
+  const safe=platforms.filter(p=>!p.motion&&p.h!==278)
+  const nearest=(p)=>Math.max(p.z+12,Math.min(p.z+p.d-12,point.z))
+  const distance=(p)=>Math.hypot(p.x-point.x,(nearest(p)-point.z)*4)
+  const candidates=safe.filter(p=>point.z>=p.z&&point.z<=p.z+p.d)
   const plate=candidates.reduce((best,p)=>!best||Math.abs(p.x-point.x)<Math.abs(best.x-point.x)?p:best,null)
-  if(!plate)return point
+  const landing=plate??safe.reduce((best,p)=>distance(p)<distance(best)?p:best)
+  if(!plate)return placeOnCourse({...point,x:landing.x,z:nearest(landing)},[landing])
   const room=Math.min(plate.w/2-38,plate.d<=188?plate.w/2-38:55)
   return {...point,x:Math.max(plate.x-room,Math.min(plate.x+room,point.x)),h:plate.h}
 }
@@ -124,7 +142,7 @@ function placeOnCourse(point,platforms){
 export function makeMap(stage) {
   const sailCourse=stage.slalom ? [tile(0,2430,400,230,40),tile(-210,2785,250,185,95),
     tile(170,3095,290,175,110),tile(0,3410,440,410,30)] : []
-  const riddle=riddles[stage.id]?{...riddles[stage.id],x:0,z:820,h:0}:null
+  const riddle=Boolean(riddles[stage.id])
   const walking=Boolean(riddle||stage.hiddenBoss||stage.optional)
   const course=!stage.trial&&!stage.hiddenBoss&&courseTurns[stage.route]?windingCourse(courseTurns[stage.route]):null
   const platforms=course?.platforms??(walking?[tile(0,1720,850,935)]:stage.trial&&!stage.slalom
@@ -151,13 +169,13 @@ export function makeMap(stage) {
   const friend = walking?{x:[-260,215,-215,270,248,-227,218,-245][stages.indexOf(stage)]??-220,z:1520,h:0}:{x:alternate.x+35,z:alternate.z+120,h:alternate.h}
   return {
     platforms,start,bells:bells.map(place),glow:glow.map(place),hazards:hazards.map(place),currents,
-    friend:place(friend),riddle:place(riddle),walkable:walking||Boolean(course),course:course?.nodes,
+    friend:place(friend),devices:course?.devices,walkable:walking&&!course,course:course?.nodes,
     cameraRoute:stage.slalom?[start,{x:0,z:900},{x:-185,z:1370},{x:172,z:1610},
       {x:0,z:2510},{x:-210,z:2850},{x:170,z:3170},{x:0,z:3730}]:[start,{x:0,z:target}],
     delivery:stage.delivery?{x:0,z:628,h:0,target:{x:0,z:1070,h:0}}:null,
     checkpoint:{x:0,z:1970},
-    gateH:course&&stage.route==='vault'?26:0,
-    gateZ:stage.slalom?3570:stage.trial&&!stage.slalom ? 1140 : stage.route==='vault' ? 1890 : 2160,
+    gateH:course?26:0,
+    gateZ:course?1865:stage.slalom?3570:stage.trial&&!stage.slalom ? 1140 : stage.route==='vault' ? 1890 : 2160,
     finish:stage.slalom?{x:0,z:3730,h:30}:stage.trial&&!stage.slalom ? {x:0,z:1290} : {x:0,z:2480},
     skillPost:stage.trial||stage.route==='relay'?null:place({x:135,z:535,h:0,kind:stage.ability}),
     formPost:['canopy','air','return'].includes(stage.route) ? place({x:-130,z:570,h:0,form:stage.route==='canopy'?'spring':'sail'}) : null,

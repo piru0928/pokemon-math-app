@@ -1,9 +1,8 @@
-import {solves} from './riddles.js?v=9'
 import {createLink} from './link.js?v=9'
-import {abilities, heroes, regions, stages, secretStages} from './world.js?v=24'
-import {createRun, advance, partyChange, runSave, gatesOpen, canHelp, canInspect, canRiddle, pickupDuration} from './engine.js?v=24'
-import {makeView} from './view.js?v=24'
-import {playMusic, pauseMusic, playEffect, soundEnabled, toggleSound, unlockSound, playNote, playTitleMusic, playDeparture, playMapMusic, playBossMusic, getVolume, setVolume} from './sound.js?v=13'
+import {abilities, heroes, regions, stages, secretStages} from './world.js?v=25'
+import {createRun, advance, partyChange, runSave, gatesOpen, canHelp, canInspect, pickupDuration} from './engine.js?v=25'
+import {makeView} from './view.js?v=25'
+import {playMusic, pauseMusic, playEffect, soundEnabled, toggleSound, unlockSound, playTitleMusic, playDeparture, playMapMusic, playBossMusic, getVolume, setVolume} from './sound.js?v=13'
 
 const $=id=>document.getElementById(id)
 const storageKey='popo-archipelago-v1'
@@ -12,12 +11,14 @@ const defaults=()=>({
   easy:false,lessMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,
   party:[0],flip:[false,false,false],resume:null
 })
-let save=defaults()
-try{
-  const stored=JSON.parse(localStorage.getItem(storageKey))
-  if(stored)save={...save,...stored}
-}catch{}
-const persist=()=>{try{localStorage.setItem(storageKey,JSON.stringify(save))}catch{}}
+// Keep existing saves in data 1, at their original storage key.
+const slotKey=(slot)=>slot===1?storageKey:storageKey+'-slot-'+slot
+let activeSlot=1
+function readSlot(slot){
+  try{return JSON.parse(localStorage.getItem(slotKey(slot)))}catch{return null}
+}
+let save={...defaults(),...readSlot(activeSlot)}
+const persist=()=>{try{localStorage.setItem(slotKey(activeSlot),JSON.stringify(save))}catch{}}
 
 const view=makeView($('scene'))
 let run=null,tab='map',notice=0,previous=0,lastHud='',finishAt=0,mapSelected=null,mapSpot=null
@@ -61,7 +62,10 @@ function goTown(){
   pauseMusic();run=null;clearInput();tab='map'
   show('town');renderTown();playMapMusic()
 }
-$('begin').onclick=()=>{
+function chooseSlot(slot){
+  activeSlot=slot;save={...defaults(),...readSlot(slot)}
+  mapSelected=null;mapSpot=null
+  persist();$('saves').close()
   $('begin').disabled=true
   $('title').classList.add('departing')
   pauseMusic()
@@ -70,6 +74,28 @@ $('begin').onclick=()=>{
     goTown();$('title').classList.remove('departing');$('begin').disabled=false
   },save.lessMotion?120:570)
 }
+function renderSlots(){
+  $('save-slots').replaceChildren(...[1,2,3].map(slot=>{
+    const data=readSlot(slot)
+    const stage=[...stages,...secretStages].find(item=>item.id===(data?.resume?.id??data?.lastStage))
+    const row=node('div','','save-slot')
+    const select=button('',()=>chooseSlot(slot))
+    select.append(node('strong','データ'+slot),
+      node('span',data?'プレイ中 · '+(stage?.name??stages[0].name):'データなし · ステージ —'),
+      node('span','きらめき '+((data?.coins??0)+(data?.resume?.coins??0))))
+    const remove=button('さくじょ',()=>{
+      if(!confirm('本当に消しますか？'))return
+      try{localStorage.removeItem(slotKey(slot))}catch{return}
+      renderSlots()
+    })
+    remove.setAttribute('aria-label','データ'+slot+'を さくじょ')
+    remove.disabled=!data
+    row.append(select,remove)
+    return row
+  }))
+}
+$('begin').onclick=()=>{renderSlots();$('saves').showModal()}
+$('close-saves').onclick=()=>$('saves').close()
 $('pairing-title').append(connectPanel())
 $('to-title').onclick=()=>{show('title');playTitleMusic()}
 $('map-options').onclick=()=>{tab=tab==='map'?'settings':'map';renderTown()}
@@ -276,34 +302,6 @@ function showFeedback(text,seconds=2.75){
   $('feedback').textContent=text;notice=performance.now()+seconds*1000
 }
 
-function showRiddle(){
-  if(!run||run.pause||run.riddleSolved)return
-  const {riddle}=run.map
-  let picks=[]
-  run.pause=true;clearInput()
-  function render(missed=false){
-    const options=node('div','','riddle-options')
-    const sequence=node('p',picks.length?picks.map(i=>riddle.options[i]).join(' → '):'こたえを えらんでね')
-    sequence.setAttribute('role','status')
-    for(const [index,label] of riddle.options.entries()){
-      options.append(button(label,()=>{
-        if(riddle.sounds)playNote(riddle.sounds[index])
-        picks.push(index)
-        if(picks.length<riddle.answer.length){render();return}
-        if(solves(riddle,picks)){
-          run.riddleSolved=true;run.pause=false;$('overlay').hidden=true;clearInput()
-          changeSetting('resume',runSave(run))
-          playEffect('clear');showFeedback('せいかい！ とびらが ひらいたよ。')
-        }else{picks=[];playEffect('guard');render(true)}
-      }))
-    }
-    const back=button('やめる',()=>{run.pause=false;$('overlay').hidden=true;clearInput()})
-    dialog(riddle.title,node('p',riddle.prompt),sequence,options,
-      node('p',missed?'もういちど。 '+riddle.hint:''),button('ヒント',()=>render(true)),back)
-  }
-  render()
-}
-
 function pickupCutin(message,detail){
   const card=$('cutin')
   const icon=detail.icon??abilities[detail.item]?.icon??(detail.item==='sail'?'⛵':'↟')
@@ -314,11 +312,10 @@ function pickupCutin(message,detail){
   if(!save.lessMotion)card.animate([{opacity:0,transform:'translate(-50%, -18px) scale(.82)'},{opacity:1,transform:'translate(-50%, 0) scale(1)'}],{duration:240,easing:'ease-out'})
 }
 function onEvent(kind,message,detail){
-  if(kind==='riddle'){showRiddle();return}
-  playEffect(kind==='equip'?'change':kind)
+  if(kind!=='hint')playEffect(kind==='equip'||kind==='important'?'change':kind)
   if(run?.pickup&&detail?.player)pickupCutin(message,detail)
   else if(message)showFeedback(message)
-  if(kind==='save'&&run){changeSetting('resume',runSave(run))}
+  if((kind==='save'||kind==='coin'||kind==='equip')&&run){changeSetting('resume',runSave(run))}
   if((kind==='change'||kind==='equip')&&run){
     for(const p of run.players)if(p.power!=='breeze')save.trophies['ability-'+p.power]=abilities[p.power].name
     persist()
@@ -480,7 +477,6 @@ for(const type of ['pointerup','pointercancel','lostpointercapture']){
 function describeAction(i){
   const player=run.players[i]
   if(canHelp(run,player))return 'たすける'
-  if(canRiddle(run,player))return 'なぞを とく'
   if(canInspect(player,run.map.skillPost)&&player.power!==run.map.skillPost.kind)return 'しらべる'
   return 'わざ'
 }
@@ -529,7 +525,7 @@ function start(stage,resume){
   view.reset(run.players[0].x,run.players[0].z,save)
   finishAt=0;lastHud='';clearInput();show('play');window.scrollTo(0,0)
   $('overlay').hidden=true;$('cutin').hidden=true;$('view').dataset.party=save.party.length;renderPads();updateHud()
-  showFeedback(stage.id==='mill'&&!hasCleared('mill')?(save.buttons?'丸でうごく · ふわっで跳ぶ · わざで風':'なぞって あるく · タップで かぜ · ふわっで うく'):stage.intro??(stage.slalom?'帆でふたつの谷を渡り、空の光を6つ集めよう。':abilities[stage.ability].description),4)
+  showFeedback(stage.id==='mill'&&!hasCleared('mill')?(save.buttons?'丸でうごく · ふわっで跳ぶ · わざで風':'なぞって あるく · タップで かぜ · ふわっで うく'):run.map.devices?'ふわっで 谷を わたろう。風車と カギを さがしてね。':stage.intro??(stage.slalom?'帆でふたつの谷を渡り、空の光を6つ集めよう。':abilities[stage.ability].description),4)
   stageMusic()
   changeSetting('resume',runSave(run))
 }
@@ -538,7 +534,7 @@ function updateHud(){
   const hud=$('hud')
   const boss=run.boss
   const engaging=boss?.health&&run.players.some(player=>player.z>1980)
-  const trail=run.map.riddle&&!run.riddleSolved?'なぞを とこう':run.cargo&&!run.cargo.done?'荷物をはこぶ':!gatesOpen(run)?run.map.glow.length?'光 '+run.lights.size+'/'+run.map.glow.length:'仕掛け '+run.marks+'/'+run.map.bells.length:'✧ '+run.coins
+  const trail=run.map.devices&&!run.sealOpen?(run.windKey?'カギを もっている':'かぜの カギを さがそう'):run.cargo&&!run.cargo.done?'荷物をはこぶ':!gatesOpen(run)?run.map.glow.length?'光 '+run.lights.size+'/'+run.map.glow.length:'仕掛け '+run.marks+'/'+run.map.bells.length:'✧ '+run.coins
   const hearts=run.players.map((p,i)=>(i+1)+'P '+('♥'.repeat(Math.max(0,p.hp))||'＋')).join('　')
   const key=[run.stage.id,trail,hearts,Boolean(hostLink?.isOpen()),engaging?boss.name:'',engaging?boss.health:''].join('|')
   if(key!==lastHud){
@@ -621,7 +617,7 @@ function finish(){
   if(run.rescued)save.rescues[stage.id]=true
   if(stage.trial)save.trophies['ability-'+stage.ability]=abilities[stage.ability].name
   if(run.boss)save.trophies['boss-'+(stage.hiddenBoss?stage.id:run.boss.key)]=run.boss.name+'を やっつけた'
-  save.resume=null;persist()
+  save.lastStage=stage.id;save.resume=null;persist()
   const text=stage.id==='beacon'?'港に灯がともった。あらしの灯台のうら階段へ行けるよ。':
     newRecord?'あたらしい記録 '+formatTime(run.time):'タイム '+formatTime(run.time)
   const results=stage.optional||stage.hiddenBoss?'クリアの きろくを のこしたよ。':stage.trial?(first?'◇ 強化のしるし +2':'腕だめしの記録を保存したよ'):

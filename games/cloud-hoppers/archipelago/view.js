@@ -1,6 +1,6 @@
 import {drawHeroModel,drawBossModel} from './actors.js?v=23'
-import {abilities, regions} from './world.js?v=24'
-import {gatesOpen, floorBelow, canInspect, recoveryTime, pickupDuration} from './engine.js?v=24'
+import {abilities, regions} from './world.js?v=25'
+import {gatesOpen, floorBelow, canInspect, recoveryTime, pickupDuration} from './engine.js?v=25'
 
 // Follow the next stretch of the course rather than rotating under a held
 // screen-relative movement input. Look ahead through corners for a smooth turn.
@@ -386,7 +386,8 @@ export function makeView(canvas){
     const smoothing=run.settings.lessMotion?.035:.065
     const difference=Math.atan2(Math.sin(chosen-cameraYaw),Math.cos(chosen-cameraYaw))
     cameraYaw+=difference*smoothing
-    const pitch=run.settings.cameraHeight??.59
+    const high=Math.min(1,Math.max(0,(leader.y-115)/175))
+    const pitch=(run.settings.cameraHeight??.59)-high*.16
     cameraPitch+=(pitch-cameraPitch)*smoothing
     const followDistance=boss?145:125
     const targetX=center.x-Math.sin(cameraYaw)*followDistance
@@ -394,7 +395,7 @@ export function makeView(canvas){
     cameraX+=(targetX-cameraX)*.11
     cameraZ+=(targetZ-cameraZ)*.11
     cameraLift+=(leader.y-cameraLift)*.09
-    cameraZoom+=(Math.max(.62,1-spread/880-(boss?.12:0))-cameraZoom)*smoothing
+    cameraZoom+=(Math.max(.62,1-spread/880-(boss?.12:0)-high*.15)-cameraZoom)*smoothing
     const normalCamera=run.pickup?[cameraX,cameraZ,cameraYaw,cameraPitch,cameraZoom,cameraLift]:null
     if(run.pickup){
       const {player,elapsed}=run.pickup
@@ -443,17 +444,56 @@ export function makeView(canvas){
       }
       ctx.strokeStyle='#fff9cfb5';ctx.lineWidth=2;ctx.stroke()
     }
-    if(run.map.riddle){
-      const riddle=run.map.riddle
-      add(riddle.z,()=>{
-        const q=project(riddle.x,riddle.z,riddle.h)
-        const icons={wind:'✿',tree:'🌱',moon:'☾',crystal:'🔔',rock:'◆',storm:'ϟ',light:'✦'}
-        oval(q.x,q.y,33*q.s,10*q.s,'#31555070')
-        ctx.fillStyle='#725f5b';ctx.fillRect(q.x-4*q.s,q.y-49*q.s,8*q.s,47*q.s)
-        oval(q.x,q.y-44*q.s,26*q.s,23*q.s,theme.tint)
-        caption(run.riddleSolved?'✓':icons[riddle.theme],q.x,q.y-37*q.s,20*q.s)
-        caption(run.riddleSolved?'とけた！':'タップで なぞ',q.x,q.y-75*q.s,15)
-      })
+    const devices=run.map.devices
+    if(devices){
+      for(const [flag,point,label,glyph] of [
+        ['windKey',devices.key,'かぜの カギ','⚿'],['fan',devices.fan,'かぜの うちわ','✦']
+      ]){
+        if(run[flag])continue
+        add(point.z,()=>{
+          const bob=run.settings.lessMotion?0:Math.sin(time*4)*6
+          const q=project(point.x,point.z,point.h+32+bob)
+          oval(q.x,q.y,22*q.s,20*q.s,'#fff1ab82')
+          caption(glyph,q.x,q.y+6*q.s,24*q.s,'#fff8cf')
+          caption(label,q.x,q.y-28*q.s,13)
+        },point.x)
+      }
+      const turbine=devices.turbine
+      add(turbine.z,()=>{
+        const q=project(turbine.x,turbine.z,turbine.h+55)
+        const base=project(turbine.x,turbine.z,turbine.h)
+        ctx.strokeStyle='#705453';ctx.lineWidth=8*q.s
+        ctx.beginPath();ctx.moveTo(base.x,base.y);ctx.lineTo(q.x,q.y);ctx.stroke()
+        ctx.save();ctx.translate(q.x,q.y)
+        ctx.rotate(run.bridgeOpen&&!run.settings.lessMotion?time*3:.25)
+        for(let i=0;i<4;i++){
+          ctx.rotate(Math.PI/2)
+          polygon([{x:0,y:0},{x:34*q.s,y:-11*q.s},{x:44*q.s,y:4*q.s},{x:0,y:6*q.s}], '#ffe7ab','#7d6256')
+        }
+        ctx.restore()
+        oval(q.x,q.y,6*q.s,6*q.s,'#9f7656')
+        caption(run.bridgeOpen?'はしが ひらいた':'風車',q.x,q.y-50*q.s,13)
+      },turbine.x)
+      const air=devices.updraft
+      add(air.z,()=>{
+        for(let i=0;i<(run.settings.lessMotion?4:12);i++){
+          const rise=(i*23+(run.settings.lessMotion?0:time*130))%245
+          const angle=i*2.4+rise*.027
+          const q=project(air.x+Math.sin(angle)*42,air.z+Math.cos(angle)*42,air.h+rise)
+          ctx.strokeStyle='#f1ffedba';ctx.lineWidth=Math.max(1,2*q.s)
+          ctx.beginPath();ctx.ellipse(q.x,q.y,15*q.s,5*q.s,-.43,0,Math.PI*1.6);ctx.stroke()
+          if(i%3===0)oval(q.x+5*q.s,q.y-9*q.s,4*q.s,2*q.s,'#ffd2de',angle)
+        }
+      },air.x)
+      if(!run.settings.lessMotion)for(const [x,z,h] of [[devices.movingX,590,38],[air.x,1490,133]]){
+        add(z,()=>{
+          for(let i=0;i<9;i++){
+            const phase=(time*.44+i*.137)%1
+            const q=project(x+(phase-.5)*155,z+Math.sin(phase*6+i)*36,h+32+Math.cos(i)*23)
+            oval(q.x,q.y,(i%3?10:4)*q.s,2*q.s,i%3?'#f1ffeb8f':'#ffbfd0',-.27)
+          }
+        },x)
+      }
     }
     run.map.bells.forEach((item,i)=>add(item.z,()=>{
       const activated=i<run.marks
@@ -576,8 +616,8 @@ export function makeView(canvas){
     if(count>1)run.players.forEach((p,i)=>{
       edge(p,p.down?'♥ '+(i+1)+'P たすけて':(i+1)+'P '+p.hero.name,p.down?'#ffabae':p.hero.wing)
     })
-    const objective=run.map.riddle&&!run.riddleSolved?run.map.riddle:run.boss?.health?run.boss:gatesOpen(run)?run.map.finish:run.map.bells[run.marks]
-    if(objective)edge(objective,objective===run.map.riddle?'なぞ':objective===run.map.finish?'ゴール':objective===run.boss?'ボス':'めじるし','#fff2ad')
+    const objective=devices&&!run.bridgeOpen?(run.fan?devices.turbine:devices.fan):devices&&!run.windKey?devices.key:run.boss?.health?run.boss:gatesOpen(run)?run.map.finish:run.map.bells[run.marks]
+    if(objective)edge(objective,objective===devices?.key?'カギ':objective===devices?.fan?'うちわ':objective===devices?.turbine?'風車':objective===run.map.finish?'ゴール':objective===run.boss?'ボス':'めじるし','#fff2ad')
     if(normalCamera)[cameraX,cameraZ,cameraYaw,cameraPitch,cameraZoom,cameraLift]=normalCamera
   }
   return {
