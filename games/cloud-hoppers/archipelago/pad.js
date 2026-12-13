@@ -1,4 +1,6 @@
-import {makeQuickStage,quickPlayerName,quickRoundLabel,quickScores,quickSignal,quickStrike,quickTags} from './quick-stage.js?v=36'
+import {makeQuickStage,quickPlayerName,quickRoundLabel,quickScores,quickSignal,quickStrike,quickTags} from './quick-stage.js?v=37'
+import {bomberTitle} from './bomber-rally.js?v=37'
+import {bomberButton,bomberCounter,bomberResult,bomberSound,bomberStatus} from './bomber-view.js?v=37'
 import {playEffect,soundEnabled,toggleSound,unlockSound} from './sound.js?v=34'
 import {joinRoom,validRoom} from './room.js?v=34'
 import {readScene} from './room-scene.js?v=33'
@@ -10,7 +12,7 @@ const room=new URL(location.href).searchParams.get('room')
 const state={x:0,z:0,holdJump:false,jump:false,tap:false}
 let link,stickId,jumpId,attackId,seat,scene,view,lastScene=0,lastDraw=0,goal=''
 let mode='waiting'
-let miniFrame,miniPress,miniCue,miniLastPhase,miniToken,miniDraw,miniSoundReady=false
+let miniFrame,miniPress,miniCue,bomberReceivedAt,bomberSentToken,miniLastPhase,miniToken,miniDraw,miniSoundReady=false
 const positions=new Map()
 const settings={lessMotion:matchMedia('(prefers-reduced-motion: reduce)').matches}
 const waiting='操作待ち。1Pがステージ選択するまで待ってね。'
@@ -63,6 +65,18 @@ function quickRound(frame){
     miniCue=undefined;miniToken=frame.token;miniLastPhase=''
     miniPress=null
   }
+  if(frame.variant==='bomber'){
+    $('guest-quick').classList.add('bomber')
+    bomberSound(frame,miniFrame)
+    bomberReceivedAt=performance.now()
+    miniFrame=frame
+    miniDraw??=makeQuickStage($('guest-quick-canvas'))
+    setMode('quick','')
+    return
+  }
+  $('guest-quick').classList.remove('bomber')
+  $('guest-quick-title').textContent='しっぷうの はやうち'
+  $('guest-quick-scores').hidden=false
   if(miniCue===undefined&&frame.phase==='cue')miniCue=performance.now()
   miniFrame=frame
   miniDraw??=makeQuickStage($('guest-quick-canvas'))
@@ -94,6 +108,15 @@ function quickRound(frame){
 function strikeQuick(){
   if(mode!=='quick'||!miniFrame||$('guest-quick-strike').disabled)return
   unlockSound()
+  if(miniFrame.variant==='bomber'){
+    const remaining=Math.max(0,miniFrame.remaining-(performance.now()-bomberReceivedAt))
+    if(!remaining||bomberSentToken===miniFrame.token)return
+    bomberSentToken=miniFrame.token
+    miniPress={token:miniFrame.token,reaction:remaining}
+    $('guest-quick-strike').disabled=true
+    transmit()
+    return
+  }
   miniPress={token:miniFrame.token,reaction:miniCue===undefined?null:Math.max(0,performance.now()-miniCue)}
   $('guest-quick-strike').disabled=true
   transmit()
@@ -162,7 +185,24 @@ function render(now){
   if((scene||miniFrame)&&now-lastScene>2500){
     setMode('waiting','通信を まっています…')
   }
-  if(mode==='quick'&&miniFrame)miniDraw(miniFrame,now/1000)
+  if(mode==='quick'&&miniFrame){
+    if(miniFrame.variant==='bomber'){
+      const elapsed=Math.max(0,now-bomberReceivedAt)
+      const frame={...miniFrame,remaining:Math.max(0,miniFrame.remaining-elapsed),
+        event:miniFrame.event?{...miniFrame.event,age:miniFrame.event.age+elapsed}:null}
+      const setText=(id,text)=>{if($(id).textContent!==text)$(id).textContent=text}
+      setText('guest-quick-title',bomberTitle)
+      setText('guest-quick-round',bomberCounter(frame))
+      setText('guest-quick-signal',bomberStatus(frame,seat))
+      $('guest-quick-signal').classList.remove('cue')
+      bomberButton($('guest-quick-strike'),frame,seat,bomberSentToken===frame.token)
+      quickTags(frame,$('guest-quick-tags'))
+      $('guest-quick-result').hidden=frame.phase!=='finished'
+      $('guest-quick-scores').hidden=true
+      if(frame.phase==='finished')setText('guest-quick-winner',bomberResult(frame))
+      miniDraw(frame,now/1000)
+    }else miniDraw(miniFrame,now/1000)
+  }
   if(scene&&view&&mode!=='waiting'){
     const amount=1-Math.exp(-Math.min(60,now-lastDraw)*.036)
     const players=scene.players.map(player=>{

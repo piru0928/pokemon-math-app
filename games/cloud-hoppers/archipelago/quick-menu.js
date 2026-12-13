@@ -1,5 +1,7 @@
 import {createMatch,difficulties,nextRound,press,quickFrame,tickMatch} from './quick-draw.js?v=36'
-import {makeQuickStage,quickPlayerName,quickRoundLabel,quickScores,quickSignal,quickStrike,quickTags} from './quick-stage.js?v=36'
+import {makeQuickStage,quickPlayerName,quickRoundLabel,quickScores,quickSignal,quickStrike,quickTags} from './quick-stage.js?v=37'
+import {bomberFrame,bomberTitle,createBomber,pressBomber,tickBomber} from './bomber-rally.js?v=37'
+import {bomberButton,bomberCounter,bomberResult,bomberSound,bomberStatus} from './bomber-view.js?v=37'
 import {pauseMusic,playEffect,unlockSound} from './sound.js?v=34'
 
 export function setupQuickMenu({room,showTitle,showGame,openRoom}){
@@ -8,7 +10,7 @@ export function setupQuickMenu({room,showTitle,showGame,openRoom}){
   const rules=$('quick-rules'),game=$('quick-match'),menu=$('quick-menu')
   const number=$('quick-people'),difficulty=$('quick-difficulty')
   const result=$('quick-result'), scores=$('quick-scores'), strike=$('quick-strike')
-  let active=false,match,lastPhase='',lastSignal='',lastSeats='',lastFrame
+  let active=false,bomber=false,match,lastPhase='',lastSignal='',lastSeats='',lastFrame
   function humanSeats(){
     return [0,...room.seats().slice(0,Number(number.value)-1)]
   }
@@ -17,16 +19,27 @@ export function setupQuickMenu({room,showTitle,showGame,openRoom}){
   }
   function start(){
     const seats=humanSeats()
-    match=createMatch({id:crypto.randomUUID(),seats,difficulty:difficulty.value,roundLimit:Number($('quick-round-limit').value),now:performance.now()})
-    lastPhase='';lastSignal='';lastFrame=null
+    const create=bomber?createBomber:createMatch
+    match=create({id:crypto.randomUUID(),seats,difficulty:difficulty.value,roundLimit:Number($('quick-round-limit').value),now:performance.now()})
+    lastPhase='';lastSignal='';lastFrame=null;scores.hidden=false
     menu.hidden=true;game.hidden=false;result.hidden=true
-    quickStrike(strike,quickFrame(match,performance.now()),0);$('quick-round').textContent=quickRoundLabel(quickFrame(match,performance.now()))
-    $('quick-signal').textContent='かまえて…'
+    game.classList.toggle('bomber',bomber)
+    $('quick-heading-title').textContent=bomber?bomberTitle:'しっぷうの はやうち'
+    $('quick-signal').classList.remove('cue')
+    if(bomber)renderBomber(performance.now())
+    else{
+      const frame=quickFrame(match,performance.now())
+      quickStrike(strike,frame,0)
+      $('quick-round').textContent=quickRoundLabel(frame)
+      $('quick-signal').textContent='かまえて…'
+    }
     if(rules.open)rules.close()
     unlockSound()
   }
   function strikeNow(){
-    if(match)press(match,0,performance.now())
+    if(!match)return
+    if(bomber)pressBomber(match,0,performance.now())
+    else press(match,0,performance.now())
   }
   function updateLobby(){
     const seats=humanSeats()
@@ -48,10 +61,17 @@ export function setupQuickMenu({room,showTitle,showGame,openRoom}){
   $('quick-leave').onclick=()=>{
     active=false;lobby();showTitle()
   }
-  $('quick-select').onclick=()=>{
+  function openRules(isBomber){
+    bomber=isBomber
+    $('quick-rules-title').textContent=bomber?bomberTitle:'しっぷうの はやうち'
+    $('quick-rules-copy').hidden=bomber
+    $('bomber-rules-copy').hidden=!bomber
+    $('quick-round-setting').hidden=bomber
     number.value=String(Math.max(1,room.seats().length+1))
     updateLobby();rules.showModal()
   }
+  $('quick-select').onclick=()=>openRules(false)
+  $('bomber-select').onclick=()=>openRules(true)
   $('quick-connect').onclick=openRoom
   $('quick-close-rules').onclick=()=>rules.close()
   $('quick-start').onclick=start
@@ -70,12 +90,45 @@ export function setupQuickMenu({room,showTitle,showGame,openRoom}){
     if(!active||!match||event.repeat||!['Space','KeyX'].includes(event.code)||event.target.tagName==='BUTTON')return
     event.preventDefault();strikeNow()
   })
+  function renderBomber(now){
+    const frame=bomberFrame(match,now)
+    bomberSound(frame,lastFrame)
+    lastFrame=frame
+    quickTags(frame,$('quick-tags'))
+    bomberButton(strike,frame,0)
+    const signal=bomberStatus(frame,0)
+    if(signal!==lastSignal){
+      lastSignal=signal
+      $('quick-signal').textContent=signal
+    }
+    const counter=bomberCounter(frame)
+    if($('quick-round').textContent!==counter)$('quick-round').textContent=counter
+    if(frame.phase==='finished'&&lastPhase!=='finished'){
+      result.hidden=false
+      $('quick-result-title').textContent=bomberResult(frame)
+      scores.hidden=true
+      $('quick-next').hidden=true
+      $('quick-retry').hidden=false
+    }
+    lastPhase=frame.phase
+    draw(frame,now/1000)
+  }
   return {
     active:()=>active,
     frame:()=>lastFrame??quickFrame(match,performance.now()),
     tick(now){
       if(!active)return
       if(!match){lastFrame=null;updateLobby();return}
+      if(bomber){
+        const connected=room.seats()
+        for(const seat of connected){
+          const mini=room.input(seat)?.mini
+          if(Number.isFinite(mini?.reaction))pressBomber(match,seat,now,mini.token,mini.reaction)
+        }
+        tickBomber(match,now,connected)
+        renderBomber(now)
+        return
+      }
       // Timestamp the cue on the frame it actually becomes visible.
       if(match.phase==='waiting'&&now>match.cueAt){
         const delay=now-match.cueAt

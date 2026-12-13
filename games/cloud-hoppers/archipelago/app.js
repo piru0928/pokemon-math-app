@@ -1,4 +1,4 @@
-import {setupQuickMenu} from './quick-menu.js?v=36'
+import {setupQuickMenu} from './quick-menu.js?v=37'
 import {setupRoomMenu} from './room-menu.js?v=34'
 import {sceneFrame} from './room-scene.js?v=33'
 import {abilities, heroes, regions, stages, secretStages, currentZone} from './world.js?v=33'

@@ -1,3 +1,4 @@
+import {returnWindow} from './bomber-rally.js?v=37'
 import {drawHeroModel} from './actors.js?v=32'
 import {heroes} from './world.js?v=33'
 
@@ -39,13 +40,14 @@ export function makeQuickStage(canvas){
     ctx.beginPath();ctx.ellipse(width/2,height*.72,width*.37,height*.145,0,0,Math.PI*2);ctx.stroke()
     const unit=Math.min(width/420,height/290)
     const pose=frame??{players:heroes.map((_,seat)=>({seat})),slash:0}
+    const bomber=pose.variant==='bomber'
     const awarding=pose.phase==='finished'&&pose.champion!==null
     if(awarding&&finale!==pose.token){finale=pose.token;finaleAt=time}
     if(!awarding)finale=null
     const elapsed=Math.max(0,time-finaleAt)
     const audience=pose.players.filter(p=>p.seat!==pose.champion)
     const cast=awarding?[...audience,pose.players.find(p=>p.seat===pose.champion)]
-      :pose.players.filter(p=>p.eligible!==false).sort((a,b)=>corners[a.seat][1]-corners[b.seat][1])
+      :pose.players.filter(p=>p.eligible!==false&&(!bomber||p.alive||pose.phase==='blast'&&pose.event.seat===p.seat)).sort((a,b)=>corners[a.seat][1]-corners[b.seat][1])
     if(awarding){
       ctx.fillStyle='#dcab63'
       ctx.fillRect(width*.42,height*.64,width*.16,height*.10)
@@ -58,10 +60,12 @@ export function makeQuickStage(canvas){
       const index=audience.indexOf(player)
       const shift=pose.phase==='slash'&&pose.winner===player.seat&&!reduced
         ?1-Math.exp(-pose.slash*21):0
-      const sx=awarding?width*(champion?.5:[.22,.78,.5][index]):width*(.5+x*(1-shift*2))
-      const sy=awarding?height*(champion?.64:[.75,.75,.9][index]):height*(y+(y>.6?-.29:.29)*shift)+height*.055
+      const launched=bomber&&pose.phase==='blast'&&pose.event.seat===player.seat
+      const blast=reduced?0:launched?Math.min(1,pose.event.age/800):0
+      const sx=awarding?width*(champion?.5:[.22,.78,.5][index]):width*(.5+x*(1-shift*2+blast*.95))
+      const sy=awarding?height*(champion?.64:[.75,.75,.9][index]):height*(y+(y>.6?-.29:.29)*shift)+height*(.055-blast*.26)
       const bounce=champion&&!reduced&&elapsed<5?Math.abs(Math.sin(elapsed*9))*unit*10:0
-      ctx.globalAlpha=player.foul&&!awarding?.42:1
+      ctx.globalAlpha=launched?1-blast:player.foul&&!awarding?.42:1
       ctx.fillStyle='#26494b93';ctx.beginPath()
       ctx.ellipse(sx,sy,24*unit,7*unit,0,0,Math.PI*2);ctx.fill()
       const project=(mx,mz,my)=>({x:sx+mx*unit,y:sy-bounce-(my+mz*.38)*unit,s:unit,depth:mz-my*.36})
@@ -97,6 +101,7 @@ export function makeQuickStage(canvas){
       }
       ctx.restore()
     }
+    if(bomber&&!awarding)drawBomb(ctx,pose,width,height,time,reduced)
     if(pose.feint){
       const x=width*(.52+(reduced?0:.035*Math.sin(time*9))),y=height*.36
       ctx.save();ctx.translate(x,y);ctx.rotate(reduced?.7:time*4)
@@ -136,18 +141,18 @@ function stars(player,roundLimit=3){
 }
 
 export function quickTags(frame,element){
-  const key=frame.roundLimit+':'+frame.players.map(p=>[p.seat,p.human,p.wins,p.foul,p.eligible]).join('|')
+  const key=frame.variant+':'+frame.to+':'+frame.roundLimit+':'+frame.players.map(p=>[p.seat,p.human,p.wins,p.foul,p.eligible,p.alive]).join('|')
   if(element.dataset.key===key)return
   element.dataset.key=key
   element.replaceChildren(...frame.players.map(player=>{
     const tag=document.createElement('div')
-    tag.className='quick-tag'+(player.foul?' foul':'')
+    tag.className='quick-tag'+(player.foul||player.alive===false?' foul':'')
     tag.style.setProperty('--tag',heroes[player.seat].wing)
     const name=document.createElement('strong')
     name.textContent=quickPlayerName(player.seat,player.human)
     const marks=document.createElement('span')
-    marks.textContent=player.eligible===false?'おうえん':player.foul?'おてつき':stars(player,frame.roundLimit)
-    marks.setAttribute('aria-label',player.eligible===false||player.foul?marks.textContent:player.wins+'勝')
+    marks.textContent=frame.variant==='bomber'?(player.alive?(player.seat===frame.to&&frame.phase==='rally'?'ねらわれ中':''):'だつらく'):player.eligible===false?'おうえん':player.foul?'おてつき':stars(player,frame.roundLimit)
+    marks.setAttribute('aria-label',frame.variant==='bomber'||player.eligible===false||player.foul?marks.textContent:player.wins+'勝')
     tag.append(name,marks)
     return tag
   }))
@@ -180,4 +185,57 @@ export function quickScores(frame,element){
     return li
   })
   element.replaceChildren(...lines)
+}
+
+function drawBomb(ctx,frame,width,height,time,reduced){
+  const point=seat=>{
+    const [x,y]=seat===null?[0,.57]:corners[seat]
+    return [(x+.5)*width,(y+.005)*height]
+  }
+  const [tx,ty]=point(frame.to)
+  if(frame.phase==='blast'){
+    const progress=Math.min(1,frame.event.age/1100)
+    ctx.save()
+    ctx.globalAlpha=1-progress
+    for(let i=0;i<18;i++){
+      const angle=i*Math.PI*2/18
+      const spread=reduced?30:14+progress*(60+i%3*19)
+      ctx.fillStyle=['#fff7ac','#ff972f','#f65f43'][i%3]
+      ctx.beginPath();ctx.arc(tx+Math.cos(angle)*spread,ty+Math.sin(angle)*spread,4+i%4,0,Math.PI*2);ctx.fill()
+    }
+    ctx.strokeStyle='#ffdc78';ctx.lineWidth=6*(1-progress)+1
+    ctx.beginPath();ctx.arc(tx,ty,12+progress*72,0,Math.PI*2);ctx.stroke()
+    ctx.restore()
+    return
+  }
+  const [fx,fy]=point(frame.from)
+  const t=Math.max(0,Math.min(1,1-frame.remaining/frame.duration))
+  const x=fx+(tx-fx)*t,y=fy+(ty-fy)*t-Math.sin(t*Math.PI)*height*.13
+  const hot=frame.speed>=3||frame.event?.type==='just'&&frame.rally>0
+  const radius=frame.remaining<=returnWindow?19:14
+  ctx.save()
+  ctx.strokeStyle=frame.remaining<=returnWindow?'#fff6a1':'#ffe08f88'
+  ctx.lineWidth=frame.remaining<=returnWindow?4:2
+  ctx.beginPath();ctx.ellipse(tx,ty+20,25,10,0,0,Math.PI*2);ctx.stroke()
+  if(frame.event?.type==='just'&&frame.event.age<560){
+    const [sx,sy]=point(frame.event.seat)
+    for(let i=0;i<3;i++){
+      const age=reduced?.3:frame.event.age/560
+      ctx.strokeStyle='rgba(218,255,238,'+(1-frame.event.age/560)+')'
+      ctx.lineWidth=3
+      ctx.beginPath();ctx.ellipse(sx,sy,(23+i*10)*(1+age),12+i*5,age-.3,0,Math.PI*2);ctx.stroke()
+    }
+  }
+  ctx.shadowBlur=19;ctx.shadowColor=hot?'#ff5d25':'#ffe65e'
+  const glow=ctx.createRadialGradient(x-4,y-4,2,x,y,radius)
+  glow.addColorStop(0,'#fffde4');glow.addColorStop(.5,hot?'#ffae4a':'#ffe268')
+  glow.addColorStop(1,hot?'#e83723':'#e59835')
+  ctx.fillStyle=glow
+  ctx.beginPath();ctx.arc(x,y,radius,0,Math.PI*2);ctx.fill()
+  ctx.fillStyle='#fff5ab'
+  for(let i=0;i<5;i++){
+    const a=i*Math.PI*2/5+(reduced?0:time*4)
+    ctx.beginPath();ctx.arc(x+Math.cos(a)*(radius+6),y+Math.sin(a)*(radius+6),2,0,Math.PI*2);ctx.fill()
+  }
+  ctx.restore()
 }
