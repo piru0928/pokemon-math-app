@@ -1,8 +1,8 @@
-import {joinRoom,validRoom} from './room.js?v=31'
-import {readScene} from './room-scene.js?v=31'
-import {makeView} from './view.js?v=31'
-import {currentZone} from './world.js?v=31'
-import {courseGoal,residentAction} from './engine.js?v=31'
+import {joinRoom,validRoom} from './room.js?v=32'
+import {readScene} from './room-scene.js?v=32'
+import {makeView} from './view.js?v=32'
+import {currentZone} from './world.js?v=32'
+import {courseGoal,residentAction} from './engine.js?v=32'
 const $=id=>document.getElementById(id)
 const room=new URL(location.href).searchParams.get('room')
 const state={x:0,z:0,holdJump:false,jump:false,tap:false}

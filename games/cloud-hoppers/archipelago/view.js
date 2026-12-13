@@ -1,6 +1,6 @@
-import {drawHeroModel,drawBossModel} from './actors.js?v=23'
-import {abilities, regions, plateHeight} from './world.js?v=31'
-import {gatesOpen, floorBelow, nearbySkillPost, residentAction, stageResident, recoveryTime, pickupDuration} from './engine.js?v=31'
+import {drawHeroModel,drawBossModel} from './actors.js?v=32'
+import {abilities, regions, plateHeight, enemyTypes, copyLocks} from './world.js?v=32'
+import {gatesOpen, floorBelow, nearbySkillPost, residentAction, stageResident, recoveryTime, pickupDuration} from './engine.js?v=32'
 
 // Follow the next stretch of the course rather than rotating under a held
 // screen-relative movement input. Look ahead through corners for a smooth turn.
@@ -222,7 +222,7 @@ export function makeView(canvas){
       blockModel(p.x,p.z,visualY,Math.atan2(p.dx,p.dz)+spin,71+pulse*11,57,62-pulse*14,
         ['#cf7494','#a54c76','#ffc1cc','#753d59'],true)
     }else drawHeroModel(ctx,project,p,visualY,time,index,easyMotion,celebration,cameraYaw,cameraPitch)
-    if(p.flash>0&&p.attackDirection){
+    if(p.flash>0&&p.attackDirection&&(p.power==='breeze'||p.form==='block')){
       const {dx,dz}=p.attackDirection
       const progress=1-p.flash/.26
       const rings=easyMotion?1:3
@@ -244,44 +244,49 @@ export function makeView(canvas){
       }
       ctx.globalAlpha=1
     }
-    if(p.power!=='breeze'&&p.form!=='block')caption(abilities[p.power].icon,origin.x+17*s,origin.y-42*s,11,abilities[p.power].color)
+    if(p.power!=='breeze'&&p.form!=='block'&&p.flash>0)caption(abilities[p.power].icon,origin.x+22*s,origin.y-62*s,11,abilities[p.power].color)
     ctx.restore()
     if(p.down||index>0)caption(p.down?'たすけて':(p.seat+1)+'P',origin.x,origin.y-66*s,12)
   }
 
   function drawEnemy(run,enemy,time){
-    const q=project(enemy.x,enemy.z,enemy.h),color=abilities[enemy.kind].color
+    const q=project(enemy.x,enemy.z,enemy.h)
+    const look=enemyTypes[enemy.kind]??enemyTypes.vortex
     const ready=enemy.pose==='ready',strike=enemy.pose==='strike'
     contactShadow(run,enemy.x,enemy.z,enemy.h,22)
     ctx.save()
     ctx.translate(q.x,q.y);ctx.scale(q.s,q.s)
-    const drift=enemy.style==='drift'
-    const shift=ready?5:drift?Math.sin(time*8)*6:0
+    const shift=ready?5:enemy.style==='drift'&&!run.settings.lessMotion?Math.sin(time*8)*5:0
     ctx.translate(0,shift)
     const lean=enemy.aimX||.55
     ctx.rotate(strike?lean*.38:ready?-lean*.29:0)
     ctx.scale(strike?1.2:ready?.86:1,strike?.8:ready?1.21:1)
-    if(enemy.style==='guard'){
-      for(const side of [-1,1]){
-        oval(side*22,-9,13,5,'#687c93',side*.53)
-        oval(side*23,-16+Math.sin(time*11)*2,9,10,'#e39b68')
-      }
-      polygon([{x:-24,y:-5},{x:-20,y:-26},{x:-5,y:-35},{x:14,y:-29},{x:25,y:-10},{x:15,y:-4}],color,'#40565e')
-      polygon([{x:-15,y:-11},{x:-9,y:-27},{x:1,y:-29},{x:13,y:-21},{x:17,y:-9}], '#5c8190')
-    }else if(drift){
-      const flap=Math.sin(time*(strike?24:13))*7
-      oval(-14,-24+flap,13,9,color,-.45);oval(14,-24+flap,13,9,color,.45)
-      polygon([{x:-12,y:-24},{x:0,y:-39},{x:12,y:-24},{x:7,y:-8},{x:-7,y:-8}], '#7282bd','#f0e2ff')
-      oval(0,-26,4,5,'#ffd384')
+    if(enemy.kind==='stone'){
+      polygon([{x:-22,y:-3},{x:-24,y:-25},{x:-14,y:-35},{x:16,y:-34},{x:25,y:-23},{x:23,y:-5}],look.body,'#5a453a')
+      polygon([{x:-24,y:-25},{x:-14,y:-35},{x:16,y:-34},{x:25,y:-23},{x:-13,y:-20}],look.accent)
+      polygon([{x:13,y:-20},{x:25,y:-23},{x:23,y:-5},{x:14,y:-3}], '#73503d')
+    }else if(enemy.kind==='fire'){
+      oval(0,-16,19,15,look.body)
+      polygon([{x:-14,y:-25},{x:-14,y:-40},{x:-3,y:-33},{x:2,y:-54},{x:13,y:-37},{x:15,y:-23}],look.accent,'#ca4934')
+      oval(2,-32,4,9,'#fff19f',.12)
+    }else if(enemy.kind==='spark'){
+      polygon(Array.from({length:20},(_,i)=>{
+        const a=i*Math.PI/10,r=i%2?16:27
+        return {x:r*Math.cos(a),y:-19+.86*r*Math.sin(a)}
+      }),look.accent,'#b7912b')
+      oval(0,-18,16,14,look.body)
+      polygon([{x:0,y:-45},{x:9,y:-43},{x:3,y:-35},{x:10,y:-35},{x:-2,y:-24},{x:0,y:-34},{x:-5,y:-34}],'#fff4a0','#a87522')
     }else{
-      polygon([{x:-23,y:-4},{x:-19,y:-21},{x:-7,y:-28},{x:3,y:-37},{x:12,y:-28},{x:22,y:-19},{x:24,y:-5}],color,'#4c7a6c')
-      oval(-11,-4,10,4,'#5f7c5f');oval(12,-4,10,4,'#5f7c5f')
-      oval(-7,-28,9,4,'#60ad76',-.6)
+      oval(0,-15,22,15,look.body)
+      oval(-6,-22,10,6,'#83d8a0')
+      oval(-4,-33,13,5,look.accent,-.54)
+      oval(9,-39,14,5,'#4c9b59',.73)
     }
     oval(-6,-16,2.5,ready?2:4,'#202f47')
     oval(6,-16,2.5,ready?2:4,'#202f47')
     if(strike)oval(0,-9,5,3,'#a85556')
     ctx.restore()
+    caption(look.name,q.x,q.y-49*q.s,Math.max(10,12*q.s))
   }
 
   function bossAttack(b){
@@ -614,6 +619,39 @@ export function makeView(canvas){
         ctx.fillStyle='#e5b083';ctx.fillRect(q.x-3*u,q.y-34*u,6*u,28*u)
       })
     }
+    const lock=run.map.copyLock
+    if(lock)add(lock.z,()=>{
+      const q=project(lock.x,lock.z,lock.h)
+      if(lock.kind==='stone'){
+        if(run.copyUnlocked)return
+        for(const offset of [-62,0,62])blockModel(lock.x+offset,lock.z,lock.h,0,60,36,86,
+          ['#a07754','#705141','#cca982','#59463c'])
+        caption('ϟ   ϟ   ϟ',q.x,q.y-43*q.s,25*q.s,'#fbdb9c')
+      }else{
+        if(!run.copyUnlocked)blockModel(lock.x,lock.z+22,lock.h,0,128,23,79,
+          ['#69778a','#4a5b74','#b4c9dc','#405064'])
+        if(lock.kind==='fire'){
+          for(const side of [-1,1]){
+            const at=project(lock.x+side*53,lock.z,lock.h)
+            const u=at.s
+            ctx.fillStyle='#966343'
+            ctx.fillRect(at.x-4*u,at.y-34*u,8*u,33*u)
+            oval(at.x,at.y-35*u,12*u,5*u,'#b98155')
+            oval(at.x,at.y-36*u,8*u,3*u,'#634938')
+            if(run.copyUnlocked){
+              oval(at.x,at.y-47*u,8*u,13*u,'#ff8a45')
+              oval(at.x,at.y-45*u,4*u,7*u,'#fff191')
+            }
+          }
+        }else{
+          blockModel(lock.x,lock.z-12,lock.h,0,40,34,48,['#336a82','#2b536a','#8bbddd','#244456'])
+          const at=project(lock.x,lock.z-30,lock.h+34)
+          oval(at.x,at.y,14*at.s,10*at.s,run.copyUnlocked?'#bfff95':'#526778')
+          caption('ϟ',at.x,at.y+5*at.s,17*at.s,'#fff2a1')
+        }
+      }
+      if(!run.copyUnlocked)caption(copyLocks[lock.kind].label,q.x,q.y-108*q.s,13)
+    },lock.x)
     const goal=run.map.finish
     if(gatesOpen(run)&&!run.boss?.health)add(goal.z,()=>point(run,goal,'door',time,true))
     if(!gatesOpen(run))add(run.map.gateZ,()=>point(run,{x:0,z:run.map.gateZ,h:run.map.gateH},'door',time,false))
@@ -643,26 +681,71 @@ export function makeView(canvas){
       if(enemy.health<=0)continue
       add(enemy.z,()=>drawEnemy(run,enemy,time))
     }
-    run.spirits.forEach(item=>add(item.z,()=>point(run,item,'glow',time)))
+    run.spirits.forEach(item=>add(item.z,()=>{
+      const bob=run.settings.lessMotion?0:Math.sin(time*4)*5
+      const q=project(item.x,item.z,item.h+24+bob)
+      const color=abilities[item.kind].color
+      polygon([{x:q.x,y:q.y-17*q.s},{x:q.x+15*q.s,y:q.y},{x:q.x,y:q.y+17*q.s},{x:q.x-15*q.s,y:q.y}],color,'#314958')
+      caption(abilities[item.kind].icon,q.x,q.y+5*q.s,14*q.s)
+      caption(abilities[item.kind].name,q.x,q.y-26*q.s,Math.max(10,12*q.s))
+    },item.x))
     run.projectiles.forEach(bolt=>add(bolt.z,()=>{
+      const q=project(bolt.x,bolt.z,bolt.y)
+      if(bolt.kind==='spark'){
+        const r=Math.max(5,bolt.radius*q.s)
+        ctx.save()
+        ctx.globalAlpha=.25
+        oval(q.x,q.y-r*.17,r,r*.72,'#ffd95f')
+        ctx.globalAlpha=.85
+        ctx.strokeStyle='#fff099';ctx.lineWidth=Math.max(2,3*q.s)
+        for(const tilt of [-.5,.45]){
+          ctx.beginPath();ctx.ellipse(q.x,q.y-r*.17,r,r*.54,tilt,0,Math.PI*2);ctx.stroke()
+        }
+        for(let i=0;i<8;i++){
+          const a=i*Math.PI/4
+          const x=q.x+Math.cos(a)*r*.88,y=q.y+Math.sin(a)*r*.6
+          polygon([{x,y:y-5},{x:x+9,y:y-2},{x:x+4,y:y+1},{x:x+11,y:y+4},{x:x-2,y:y+3}], '#fff4a5')
+        }
+        ctx.restore()
+        return
+      }
+      if(bolt.kind==='fire'){
+        for(let j=3;j>=0;j--){
+          const flame=project(bolt.x-bolt.dx*j*12,bolt.z-bolt.dz*j*12,bolt.y+j*2)
+          const r=(16-j*3)*flame.s
+          oval(flame.x,flame.y,r, r*.75,j===0?'#ff713e':'#d75236c0')
+          if(j===0)oval(flame.x-3*flame.s,flame.y-2*flame.s,r*.57,r*.5,'#fff0a4')
+        }
+        return
+      }
+      if(bolt.kind==='stone'){
+        ctx.strokeStyle='#bb8a63';ctx.lineWidth=Math.max(2,5*q.s)
+        ctx.beginPath();ctx.ellipse(q.x,q.y,bolt.size*q.s,13*q.s,bolt.dx*.32,Math.PI,Math.PI*2);ctx.stroke()
+        for(let i=-2;i<=2;i++){
+          const rock=project(bolt.x+bolt.dz*i*19,bolt.z-bolt.dx*i*19,bolt.y+12+Math.abs(i)*4)
+          polygon([{x:rock.x-6*rock.s,y:rock.y},{x:rock.x-3*rock.s,y:rock.y-13*rock.s},{x:rock.x+6*rock.s,y:rock.y-9*rock.s},{x:rock.x+8*rock.s,y:rock.y}],i%2?'#dfa77c':'#936348')
+        }
+        return
+      }
       const count=run.settings.lessMotion?2:5
       for(let j=0;j<count;j++){
-        const q=project(bolt.x-bolt.dx*j*19,bolt.z-bolt.dz*j*19,bolt.y+j*3)
-        const spin=run.settings.lessMotion?0:time*7+j*.57
-        ctx.strokeStyle=bolt.color;ctx.lineWidth=Math.max(1,(4-j*.53)*q.s)
-        if(bolt.kind==='stone'||bolt.kind==='light'){
-          const r=(bolt.kind==='light'?9:13)*q.s*(1-j*.11)
+        const v=project(bolt.x-bolt.dx*j*10,bolt.z-bolt.dz*j*10,bolt.y+j*(bolt.kind==='vortex'?10:3))
+        const spin=run.settings.lessMotion?0:time*12+j*.76
+        ctx.strokeStyle=bolt.kind==='vortex'&&j%2?'#d3ffc1':bolt.color
+        ctx.lineWidth=Math.max(1,(4-j*.35)*v.s)
+        if(bolt.kind==='light'){
+          const r=9*v.s*(1-j*.11)
           polygon(Array.from({length:8},(_,i)=>{
-            const angle=i*Math.PI/4+spin, radius=i%2?r*.35:r
-            return {x:q.x+Math.cos(angle)*radius,y:q.y+Math.sin(angle)*radius}
+            const angle=i*Math.PI/4+spin,radius=i%2?r*.35:r
+            return {x:v.x+Math.cos(angle)*radius,y:v.y+Math.sin(angle)*radius}
           }),j%2?'#fff3bb':bolt.color)
         }else{
           ctx.beginPath()
-          ctx.ellipse(q.x,q.y,(bolt.size*.54+j*3)*q.s,(6+j*2.1)*q.s,bolt.dx*.32,spin,spin+Math.PI*(bolt.kind==='echo'?1.08:1.64))
+          ctx.ellipse(v.x,v.y,(bolt.size*.46+j*4)*v.s,(6+j*1.8)*v.s,bolt.dx*.32,spin,spin+Math.PI*1.65)
           ctx.stroke()
         }
       }
-    }))
+    },bolt.x))
     run.sparks.forEach(part=>add(part.z,()=>{
       const q=project(part.x,part.z,part.y)
       const r=6*part.life*q.s
@@ -670,7 +753,7 @@ export function makeView(canvas){
       if(part.kind==='ring'){
         ctx.strokeStyle=part.color;ctx.lineWidth=1.5
         ctx.beginPath();ctx.ellipse(q.x,q.y,Math.max(.5,(9-r)*q.s),3*q.s,0,0,Math.PI*2);ctx.stroke()
-      }else if(part.kind==='light'||part.kind==='stone'){
+      }else if(part.kind==='light'||part.kind==='stone'||part.kind==='fire'){
         polygon([{x:q.x,y:q.y-r*1.6},{x:q.x+r,y:q.y},{x:q.x,y:q.y+r*1.6},{x:q.x-r,y:q.y}],part.color)
       }else oval(q.x,q.y,r,r*.68,part.color)
     }))
@@ -693,8 +776,8 @@ export function makeView(canvas){
       if(p===focus)return
       edge(p,p.down?'♥ '+(p.seat+1)+'P たすけて':(p.seat+1)+'P '+p.hero.name,p.down?'#ffabae':p.hero.wing)
     })
-    const objective=devices?.bridge&&!run.bridgeOpen?(!devices.fan||run.fan?devices.turbine:devices.fan):devices?.key&&!run.windKey?devices.key:devices?.seal&&!run.sealOpen?devices.seal:mouthful&&!run.blockSmashed?(run.players[0].form==='block'?mouthful.wall:mouthful.item):run.boss?.health?run.boss:gatesOpen(run)?run.map.finish:run.map.bells[run.marks]
-    if(objective)edge(objective,objective===devices?.key?'カギ':objective===devices?.fan?'うちわ':objective===devices?.turbine?'風車':objective===devices?.seal?'とびら':objective===mouthful?.item?'ブロック':objective===mouthful?.wall?'かべ':objective===run.map.finish?'ゴール':objective===run.boss?'ボス':'めじるし','#fff2ad')
+    const objective=run.map.copyLock&&!run.copyUnlocked&&center.z>=run.map.arenaZ-80?run.map.copyLock:devices?.bridge&&!run.bridgeOpen?(!devices.fan||run.fan?devices.turbine:devices.fan):devices?.key&&!run.windKey?devices.key:devices?.seal&&!run.sealOpen?devices.seal:mouthful&&!run.blockSmashed?(run.players[0].form==='block'?mouthful.wall:mouthful.item):run.boss?.health?run.boss:gatesOpen(run)?run.map.finish:run.map.bells[run.marks]
+    if(objective)edge(objective,objective===run.map.copyLock?copyLocks[objective.kind].label:objective===devices?.key?'カギ':objective===devices?.fan?'うちわ':objective===devices?.turbine?'風車':objective===devices?.seal?'とびら':objective===mouthful?.item?'ブロック':objective===mouthful?.wall?'かべ':objective===run.map.finish?'ゴール':objective===run.boss?'ボス':'めじるし','#fff2ad')
     if(normalCamera)[cameraX,cameraZ,cameraYaw,cameraPitch,cameraZoom,cameraLift]=normalCamera
   }
   return {

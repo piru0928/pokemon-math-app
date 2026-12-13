@@ -1,8 +1,8 @@
-import {setupRoomMenu} from './room-menu.js?v=31'
-import {sceneFrame} from './room-scene.js?v=31'
-import {abilities, heroes, regions, stages, secretStages, currentZone} from './world.js?v=31'
-import {createRun, advance, setRemotePlayers, runSave, gatesOpen, courseGoal, canHelp, nearbySkillPost, residentAction, canMouthful, pickupDuration} from './engine.js?v=31'
-import {makeView} from './view.js?v=31'
+import {setupRoomMenu} from './room-menu.js?v=32'
+import {sceneFrame} from './room-scene.js?v=32'
+import {abilities, heroes, regions, stages, secretStages, currentZone} from './world.js?v=32'
+import {createRun, advance, setRemotePlayers, runSave, gatesOpen, courseGoal, canHelp, nearbySkillPost, residentAction, canMouthful, pickupDuration} from './engine.js?v=32'
+import {makeView} from './view.js?v=32'
 import {playMusic, pauseMusic, playEffect, soundEnabled, toggleSound, unlockSound, playTitleMusic, playDeparture, playMapMusic, playBossMusic, getVolume, setVolume} from './sound.js?v=13'
 
 const $=id=>document.getElementById(id)

@@ -66,7 +66,7 @@ function drawMesh(ctx,project,position,yaw,parts){
     const r=Math.cos(part.roll),s=Math.sin(part.roll)
     const c=Math.cos(part.pitch),t=Math.sin(part.pitch)
     const center=project(position.x,position.z,position.y+part.y)
-    const points=Math.max(part.rx,part.ry,part.rz)*center.s>18?fullSphere:smallSphere
+    const points=part.points??(Math.max(part.rx,part.ry,part.rz)*center.s>18?fullSphere:smallSphere)
     const projection=[]
     let left,top,right,bottom,depth=Infinity
     for(const [vx,vy,vz] of points){
@@ -96,6 +96,42 @@ function drawMesh(ctx,project,position,yaw,parts){
   }
 }
 
+const rockMesh=[[-1,-.6,-.8],[-.95,.52,-1],[-.55,1,-.6],[.65,1,-.65],[1,.52,-.65],[.85,-.8,-.65],
+  [-1,-.7,.68],[-.95,.5,.88],[-.55,1,.64],[.65,1,.64],[1,.6,.85],[.85,-.8,.65]]
+const crestMesh=[[-1,-1,-1],[1,-1,-1],[1,-1,1],[-1,-1,1],[.18,1,.1]]
+
+function copyHat(parts,p,y){
+  const add=(...args)=>ellipsoid(parts,...args)
+  const gem=(points,...args)=>{add(...args);parts.at(-1).points=points}
+  switch(p.power){
+    case 'vortex':
+      add('#31895a',0,y,0,24,5,19)
+      add('#64cf7d',0,y+5,0,18,8,15)
+      add('#c9f1a1',10,y+15,-1,5,16,4,-.58)
+      add('#75d761',16,y+21,1,5,15,4,-.63)
+      break
+    case 'stone':
+      gem(rockMesh,'#9a684d',0,y+7,0,23,12,20)
+      gem(rockMesh,'#dcc199',-12,y+12,9,11,8,8,.24)
+      gem(rockMesh,'#bc956c',12,y+16,-4,12,8,10,-.27)
+      break
+    case 'fire':
+    case 'spark':{
+      const fire=p.power==='fire'
+      const base=fire?'#c63730':'#ce981d'
+      const light=fire?'#ff8450':'#fff084'
+      add(base,0,y+1,0,21,7,16)
+      for(const side of [-1,0,1]){
+        gem(crestMesh,light,side*13,y+(side?10:15),2,8,side?11:15,7,side*.24)
+      }
+      add(fire?'#ffe39c':'#75d9ff',0,y+6,14,5,5,3)
+      break
+    }
+    default:
+      add('#f4e2a1',14,y-23,13,6,7,4,.27)
+  }
+}
+
 export function drawHeroModel(ctx,project,p,y,time,index,lessMotion,celebration,cameraYaw,cameraPitch){
   const parts=[],shape=p.hero
   const motion=lessMotion?.25:1
@@ -105,7 +141,7 @@ export function drawHeroModel(ctx,project,p,y,time,index,lessMotion,celebration,
   const spring=reaction?Math.cos(reaction.age*21)*Math.exp(-reaction.age*10)*reaction.amount:0
   const stretch=1+motion*(spring*1.26+(p.grounded?-.045+Math.abs(stride)*.058:p.vy>10?.15:-.065))
   const attack=p.flash>0?(1-p.flash/.26):0
-  const bodyY=27+bounce, bodyLean=(p.running?.12:0)-(p.flash>0?.19:0)
+  const bodyY=27+bounce-(p.power==='stone'&&p.flash>0?6*Math.sin(attack*Math.PI):0), bodyLean=(p.running?.12:0)-(p.flash>0?.19:0)
   ellipsoid(parts,shape.color,0,bodyY,0,24/stretch,23*stretch,20,0,bodyLean)
   ellipsoid(parts,shape.wing,0,bodyY-6,10,17,13,11)
   for(const side of [-1,1]){
@@ -123,15 +159,13 @@ export function drawHeroModel(ctx,project,p,y,time,index,lessMotion,celebration,
         12-feather,5,7,side*(celebration?-flap:flap+.21*feather),p.flash>0?-.54:0)
     }
   }
-  ellipsoid(parts,shape.mark==='葉'?'#379d7d':'#6bc7a4',-5,bodyY+23,0,4,12,5,-.48)
-  ellipsoid(parts,'#b8e894',6,bodyY+22,0,4,10,5,.62)
+  if(p.power==='breeze'){
+    ellipsoid(parts,shape.mark==='葉'?'#379d7d':'#6bc7a4',-5,bodyY+23,0,4,12,5,-.48)
+    ellipsoid(parts,'#b8e894',6,bodyY+22,0,4,10,5,.62)
+  }else copyHat(parts,p,bodyY+17)
   if(shape.mark==='葉')ellipsoid(parts,'#f3cf70',0,bodyY-12,16,15,3,4)
   if(p.form==='sail')ellipsoid(parts,'#dcf095',0,bodyY+11,-14,26,4,13,0,-.55)
-  if(p.power!=='breeze'){
-    const badges={stone:'#e7ab72',light:'#f5df75',echo:'#9bb8ee',vortex:'#86d5ad'}
-    ellipsoid(parts,badges[p.power]??'#f6df92',14,bodyY+12,13,6,7,4,.27)
-  }
-  const spin=celebration?celebration.progress:p.flash>0?attack:0
+  const spin=celebration?celebration.progress:p.flash>0&&(p.power==='vortex'||p.power==='breeze')?attack:0
   const yaw=Math.atan2(p.dx,p.dz)+(lessMotion?0:spin*TAU)
   const position={x:p.x,z:p.z,y}
   drawMesh(ctx,project,position,yaw,parts)

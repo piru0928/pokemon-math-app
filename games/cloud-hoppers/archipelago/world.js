@@ -1,10 +1,27 @@
 import {riddles} from './riddles.js?v=9'
 export const abilities = {
   breeze: {name:'そよかぜ',color:'#b8fff1',icon:'〰',range:245,size:40,damage:1,description:'はねから まっすぐ かぜを とばす。'},
-  vortex: {name:'つむじかぜ',color:'#86f1bd',icon:'◎',range:190,size:92,damage:1,description:'ひろがる かぜで、ちかくの てきや ベルを まきこむ。'},
+  vortex: {name:'リーフ（つむじ風）',color:'#62e6a4',icon:'葉',range:450,size:48,damage:1,description:'緑の 竜巻が てきを つらぬき、風車を 回す。'},
   echo: {name:'つきの なみ',color:'#a6caff',icon:'☽',range:430,size:42,damage:1,description:'とおくの ベルにも とどく ながい なみ。'},
-  stone: {name:'いわくだき',color:'#ffca87',icon:'◆',range:170,size:71,damage:2,description:'おもい いわや、てきの よろいを くずせる。'},
+  stone: {name:'ストーン（いわくだき）',color:'#c99562',icon:'岩',range:82,size:63,damage:3,description:'足もとを たたき、近くの 岩や よろいを くだく。'},
+  fire: {name:'ファイア（ひのたま）',color:'#ff8250',icon:'炎',range:285,size:33,damage:1,description:'ひのたまを つづけて とばす。燭台に 火を つける。'},
+  spark: {name:'スパーク（かみなり）',color:'#ffe470',icon:'雷',range:136,size:136,damage:2,description:'まわりに 電気を ひろげ、発電スイッチを 入れる。'},
   light: {name:'ほしの ひかり',color:'#ffe67f',icon:'✦',range:315,size:52,damage:1,description:'くらい みちを てらし、ひかる とびらを ひらく。'}
+}
+
+export const enemyTypes={
+  vortex:{name:'リーフスライム',body:'#58bf7c',accent:'#a5eb7b'},
+  stone:{name:'ゴツゴツ岩んこ',body:'#a47a5a',accent:'#d1a47b'},
+  fire:{name:'ヒノコロン',body:'#f57346',accent:'#ffcb65'},
+  spark:{name:'ビリビリバッチ',body:'#5a9de0',accent:'#ffe76d'}
+}
+export const copyLocks={
+  stone:{label:'ひびわれ岩',opened:'岩が くだけた！',clue:'岩んこから ストーンを コピーしよう。'},
+  fire:{label:'消えた 燭台',opened:'火が ともって とびらが ひらいた！',clue:'ヒノコロンから ファイアを コピーしよう。'},
+  spark:{label:'発電スイッチ',opened:'電気が つながって ゲートが ひらいた！',clue:'ビリビリバッチから スパークを コピーしよう。'}
+}
+const stageLocks={
+  canopy:'spark',valley:'fire',bells:'spark',terrace:'stone',tower:'spark',beacon:'fire',vault:'stone',return:'fire'
 }
 
 export const heroes = [
@@ -170,12 +187,12 @@ const regionRoutes={
 }
 
 const residentTips={
-  mill:'風車の 近くで わざを 出すと、谷に はしが かかるよ。',
+  mill:'リーフスライムから リーフを コピーして、竜巻を 風車に あてると はしが かかるよ。',
   canopy:'ゆれる あしばが 近づいたら ふわっ。足が ついたら、つぎの あしばを 待ってね。',
   valley:'風の柱に 入ると ぐんと うかぶよ。高い あしばが 見えたら そちらへ うごいてね。',
   bells:'風の柱で 高いだんへ。ひかる カギを 見つけたら、奥の とびらへ もっていこう。',
   terrace:'小さな だんは 歩いて のぼれるよ。大きな だんの 前では ふわっと うこう。',
-  quarry:'風車の 近くに うちわが あるよ。ひろってから 風車に わざを あててね。',
+  quarry:'うちわを ひろって、リーフの 竜巻を 風車に あてると はしが かかるよ。',
   tower:'雷が 光った場所から はなれてね。あしばが 近づいたら ふわっと わたろう。',
   beacon:'とうだいの 高いだんは、下から ふき上がる 風に のると とどくよ。',
   vault:'小さな ひかりが あしばに ちらばっているよ。とびらへ 行く前に あつめてね。',
@@ -251,6 +268,21 @@ function extendCourse(map,stage){
   map.course.splice(map.course.length-1,0,
     {x:0,z:ridgeStart+249},{x:cliff,z:ridgeStart+249},
     {x:cliff,z:landing+88},{x:0,z:landing+88})
+  const rotation=['vortex','stone','fire','spark']
+  const offset=stages.indexOf(stage)
+  // Spread all four enemy silhouettes along the existing route.
+  if(map.enemies.length<4)map.enemies.unshift({x:24,z:220,h:0,hp:2,style:'bumper'})
+  map.enemies.forEach((enemy,i)=>{enemy.kind=rotation[(offset+i)%rotation.length]})
+  if(map.devices.turbine){
+    const t=map.devices.turbine
+    map.enemies.push({x:t.x-48,z:t.z-32,h:t.h,kind:'vortex',hp:2,style:'bumper',respawn:true})
+    map.devices.turbine.power='vortex'
+  }
+  const lock=stageLocks[stage.id]
+  if(lock){
+    map.copyLock={x:0,z:map.arenaZ+140,h:0,kind:lock}
+    map.enemies.push({x:48,z:map.arenaZ+43,h:0,kind:lock,hp:2,style:'bumper',respawn:true})
+  }
   return map
 }
 

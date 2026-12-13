@@ -1,4 +1,4 @@
-import {abilities, heroes, makeMap, wardens, stages, plateHeight} from './world.js?v=31'
+import {abilities, heroes, makeMap, wardens, stages, plateHeight, copyLocks} from './world.js?v=32'
 
 const length = (x,z)=>Math.hypot(x,z)
 const distance = (a,b)=>length(a.x-b.x,a.z-b.z)
@@ -32,7 +32,7 @@ export function createRun(stage, selections, settings, resume, emit){
   const origin=resume?.checkpoint?map.checkpoint:map.start
   const difficulty=Math.min(8,Math.max(0,stages.findIndex(item=>item.id===stage.id)))
   const enemies=map.enemies.map((enemy,i)=>({...enemy,
-    health:enemy.hp+Math.floor(difficulty/3),startX:enemy.x,startZ:enemy.z,
+    health:enemy.hp+Math.floor(difficulty/3),maxHealth:enemy.hp+Math.floor(difficulty/3),startX:enemy.x,startZ:enemy.z,
     rank:settings.easy?Math.max(0,difficulty-2):difficulty,index:i,pose:'roam',clock:0
   }))
   const run={
@@ -40,6 +40,7 @@ export function createRun(stage, selections, settings, resume, emit){
       ...heroAt(index,{x:origin.x+(i-1)*55,z:origin.z},stage,i?'breeze':settings.power),seat:i,helper:i>0
     })),
     enemies,projectiles:[],sparks:[],spirits:[],time:0,coins:resume?.coins??0,collected:new Set(resume?.collected??[]),
+    copyUnlocked:Boolean(resume?.copyUnlocked),
     blockSmashed:Boolean(resume?.blockSmashed??resume?.checkpoint),followTrail:[],
     windKey:Boolean(resume?.windKey??resume?.checkpoint),fan:Boolean(resume?.fan??resume?.checkpoint),
     bridgeOpen:Boolean(resume?.bridgeOpen??resume?.checkpoint),sealOpen:Boolean(resume?.sealOpen??resume?.checkpoint),
@@ -72,7 +73,7 @@ export function createRun(stage, selections, settings, resume, emit){
 export function runSave(run){
   return {
     id:run.stage.id,delivered:run.cargo?.done,checkpoint:run.checkpoint,coins:run.coins,collected:[...run.collected],rescued:run.rescued,
-    blockSmashed:run.blockSmashed,windKey:run.windKey,fan:run.fan,bridgeOpen:run.bridgeOpen,sealOpen:run.sealOpen,marks:run.marks,lights:[...run.lights],time:Math.floor(run.time),players:run.localParty.map((_,seat)=>{
+    copyUnlocked:run.copyUnlocked,blockSmashed:run.blockSmashed,windKey:run.windKey,fan:run.fan,bridgeOpen:run.bridgeOpen,sealOpen:run.sealOpen,marks:run.marks,lights:[...run.lights],time:Math.floor(run.time),players:run.localParty.map((_,seat)=>{
       const p=run.players.find(member=>member.seat===seat&&!member.remote)
       return p?{power:p.power,form:p.form,previousForm:p.previousForm}:null
     })
@@ -95,12 +96,12 @@ export function setRemotePlayers(run,seats){
   run.players=roster
 }
 
-export const gatesOpen=run=>(!run.map.devices?.seal||run.sealOpen)&&(!run.map.devices?.bridge||run.bridgeOpen)&&(!run.map.mouthful||run.blockSmashed)&&(!run.cargo||run.cargo.done)&&run.marks>=run.map.bells.length&&run.lights.size>=run.map.glow.length
+export const gatesOpen=run=>(!run.map.devices?.seal||run.sealOpen)&&(!run.map.devices?.bridge||run.bridgeOpen)&&(!run.map.mouthful||run.blockSmashed)&&(!run.map.copyLock||run.copyUnlocked)&&(!run.cargo||run.cargo.done)&&run.marks>=run.map.bells.length&&run.lights.size>=run.map.glow.length
 
 export function courseGoal(run){
   const devices=run.map.devices
   if(devices?.fan&&!run.fan)return 'うちわを さがそう'
-  if(devices?.bridge&&!run.bridgeOpen)return '風車に そよかぜを あてよう'
+  if(devices?.bridge&&!run.bridgeOpen)return 'リーフの 竜巻を 風車へ'
   if(run.map.mouthful&&!run.blockSmashed){
     return run.players[0].form==='block'?'ブロックで かべを こわそう':'おおきな ブロックを ほおばろう'
   }
@@ -109,6 +110,9 @@ export function courseGoal(run){
   if(run.cargo&&!run.cargo.done)return '荷物を はこぼう'
   if(run.lights.size<run.map.glow.length)return 'ひかり '+run.lights.size+'/'+run.map.glow.length
   if(run.marks<run.map.bells.length)return '仕掛け '+run.marks+'/'+run.map.bells.length
+  if(run.map.copyLock&&!run.copyUnlocked&&run.players[0].z>=run.map.arenaZ-35){
+    return copyLocks[run.map.copyLock.kind].label+'を うごかそう'
+  }
   if(run.boss?.health&&run.checkpoint)return '番人に いどもう'
   if(devices?.bridge||devices?.seal||run.checkpoint)return 'ゴールへ すすもう'
   return run.map.goal??'ゴールへ すすもう'
@@ -135,7 +139,7 @@ function windTarget(run,p,range){
     return d<=range+32&&Math.abs((target.h??0)-p.y)<85&&x*p.dx+z*p.dz>=d*.78
   }
   // If the player is aiming at a bell or a crate, preserve the intentional shot.
-  if(ahead(run.map.devices?.turbine)||ahead(mark)||(!run.cargo?.done&&ahead(run.cargo)))return null
+  if(ahead(run.map.copyLock)||ahead(run.map.devices?.turbine)||ahead(mark)||(!run.cargo?.done&&ahead(run.cargo)))return null
   const targets=run.boss?.health&&gatesOpen(run)?[...run.enemies,run.boss]:run.enemies
   let best=null,score=Infinity
   for(const target of targets){
@@ -167,16 +171,17 @@ function shootWind(run,p,held){
   const upgrade=run.settings.upgrades[p.power]??0
   const charged=held>.29
   const range=power.range+(charged?85:0)+upgrade*(p.power==='echo'?75:45)
-  const target=windTarget(run,p,range)
+  const target=['spark','stone','vortex'].includes(p.power)?null:windTarget(run,p,range)
   const direction=target&&distance(p,target)>1
     ? {dx:(target.x-p.x)/distance(p,target),dz:(target.z-p.z)/distance(p,target)}
     : {dx:p.dx,dz:p.dz}
+  const pulse=p.power==='spark',stone=p.power==='stone'
   run.projectiles.push({
-    target,support:p.helper,sourceX:p.x,x:p.x+(target?0:p.dx*21),z:p.z+(target?0:p.dz*21),y:p.y+28,...direction,
+    target,support:p.helper,sourceX:p.x,x:p.x+(target?0:p.dx*21),z:p.z+(target?0:p.dz*21),y:p.y+(stone?10:28),...direction,
     size:power.size*(charged?1.35:1)+(p.power==='vortex'?upgrade*13:0),damage:p.helper?1:power.damage+(charged?1:0)+(p.power==='stone'?upgrade:Math.min(1,upgrade)),
-    left:range,kind:p.power,color:power.color,seen:new Set()
+    left:pulse?.26:range,radius:pulse?24:undefined,range:power.range,kind:p.power,color:power.color,seen:new Set()
   })
-  p.flash=.26;p.attackDirection=direction;p.cooldown=charged?.3:.21
+  p.flash=.26;p.attackDirection=direction;p.cooldown=p.power==='fire'?.13:stone?.4:pulse?.43:charged?.3:.21
   pose(p,'attack',charged?.24:.16)
   burst(run,p.x,p.z,p.y+33,power.color,7,p.power)
   if(!p.helper&&p.hero===heroes[1]&&charged&&p.y<155){
@@ -476,7 +481,7 @@ function advanceHero(run,p,i,input,dt){
     run.emit('jump','')
   }
   if(input.attack)p.charge+=dt
-  if((p.attack&&!input.attack)||input.tap){
+  if((p.attack&&!input.attack&&p.power!=='fire')||input.tap||(p.power==='fire'&&input.attack&&!p.cooldown)){
     const held=input.charged?.31:p.charge
     p.shot={held:Math.max(held,p.shot?.held??0),left:.22}
     p.charge=0
@@ -494,6 +499,8 @@ function advanceHero(run,p,i,input,dt){
   if(bridgeLimit!==undefined&&!run.bridgeOpen&&oldZ<=bridgeLimit)p.z=Math.min(p.z,bridgeLimit)
   const blockWall=run.map.mouthful?.wall
   if(blockWall&&!run.blockSmashed&&oldZ<=blockWall.z-21)p.z=Math.min(p.z,blockWall.z-21)
+  const copyLock=run.map.copyLock
+  if(copyLock&&!run.copyUnlocked&&oldZ<=copyLock.z-25)p.z=Math.min(p.z,copyLock.z-25)
   if(!gatesOpen(run)&&oldZ<=run.map.gateZ-27)p.z=Math.min(p.z,run.map.gateZ-27)
   if(run.map.walkable&&!run.map.platforms.some(plate=>onPlate(p.x,p.z,plate))){
     // The painted railing is solid in the walking courses.
@@ -585,6 +592,7 @@ function advanceHero(run,p,i,input,dt){
       collect(run,p,'coin','',null,'✦')
     }
   }
+  if(copyLock&&!run.copyUnlocked&&near(p,copyLock,110))hint(run,copyLocks[copyLock.kind].clue)
   if(input.interact&&residentAction(run,p)){
     talkToResident(run,p)
     return
@@ -594,8 +602,10 @@ function advanceHero(run,p,i,input,dt){
     p.form=post.form;burst(run,p.x,p.z,p.y+22,p.hero.wing,13,'ring');collect(run,p,'equip',post.form==='sail'?'かぜの ほ':'ばねの くつ',post.form);return
   }
   for(const spirit of run.spirits){
-    if(spirit.life>0&&near(p,spirit,48)){
-      spirit.life=0;p.power=spirit.kind
+    if(spirit.life>0&&run.time>=(spirit.readyAt??0)&&near(p,spirit,48)){
+      spirit.life=0
+      if(p.power===spirit.kind)continue
+      p.power=spirit.kind
       burst(run,p.x,p.z,p.y+27,abilities[p.power].color,18,p.power)
       collect(run,p,'equip',abilities[p.power].name,p.power);return
     }
@@ -624,7 +634,7 @@ function advanceHero(run,p,i,input,dt){
       }else hint(run,'カギが どこかの たかだいに ありそうだ…')
     }
     if(devices.turbine&&!run.bridgeOpen&&near(p,devices.turbine,105)){
-      hint(run,!devices.fan||run.fan?'風車に わざを あてよう。':'風車を 回せる どうぐが ありそうだ…')
+      hint(run,!devices.fan||run.fan?'リーフスライムを たおして、竜巻を 風車に あてよう。':'風車を 回せる どうぐが ありそうだ…')
     }
   }
   if(input.interact&&canMouthful(run,p)){
@@ -666,18 +676,32 @@ function advanceWind(run,dt){
       bolt.dx=Math.cos(angle);bolt.dz=Math.sin(angle)
       bolt.y+=bound((target.h??target.y??0)+25-bolt.y,-200*dt,200*dt)
     }
-    const velocity=650*dt
-    bolt.x+=bolt.dx*velocity;bolt.z+=bolt.dz*velocity;bolt.left-=velocity
+    const pulse=bolt.kind==='spark'
+    const velocity=(bolt.kind==='fire'?840:bolt.kind==='stone'?430:650)*dt
+    if(pulse){
+      bolt.left-=dt
+      bolt.radius=24+(bolt.range-24)*(1-Math.max(0,bolt.left)/.26)
+    }else{
+      bolt.x+=bolt.dx*velocity;bolt.z+=bolt.dz*velocity;bolt.left-=velocity
+    }
     const reach={...bolt,h:bolt.y}
+    const hits=(target,extra)=>near(reach,target,pulse?bolt.radius:bolt.size+extra)
     for(const enemy of run.enemies){
-      if(enemy.health<=0||bolt.seen.has(enemy)||!near(reach,enemy,bolt.size+20))continue
+      if(enemy.health<=0||bolt.seen.has(enemy)||!hits(enemy,20))continue
       bolt.seen.add(enemy)
       const shield=enemy.style==='guard'&&enemy.pose!=='strike'&&bolt.dz>.74&&bolt.kind!=='stone'
       enemy.health-=shield?Math.max(1,Math.ceil(bolt.damage*.6)):bolt.damage
       burst(run,enemy.x,enemy.z,enemy.h+27,bolt.color,8)
       run.emit('hit','')
-      if(enemy.health<=0)run.spirits.push({x:enemy.x,z:enemy.z,h:enemy.h,kind:enemy.kind,life:20})
+      if(enemy.health<=0){
+        if(enemy.respawn)enemy.returnAt=run.time+5
+        run.spirits=run.spirits.filter(spirit=>spirit.enemy!==enemy.index)
+        run.spirits.push({x:enemy.x,z:enemy.z,h:enemy.h,kind:enemy.kind,life:20,readyAt:run.time+.22,enemy:enemy.index})
+      }
+      if(bolt.kind==='fire'){burst(run,enemy.x,enemy.z,enemy.h+25,bolt.color,14,'fire');bolt.left=0;break}
+
     }
+    if(bolt.kind==='fire'&&bolt.left<=0)continue
     const cargo=run.cargo
     if(!bolt.support&&cargo&&!cargo.done&&!bolt.seen.has(cargo)&&near(reach,cargo,bolt.size+42)){
       bolt.seen.add(cargo)
@@ -688,12 +712,18 @@ function advanceWind(run,dt){
       burst(run,cargo.x,cargo.z,20,bolt.color,6)
     }
     const devices=run.map.devices
-    if(!bolt.support&&devices?.turbine&&!run.bridgeOpen&&(!devices.fan||run.fan)&&near(reach,devices.turbine,bolt.size+28)){
+    if(!bolt.support&&devices?.turbine&&!run.bridgeOpen&&(!devices.fan||run.fan)&&hits(devices.turbine,28)&&(!devices.turbine.power||bolt.kind===devices.turbine.power)){
       run.bridgeOpen=true
       run.map.platforms.push(devices.bridge)
       burst(run,devices.turbine.x,devices.turbine.z,devices.turbine.h+38,bolt.color,16)
       run.emit('clear','風車が 回って はしが かかった！')
       run.emit('save','')
+    }
+    const lock=run.map.copyLock
+    if(!bolt.support&&lock&&!run.copyUnlocked&&bolt.kind===lock.kind&&hits(lock,30)){
+      run.copyUnlocked=true
+      burst(run,lock.x,lock.z,lock.h+38,bolt.color,22,bolt.kind)
+      run.emit('clear',copyLocks[lock.kind].opened);run.emit('save','')
     }
     const mark=run.map.bells[run.marks]
     if(!bolt.support&&mark&&near(reach,mark,bolt.size+32)){
@@ -708,13 +738,14 @@ function advanceWind(run,dt){
       }
     }
     const boss=run.boss
-    if(boss?.health&&boss.state!=='rest'&&gatesOpen(run)&&!bolt.seen.has(boss)&&near(reach,boss,bolt.size+52)){
+    if(boss?.health&&boss.state!=='rest'&&gatesOpen(run)&&!bolt.seen.has(boss)&&hits(boss,52)){
       bolt.seen.add(boss)
       const armoured=(boss.key==='crab'&&Math.abs(bolt.sourceX-boss.x)<=85&&bolt.kind!=='stone')||
         (boss.key==='lantern'&&Math.abs(bolt.sourceX-boss.x)<=75&&bolt.kind!=='vortex')
       const exposed=boss.state==='open'||(boss.key==='moth'&&bolt.kind==='echo')
       const damage=exposed&&!armoured?bolt.damage:Math.max(1,Math.ceil(bolt.damage*.6))
       boss.health=Math.max(0,boss.health-damage)
+      if(bolt.kind==='fire'){burst(run,boss.x,boss.z,boss.y+40,bolt.color,14,'fire');bolt.left=0}
       boss.hitAt=run.time
       burst(run,boss.x,boss.z,boss.y+48,bolt.color,18)
       run.emit('hit','')
@@ -747,7 +778,12 @@ function advanceCargo(run,dt){
 }
 
 function advanceEnemy(run,enemy,dt){
-  if(enemy.health<=0)return
+  if(enemy.health<=0){
+    if(!enemy.respawn||run.time<enemy.returnAt)return
+    Object.assign(enemy,{x:enemy.startX,z:enemy.startZ,health:enemy.maxHealth,pose:'rest',clock:.8})
+    burst(run,enemy.x,enemy.z,enemy.h+18,abilities[enemy.kind].color,10,'ring')
+    return
+  }
   const target=run.players.filter(p=>!p.helper&&p.hp>0&&!p.down&&!p.recovering)
     .sort((a,b)=>distance(a,enemy)-distance(b,enemy))[0]
   if(!target)return

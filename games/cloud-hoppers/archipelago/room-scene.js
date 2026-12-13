@@ -1,4 +1,4 @@
-import {makeMap,stages,secretStages,trials} from './world.js?v=31'
+import {makeMap,stages,secretStages,trials} from './world.js?v=32'
 
 const courses=new Map([...stages,...secretStages,...trials].map(stage=>[stage.id,stage]))
 const point=({x,y,z,h,kind,life})=>({x,y,z,h,kind,life})
@@ -6,7 +6,7 @@ const point=({x,y,z,h,kind,life})=>({x,y,z,h,kind,life})
 export function sceneFrame(run){
   if(!run||run.finished)return {mode:'waiting'}
   const flags={}
-  for(const key of ['coins','marks','rescued','checkpoint','fan','windKey','sealOpen','bridgeOpen','blockSmashed']){
+  for(const key of ['coins','marks','rescued','checkpoint','fan','windKey','sealOpen','bridgeOpen','blockSmashed','copyUnlocked']){
     flags[key]=run[key]
   }
   return {
@@ -21,7 +21,7 @@ export function sceneFrame(run){
     moving:run.map.platforms.filter(p=>p.motion).map(p=>[p.x,p.h]),
     enemies:run.enemies.filter(enemy=>enemy.health>0).map(({x,z,h,kind,health,pose,style,aimX,aimZ})=>({x,z,h,kind,health,pose,style,aimX,aimZ})),
     spirits:run.spirits.map(point),
-    projectiles:run.projectiles.slice(-32).map(({x,y,z,dx,dz,size,kind,color})=>({x,y,z,dx,dz,size,kind,color})),
+    projectiles:run.projectiles.slice(-32).map(({x,y,z,dx,dz,size,kind,color,radius})=>({x,y,z,dx,dz,size,kind,color,radius})),
     sparks:run.sparks.slice(-64).map(({x,y,z,kind,color,life})=>({x,y,z,kind,color,life})),
     boss:run.boss&&{
       ...point(run.boss),key:run.boss.key,shape:run.boss.shape,name:run.boss.name,
