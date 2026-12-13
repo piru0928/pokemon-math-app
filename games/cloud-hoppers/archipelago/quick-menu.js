@@ -1,5 +1,5 @@
 import {createMatch,difficulties,nextRound,press,quickFrame,tickMatch} from './quick-draw.js?v=34'
-import {makeQuickStage,quickPlayerName,quickScores,quickSignal} from './quick-stage.js?v=34'
+import {makeQuickStage,quickPlayerName,quickScores,quickSignal,quickStrike,quickTags} from './quick-stage.js?v=35'
 import {pauseMusic,playEffect,unlockSound} from './sound.js?v=34'
 
 export function setupQuickMenu({room,showTitle,showGame,openRoom}){
@@ -20,7 +20,7 @@ export function setupQuickMenu({room,showTitle,showGame,openRoom}){
     match=createMatch({id:crypto.randomUUID(),seats,difficulty:difficulty.value,now:performance.now()})
     lastPhase='';lastSignal='';lastFrame=null
     menu.hidden=true;game.hidden=false;result.hidden=true
-    strike.hidden=false;$('quick-round').textContent='1 / 3'
+    quickStrike(strike,quickFrame(match,performance.now()),0);$('quick-round').textContent='1 / 3'
     $('quick-signal').textContent='かまえて…'
     if(rules.open)rules.close()
     unlockSound()
@@ -30,12 +30,14 @@ export function setupQuickMenu({room,showTitle,showGame,openRoom}){
   }
   function updateLobby(){
     const seats=humanSeats()
-    const label=seats.length+'人 ＋ COM '+(4-seats.length)+'人'
+    const label='空き枠：COM '+(4-seats.length)+'人'
     const connections=room.seats().map(seat=>seat+1+'P接続完了').join(' · ')
     const key=label+' · '+connections
     if(key!==lastSeats){
       lastSeats=key
-      $('quick-lineup').textContent=$('quick-rule-lineup').textContent=label+(connections?' · '+connections:'')
+      $('quick-rule-lineup').textContent=label
+      $('quick-lineup').textContent=connections
+      $('quick-lineup').hidden=!connections
     }
   }
   for(const [id,item] of Object.entries(difficulties))difficulty.add(new Option(item.label,id))
@@ -86,6 +88,8 @@ export function setupQuickMenu({room,showTitle,showGame,openRoom}){
       }
       tickMatch(match,now)
       const frame=lastFrame=quickFrame(match,now)
+      quickTags(frame,$('quick-tags'))
+      quickStrike(strike,frame,0)
       const signal=quickSignal(frame,0)
       if(signal!==lastSignal){
         lastSignal=signal
@@ -96,10 +100,10 @@ export function setupQuickMenu({room,showTitle,showGame,openRoom}){
         lastPhase=frame.phase
         $('quick-round').textContent=frame.round+' / 3'
         const showing=frame.phase==='result'||frame.phase==='finished'
-        strike.hidden=showing
         result.hidden=!showing
         if(frame.phase==='cue')playEffect('quickCue')
         if(frame.phase==='slash'&&frame.winner!==null)playEffect('quickSlash')
+        if(frame.phase==='finished'&&frame.champion!==null)playEffect('clear')
         if(showing){
           quickScores(frame,scores)
           const winner=frame.phase==='finished'?frame.champion:frame.winner

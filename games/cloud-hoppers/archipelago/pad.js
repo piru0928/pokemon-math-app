@@ -1,4 +1,4 @@
-import {makeQuickStage,quickPlayerName,quickScores,quickSignal} from './quick-stage.js?v=34'
+import {makeQuickStage,quickPlayerName,quickScores,quickSignal,quickStrike,quickTags} from './quick-stage.js?v=35'
 import {playEffect,soundEnabled,toggleSound,unlockSound} from './sound.js?v=34'
 import {joinRoom,validRoom} from './room.js?v=34'
 import {readScene} from './room-scene.js?v=33'
@@ -67,21 +67,21 @@ function quickRound(frame){
   miniFrame=frame
   miniDraw??=makeQuickStage($('guest-quick-canvas'))
   setMode('quick','')
-  const own=frame.players.find(player=>player.seat===seat)
   const button=$('guest-quick-strike')
   const signal=$('guest-quick-signal')
   const text=quickSignal(frame,seat)
   if(signal.textContent!==text)signal.textContent=text
   signal.classList.toggle('cue',text==='！')
   $('guest-quick-round').textContent=frame.round+' / 3'
-  button.hidden=!own?.human||!['waiting','cue'].includes(frame.phase)
-  button.disabled=Boolean(own?.foul||own?.reaction!==null)
+  quickStrike(button,frame,seat)
+  quickTags(frame,$('guest-quick-tags'))
   if(miniLastPhase===frame.phase)return
   miniLastPhase=frame.phase
   if(frame.phase==='cue')playEffect('quickCue')
   if(frame.phase==='slash'&&frame.winner!==null)playEffect('quickSlash')
   const showing=frame.phase==='result'||frame.phase==='finished'
   $('guest-quick-result').hidden=!showing
+  if(frame.phase==='finished'&&frame.champion!==null)playEffect('clear')
   if(showing){
     const winner=frame.phase==='finished'?frame.champion:frame.winner
     $('guest-quick-winner').textContent=winner===null?'勝者なし':quickPlayerName(winner,frame.players[winner].human)+(frame.phase==='finished'?' が優勝！':' の勝ち！')

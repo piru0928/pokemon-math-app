@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>そよかぜポポ　風めぐる空の島</title>
 <link rel="stylesheet" href="style.css?v=34">
-<script type="module" src="app.js?v=34"></script>
-<link rel="stylesheet" href="quick.css?v=34">
+<script type="module" src="app.js?v=35"></script>
+<link rel="stylesheet" href="quick.css?v=35">
 </head>
 <body>
 <main id="shell">
@@ -44,8 +44,8 @@
       <button id="title-sound" type="button">おと ON</button>
       <small>1人でも · QRで 最大4人</small>
       <details class="release-notes">
-        <summary>Ver. 34 · <time datetime="2026-12-13T22:58+09:00" title="2026/12/13 22:58 日本時間">12/13 更新</time></summary>
-        <p>ミニゲーム「しっぷうの はやうち」を追加。1人でも QRで最大4人でも対戦できます。</p>
+        <summary>Ver. 35 · <time datetime="2026-12-13T23:05+09:00" title="2026/12/13 23:05 日本時間">12/13 更新</time></summary>
+        <p>はやうちの画面を整理。勝ち星と優勝セレモニーを追加。</p>
       </details>
     </div>
   </section>
@@ -59,11 +59,13 @@
     </div>
     <dialog id="quick-rules" aria-labelledby="quick-rules-title">
       <h2 id="quick-rules-title">しっぷうの はやうち</h2>
-      <p>「！」が 出たら、だれより 早く「うつ！」を タップ！</p>
-      <p>合図の 前に 押すと おてつき。葉っぱに まどわされず、3ラウンドの 勝ち数を きそおう。</p>
+      <div class="quick-rules-copy">
+        <p><strong>「！」が 出たら「うつ！」</strong></p>
+        <p>合図の前は おてつき。葉っぱは フェイント。3ラウンドで 勝ち数を きそうよ。</p>
+      </div>
       <label>参加人数 <select id="quick-people">
-        <option value="1">1人 ＋ COM</option><option value="2">2人まで ＋ COM</option>
-        <option value="3">3人まで ＋ COM</option><option value="4">4人まで ＋ COM</option>
+        <option value="1">1人</option><option value="2">2人まで</option>
+        <option value="3">3人まで</option><option value="4">4人まで</option>
       </select></label>
       <p id="quick-rule-lineup" aria-live="polite"></p>
       <label>COM難易度 <select id="quick-difficulty"></select></label>
@@ -77,6 +79,7 @@
       <div class="quick-field">
         <canvas id="quick-canvas" aria-hidden="true"></canvas>
         <div id="quick-signal" class="quick-signal" aria-live="polite"></div>
+        <div id="quick-tags" class="quick-tags"></div>
       </div>
       <button id="quick-strike" class="quick-strike" type="button">うつ！</button>
       <section id="quick-result" class="quick-result" hidden aria-label="けっか">
