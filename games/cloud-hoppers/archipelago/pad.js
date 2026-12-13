@@ -1,4 +1,4 @@
-import {makeQuickStage,quickPlayerName,quickScores,quickSignal,quickStrike,quickTags} from './quick-stage.js?v=35'
+import {makeQuickStage,quickPlayerName,quickRoundLabel,quickScores,quickSignal,quickStrike,quickTags} from './quick-stage.js?v=36'
 import {playEffect,soundEnabled,toggleSound,unlockSound} from './sound.js?v=34'
 import {joinRoom,validRoom} from './room.js?v=34'
 import {readScene} from './room-scene.js?v=33'
@@ -72,7 +72,7 @@ function quickRound(frame){
   const text=quickSignal(frame,seat)
   if(signal.textContent!==text)signal.textContent=text
   signal.classList.toggle('cue',text==='！')
-  $('guest-quick-round').textContent=frame.round+' / 3'
+  $('guest-quick-round').textContent=quickRoundLabel(frame)
   quickStrike(button,frame,seat)
   quickTags(frame,$('guest-quick-tags'))
   if(miniLastPhase===frame.phase)return
@@ -85,6 +85,9 @@ function quickRound(frame){
   if(showing){
     const winner=frame.phase==='finished'?frame.champion:frame.winner
     $('guest-quick-winner').textContent=winner===null?'勝者なし':quickPlayerName(winner,frame.players[winner].human)+(frame.phase==='finished'?' が優勝！':' の勝ち！')
+    if(frame.finalPending){
+      $('guest-quick-winner').textContent=frame.final?'決勝 やりなおし · 1Pを まってね':'同点！ 決勝へ · 1Pを まってね'
+    }
     quickScores(frame,$('guest-quick-scores'))
   }
 }

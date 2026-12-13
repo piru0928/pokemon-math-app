@@ -1,5 +1,5 @@
-import {createMatch,difficulties,nextRound,press,quickFrame,tickMatch} from './quick-draw.js?v=34'
-import {makeQuickStage,quickPlayerName,quickScores,quickSignal,quickStrike,quickTags} from './quick-stage.js?v=35'
+import {createMatch,difficulties,nextRound,press,quickFrame,tickMatch} from './quick-draw.js?v=36'
+import {makeQuickStage,quickPlayerName,quickRoundLabel,quickScores,quickSignal,quickStrike,quickTags} from './quick-stage.js?v=36'
 import {pauseMusic,playEffect,unlockSound} from './sound.js?v=34'
 
 export function setupQuickMenu({room,showTitle,showGame,openRoom}){
@@ -17,10 +17,10 @@ export function setupQuickMenu({room,showTitle,showGame,openRoom}){
   }
   function start(){
     const seats=humanSeats()
-    match=createMatch({id:crypto.randomUUID(),seats,difficulty:difficulty.value,now:performance.now()})
+    match=createMatch({id:crypto.randomUUID(),seats,difficulty:difficulty.value,roundLimit:Number($('quick-round-limit').value),now:performance.now()})
     lastPhase='';lastSignal='';lastFrame=null
     menu.hidden=true;game.hidden=false;result.hidden=true
-    quickStrike(strike,quickFrame(match,performance.now()),0);$('quick-round').textContent='1 / 3'
+    quickStrike(strike,quickFrame(match,performance.now()),0);$('quick-round').textContent=quickRoundLabel(quickFrame(match,performance.now()))
     $('quick-signal').textContent='かまえて…'
     if(rules.open)rules.close()
     unlockSound()
@@ -98,7 +98,7 @@ export function setupQuickMenu({room,showTitle,showGame,openRoom}){
       }
       if(frame.phase!==lastPhase){
         lastPhase=frame.phase
-        $('quick-round').textContent=frame.round+' / 3'
+        $('quick-round').textContent=quickRoundLabel(frame)
         const showing=frame.phase==='result'||frame.phase==='finished'
         result.hidden=!showing
         if(frame.phase==='cue')playEffect('quickCue')
@@ -109,6 +109,10 @@ export function setupQuickMenu({room,showTitle,showGame,openRoom}){
           const winner=frame.phase==='finished'?frame.champion:frame.winner
           const winnerName=winner===null?'勝者なし':quickPlayerName(winner,frame.players[winner].human)
           $('quick-result-title').textContent=winner===null?winnerName:winnerName+(frame.phase==='finished'?' が優勝！':' の勝ち！')
+          if(frame.finalPending){
+            $('quick-result-title').textContent=frame.final?'勝者なし · 決勝を やりなおす':'同点！ 首位の メンバーで 決勝へ'
+          }
+          $('quick-next').textContent=frame.finalPending?(frame.final?'決勝を やりなおす':'決勝へ'):'つぎの ラウンド'
           $('quick-next').hidden=frame.phase==='finished'
           $('quick-retry').hidden=frame.phase!=='finished'
         }

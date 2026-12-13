@@ -45,7 +45,7 @@ export function makeQuickStage(canvas){
     const elapsed=Math.max(0,time-finaleAt)
     const audience=pose.players.filter(p=>p.seat!==pose.champion)
     const cast=awarding?[...audience,pose.players.find(p=>p.seat===pose.champion)]
-      :[...pose.players].sort((a,b)=>corners[a.seat][1]-corners[b.seat][1])
+      :pose.players.filter(p=>p.eligible!==false).sort((a,b)=>corners[a.seat][1]-corners[b.seat][1])
     if(awarding){
       ctx.fillStyle='#dcab63'
       ctx.fillRect(width*.42,height*.64,width*.16,height*.10)
@@ -114,23 +114,29 @@ export function makeQuickStage(canvas){
   return draw
 }
 
+export function quickRoundLabel(frame){
+  return frame.final?'決勝戦':frame.round+' / '+(frame.roundLimit??3)
+}
+
 export function quickSignal(frame,seat){
   if(!frame)return ''
   if(frame.players.find(p=>p.seat===seat)?.foul&&['waiting','cue'].includes(frame.phase))return 'おてつき！'
   if(frame.phase==='finished'&&frame.champion!==null)return '優勝！'
+  if(frame.final&&frame.phase==='waiting')return '決勝戦 · かまえて…'
   return phases[frame.phase]??''
 }
 
 function scoreText(player){
+  if(player.eligible===false)return 'おうえん'
   return player.foul?'おてつき！':player.reaction===null?'反応なし':(player.reaction/1000).toFixed(2)+'秒'
 }
 
-function stars(player){
-  return '★'.repeat(player.wins)+'☆'.repeat(3-player.wins)
+function stars(player,roundLimit=3){
+  return '★'.repeat(player.wins)+'☆'.repeat(roundLimit-player.wins)
 }
 
 export function quickTags(frame,element){
-  const key=frame.players.map(p=>[p.seat,p.human,p.wins,p.foul]).join('|')
+  const key=frame.roundLimit+':'+frame.players.map(p=>[p.seat,p.human,p.wins,p.foul,p.eligible]).join('|')
   if(element.dataset.key===key)return
   element.dataset.key=key
   element.replaceChildren(...frame.players.map(player=>{
@@ -140,8 +146,8 @@ export function quickTags(frame,element){
     const name=document.createElement('strong')
     name.textContent=quickPlayerName(player.seat,player.human)
     const marks=document.createElement('span')
-    marks.textContent=player.foul?'おてつき':stars(player)
-    marks.setAttribute('aria-label',player.foul?'おてつき':player.wins+'勝')
+    marks.textContent=player.eligible===false?'おうえん':player.foul?'おてつき':stars(player,frame.roundLimit)
+    marks.setAttribute('aria-label',player.eligible===false||player.foul?marks.textContent:player.wins+'勝')
     tag.append(name,marks)
     return tag
   }))
@@ -149,11 +155,11 @@ export function quickTags(frame,element){
 
 export function quickStrike(button,frame,seat){
   const own=frame.players.find(player=>player.seat===seat)
-  const canTry=own?.human&&!own.foul&&own.reaction===null&&['waiting','cue'].includes(frame.phase)
+  const canTry=own?.human&&own.eligible!==false&&!own.foul&&own.reaction===null&&['waiting','cue'].includes(frame.phase)
   const state=canTry?(frame.phase==='cue'?'ready':'waiting'):'closed'
   if(button.dataset.state!==state)button.dataset.state=state
   if(button.disabled===canTry)button.disabled=!canTry
-  const text=canTry?'うつ！':'受付終了'
+  const text=canTry?'うつ！':own?.eligible===false?'おうえん中':'受付終了'
   if(button.textContent!==text)button.textContent=text
 }
 
@@ -169,7 +175,7 @@ export function quickScores(frame,element){
     if(player.foul)result.className='foul'
     const marks=document.createElement('span')
     marks.className='quick-stars'
-    marks.textContent=stars(player)+' '+player.wins+'勝'
+    marks.textContent=stars(player,frame.roundLimit)+' '+player.wins+'勝'
     li.append(name,result,marks)
     return li
   })

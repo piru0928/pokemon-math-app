@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>そよかぜポポ　風めぐる空の島</title>
 <link rel="stylesheet" href="style.css?v=34">
-<script type="module" src="app.js?v=35"></script>
-<link rel="stylesheet" href="quick.css?v=35">
+<script type="module" src="app.js?v=36"></script>
+<link rel="stylesheet" href="quick.css?v=36">
 </head>
 <body>
 <main id="shell">
@@ -44,8 +44,8 @@
       <button id="title-sound" type="button">おと ON</button>
       <small>1人でも · QRで 最大4人</small>
       <details class="release-notes">
-        <summary>Ver. 35 · <time datetime="2026-12-13T23:05+09:00" title="2026/12/13 23:05 日本時間">12/13 更新</time></summary>
-        <p>はやうちの画面を整理。勝ち星と優勝セレモニーを追加。</p>
+        <summary>Ver. 36 · <time datetime="2026-12-13T23:10+09:00" title="2026/12/13 23:10 日本時間">12/13 更新</time></summary>
+        <p>はやうちで3〜5戦を選択。首位同点なら決勝戦。</p>
       </details>
     </div>
   </section>
@@ -61,13 +61,16 @@
       <h2 id="quick-rules-title">しっぷうの はやうち</h2>
       <div class="quick-rules-copy">
         <p><strong>「！」が 出たら「うつ！」</strong></p>
-        <p>合図の前は おてつき。葉っぱは フェイント。3ラウンドで 勝ち数を きそうよ。</p>
+        <p>合図の前は おてつき。葉っぱは フェイント。勝ち数を きそい、1位が 同点なら 決勝戦！</p>
       </div>
       <label>参加人数 <select id="quick-people">
         <option value="1">1人</option><option value="2">2人まで</option>
         <option value="3">3人まで</option><option value="4">4人まで</option>
       </select></label>
       <p id="quick-rule-lineup" aria-live="polite"></p>
+      <label>対戦数 <select id="quick-round-limit">
+        <option value="3">3戦</option><option value="4">4戦</option><option value="5">5戦</option>
+      </select></label>
       <label>COM難易度 <select id="quick-difficulty"></select></label>
       <div class="quick-actions">
         <button id="quick-start" type="button" class="primary">スタート！</button>

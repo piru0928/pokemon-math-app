@@ -22,7 +22,8 @@ function startRound(match,now,connected){
     player.reaction=null
     player.foul=false
     player.botAt=null
-    if(!player.human){
+    player.eligible=!match.finalists||match.finalists.includes(player.seat)
+    if(player.eligible&&!player.human){
       const {min,max}=difficulties[match.difficulty]
       const fooled=match.difficulty==='expert'&&match.random()<.09
       player.botAt=fooled?match.feintAt+100:match.cueAt+between(match.random,min,max)
@@ -30,10 +31,11 @@ function startRound(match,now,connected){
   }
 }
 
-export function createMatch({id,seats,difficulty,now,random=Math.random}){
+export function createMatch({id,seats,difficulty,now,roundLimit=3,random=Math.random}){
   const match={
     id,seats,difficulty,random,round:0,
-    players:[0,1,2,3].map(seat=>({seat,wins:0,best:Infinity})),
+    roundLimit:[3,4,5].includes(roundLimit)?roundLimit:3,finalists:null,
+    players:[0,1,2,3].map(seat=>({seat,wins:0})),
     champion:null
   }
   startRound(match,now,seats)
@@ -43,7 +45,7 @@ export function createMatch({id,seats,difficulty,now,random=Math.random}){
 export function press(match,seat,now,token=match.token,reaction=undefined){
   if(!match||token!==match.token||!['waiting','cue'].includes(match.phase)||now>=match.endAt)return false
   const player=match.players[seat]
-  if(!player||!player.human||player.foul||player.reaction!==null)return false
+  if(!player||!player.human||!player.eligible||player.foul||player.reaction!==null)return false
   if(match.phase==='waiting'||now<match.cueAt||reaction===null){
     player.foul=true
   }else if(reaction===undefined){
@@ -65,21 +67,31 @@ export function tickMatch(match,now){
       else player.reaction=player.botAt-match.cueAt
       player.botAt=null
     }
-    if(match.phase==='cue'&&(now>=match.endAt||match.players.every(p=>p.foul||p.reaction!==null))){
-      const winner=match.players.filter(p=>p.reaction!==null).sort((a,b)=>a.reaction-b.reaction||a.seat-b.seat)[0]
-      if(winner){
+    if(match.phase==='cue'&&(now>=match.endAt||match.players.every(p=>!p.eligible||p.foul||p.reaction!==null))){
+      const [winner,runnerUp]=match.players.filter(p=>p.reaction!==null).sort((a,b)=>a.reaction-b.reaction||a.seat-b.seat)
+      if(winner&&(!match.finalists||winner.reaction!==runnerUp?.reaction)){
         match.winner=winner.seat
-        winner.wins++
-        winner.best=Math.min(winner.best,winner.reaction)
+        if(!match.finalists)winner.wins++
       }
       match.phase='slash';match.slashAt=now
     }
   }else if(match.phase==='slash'&&now>=match.slashAt+durations.slash){
-    if(match.round<3)match.phase='result'
-    else{
+    match.phase='result'
+    if(match.round<match.roundLimit)return
+    if(match.finalists){
+      if(match.winner!==null){
+        match.champion=match.winner
+        match.phase='finished'
+      }
+      return
+    }
+    const mostWins=Math.max(...match.players.map(p=>p.wins))
+    const leaders=match.players.filter(p=>p.wins===mostWins)
+    if(leaders.length===1){
+      match.champion=leaders[0].seat
       match.phase='finished'
-      const ranking=match.players.slice().sort((a,b)=>b.wins-a.wins||a.best-b.best)
-      match.champion=ranking[0].wins?ranking[0].seat:null
+    }else{
+      match.finalists=leaders.map(p=>p.seat)
     }
   }
 }
@@ -92,8 +104,10 @@ export function quickFrame(match,now){
   if(!match)return {mode:'quick-lobby'}
   return {
     mode:'quick',round:match.round,token:match.token,phase:match.phase,winner:match.winner,champion:match.champion,
+    roundLimit:match.roundLimit,final:match.round>match.roundLimit,
+    finalPending:match.phase==='result'&&match.finalists!==null,
     feint:match.phase==='waiting'&&now>=match.feintAt&&now<match.feintAt+420,
     slash:match.phase==='slash'?Math.min(1,(now-match.slashAt)/durations.slash):0,
-    players:match.players.map(({seat,human,wins,foul,reaction})=>({seat,human,wins,foul,reaction}))
+    players:match.players.map(({seat,human,wins,foul,reaction,eligible})=>({seat,human,wins,foul,reaction,eligible}))
   }
 }
