@@ -1,6 +1,6 @@
 export const bomberTitle='そよかぜ ボンバーラリー'
 export const returnWindow=300
-const justWindow=105
+export const justWindow=105
 const guestGrace=160
 const bots={
   easy:{limit:5,miss:.84,just:.04},
@@ -104,4 +104,16 @@ export function bomberFrame(match,now){
     rally:match.rally,speed:match.speed,record:match.record,
     event:event?{...event,age:now-event.at}:null
   }
+}
+
+export function bomberTiming(frame){
+  if(frame.phase!=='rally'||frame.attempted||frame.remaining<=0)return 'closed'
+  if(frame.remaining<=justWindow)return 'just'
+  return frame.remaining<=returnWindow?'ready':'waiting'
+}
+
+export function bomberDanger(frame){
+  if(frame.speed>=12||frame.rally>=10)return 3
+  if(frame.speed>=6||frame.rally>=5)return 2
+  return frame.speed>0?1:0
 }

@@ -1,4 +1,4 @@
-import {returnWindow} from './bomber-rally.js?v=37'
+import {bomberDanger,bomberTiming,justWindow,returnWindow} from './bomber-rally.js?v=38'
 import {drawHeroModel} from './actors.js?v=32'
 import {heroes} from './world.js?v=33'
 
@@ -16,7 +16,7 @@ export function makeQuickStage(canvas){
   const ctx=canvas.getContext('2d')
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
   let finale,finaleAt=0
-  function draw(frame,time){
+  function draw(frame,time,seat){
     const {width,height}=canvas.getBoundingClientRect()
     if(!width||!height)return
     const ratio=Math.min(devicePixelRatio||1,1.6),w=Math.round(width*ratio),h=Math.round(height*ratio)
@@ -101,7 +101,7 @@ export function makeQuickStage(canvas){
       }
       ctx.restore()
     }
-    if(bomber&&!awarding)drawBomb(ctx,pose,width,height,time,reduced)
+    if(bomber&&!awarding)drawBomb(ctx,pose,width,height,time,reduced,seat)
     if(pose.feint){
       const x=width*(.52+(reduced?0:.035*Math.sin(time*9))),y=height*.36
       ctx.save();ctx.translate(x,y);ctx.rotate(reduced?.7:time*4)
@@ -187,7 +187,7 @@ export function quickScores(frame,element){
   element.replaceChildren(...lines)
 }
 
-function drawBomb(ctx,frame,width,height,time,reduced){
+function drawBomb(ctx,frame,width,height,time,reduced,seat){
   const point=seat=>{
     const [x,y]=seat===null?[0,.57]:corners[seat]
     return [(x+.5)*width,(y+.005)*height]
@@ -209,14 +209,48 @@ function drawBomb(ctx,frame,width,height,time,reduced){
     return
   }
   const [fx,fy]=point(frame.from)
-  const t=Math.max(0,Math.min(1,1-frame.remaining/frame.duration))
-  const x=fx+(tx-fx)*t,y=fy+(ty-fy)*t-Math.sin(t*Math.PI)*height*.13
-  const hot=frame.speed>=3||frame.event?.type==='just'&&frame.rally>0
-  const radius=frame.remaining<=returnWindow?19:14
+  const arc=remaining=>{
+    const t=1-Math.pow(Math.max(0,Math.min(1,remaining/frame.duration)),.68)
+    return [fx+(tx-fx)*t,fy+(ty-fy)*t-Math.sin(t*Math.PI)*height*.13]
+  }
+  const [entryX,entryY]=arc(returnWindow)
+  const path=remaining=>{
+    if(remaining>returnWindow)return arc(remaining)
+    const ratio=remaining/returnWindow
+    return [tx+(entryX-tx)*ratio,ty+(entryY-ty)*ratio]
+  }
+  const [x,y]=path(frame.remaining)
+  const danger=bomberDanger(frame)
+  const timing=bomberTiming(frame)
+  const just=timing==='just'
+  const ready=just||timing==='ready'
+  const own=frame.to===seat&&frame.players[seat]?.human
+  const pulse=reduced?0:Math.sin(time*(4+danger*3))
+  const radius=12+danger*3+pulse*(danger?1.5:0)
   ctx.save()
-  ctx.strokeStyle=frame.remaining<=returnWindow?'#fff6a1':'#ffe08f88'
-  ctx.lineWidth=frame.remaining<=returnWindow?4:2
-  ctx.beginPath();ctx.ellipse(tx,ty+20,25,10,0,0,Math.PI*2);ctx.stroke()
+  if(danger>=2){
+    const edge=ctx.createRadialGradient(width/2,height/2,Math.min(width,height)*.22,width/2,height/2,Math.hypot(width,height)*.54)
+    edge.addColorStop(0,'rgba(255,47,34,0)')
+    edge.addColorStop(1,'rgba(255,47,34,'+(.32+danger*.07+pulse*.08)+')')
+    ctx.fillStyle=edge
+    ctx.fillRect(0,0,width,height)
+  }
+  if(own&&timing!=='closed'){
+    ctx.strokeStyle='#bdfff2a6';ctx.lineWidth=2;ctx.setLineDash([5,5])
+    ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(tx,ty);ctx.stroke()
+    ctx.setLineDash([])
+  }
+  // Ring boundaries share the rendered path and the engine's timing windows.
+  for(const [limit,lit,color] of [[returnWindow,ready,'#ffe8a2'],[justWindow,just,'#abffed']]){
+    const [rx,ry]=path(limit)
+    const distance=Math.hypot(rx-tx,ry-ty)
+    ctx.strokeStyle=lit?color:color+'7d'
+    ctx.lineWidth=lit?4:2
+    ctx.shadowBlur=lit?14:0;ctx.shadowColor=color
+    ctx.setLineDash(limit===returnWindow&&!lit?[5,4]:[])
+    ctx.beginPath();ctx.arc(tx,ty,Math.max(1,distance),0,Math.PI*2);ctx.stroke()
+  }
+  ctx.setLineDash([]);ctx.shadowBlur=0
   if(frame.event?.type==='just'&&frame.event.age<560){
     const [sx,sy]=point(frame.event.seat)
     for(let i=0;i<3;i++){
@@ -226,16 +260,28 @@ function drawBomb(ctx,frame,width,height,time,reduced){
       ctx.beginPath();ctx.ellipse(sx,sy,(23+i*10)*(1+age),12+i*5,age-.3,0,Math.PI*2);ctx.stroke()
     }
   }
-  ctx.shadowBlur=19;ctx.shadowColor=hot?'#ff5d25':'#ffe65e'
+  if(danger>=2){
+    for(let i=1;i<=5;i++){
+      const [sx,sy]=path(frame.remaining+i*22)
+      ctx.fillStyle='rgba(56,23,28,'+(0.28-i*.035)+')'
+      ctx.beginPath();ctx.arc(sx,sy-i*2,radius*.52+i,0,Math.PI*2);ctx.fill()
+    }
+  }
+  ctx.shadowBlur=16+danger*5
+  ctx.shadowColor=['#ffe65e','#ffb04b','#ff692a','#ff392c'][danger]
   const glow=ctx.createRadialGradient(x-4,y-4,2,x,y,radius)
-  glow.addColorStop(0,'#fffde4');glow.addColorStop(.5,hot?'#ffae4a':'#ffe268')
-  glow.addColorStop(1,hot?'#e83723':'#e59835')
+  glow.addColorStop(0,'#fffde4')
+  glow.addColorStop(.5,['#ffe268','#ffc067','#ff9350','#ff6740'][danger])
+  glow.addColorStop(1,['#e59835','#e25d29','#c33119','#9f1d25'][danger])
   ctx.fillStyle=glow
   ctx.beginPath();ctx.arc(x,y,radius,0,Math.PI*2);ctx.fill()
+  ctx.shadowBlur=0
   ctx.fillStyle='#fff5ab'
-  for(let i=0;i<5;i++){
-    const a=i*Math.PI*2/5+(reduced?0:time*4)
-    ctx.beginPath();ctx.arc(x+Math.cos(a)*(radius+6),y+Math.sin(a)*(radius+6),2,0,Math.PI*2);ctx.fill()
+  const sparks=4+danger*3
+  for(let i=0;i<sparks;i++){
+    const a=i*Math.PI*2/sparks+(reduced?0:time*(3+danger))
+    const spread=radius+5+(reduced?0:(i%3)*danger*(1+pulse))
+    ctx.beginPath();ctx.arc(x+Math.cos(a)*spread,y+Math.sin(a)*spread,1.5+i%2,0,Math.PI*2);ctx.fill()
   }
   ctx.restore()
 }

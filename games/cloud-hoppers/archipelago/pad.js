@@ -1,6 +1,6 @@
-import {makeQuickStage,quickPlayerName,quickRoundLabel,quickScores,quickSignal,quickStrike,quickTags} from './quick-stage.js?v=37'
-import {bomberTitle} from './bomber-rally.js?v=37'
-import {bomberButton,bomberCounter,bomberResult,bomberSound,bomberStatus} from './bomber-view.js?v=37'
+import {makeQuickStage,quickPlayerName,quickRoundLabel,quickScores,quickSignal,quickStrike,quickTags} from './quick-stage.js?v=38'
+import {bomberTitle} from './bomber-rally.js?v=38'
+import {bomberButton,bomberCounter,bomberHud,bomberResult,bomberSound,bomberStatus} from './bomber-view.js?v=38'
 import {playEffect,soundEnabled,toggleSound,unlockSound} from './sound.js?v=34'
 import {joinRoom,validRoom} from './room.js?v=34'
 import {readScene} from './room-scene.js?v=33'
@@ -195,12 +195,13 @@ function render(now){
       setText('guest-quick-round',bomberCounter(frame))
       setText('guest-quick-signal',bomberStatus(frame,seat))
       $('guest-quick-signal').classList.remove('cue')
+      bomberHud($('guest-bomber-hud'),frame,seat)
       bomberButton($('guest-quick-strike'),frame,seat,bomberSentToken===frame.token)
       quickTags(frame,$('guest-quick-tags'))
       $('guest-quick-result').hidden=frame.phase!=='finished'
       $('guest-quick-scores').hidden=true
       if(frame.phase==='finished')setText('guest-quick-winner',bomberResult(frame))
-      miniDraw(frame,now/1000)
+      miniDraw(frame,now/1000,seat)
     }else miniDraw(miniFrame,now/1000)
   }
   if(scene&&view&&mode!=='waiting'){

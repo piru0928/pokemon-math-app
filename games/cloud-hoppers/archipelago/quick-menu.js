@@ -1,7 +1,7 @@
 import {createMatch,difficulties,nextRound,press,quickFrame,tickMatch} from './quick-draw.js?v=36'
-import {makeQuickStage,quickPlayerName,quickRoundLabel,quickScores,quickSignal,quickStrike,quickTags} from './quick-stage.js?v=37'
-import {bomberFrame,bomberTitle,createBomber,pressBomber,tickBomber} from './bomber-rally.js?v=37'
-import {bomberButton,bomberCounter,bomberResult,bomberSound,bomberStatus} from './bomber-view.js?v=37'
+import {makeQuickStage,quickPlayerName,quickRoundLabel,quickScores,quickSignal,quickStrike,quickTags} from './quick-stage.js?v=38'
+import {bomberFrame,bomberTitle,createBomber,pressBomber,tickBomber} from './bomber-rally.js?v=38'
+import {bomberButton,bomberCounter,bomberHud,bomberResult,bomberSound,bomberStatus} from './bomber-view.js?v=38'
 import {pauseMusic,playEffect,unlockSound} from './sound.js?v=34'
 
 export function setupQuickMenu({room,showTitle,showGame,openRoom}){
@@ -96,6 +96,7 @@ export function setupQuickMenu({room,showTitle,showGame,openRoom}){
     lastFrame=frame
     quickTags(frame,$('quick-tags'))
     bomberButton(strike,frame,0)
+    bomberHud($('bomber-hud'),frame,0)
     const signal=bomberStatus(frame,0)
     if(signal!==lastSignal){
       lastSignal=signal
@@ -111,7 +112,7 @@ export function setupQuickMenu({room,showTitle,showGame,openRoom}){
       $('quick-retry').hidden=false
     }
     lastPhase=frame.phase
-    draw(frame,now/1000)
+    draw(frame,now/1000,0)
   }
   return {
     active:()=>active,

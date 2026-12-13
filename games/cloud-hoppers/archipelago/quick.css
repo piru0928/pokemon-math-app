@@ -65,3 +65,10 @@
 @media(max-width:380px){
   .bomber .quick-heading{flex-wrap:wrap;row-gap:2px}
 }
+
+.bomber-hud{display:none;margin:2px 0 6px;padding:5px 8px;border-radius:7px;background:#254f5a;color:#e0ffef;font-size:clamp(.72rem,3.5vw,.96rem);font-weight:800}
+.bomber .bomber-hud{display:block}
+.bomber-hud[data-danger="1"]{background:#614d2e;color:#fff0ad}
+.bomber-hud[data-danger="2"],.bomber-hud[data-danger="3"]{background:#712e2a;color:#fff1e4}
+.bomber-hud[data-own="true"]{outline:2px solid #9dffeb;outline-offset:-2px}
+.bomber .quick-strike[data-state="just"]{background:#baffed;color:#113a3a;border:2px solid #edfffa;box-shadow:0 0 14px #91ffe1ad}
