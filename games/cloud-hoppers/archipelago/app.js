@@ -1,7 +1,6 @@
-import {createLink} from './link.js?v=9'
-import {abilities, heroes, regions, stages, secretStages} from './world.js?v=26'
-import {createRun, advance, partyChange, runSave, gatesOpen, courseGoal, canHelp, canInspect, pickupDuration} from './engine.js?v=26'
-import {makeView} from './view.js?v=26'
+import {abilities, heroes, regions, stages, secretStages} from './world.js?v=27'
+import {createRun, advance, runSave, gatesOpen, courseGoal, canHelp, canInspect, canMouthful, pickupDuration} from './engine.js?v=27'
+import {makeView} from './view.js?v=27'
 import {playMusic, pauseMusic, playEffect, soundEnabled, toggleSound, unlockSound, playTitleMusic, playDeparture, playMapMusic, playBossMusic, getVolume, setVolume} from './sound.js?v=13'
 
 const $=id=>document.getElementById(id)
@@ -26,7 +25,6 @@ const hasCleared=id=>Boolean(save.cleared[id])
 const touch=new Map(),keys=new Set(),queued=new Map()
 const flicks=new Map()
 const swipeDeadZone=16,tapRadius=8,holdDelay=440
-let hostLink, pairing, lastRemoteAction, nextRemoteSync=0
 let gamepadBack=[],padNodes=[],skillNames=[]
 
 function viewport(){
@@ -96,7 +94,6 @@ function renderSlots(){
 }
 $('begin').onclick=()=>{renderSlots();$('saves').showModal()}
 $('close-saves').onclick=()=>$('saves').close()
-$('pairing-title').append(connectPanel())
 $('to-title').onclick=()=>{show('title');playTitleMusic()}
 $('map-options').onclick=()=>{tab=tab==='map'?'settings':'map';renderTown()}
 $('title-sound').onclick=()=>{
@@ -137,60 +134,6 @@ function select(label,options,value,onChange){
 
 function changeSetting(field,value){
   save[field]=value;persist()
-}
-
-function advancedSettings(heading,...contents){
-  const details=node('details')
-  details.append(node('summary',heading),...contents)
-  return details
-}
-function connectPanel(){
-  const panel=node('div','','pair-host')
-  const inviteLabel=node('label','招待コード')
-  const invite=node('textarea')
-  invite.readOnly=true;invite.rows=2;inviteLabel.append(invite)
-  const replyLabel=node('label','返事コード')
-  const reply=node('textarea');reply.rows=2;reply.maxLength=45000;replyLabel.append(reply)
-  const status=node('p',hostLink?.isOpen()?'2Pと接続中。':'同じ場所で、相手はホスト画面を見ながら操作します。')
-  status.setAttribute('role','status')
-  const partner=node('a','相手のスマホで「なかまパッド」を開く')
-  partner.href='controller.html?v=9';partner.target='_blank';partner.rel='noopener'
-  function arrival(state){
-    if(state==='connected'){
-      status.textContent='2Pがつながったよ。'
-      if(save.party.length===1){
-        changeSetting('party',[save.party[0],1])
-        if(run){partyChange(run,save.party);renderPads()}
-      }
-    }else status.textContent='接続が切れました。招待コードを作り直せます。'
-  }
-  const start=button('招待コードを作る',async()=>{
-    start.disabled=true
-    try{
-      hostLink?.close()
-      hostLink=createLink('host',arrival)
-      pairing=await hostLink.invite()
-      invite.value=pairing;status.textContent='招待コードを相手に送り、返事コードを受け取ってね。'
-    }catch{status.textContent='招待コードを作れませんでした。2台を同じWi-Fiにつなぎ、もう一度お試しください。'}
-    finally{start.disabled=false}
-  })
-  const copy=button('招待をコピー',async()=>{
-    try{await navigator.clipboard.writeText(invite.value);status.textContent='招待コードをコピーしたよ。'}
-    catch{invite.focus();invite.select()}
-  })
-  const apply=button('返事コードでつなぐ',async()=>{
-    try{
-      if(!hostLink)throw new Error('invite')
-      await hostLink.complete(reply.value);status.textContent='接続を待っています。'
-    }catch{status.textContent='先に招待を作り、相手の返事コードを貼りつけてください。'}
-  })
-  const drop=button('接続を切る',()=>{
-    hostLink?.close();hostLink=null;pairing=null;invite.value='';reply.value=''
-    status.textContent='接続を切りました。'
-  })
-  invite.value=pairing??''
-  panel.append(partner,start,inviteLabel,copy,replyLabel,apply,drop,status)
-  return advancedSettings('別のスマホを2Pにする',panel)
 }
 
 // Shared route positions for the pins, flight path and cursor.
@@ -289,7 +232,7 @@ function renderTown(){
     renderMap(body)
   }else{
     const settings=node('div','','settings compact-options')
-    settings.append(select('プレイヤー人数',[[1,'1人'],[2,'2人'],[3,'3人']],save.party.length,value=>{
+    settings.append(select('おたすけ なかま',[[1,'なし'],[2,'1人'],[3,'2人']],save.party.length,value=>{
       changeSetting('party',Array.from({length:Number(value)},(_,i)=>save.party[i]??i))
     }))
     settings.append(volumeRow('BGMの おと','music'),volumeRow('こうかおん','effects'))
@@ -326,11 +269,9 @@ const gestureControls=[['move','うごく'],['jump','ふわっ'],['attack','わ�
 
 function renderPads(){
   const root=$('pads')
-  $('view').dataset.party=String(run.players.length)
-  $('view').classList.toggle('gesture-mode',!save.buttons)
-  root.dataset.count=String(run.players.length);root.style.setProperty('--party',run.players.length)
+  root.dataset.count='1';root.style.setProperty('--party',1)
   padNodes=[];skillNames=[]
-  root.replaceChildren(...run.players.map((_,index)=>{
+  root.replaceChildren(...run.players.slice(0,1).map((_,index)=>{
     const block=node('div','','pad compact-pad')
     block.dataset.flip=Boolean(save.flip[index])
     if(!save.buttons)block.classList.add('swipe-pad')
@@ -361,9 +302,7 @@ function renderPads(){
   }))
 }
 const bindings=[
-  ['ArrowUp','ArrowLeft','ArrowDown','ArrowRight','KeyZ','KeyX','KeyC','KeyV'],
-  ['KeyW','KeyA','KeyS','KeyD','KeyF','KeyG','KeyH','KeyR'],
-  ['KeyI','KeyJ','KeyK','KeyL','KeyN','KeyM','Comma','KeyO']
+  ['ArrowUp','ArrowLeft','ArrowDown','ArrowRight','KeyZ','KeyX','KeyC','KeyV']
 ]
 const actions=['up','left','down','right','jump','attack','guard','interact']
 const codes=new Set(bindings.flat())
@@ -436,9 +375,7 @@ for(const action of ['pointerdown','touchend','keydown'])document.addEventListen
 surface.addEventListener('pointerdown',event=>{
   if(!run||run.pause||run.finished||event.button!==0)return
   event.preventDefault()
-  const box=surface.getBoundingClientRect()
-  const fraction=(event.clientX-box.left)/box.width
-  const i=Math.max(0,Math.min(run.players.length-1,Math.floor(fraction*run.players.length)))
+  const i=0
   const extraFinger=[...touch.values()].some(flag=>flag.key==='surface'&&flag.i===i&&!flag.tapOnly)
   if(extraFinger&&[...touch.values()].some(flag=>flag.key==='surface'&&flag.i===i&&flag.tapOnly))return
   touch.set(event.pointerId,{i,key:'surface',tapOnly:extraFinger||Boolean(save.buttons),originX:event.clientX,originY:event.clientY,x:0,z:0,moved:false,drift:0,start:performance.now()})
@@ -476,6 +413,7 @@ for(const type of ['pointerup','pointercancel','lostpointercapture']){
 }
 function describeAction(i){
   const player=run.players[i]
+  if(canMouthful(run,player))return 'ほおばる'
   if(canHelp(run,player))return 'たすける'
   if(canInspect(player,run.map.skillPost)&&player.power!==run.map.skillPost.kind)return 'しらべる'
   return 'わざ'
@@ -483,11 +421,7 @@ function describeAction(i){
 function getInputs(){
   const controllers=Array.from(navigator.getGamepads?.()??[]).filter(Boolean)
   const flags=[...touch.values()]
-  return run.players.map((player,index)=>{
-    if(index===1&&hostLink?.isOpen()){
-      const input=hostLink.input()
-      return {...input,...view.worldVector(input.x,input.z)}
-    }
+  return run.players.slice(0,1).map((player,index)=>{
     const pad=controllers[index]
     const held=key=>keys.has(bindings[index][actions.indexOf(key)])||flags.some(flag=>flag.i===index&&flag.key===key)
     const gesture=flags.find(flag=>flag.i===index&&flag.key==='surface'&&!flag.tapOnly)
@@ -512,8 +446,8 @@ function getInputs(){
     return {
       ...mapped,
       jump:extra.has('jump')||(now[0]&&!last[0]),holdJump:held('jump')||now[0],
-      attack:held('attack')||press(1),tap:extra.has('tap')||extra.has('charged'),charged:extra.has('charged'),
-      guard:held('guard')||press(2)||Boolean(gesture&&!gesture.moved&&gesture.drift<=tapRadius&&performance.now()-gesture.start>=holdDelay&&describeAction(index)==='わざ')||(held('attack')&&run.players[index].charge>.29),interact:extra.has('interact')||(now[1]&&!last[1])
+      attack:(held('attack')||press(1))&&describeAction(index)==='わざ',tap:extra.has('tap')||extra.has('charged'),charged:extra.has('charged'),
+      guard:held('guard')||press(2)||Boolean(gesture&&!gesture.moved&&gesture.drift<=tapRadius&&performance.now()-gesture.start>=holdDelay&&describeAction(index)==='わざ')||(held('attack')&&run.players[index].charge>.29),interact:extra.has('interact')||(now[1]&&!last[1])||((held('attack')||press(1))&&canMouthful(run,player))
     }
   })
 }
@@ -524,7 +458,7 @@ function start(stage,resume){
   run=createRun(stage,save.party,save,resume,onEvent)
   view.reset(run.players[0].x,run.players[0].z,save)
   finishAt=0;lastHud='';clearInput();show('play');window.scrollTo(0,0)
-  $('overlay').hidden=true;$('cutin').hidden=true;$('view').dataset.party=save.party.length;renderPads();updateHud()
+  $('overlay').hidden=true;$('cutin').hidden=true;renderPads();updateHud()
   showFeedback(stage.id==='mill'&&!hasCleared('mill')?(save.buttons?'丸でうごく · ふわっで跳ぶ · わざで風':'なぞって あるく · タップで かぜ · ふわっで うく'):run.map.goal?courseGoal(run):stage.intro??(stage.slalom?'帆でふたつの谷を渡り、空の光を6つ集めよう。':abilities[stage.ability].description),4)
   stageMusic()
   changeSetting('resume',runSave(run))
@@ -535,12 +469,12 @@ function updateHud(){
   const boss=run.boss
   const engaging=boss?.health&&run.players.some(player=>player.z>1980)
   const trail=courseGoal(run)+' · ✧ '+run.coins
-  const hearts=run.players.map((p,i)=>(i+1)+'P '+('♥'.repeat(Math.max(0,p.hp))||'＋')).join('　')
-  const key=[run.stage.id,trail,hearts,Boolean(hostLink?.isOpen()),engaging?boss.name:'',engaging?boss.health:''].join('|')
+  const hearts='1P '+('♥'.repeat(Math.max(0,run.players[0].hp))||'＋')+(run.players.length>1?'　おたすけ '+(run.players.length-1):'')
+  const key=[run.stage.id,trail,hearts,engaging?boss.name:'',engaging?boss.health:''].join('|')
   if(key!==lastHud){
     lastHud=key
     const left=node('div','','hud-detail')
-    left.append(node('div',run.stage.name+'　'+trail,'hud-pill'),node('div',hearts+(hostLink?.isOpen()?'　2P 接続中':''),'hud-pill'))
+    left.append(node('div',run.stage.name+'　'+trail,'hud-pill'),node('div',hearts,'hud-pill'))
     hud.replaceChildren(left)
     if(engaging){
       const status=node('div',boss.name);status.id='boss-meter'
@@ -551,12 +485,6 @@ function updateHud(){
     }
     const control=button('Ⅱ',()=>pausePanel());control.id='pause';control.setAttribute('aria-label','ポーズ')
     hud.append(control)
-  }
-  if(hostLink?.isOpen()&&run.players[1]){
-    const action=describeAction(1)
-    if(action!==lastRemoteAction||performance.now()>=nextRemoteSync){
-      hostLink.send({action});lastRemoteAction=action;nextRemoteSync=performance.now()+700
-    }
   }
   run.players.forEach((p,i)=>{
     const entry=skillNames[i]
@@ -582,7 +510,6 @@ function dialog(title,...items){
 function pausePanel(){
   if(!run||run.finished)return
   run.pause=true;clearInput();pauseMusic()
-  hostLink?.send({action:'まってね'})
   const volume=node('div','','settings pause-volume')
   volume.append(volumeRow('BGMの おと','music'),volumeRow('こうかおん','effects'))
   dialog('ひとやすみ',
@@ -643,7 +570,6 @@ function tick(now){
   const elapsed=Math.min(.04,frameTime)
   previous=now
   if(run){
-    if(run.pause)hostLink?.input()
     if(!run.pause){
       const inputs=getInputs()
       if(run.pickup){

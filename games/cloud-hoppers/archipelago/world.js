@@ -162,6 +162,9 @@ export function makeMap(stage) {
   const riddle=Boolean(riddles[stage.id])
   const walking=Boolean(riddle||stage.hiddenBoss||stage.optional)
   const course=courseLayouts[stage.id]?windingCourse(courseLayouts[stage.id]):null
+  if(stage.id==='mill'){
+    course.mouthful={item:{x:0,z:1160,h:20},wall:{x:0,z:1460,h:20,width:238}}
+  }
   const platforms=course?.platforms??(walking?[tile(0,1720,850,935)]:stage.trial&&!stage.slalom
     ?[...bridge.slice(0,2),...step.training]:[...bridge,...step[stage.route],...sailCourse])
   const place=point=>course?placeOnCourse(point,platforms):point
@@ -186,7 +189,7 @@ export function makeMap(stage) {
   const friend = walking?{x:[-260,215,-215,270,248,-227,218,-245][stages.indexOf(stage)]??-220,z:1520,h:0}:{x:alternate.x+35,z:alternate.z+120,h:alternate.h}
   return {
     platforms,start,bells:bells.map(place),glow:glow.map(place),hazards:hazards.map(place),currents,
-    friend:place(friend),devices:course?.devices,goal:course?.goal,walkable:walking&&!course,course:course?.nodes,
+    friend:place(friend),devices:course?.devices,mouthful:course?.mouthful,goal:course?.goal,walkable:walking&&!course,course:course?.nodes,
     cameraRoute:stage.slalom?[start,{x:0,z:900},{x:-185,z:1370},{x:172,z:1610},
       {x:0,z:2510},{x:-210,z:2850},{x:170,z:3170},{x:0,z:3730}]:[start,{x:0,z:target}],
     delivery:stage.delivery?{x:0,z:628,h:0,target:{x:0,z:1070,h:0}}:null,

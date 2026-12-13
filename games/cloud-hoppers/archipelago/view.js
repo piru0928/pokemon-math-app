@@ -1,6 +1,6 @@
 import {drawHeroModel,drawBossModel} from './actors.js?v=23'
-import {abilities, regions} from './world.js?v=26'
-import {gatesOpen, floorBelow, canInspect, recoveryTime, pickupDuration} from './engine.js?v=26'
+import {abilities, regions} from './world.js?v=27'
+import {gatesOpen, floorBelow, canInspect, recoveryTime, pickupDuration} from './engine.js?v=27'
 
 // Follow the next stretch of the course rather than rotating under a held
 // screen-relative movement input. Look ahead through corners for a smooth turn.
@@ -173,6 +173,28 @@ export function makeView(canvas){
     oval(floor.x,floor.y,w*.68,v*.68,'rgba(22,37,49,'+(.23-spread*.19)+')')
   }
 
+  function blockModel(x,z,y,yaw,w,d,height,colors,face=false){
+    const c=Math.cos(yaw),s=Math.sin(yaw)
+    const at=(side,front,up)=>project(x+side*c+front*s,z+front*c-side*s,y+up)
+    const corners=[[-w/2,-d/2],[w/2,-d/2],[w/2,d/2],[-w/2,d/2]]
+    const sides=corners.map(([sx,sz],i)=>{
+      const [ex,ez]=corners[(i+1)%4]
+      const middle=at((sx+ex)/2,(sz+ez)/2,height/2)
+      return {i,depth:middle.depth,points:[at(sx,sz,0),at(ex,ez,0),at(ex,ez,height),at(sx,sz,height)]}
+    }).sort((a,b)=>b.depth-a.depth)
+    for(const side of sides)polygon(side.points,colors[side.i%2],colors[3])
+    polygon(corners.map(([sx,sz])=>at(sx,sz,height)),colors[2],colors[3])
+    if(face&&Math.cos(yaw-cameraYaw)<-.22){
+      for(const side of [-1,1]){
+        const q=at(side*13,d/2+.3,height*.58)
+        oval(q.x,q.y,3.4*q.s,5.2*q.s,'#302b45')
+        oval(q.x-q.s,q.y-2*q.s,1.1*q.s,1.4*q.s,'#fff7ed')
+      }
+      const mouth=at(0,d/2+.3,height*.4)
+      oval(mouth.x,mouth.y,4*mouth.s,2.7*mouth.s,'#70425c')
+    }
+  }
+
   function player(run,p,index,time,easyMotion){
     const recovery=p.returning?Math.max(0,p.recovering/recoveryTime):0
     const visualY=p.y+(easyMotion?16:84)*recovery**1.45
@@ -192,7 +214,12 @@ export function makeView(canvas){
       ctx.beginPath();ctx.ellipse(origin.x,origin.y-26*s,35*s,31*s,0,0,Math.PI*2);ctx.stroke()
     }
     const celebration=run.pickup?.player===p?{progress:Math.min(1,run.pickup.elapsed/pickupDuration)}:null
-    drawHeroModel(ctx,project,p,visualY,time,index,easyMotion,celebration,cameraYaw,cameraPitch)
+    if(p.form==='block'){
+      const pulse=easyMotion?0:Math.sin(p.flash/.26*Math.PI)
+      const spin=celebration&&!easyMotion?celebration.progress*Math.PI*2:0
+      blockModel(p.x,p.z,visualY,Math.atan2(p.dx,p.dz)+spin,71+pulse*11,57,62-pulse*14,
+        ['#cf7494','#a54c76','#ffc1cc','#753d59'],true)
+    }else drawHeroModel(ctx,project,p,visualY,time,index,easyMotion,celebration,cameraYaw,cameraPitch)
     if(p.flash>0&&p.attackDirection){
       const {dx,dz}=p.attackDirection
       const progress=1-p.flash/.26
@@ -215,7 +242,7 @@ export function makeView(canvas){
       }
       ctx.globalAlpha=1
     }
-    if(p.power!=='breeze')caption(abilities[p.power].icon,origin.x+17*s,origin.y-42*s,11,abilities[p.power].color)
+    if(p.power!=='breeze'&&p.form!=='block')caption(abilities[p.power].icon,origin.x+17*s,origin.y-42*s,11,abilities[p.power].color)
     ctx.restore()
     if(p.down||index>0)caption(p.down?'たすけて':(index+1)+'P',origin.x,origin.y-66*s,12)
   }
@@ -444,6 +471,38 @@ export function makeView(canvas){
       }
       ctx.strokeStyle='#fff9cfb5';ctx.lineWidth=2;ctx.stroke()
     }
+    const mouthful=run.map.mouthful
+    if(mouthful&&!run.blockSmashed){
+      const {item,wall}=mouthful
+      if(run.players[0].form!=='block')add(item.z,()=>{
+        const inhale=run.inhale
+        const t=inhale?Math.min(1,inhale.elapsed/.34):0
+        const p=run.players[0]
+        const x=item.x+(p.x-item.x)*t,z=item.z+(p.z-item.z)*t,y=item.h+(p.y+27-item.h)*t
+        const size=1-t*.63
+        blockModel(x,z,y,t*2,45*size,40*size,43*size,['#699fba','#447d9c','#bce6ef','#376794'])
+        if(!inhale){
+          const q=project(item.x,item.z,item.h+64)
+          caption('タップで ほおばる',q.x,q.y,13)
+        }else if(!run.settings.lessMotion){
+          for(let i=0;i<8;i++){
+            const a=i*.79+t*7, radius=(1-t)*37
+            const q=project(x+Math.sin(a)*radius,z+Math.cos(a)*radius,y+17+i%3*6)
+            oval(q.x,q.y,6*q.s,2*q.s,'#efffffaf',a)
+          }
+        }
+      },item.x)
+      add(wall.z,()=>{
+        for(const side of [-1,0,1]){
+          const x=wall.x+side*wall.width/3
+          blockModel(x,wall.z,wall.h,0,wall.width/3-2,30,85,['#946758','#75504b','#c6a189','#563945'])
+          const q=project(x,wall.z-16,wall.h+51)
+          caption('ϟ',q.x,q.y,21*q.s,'#ebc8a6')
+        }
+        const q=project(wall.x,wall.z,wall.h+109)
+        caption('ブロックで こわせる かべ',q.x,q.y,13)
+      },wall.x)
+    }
     const devices=run.map.devices
     if(devices){
       for(const [flag,point,label,glyph] of [
@@ -616,8 +675,8 @@ export function makeView(canvas){
     if(count>1)run.players.forEach((p,i)=>{
       edge(p,p.down?'♥ '+(i+1)+'P たすけて':(i+1)+'P '+p.hero.name,p.down?'#ffabae':p.hero.wing)
     })
-    const objective=devices?.bridge&&!run.bridgeOpen?(!devices.fan||run.fan?devices.turbine:devices.fan):devices?.key&&!run.windKey?devices.key:devices?.seal&&!run.sealOpen?devices.seal:run.boss?.health?run.boss:gatesOpen(run)?run.map.finish:run.map.bells[run.marks]
-    if(objective)edge(objective,objective===devices?.key?'カギ':objective===devices?.fan?'うちわ':objective===devices?.turbine?'風車':objective===devices?.seal?'とびら':objective===run.map.finish?'ゴール':objective===run.boss?'ボス':'めじるし','#fff2ad')
+    const objective=devices?.bridge&&!run.bridgeOpen?(!devices.fan||run.fan?devices.turbine:devices.fan):devices?.key&&!run.windKey?devices.key:devices?.seal&&!run.sealOpen?devices.seal:mouthful&&!run.blockSmashed?(run.players[0].form==='block'?mouthful.wall:mouthful.item):run.boss?.health?run.boss:gatesOpen(run)?run.map.finish:run.map.bells[run.marks]
+    if(objective)edge(objective,objective===devices?.key?'カギ':objective===devices?.fan?'うちわ':objective===devices?.turbine?'風車':objective===devices?.seal?'とびら':objective===mouthful?.item?'ブロック':objective===mouthful?.wall?'かべ':objective===run.map.finish?'ゴール':objective===run.boss?'ボス':'めじるし','#fff2ad')
     if(normalCamera)[cameraX,cameraZ,cameraYaw,cameraPitch,cameraZoom,cameraLift]=normalCamera
   }
   return {
