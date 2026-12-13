@@ -72,3 +72,16 @@
 .bomber-hud[data-danger="2"],.bomber-hud[data-danger="3"]{background:#712e2a;color:#fff1e4}
 .bomber-hud[data-own="true"]{outline:2px solid #9dffeb;outline-offset:-2px}
 .bomber .quick-strike[data-state="just"]{background:#baffed;color:#113a3a;border:2px solid #edfffa;box-shadow:0 0 14px #91ffe1ad}
+
+#gourmet-select{background:#ffd991;color:#4d3724}
+.race-panel{color:#fff8df}
+.race-hud,.race-notice{margin:0;padding:6px 8px;background:#17394d;color:#fff8df;border-radius:8px;font-size:clamp(.75rem,3.5vw,1rem);font-weight:750}
+.race-field{position:relative;height:clamp(220px,51dvh,490px);overflow:hidden;border:1px solid #81bfb4;border-radius:14px;margin:5px 0}
+.race-field canvas{display:block;width:100%;height:100%}
+.race-notice{position:absolute;inset:8px 7px auto;text-align:center;pointer-events:none}
+.race-notice:empty{display:none}
+.race-controls{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;min-height:88px;padding-inline:4px}
+.race-controls button{touch-action:none;user-select:none;-webkit-user-select:none;min-height:52px;background:#ffe4a8;color:#244652;font-weight:800;padding:5px 10px}
+.race-controls .race-stick{width:82px;height:82px;display:grid;place-items:center;border-radius:50%;background:#24566c;color:#e1fff4;border:2px solid #8fcfc7}
+.race-stick span{width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:#376f81;font-size:1.4rem;pointer-events:none}
+.race-breakdown{font-size:.78rem;margin:5px 0}

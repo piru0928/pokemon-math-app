@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>そよかぜポポ · なかまパッド</title>
 <link rel="stylesheet" href="pad.css?v=34">
-<script type="module" src="pad.js?v=38"></script>
-<link rel="stylesheet" href="quick.css?v=38">
+<script type="module" src="pad.js?v=39"></script>
+<link rel="stylesheet" href="quick.css?v=39">
 </head>
 <body>
 <main>
@@ -17,7 +17,21 @@
   <button type="button" id="retry" hidden>もういちど つなぐ</button>
   <p id="guest-talk" role="status" hidden></p>
   <button type="button" id="guest-quick-sound" hidden>合図の おとを 有効にする</button>
-  <section id="guest-quick" hidden aria-labelledby="guest-quick-title">
+
+    <section id="guest-race" class="race-panel" aria-label="きらめき グルメレース" hidden>
+      <div class="quick-heading"><strong>きらめき グルメレース</strong></div>
+      <p class="race-hud"></p>
+      <div class="race-field"><canvas aria-hidden="true"></canvas><p class="race-notice" aria-live="polite"></p></div>
+      <div class="race-controls" hidden>
+        <button class="race-stick" type="button" aria-label="移動"><span aria-hidden="true">✥</span></button>
+        <button type="button" data-race-jump>ふわっ</button>
+        <button type="button" data-race-wind>そよかぜ</button>
+      </div>
+      <section id="guest-race-result" class="quick-result" hidden>
+        <h2>けっか発表</h2><p class="race-breakdown">順位ボーナス＋たべもの＝合計</p><ol></ol>
+      </section>
+    </section>
+    <section id="guest-quick" hidden aria-labelledby="guest-quick-title">
     <div class="quick-heading"><strong id="guest-quick-title">しっぷうの はやうち</strong><span id="guest-quick-round">1 / 3</span></div>
     <p id="guest-bomber-hud" class="bomber-hud"></p>
     <div class="quick-field">

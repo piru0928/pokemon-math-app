@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>そよかぜポポ　風めぐる空の島</title>
 <link rel="stylesheet" href="style.css?v=34">
-<script type="module" src="app.js?v=38"></script>
-<link rel="stylesheet" href="quick.css?v=38">
+<script type="module" src="app.js?v=39"></script>
+<link rel="stylesheet" href="quick.css?v=39">
 </head>
 <body>
 <main id="shell">
@@ -44,8 +44,8 @@
       <button id="title-sound" type="button">おと ON</button>
       <small>1人でも · QRで 最大4人</small>
       <details class="release-notes">
-        <summary>Ver. 38 · <time datetime="2026-12-14T07:00+09:00" title="2026/12/14 07:00 日本時間">12/14 更新</time></summary>
-        <p>ボンバーラリーに打ち返しリングと危険度表示を追加。</p>
+        <summary>Ver. 39 · <time datetime="2026-12-14T07:05+09:00" title="2026/12/14 07:05 日本時間">12/14 更新</time></summary>
+        <p>ミニゲーム「きらめき グルメレース」を追加。</p>
       </details>
     </div>
   </section>
@@ -55,6 +55,7 @@
       <h1>ミニゲーム</h1>
       <button id="quick-select" class="quick-choice" type="button">しっぷうの はやうち</button>
       <button id="bomber-select" class="quick-choice" type="button">そよかぜ ボンバーラリー</button>
+      <button id="gourmet-select" class="quick-choice" type="button">きらめき グルメレース</button>
       <button id="quick-connect" type="button">QRで なかまを よぶ</button>
       <p id="quick-lineup" aria-live="polite"></p>
     </div>
@@ -67,6 +68,11 @@
       <div id="bomber-rules-copy" class="quick-rules-copy" hidden>
         <p><strong>ばくだんが 近づいたら「うちかえす！」</strong></p>
         <p>外の輪で うちかえしOK。内側の光る輪に ばくだんが 重なったら ジャスト！ 早すぎたり、当たったりすると だつらく。さいごまで のこれば 優勝！</p>
+      </div>
+      <div id="gourmet-rules-copy" class="quick-rules-copy" hidden>
+        <p><strong>はやく走って、たべものも集めよう！</strong></p>
+        <p>丸で移動。すきまや段差は「ふわっ」を長く押してこえよう。水色の風に乗ると高く飛べるよ。「そよかぜ」で近くの相手を押したり、おにぎりやりんごを引き寄せたりできるよ。</p>
+        <p>おにぎり・りんごは10pt、ケーキは30pt。ゴール順の50／30／15／0ptを足して順位を決めるよ。制限時間は55秒。</p>
       </div>
       <label>参加人数 <select id="quick-people">
         <option value="1">1人</option><option value="2">2人まで</option>
@@ -83,6 +89,17 @@
       </div>
     </dialog>
     <div id="quick-match" class="quick-match" hidden>
+    <section id="host-race" class="race-panel" aria-label="きらめき グルメレース" hidden>
+      <div class="quick-heading"><strong>きらめき グルメレース</strong></div>
+      <p class="race-hud"></p>
+      <div class="race-field"><canvas aria-hidden="true"></canvas><p class="race-notice" aria-live="polite"></p></div>
+      <div class="race-controls" hidden>
+        <button class="race-stick" type="button" aria-label="移動"><span aria-hidden="true">✥</span></button>
+        <button type="button" data-race-jump>ふわっ</button>
+        <button type="button" data-race-wind>そよかぜ</button>
+      </div>
+    </section>
+      <div id="quick-duel">
       <div class="quick-heading"><strong id="quick-heading-title">しっぷうの はやうち</strong><span id="quick-round">1 / 3</span></div>
       <p id="bomber-hud" class="bomber-hud"></p>
     <div class="quick-field">
@@ -91,6 +108,7 @@
         <div id="quick-tags" class="quick-tags"></div>
       </div>
       <button id="quick-strike" class="quick-strike" type="button">うつ！</button>
+      </div>
       <section id="quick-result" class="quick-result" hidden aria-label="けっか">
         <h2 id="quick-result-title"></h2><ol id="quick-scores"></ol>
         <div class="quick-actions">

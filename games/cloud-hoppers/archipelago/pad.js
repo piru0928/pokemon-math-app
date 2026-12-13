@@ -1,3 +1,4 @@
+import {makeRaceView,raceControls} from './gourmet-view.js?v=39'
 import {makeQuickStage,quickPlayerName,quickRoundLabel,quickScores,quickSignal,quickStrike,quickTags} from './quick-stage.js?v=38'
 import {bomberTitle} from './bomber-rally.js?v=38'
 import {bomberButton,bomberCounter,bomberHud,bomberResult,bomberSound,bomberStatus} from './bomber-view.js?v=38'
@@ -8,6 +9,15 @@ import {makeView} from './view.js?v=33'
 import {currentZone} from './world.js?v=33'
 import {courseGoal,residentAction} from './engine.js?v=33'
 const $=id=>document.getElementById(id)
+const race=$('guest-race'),raceUI=race.querySelector('.race-controls')
+const renderRace=makeRaceView({canvas:race.querySelector('canvas'),hud:race.querySelector('.race-hud'),
+  notice:race.querySelector('.race-notice'),controls:raceUI,scores:race.querySelector('ol')})
+const raceInput=raceControls(raceUI,input=>{
+  if(mode!=='race')return
+  Object.assign(state,input)
+  transmit()
+  input.jump=input.tap=false
+})
 const room=new URL(location.href).searchParams.get('room')
 const state={x:0,z:0,holdJump:false,jump:false,tap:false}
 let link,stickId,jumpId,attackId,seat,scene,view,lastScene=0,lastDraw=0,goal=''
@@ -31,8 +41,8 @@ const text={
 }
 
 function transmit(){
-  const vector=mode==='playing'&&view?view.worldVector(state.x,state.z):{x:0,z:0}
-  const input=mode==='playing'?{...state,...vector}:{...vector,holdJump:false,jump:false,tap:false}
+  const vector=mode==='race'?{x:state.x,z:state.z}:mode==='playing'&&view?view.worldVector(state.x,state.z):{x:0,z:0}
+  const input=mode==='playing'||mode==='race'?{...state,...vector}:{...vector,holdJump:false,jump:false,tap:false}
   if(link?.send(mode==='quick'&&miniPress?{...input,mini:miniPress}:input)){
     state.jump=false;state.tap=false;miniPress=null
   }
@@ -48,6 +58,7 @@ function setMode(next,message){
   if(mode===next&&$('status').textContent===message)return
   mode=next
   if(next!=='playing')neutral()
+  if(next!=='race'){race.hidden=true;raceUI.hidden=true;raceInput.reset()}
   $('guest-quick').hidden=next!=='quick'
   $('guest-quick-sound').hidden=true
   const inStage=next==='playing'||next==='paused'
@@ -134,6 +145,16 @@ $('guest-quick-strike').onclick=event=>{if(event.detail===0)strikeQuick()}
 
 function receive(frame){
   lastScene=performance.now()
+  if(frame?.mode==='quick'&&frame.variant==='gourmet'){
+    scene=null;positions.clear()
+    const changed=miniFrame?.token!==frame.token
+    setMode('race','')
+    if(changed)raceInput.reset()
+    race.hidden=false
+    miniFrame=frame
+    $('guest-race-result').hidden=frame.phase!=='finished'
+    return
+  }
   if(frame?.mode==='quick'){
     scene=null;positions.clear()
     quickRound(frame);return
@@ -185,6 +206,7 @@ function render(now){
   if((scene||miniFrame)&&now-lastScene>2500){
     setMode('waiting','通信を まっています…')
   }
+  if(mode==='race'&&miniFrame)renderRace(miniFrame,seat)
   if(mode==='quick'&&miniFrame){
     if(miniFrame.variant==='bomber'){
       const elapsed=Math.max(0,now-bomberReceivedAt)

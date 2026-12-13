@@ -1,3 +1,5 @@
+import {createRace,raceFrame,raceTitle,tickRace} from './gourmet-race.js?v=39'
+import {makeRaceView,raceControls} from './gourmet-view.js?v=39'
 import {createMatch,difficulties,nextRound,press,quickFrame,tickMatch} from './quick-draw.js?v=36'
 import {makeQuickStage,quickPlayerName,quickRoundLabel,quickScores,quickSignal,quickStrike,quickTags} from './quick-stage.js?v=38'
 import {bomberFrame,bomberTitle,createBomber,pressBomber,tickBomber} from './bomber-rally.js?v=38'
@@ -10,23 +12,32 @@ export function setupQuickMenu({room,showTitle,showGame,openRoom}){
   const rules=$('quick-rules'),game=$('quick-match'),menu=$('quick-menu')
   const number=$('quick-people'),difficulty=$('quick-difficulty')
   const result=$('quick-result'), scores=$('quick-scores'), strike=$('quick-strike')
-  let active=false,bomber=false,match,lastPhase='',lastSignal='',lastSeats='',lastFrame
+  const race=$('host-race'),raceUI=race.querySelector('.race-controls')
+  const raceInput=raceControls(raceUI,()=>{},true)
+  const renderRace=makeRaceView({canvas:race.querySelector('canvas'),hud:race.querySelector('.race-hud'),
+    notice:race.querySelector('.race-notice'),controls:raceUI,scores})
+  let active=false,variant='quick',match,lastPhase='',lastSignal='',lastSeats='',lastFrame
   function humanSeats(){
     return [0,...room.seats().slice(0,Number(number.value)-1)]
   }
   function lobby(){
-    match=null;game.hidden=true;menu.hidden=false;result.hidden=true
+    match=null;lastFrame=null;race.hidden=true;raceUI.hidden=true;raceInput.reset();game.hidden=true;menu.hidden=false;result.hidden=true
   }
   function start(){
     const seats=humanSeats()
-    const create=bomber?createBomber:createMatch
+    const create=variant==='gourmet'?createRace:variant==='bomber'?createBomber:createMatch
     match=create({id:crypto.randomUUID(),seats,difficulty:difficulty.value,roundLimit:Number($('quick-round-limit').value),now:performance.now()})
     lastPhase='';lastSignal='';lastFrame=null;scores.hidden=false
     menu.hidden=true;game.hidden=false;result.hidden=true
+    const gourmet=variant==='gourmet',bomber=variant==='bomber'
+    race.hidden=!gourmet
+    $('quick-duel').hidden=gourmet
+    raceInput.reset()
     game.classList.toggle('bomber',bomber)
     $('quick-heading-title').textContent=bomber?bomberTitle:'しっぷうの はやうち'
     $('quick-signal').classList.remove('cue')
-    if(bomber)renderBomber(performance.now())
+    if(gourmet){lastFrame=raceFrame(match);renderRace(lastFrame,0)}
+    else if(bomber)renderBomber(performance.now())
     else{
       const frame=quickFrame(match,performance.now())
       quickStrike(strike,frame,0)
@@ -38,8 +49,8 @@ export function setupQuickMenu({room,showTitle,showGame,openRoom}){
   }
   function strikeNow(){
     if(!match)return
-    if(bomber)pressBomber(match,0,performance.now())
-    else press(match,0,performance.now())
+    if(variant==='bomber')pressBomber(match,0,performance.now())
+    else if(variant==='quick')press(match,0,performance.now())
   }
   function updateLobby(){
     const seats=humanSeats()
@@ -61,17 +72,17 @@ export function setupQuickMenu({room,showTitle,showGame,openRoom}){
   $('quick-leave').onclick=()=>{
     active=false;lobby();showTitle()
   }
-  function openRules(isBomber){
-    bomber=isBomber
-    $('quick-rules-title').textContent=bomber?bomberTitle:'しっぷうの はやうち'
-    $('quick-rules-copy').hidden=bomber
-    $('bomber-rules-copy').hidden=!bomber
-    $('quick-round-setting').hidden=bomber
+  function openRules(selected){
+    variant=selected
+    $('quick-rules-title').textContent={quick:'しっぷうの はやうち',bomber:bomberTitle,gourmet:raceTitle}[variant]
+    for(const option of ['quick','bomber','gourmet'])$(option+'-rules-copy').hidden=variant!==option
+    $('quick-round-setting').hidden=variant!=='quick'
     number.value=String(Math.max(1,room.seats().length+1))
     updateLobby();rules.showModal()
   }
-  $('quick-select').onclick=()=>openRules(false)
-  $('bomber-select').onclick=()=>openRules(true)
+  $('quick-select').onclick=()=>openRules('quick')
+  $('bomber-select').onclick=()=>openRules('bomber')
+  $('gourmet-select').onclick=()=>openRules('gourmet')
   $('quick-connect').onclick=openRoom
   $('quick-close-rules').onclick=()=>rules.close()
   $('quick-start').onclick=start
@@ -87,7 +98,7 @@ export function setupQuickMenu({room,showTitle,showGame,openRoom}){
   })
   strike.onclick=event=>{if(event.detail===0)strikeNow()}
   document.addEventListener('keydown',event=>{
-    if(!active||!match||event.repeat||!['Space','KeyX'].includes(event.code)||event.target.tagName==='BUTTON')return
+    if(!active||!match||variant==='gourmet'||event.repeat||!['Space','KeyX'].includes(event.code)||event.target.tagName==='BUTTON')return
     event.preventDefault();strikeNow()
   })
   function renderBomber(now){
@@ -120,7 +131,23 @@ export function setupQuickMenu({room,showTitle,showGame,openRoom}){
     tick(now){
       if(!active)return
       if(!match){lastFrame=null;updateLobby();return}
-      if(bomber){
+      if(variant==='gourmet'){
+        const connected=room.seats(),inputs={0:raceInput.state}
+        for(const seat of connected)inputs[seat]=room.input(seat)
+        tickRace(match,now,inputs,connected)
+        raceInput.state.jump=raceInput.state.tap=false
+        lastFrame=raceFrame(match)
+        renderRace(lastFrame,0)
+        if(lastFrame.phase==='finished'&&lastPhase!=='finished'){
+          result.hidden=false
+          $('quick-result-title').textContent='けっか発表 · 順位ボーナス＋たべもの＝合計'
+          $('quick-next').hidden=true
+          $('quick-retry').hidden=false
+        }
+        lastPhase=lastFrame.phase
+        return
+      }
+      if(variant==='bomber'){
         const connected=room.seats()
         for(const seat of connected){
           const mini=room.input(seat)?.mini
