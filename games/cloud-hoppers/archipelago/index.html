@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>そよかぜポポ　風めぐる空の島</title>
 <link rel="stylesheet" href="style.css?v=34">
-<script type="module" src="app.js?v=40"></script>
-<link rel="stylesheet" href="quick.css?v=40">
+<script type="module" src="app.js?v=41"></script>
+<link rel="stylesheet" href="quick.css?v=41">
 </head>
 <body>
 <main id="shell">
@@ -44,8 +44,8 @@
       <button id="title-sound" type="button">おと ON</button>
       <small>1人でも · QRで 最大4人</small>
       <details class="release-notes">
-        <summary>Ver. 40 · <time datetime="2026-12-14T07:10+09:00" title="2026/12/14 07:10 日本時間">12/14 更新</time></summary>
-        <p>グルメレースに優勝セレモニーを追加。</p>
+        <summary>Ver. 41 · <time datetime="2026-12-14T07:14+09:00" title="2026/12/14 07:14 日本時間">12/14 更新</time></summary>
+        <p>グルメレースを立体コースに変更。ダッシュ床・障害物・進行バーを追加。</p>
       </details>
     </div>
   </section>
@@ -71,8 +71,8 @@
       </div>
       <div id="gourmet-rules-copy" class="quick-rules-copy" hidden>
         <p><strong>はやく走って、たべものも集めよう！</strong></p>
-        <p>丸で移動。すきまや段差は「ふわっ」を長く押してこえよう。水色の風に乗ると高く飛べるよ。「そよかぜ」で近くの相手を押したり、おにぎりやりんごを引き寄せたりできるよ。</p>
-        <p>おにぎり・りんごは10pt、ケーキは30pt。ゴール順の50／30／15／0ptを足して順位を決めるよ。制限時間は55秒。</p>
+        <p>丸で移動。すきまや段差は「ふわっ」を長く押してこえよう。水色の風で高く飛び、矢印の床を踏むとダッシュ！ 丸太や岩は飛びこえよう。「そよかぜ」で近くの相手を押したり、おにぎりやりんごを引き寄せたりできるよ。</p>
+        <p>おにぎり・りんごは10pt、空中のケーキは30pt。ゴール順の50／30／15／0ptを足して順位を決めるよ。制限時間は55秒。</p>
       </div>
       <label>参加人数 <select id="quick-people">
         <option value="1">1人</option><option value="2">2人まで</option>
@@ -92,7 +92,11 @@
     <section id="host-race" class="race-panel" aria-label="きらめき グルメレース" hidden>
       <div class="quick-heading"><strong>きらめき グルメレース</strong></div>
       <p class="race-hud"></p>
-      <div class="race-field"><canvas aria-hidden="true"></canvas><p class="race-notice" aria-live="polite"></p></div>
+      <div class="race-field">
+        <canvas aria-hidden="true"></canvas>
+        <div class="race-progress-track" aria-label="スタートからゴールまでの進み具合"></div>
+        <p class="race-notice" aria-live="polite"></p>
+      </div>
       <div class="race-controls" hidden>
         <button class="race-stick" type="button" aria-label="移動"><span aria-hidden="true">✥</span></button>
         <button type="button" data-race-jump>ふわっ</button>

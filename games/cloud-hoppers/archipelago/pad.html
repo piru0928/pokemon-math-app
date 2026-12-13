@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>そよかぜポポ · なかまパッド</title>
 <link rel="stylesheet" href="pad.css?v=34">
-<script type="module" src="pad.js?v=40"></script>
-<link rel="stylesheet" href="quick.css?v=40">
+<script type="module" src="pad.js?v=41"></script>
+<link rel="stylesheet" href="quick.css?v=41">
 </head>
 <body>
 <main>
@@ -21,7 +21,11 @@
     <section id="guest-race" class="race-panel" aria-label="きらめき グルメレース" hidden>
       <div class="quick-heading"><strong>きらめき グルメレース</strong></div>
       <p class="race-hud"></p>
-      <div class="race-field"><canvas aria-hidden="true"></canvas><p class="race-notice" aria-live="polite"></p></div>
+      <div class="race-field">
+        <canvas aria-hidden="true"></canvas>
+        <div class="race-progress-track" aria-label="スタートからゴールまでの進み具合"></div>
+        <p class="race-notice" aria-live="polite"></p>
+      </div>
       <div class="race-controls" hidden>
         <button class="race-stick" type="button" aria-label="移動"><span aria-hidden="true">✥</span></button>
         <button type="button" data-race-jump>ふわっ</button>
