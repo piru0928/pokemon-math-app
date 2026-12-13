@@ -88,10 +88,9 @@
 
 .race-notice.race-award{background:#ffedac;color:#463727;border:1px solid #fff7d2;box-shadow:0 2px 8px #122b4160;font-size:clamp(.9rem,4.3vw,1.15rem)}
 
-.race-progress-track{position:absolute;top:60px;bottom:32px;right:6px;width:51px;border-radius:10px;background:repeating-linear-gradient(90deg,#14394bc9 0 11px,#92c3bc90 11px 12px);outline:1px solid #d4f6df88;pointer-events:none}
-.race-progress-track::before,.race-progress-track::after{position:absolute;left:0;right:0;text-align:center;color:#fff8dd;text-shadow:0 1px 3px #133b43;font:800 .6rem system-ui}
-.race-progress-track::before{content:"ゴール";bottom:100%;margin-bottom:3px}
-.race-progress-track::after{content:"スタート";top:100%;margin-top:4px}
-.race-progress-track span{position:absolute;bottom:var(--progress,0%);transform:translateY(50%);width:12px;height:15px;border-radius:6px;background:var(--runner);color:#1d3344;text-align:center;font:900 10px/15px system-ui;box-shadow:0 1px 3px #082335}
-.race-progress-track span:nth-of-type(1){left:1px}.race-progress-track span:nth-of-type(2){left:13px}.race-progress-track span:nth-of-type(3){left:25px}.race-progress-track span:nth-of-type(4){left:37px}
+.race-progress-track{position:absolute;top:60px;bottom:32px;right:15px;width:5px;border-radius:5px;background:#1c4659c9;outline:1px solid #d4f6dfaa;pointer-events:none}
+.race-progress-track::before,.race-progress-track::after{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;color:#fff8dd;text-shadow:0 1px 3px #133b43;font:800 .55rem system-ui}
+.race-progress-track::before{content:"ゴール";bottom:100%;margin-bottom:10px}
+.race-progress-track::after{content:"スタート";top:100%;margin-top:10px}
+.race-progress-track span{position:absolute;left:50%;bottom:var(--progress,0%);transform:translate(calc(-50% + var(--fan,0px)),calc(50% - var(--stack,0px)));width:14px;height:14px;border-radius:50%;background:var(--runner);color:#1d3344;text-align:center;font:900 10px/14px system-ui;box-shadow:0 1px 3px #082335}
 .race-progress-track span.own{outline:1px solid #fff8c1;z-index:1}

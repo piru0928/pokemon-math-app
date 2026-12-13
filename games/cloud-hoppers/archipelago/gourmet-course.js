@@ -1,8 +1,7 @@
 import {drawHeroModel} from './actors.js?v=32'
 import {heroes} from './world.js?v=33'
-import {center,course,dashPads,finish,raceObstacles,trackHeight} from './gourmet-race.js?v=41'
+import {center,course,dashPads,finish,raceHalfWidth as halfWidth,raceObstacles,trackHeight} from './gourmet-race.js?v=42'
 
-const halfWidth=96
 const gaps=course.filter(tile=>tile.type==='gap')
 const ledges=course.filter(tile=>tile.type==='ledge')
 const bounds=[-100,finish+85,...gaps.flatMap(h=>[h.from,h.to]),...ledges.flatMap(h=>[h.from,h.to])].sort((a,b)=>a-b)
@@ -89,27 +88,33 @@ export function makeGourmetCourse(canvas){
         polygon([p(edge,-halfWidth),p(edge,halfWidth),p(edge,halfWidth,height-6),p(edge,-halfWidth,height-6)],'#e4ba71')
       }
       polygon([p(a,-halfWidth),p(a,halfWidth),p(b,halfWidth),p(b,-halfWidth)],i%2?'#91c77c':'#92c87c')
-      polygon([p(a,-79),p(a,79),p(b,79),p(b,-79)],height?'#dcbc86':i%2?'#f2dba2':'#efd79c')
-      for(const edge of [-91,91])polygon([p(a,edge),p(a,edge+2),p(b,edge+2),p(b,edge)],'#e9f3ac')
+      const road=halfWidth-17
+      polygon([p(a,-road),p(a,road),p(b,road),p(b,-road)],height?'#dcbc86':i%2?'#f2dba2':'#efd79c')
+      for(const edge of [-halfWidth+5,halfWidth-5])polygon([p(a,edge),p(a,edge+2),p(b,edge+2),p(b,edge)],'#e9f3ac')
       if(gapFront||gapBack){
         const edge=gapFront?a:b,inside=edge+(gapFront?6:-6)
-        polygon([p(edge,-96),p(edge,96),p(inside,96),p(inside,-96)],'#244d60')
-        for(let x=-90;x<92;x+=18)polygon([
+        polygon([p(edge,-halfWidth),p(edge,halfWidth),p(inside,halfWidth),p(inside,-halfWidth)],'#244d60')
+        for(let x=-halfWidth+6;x<halfWidth-12;x+=18)polygon([
           p(edge,x),p(edge,x+8),p(inside,x+12),p(inside,x+4)
         ],'#ffe299')
       }
     }
     for(const z of [0,finish]){
       if(!visible(z))continue
-      for(let i=0;i<16;i++){
-        const left=-96+i*12
-        polygon([at(z,left,1),at(z,left+12,1),at(z+9,left+12,1),at(z+9,left,1)],i%2?'#304759':'#fff8d4')
+      for(let i=0;i<20;i++){
+        const tile=halfWidth/10,left=-halfWidth+i*tile
+        polygon([at(z,left,1),at(z,left+tile,1),at(z+9,left+tile,1),at(z+9,left,1)],i%2?'#304759':'#fff8d4')
       }
-      for(const offset of [-90,90]){
-        polygon([at(z,offset-3,1),at(z,offset+3,1),at(z,offset+3,72),at(z,offset-3,72)],'#fff5cf')
+      if(z===0&&camera.z>=0)continue
+      const post=halfWidth-6,gateHeight=z===0?153:84
+      for(const offset of [-post,post]){
+        polygon([at(z,offset-3,1),at(z,offset+3,1),at(z,offset+3,gateHeight),at(z,offset-3,gateHeight)],'#fff5cf')
       }
-      polygon([at(z,-92,62),at(z,92,62),at(z,92,84),at(z,-92,84)],z?'#dd795e':'#417f83')
-      const label=at(z,0,68)
+      const top=offset=>at(z,offset,gateHeight)
+      const bottom=offset=>at(z,offset,gateHeight-(z===0?8:22))
+      polygon([bottom(-post),bottom(post),top(post),top(-post)],z?'#dd795e':'#417f83')
+      if(z===0)polygon([at(z,-38,gateHeight-20),at(z,38,gateHeight-20),top(38),top(-38)],'#417f83')
+      const label=at(z,0,gateHeight-16)
       text(z?'ゴール':'スタート',label.x,label.y,Math.max(10,15*label.s),'#fff8e6')
     }
     for(const pad of dashPads){
@@ -135,6 +140,7 @@ export function makeGourmetCourse(canvas){
       ...frame.food.map(value=>({kind:'food',value})),
       ...frame.players.map(value=>({kind:'player',value}))
     ].filter(o=>visible(o.value.z)).sort((a,b)=>project(b.value.x,b.value.z).depth-project(a.value.x,a.value.z).depth)
+    const labels=[]
     for(const {kind,value:p} of objects){
       const floor=trackHeight(p.z),shadow=project(p.x,p.z,floor)
       if(!gaps.some(g=>p.z>=g.from&&p.z<g.to)){
@@ -179,13 +185,23 @@ export function makeGourmetCourse(canvas){
           ctx.beginPath();ctx.ellipse(ring.x,ring.y,(20+k*55)*ring.s,(8+k*22)*ring.s,0,0,Math.PI*2);ctx.stroke()
         }
         if(p.boost)text('»',shadow.x,shadow.y+12,22*shadow.s,'#caffef')
-        text(p.seat===own.seat?'▼':p.seat+1+'P',q.x,q.y,Math.max(10,13*q.s),p.seat===own.seat?'#fff3af':'#ffffff')
+        labels.push({q,seat:p.seat,popup:age<1000&&p.event.type==='food'})
         if(age<1000&&p.event.type==='food'){
           ctx.save();ctx.globalAlpha=Math.min(1,(1000-age)/250)
           text('+'+p.event.points,q.x,q.y-16-(reduced?0:age*.025),Math.max(16,22*q.s),'#ffe08a')
           ctx.restore()
         }
       }
+    }
+    const placed=[]
+    labels.sort((a,b)=>Number(b.seat===own.seat)-Number(a.seat===own.seat)||b.q.y-a.q.y)
+    for(const {q,seat,popup} of labels){
+      const ownLabel=seat===own.seat
+      const size=ownLabel?11:Math.max(8,Math.min(10,11*q.s))
+      let y=q.y+(popup?4:0)
+      while(placed.some(p=>Math.abs(p.x-q.x)<18&&Math.abs(p.y-y)<12))y-=12
+      placed.push({x:q.x,y})
+      text(ownLabel?'▼':seat+1+'P',q.x,y,size,ownLabel?'#fff3af':'#ffffff')
     }
   }
 }

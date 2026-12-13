@@ -1,5 +1,6 @@
 export const raceTitle='きらめき グルメレース'
 export const finish=2880
+export const raceHalfWidth=134
 export const timeLimit=55000
 const bonuses=[50,30,15,0]
 const difficultySettings={
@@ -62,7 +63,8 @@ function stepPlayer(race,p,input,dt){
   p.shoveX*=Math.pow(.025,dt);p.shoveZ*=Math.pow(.025,dt)
   p.x+=(x/norm*speed+p.shoveX)*dt
   p.z=clamp(p.z+(z/norm*speed+p.shoveZ)*dt,0,finish)
-  p.x=clamp(p.x,center(p.z)-91,center(p.z)+91)
+  const laneLimit=raceHalfWidth-5
+  p.x=clamp(p.x,center(p.z)-laneLimit,center(p.z)+laneLimit)
   p.dx=x;p.dy=z
   const lift=course.find(h=>h.type==='lift'&&p.z>=h.from&&p.z<=h.to)
   if(lift&&Math.abs(p.x-center(p.z))<34&&p.y<47){

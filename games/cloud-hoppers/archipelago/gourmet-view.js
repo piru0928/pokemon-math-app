@@ -1,5 +1,5 @@
-import {finish,timeLimit} from './gourmet-race.js?v=41'
-import {makeGourmetCourse} from './gourmet-course.js?v=41'
+import {finish,timeLimit} from './gourmet-race.js?v=42'
+import {makeGourmetCourse} from './gourmet-course.js?v=42'
 import {makeQuickStage,quickPlayerName} from './quick-stage.js?v=38'
 import {playEffect} from './sound.js?v=34'
 
@@ -78,6 +78,11 @@ function progressBar(bar){
     for(const p of frame.players){
       const dot=markers[p.seat]
       dot.classList.toggle('own',p.seat===seat)
+      const group=frame.players.filter(other=>Math.abs(other.z-p.z)<100)
+      const index=group.indexOf(p)
+      const fan=(index-(group.length-1)/2)*7
+      dot.style.setProperty('--fan',fan+'px')
+      dot.style.setProperty('--stack',group.length>1&&index%2?'4px':'0px')
       dot.style.setProperty('--progress',Math.max(0,Math.min(100,p.z/finish*100))+'%')
       dot.title=label(p)+' · '+p.rank+'位'
     }
