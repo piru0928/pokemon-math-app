@@ -1,4 +1,4 @@
-import {abilities, heroes, makeMap, wardens, stages, plateHeight} from './world.js?v=30'
+import {abilities, heroes, makeMap, wardens, stages, plateHeight} from './world.js?v=31'
 
 const length = (x,z)=>Math.hypot(x,z)
 const distance = (a,b)=>length(a.x-b.x,a.z-b.z)
@@ -401,6 +401,31 @@ export function floorBelow(run,p){
 export const nearbySkillPost=(run,player)=>[run.map.skillPost,run.map.explorePost]
   .find(post=>post&&player.power!==post.kind&&near(player,post,112))
 
+export function stageResident(run){
+  return !run.stage.trial&&!run.stage.hiddenBoss&&(!run.stage.optional||run.map.zones)?run.map.friend:null
+}
+
+export function residentAction(run,player){
+  const resident=stageResident(run)
+  if(!resident||player.helper||player.down||player.recovering||
+    distance(player,resident)>82||Math.abs(player.y-(resident.h??0))>42)return ''
+  return run.rescued?'はなす':'たすける'
+}
+
+function talkToResident(run,player){
+  const rescued=run.rescued
+  run.rescued=true
+  const clue=run.map.friend.tip??'道の さきに ゴールが あるよ。'
+  const message=(rescued?'住民「':'住民「たすけてくれて ありがとう！ ')+clue+'」'
+  run.residentSpeech={seat:player.seat,message,until:run.time+5}
+  run.emit(rescued?'hint':'rescue',message)
+  if(!rescued){
+    const {x,z,h}=run.map.friend
+    burst(run,x,z,h+24,'#f9de92',19)
+    run.emit('save','')
+  }
+}
+
 export const canHelp=(run,player)=>run.players.some(other=>other!==player&&other.down&&near(player,other,105))
 
 function advanceHero(run,p,i,input,dt){
@@ -560,9 +585,9 @@ function advanceHero(run,p,i,input,dt){
       collect(run,p,'coin','',null,'✦')
     }
   }
-  if(!run.stage.trial&&(!run.stage.optional||run.map.zones)&&!run.stage.hiddenBoss&&!run.rescued&&near(p,run.map.friend,55)){
-    run.rescued=true;run.emit('rescue','風の住人を助けた！ ありがとう！')
-    burst(run,run.map.friend.x,run.map.friend.z,p.y+24,'#f9de92',19)
+  if(input.interact&&residentAction(run,p)){
+    talkToResident(run,p)
+    return
   }
   const post=run.map.formPost
   if(post&&p.form!==post.form&&near(p,post,52)){

@@ -31,3 +31,5 @@ main.playing #controls button{pointer-events:auto}
 main.playing #stick{width:min(34vw,116px,37dvh);margin:0;opacity:.88}
 main.playing .actions{justify-self:end;gap:5px;grid-template-columns:1fr 1fr}
 main.playing .actions button{min-height:clamp(44px,13dvh,66px);font-size:.83rem;opacity:.92}
+
+#guest-talk{position:relative;z-index:1;align-self:center;margin:6px 0;padding:6px 9px;border-radius:10px;background:#193845ed;font-size:.78rem}

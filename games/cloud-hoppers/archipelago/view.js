@@ -1,6 +1,6 @@
 import {drawHeroModel,drawBossModel} from './actors.js?v=23'
-import {abilities, regions, plateHeight} from './world.js?v=30'
-import {gatesOpen, floorBelow, nearbySkillPost, recoveryTime, pickupDuration} from './engine.js?v=30'
+import {abilities, regions, plateHeight} from './world.js?v=31'
+import {gatesOpen, floorBelow, nearbySkillPost, residentAction, stageResident, recoveryTime, pickupDuration} from './engine.js?v=31'
 
 // Follow the next stretch of the course rather than rotating under a held
 // screen-relative movement input. Look ahead through corners for a smooth turn.
@@ -382,7 +382,7 @@ export function makeView(canvas){
     }else if(type==='friend'){
       oval(p.x,p.y,17*s,6*s,'#30465950');oval(p.x,p.y-16*s,15*s,15*s,'#fce59a')
       oval(p.x-5*s,p.y-18*s,2*s,3*s,'#304659');oval(p.x+5*s,p.y-18*s,2*s,3*s,'#304659')
-      caption('！',p.x,p.y-39*s,16)
+      caption(run.rescued?'♪':'！',p.x,p.y-39*s,16)
     }else if(type==='bell'||type==='post'||type==='form'||type==='checkpoint'){
       oval(p.x,p.y,23*s,7*s,'#30465965')
       ctx.fillStyle='#617c75';ctx.fillRect(p.x-3*s,p.y-43*s,6*s,43*s)
@@ -585,7 +585,13 @@ export function makeView(canvas){
     run.map.pickups.forEach((item,i)=>{if(!run.collected.has(i))add(item.z,()=>point(run,item,'coin',time))})
     run.map.recoveries.forEach((item,i)=>{if(!run.recoveries.has(i))add(item.z,()=>point(run,item,'recovery',time))})
     run.map.glow.forEach((item,i)=>{if(!run.lights.has(i))add(item.z,()=>point(run,item,'glow',time))})
-    if((!run.stage.optional||run.map.zones)&&!run.stage.hiddenBoss&&!run.stage.trial&&!run.rescued)add(run.map.friend.z,()=>point(run,run.map.friend,'friend',time))
+    const resident=stageResident(run)
+    if(resident)add(resident.z,()=>{
+      point(run,resident,'friend',time)
+      const q=project(resident.x,resident.z,resident.h)
+      const action=residentAction(run,leader)
+      caption(action?'タップで '+action:run.rescued?'たすけた 住民':'風の 住民',q.x,q.y-62*q.s,13)
+    },resident.x)
     for(const [item,type] of [[run.map.skillPost,'post'],[run.map.explorePost,'post'],[run.map.formPost,'form']])if(item)add(item.z,()=>{
       point(run,item,type,time)
       if(type==='post'&&run.players.some(player=>nearbySkillPost(run,player)===item)){

@@ -1,8 +1,8 @@
-import {joinRoom,validRoom} from './room.js?v=30'
-import {readScene} from './room-scene.js?v=30'
-import {makeView} from './view.js?v=30'
-import {currentZone} from './world.js?v=30'
-import {courseGoal} from './engine.js?v=30'
+import {joinRoom,validRoom} from './room.js?v=31'
+import {readScene} from './room-scene.js?v=31'
+import {makeView} from './view.js?v=31'
+import {currentZone} from './world.js?v=31'
+import {courseGoal,residentAction} from './engine.js?v=31'
 const $=id=>document.getElementById(id)
 const room=new URL(location.href).searchParams.get('room')
 const state={x:0,z:0,holdJump:false,jump:false,tap:false}
@@ -46,6 +46,7 @@ function setMode(next,message){
   $('field').hidden=!inStage
   $('guest-goal').hidden=!inStage
   $('controls').hidden=next!=='playing'
+  if(!inStage)$('guest-talk').hidden=true
   $('status').hidden=!message
   $('status').textContent=message
 }
@@ -67,6 +68,11 @@ function receive(frame){
   const title=(zone?zone.name+' · ':scene.stage.name+' · ')+courseGoal(scene)
   if(goal!==title){goal=title;$('guest-goal').textContent=title}
   setMode(frame.mode,frame.mode==='paused'?'操作待ち。1Pがゲームを再開するまで待ってね。':'')
+  attack.textContent=residentAction(scene,own)||'こうげき'
+  const speech=scene.residentSpeech
+  const line=$('guest-talk')
+  line.hidden=!speech||speech.seat!==seat||speech.until<=scene.time
+  if(!line.hidden&&line.textContent!==speech.message)line.textContent=speech.message
 }
 function status(next,value){
   if(next==='ready'){

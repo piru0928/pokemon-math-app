@@ -1,4 +1,4 @@
-import {makeMap,stages,secretStages,trials} from './world.js?v=30'
+import {makeMap,stages,secretStages,trials} from './world.js?v=31'
 
 const courses=new Map([...stages,...secretStages,...trials].map(stage=>[stage.id,stage]))
 const point=({x,y,z,h,kind,life})=>({x,y,z,h,kind,life})
@@ -31,6 +31,7 @@ export function sceneFrame(run){
     },
     cargo:run.cargo&&{x:run.cargo.x,z:run.cargo.z,done:run.cargo.done},
     pickup:run.pickup&&{seat:run.pickup.player.seat,elapsed:run.pickup.elapsed},
+    residentSpeech:run.residentSpeech,
     inhale:run.inhale&&{elapsed:run.inhale.elapsed}
   }
 }
@@ -52,7 +53,7 @@ export function readScene(frame,previous,settings){
     ...frame.flags,stage,map,settings,players,roomRound:frame.round,time:frame.time,
     collected:new Set(frame.pickups),recoveries:new Set(frame.recoveries),lights:new Set(frame.lights),
     boss:frame.boss,enemies:frame.enemies,spirits:frame.spirits,projectiles:frame.projectiles,sparks:frame.sparks,
-    cargo:frame.cargo&&{...map.delivery,...frame.cargo},inhale:frame.inhale,
+    cargo:frame.cargo&&{...map.delivery,...frame.cargo},residentSpeech:frame.residentSpeech,inhale:frame.inhale,
     pickup:pickupPlayer?{player:pickupPlayer,elapsed:frame.pickup.elapsed}:null
   }
 }

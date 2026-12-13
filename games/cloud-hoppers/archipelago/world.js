@@ -169,6 +169,19 @@ const regionRoutes={
   vault:[-245,1190,265,1460,141],return:[320,1220,-295,1650,164]
 }
 
+const residentTips={
+  mill:'風車の 近くで わざを 出すと、谷に はしが かかるよ。',
+  canopy:'ゆれる あしばが 近づいたら ふわっ。足が ついたら、つぎの あしばを 待ってね。',
+  valley:'風の柱に 入ると ぐんと うかぶよ。高い あしばが 見えたら そちらへ うごいてね。',
+  bells:'風の柱で 高いだんへ。ひかる カギを 見つけたら、奥の とびらへ もっていこう。',
+  terrace:'小さな だんは 歩いて のぼれるよ。大きな だんの 前では ふわっと うこう。',
+  quarry:'風車の 近くに うちわが あるよ。ひろってから 風車に わざを あててね。',
+  tower:'雷が 光った場所から はなれてね。あしばが 近づいたら ふわっと わたろう。',
+  beacon:'とうだいの 高いだんは、下から ふき上がる 風に のると とどくよ。',
+  vault:'小さな ひかりが あしばに ちらばっているよ。とびらへ 行く前に あつめてね。',
+  return:'ゆれる あしばが とおいときは、空中で もういちど ふわっを 押してね。'
+}
+
 function extendCourse(map,stage){
   const [turn,openingLength,cliff,highlandLength,top]=regionRoutes[stage.id]
   const shift=point=>{if(point)point.z+=openingLength+(point.z>=1920?highlandLength:0)}
@@ -217,7 +230,7 @@ function extendCourse(map,stage){
     const z=gapStart+71,x=cliff,h=topApproach+23
     highland.push({...tile(x,z,width*.66,72,h),motion:{x,z,h,side:37,lift:16}})
   }
-  map.friend=openingIsland
+  map.friend={...openingIsland,tip:residentTips[stage.id]}
   map.pickups.push({...openingIsland,x:openingIsland.x-bendSign*23,z:openingIsland.z+38},island)
   map.explorePost={...island,x:island.x+cliffSign*22,z:island.z-31,kind:stage.ability}
   map.enemies.push({x:cliffSign*78,z:landing+92,h:top,kind:stage.ability,hp:3,style:stage.region%2?'drift':'guard'})

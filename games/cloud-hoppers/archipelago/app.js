@@ -1,8 +1,8 @@
-import {setupRoomMenu} from './room-menu.js?v=30'
-import {sceneFrame} from './room-scene.js?v=30'
-import {abilities, heroes, regions, stages, secretStages, currentZone} from './world.js?v=30'
-import {createRun, advance, setRemotePlayers, runSave, gatesOpen, courseGoal, canHelp, nearbySkillPost, canMouthful, pickupDuration} from './engine.js?v=30'
-import {makeView} from './view.js?v=30'
+import {setupRoomMenu} from './room-menu.js?v=31'
+import {sceneFrame} from './room-scene.js?v=31'
+import {abilities, heroes, regions, stages, secretStages, currentZone} from './world.js?v=31'
+import {createRun, advance, setRemotePlayers, runSave, gatesOpen, courseGoal, canHelp, nearbySkillPost, residentAction, canMouthful, pickupDuration} from './engine.js?v=31'
+import {makeView} from './view.js?v=31'
 import {playMusic, pauseMusic, playEffect, soundEnabled, toggleSound, unlockSound, playTitleMusic, playDeparture, playMapMusic, playBossMusic, getVolume, setVolume} from './sound.js?v=13'
 
 const $=id=>document.getElementById(id)
@@ -274,7 +274,7 @@ function pickupCutin(message,detail){
 function onEvent(kind,message,detail){
   if(kind!=='hint')playEffect(kind==='equip'||kind==='important'?'change':kind)
   if(run?.pickup&&detail?.player)pickupCutin(message,detail)
-  else if(message)showFeedback(message)
+  else if(message)showFeedback(message,run?.residentSpeech?.message===message?5:2.75)
   if((kind==='save'||kind==='coin'||kind==='equip')&&run){changeSetting('resume',runSave(run))}
   if((kind==='change'||kind==='equip')&&run){
     for(const p of run.players)if(p.power!=='breeze')save.trophies['ability-'+p.power]=abilities[p.power].name
@@ -383,7 +383,8 @@ addEventListener('keydown',event=>{
   if(event.repeat)return
   bindings.forEach((row,i)=>{
     const action=actions[row.indexOf(event.code)]
-    if(action==='jump'||action==='interact')enqueue(i,action)
+    if(action==='attack'&&residentAction(run,run.players[i]))enqueue(i,'interact')
+    else if(action==='jump'||action==='interact')enqueue(i,action)
   })
 })
 addEventListener('keyup',event=>keys.delete(event.code))
@@ -431,10 +432,16 @@ for(const type of ['pointerup','pointercancel','lostpointercapture']){
 function describeAction(i){
   const player=run.players[i]
   if(canMouthful(run,player))return 'ほおばる'
+  const resident=residentAction(run,player)
+  if(resident)return resident
   if(canHelp(run,player))return 'たすける'
   if(nearbySkillPost(run,player))return 'しらべる'
   return 'わざ'
 }
+$('resident-action').onclick=()=>{
+  if(run&&!run.pause&&!run.finished&&residentAction(run,run.players[0]))enqueue(0,'interact')
+}
+
 function getInputs(){
   const controllers=Array.from(navigator.getGamepads?.()??[]).filter(Boolean)
   const flags=[...touch.values()]
@@ -454,8 +461,8 @@ function getInputs(){
     const extra=queued.get(index)??new Set()
     const press=buttonId=>Boolean(pad?.buttons[buttonId]?.pressed)
     const stick=(direction)=>Math.abs(pad?.axes[direction]??0)>.20?pad.axes[direction]:0
-    const now=[press(0),press(3)]
-    const last=gamepadBack[index]??[false,false]
+    const now=[press(0),press(3),press(1)]
+    const last=gamepadBack[index]??[false,false,false]
     gamepadBack[index]=now
     flags.forEach(flag=>{if(flag.i===index)flag.seen=true})
     for(const element of padNodes){
@@ -470,7 +477,7 @@ function getInputs(){
       ...mapped,
       jump:extra.has('jump')||(now[0]&&!last[0]),holdJump:held('jump')||now[0],
       attack:(held('attack')||press(1))&&describeAction(index)==='わざ',tap:extra.has('tap')||extra.has('charged'),charged:extra.has('charged'),
-      guard:held('guard')||press(2)||Boolean(gesture&&!gesture.moved&&gesture.drift<=tapRadius&&performance.now()-gesture.start>=holdDelay&&describeAction(index)==='わざ')||(held('attack')&&run.players[index].charge>.29),interact:extra.has('interact')||(now[1]&&!last[1])||((held('attack')||press(1))&&canMouthful(run,player))
+      guard:held('guard')||press(2)||Boolean(gesture&&!gesture.moved&&gesture.drift<=tapRadius&&performance.now()-gesture.start>=holdDelay&&describeAction(index)==='わざ')||(held('attack')&&run.players[index].charge>.29),interact:extra.has('interact')||(now[1]&&!last[1])||(now[2]&&!last[2]&&Boolean(residentAction(run,player)))||((held('attack')||press(1))&&canMouthful(run,player))
     }
   })
 }
@@ -491,10 +498,14 @@ function start(stage,resume){
 
 function updateHud(){
   const hud=$('hud')
+  const action=residentAction(run,run.players[0])
+  const dialogue=$('resident-action')
+  dialogue.hidden=!action
+  if(action)dialogue.textContent=action==='たすける'?'住民を たすける':'住民と はなす'
   const boss=run.boss
   const engaging=boss?.health&&run.players.some(player=>player.z>run.map.checkpoint.z+10)
   const zone=currentZone(run.map,run.players[0].z)
-  const trail=(zone?zone.name+' · ':'')+courseGoal(run)+' · ✧ '+run.coins
+  const trail=(zone?zone.name+' · ':'')+courseGoal(run)+' · ✧ '+run.coins+(run.rescued?' · 住民 ✓':'')
   const helpers=run.players.filter(p=>p.helper).length
   const hearts=run.players.filter(p=>!p.helper).map(p=>(p.seat+1)+'P '+('♥'.repeat(Math.max(0,p.hp))||'＋')).join('　')
     +(helpers?'　おたすけ '+helpers:'')+(roomSeats.length?'　接続 '+(roomSeats.length+1)+'人':'')
