@@ -3,7 +3,7 @@ const roomPattern=/^popo-[a-f0-9]{32}$/
 const signalOptions={host:'0.peerjs.com',port:443,secure:true,key:'peerjs',path:'/'}
 const idle=()=>({x:0,z:0,holdJump:false,jump:false,tap:false})
 const axis=value=>Number.isFinite(value)?Math.max(-1,Math.min(1,value)):0
-const protocol=5
+const protocol=6
 let library
 
 function loadPeer(){

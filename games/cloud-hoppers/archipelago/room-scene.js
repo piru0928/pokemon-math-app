@@ -1,4 +1,4 @@
-import {makeMap,stages,secretStages,trials} from './world.js?v=32'
+import {makeMap,stages,secretStages,trials} from './world.js?v=33'
 
 const courses=new Map([...stages,...secretStages,...trials].map(stage=>[stage.id,stage]))
 const point=({x,y,z,h,kind,life})=>({x,y,z,h,kind,life})

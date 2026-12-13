@@ -183,7 +183,7 @@ const regionRoutes={
   valley:[-310,1120,240,1570,150],bells:[250,1050,-275,1490,172],
   terrace:[-300,1250,315,1420,147],quarry:[315,1140,-290,1550,184],
   tower:[-275,1210,290,1580,167],beacon:[280,1110,-310,1600,184],
-  vault:[-245,1190,265,1460,141],return:[320,1220,-295,1650,164]
+  vault:[-245,1190,265,1770,141],return:[320,1220,-295,1970,164]
 }
 
 const residentTips={
@@ -268,17 +268,20 @@ function extendCourse(map,stage){
   map.course.splice(map.course.length-1,0,
     {x:0,z:ridgeStart+249},{x:cliff,z:ridgeStart+249},
     {x:cliff,z:landing+88},{x:0,z:landing+88})
-  const rotation=['vortex','stone','fire','spark']
-  const offset=stages.indexOf(stage)
-  // Spread all four enemy silhouettes along the existing route.
+  const lock=stageLocks[stage.id]
+  const finalPower=lock??'vortex'
+  const openingPower=({vault:'spark',return:'vortex'})[stage.id]??finalPower
+  const powerAt=z=>z<map.arenaZ?openingPower:finalPower
+  map.copyPowers=[...new Set([openingPower,finalPower])]
   if(map.enemies.length<4)map.enemies.unshift({x:24,z:220,h:0,hp:2,style:'bumper'})
-  map.enemies.forEach((enemy,i)=>{enemy.kind=rotation[(offset+i)%rotation.length]})
+  for(const source of [...map.enemies,map.skillPost,map.explorePost]){
+    if(source)source.kind=powerAt(source.z)
+  }
   if(map.devices.turbine){
     const t=map.devices.turbine
     map.enemies.push({x:t.x-48,z:t.z-32,h:t.h,kind:'vortex',hp:2,style:'bumper',respawn:true})
     map.devices.turbine.power='vortex'
   }
-  const lock=stageLocks[stage.id]
   if(lock){
     map.copyLock={x:0,z:map.arenaZ+140,h:0,kind:lock}
     map.enemies.push({x:48,z:map.arenaZ+43,h:0,kind:lock,hp:2,style:'bumper',respawn:true})

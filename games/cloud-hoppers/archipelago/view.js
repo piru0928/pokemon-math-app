@@ -1,6 +1,6 @@
 import {drawHeroModel,drawBossModel} from './actors.js?v=32'
-import {abilities, regions, plateHeight, enemyTypes, copyLocks} from './world.js?v=32'
-import {gatesOpen, floorBelow, nearbySkillPost, residentAction, stageResident, recoveryTime, pickupDuration} from './engine.js?v=32'
+import {abilities, regions, plateHeight, enemyTypes, copyLocks} from './world.js?v=33'
+import {gatesOpen, floorBelow, nearbySkillPost, residentAction, stageResident, recoveryTime, pickupDuration} from './engine.js?v=33'
 
 // Follow the next stretch of the course rather than rotating under a held
 // screen-relative movement input. Look ahead through corners for a smooth turn.

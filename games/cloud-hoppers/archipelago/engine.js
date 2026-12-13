@@ -1,4 +1,4 @@
-import {abilities, heroes, makeMap, wardens, stages, plateHeight, copyLocks} from './world.js?v=32'
+import {abilities, heroes, makeMap, wardens, stages, plateHeight, copyLocks} from './world.js?v=33'
 
 const length = (x,z)=>Math.hypot(x,z)
 const distance = (a,b)=>length(a.x-b.x,a.z-b.z)
@@ -66,6 +66,9 @@ export function createRun(stage, selections, settings, resume, emit){
         player.previousForm=info.previousForm
       }
     })
+  }
+  for(const player of run.players){
+    if(map.copyPowers&&player.power!=='breeze'&&!map.copyPowers.includes(player.power))player.power='breeze'
   }
   return run
 }
