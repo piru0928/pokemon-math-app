@@ -1,4 +1,4 @@
-import {makeRaceView,raceControls} from './gourmet-view.js?v=39'
+import {makeRaceView,raceControls} from './gourmet-view.js?v=40'
 import {makeQuickStage,quickPlayerName,quickRoundLabel,quickScores,quickSignal,quickStrike,quickTags} from './quick-stage.js?v=38'
 import {bomberTitle} from './bomber-rally.js?v=38'
 import {bomberButton,bomberCounter,bomberHud,bomberResult,bomberSound,bomberStatus} from './bomber-view.js?v=38'

@@ -85,3 +85,5 @@
 .race-controls .race-stick{width:82px;height:82px;display:grid;place-items:center;border-radius:50%;background:#24566c;color:#e1fff4;border:2px solid #8fcfc7}
 .race-stick span{width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:#376f81;font-size:1.4rem;pointer-events:none}
 .race-breakdown{font-size:.78rem;margin:5px 0}
+
+.race-notice.race-award{background:#ffedac;color:#463727;border:1px solid #fff7d2;box-shadow:0 2px 8px #122b4160;font-size:clamp(.9rem,4.3vw,1.15rem)}

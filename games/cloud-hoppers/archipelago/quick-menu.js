@@ -1,5 +1,5 @@
 import {createRace,raceFrame,raceTitle,tickRace} from './gourmet-race.js?v=39'
-import {makeRaceView,raceControls} from './gourmet-view.js?v=39'
+import {makeRaceView,raceControls} from './gourmet-view.js?v=40'
 import {createMatch,difficulties,nextRound,press,quickFrame,tickMatch} from './quick-draw.js?v=36'
 import {makeQuickStage,quickPlayerName,quickRoundLabel,quickScores,quickSignal,quickStrike,quickTags} from './quick-stage.js?v=38'
 import {bomberFrame,bomberTitle,createBomber,pressBomber,tickBomber} from './bomber-rally.js?v=38'

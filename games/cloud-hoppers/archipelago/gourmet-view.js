@@ -1,5 +1,5 @@
 import {center,course,finish,foodTypes,timeLimit} from './gourmet-race.js?v=39'
-import {quickPlayerName} from './quick-stage.js?v=38'
+import {makeQuickStage,quickPlayerName} from './quick-stage.js?v=38'
 import {playEffect} from './sound.js?v=34'
 
 export const raceIdle=()=>({x:0,z:0,holdJump:false,jump:false,tap:false})
@@ -161,6 +161,7 @@ function makeTrack(canvas){
 
 export function makeRaceView({canvas,hud,notice,controls,scores}){
   const draw=makeTrack(canvas)
+  const celebrate=makeQuickStage(canvas)
   const heard=new Map()
   let token,phase,lastDraw=0,lastWind=null
   const positions=new Map()
@@ -169,13 +170,15 @@ export function makeRaceView({canvas,hud,notice,controls,scores}){
     if(token!==frame.token){token=frame.token;phase=null;heard.clear();positions.clear();lastWind=null}
     const own=frame.players[seat]
     const finished=frame.phase==='finished'
+    const winner=finished?frame.players[frame.results[0]]:null
     controls.hidden=finished||!own.human||own.time!==null
-    setText(hud,own.rank+'位 · '+Math.floor(own.z/finish*100)+'% · '+own.food+'pt · あと'+Math.ceil((timeLimit-frame.elapsed)/1000)+'秒')
+    setText(hud,finished?'総合 '+(frame.results.indexOf(seat)+1)+'位 · '+(own.food+own.bonus)+'pt':own.rank+'位 · '+Math.floor(own.z/finish*100)+'% · '+own.food+'pt · あと'+Math.ceil((timeLimit-frame.elapsed)/1000)+'秒')
     const mostRecent=[...frame.players].filter(p=>p.finishRank!==null).sort((a,b)=>b.finishRank-a.finishRank)[0]
     setText(notice,frame.phase==='countdown'?'スタートまで '+frame.countdown:
-      finished?'けっか発表！':frame.elapsed<850?'スタート！':mostRecent?label(mostRecent)+' ゴール！ '+timeText(mostRecent.time)+' / ＋'+mostRecent.bonus+'pt':
+      finished?label(winner)+' が優勝！ · '+(winner.food+winner.bonus)+'pt':frame.elapsed<850?'スタート！':mostRecent?label(mostRecent)+' ゴール！ '+timeText(mostRecent.time)+' / ＋'+mostRecent.bonus+'pt':
       own.event?.type==='fall'&&frame.elapsed-own.event.at<1300?'もう一度「ふわっ」で わたろう！':'')
     if(phase!==frame.phase){
+      notice.classList.toggle('race-award',finished)
       if(frame.phase==='running')playEffect('quickCue')
       if(finished){
         playEffect('clear')
@@ -191,6 +194,10 @@ export function makeRaceView({canvas,hud,notice,controls,scores}){
         }))
       }
       phase=frame.phase
+    }
+    if(finished){
+      celebrate({...frame,champion:winner.seat},performance.now()/1000)
+      return
     }
     if(own.windAt!==null&&own.windAt!==lastWind){lastWind=own.windAt;playEffect('wind')}
     for(const p of frame.players){
