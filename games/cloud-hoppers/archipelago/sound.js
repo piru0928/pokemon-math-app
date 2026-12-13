@@ -16,6 +16,7 @@ const bossScore={bpm:157,root:[45,41,50,40],melody:[
   69,72,76,77,72,77,81,80,74,77,81,84,76,80,83,88
 ]}
 const effects={
+  quickCue:[91,98],quickSlash:[81,72,60,84],
   jump:[64,71,76],float:[72,76,83],seed:[77,81,89],wind:[62,69,74,81],
   bounce:[55,67,79],clear:[72,76,79,84,88],
   coin:[76,88],rescue:[72,76,79,86],change:[65,72,81],guard:[53,65],hit:[58,71],warn:[50,55],hurt:[55,49],save:[64,72,76]

@@ -1,4 +1,6 @@
-import {joinRoom,validRoom} from './room.js?v=33'
+import {makeQuickStage,quickPlayerName,quickScores,quickSignal} from './quick-stage.js?v=34'
+import {playEffect,soundEnabled,toggleSound,unlockSound} from './sound.js?v=34'
+import {joinRoom,validRoom} from './room.js?v=34'
 import {readScene} from './room-scene.js?v=33'
 import {makeView} from './view.js?v=33'
 import {currentZone} from './world.js?v=33'
@@ -8,6 +10,7 @@ const room=new URL(location.href).searchParams.get('room')
 const state={x:0,z:0,holdJump:false,jump:false,tap:false}
 let link,stickId,jumpId,attackId,seat,scene,view,lastScene=0,lastDraw=0,goal=''
 let mode='waiting'
+let miniFrame,miniPress,miniCue,miniLastPhase,miniToken,miniDraw,miniSoundReady=false
 const positions=new Map()
 const settings={lessMotion:matchMedia('(prefers-reduced-motion: reduce)').matches}
 const waiting='操作待ち。1Pがステージ選択するまで待ってね。'
@@ -28,7 +31,9 @@ const text={
 function transmit(){
   const vector=mode==='playing'&&view?view.worldVector(state.x,state.z):{x:0,z:0}
   const input=mode==='playing'?{...state,...vector}:{...vector,holdJump:false,jump:false,tap:false}
-  if(link?.send(input)){state.jump=false;state.tap=false}
+  if(link?.send(mode==='quick'&&miniPress?{...input,mini:miniPress}:input)){
+    state.jump=false;state.tap=false;miniPress=null
+  }
 }
 function neutral(){
   stickId=jumpId=attackId=undefined
@@ -41,6 +46,8 @@ function setMode(next,message){
   if(mode===next&&$('status').textContent===message)return
   mode=next
   if(next!=='playing')neutral()
+  $('guest-quick').hidden=next!=='quick'
+  $('guest-quick-sound').hidden=true
   const inStage=next==='playing'||next==='paused'
   main.classList.toggle('playing',inStage)
   $('field').hidden=!inStage
@@ -50,9 +57,69 @@ function setMode(next,message){
   $('status').hidden=!message
   $('status').textContent=message
 }
+function quickRound(frame){
+  const newRound=miniToken!==frame.token
+  if(newRound){
+    miniCue=undefined;miniToken=frame.token;miniLastPhase=''
+    miniPress=null
+  }
+  if(miniCue===undefined&&frame.phase==='cue')miniCue=performance.now()
+  miniFrame=frame
+  miniDraw??=makeQuickStage($('guest-quick-canvas'))
+  setMode('quick','')
+  const own=frame.players.find(player=>player.seat===seat)
+  const button=$('guest-quick-strike')
+  const signal=$('guest-quick-signal')
+  const text=quickSignal(frame,seat)
+  if(signal.textContent!==text)signal.textContent=text
+  signal.classList.toggle('cue',text==='！')
+  $('guest-quick-round').textContent=frame.round+' / 3'
+  button.hidden=!own?.human||!['waiting','cue'].includes(frame.phase)
+  button.disabled=Boolean(own?.foul||own?.reaction!==null)
+  if(miniLastPhase===frame.phase)return
+  miniLastPhase=frame.phase
+  if(frame.phase==='cue')playEffect('quickCue')
+  if(frame.phase==='slash'&&frame.winner!==null)playEffect('quickSlash')
+  const showing=frame.phase==='result'||frame.phase==='finished'
+  $('guest-quick-result').hidden=!showing
+  if(showing){
+    const winner=frame.phase==='finished'?frame.champion:frame.winner
+    $('guest-quick-winner').textContent=winner===null?'勝者なし':quickPlayerName(winner,frame.players[winner].human)+(frame.phase==='finished'?' が優勝！':' の勝ち！')
+    quickScores(frame,$('guest-quick-scores'))
+  }
+}
+function strikeQuick(){
+  if(mode!=='quick'||!miniFrame||$('guest-quick-strike').disabled)return
+  unlockSound()
+  miniPress={token:miniFrame.token,reaction:miniCue===undefined?null:Math.max(0,performance.now()-miniCue)}
+  $('guest-quick-strike').disabled=true
+  transmit()
+}
+$('guest-quick-sound').onclick=()=>{
+  if(!soundEnabled())toggleSound()
+  unlockSound()
+  miniSoundReady=true
+  $('guest-quick-sound').hidden=true
+}
+$('guest-quick-strike').onpointerdown=event=>{
+  if(event.button===0){event.preventDefault();strikeQuick()}
+}
+$('guest-quick-strike').onclick=event=>{if(event.detail===0)strikeQuick()}
+
 function receive(frame){
   lastScene=performance.now()
+  if(frame?.mode==='quick'){
+    scene=null;positions.clear()
+    quickRound(frame);return
+  }
+  if(frame?.mode==='quick-lobby'){
+    scene=null;positions.clear();miniFrame=null;miniToken=null
+    setMode('waiting','ミニゲームの 準備中。1Pが スタートするまで 待ってね。')
+    $('guest-quick-sound').hidden=miniSoundReady
+    return
+  }
   if(frame?.mode==='waiting'){
+    miniFrame=null;miniToken=null
     scene=null;positions.clear();setMode('waiting',waiting);return
   }
   const next=readScene(frame,scene,settings)
@@ -89,9 +156,10 @@ function status(next,value){
   }
 }
 function render(now){
-  if(scene&&now-lastScene>2500){
+  if((scene||miniFrame)&&now-lastScene>2500){
     setMode('waiting','通信を まっています…')
   }
+  if(mode==='quick'&&miniFrame)miniDraw(miniFrame,now/1000)
   if(scene&&view&&mode!=='waiting'){
     const amount=1-Math.exp(-Math.min(60,now-lastDraw)*.036)
     const players=scene.players.map(player=>{

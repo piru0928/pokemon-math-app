@@ -3,7 +3,7 @@ const roomPattern=/^popo-[a-f0-9]{32}$/
 const signalOptions={host:'0.peerjs.com',port:443,secure:true,key:'peerjs',path:'/'}
 const idle=()=>({x:0,z:0,holdJump:false,jump:false,tap:false})
 const axis=value=>Number.isFinite(value)?Math.max(-1,Math.min(1,value)):0
-const protocol=6
+const protocol=7
 let library
 
 function loadPeer(){
@@ -83,6 +83,11 @@ export async function hostRoom(change){
       input.holdJump=message.holdJump===true
       input.jump ||= message.jump===true
       input.tap ||= message.tap===true
+      const mini=message.mini
+      if(mini&&typeof mini.token==='string'&&mini.token.length<=60&&
+        (mini.reaction===null||(Number.isFinite(mini.reaction)&&mini.reaction>=0&&mini.reaction<=1700))){
+        input.mini={token:mini.token,reaction:mini.reaction}
+      }
     })
   })
   const sweeper=setInterval(()=>{

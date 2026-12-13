@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>そよかぜポポ · なかまパッド</title>
-<link rel="stylesheet" href="pad.css?v=31">
-<script type="module" src="pad.js?v=33"></script>
+<link rel="stylesheet" href="pad.css?v=34">
+<script type="module" src="pad.js?v=34"></script>
+<link rel="stylesheet" href="quick.css?v=34">
 </head>
 <body>
 <main>
@@ -15,6 +16,19 @@
   <p id="status" role="status" aria-live="polite">へやに つないでいます…</p>
   <button type="button" id="retry" hidden>もういちど つなぐ</button>
   <p id="guest-talk" role="status" hidden></p>
+  <button type="button" id="guest-quick-sound" hidden>合図の おとを 有効にする</button>
+  <section id="guest-quick" hidden aria-label="しっぷうの はやうち">
+    <div class="quick-heading"><strong>しっぷうの はやうち</strong><span id="guest-quick-round">1 / 3</span></div>
+    <div class="quick-field">
+      <canvas id="guest-quick-canvas" aria-hidden="true"></canvas>
+      <div id="guest-quick-signal" class="quick-signal" aria-live="polite"></div>
+    </div>
+    <button id="guest-quick-strike" class="quick-strike" type="button">うつ！</button>
+    <section id="guest-quick-result" class="quick-result" hidden>
+      <h2 id="guest-quick-winner"></h2><ol id="guest-quick-scores"></ol>
+      <p>1Pの そうさを まっています。</p>
+    </section>
+  </section>
   <div id="controls" hidden>
     <button id="stick" type="button" aria-label="うごく">
       <span aria-hidden="true" id="thumb"></span><small>うごく</small>

@@ -4,18 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>そよかぜポポ　風めぐる空の島</title>
-<link rel="stylesheet" href="style.css?v=31">
-<script type="module" src="app.js?v=33"></script>
+<link rel="stylesheet" href="style.css?v=34">
+<script type="module" src="app.js?v=34"></script>
+<link rel="stylesheet" href="quick.css?v=34">
 </head>
 <body>
 <main id="shell">
-  <section id="title" class="title">
-    <div class="title-nav"><a href="../../../">‹ ゲームいちらん</a><a href="../?v=lantern">旧版であそぶ</a></div>
-    <dialog id="saves" aria-labelledby="save-heading">
-      <h2 id="save-heading">どの データで あそぶ？</h2>
-      <div id="save-slots"></div>
-      <button id="close-saves" type="button">もどる</button>
-    </dialog>
     <dialog id="room-menu" aria-labelledby="room-heading">
       <h2 id="room-heading">QRで いっしょに あそぶ（試験版）</h2>
       <p>1Pがステージを選ぶよ。ほかのスマホはQRで参加して、じぶんの画面で操作しよう。</p>
@@ -33,18 +27,66 @@
         <button type="button" id="room-back">タイトルへ</button>
       </div>
     </dialog>
+  <section id="title" class="title">
+    <div class="title-nav"><a href="../../../">‹ ゲームいちらん</a><a href="../?v=lantern">旧版であそぶ</a></div>
+    <dialog id="saves" aria-labelledby="save-heading">
+      <h2 id="save-heading">どの データで あそぶ？</h2>
+      <div id="save-slots"></div>
+      <button id="close-saves" type="button">もどる</button>
+    </dialog>
     <div class="title-copy">
       <h1><span>そよかぜ</span>ポポ</h1>
       <p>風めぐる空の島</p>
       <button class="primary" id="begin">ぼうけんへ <span aria-hidden="true">➜</span></button>
       <output id="room-roster" aria-live="polite" hidden></output>
       <button id="open-room" type="button">QRで いっしょに あそぶ</button>
+      <button id="open-quick" type="button">ミニゲーム</button>
       <button id="title-sound" type="button">おと ON</button>
       <small>1人でも · QRで 最大4人</small>
       <details class="release-notes">
-        <summary>Ver. 33 · <time datetime="2026-12-13T22:41+09:00" title="2026/12/13 22:41 日本時間">12/13 更新</time></summary>
-        <p>コピー能力を基本1コース1種類に。終盤の2コースだけ後半で能力が変わります。</p>
+        <summary>Ver. 34 · <time datetime="2026-12-13T22:58+09:00" title="2026/12/13 22:58 日本時間">12/13 更新</time></summary>
+        <p>ミニゲーム「しっぷうの はやうち」を追加。1人でも QRで最大4人でも対戦できます。</p>
       </details>
+    </div>
+  </section>
+  <section id="quick" class="quick-page" hidden aria-label="ミニゲーム">
+    <div id="quick-menu" class="quick-menu">
+      <button id="quick-leave" type="button">‹ タイトルへ</button>
+      <h1>ミニゲーム</h1>
+      <button id="quick-select" class="quick-choice" type="button">しっぷうの はやうち</button>
+      <button id="quick-connect" type="button">QRで なかまを よぶ</button>
+      <p id="quick-lineup" aria-live="polite"></p>
+    </div>
+    <dialog id="quick-rules" aria-labelledby="quick-rules-title">
+      <h2 id="quick-rules-title">しっぷうの はやうち</h2>
+      <p>「！」が 出たら、だれより 早く「うつ！」を タップ！</p>
+      <p>合図の 前に 押すと おてつき。葉っぱに まどわされず、3ラウンドの 勝ち数を きそおう。</p>
+      <label>参加人数 <select id="quick-people">
+        <option value="1">1人 ＋ COM</option><option value="2">2人まで ＋ COM</option>
+        <option value="3">3人まで ＋ COM</option><option value="4">4人まで ＋ COM</option>
+      </select></label>
+      <p id="quick-rule-lineup" aria-live="polite"></p>
+      <label>COM難易度 <select id="quick-difficulty"></select></label>
+      <div class="quick-actions">
+        <button id="quick-start" type="button" class="primary">スタート！</button>
+        <button id="quick-close-rules" type="button">もどる</button>
+      </div>
+    </dialog>
+    <div id="quick-match" class="quick-match" hidden>
+      <div class="quick-heading"><strong>しっぷうの はやうち</strong><span id="quick-round">1 / 3</span></div>
+      <div class="quick-field">
+        <canvas id="quick-canvas" aria-hidden="true"></canvas>
+        <div id="quick-signal" class="quick-signal" aria-live="polite"></div>
+      </div>
+      <button id="quick-strike" class="quick-strike" type="button">うつ！</button>
+      <section id="quick-result" class="quick-result" hidden aria-label="けっか">
+        <h2 id="quick-result-title"></h2><ol id="quick-scores"></ol>
+        <div class="quick-actions">
+          <button id="quick-next" type="button" class="primary">つぎの ラウンド</button>
+          <button id="quick-retry" type="button" class="primary" hidden>もういちど</button>
+          <button id="quick-back-list" type="button">ミニゲームえらびへ</button>
+        </div>
+      </section>
     </div>
   </section>
   <section id="town" class="town" hidden>

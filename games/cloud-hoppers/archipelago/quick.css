@@ -1,0 +1,25 @@
+.quick-page{min-height:var(--viewport,100dvh);background:#132e42;color:#fff7de;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+.quick-menu,.quick-match{max-width:680px;margin:auto}
+.quick-menu{display:grid;align-content:center;justify-items:start;gap:12px;min-height:76dvh}
+.quick-menu h1{margin:9px 0 2px;font-size:clamp(2rem,8vw,3.4rem)}
+.quick-menu button,.quick-actions button{min-height:44px;padding:7px 12px}
+.quick-menu .quick-choice{background:#f5d487;color:#273347;min-height:63px;font-size:1.3rem;padding-inline:18px}
+.quick-menu p{margin:0;font-size:.85rem;color:#d6eadf}
+#quick-rules{width:min(92vw,450px);max-height:90dvh;background:#eef6e9;color:#183c47;border:1px solid #9bc5ba;border-radius:19px;padding:16px}
+#quick-rules::backdrop{background:#0d2339ca}
+#quick-rules h2{margin:0;font-size:1.28rem}
+#quick-rules p{margin:10px 0;font-size:.9rem}
+#quick-rules label{display:flex;justify-content:space-between;gap:8px;align-items:center;margin:8px 0}
+#quick-rules select{min-height:40px;padding:3px 7px;background:#fff9dc;color:#213648;border:1px solid #b1c6b0;border-radius:8px}
+.quick-heading{display:flex;justify-content:space-between;padding:6px 4px;color:#fff5cb}
+.quick-field{position:relative;overflow:hidden;border:1px solid #92b5a7;border-radius:17px;height:clamp(185px,49dvh,430px);background:#31596c}
+.quick-field canvas{width:100%;height:100%;display:block}
+.quick-signal{position:absolute;inset:14% 0 auto;text-align:center;font-weight:900;font-size:1.18rem;color:#fffce4;text-shadow:0 2px 3px #14394b;pointer-events:none}
+.quick-signal.cue{font-size:clamp(4rem,18vw,8rem);line-height:1.1;color:#ffe565;text-shadow:0 4px 0 #a64f37,0 0 14px #f8edba}
+.quick-strike{display:block;width:100%;margin:8px 0 0;min-height:clamp(60px,18dvh,136px);background:#ffe19d;color:#463426;font:bold clamp(1.5rem,7vw,2.7rem) system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.quick-strike:active{background:#fff0bd}
+.quick-result{padding:8px 10px;margin-top:8px;background:#1e4250;border-radius:13px}
+.quick-result h2{margin:0;font-size:1.12rem;color:#ffeb9a}
+.quick-result ol{display:grid;gap:3px;margin:5px 0 8px;padding-left:18px;font-size:.81rem}
+.quick-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:7px}
+[hidden]{display:none!important}

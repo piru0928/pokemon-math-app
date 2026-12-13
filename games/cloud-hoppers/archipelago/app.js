@@ -1,9 +1,10 @@
-import {setupRoomMenu} from './room-menu.js?v=33'
+import {setupQuickMenu} from './quick-menu.js?v=34'
+import {setupRoomMenu} from './room-menu.js?v=34'
 import {sceneFrame} from './room-scene.js?v=33'
 import {abilities, heroes, regions, stages, secretStages, currentZone} from './world.js?v=33'
 import {createRun, advance, setRemotePlayers, runSave, gatesOpen, courseGoal, canHelp, nearbySkillPost, residentAction, canMouthful, pickupDuration} from './engine.js?v=33'
 import {makeView} from './view.js?v=33'
-import {playMusic, pauseMusic, playEffect, soundEnabled, toggleSound, unlockSound, playTitleMusic, playDeparture, playMapMusic, playBossMusic, getVolume, setVolume} from './sound.js?v=13'
+import {playMusic, pauseMusic, playEffect, soundEnabled, toggleSound, unlockSound, playTitleMusic, playDeparture, playMapMusic, playBossMusic, getVolume, setVolume} from './sound.js?v=34'
 
 const $=id=>document.getElementById(id)
 const storageKey='popo-archipelago-v1'
@@ -54,7 +55,7 @@ function node(tag,text,cls=''){
 }
 
 function show(screen){
-  ;['title','town','play'].forEach(id=>$(id).hidden=id!==screen)
+  ;['title','town','play','quick'].forEach(id=>$(id).hidden=id!==screen)
   document.body.classList.toggle('in-game',screen==='play')
 }
 
@@ -108,6 +109,11 @@ const onlineRoom=setupRoomMenu(seats=>{
     setRemotePlayers(run,seats)
     if(joined.length)showFeedback(joined.map(seat=>seat+1+'P接続完了').join(' · '))
   }
+})
+const quick=setupQuickMenu({
+  room:onlineRoom,showGame:()=>show('quick'),
+  showTitle:()=>{show('title');playTitleMusic()},
+  openRoom:()=>$('room-menu').showModal()
 })
 $('begin').onclick=()=>{renderSlots();$('saves').showModal()}
 $('close-saves').onclick=()=>$('saves').close()
@@ -628,8 +634,9 @@ function tick(now){
     }
     view.draw(run,(run.pause||run.pickup?run.time:now/1000),roomSeats.length?0:undefined)
   }
+  quick.tick(now)
   if(roomSeats.length&&now>=nextScene){
-    onlineRoom.publish(sceneFrame(run))
+    onlineRoom.publish(quick.active()?quick.frame():sceneFrame(run))
     nextScene=now+66
   }
   requestAnimationFrame(tick)
