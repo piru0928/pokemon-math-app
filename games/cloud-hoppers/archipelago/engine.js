@@ -1,4 +1,4 @@
-import {abilities, heroes, makeMap, wardens, stages} from './world.js?v=27'
+import {abilities, heroes, makeMap, wardens, stages, plateHeight} from './world.js?v=30'
 
 const length = (x,z)=>Math.hypot(x,z)
 const distance = (a,b)=>length(a.x-b.x,a.z-b.z)
@@ -22,9 +22,9 @@ function heroAt(index, origin, stage, power){
   }
 }
 
-function bossAt(key, partySize){
+function bossAt(key, partySize, arenaZ){
   const type=wardens[key]
-  return {key,...type,x:0,z:2290,y:0,health:type.hp+Math.max(0,partySize-1),state:'rest',phaseTime:0,cooldown:0,attackYaw:Math.PI}
+  return {key,...type,x:0,z:arenaZ+370,y:0,arenaZ,health:type.hp+Math.max(0,partySize-1),state:'rest',phaseTime:0,cooldown:0,attackYaw:Math.PI}
 }
 
 export function createRun(stage, selections, settings, resume, emit){
@@ -44,7 +44,7 @@ export function createRun(stage, selections, settings, resume, emit){
     windKey:Boolean(resume?.windKey??resume?.checkpoint),fan:Boolean(resume?.fan??resume?.checkpoint),
     bridgeOpen:Boolean(resume?.bridgeOpen??resume?.checkpoint),sealOpen:Boolean(resume?.sealOpen??resume?.checkpoint),
     marks:resume?.marks??0,lights:new Set(resume?.lights??[]),rescued:resume?.rescued??false,marksMistake:false,
-    checkpoint:Boolean(resume?.checkpoint),boss:stage.boss?bossAt(stage.boss,selections.length):null,
+    checkpoint:Boolean(resume?.checkpoint),boss:stage.boss?bossAt(stage.boss,selections.length,map.arenaZ):null,
     cargo:map.delivery?{...map.delivery,dx:0,dz:0,done:resume?.delivered??false}:null,
     bossIndex:0,recoveries:new Set(),respawns:0,hits:0,finished:false,pause:false,emit
   }
@@ -250,7 +250,7 @@ const bossPatterns={
     const range=b.attackRange
     const point=bossPoint(b,range.length*t)
     b.x=bound(point.x,-365,365)
-    b.z=bound(point.z,1975,2550)
+    b.z=bound(point.z,b.arenaZ+55,b.arenaZ+630)
     const trail={x:b.x,z:b.z,radius:range.radius}
     b.attackEffect=trail
     return p=>distance(p,trail)<=range.radius
@@ -294,7 +294,7 @@ const bossPatterns={
 function advanceBoss(run,dt){
   const b=run.boss
   if(!b?.health||!gatesOpen(run))return
-  const contenders=run.players.filter(p=>p.hp>0&&!p.helper&&!p.down&&!p.recovering&&p.z>=1920)
+  const contenders=run.players.filter(p=>p.hp>0&&!p.helper&&!p.down&&!p.recovering&&p.z>=run.map.arenaZ)
   if(b.state==='rest'&&!contenders.length)return
   b.cooldown=Math.max(0,b.cooldown-dt)
   if(b.state==='rest'||b.state==='open'){
@@ -369,8 +369,8 @@ function recoverySpot(run,p,nearby){
   const offset=(run.players.indexOf(p)-(run.players.length-1)/2)*54
   const preferred={x:origin.x+offset,z:origin.z}
   const support=run.map.platforms.filter(plate=>onPlate(preferred.x,preferred.z,plate))
-    .sort((a,b)=>Math.abs(a.h-(origin.y??0))-Math.abs(b.h-(origin.y??0)))[0]
-  if(support)return {...preferred,y:support.h}
+    .sort((a,b)=>Math.abs(plateHeight(a,preferred.z)-(origin.y??0))-Math.abs(plateHeight(b,preferred.z)-(origin.y??0)))[0]
+  if(support)return {...preferred,y:plateHeight(support,preferred.z)}
   if(nearby){
     const y=floorBelow(run,nearby)
     if(Number.isFinite(y))return {x:nearby.x,z:nearby.z,y}
@@ -391,10 +391,15 @@ function resetPlayer(run,p,defeated=false){
 
 const onPlate=(x,z,plate)=>Math.abs(x-plate.x)<=plate.w/2&&z>=plate.z&&z<=plate.z+plate.d
 export function floorBelow(run,p){
-  return run.map.platforms.reduce((highest,plate)=>onPlate(p.x,p.z,plate)&&plate.h<=p.y+1?Math.max(highest,plate.h):highest,-Infinity)
+  return run.map.platforms.reduce((highest,plate)=>{
+    if(!onPlate(p.x,p.z,plate))return highest
+    const h=plateHeight(plate,p.z)
+    return h<=p.y+1?Math.max(highest,h):highest
+  },-Infinity)
 }
 
-export const canInspect=(player,post)=>Boolean(post&&near(player,post,112))
+export const nearbySkillPost=(run,player)=>[run.map.skillPost,run.map.explorePost]
+  .find(post=>post&&player.power!==post.kind&&near(player,post,112))
 
 export const canHelp=(run,player)=>run.players.some(other=>other!==player&&other.down&&near(player,other,105))
 
@@ -473,9 +478,15 @@ function advanceHero(run,p,i,input,dt){
   }
   // Raised ledges have solid sides. Walk up shallow steps and jump onto taller ones.
   for(const plate of run.map.platforms){
-    if(!onPlate(p.x,p.z,plate)||onPlate(oldX,oldZ,plate)||plate.h<=p.y)continue
-    if(p.grounded&&plate.h-p.y<=38){p.y=plate.h;p.vy=0}
-    else if(plate.h-p.y>8){p.x=oldX;p.z=oldZ}
+    if(!onPlate(p.x,p.z,plate))continue
+    const h=plateHeight(plate,p.z)
+    const staying=onPlate(oldX,oldZ,plate)
+    if(plate.rise&&p.grounded&&Math.abs(p.y-h)<=38){
+      p.y=h;p.vy=0
+    }else if(!staying&&h>p.y){
+      if(p.grounded&&h-p.y<=38){p.y=h;p.vy=0}
+      else if(h-p.y>8){p.x=oldX;p.z=oldZ}
+    }
   }
   const current=run.map.currents.some(w=>distance(p,w)<w.r)
   const floating=Boolean(input.holdJump&&!p.grounded)
@@ -499,8 +510,9 @@ function advanceHero(run,p,i,input,dt){
   }
   p.y+=p.vy*dt
   const surface=run.map.platforms.reduce((highest,plate)=>{
-    const on=onPlate(p.x,p.z,plate)
-    return on&&p.vy<=0&&Math.max(oldY,p.y-p.vy*dt)>=plate.h-.8&&p.y<=plate.h?Math.max(highest,plate.h):highest
+    if(!onPlate(p.x,p.z,plate))return highest
+    const h=plateHeight(plate,p.z)
+    return p.vy<=0&&Math.max(oldY,p.y-p.vy*dt)>=h-.8&&p.y<=h?Math.max(highest,h):highest
   },-Infinity)
   const wasGrounded=p.grounded
   const moving=size>.1
@@ -514,11 +526,11 @@ function advanceHero(run,p,i,input,dt){
       burst(run,p.x,p.z,surface+3,p.hero.wing,5,'ring')
     }
     p.y=surface;p.vy=0;p.airBoosts=0;p.floatCeiling=undefined
-    const plate=run.map.platforms.find(t=>t.h===surface&&onPlate(p.x,p.z,t))
+    const plate=run.map.platforms.find(t=>onPlate(p.x,p.z,t)&&plateHeight(t,p.z)===surface)
     p.platform=plate?.motion?plate:null
     if(run.map.devices&&plate&&!plate.motion){
-      p.safeSpot={x:bound(p.x,plate.x-plate.w/2+12,plate.x+plate.w/2-12),
-        z:bound(p.z,plate.z+10,plate.z+plate.d-10),y:p.y}
+      const z=bound(p.z,plate.z+10,plate.z+plate.d-10)
+      p.safeSpot={x:bound(p.x,plate.x-plate.w/2+12,plate.x+plate.w/2-12),z,y:plateHeight(plate,z)}
     }
   }
   if(p.y< -222){resetPlayer(run,p);return}
@@ -548,7 +560,7 @@ function advanceHero(run,p,i,input,dt){
       collect(run,p,'coin','',null,'✦')
     }
   }
-  if(!run.stage.trial&&!run.stage.optional&&!run.stage.hiddenBoss&&!run.rescued&&near(p,run.map.friend,55)){
+  if(!run.stage.trial&&(!run.stage.optional||run.map.zones)&&!run.stage.hiddenBoss&&!run.rescued&&near(p,run.map.friend,55)){
     run.rescued=true;run.emit('rescue','風の住人を助けた！ ありがとう！')
     burst(run,run.map.friend.x,run.map.friend.z,p.y+24,'#f9de92',19)
   }
@@ -569,7 +581,7 @@ function advanceHero(run,p,i,input,dt){
     run.emit('rescue',other.hero.name+'を助けた！')
     return
   }
-  const skillPost=run.map.skillPost
+  const skillPost=nearbySkillPost(run,p)
   const devices=run.map.devices
   if(devices){
     for(const [flag,label,icon] of [['windKey','かぜの カギ','⚿'],['fan','かぜの うちわ','✦']]){
@@ -595,10 +607,10 @@ function advanceHero(run,p,i,input,dt){
     run.emit('wind','')
     return
   }
-  if(input.interact&&canInspect(p,skillPost)){
+  if(input.interact&&skillPost){
     p.power=skillPost.kind;burst(run,p.x,p.z,p.y+27,abilities[p.power].color,16,p.power);collect(run,p,'equip',abilities[p.power].name,p.power);return
   }
-  if(!run.checkpoint&&p.z>=1980&&p.grounded&&(!run.stage.trial||run.stage.slalom)){
+  if(!run.checkpoint&&p.z>=run.map.checkpoint.z+10&&p.grounded&&(!run.stage.trial||run.stage.slalom)){
     run.checkpoint=true
     for(const player of run.players)player.hp=Math.max(player.hp,3)
     run.emit('save','チェックポイント')
@@ -683,7 +695,7 @@ function advanceWind(run,dt){
       run.emit('hit','')
       if(boss.health===0&&run.stage.id==='relay'&&run.bossIndex<4){
         run.bossIndex++
-        run.boss=bossAt(Object.keys(wardens)[run.bossIndex],run.players.length)
+        run.boss=bossAt(Object.keys(wardens)[run.bossIndex],run.players.length,run.map.arenaZ)
         run.emit('change','つぎは '+run.boss.name+'！')
       }else if(!boss.health)run.emit('clear','道が ひらいた！')
     }

@@ -1,8 +1,8 @@
-import {setupRoomMenu} from './room-menu.js?v=29'
-import {sceneFrame} from './room-scene.js?v=29'
-import {abilities, heroes, regions, stages, secretStages} from './world.js?v=27'
-import {createRun, advance, setRemotePlayers, runSave, gatesOpen, courseGoal, canHelp, canInspect, canMouthful, pickupDuration} from './engine.js?v=28'
-import {makeView} from './view.js?v=29'
+import {setupRoomMenu} from './room-menu.js?v=30'
+import {sceneFrame} from './room-scene.js?v=30'
+import {abilities, heroes, regions, stages, secretStages, currentZone} from './world.js?v=30'
+import {createRun, advance, setRemotePlayers, runSave, gatesOpen, courseGoal, canHelp, nearbySkillPost, canMouthful, pickupDuration} from './engine.js?v=30'
+import {makeView} from './view.js?v=30'
 import {playMusic, pauseMusic, playEffect, soundEnabled, toggleSound, unlockSound, playTitleMusic, playDeparture, playMapMusic, playBossMusic, getVolume, setVolume} from './sound.js?v=13'
 
 const $=id=>document.getElementById(id)
@@ -432,7 +432,7 @@ function describeAction(i){
   const player=run.players[i]
   if(canMouthful(run,player))return 'ほおばる'
   if(canHelp(run,player))return 'たすける'
-  if(canInspect(player,run.map.skillPost)&&player.power!==run.map.skillPost.kind)return 'しらべる'
+  if(nearbySkillPost(run,player))return 'しらべる'
   return 'わざ'
 }
 function getInputs(){
@@ -492,8 +492,9 @@ function start(stage,resume){
 function updateHud(){
   const hud=$('hud')
   const boss=run.boss
-  const engaging=boss?.health&&run.players.some(player=>player.z>1980)
-  const trail=courseGoal(run)+' · ✧ '+run.coins
+  const engaging=boss?.health&&run.players.some(player=>player.z>run.map.checkpoint.z+10)
+  const zone=currentZone(run.map,run.players[0].z)
+  const trail=(zone?zone.name+' · ':'')+courseGoal(run)+' · ✧ '+run.coins
   const helpers=run.players.filter(p=>p.helper).length
   const hearts=run.players.filter(p=>!p.helper).map(p=>(p.seat+1)+'P '+('♥'.repeat(Math.max(0,p.hp))||'＋')).join('　')
     +(helpers?'　おたすけ '+helpers:'')+(roomSeats.length?'　接続 '+(roomSeats.length+1)+'人':'')
@@ -545,7 +546,7 @@ function pausePanel(){
 }
 function stageMusic(){
   if(!run||run.finished)return
-  if(run.boss?.health&&gatesOpen(run)&&run.players.some(p=>p.z>=1920))playBossMusic()
+  if(run.boss?.health&&gatesOpen(run)&&run.players.some(p=>p.z>=run.map.arenaZ))playBossMusic()
   else playMusic(run.stage.region)
 }
 
@@ -575,7 +576,7 @@ function finish(){
   const text=stage.id==='beacon'?'港に灯がともった。あらしの灯台のうら階段へ行けるよ。':
     newRecord?'あたらしい記録 '+formatTime(run.time):'タイム '+formatTime(run.time)
   const results=stage.optional||stage.hiddenBoss?'クリアの きろくを のこしたよ。':stage.trial?(first?'◇ 強化のしるし +2':'腕だめしの記録を保存したよ'):
-    '✧ '+run.coins+'/4　'+(run.rescued?'なかまを たすけた！':'コース クリア！')
+    '✧ '+run.coins+'/'+run.map.pickups.length+'　'+(run.rescued?'なかまを たすけた！':'コース クリア！')
   const next=!stage.trial&&!stage.hiddenBoss?stages[stages.indexOf(stage)+1]:null
   const options=[button('そらの ちずへ',()=>goTown(),'primary'),button('もういちど',()=>start(stage))]
   const secret=secretStages.find(item=>item.source===stage.id)

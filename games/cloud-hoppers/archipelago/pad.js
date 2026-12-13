@@ -1,7 +1,8 @@
-import {joinRoom,validRoom} from './room.js?v=29'
-import {readScene} from './room-scene.js?v=29'
-import {makeView} from './view.js?v=29'
-import {courseGoal} from './engine.js?v=28'
+import {joinRoom,validRoom} from './room.js?v=30'
+import {readScene} from './room-scene.js?v=30'
+import {makeView} from './view.js?v=30'
+import {currentZone} from './world.js?v=30'
+import {courseGoal} from './engine.js?v=30'
 const $=id=>document.getElementById(id)
 const room=new URL(location.href).searchParams.get('room')
 const state={x:0,z:0,holdJump:false,jump:false,tap:false}
@@ -62,7 +63,8 @@ function receive(frame){
   if(newRound){
     positions.clear();view.reset(own.x,own.z,settings)
   }
-  const title=scene.stage.name+' · '+courseGoal(scene)
+  const zone=currentZone(scene.map,own.z)
+  const title=(zone?zone.name+' · ':scene.stage.name+' · ')+courseGoal(scene)
   if(goal!==title){goal=title;$('guest-goal').textContent=title}
   setMode(frame.mode,frame.mode==='paused'?'操作待ち。1Pがゲームを再開するまで待ってね。':'')
 }

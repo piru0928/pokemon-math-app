@@ -156,6 +156,95 @@ function placeOnCourse(point,platforms){
   return {...point,x:Math.max(plate.x-room,Math.min(plate.x+room,point.x)),h:plate.h}
 }
 
+export function plateHeight(plate,z){
+  return plate.h+(plate.rise??0)*Math.max(0,Math.min(1,(z-plate.z)/plate.d))
+}
+
+// [opening turn, opening length, highland turn, highland length, cliff height]
+const regionRoutes={
+  mill:[-235,1060,285,1420,136],canopy:[285,1160,-315,1510,156],
+  valley:[-310,1120,240,1570,150],bells:[250,1050,-275,1490,172],
+  terrace:[-300,1250,315,1420,147],quarry:[315,1140,-290,1550,184],
+  tower:[-275,1210,290,1580,167],beacon:[280,1110,-310,1600,184],
+  vault:[-245,1190,265,1460,141],return:[320,1220,-295,1650,164]
+}
+
+function extendCourse(map,stage){
+  const [turn,openingLength,cliff,highlandLength,top]=regionRoutes[stage.id]
+  const shift=point=>{if(point)point.z+=openingLength+(point.z>=1920?highlandLength:0)}
+  const last=map.platforms.filter(p=>p.z<1920).at(-1)
+  const approachHeight=plateHeight(last,1920)
+  for(const plate of map.platforms){
+    shift(plate)
+    if(plate.motion)plate.motion.z=plate.z
+  }
+  for(const group of [map.course,map.bells,map.glow,map.hazards,map.currents,map.enemies,map.recoveries,map.pickups]){
+    group.forEach(shift)
+  }
+  for(const point of [map.checkpoint,map.finish,map.formPost,map.skillPost,
+    map.devices?.key,map.devices?.fan,map.devices?.turbine,map.devices?.updraft,map.devices?.seal,
+    map.devices?.bridge,map.mouthful?.item,map.mouthful?.wall])shift(point)
+  if(map.devices?.bridgeLimit!==undefined)map.devices.bridgeLimit+=openingLength
+  map.gateZ+=openingLength+(map.gateZ>=1920?highlandLength:0)
+
+  const ramp=(x,z,width,depth,from,to)=>({...tile(x,z,width,depth,from),rise:to-from})
+  const bendSign=Math.sign(turn),cliffSign=Math.sign(cliff)
+  const openingIsland={x:turn+bendSign*199,z:700,h:117}
+  const ridgeStart=1920+openingLength
+  const opening=[
+    tile(0,-125,410,415),
+    tile(turn/2,290,Math.abs(turn)+195,148),
+    ramp(turn,438,194,190,0,56),
+    tile(turn/2,628,Math.abs(turn)+198,152,56),
+    ramp(0,780,190,openingLength-905,56,0),
+    {...tile(openingIsland.x,openingIsland.z-58,128,116,openingIsland.h),sidePath:true}
+  ]
+  const width=stage.region===2?175:151
+  const gapStart=ridgeStart+545
+  const landing=ridgeStart+754
+  const topApproach=top-58
+  const island={x:-cliffSign*216,z:ridgeStart+841,h:top+66}
+  const highland=[
+    tile(0,ridgeStart,width,178,approachHeight),
+    tile(cliff/2,ridgeStart+178,Math.abs(cliff)+width,150,approachHeight),
+    ramp(cliff,ridgeStart+328,width,217,approachHeight,topApproach),
+    tile(cliff/2,landing,Math.abs(cliff)+width,176,top),
+    ramp(0,landing+176,width,highlandLength-1050,top,0),
+    tile(0,ridgeStart+highlandLength-120,width,120),
+    {...tile(island.x,island.z-60,130,120,island.h),sidePath:true}
+  ]
+  if(['canopy','tower','return'].includes(stage.id)){
+    const z=gapStart+71,x=cliff,h=topApproach+23
+    highland.push({...tile(x,z,width*.66,72,h),motion:{x,z,h,side:37,lift:16}})
+  }
+  map.friend=openingIsland
+  map.pickups.push({...openingIsland,x:openingIsland.x-bendSign*23,z:openingIsland.z+38},island)
+  map.explorePost={...island,x:island.x+cliffSign*22,z:island.z-31,kind:stage.ability}
+  map.enemies.push({x:cliffSign*78,z:landing+92,h:top,kind:stage.ability,hp:3,style:stage.region%2?'drift':'guard'})
+  map.branches=[
+    {x:turn,z:openingIsland.z,h:56,label:'よりみち · 住民'},
+    {x:0,z:island.z,h:top,label:'よりみち · 能力と きらめき'}
+  ]
+  map.arenaZ=ridgeStart+highlandLength
+  map.zones=[
+    {z:-125,name:'1/4 はじまりの丘'},
+    {z:openingLength-125,name:'2/4 '+['風のこみち','月あかりの谷','石の回廊','あらしの道'][stage.region]},
+    {z:ridgeStart,name:'3/4 空の尾根'},
+    {z:map.arenaZ,name:'4/4 ゴール前'}
+  ]
+  map.platforms.unshift(...opening)
+  map.platforms.push(...highland)
+  map.course.unshift({x:0,z:50},{x:0,z:365},{x:turn,z:365},{x:turn,z:704},{x:0,z:704})
+  map.course.splice(map.course.length-1,0,
+    {x:0,z:ridgeStart+249},{x:cliff,z:ridgeStart+249},
+    {x:cliff,z:landing+88},{x:0,z:landing+88})
+  return map
+}
+
+export function currentZone(map,z){
+  return map.zones?.findLast(zone=>z>=zone.z)
+}
+
 export function makeMap(stage) {
   const sailCourse=stage.slalom ? [tile(0,2430,400,230,40),tile(-210,2785,250,185,95),
     tile(170,3095,290,175,110),tile(0,3410,440,410,30)] : []
@@ -187,8 +276,8 @@ export function makeMap(stage) {
     ...(stage.slalom?[{x:-55,z:2690,r:210},{x:-25,z:3020,r:270},{x:70,z:3300,r:205}]:[])
   ] : []
   const friend = walking?{x:[-260,215,-215,270,248,-227,218,-245][stages.indexOf(stage)]??-220,z:1520,h:0}:{x:alternate.x+35,z:alternate.z+120,h:alternate.h}
-  return {
-    platforms,start,bells:bells.map(place),glow:glow.map(place),hazards:hazards.map(place),currents,
+  const map={
+    arenaZ:1920,platforms,start,bells:bells.map(place),glow:glow.map(place),hazards:hazards.map(place),currents,
     friend:place(friend),devices:course?.devices,mouthful:course?.mouthful,goal:course?.goal,walkable:walking&&!course,course:course?.nodes,
     cameraRoute:stage.slalom?[start,{x:0,z:900},{x:-185,z:1370},{x:172,z:1610},
       {x:0,z:2510},{x:-210,z:2850},{x:170,z:3170},{x:0,z:3730}]:[start,{x:0,z:target}],
@@ -207,4 +296,5 @@ export function makeMap(stage) {
     recoveries:stage.trial?[]:[{x:225,z:2020,h:0}],
     pickups:stage.trial?[]:[{x:-95,z:200,h:0},{x:0,z:710,h:0},{x:walking?Math.min(270,p.x+60):p.x+60,z:p.z+100,h:walking?0:p.h},{x:-200,z:2030,h:0}].map(place)
   }
+  return course?extendCourse(map,stage):map
 }

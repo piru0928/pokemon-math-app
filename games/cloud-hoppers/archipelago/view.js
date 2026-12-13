@@ -1,6 +1,6 @@
 import {drawHeroModel,drawBossModel} from './actors.js?v=23'
-import {abilities, regions} from './world.js?v=27'
-import {gatesOpen, floorBelow, canInspect, recoveryTime, pickupDuration} from './engine.js?v=28'
+import {abilities, regions, plateHeight} from './world.js?v=30'
+import {gatesOpen, floorBelow, nearbySkillPost, recoveryTime, pickupDuration} from './engine.js?v=30'
 
 // Follow the next stretch of the course rather than rotating under a held
 // screen-relative movement input. Look ahead through corners for a smooth turn.
@@ -119,11 +119,12 @@ export function makeView(canvas){
 
   function ground(plate,theme,region,rail,platforms){
     const {x,z,w,d,h}=plate
-    const a=project(x-w/2,z,h),b=project(x+w/2,z,h),c=project(x+w/2,z+d,h),e=project(x-w/2,z+d,h)
+    const far=plateHeight(plate,z+d)
+    const a=project(x-w/2,z,h),b=project(x+w/2,z,h),c=project(x+w/2,z+d,far),e=project(x-w/2,z+d,far)
     polygon([a,b,project(x+w/2,z,h-80),project(x-w/2,z,h-80)],theme.side,'#253e4b40')
-    polygon([b,c,project(x+w/2,z+d,h-80),project(x+w/2,z,h-80)],'#29485a80')
-    polygon([a,e,project(x-w/2,z+d,h-80),project(x-w/2,z,h-80)],theme.side)
-    polygon([a,b,c,e],theme.land,'#263f4d')
+    polygon([b,c,project(x+w/2,z+d,far-80),project(x+w/2,z,h-80)],'#29485a80')
+    polygon([a,e,project(x-w/2,z+d,far-80),project(x-w/2,z,h-80)],theme.side)
+    polygon([a,b,c,e],plate.sidePath?theme.tint:theme.land,'#263f4d')
     ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.lineTo(c.x,c.y);ctx.lineTo(e.x,e.y);ctx.closePath()
     ctx.strokeStyle='#fff4c7';ctx.lineWidth=2;ctx.stroke()
     const rim=project(x+w/2,z,h-7),rimLeft=project(x-w/2,z,h-7)
@@ -137,12 +138,12 @@ export function makeView(canvas){
         for(let offset=0;offset<length;offset+=56){
           const end=Math.min(offset+56,length),middle=(offset+end)/2
           const px=sx+dx*middle+nx*3,pz=sz+dz*middle+nz*3
-          const joins=platforms.some(other=>other!==plate&&Math.abs(other.h-h)<=38&&
+          const joins=platforms.some(other=>other!==plate&&Math.abs(plateHeight(other,pz)-plateHeight(plate,pz))<=38&&
             Math.abs(px-other.x)<=other.w/2&&pz>=other.z&&pz<=other.z+other.d)
           if(joins)continue
-          const base=project(sx+dx*offset,sz+dz*offset,h)
-          const top=project(sx+dx*offset,sz+dz*offset,h+24)
-          const reach=project(sx+dx*end,sz+dz*end,h+24)
+          const base=project(sx+dx*offset,sz+dz*offset,plateHeight(plate,sz+dz*offset))
+          const top=project(sx+dx*offset,sz+dz*offset,plateHeight(plate,sz+dz*offset)+24)
+          const reach=project(sx+dx*end,sz+dz*end,plateHeight(plate,sz+dz*end)+24)
           ctx.strokeStyle='#fff4bd';ctx.lineWidth=Math.max(1,3*top.s)
           ctx.beginPath();ctx.moveTo(base.x,base.y);ctx.lineTo(top.x,top.y)
           ctx.lineTo(reach.x,reach.y);ctx.stroke()
@@ -155,7 +156,8 @@ export function makeView(canvas){
       polygon([{x:pos.x-3*pos.s,y:pos.y},{x:pos.x+7*pos.s,y:pos.y},{x:low.x,y:low.y}], '#ccd4b240')
     }
     for(let i=0;i<17;i++){
-      const pos=project(x+Math.sin(i*3.9)*w*.45,z+(i*.317%1)*d,h+.3)
+      const at=z+(i*.317%1)*d
+      const pos=project(x+Math.sin(i*3.9)*w*.45,at,plateHeight(plate,at)+.3)
       if(i%4===0){
         oval(pos.x,pos.y,5*pos.s,2*pos.s,'#244d4a42')
         oval(pos.x-1*pos.s,pos.y-3*pos.s,2.4*pos.s,2.4*pos.s,region===3?'#fff4af':'#ffe0b2')
@@ -403,7 +405,7 @@ export function makeView(canvas){
     const focus=run.players.find(p=>p.seat===focusSeat)
     const center=focus??{x:mid.x/count,z:mid.z/count}
     const spread=focus?0:Math.max(...run.players.map(p=>Math.hypot(p.x-center.x,p.z-center.z)))
-    const boss=run.boss?.health&&center.z>=1920?run.boss:null
+    const boss=run.boss?.health&&center.z>=run.map.arenaZ?run.boss:null
     const leader=focus??run.players.find(p=>!p.down)??run.players[0]
     const route=run.map.course
     const facing=Math.atan2(leader.dx,leader.dz)
@@ -455,7 +457,7 @@ export function makeView(canvas){
       }
       const z=plate.z+plate.d*.62
       if(plate.w>260)add(z,()=>{
-        const q=project(plate.x-plate.w*.46,z,plate.h)
+        const q=project(plate.x-plate.w*.46,z,plateHeight(plate,z))
         drawMotif(q.x,q.y,q.s*4.3,theme,run.stage.region)
       })
     })
@@ -473,6 +475,13 @@ export function makeView(canvas){
       }
       ctx.strokeStyle='#fff9cfb5';ctx.lineWidth=2;ctx.stroke()
     }
+    for(const mark of run.map.branches??[])add(mark.z,()=>{
+      const q=project(mark.x,mark.z,mark.h)
+      oval(q.x,q.y,13*q.s,4*q.s,'#2b455e74')
+      polygon([{x:q.x,y:q.y-41*q.s},{x:q.x+12*q.s,y:q.y-29*q.s},{x:q.x,y:q.y-17*q.s},{x:q.x-12*q.s,y:q.y-29*q.s}],'#ffe699')
+      caption('✧',q.x,q.y-24*q.s,12*q.s,'#785b40')
+      caption(mark.label,q.x,q.y-50*q.s,12)
+    },mark.x)
     const mouthful=run.map.mouthful
     if(mouthful&&!run.blockSmashed){
       const {item,wall}=mouthful
@@ -576,10 +585,10 @@ export function makeView(canvas){
     run.map.pickups.forEach((item,i)=>{if(!run.collected.has(i))add(item.z,()=>point(run,item,'coin',time))})
     run.map.recoveries.forEach((item,i)=>{if(!run.recoveries.has(i))add(item.z,()=>point(run,item,'recovery',time))})
     run.map.glow.forEach((item,i)=>{if(!run.lights.has(i))add(item.z,()=>point(run,item,'glow',time))})
-    if(!run.stage.optional&&!run.stage.hiddenBoss&&!run.stage.trial&&!run.rescued)add(run.map.friend.z,()=>point(run,run.map.friend,'friend',time))
-    for(const [item,type] of [[run.map.skillPost,'post'],[run.map.formPost,'form']])if(item)add(item.z,()=>{
+    if((!run.stage.optional||run.map.zones)&&!run.stage.hiddenBoss&&!run.stage.trial&&!run.rescued)add(run.map.friend.z,()=>point(run,run.map.friend,'friend',time))
+    for(const [item,type] of [[run.map.skillPost,'post'],[run.map.explorePost,'post'],[run.map.formPost,'form']])if(item)add(item.z,()=>{
       point(run,item,type,time)
-      if(type==='post'&&run.players.some(player=>canInspect(player,item)&&player.power!==item.kind)){
+      if(type==='post'&&run.players.some(player=>nearbySkillPost(run,player)===item)){
         const q=project(item.x,item.z,item.h)
         caption('しらべる',q.x,q.y-68*q.s,13)
       }

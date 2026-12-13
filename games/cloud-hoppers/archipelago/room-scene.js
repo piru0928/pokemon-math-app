@@ -1,4 +1,4 @@
-import {makeMap,stages,secretStages,trials} from './world.js?v=27'
+import {makeMap,stages,secretStages,trials} from './world.js?v=30'
 
 const courses=new Map([...stages,...secretStages,...trials].map(stage=>[stage.id,stage]))
 const point=({x,y,z,h,kind,life})=>({x,y,z,h,kind,life})
@@ -40,7 +40,7 @@ export function readScene(frame,previous,settings){
   if(!stage||!['playing','paused'].includes(frame.mode)||!frame.flags)return null
   const groups=['players','moving','enemies','spirits','projectiles','sparks','pickups','recoveries','lights']
   if(groups.some(key=>!Array.isArray(frame[key]))||!frame.players.length||frame.players.length>4)return null
-  const map=previous?.roomRound===frame.round&&previous.stage===stage?previous.map:makeMap(stage)
+  const map=previous&&previous.roomRound===frame.round&&previous.stage===stage?previous.map:makeMap(stage)
   const bridge=map.devices?.bridge
   if(bridge&&frame.flags.bridgeOpen&&!map.platforms.includes(bridge))map.platforms.push(bridge)
   map.platforms.filter(p=>p.motion).forEach((p,i)=>{
