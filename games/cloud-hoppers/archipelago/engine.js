@@ -36,7 +36,9 @@ export function createRun(stage, selections, settings, resume, emit){
     rank:settings.easy?Math.max(0,difficulty-2):difficulty,index:i,pose:'roam',clock:0
   }))
   const run={
-    stage,map,settings,players:selections.map((index,i)=>heroAt(index,{x:origin.x+(i-1)*55,z:origin.z},stage, i? 'breeze':settings.power)),
+    stage,map,settings,localParty:[...selections],players:selections.map((index,i)=>({
+      ...heroAt(index,{x:origin.x+(i-1)*55,z:origin.z},stage,i?'breeze':settings.power),seat:i,helper:i>0
+    })),
     enemies,projectiles:[],sparks:[],spirits:[],time:0,coins:resume?.coins??0,collected:new Set(resume?.collected??[]),
     blockSmashed:Boolean(resume?.blockSmashed??resume?.checkpoint),followTrail:[],
     windKey:Boolean(resume?.windKey??resume?.checkpoint),fan:Boolean(resume?.fan??resume?.checkpoint),
@@ -46,7 +48,6 @@ export function createRun(stage, selections, settings, resume, emit){
     cargo:map.delivery?{...map.delivery,dx:0,dz:0,done:resume?.delivered??false}:null,
     bossIndex:0,recoveries:new Set(),respawns:0,hits:0,finished:false,pause:false,emit
   }
-  run.players.slice(1).forEach(player=>{player.helper=true})
   if(run.bridgeOpen&&map.devices?.bridge)map.platforms.push(map.devices.bridge)
   if(stage.hiddenBoss){
     const boss=run.boss
@@ -71,16 +72,27 @@ export function createRun(stage, selections, settings, resume, emit){
 export function runSave(run){
   return {
     id:run.stage.id,delivered:run.cargo?.done,checkpoint:run.checkpoint,coins:run.coins,collected:[...run.collected],rescued:run.rescued,
-    blockSmashed:run.blockSmashed,windKey:run.windKey,fan:run.fan,bridgeOpen:run.bridgeOpen,sealOpen:run.sealOpen,marks:run.marks,lights:[...run.lights],time:Math.floor(run.time),players:run.players.map(({power,form,previousForm})=>({power,form,previousForm}))
+    blockSmashed:run.blockSmashed,windKey:run.windKey,fan:run.fan,bridgeOpen:run.bridgeOpen,sealOpen:run.sealOpen,marks:run.marks,lights:[...run.lights],time:Math.floor(run.time),players:run.localParty.map((_,seat)=>{
+      const p=run.players.find(member=>member.seat===seat&&!member.remote)
+      return p?{power:p.power,form:p.form,previousForm:p.previousForm}:null
+    })
   }
 }
 
-export function partyChange(run,selections){
-  const first=run.players[0]
-  run.players=selections.map((index,i)=>{
-    const player=run.players[i]
-    return player?{...player,hero:heroes[index]}:heroAt(index,{x:first.x+i*44,z:first.z-35},run.stage,'breeze')
-  })
+export function setRemotePlayers(run,seats){
+  const leader=run.players[0]
+  const roster=[leader]
+  for(let seat=1;seat<=3;seat++){
+    const remote=seats.includes(seat)
+    if(!remote&&seat>=run.localParty.length)continue
+    const existing=run.players.find(p=>p.seat===seat)
+    if(existing&&Boolean(existing.remote)===remote){roster.push(existing);continue}
+    const spot=recoverySpot(run,leader,leader)
+    const character=heroAt(run.localParty[seat]??seat,spot,run.stage,'breeze')
+    Object.assign(character,spot,{seat,remote,helper:!remote,stun:remote?1:0})
+    roster.push(character)
+  }
+  run.players=roster
 }
 
 export const gatesOpen=run=>(!run.map.devices?.seal||run.sealOpen)&&(!run.map.devices?.bridge||run.bridgeOpen)&&(!run.map.mouthful||run.blockSmashed)&&(!run.cargo||run.cargo.done)&&run.marks>=run.map.bells.length&&run.lights.size>=run.map.glow.length
@@ -143,7 +155,8 @@ function fire(run,p,held){
   }else{
     shootWind(run,p,held)
   }
-  for(const helper of run.players.slice(1)){
+  if(p!==run.players[0])return
+  for(const helper of run.players.filter(member=>member.helper)){
     helper.dx=p.dx;helper.dz=p.dz
     shootWind(run,helper,0)
   }
@@ -192,7 +205,7 @@ function slamBlock(run,p){
 
 export function canMouthful(run,p){
   const item=run.map.mouthful?.item
-  return Boolean(item&&!run.blockSmashed&&!run.inhale&&p.form!=='block'&&near(p,item,110))
+  return Boolean(p===run.players[0]&&item&&!run.blockSmashed&&!run.inhale&&p.form!=='block'&&near(p,item,110))
 }
 
 function followHelpers(run,leader,dt){
@@ -752,6 +765,10 @@ export function advance(run,inputs,dt){
       return
     }
   }else advanceHero(run,leader,0,inputs[0],dt)
+  for(const [index,player] of run.players.entries()){
+    if(run.pause||run.pickup)break
+    if(player.remote)advanceHero(run,player,index,inputs[index]??{x:0,z:0},dt)
+  }
   followHelpers(run,leader,dt)
   if(run.pickup)return
   run.enemies.forEach(enemy=>advanceEnemy(run,enemy,dt))

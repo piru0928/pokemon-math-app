@@ -1,6 +1,7 @@
+import {setupRoomMenu} from './room-menu.js?v=28'
 import {abilities, heroes, regions, stages, secretStages} from './world.js?v=27'
-import {createRun, advance, runSave, gatesOpen, courseGoal, canHelp, canInspect, canMouthful, pickupDuration} from './engine.js?v=27'
-import {makeView} from './view.js?v=27'
+import {createRun, advance, setRemotePlayers, runSave, gatesOpen, courseGoal, canHelp, canInspect, canMouthful, pickupDuration} from './engine.js?v=28'
+import {makeView} from './view.js?v=28'
 import {playMusic, pauseMusic, playEffect, soundEnabled, toggleSound, unlockSound, playTitleMusic, playDeparture, playMapMusic, playBossMusic, getVolume, setVolume} from './sound.js?v=13'
 
 const $=id=>document.getElementById(id)
@@ -92,6 +93,9 @@ function renderSlots(){
     return row
   }))
 }
+const onlineRoom=setupRoomMenu(seats=>{
+  if(run&&!run.finished)setRemotePlayers(run,seats)
+})
 $('begin').onclick=()=>{renderSlots();$('saves').showModal()}
 $('close-saves').onclick=()=>$('saves').close()
 $('to-title').onclick=()=>{show('title');playTitleMusic()}
@@ -421,7 +425,13 @@ function describeAction(i){
 function getInputs(){
   const controllers=Array.from(navigator.getGamepads?.()??[]).filter(Boolean)
   const flags=[...touch.values()]
-  return run.players.slice(0,1).map((player,index)=>{
+  return run.players.map((player,index)=>{
+    if(player.remote){
+      const input=onlineRoom.input(player.seat)??{x:0,z:0}
+      const action=describeAction(index)
+      return {...input,...view.worldVector(input.x,input.z),tap:input.tap&&action==='わざ',interact:input.tap&&action!=='わざ'}
+    }
+    if(player.helper)return null
     const pad=controllers[index]
     const held=key=>keys.has(bindings[index][actions.indexOf(key)])||flags.some(flag=>flag.i===index&&flag.key===key)
     const gesture=flags.find(flag=>flag.i===index&&flag.key==='surface'&&!flag.tapOnly)
@@ -456,6 +466,7 @@ function start(stage,resume){
   unlockSound()
   if(!stage.hiddenBoss)mapSelected=stage.id
   run=createRun(stage,save.party,save,resume,onEvent)
+  setRemotePlayers(run,onlineRoom.seats())
   view.reset(run.players[0].x,run.players[0].z,save)
   finishAt=0;lastHud='';clearInput();show('play');window.scrollTo(0,0)
   $('overlay').hidden=true;$('cutin').hidden=true;renderPads();updateHud()
@@ -469,7 +480,9 @@ function updateHud(){
   const boss=run.boss
   const engaging=boss?.health&&run.players.some(player=>player.z>1980)
   const trail=courseGoal(run)+' · ✧ '+run.coins
-  const hearts='1P '+('♥'.repeat(Math.max(0,run.players[0].hp))||'＋')+(run.players.length>1?'　おたすけ '+(run.players.length-1):'')
+  const helpers=run.players.filter(p=>p.helper).length
+  const hearts=run.players.filter(p=>!p.helper).map(p=>(p.seat+1)+'P '+('♥'.repeat(Math.max(0,p.hp))||'＋')).join('　')
+    +(helpers?'　おたすけ '+helpers:'')
   const key=[run.stage.id,trail,hearts,engaging?boss.name:'',engaging?boss.health:''].join('|')
   if(key!==lastHud){
     lastHud=key

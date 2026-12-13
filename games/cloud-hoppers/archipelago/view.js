@@ -1,6 +1,6 @@
 import {drawHeroModel,drawBossModel} from './actors.js?v=23'
 import {abilities, regions} from './world.js?v=27'
-import {gatesOpen, floorBelow, canInspect, recoveryTime, pickupDuration} from './engine.js?v=27'
+import {gatesOpen, floorBelow, canInspect, recoveryTime, pickupDuration} from './engine.js?v=28'
 
 // Follow the next stretch of the course rather than rotating under a held
 // screen-relative movement input. Look ahead through corners for a smooth turn.
@@ -244,7 +244,7 @@ export function makeView(canvas){
     }
     if(p.power!=='breeze'&&p.form!=='block')caption(abilities[p.power].icon,origin.x+17*s,origin.y-42*s,11,abilities[p.power].color)
     ctx.restore()
-    if(p.down||index>0)caption(p.down?'たすけて':(index+1)+'P',origin.x,origin.y-66*s,12)
+    if(p.down||index>0)caption(p.down?'たすけて':(p.seat+1)+'P',origin.x,origin.y-66*s,12)
   }
 
   function drawEnemy(run,enemy,time){
@@ -673,7 +673,7 @@ export function makeView(canvas){
       caption(label,x,y+19,11,tint)
     }
     if(count>1)run.players.forEach((p,i)=>{
-      edge(p,p.down?'♥ '+(i+1)+'P たすけて':(i+1)+'P '+p.hero.name,p.down?'#ffabae':p.hero.wing)
+      edge(p,p.down?'♥ '+(p.seat+1)+'P たすけて':(p.seat+1)+'P '+p.hero.name,p.down?'#ffabae':p.hero.wing)
     })
     const objective=devices?.bridge&&!run.bridgeOpen?(!devices.fan||run.fan?devices.turbine:devices.fan):devices?.key&&!run.windKey?devices.key:devices?.seal&&!run.sealOpen?devices.seal:mouthful&&!run.blockSmashed?(run.players[0].form==='block'?mouthful.wall:mouthful.item):run.boss?.health?run.boss:gatesOpen(run)?run.map.finish:run.map.bells[run.marks]
     if(objective)edge(objective,objective===devices?.key?'カギ':objective===devices?.fan?'うちわ':objective===devices?.turbine?'風車':objective===devices?.seal?'とびら':objective===mouthful?.item?'ブロック':objective===mouthful?.wall?'かべ':objective===run.map.finish?'ゴール':objective===run.boss?'ボス':'めじるし','#fff2ad')

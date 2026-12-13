@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>そよかぜポポ　風めぐる空の島</title>
-<link rel="stylesheet" href="style.css?v=27">
-<script type="module" src="app.js?v=27"></script>
+<link rel="stylesheet" href="style.css?v=28">
+<script type="module" src="app.js?v=28"></script>
 </head>
 <body>
 <main id="shell">
@@ -16,15 +16,33 @@
       <div id="save-slots"></div>
       <button id="close-saves" type="button">もどる</button>
     </dialog>
+    <dialog id="room-menu" aria-labelledby="room-heading">
+      <h2 id="room-heading">QRで いっしょに あそぶ（試験版）</h2>
+      <p>この画面が1P。ほかのスマホはQRを読みとって操作するよ。</p>
+      <p id="room-status" role="status">2P〜4Pが 参加できます。</p>
+      <button type="button" class="primary" id="room-create">へやを つくる</button>
+      <div id="room-invite" hidden>
+        <canvas id="room-qr" role="img" aria-label="なかまパッド参加用QRコード"></canvas>
+        <div class="room-actions">
+          <a id="room-link" target="_blank" rel="noopener">参加リンクを 開く</a>
+          <button type="button" id="room-copy">リンクを コピー</button>
+        </div>
+      </div>
+      <div class="room-actions">
+        <button type="button" id="room-stop" hidden>へやを とじる</button>
+        <button type="button" id="room-back">タイトルへ</button>
+      </div>
+    </dialog>
     <div class="title-copy">
       <h1><span>そよかぜ</span>ポポ</h1>
       <p>風めぐる空の島</p>
       <button class="primary" id="begin">ぼうけんへ <span aria-hidden="true">➜</span></button>
+      <button id="open-room" type="button">QRで いっしょに あそぶ</button>
       <button id="title-sound" type="button">おと ON</button>
-      <small>1人で操作 · おたすけなかま 2人まで</small>
+      <small>1人でも · QRで 最大4人</small>
       <details class="release-notes">
-        <summary>Ver. 27 · <time datetime="2026-12-13T12:49+09:00" title="2026/12/13 12:49 日本時間">12/13 更新</time></summary>
-        <p>おたすけなかまの自動操作と、ブロックのほおばりを追加。</p>
+        <summary>Ver. 28 · <time datetime="2026-12-13T12:55+09:00" title="2026/12/13 12:55 日本時間">12/13 更新</time></summary>
+        <p>QRでつながる、最大4人の おすそわけプレイを追加。</p>
       </details>
     </div>
   </section>
