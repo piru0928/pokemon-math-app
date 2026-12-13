@@ -1,8 +1,22 @@
-import {joinRoom,validRoom} from './room.js?v=28'
+import {joinRoom,validRoom} from './room.js?v=29'
+import {readScene} from './room-scene.js?v=29'
+import {makeView} from './view.js?v=29'
+import {courseGoal} from './engine.js?v=28'
 const $=id=>document.getElementById(id)
 const room=new URL(location.href).searchParams.get('room')
 const state={x:0,z:0,holdJump:false,jump:false,tap:false}
-let link,stickId,jumpId,attackId
+let link,stickId,jumpId,attackId,seat,scene,view,lastScene=0,lastDraw=0,goal=''
+let mode='waiting'
+const positions=new Map()
+const settings={lessMotion:matchMedia('(prefers-reduced-motion: reduce)').matches}
+const waiting='操作待ち。1Pがステージ選択するまで待ってね。'
+const main=document.querySelector('main')
+function resize(){
+  main.style.setProperty('--pad-height',Math.floor(visualViewport?.height??innerHeight)+'px')
+}
+resize()
+addEventListener('resize',resize)
+visualViewport?.addEventListener('resize',resize)
 const stick=$('stick'),jump=$('jump'),attack=$('attack')
 const text={
   closed:'接続が切れました。ホストを確認してね。',
@@ -11,7 +25,9 @@ const text={
 }
 
 function transmit(){
-  if(link?.send(state)){state.jump=false;state.tap=false}
+  const vector=mode==='playing'&&view?view.worldVector(state.x,state.z):{x:0,z:0}
+  const input=mode==='playing'?{...state,...vector}:{...vector,holdJump:false,jump:false,tap:false}
+  if(link?.send(input)){state.jump=false;state.tap=false}
 }
 function neutral(){
   stickId=jumpId=attackId=undefined
@@ -20,22 +36,78 @@ function neutral(){
   jump.classList.remove('held');attack.classList.remove('held')
   transmit()
 }
-function status(mode,seat){
-  if(mode==='ready'){
-    $('seat').textContent=seat+1+'P'
-    $('status').textContent='ホストの画面を 見てあそぼう'
-    $('controls').hidden=false;$('retry').hidden=true
-    return
-  }
-  neutral()
-  $('seat').textContent='なかまパッド'
-  $('status').textContent=text[mode]
-  $('controls').hidden=true;$('retry').hidden=false
+function setMode(next,message){
+  if(mode===next&&$('status').textContent===message)return
+  mode=next
+  if(next!=='playing')neutral()
+  const inStage=next==='playing'||next==='paused'
+  main.classList.toggle('playing',inStage)
+  $('field').hidden=!inStage
+  $('guest-goal').hidden=!inStage
+  $('controls').hidden=next!=='playing'
+  $('status').hidden=!message
+  $('status').textContent=message
 }
+function receive(frame){
+  lastScene=performance.now()
+  if(frame?.mode==='waiting'){
+    scene=null;positions.clear();setMode('waiting',waiting);return
+  }
+  const next=readScene(frame,scene,settings)
+  const own=next?.players.find(p=>p.seat===seat)
+  if(!own)return
+  const newRound=scene?.roomRound!==next.roomRound
+  scene=next
+  view??=makeView($('scene'))
+  if(newRound){
+    positions.clear();view.reset(own.x,own.z,settings)
+  }
+  const title=scene.stage.name+' · '+courseGoal(scene)
+  if(goal!==title){goal=title;$('guest-goal').textContent=title}
+  setMode(frame.mode,frame.mode==='paused'?'操作待ち。1Pがゲームを再開するまで待ってね。':'')
+}
+function status(next,value){
+  if(next==='ready'){
+    seat=value
+    $('seat').textContent=seat+1+'P'
+    $('retry').hidden=true
+    setMode('waiting',waiting)
+  }else if(next==='scene')receive(value)
+  else{
+    scene=null;positions.clear()
+    $('seat').textContent='なかまパッド'
+    setMode('waiting',text[next])
+    $('retry').hidden=false
+  }
+}
+function render(now){
+  if(scene&&now-lastScene>2500){
+    setMode('waiting','通信を まっています…')
+  }
+  if(scene&&view&&mode!=='waiting'){
+    const amount=1-Math.exp(-Math.min(60,now-lastDraw)*.036)
+    const players=scene.players.map(player=>{
+      const previous=positions.get(player.seat)
+      const close=previous&&Math.hypot(previous.x-player.x,previous.z-player.z)<200
+      const position=close?{
+        x:previous.x+(player.x-previous.x)*amount,
+        y:previous.y+(player.y-previous.y)*amount,
+        z:previous.z+(player.z-previous.z)*amount
+      }:{x:player.x,y:player.y,z:player.z}
+      positions.set(player.seat,position)
+      return {...player,...position}
+    })
+    const pickup=scene.pickup&&{...scene.pickup,player:players.find(p=>p.seat===scene.pickup.player.seat)}
+    view.draw({...scene,players,pickup},mode==='paused'||pickup?scene.time:now/1000,seat)
+  }
+  lastDraw=now
+  requestAnimationFrame(render)
+}
+requestAnimationFrame(render)
 async function connect(){
   link?.close();link=null;neutral()
   $('retry').hidden=true
-  $('status').textContent='へやに つないでいます…'
+  setMode('waiting','へやに つないでいます…')
   try{link=await joinRoom(room,status)}catch{status('failed')}
 }
 function steer(event){

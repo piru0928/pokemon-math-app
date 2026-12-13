@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>そよかぜポポ　風めぐる空の島</title>
-<link rel="stylesheet" href="style.css?v=28">
-<script type="module" src="app.js?v=28"></script>
+<link rel="stylesheet" href="style.css?v=29">
+<script type="module" src="app.js?v=29"></script>
 </head>
 <body>
 <main id="shell">
@@ -18,7 +18,7 @@
     </dialog>
     <dialog id="room-menu" aria-labelledby="room-heading">
       <h2 id="room-heading">QRで いっしょに あそぶ（試験版）</h2>
-      <p>この画面が1P。ほかのスマホはQRを読みとって操作するよ。</p>
+      <p>1Pがステージを選ぶよ。ほかのスマホはQRで参加して、じぶんの画面で操作しよう。</p>
       <p id="room-status" role="status">2P〜4Pが 参加できます。</p>
       <button type="button" class="primary" id="room-create">へやを つくる</button>
       <div id="room-invite" hidden>
@@ -37,12 +37,13 @@
       <h1><span>そよかぜ</span>ポポ</h1>
       <p>風めぐる空の島</p>
       <button class="primary" id="begin">ぼうけんへ <span aria-hidden="true">➜</span></button>
+      <output id="room-roster" aria-live="polite" hidden></output>
       <button id="open-room" type="button">QRで いっしょに あそぶ</button>
       <button id="title-sound" type="button">おと ON</button>
       <small>1人でも · QRで 最大4人</small>
       <details class="release-notes">
-        <summary>Ver. 28 · <time datetime="2026-12-13T12:55+09:00" title="2026/12/13 12:55 日本時間">12/13 更新</time></summary>
-        <p>QRでつながる、最大4人の おすそわけプレイを追加。</p>
+        <summary>Ver. 29 · <time datetime="2026-12-13T13:19+09:00" title="2026/12/13 13:19 日本時間">12/13 更新</time></summary>
+        <p>参加者にも じぶんの視点を表示。ステージ選択は1P。</p>
       </details>
     </div>
   </section>
@@ -52,6 +53,7 @@
       <div><span>そよかぜポポ</span><h2 id="map-heading">そらの ちず</h2></div>
       <button id="map-options" type="button">オプション</button>
     </header>
+    <output id="town-roster" aria-live="polite" hidden></output>
     <div id="town-body"></div>
   </section>
   <section id="play" class="play" hidden aria-label="ゲーム画面">

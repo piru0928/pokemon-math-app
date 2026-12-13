@@ -4,12 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>そよかぜポポ · なかまパッド</title>
-<link rel="stylesheet" href="pad.css?v=28">
-<script type="module" src="pad.js?v=28"></script>
+<link rel="stylesheet" href="pad.css?v=29">
+<script type="module" src="pad.js?v=29"></script>
 </head>
 <body>
 <main>
+  <div id="field" hidden><canvas id="scene" aria-label="じぶんの プレイ画面"></canvas></div>
   <header><span>そよかぜポポ</span><strong id="seat">なかまパッド</strong></header>
+  <p id="guest-goal" hidden></p>
   <p id="status" role="status" aria-live="polite">へやに つないでいます…</p>
   <button type="button" id="retry" hidden>もういちど つなぐ</button>
   <div id="controls" hidden>

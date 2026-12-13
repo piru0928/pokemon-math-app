@@ -19,3 +19,15 @@ button:focus-visible{outline:3px solid white;outline-offset:4px}
 #attack{background:#ffd898;border-color:#f5bd79}
 .actions button.held{transform:translateY(3px);background:#fff4d4}
 @media (orientation:portrait){#controls{align-items:end;padding-bottom:clamp(24px,16dvh,130px)}}
+
+main{position:relative;min-height:var(--pad-height,100dvh);overflow:hidden}
+header,#status,#guest-goal,#retry,#controls{position:relative;z-index:1}
+#field{position:absolute;inset:0;background:#173a4b}
+#scene{display:block;width:100%;height:100%}
+#guest-goal{align-self:flex-start;padding:5px 9px;margin:5px 0 0;background:#193845dd;border-radius:12px;font-size:.72rem}
+main.playing #status{align-self:center;margin:6px 0;background:#193845e8;border-radius:12px;padding:5px 9px}
+main.playing #controls{position:absolute;inset:auto max(12px,env(safe-area-inset-right)) max(9px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));width:auto;grid-template-columns:1fr 1fr;align-items:end;padding:0;max-width:none;pointer-events:none}
+main.playing #controls button{pointer-events:auto}
+main.playing #stick{width:min(34vw,116px,37dvh);margin:0;opacity:.88}
+main.playing .actions{justify-self:end;gap:5px;grid-template-columns:1fr 1fr}
+main.playing .actions button{min-height:clamp(44px,13dvh,66px);font-size:.83rem;opacity:.92}

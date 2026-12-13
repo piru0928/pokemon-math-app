@@ -395,15 +395,16 @@ export function makeView(canvas){
     }
   }
 
-  function draw(run,time){
+  function draw(run,time,focusSeat){
     if(!width||!height||run.pause&&!needsDraw)return
     needsDraw=!run.pause
     const mid=run.players.reduce((v,p)=>({x:v.x+p.x,z:v.z+p.z}),{x:0,z:0})
     const count=run.players.length
-    const center={x:mid.x/count,z:mid.z/count}
-    const spread=Math.max(...run.players.map(p=>Math.hypot(p.x-center.x,p.z-center.z)))
+    const focus=run.players.find(p=>p.seat===focusSeat)
+    const center=focus??{x:mid.x/count,z:mid.z/count}
+    const spread=focus?0:Math.max(...run.players.map(p=>Math.hypot(p.x-center.x,p.z-center.z)))
     const boss=run.boss?.health&&center.z>=1920?run.boss:null
-    const leader=run.players.find(p=>!p.down)??run.players[0]
+    const leader=focus??run.players.find(p=>!p.down)??run.players[0]
     const route=run.map.course
     const facing=Math.atan2(leader.dx,leader.dz)
     const course=courseHeading(route??run.map.cameraRoute,leader)
@@ -423,8 +424,9 @@ export function makeView(canvas){
     cameraZ+=(targetZ-cameraZ)*.11
     cameraLift+=(leader.y-cameraLift)*.09
     cameraZoom+=(Math.max(.62,1-spread/880-(boss?.12:0)-high*.15)-cameraZoom)*smoothing
-    const normalCamera=run.pickup?[cameraX,cameraZ,cameraYaw,cameraPitch,cameraZoom,cameraLift]:null
-    if(run.pickup){
+    const focusPickup=run.pickup&&(!focus||run.pickup.player===focus)
+    const normalCamera=focusPickup?[cameraX,cameraZ,cameraYaw,cameraPitch,cameraZoom,cameraLift]:null
+    if(focusPickup){
       const {player,elapsed}=run.pickup
       cameraYaw=Math.atan2(player.dx,player.dz)+Math.PI+.38
       cameraPitch=.3
@@ -672,7 +674,8 @@ export function makeView(canvas){
       ctx.restore()
       caption(label,x,y+19,11,tint)
     }
-    if(count>1)run.players.forEach((p,i)=>{
+    if(count>1)run.players.forEach(p=>{
+      if(p===focus)return
       edge(p,p.down?'♥ '+(p.seat+1)+'P たすけて':(p.seat+1)+'P '+p.hero.name,p.down?'#ffabae':p.hero.wing)
     })
     const objective=devices?.bridge&&!run.bridgeOpen?(!devices.fan||run.fan?devices.turbine:devices.fan):devices?.key&&!run.windKey?devices.key:devices?.seal&&!run.sealOpen?devices.seal:mouthful&&!run.blockSmashed?(run.players[0].form==='block'?mouthful.wall:mouthful.item):run.boss?.health?run.boss:gatesOpen(run)?run.map.finish:run.map.bells[run.marks]

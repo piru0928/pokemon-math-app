@@ -1,7 +1,8 @@
-import {setupRoomMenu} from './room-menu.js?v=28'
+import {setupRoomMenu} from './room-menu.js?v=29'
+import {sceneFrame} from './room-scene.js?v=29'
 import {abilities, heroes, regions, stages, secretStages} from './world.js?v=27'
 import {createRun, advance, setRemotePlayers, runSave, gatesOpen, courseGoal, canHelp, canInspect, canMouthful, pickupDuration} from './engine.js?v=28'
-import {makeView} from './view.js?v=28'
+import {makeView} from './view.js?v=29'
 import {playMusic, pauseMusic, playEffect, soundEnabled, toggleSound, unlockSound, playTitleMusic, playDeparture, playMapMusic, playBossMusic, getVolume, setVolume} from './sound.js?v=13'
 
 const $=id=>document.getElementById(id)
@@ -93,8 +94,20 @@ function renderSlots(){
     return row
   }))
 }
+let roomSeats=[],roomRound=0,nextScene=0
 const onlineRoom=setupRoomMenu(seats=>{
-  if(run&&!run.finished)setRemotePlayers(run,seats)
+  const joined=seats.filter(seat=>!roomSeats.includes(seat))
+  roomSeats=seats
+  const summary=seats.length?seats.map(seat=>seat+1+'P接続完了').join(' · ')+'（'+(seats.length+1)+'人）':''
+  for(const id of ['room-roster','town-roster']){
+    const roster=$(id)
+    roster.hidden=!seats.length
+    roster.textContent=summary
+  }
+  if(run&&!run.finished){
+    setRemotePlayers(run,seats)
+    if(joined.length)showFeedback(joined.map(seat=>seat+1+'P接続完了').join(' · '))
+  }
 })
 $('begin').onclick=()=>{renderSlots();$('saves').showModal()}
 $('close-saves').onclick=()=>$('saves').close()
@@ -429,7 +442,7 @@ function getInputs(){
     if(player.remote){
       const input=onlineRoom.input(player.seat)??{x:0,z:0}
       const action=describeAction(index)
-      return {...input,...view.worldVector(input.x,input.z),tap:input.tap&&action==='わざ',interact:input.tap&&action!=='わざ'}
+      return {...input,tap:input.tap&&action==='わざ',interact:input.tap&&action!=='わざ'}
     }
     if(player.helper)return null
     const pad=controllers[index]
@@ -466,6 +479,7 @@ function start(stage,resume){
   unlockSound()
   if(!stage.hiddenBoss)mapSelected=stage.id
   run=createRun(stage,save.party,save,resume,onEvent)
+  run.roomRound=++roomRound
   setRemotePlayers(run,onlineRoom.seats())
   view.reset(run.players[0].x,run.players[0].z,save)
   finishAt=0;lastHud='';clearInput();show('play');window.scrollTo(0,0)
@@ -482,7 +496,7 @@ function updateHud(){
   const trail=courseGoal(run)+' · ✧ '+run.coins
   const helpers=run.players.filter(p=>p.helper).length
   const hearts=run.players.filter(p=>!p.helper).map(p=>(p.seat+1)+'P '+('♥'.repeat(Math.max(0,p.hp))||'＋')).join('　')
-    +(helpers?'　おたすけ '+helpers:'')
+    +(helpers?'　おたすけ '+helpers:'')+(roomSeats.length?'　接続 '+(roomSeats.length+1)+'人':'')
   const key=[run.stage.id,trail,hearts,engaging?boss.name:'',engaging?boss.health:''].join('|')
   if(key!==lastHud){
     lastHud=key
@@ -600,7 +614,11 @@ function tick(now){
         if(now>=finishAt)finish()
       }
     }
-    view.draw(run,(run.pause||run.pickup?run.time:now/1000))
+    view.draw(run,(run.pause||run.pickup?run.time:now/1000),roomSeats.length?0:undefined)
+  }
+  if(roomSeats.length&&now>=nextScene){
+    onlineRoom.publish(sceneFrame(run))
+    nextScene=now+66
   }
   requestAnimationFrame(tick)
 }

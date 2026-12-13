@@ -3,7 +3,7 @@ const roomPattern=/^popo-[a-f0-9]{32}$/
 const signalOptions={host:'0.peerjs.com',port:443,secure:true,key:'peerjs',path:'/'}
 const idle=()=>({x:0,z:0,holdJump:false,jump:false,tap:false})
 const axis=value=>Number.isFinite(value)?Math.max(-1,Math.min(1,value)):0
-const protocol=1
+const protocol=2
 let library
 
 function loadPeer(){
@@ -92,6 +92,13 @@ export async function hostRoom(change){
   },5000)
   return {
     room,seats,
+    publish(frame){
+      for(const {channel} of players.values()){
+        if(channel.open&&channel.bufferSize<2&&(channel.dataChannel?.bufferedAmount??0)<24000){
+          channel.send({type:'scene',frame})
+        }
+      }
+    },
     input(seat){
       const entry=players.get(seat)
       if(!entry)return idle()
@@ -135,7 +142,7 @@ export async function joinRoom(room,change){
     if(message?.type==='full'){fail('full');return}
     if(!assigned&&message?.type==='seat'&&[1,2,3].includes(message.seat)){
       assigned=true;clearTimeout(timeout);change('ready',message.seat)
-    }
+    }else if(assigned&&message?.type==='scene')change('scene',message.frame)
   })
   return {
     close,

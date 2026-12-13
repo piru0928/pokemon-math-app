@@ -1,4 +1,4 @@
-import {hostRoom} from './room.js?v=28'
+import {hostRoom} from './room.js?v=29'
 
 async function drawInvite(canvas,url){
   const {default:qrcode}=await import('./vendor/qrcode-generator-2.0.4.mjs')
@@ -23,7 +23,7 @@ export function setupRoomMenu(change){
   const status=byId('room-status'),invite=byId('room-invite'),link=byId('room-link')
   let room
   const update=(seats,offline=false)=>{
-    status.textContent=(seats.length?seats.map(seat=>seat+1+'P').join('・')+' 接続中':'参加を まっています（あと3人）')
+    status.textContent=(seats.length?seats.map(seat=>seat+1+'P接続完了').join(' · ')+'（'+(seats.length+1)+'人）':'参加を まっています（あと3人）')
       +(offline?' · 新規参加の接続を 復旧中':'')
     change(seats)
   }
@@ -56,5 +56,5 @@ export function setupRoomMenu(change){
     status.textContent='へやを とじました。'
     byId('room-copy').textContent='リンクを コピー'
   }
-  return {seats:()=>room?.seats()??[],input:seat=>room?.input(seat)}
+  return {seats:()=>room?.seats()??[],input:seat=>room?.input(seat),publish:frame=>room?.publish(frame)}
 }
