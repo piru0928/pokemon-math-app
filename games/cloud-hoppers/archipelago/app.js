@@ -1,7 +1,7 @@
 import {createLink} from './link.js?v=9'
-import {abilities, heroes, regions, stages, secretStages} from './world.js?v=25'
-import {createRun, advance, partyChange, runSave, gatesOpen, canHelp, canInspect, pickupDuration} from './engine.js?v=25'
-import {makeView} from './view.js?v=25'
+import {abilities, heroes, regions, stages, secretStages} from './world.js?v=26'
+import {createRun, advance, partyChange, runSave, gatesOpen, courseGoal, canHelp, canInspect, pickupDuration} from './engine.js?v=26'
+import {makeView} from './view.js?v=26'
 import {playMusic, pauseMusic, playEffect, soundEnabled, toggleSound, unlockSound, playTitleMusic, playDeparture, playMapMusic, playBossMusic, getVolume, setVolume} from './sound.js?v=13'
 
 const $=id=>document.getElementById(id)
@@ -525,7 +525,7 @@ function start(stage,resume){
   view.reset(run.players[0].x,run.players[0].z,save)
   finishAt=0;lastHud='';clearInput();show('play');window.scrollTo(0,0)
   $('overlay').hidden=true;$('cutin').hidden=true;$('view').dataset.party=save.party.length;renderPads();updateHud()
-  showFeedback(stage.id==='mill'&&!hasCleared('mill')?(save.buttons?'丸でうごく · ふわっで跳ぶ · わざで風':'なぞって あるく · タップで かぜ · ふわっで うく'):run.map.devices?'ふわっで 谷を わたろう。風車と カギを さがしてね。':stage.intro??(stage.slalom?'帆でふたつの谷を渡り、空の光を6つ集めよう。':abilities[stage.ability].description),4)
+  showFeedback(stage.id==='mill'&&!hasCleared('mill')?(save.buttons?'丸でうごく · ふわっで跳ぶ · わざで風':'なぞって あるく · タップで かぜ · ふわっで うく'):run.map.goal?courseGoal(run):stage.intro??(stage.slalom?'帆でふたつの谷を渡り、空の光を6つ集めよう。':abilities[stage.ability].description),4)
   stageMusic()
   changeSetting('resume',runSave(run))
 }
@@ -534,7 +534,7 @@ function updateHud(){
   const hud=$('hud')
   const boss=run.boss
   const engaging=boss?.health&&run.players.some(player=>player.z>1980)
-  const trail=run.map.devices&&!run.sealOpen?(run.windKey?'カギを もっている':'かぜの カギを さがそう'):run.cargo&&!run.cargo.done?'荷物をはこぶ':!gatesOpen(run)?run.map.glow.length?'光 '+run.lights.size+'/'+run.map.glow.length:'仕掛け '+run.marks+'/'+run.map.bells.length:'✧ '+run.coins
+  const trail=courseGoal(run)+' · ✧ '+run.coins
   const hearts=run.players.map((p,i)=>(i+1)+'P '+('♥'.repeat(Math.max(0,p.hp))||'＋')).join('　')
   const key=[run.stage.id,trail,hearts,Boolean(hostLink?.isOpen()),engaging?boss.name:'',engaging?boss.health:''].join('|')
   if(key!==lastHud){

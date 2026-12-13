@@ -1,4 +1,4 @@
-import {abilities, heroes, makeMap, wardens, stages} from './world.js?v=25'
+import {abilities, heroes, makeMap, wardens, stages} from './world.js?v=26'
 
 const length = (x,z)=>Math.hypot(x,z)
 const distance = (a,b)=>length(a.x-b.x,a.z-b.z)
@@ -38,14 +38,14 @@ export function createRun(stage, selections, settings, resume, emit){
   const run={
     stage,map,settings,players:selections.map((index,i)=>heroAt(index,{x:origin.x+(i-1)*55,z:origin.z},stage, i? 'breeze':settings.power)),
     enemies,projectiles:[],sparks:[],spirits:[],time:0,coins:resume?.coins??0,collected:new Set(resume?.collected??[]),
-    windKey:Boolean(resume?.windKey||resume?.checkpoint),fan:Boolean(resume?.fan||resume?.checkpoint),
-    bridgeOpen:Boolean(resume?.bridgeOpen||resume?.checkpoint),sealOpen:Boolean(resume?.sealOpen||resume?.checkpoint),
+    windKey:Boolean(resume?.windKey??resume?.checkpoint),fan:Boolean(resume?.fan??resume?.checkpoint),
+    bridgeOpen:Boolean(resume?.bridgeOpen??resume?.checkpoint),sealOpen:Boolean(resume?.sealOpen??resume?.checkpoint),
     marks:resume?.marks??0,lights:new Set(resume?.lights??[]),rescued:resume?.rescued??false,marksMistake:false,
     checkpoint:Boolean(resume?.checkpoint),boss:stage.boss?bossAt(stage.boss,selections.length):null,
     cargo:map.delivery?{...map.delivery,dx:0,dz:0,done:resume?.delivered??false}:null,
     bossIndex:0,recoveries:new Set(),respawns:0,hits:0,finished:false,pause:false,emit
   }
-  if(run.bridgeOpen&&map.devices)map.platforms.push(map.devices.bridge)
+  if(run.bridgeOpen&&map.devices?.bridge)map.platforms.push(map.devices.bridge)
   if(stage.hiddenBoss){
     const boss=run.boss
     boss.name=stage.bossTitle;boss.hp+=2+Math.floor(stage.bossRank/2);boss.health+=2+Math.floor(stage.bossRank/2)
@@ -77,7 +77,21 @@ export function partyChange(run,selections){
   })
 }
 
-export const gatesOpen=run=>(!run.map.devices||run.sealOpen)&&(!run.cargo||run.cargo.done)&&run.marks>=run.map.bells.length&&run.lights.size>=run.map.glow.length
+export const gatesOpen=run=>(!run.map.devices?.seal||run.sealOpen)&&(!run.map.devices?.bridge||run.bridgeOpen)&&(!run.cargo||run.cargo.done)&&run.marks>=run.map.bells.length&&run.lights.size>=run.map.glow.length
+
+export function courseGoal(run){
+  const devices=run.map.devices
+  if(devices?.fan&&!run.fan)return 'うちわを さがそう'
+  if(devices?.bridge&&!run.bridgeOpen)return '風車に そよかぜを あてよう'
+  if(devices?.key&&!run.windKey)return run.map.goal
+  if(devices?.seal&&!run.sealOpen)return 'カギを もって とびらへ'
+  if(run.cargo&&!run.cargo.done)return '荷物を はこぼう'
+  if(run.lights.size<run.map.glow.length)return 'ひかり '+run.lights.size+'/'+run.map.glow.length
+  if(run.marks<run.map.bells.length)return '仕掛け '+run.marks+'/'+run.map.bells.length
+  if(run.boss?.health&&run.checkpoint)return '番人に いどもう'
+  if(devices?.bridge||devices?.seal||run.checkpoint)return 'ゴールへ すすもう'
+  return run.map.goal??'ゴールへ すすもう'
+}
 
 export const recoveryTime=.48
 
@@ -355,7 +369,8 @@ function advanceHero(run,p,i,input,dt){
   const speed=(p.guard?.6:1)*p.hero.speed
   p.x=bound(p.x+input.x/Math.max(1,size)*speed*dt,-770,770)
   p.z=bound(p.z+input.z/Math.max(1,size)*speed*dt,-205,run.map.finish.z+70)
-  if(run.map.devices&&!run.bridgeOpen&&oldZ<=875)p.z=Math.min(p.z,875)
+  const bridgeLimit=run.map.devices?.bridgeLimit
+  if(bridgeLimit!==undefined&&!run.bridgeOpen&&oldZ<=bridgeLimit)p.z=Math.min(p.z,bridgeLimit)
   if(!gatesOpen(run)&&oldZ<=run.map.gateZ-27)p.z=Math.min(p.z,run.map.gateZ-27)
   if(run.map.walkable&&!run.map.platforms.some(plate=>onPlate(p.x,p.z,plate))){
     // The painted railing is solid in the walking courses.
@@ -466,20 +481,20 @@ function advanceHero(run,p,i,input,dt){
   if(devices){
     for(const [flag,label,icon] of [['windKey','かぜの カギ','⚿'],['fan','かぜの うちわ','✦']]){
       const point=flag==='windKey'?devices.key:devices.fan
-      if(!run[flag]&&distance(p,point)<43&&Math.abs(p.y-point.h)<28){
+      if(point&&!run[flag]&&distance(p,point)<43&&Math.abs(p.y-point.h)<28){
         run[flag]=true
         collect(run,p,'important',label,flag,icon)
         run.emit('save','')
         return
       }
     }
-    if(!run.sealOpen&&near(p,devices.seal,94)){
+    if(devices.seal&&!run.sealOpen&&near(p,devices.seal,94)){
       if(run.windKey){
         run.sealOpen=true;run.emit('clear','かぜの カギで とびらが ひらいた！');run.emit('save','')
       }else hint(run,'カギが どこかの たかだいに ありそうだ…')
     }
-    if(!run.bridgeOpen&&near(p,devices.turbine,105)){
-      hint(run,run.fan?'うちわを持って 風車に わざを あてよう。':'風車を 回せる どうぐが ありそうだ…')
+    if(devices.turbine&&!run.bridgeOpen&&near(p,devices.turbine,105)){
+      hint(run,!devices.fan||run.fan?'風車に わざを あてよう。':'風車を 回せる どうぐが ありそうだ…')
     }
   }
   if(input.interact&&canInspect(p,skillPost)){
@@ -538,7 +553,7 @@ function advanceWind(run,dt){
       burst(run,cargo.x,cargo.z,20,bolt.color,6)
     }
     const devices=run.map.devices
-    if(devices&&!run.bridgeOpen&&run.fan&&near(reach,devices.turbine,bolt.size+28)){
+    if(devices?.turbine&&!run.bridgeOpen&&(!devices.fan||run.fan)&&near(reach,devices.turbine,bolt.size+28)){
       run.bridgeOpen=true
       run.map.platforms.push(devices.bridge)
       burst(run,devices.turbine.x,devices.turbine.z,devices.turbine.h+38,bolt.color,16)

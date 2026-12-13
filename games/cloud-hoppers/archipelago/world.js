@@ -78,57 +78,74 @@ const step = {
   training:[tile(0,925,600,420)]
 }
 
-// Each entry gives three alternate turn positions. The walkways between
-// turns are at different heights; the crosswalks also serve as landings.
-const courseTurns={
-  meadow:[-305,300,-245],canopy:[330,-280,315],air:[-365,270,-290],
-  bells:[295,-340,225],terrace:[-285,320,320],quarry:[365,-305,-305],
-  storm:[-330,345,-330],tower:[340,-320,270],vault:[-310,310,-280],
-  return:[330,-345,330]
+// Landings are [z, outgoing x, elevation]. A leg runs between two landings.
+const courseLayouts={
+  mill:{width:238,landings:[[405,-240,0],[1040,0,20],[1610,0,46]],bridge:1,
+    goal:'風車に そよかぜを あてよう'},
+  canopy:{width:166,landings:[[330,310,0],[1010,-145,34],[1470,0,64],[1720,0,34]],moving:[1,2],
+    goal:'ゆれる あしばを わたろう'},
+  valley:{width:195,landings:[[320,-320,0],[845,245,35],[1310,245,149],[1660,0,98],[1850,0,55]],lift:2,
+    goal:'上昇気流で 高いだんへ'},
+  bells:{width:214,landings:[[370,235,0],[815,235,26],[1210,-220,150],[1640,0,124],[1850,0,92]],lift:2,key:2,
+    goal:'風に のって 高台のカギへ'},
+  terrace:{width:274,landings:[[485,-245,0],[900,210,32],[1310,0,65],[1650,0,95]],
+    goal:'石のだんを のぼろう'},
+  quarry:{width:208,landings:[[365,335,0],[880,335,18],[1380,-200,42],[1710,0,65]],bridge:2,fan:true,
+    goal:'うちわを さがそう'},
+  tower:{width:164,landings:[[330,-345,0],[755,285,24],[1295,285,56],[1650,0,78]],moving:[1,3],
+    goal:'雷を よけて あしばを わたろう'},
+  beacon:{width:223,landings:[[445,270,0],[945,-195,30],[1350,-195,156],[1730,0,121]],lift:2,
+    goal:'風に のって 灯台へ'},
+  vault:{width:242,landings:[[375,-250,0],[795,-250,33],[1145,280,65],[1510,0,97],[1810,0,71]],
+    goal:'ひかりを さがそう'},
+  return:{width:158,landings:[[340,335,0],[765,-280,36],[1195,280,72],[1590,0,106],[1830,0,76]],moving:[1,2,3],
+    goal:'空の あしばを つないで わたろう'}
 }
 
-function windingCourse(turns){
-  const [first,second,third]=turns
-  const width=188
-  const nodes=[
-    {x:0,z:50},{x:0,z:370},{x:first,z:370},{x:first,z:785},
-    {x:second,z:785},{x:second,z:1230},{x:third,z:1230},{x:third,z:1680},
-    {x:0,z:1680},{x:0,z:1970},{x:0,z:2480}
-  ]
-  const platforms=[tile(0,-125,360,410)]
-  const bridge=tile(second,879,width,257,118)
-  const moving=tile(first,555,132,82,30)
-  moving.motion={x:first,z:555,h:30,side:43,lift:24}
-  const branchX=third+(third>0?-1:1)*174
-  const key={x:branchX,z:1380,h:278}
-  const fan={x:first,z:772,h:146}
-  const turbine={x:second,z:840,h:146}
-  const updraft={x:third,z:1354,h:184,r:68}
-  const seal={x:0,z:1865,h:26}
-
-  for(let i=1;i<nodes.length-1;i++){
-    const from=nodes[i-1],to=nodes[i]
-    const h=[0,0,0,26,146,118,184,184,78,26][i]
-    if(from.z===to.z){
-      platforms.push(tile((from.x+to.x)/2,to.z-width/2,Math.abs(to.x-from.x)+width,width,h))
-    }else if(i===3){
-      platforms.push(tile(first,464,width,26,0),moving)
-    }else if(i===7){
-      platforms.push(tile(third,1324,width,72,184),tile(branchX,1324,122,118,278))
-    }else if(i!==5){
-      const start=i===1?285:from.z+width/2
-      const end=to.z+(i===9?-50:-width/2)
-      platforms.push(tile(to.x,start,width,end-start,h))
+function windingCourse(layout){
+  const {width,landings}=layout
+  const platforms=[tile(0,-125,338,245)]
+  const nodes=[{x:0,z:50}]
+  const devices={}
+  let x=0,end=120,h=0
+  const half=76
+  landings.forEach(([z,nextX,nextH],i)=>{
+    const start=z-half
+    const span=start-end
+    const leg=tile(x,end,width,span,h)
+    if(i===layout.bridge){
+      devices.bridge=leg
+      devices.turbine={x,z:end-31,h}
+      devices.bridgeLimit=end-6
+      if(layout.fan)devices.fan={x:x-width*.27,z:end-100,h}
+    }else if(layout.moving?.includes(i)){
+      const count=Math.ceil(span/155)
+      for(let j=1;j<=count;j++){
+        const depth=68,at=end+span*j/(count+1)-depth/2
+        const moving=tile(x,at,width*.64,depth,h+11+Math.min(j,3)*5)
+        moving.motion={x,z:at,h:moving.h,side:34+j*7,lift:14+j*2}
+        platforms.push(moving)
+      }
+    }else{
+      platforms.push(leg)
     }
-  }
-  // Keep the final plaza at ground height for the checkpoints and boss arenas.
+    if(i===layout.lift)devices.updraft={x,z:start-48,h,r:61}
+    platforms.push(tile((x+nextX)/2,start,Math.abs(nextX-x)+width,half*2,nextH))
+    nodes.push({x,z})
+    if(nextX!==x)nodes.push({x:nextX,z})
+    if(i===layout.key)devices.key={x:nextX,z:z+29,h:nextH}
+    x=nextX;end=z+half;h=nextH
+  })
+  if(end<1920)platforms.push(tile(0,end,width,1920-end,h))
   platforms.push(tile(0,1920,850,690))
-  return {platforms,nodes,devices:{bridge,key,fan,turbine,updraft,seal,movingX:first}}
+  if(devices.key)devices.seal={x:0,z:2050,h:0}
+  nodes.push({x:0,z:2480})
+  return {platforms,nodes,devices,goal:layout.goal}
 }
 
 function placeOnCourse(point,platforms){
   if(!point||point.z>=1920)return point
-  const safe=platforms.filter(p=>!p.motion&&p.h!==278)
+  const safe=platforms.filter(p=>!p.motion)
   const nearest=(p)=>Math.max(p.z+12,Math.min(p.z+p.d-12,point.z))
   const distance=(p)=>Math.hypot(p.x-point.x,(nearest(p)-point.z)*4)
   const candidates=safe.filter(p=>point.z>=p.z&&point.z<=p.z+p.d)
@@ -144,7 +161,7 @@ export function makeMap(stage) {
     tile(170,3095,290,175,110),tile(0,3410,440,410,30)] : []
   const riddle=Boolean(riddles[stage.id])
   const walking=Boolean(riddle||stage.hiddenBoss||stage.optional)
-  const course=!stage.trial&&!stage.hiddenBoss&&courseTurns[stage.route]?windingCourse(courseTurns[stage.route]):null
+  const course=courseLayouts[stage.id]?windingCourse(courseLayouts[stage.id]):null
   const platforms=course?.platforms??(walking?[tile(0,1720,850,935)]:stage.trial&&!stage.slalom
     ?[...bridge.slice(0,2),...step.training]:[...bridge,...step[stage.route],...sailCourse])
   const place=point=>course?placeOnCourse(point,platforms):point
@@ -154,7 +171,7 @@ export function makeMap(stage) {
   const pavilion = main[main.length - 1]
   const target = stage.trial&&!stage.slalom ? 1200 : 2100
   const start = stage.route === 'relay' ? {x:0,z:1810} : {x:0,z:50}
-  const bells = riddle||stage.slalom||stage.delivery ? [] : stage.trial ? [
+  const bells = course||riddle||stage.slalom||stage.delivery ? [] : stage.trial ? [
     {x:stage.ability==='echo'?195:-110,z:560,h:0,kind:stage.ability},
     {x:0,z:1020,h:0,kind:stage.ability}
   ] : stage.route === 'bells' ? [
@@ -169,13 +186,13 @@ export function makeMap(stage) {
   const friend = walking?{x:[-260,215,-215,270,248,-227,218,-245][stages.indexOf(stage)]??-220,z:1520,h:0}:{x:alternate.x+35,z:alternate.z+120,h:alternate.h}
   return {
     platforms,start,bells:bells.map(place),glow:glow.map(place),hazards:hazards.map(place),currents,
-    friend:place(friend),devices:course?.devices,walkable:walking&&!course,course:course?.nodes,
+    friend:place(friend),devices:course?.devices,goal:course?.goal,walkable:walking&&!course,course:course?.nodes,
     cameraRoute:stage.slalom?[start,{x:0,z:900},{x:-185,z:1370},{x:172,z:1610},
       {x:0,z:2510},{x:-210,z:2850},{x:170,z:3170},{x:0,z:3730}]:[start,{x:0,z:target}],
     delivery:stage.delivery?{x:0,z:628,h:0,target:{x:0,z:1070,h:0}}:null,
     checkpoint:{x:0,z:1970},
-    gateH:course?26:0,
-    gateZ:course?1865:stage.slalom?3570:stage.trial&&!stage.slalom ? 1140 : stage.route==='vault' ? 1890 : 2160,
+    gateH:0,
+    gateZ:course?.devices.seal?.z??(stage.slalom?3570:stage.trial&&!stage.slalom ? 1140 : stage.route==='vault'&&!course ? 1890 : 2160),
     finish:stage.slalom?{x:0,z:3730,h:30}:stage.trial&&!stage.slalom ? {x:0,z:1290} : {x:0,z:2480},
     skillPost:stage.trial||stage.route==='relay'?null:place({x:135,z:535,h:0,kind:stage.ability}),
     formPost:['canopy','air','return'].includes(stage.route) ? place({x:-130,z:570,h:0,form:stage.route==='canopy'?'spring':'sail'}) : null,

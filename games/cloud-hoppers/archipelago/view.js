@@ -1,6 +1,6 @@
 import {drawHeroModel,drawBossModel} from './actors.js?v=23'
-import {abilities, regions} from './world.js?v=25'
-import {gatesOpen, floorBelow, canInspect, recoveryTime, pickupDuration} from './engine.js?v=25'
+import {abilities, regions} from './world.js?v=26'
+import {gatesOpen, floorBelow, canInspect, recoveryTime, pickupDuration} from './engine.js?v=26'
 
 // Follow the next stretch of the course rather than rotating under a held
 // screen-relative movement input. Look ahead through corners for a smooth turn.
@@ -449,7 +449,7 @@ export function makeView(canvas){
       for(const [flag,point,label,glyph] of [
         ['windKey',devices.key,'かぜの カギ','⚿'],['fan',devices.fan,'かぜの うちわ','✦']
       ]){
-        if(run[flag])continue
+        if(!point||run[flag])continue
         add(point.z,()=>{
           const bob=run.settings.lessMotion?0:Math.sin(time*4)*6
           const q=project(point.x,point.z,point.h+32+bob)
@@ -459,7 +459,7 @@ export function makeView(canvas){
         },point.x)
       }
       const turbine=devices.turbine
-      add(turbine.z,()=>{
+      if(turbine)add(turbine.z,()=>{
         const q=project(turbine.x,turbine.z,turbine.h+55)
         const base=project(turbine.x,turbine.z,turbine.h)
         ctx.strokeStyle='#705453';ctx.lineWidth=8*q.s
@@ -475,7 +475,7 @@ export function makeView(canvas){
         caption(run.bridgeOpen?'はしが ひらいた':'風車',q.x,q.y-50*q.s,13)
       },turbine.x)
       const air=devices.updraft
-      add(air.z,()=>{
+      if(air)add(air.z,()=>{
         for(let i=0;i<(run.settings.lessMotion?4:12);i++){
           const rise=(i*23+(run.settings.lessMotion?0:time*130))%245
           const angle=i*2.4+rise*.027
@@ -485,11 +485,11 @@ export function makeView(canvas){
           if(i%3===0)oval(q.x+5*q.s,q.y-9*q.s,4*q.s,2*q.s,'#ffd2de',angle)
         }
       },air.x)
-      if(!run.settings.lessMotion)for(const [x,z,h] of [[devices.movingX,590,38],[air.x,1490,133]]){
+      if(!run.settings.lessMotion)for(const {x,z,h,d} of run.map.platforms.filter(plate=>plate.motion)){
         add(z,()=>{
           for(let i=0;i<9;i++){
             const phase=(time*.44+i*.137)%1
-            const q=project(x+(phase-.5)*155,z+Math.sin(phase*6+i)*36,h+32+Math.cos(i)*23)
+            const q=project(x+(phase-.5)*155,z+d/2+Math.sin(phase*6+i)*36,h+32+Math.cos(i)*23)
             oval(q.x,q.y,(i%3?10:4)*q.s,2*q.s,i%3?'#f1ffeb8f':'#ffbfd0',-.27)
           }
         },x)
@@ -616,8 +616,8 @@ export function makeView(canvas){
     if(count>1)run.players.forEach((p,i)=>{
       edge(p,p.down?'♥ '+(i+1)+'P たすけて':(i+1)+'P '+p.hero.name,p.down?'#ffabae':p.hero.wing)
     })
-    const objective=devices&&!run.bridgeOpen?(run.fan?devices.turbine:devices.fan):devices&&!run.windKey?devices.key:run.boss?.health?run.boss:gatesOpen(run)?run.map.finish:run.map.bells[run.marks]
-    if(objective)edge(objective,objective===devices?.key?'カギ':objective===devices?.fan?'うちわ':objective===devices?.turbine?'風車':objective===run.map.finish?'ゴール':objective===run.boss?'ボス':'めじるし','#fff2ad')
+    const objective=devices?.bridge&&!run.bridgeOpen?(!devices.fan||run.fan?devices.turbine:devices.fan):devices?.key&&!run.windKey?devices.key:devices?.seal&&!run.sealOpen?devices.seal:run.boss?.health?run.boss:gatesOpen(run)?run.map.finish:run.map.bells[run.marks]
+    if(objective)edge(objective,objective===devices?.key?'カギ':objective===devices?.fan?'うちわ':objective===devices?.turbine?'風車':objective===devices?.seal?'とびら':objective===run.map.finish?'ゴール':objective===run.boss?'ボス':'めじるし','#fff2ad')
     if(normalCamera)[cameraX,cameraZ,cameraYaw,cameraPitch,cameraZoom,cameraLift]=normalCamera
   }
   return {
