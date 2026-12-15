@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>そよかぜポポ　風めぐる空の島</title>
 <link rel="stylesheet" href="style.css?v=34">
-<script type="module" src="app.js?v=42"></script>
-<link rel="stylesheet" href="quick.css?v=42">
+<script type="module" src="app.js?v=43"></script>
+<link rel="stylesheet" href="quick.css?v=43">
 </head>
 <body>
 <main id="shell">
@@ -28,36 +28,52 @@
       </div>
     </dialog>
   <section id="title" class="title">
-    <div class="title-nav"><a href="../../../">‹ ゲームいちらん</a><a href="../?v=lantern">旧版であそぶ</a></div>
+    <div class="title-nav"><a href="../../../">‹ ゲームいちらん</a><div class="title-nav-right"><a href="../?v=lantern">旧版であそぶ</a><button id="title-sound" type="button" aria-label="タイトルのきょく" title="タイトルのきょく">♪</button></div></div>
     <dialog id="saves" aria-labelledby="save-heading">
       <h2 id="save-heading">どの データで あそぶ？</h2>
       <div id="save-slots"></div>
       <button id="close-saves" type="button">もどる</button>
     </dialog>
+    <div class="title-popo" aria-hidden="true"><canvas id="title-popo" width="320" height="270"></canvas></div>
     <div class="title-copy">
       <h1><span>そよかぜ</span>ポポ</h1>
       <p>風めぐる空の島</p>
       <button class="primary" id="begin">ぼうけんへ <span aria-hidden="true">➜</span></button>
       <output id="room-roster" aria-live="polite" hidden></output>
-      <button id="open-room" type="button">QRで いっしょに あそぶ</button>
-      <button id="open-quick" type="button">ミニゲーム</button>
-      <button id="title-sound" type="button">おと ON</button>
-      <small>1人でも · QRで 最大4人</small>
-      <details class="release-notes">
-        <summary>Ver. 42 · <time datetime="2026-12-14T07:20+09:00" title="2026/12/14 07:20 日本時間">12/14 更新</time></summary>
-        <p>グルメレースの道幅、スタートゲート、進行バーと頭上ラベルを調整。</p>
-      </details>
+      <div class="title-secondary">
+        <button id="open-quick" type="button">ミニゲーム</button>
+        <button id="open-room" type="button">QRでいっしょにあそぶ</button>
+      </div>
     </div>
+    <details class="release-notes">
+      <summary>Ver. 43 · <time datetime="2026-12-15T12:02+09:00">12/15 更新</time></summary>
+      <p>タイトル画面とミニゲーム選択をリニューアル。自己ベストを表示。</p>
+    </details>
   </section>
   <section id="quick" class="quick-page" hidden aria-label="ミニゲーム">
     <div id="quick-menu" class="quick-menu">
       <button id="quick-leave" type="button">‹ タイトルへ</button>
       <h1>ミニゲーム</h1>
-      <button id="quick-select" class="quick-choice" type="button">しっぷうの はやうち</button>
-      <button id="bomber-select" class="quick-choice" type="button">そよかぜ ボンバーラリー</button>
-      <button id="gourmet-select" class="quick-choice" type="button">きらめき グルメレース</button>
-      <button id="quick-connect" type="button">QRで なかまを よぶ</button>
-      <p id="quick-lineup" aria-live="polite"></p>
+      <button id="quick-select" class="quick-choice mini-card" type="button" aria-labelledby="quick-card-title" aria-describedby="quick-card-copy quick-best">
+        <span class="mini-icon" aria-hidden="true">⚡</span>
+        <span class="mini-card-copy"><strong id="quick-card-title">しっぷうの はやうち</strong><span id="quick-card-copy">「！」が出たら、だれより早くタップ！</span><small id="quick-best">未プレイ</small></span>
+        <span class="mini-arrow" aria-hidden="true">›</span>
+      </button>
+      <button id="bomber-select" class="quick-choice mini-card" type="button" aria-labelledby="bomber-card-title" aria-describedby="bomber-card-copy bomber-best">
+        <span class="mini-icon" aria-hidden="true">💣</span>
+        <span class="mini-card-copy"><strong id="bomber-card-title">そよかぜ ボンバーラリー</strong><span id="bomber-card-copy">タイミングよく、ばくだんを打ち返そう！</span><small id="bomber-best">未プレイ</small></span>
+        <span class="mini-arrow" aria-hidden="true">›</span>
+      </button>
+      <button id="gourmet-select" class="quick-choice mini-card" type="button" aria-labelledby="gourmet-card-title" aria-describedby="gourmet-card-copy gourmet-best">
+        <span class="mini-icon" aria-hidden="true">🍙</span>
+        <span class="mini-card-copy"><strong id="gourmet-card-title">きらめき グルメレース</strong><span id="gourmet-card-copy">速さとたべもので、スコア競争！</span><small id="gourmet-best">未プレイ</small></span>
+        <span class="mini-arrow" aria-hidden="true">›</span>
+      </button>
+      <div class="mini-room">
+        <button id="quick-connect" type="button">QRで なかまを よぶ</button>
+        <p id="quick-attendance" aria-live="polite">現在 1人（最大4人）</p>
+        <p id="quick-lineup" aria-live="polite"></p>
+      </div>
     </div>
     <dialog id="quick-rules" aria-labelledby="quick-rules-title">
       <h2 id="quick-rules-title">しっぷうの はやうち</h2>

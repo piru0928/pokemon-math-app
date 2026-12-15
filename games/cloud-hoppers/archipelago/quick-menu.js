@@ -1,3 +1,4 @@
+import {miniRecordLabel,recordMiniFrame} from './mini-records.js?v=43'
 import {createRace,raceFrame,raceTitle,tickRace} from './gourmet-race.js?v=42'
 import {makeRaceView,raceControls} from './gourmet-view.js?v=42'
 import {createMatch,difficulties,nextRound,press,quickFrame,tickMatch} from './quick-draw.js?v=36'
@@ -21,6 +22,7 @@ export function setupQuickMenu({room,showTitle,showGame,openRoom}){
     return [0,...room.seats().slice(0,Number(number.value)-1)]
   }
   function lobby(){
+    for(const game of ['quick','bomber','gourmet'])$(game+'-best').textContent=miniRecordLabel(game)
     match=null;lastFrame=null;race.hidden=true;raceUI.hidden=true;raceInput.reset();game.hidden=true;menu.hidden=false;result.hidden=true
   }
   function start(){
@@ -60,6 +62,7 @@ export function setupQuickMenu({room,showTitle,showGame,openRoom}){
     if(key!==lastSeats){
       lastSeats=key
       $('quick-rule-lineup').textContent=label
+      $('quick-attendance').textContent='現在 '+(room.seats().length+1)+'人（最大4人）'
       $('quick-lineup').textContent=connections
       $('quick-lineup').hidden=!connections
     }
@@ -116,6 +119,7 @@ export function setupQuickMenu({room,showTitle,showGame,openRoom}){
     const counter=bomberCounter(frame)
     if($('quick-round').textContent!==counter)$('quick-round').textContent=counter
     if(frame.phase==='finished'&&lastPhase!=='finished'){
+      recordMiniFrame(frame,0)
       result.hidden=false
       $('quick-result-title').textContent=bomberResult(frame)
       scores.hidden=true
@@ -139,6 +143,7 @@ export function setupQuickMenu({room,showTitle,showGame,openRoom}){
         lastFrame=raceFrame(match)
         renderRace(lastFrame,0)
         if(lastFrame.phase==='finished'&&lastPhase!=='finished'){
+          recordMiniFrame(lastFrame,0)
           result.hidden=false
           $('quick-result-title').textContent='けっか発表 · 順位ボーナス＋たべもの＝合計'
           $('quick-next').hidden=true
@@ -186,6 +191,7 @@ export function setupQuickMenu({room,showTitle,showGame,openRoom}){
         if(frame.phase==='slash'&&frame.winner!==null)playEffect('quickSlash')
         if(frame.phase==='finished'&&frame.champion!==null)playEffect('clear')
         if(showing){
+          recordMiniFrame(frame,0)
           quickScores(frame,scores)
           const winner=frame.phase==='finished'?frame.champion:frame.winner
           const winnerName=winner===null?'勝者なし':quickPlayerName(winner,frame.players[winner].human)

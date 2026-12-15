@@ -94,3 +94,37 @@
 .race-progress-track::after{content:"スタート";top:100%;margin-top:10px}
 .race-progress-track span{position:absolute;left:50%;bottom:var(--progress,0%);transform:translate(calc(-50% + var(--fan,0px)),calc(50% - var(--stack,0px)));width:14px;height:14px;border-radius:50%;background:var(--runner);color:#1d3344;text-align:center;font:900 10px/14px system-ui;box-shadow:0 1px 3px #082335}
 .race-progress-track span.own{outline:1px solid #fff8c1;z-index:1}
+
+.title{position:relative;isolation:isolate;display:grid;grid-template-rows:auto 1fr auto;gap:12px;background-image:linear-gradient(0deg,#102c36ed 0%,#153c4940 68%,#17384157),url(coast.webp)}
+.title-nav{position:relative;z-index:1;align-items:center}
+.title-nav-right{display:flex;align-items:center;gap:8px}
+.title-nav #title-sound{min-width:42px!important;min-height:42px;padding:0;border:1px solid #d2e4ce7a;border-radius:50%;font-size:1.2rem}
+.title-copy{position:relative;align-self:end;width:min(100%,430px);padding:0;gap:10px;z-index:1}
+.title-copy #begin{width:100%;min-height:65px;font-size:1.2rem}
+.title-secondary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}
+.title-secondary button{min-width:0;display:block;text-align:center;font-size:clamp(.73rem,3.5vw,1rem);padding:8px 5px;background:#153844ef;color:#fff9e2;border:1px solid #c5e3d8a0}
+.title > .release-notes{position:relative;z-index:1;align-self:end;margin:5px 0 0;font-size:.67rem;opacity:.85}
+.title-popo{position:absolute;top:14%;right:5%;width:clamp(130px,43vw,400px);pointer-events:none;animation:popo-hover 3.4s ease-in-out infinite;filter:drop-shadow(0 10px 12px #23495a52)}
+.title-popo canvas{display:block;width:100%;height:auto}
+@keyframes popo-hover{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-12px) rotate(4deg)}}
+@media(min-width:700px){.title-popo{top:20%;right:10%}}
+@media(max-height:550px) and (orientation:landscape){.title-popo{width:min(34vw,44vh);right:12%;top:18%}}
+@media(prefers-reduced-motion:reduce){.title-popo{animation:none}}
+
+.quick-page:has(.quick-menu:not([hidden])){background:#173b50 linear-gradient(#11314497,#123747eb);background-image:linear-gradient(#11314491,#123747eb),url(coast.webp);background-position:center;background-size:cover}
+.quick-menu{display:flex;flex-direction:column;align-items:stretch;gap:11px;width:min(100%,560px);padding-block:5px 24px}
+.quick-menu #quick-leave{align-self:flex-start}
+.quick-menu h1{margin:clamp(12px,4dvh,35px) 0 4px}
+.quick-menu .mini-card{--accent:#ffe08b;width:100%;display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:11px;text-align:left;padding:10px 12px;background:#123443ef;color:#fff8e3;border:1px solid var(--accent);border-left:4px solid var(--accent);border-radius:14px;box-shadow:0 5px 0 #0d2b3d8c;min-height:84px}
+.quick-menu #bomber-select{--accent:#a1e9cd;background:#123443ef;color:#fff8e3}
+.quick-menu #gourmet-select{--accent:#ffc2ac;background:#123443ef;color:#fff8e3}
+.mini-icon{display:grid;place-items:center;border-radius:12px;aspect-ratio:1;background:var(--accent);font-size:1.5rem}
+.mini-card-copy{display:grid;gap:4px;min-width:0}
+.mini-card-copy strong{font-size:clamp(.87rem,4vw,1.2rem)}
+.mini-card-copy span{font-size:clamp(.58rem,2.9vw,.83rem);color:#d8eee9}
+.mini-card-copy small,.mini-arrow{color:var(--accent);font-weight:750}
+.mini-card-copy small{font-size:.68rem}
+.mini-arrow{font-size:1.4rem}
+.mini-room{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.mini-room #quick-attendance{padding:6px 9px;border:1px solid #aad9c1;border-radius:50px;background:#173f4d;font-size:.72rem}
+.mini-room #quick-lineup{flex-basis:100%;font-size:.7rem}
