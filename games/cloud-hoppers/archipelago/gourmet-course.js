@@ -1,6 +1,6 @@
 import {drawHeroModel} from './actors.js?v=32'
 import {heroes} from './world.js?v=33'
-import {center,course,dashPads,finish,raceHalfWidth as halfWidth,raceObstacles,trackHeight} from './gourmet-race.js?v=42'
+import {center,course,dashPads,finish,raceHalfWidth as halfWidth,raceObstacles,trackHeight} from './gourmet-race.js?v=44'
 
 const gaps=course.filter(tile=>tile.type==='gap')
 const ledges=course.filter(tile=>tile.type==='ledge')
@@ -39,8 +39,8 @@ export function makeGourmetCourse(canvas){
     const ratio=Math.min(devicePixelRatio||1,1.6),pw=Math.round(w*ratio),ph=Math.round(h*ratio)
     if(canvas.width!==pw||canvas.height!==ph){canvas.width=pw;canvas.height=ph}
     ctx.setTransform(ratio,0,0,ratio,0,0)
-    const scale=Math.min(w/305,h/330),pitch=.67
-    const target={x:center(own.z)*.7+own.x*.3,z:own.z-77,
+    const scale=Math.min(w/305,h/330),pitch=.71
+    const target={x:center(own.z)*.7+own.x*.3,z:own.z-105,
       yaw:Math.atan2(center(own.z+105)-center(own.z-35),140)*.74}
     if(!camera||camera.token!==frame.token||Math.abs(camera.z-target.z)>105)camera={...target,token:frame.token}
     else for(const axis of ['x','z','yaw'])camera[axis]+=(target[axis]-camera[axis])*.13
@@ -48,7 +48,7 @@ export function makeGourmetCourse(canvas){
     const project=(x,z,y=0)=>{
       const dx=x-camera.x,dz=z-camera.z,depth=dx*sin+dz*cos
       const s=scale*Math.min(1.8,530/Math.max(295,530+depth))
-      return {x:w*.45+(dx*cos-dz*sin)*s,y:h*.86-(depth*pitch+y)*s,s,depth:depth-y*.42}
+      return {x:w*.45+(dx*cos-dz*sin)*s,y:h*.90-(depth*pitch+y-22)*s,s,depth:depth-y*.42}
     }
     const sky=ctx.createLinearGradient(0,0,0,h)
     sky.addColorStop(0,'#3f92aa');sky.addColorStop(.45,'#b5e7d9');sky.addColorStop(1,'#e4efc6')
@@ -65,7 +65,7 @@ export function makeGourmetCourse(canvas){
       polygon([{x:x-26,y},{x:x+32,y},{x:x+8,y:y+37}],i%2?'#577f8888':'#6294939e')
       oval(x+3,y,29,5,'#8fc5a1')
     }
-    const visible=z=>z>own.z-140&&z<own.z+840
+    const visible=z=>z>own.z-140&&z<own.z+1080
     const at=(z,offset,y)=>project(center(z)+offset,z,y)
     for(let i=terrain.length-1;i>=0;i--){
       const {a,b,height,cap,back}=terrain[i]
@@ -158,7 +158,7 @@ export function makeGourmetCourse(canvas){
           polygon([point(-19,-7),point(-8,-16),point(10,-15),point(20,-4),point(-2,0)],'#92aaa7')
         }
       }else if(kind==='food'){
-        const q=project(p.x,p.z,floor+p.y+9),s=q.s
+        const q=project(p.x,p.z,(p.attractY??floor+p.y)+9),s=q.s
         const point=(x,y)=>({x:q.x+x*s,y:q.y+y*s})
         if(p.type===0){
           polygon([point(-12,8),point(-7,-5),point(0,-12),point(7,-5),point(12,8)],'#fff8e8','#d9bba2')
@@ -166,6 +166,11 @@ export function makeGourmetCourse(canvas){
         }else if(p.type===1){
           oval(q.x,q.y,9*s,9*s,'#dd5b54');oval(q.x-3*s,q.y-3*s,2*s,2*s,'#ffa28b')
           oval(q.x+3*s,q.y-10*s,5*s,2*s,'#5b9b58')
+        }else if(p.type===3){
+          oval(q.x,q.y-5*s,12*s,15*s,'#b877e9')
+          oval(q.x-4*s,q.y-12*s,3*s,4*s,'#efd3ff')
+          text('?',q.x,q.y,Math.max(10,16*s),'#fff6bd')
+          polygon([point(-2,8),point(2,8),point(0,14)],'#fff2ac')
         }else{
           polygon([point(-12,7),point(-12,-3),point(4,-8),point(13,-4),point(13,7)],'#ffe0a2','#ae7970')
           polygon([point(-12,1),point(13,-1),point(13,2),point(-12,4)],'#f69b9c')
@@ -174,24 +179,56 @@ export function makeGourmetCourse(canvas){
         }
       }else{
         const age=p.event?frame.elapsed-p.event.at:Infinity
-        const q=project(p.x,p.z,floor+p.y+62)
-        drawHeroModel(ctx,project,{...p,hero:heroes[p.seat],dz:p.dy||1,
-          grounded:p.y<2,floating:p.y>=2,running:Math.hypot(p.dx,p.dy)>.05,moveSpeed:p.boost?220:160,
-          power:'breeze',flash:p.windAt===null?0:Math.max(0,.26-(frame.elapsed-p.windAt)/1000)},
-          floor+p.y,frame.elapsed/1000,p.seat,reduced,null,camera.yaw,pitch)
-        if(p.windAt!==null&&frame.elapsed-p.windAt<460){
-          const k=(frame.elapsed-p.windAt)/460,ring=project(p.x,p.z,floor+p.y+13)
-          ctx.strokeStyle='rgba(230,255,250,'+(1-k)+')';ctx.lineWidth=3
-          ctx.beginPath();ctx.ellipse(ring.x,ring.y,(20+k*55)*ring.s,(8+k*22)*ring.s,0,0,Math.PI*2);ctx.stroke()
+        const recovery=p.recovery/800
+        const altitude=floor+p.y+(p.recovery?Math.sin(recovery*Math.PI)*50:0)
+        const q=project(p.x,p.z,altitude+46)
+        const windAge=p.windAt===null?Infinity:frame.elapsed-p.windAt
+        const hitAge=p.hitAt===null?Infinity:frame.elapsed-p.hitAt
+        const angle=reduced?0:hitAge<500?hitAge*.038:windAge<360||p.tornado?windAge*.052:0
+        const heading=Math.atan2(p.dx,p.dy||1)+angle
+        const model=(x,z,y)=>project(p.x+(x-p.x)*.7,p.z+(z-p.z)*.7,altitude+(y-altitude)*.7)
+        drawHeroModel(ctx,model,{...p,hero:heroes[p.seat],dx:Math.sin(heading),dz:Math.cos(heading),
+          grounded:p.y<2&&!p.recovery,floating:p.y>=2||!!p.recovery,running:Math.hypot(p.dx,p.dy)>.05,
+          moveSpeed:p.boost||p.tornado?340:240,power:'breeze',flash:0},
+          altitude,frame.elapsed/1000,p.seat,reduced,null,camera.yaw,pitch)
+        if(p.boost||p.tornado){
+          for(let i=0;i<5;i++){
+            const tail=project(p.x+(i-2)*7,p.z-14-i*10,floor+6)
+            const head=project(p.x+(i-2)*5,p.z+4-i*8,floor+7)
+            ctx.strokeStyle='rgba(234,255,255,'+(.8-i*.14)+')';ctx.lineWidth=2.5
+            ctx.beginPath();ctx.moveTo(tail.x,tail.y);ctx.lineTo(head.x,head.y);ctx.stroke()
+          }
         }
-        if(p.boost)text('»',shadow.x,shadow.y+12,22*shadow.s,'#caffef')
+        if(windAge<460||p.tornado||p.recovery){
+          for(let i=0;i<(p.tornado?4:2);i++){
+            const k=p.recovery?1-recovery:reduced?.5:((windAge/460+i*.22)%1)
+            const ring=project(p.x,p.z,altitude+8+i*9)
+            ctx.strokeStyle='rgba(231,255,252,'+(1-k)+')';ctx.lineWidth=p.tornado?3.5:2
+            ctx.beginPath();ctx.ellipse(ring.x,ring.y,(20+k*50)*ring.s,(8+k*20)*ring.s,0,0,Math.PI*2);ctx.stroke()
+          }
+        }
         labels.push({q,seat:p.seat,popup:age<1000&&p.event.type==='food'})
         if(age<1000&&p.event.type==='food'){
           ctx.save();ctx.globalAlpha=Math.min(1,(1000-age)/250)
           text('+'+p.event.points,q.x,q.y-16-(reduced?0:age*.025),Math.max(16,22*q.s),'#ffe08a')
+          if(p.event.combo>1)text(p.event.combo+'コンボ！',q.x,q.y-35-(reduced?0:age*.025),12,'#d1ffef')
           ctx.restore()
         }
       }
+    }
+    if(own.boost||own.tornado){
+      ctx.save()
+      for(const [sx,sy] of [[0,0],[w,0],[0,h],[w,h]]){
+        for(let i=0;i<6;i++){
+          const k=reduced?i/6:(frame.elapsed/160+i/6)%1
+          const dx=(w*.5-sx),dy=(h*.5-sy)
+          const a=i/6
+          const x=sx+dx*a*.63,y=sy+dy*(1-a)*.54
+          ctx.strokeStyle='rgba(255,255,255,'+(.26+k*.44)+')';ctx.lineWidth=1+k*2
+          ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+(w*.5-x)*(.10+k*.20),y+(h*.5-y)*(.10+k*.20));ctx.stroke()
+        }
+      }
+      ctx.restore()
     }
     const placed=[]
     labels.sort((a,b)=>Number(b.seat===own.seat)-Number(a.seat===own.seat)||b.q.y-a.q.y)

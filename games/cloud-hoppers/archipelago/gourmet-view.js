@@ -1,5 +1,5 @@
-import {finish,timeLimit} from './gourmet-race.js?v=42'
-import {makeGourmetCourse} from './gourmet-course.js?v=42'
+import {finish,spinCooldown,timeLimit} from './gourmet-race.js?v=44'
+import {makeGourmetCourse} from './gourmet-course.js?v=44'
 import {makeQuickStage,quickPlayerName} from './quick-stage.js?v=38'
 import {playEffect} from './sound.js?v=34'
 
@@ -94,8 +94,10 @@ export function makeRaceView({canvas,hud,notice,controls,scores}){
   const progress=progressBar(canvas.parentElement.querySelector('.race-progress-track'))
   const celebrate=makeQuickStage(canvas)
   const heard=new Map()
-  let token,phase,lastDraw=0,lastWind=null
+  let token,phase,lastDraw=0,lastWind=null,finishedAt=0,tally=-1
   const positions=new Map()
+  const action=controls.querySelector('[data-race-wind]')
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
   const setText=(node,value)=>{if(node.textContent!==value)node.textContent=value}
   return (frame,seat)=>{
     if(token!==frame.token){token=frame.token;phase=null;heard.clear();positions.clear();lastWind=null}
@@ -104,33 +106,52 @@ export function makeRaceView({canvas,hud,notice,controls,scores}){
     const winner=finished?frame.players[frame.results[0]]:null
     progress(frame,seat)
     controls.hidden=finished||!own.human||own.time!==null
+    if(!finished){
+      action.disabled=own.cooldown>0||own.tornado||own.recovery>0||frame.phase!=='running'
+      action.style.setProperty('--charge',(1-own.cooldown/spinCooldown)*100+'%')
+      action.classList.toggle('super-ready',own.balloon)
+      setText(action,own.tornado?'スーパー竜巻！':own.balloon?'スーパー竜巻':'くるっ')
+    }
     setText(hud,finished?'総合 '+(frame.results.indexOf(seat)+1)+'位 · '+(own.food+own.bonus)+'pt':own.rank+'位 · '+Math.floor(own.z/finish*100)+'% · '+own.food+'pt · あと'+Math.ceil((timeLimit-frame.elapsed)/1000)+'秒')
     const mostRecent=[...frame.players].filter(p=>p.finishRank!==null).sort((a,b)=>b.finishRank-a.finishRank)[0]
-    setText(notice,frame.phase==='countdown'?'スタートまで '+frame.countdown:
-      finished?label(winner)+' が優勝！ · '+(winner.food+winner.bonus)+'pt':frame.elapsed<850?'スタート！':mostRecent?label(mostRecent)+' ゴール！ '+timeText(mostRecent.time)+' / ＋'+mostRecent.bonus+'pt':
+    if(!finished)setText(notice,frame.phase==='countdown'?'スタートまで '+frame.countdown:
+      frame.elapsed<850?'スタート！':mostRecent?label(mostRecent)+' ゴール！ '+timeText(mostRecent.time)+' / ＋'+mostRecent.bonus+'pt':
       own.event?.type==='fall'&&frame.elapsed-own.event.at<1300?'もう一度「ふわっ」で わたろう！':
+      own.tornado?'スーパー竜巻！':
+      own.event?.type==='spin-hit'&&frame.elapsed-own.event.at<900?(own.event.lost?'スピン！ −'+own.event.lost+'pt':'スピン！'):
+      own.event?.type==='balloon'&&frame.elapsed-own.event.at<1100?'スーパー竜巻をゲット！':
       own.boost?'ダッシュ！':
       own.event?.type==='bump'&&frame.elapsed-own.event.at<750?'ぶつかった！':'')
     if(phase!==frame.phase){
       notice.classList.toggle('race-award',finished)
       if(frame.phase==='running')playEffect('quickCue')
-      if(finished){
-        playEffect('clear')
-        scores.replaceChildren(...frame.results.map((seat,index)=>{
+      if(finished){finishedAt=performance.now();tally=-1}
+      phase=frame.phase
+    }
+    if(finished){
+      const age=performance.now()-finishedAt
+      const stage=reduced||age>=2200?2:age>=1050?1:0
+      if(stage!==tally){
+        tally=stage
+        const final=stage===2
+        const order=final?frame.results:[...frame.players].sort((a,b)=>a.rank-b.rank).map(p=>p.seat)
+        playEffect(final?'clear':stage?'coin':'quickCue')
+        scores.replaceChildren(...order.map((seat,index)=>{
           const p=frame.players[seat],row=document.createElement('li')
-          row.classList.toggle('winner',index===0)
+          row.classList.toggle('winner',final&&index===0)
           const name=document.createElement('strong'),time=document.createElement('span'),sum=document.createElement('span')
-          name.textContent=(index+1)+'位 '+label(p)
+          name.textContent=(final?(index+1)+'位 ':'')+label(p)
           time.textContent=p.time===null?'時間切れ':p.finishRank+'着 '+timeText(p.time)
-          sum.textContent=p.bonus+'＋'+p.food+'＝'+(p.bonus+p.food)+'pt'
+          sum.textContent=stage?p.bonus+'＋'+p.food+'＝'+(p.bonus+p.food)+'pt':p.bonus+'pt'
           row.append(name,time,sum)
           return row
         }))
       }
-      phase=frame.phase
-    }
-    if(finished){
-      celebrate({...frame,champion:winner.seat},performance.now()/1000)
+      notice.classList.toggle('race-award',stage===2)
+      setText(notice,stage===0?'ゴール順位ボーナス':stage===1?'たべものポイントを プラス！':
+        label(winner)+' が優勝！ · '+(winner.food+winner.bonus)+'pt')
+      if(stage===2)celebrate({...frame,champion:winner.seat},performance.now()/1000)
+      else draw(frame,own)
       return
     }
     if(own.windAt!==null&&own.windAt!==lastWind){lastWind=own.windAt;playEffect('wind')}
@@ -140,7 +161,8 @@ export function makeRaceView({canvas,hud,notice,controls,scores}){
       if(p.event.type==='finish')playEffect('quickSlash')
       if(p.seat===seat&&p.event.type==='food')playEffect('coin')
       if(p.seat===seat&&p.event.type==='dash')playEffect('float')
-      if(p.seat===seat&&p.event.type==='bump')playEffect('hit')
+      if(p.seat===seat&&['bump','spin-hit'].includes(p.event.type))playEffect('hit')
+      if(p.seat===seat&&p.event.type==='balloon')playEffect('seed')
     }
     const now=performance.now()
     const amount=1-Math.exp(-Math.min(70,now-lastDraw)/46)

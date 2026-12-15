@@ -128,3 +128,9 @@
 .mini-room{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
 .mini-room #quick-attendance{padding:6px 9px;border:1px solid #aad9c1;border-radius:50px;background:#173f4d;font-size:.72rem}
 .mini-room #quick-lineup{flex-basis:100%;font-size:.7rem}
+
+.race-controls [data-race-wind]{position:relative;min-width:84px;max-width:126px;overflow:hidden;padding-bottom:12px}
+.race-controls [data-race-wind]::after{content:"";position:absolute;left:8px;right:8px;bottom:5px;height:5px;border-radius:4px;background:linear-gradient(90deg,#187e6e var(--charge,100%),#7d633b55 var(--charge,100%))}
+.race-controls [data-race-wind]:disabled{opacity:.68}
+.race-controls [data-race-wind].super-ready{background:#dfc5ff;color:#4a286f}
+.race-controls [data-race-wind].super-ready::after{background:linear-gradient(90deg,#8142af var(--charge,100%),#673e7e55 var(--charge,100%))}
