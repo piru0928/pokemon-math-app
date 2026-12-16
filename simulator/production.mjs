@@ -1,4 +1,5 @@
-import {criteria,defaultLine,defaultRequirements,equipment,evaluateLine,evaluateWork,inspect,inspections,stations,workTarget} from './production-model.mjs'
+import {makeChassis,tuneSlider} from './assembly-visual.mjs?v=3'
+import {criteria,defaultLine,defaultRequirements,equipment,evaluateLine,evaluateWork,inspect,inspections,stations,workTarget} from './production-model.mjs?v=3'
 
 const $=id=>document.getElementById(id)
 const names=['設計検証','製造要件','ライン設計','1台目組立','出荷検査']
@@ -30,10 +31,11 @@ function select(label,options,value,onChange){
   return wrapper
 }
 
-export function mountProduction({read,save,pause,log}){
+export function mountProduction({read,save,pause,log,sound}){
   const host=$('production'),nav=$('phases')
   let data=read('production',null)
   let phase=data?.phase??0
+  let fitted=-1,inspectionTimer=0,scanning=false,fault=null,celebrate=false
   if(!data?.snapshot)phase=0
   function store(){
     if(data){data.phase=phase;save('production',data)}
@@ -46,13 +48,23 @@ export function mountProduction({read,save,pause,log}){
     if(index===3)return data.lineOn
     return data.work.length===stations.length
   }
+  function stopScan(){
+    clearTimeout(inspectionTimer)
+    inspectionTimer=0;scanning=false
+  }
   function go(index){
     if(!unlocked(index))return
+    if(index!==phase){
+      stopScan()
+      document.querySelectorAll('.parameter.cause-highlight').forEach(element=>element.classList.remove('cause-highlight'))
+    }
     if(index)pause()
     phase=index;store();render()
   }
   function approve(design,state){
     const previous=data?.snapshot?.design
+    stopScan()
+    fault=null
     if(!previous||Object.keys(design).some(key=>previous[key]!==design[key])){
       data={snapshot:null,requirements:{...defaultRequirements},requirementsAccepted:false,
         line:defaultLine(),lineOn:false,work:[],inspections:[]}
@@ -64,6 +76,7 @@ export function mountProduction({read,save,pause,log}){
     store();render()
   }
   function resetBuild(){
+    stopScan();fitted=-1;celebrate=false
     data.work=[];data.inspections=[]
   }
   function updateRequirements(key,value){
@@ -126,6 +139,11 @@ export function mountProduction({read,save,pause,log}){
     section.append(summary)
     for(const [index,row] of result.rows.entries()){
       const station=node('article',undefined,'station')
+      station.id='production-station-'+row.id
+      if(fault?.source==='assembly'&&fault.stationId===row.id){
+        station.classList.add('cause-highlight')
+        station.append(node('p','NGに関係する工程','danger'))
+      }
       const heading=node('div',undefined,'row spread')
       heading.append(node('h3',stations[row.id].name+(row.time===result.bottleneck.time?' · ボトルネック':'')))
       const move=node('div',undefined,'row')
@@ -156,6 +174,8 @@ export function mountProduction({read,save,pause,log}){
   function assemblyPage(){
     const section=panel('1台目組立')
     const current=data.work.length
+    section.append(makeChassis(data.work,{fitted,selected:fault?.source==='assembly'?fault.stationId:-1}))
+    fitted=-1
     const done=node('ol',undefined,'production-list')
     for(const work of data.work)done.append(node('li',stations[work.id].name+' · '+work.status))
     section.append(done)
@@ -167,10 +187,12 @@ export function mountProduction({read,save,pause,log}){
     const id=data.line.order[current],level=data.line.levels[id],{target,tolerance}=workTarget(id,data.snapshot,data.requirements,level)
     section.append(node('h3',(current+1)+' / 4 · '+stations[id].operation),
       node('p','目安 '+target+' 目盛 · 許容 ±'+tolerance+' · '+equipment[level].name,'hint'))
+    if(level>0)section.append(node('small',level===2?'記録付き治具 · 緑帯の中央に合わせると作業値を固定できます。':'専用治具 · 広がった緑帯が合わせ込みの目安です。','guide-tip'))
     const label=node('label','作業値 ','production-input'),slider=node('input'),output=node('output','40')
     slider.type='range';slider.min='20';slider.max='85';slider.value='40'
-    slider.oninput=()=>{output.textContent=slider.value}
-    label.append(slider,output);section.append(label)
+    const readout=node('span',undefined,'range-readout')
+    tuneSlider({slider,output,readout,target,tolerance,sound})
+    label.append(slider,output,readout);section.append(label)
     const lock=node('input');lock.type='checkbox'
     if(id===2){
       const label=node('label',' コネクタのロックを確認した')
@@ -179,44 +201,95 @@ export function mountProduction({read,save,pause,log}){
     const actions=node('div',undefined,'row')
     actions.append(button('作業を確定して次工程へ',()=>{
       const work=evaluateWork(id,Number(slider.value),lock.checked,data.snapshot,data.requirements,level)
-      data.work.push(work);store();render()
+      sound.unlock();sound.play('fitted')
+      fitted=id;data.work.push(work);store();render()
     },{primary:true}))
     section.append(actions)
     return section
+  }
+  function scanNext(){
+    inspectionTimer=setTimeout(()=>{
+      if(!scanning||phase!==4)return
+      const test=inspect(data.inspections.length,data.snapshot,data.requirements,data.work)
+      data.inspections.push(test)
+      const complete=data.inspections.length===inspections.length
+      sound.play(test.passed?'pass':'fail')
+      if(complete){
+        scanning=false
+        const failed=data.inspections.filter(result=>!result.passed)
+        celebrate=!failed.length
+        if(celebrate)sound.play('complete')
+        log({title:failed.length?'出荷検査 · NG':'出荷合格',detail:failed.length?
+          failed.map(result=>inspections[result.id]+' · '+result.cause).join(' / '):'1台目の全4項目が適合'})
+      }
+      store();render()
+      if(!complete)scanNext()
+    },650)
+  }
+  function focusFault(test){
+    fault=test
+    if(test.source==='design'){
+      go(0)
+      const input=$(test.parameter)
+      input.closest('.parameter').classList.add('cause-highlight')
+      input.focus()
+    }else{
+      go(2)
+      $('production-station-'+test.stationId)?.scrollIntoView({block:'nearest'})
+    }
   }
   function inspectionPage(){
     const section=panel('出荷検査')
     const complete=data.inspections.length===inspections.length
     const pass=complete&&data.inspections.every(test=>test.passed)
-    const list=node('ol',undefined,'production-list')
+    const scanIndex=data.inspections.length
+    const reports=data.inspections.map((test,index)=>test.stationId===undefined?
+      inspect(index,data.snapshot,data.requirements,data.work):test)
+    const selected=reports.find(test=>!test.passed)?.stationId
+    section.append(makeChassis(data.work,{selected,scanning}))
+    const list=node('ol',undefined,'production-list inspection-list')
+    list.setAttribute('aria-label','検査結果')
+    if(pass&&celebrate)list.classList.add('all-pass')
     for(const [i,name] of inspections.entries()){
-      const test=data.inspections[i]
-      const row=node('li')
-      row.append(node('strong',name+' · '+(test?(test.passed?'合格':'NG'):'未実施'),test?(test.passed?'good':'danger'):''))
-      if(test)row.append(node('p',test.result+' · '+test.cause,'hint'))
-      list.append(row)
-    }
-    section.append(list)
-    if(!complete){
-      section.append(button('検査する · '+inspections[data.inspections.length],()=>{
-        data.inspections.push(inspect(data.inspections.length,data.snapshot,data.requirements,data.work))
-        if(data.inspections.length===inspections.length){
-          const failed=data.inspections.filter(test=>!test.passed)
-          log({title:failed.length?'出荷検査 · NG':'出荷合格',detail:failed.length?
-            failed.map(test=>inspections[test.id]+' · '+test.cause).join(' / '):'1台目の全4項目が適合'})
+      const test=reports[i]
+      const active=scanning&&scanIndex===i
+      const row=node('li',undefined,test?(test.passed?'pass':'fail'):active?'scanning':'')
+      row.style.setProperty('--lamp-delay',i*105+'ms')
+      row.setAttribute('aria-current',active?'step':'false')
+      const lamp=node('span',undefined,'inspection-lamp')
+      lamp.setAttribute('aria-hidden','true')
+      const detail=node('div')
+      detail.append(node('strong',name+' · '+(test?(test.passed?'合格':'NG'):active?'走査中…':'未実施')))
+      if(test){
+        detail.append(node('p',test.result+' · '+test.cause,'hint'))
+        if(!test.passed){
+          detail.append(node('p','関連要素 · '+(test.source==='design'?
+            ({ratio:'減速比',current:'インバータ電流定格',flow:'冷却流量'}[test.parameter]):stations[test.stationId].name),'cause-name'))
+          detail.append(button(test.source==='design'?'関連する設計値へ':'関連するライン工程へ',()=>focusFault(test)))
         }
-        store();render()
-      },{primary:true}))
-    }else{
-      section.append(node('h3',pass?'出荷合格 · 1台目完成':'出荷保留 · NG項目を見直す',pass?'good':'danger'))
-      if(pass)section.append(node('p','次フェーズ · 出荷エンドロール／市場調査（今後追加）','hint'))
+      }
+      row.append(lamp,detail);list.append(row)
     }
-    if(!pass){
+    const status=node('p',scanning?inspections[scanIndex]+'を走査中…':pass?'出荷合格 · 1台目完成':
+      complete?'出荷保留 · NG項目を見直す':'検査待ち','scan-status')
+    status.setAttribute('role','status')
+    if(pass)status.classList.add('shipment-badge')
+    if(pass&&celebrate)status.classList.add('shipment-confirm')
+    section.append(list,status)
+    if(!complete){
+      section.append(button(scanning?'検査を実行中…':scanIndex?'残りの検査を再開':'出荷検査を開始',()=>{
+        if(scanning)return
+        sound.unlock();scanning=true;render();scanNext()
+      },{primary:true,disabled:scanning}))
+    }
+    if(pass)section.append(node('p','次フェーズ · 出荷エンドロール／市場調査（今後追加）','hint'))
+    if(!pass&&!scanning){
       const actions=node('div',undefined,'row')
       actions.append(button('1台目を組み直す',()=>{resetBuild();go(3)}),
         button('ライン設計へ',()=>go(2)),button('製造要件へ',()=>go(1)),button('設計検証へ',()=>go(0)))
       section.append(actions)
     }
+    celebrate=false
     return section
   }
   function render(){

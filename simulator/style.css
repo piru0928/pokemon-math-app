@@ -56,3 +56,40 @@ input[type=range]{display:block;width:100%;accent-color:var(--accent);margin:5px
 .production-list{padding-left:20px;margin:7px 0}.production-list li{padding:4px 0}
 .production .panel>button+button{margin-left:8px}
 @media(max-width:670px){.production-specs{grid-template-columns:minmax(0,1fr) auto}}
+
+#se-toggle{flex:none;min-width:60px}
+.cause-highlight{outline:2px solid #ffac88;outline-offset:2px;border-radius:7px}
+.range-readout{font-size:.76rem;color:var(--muted)}
+.production input[type=range]{appearance:none;height:9px;border-radius:6px;background:linear-gradient(90deg,#304658 var(--safe-start),#22745d var(--safe-start) var(--safe-end),#304658 var(--safe-end))}
+.production input[type=range]::-webkit-slider-thumb{appearance:none;width:18px;height:18px;border-radius:50%;background:#d2e6e7;border:2px solid #17394a}
+.production input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:#d2e6e7;border:2px solid #17394a}
+.production input.in-zone{outline:1px solid #6ce5ac;outline-offset:3px}
+.production input.snapped{animation:range-snap .26s ease}
+@keyframes range-snap{40%{transform:translateX(2px);box-shadow:0 0 12px #7af1b7}70%{transform:translateX(-1px)}}
+.assembly-picture{position:relative;margin:8px 0;min-height:154px;isolation:isolate;overflow:hidden;border:1px solid #365366;border-radius:10px;background:repeating-linear-gradient(90deg,#122432 0 19px,#1c3444 19px 20px)}
+.assembly-base{position:absolute;inset:23px 9%;border:2px solid #567381;border-radius:16px;background:#0c1a24;transform:skewX(-6deg)}
+.assembly-part{position:absolute;display:grid;place-items:center;height:30px;top:45px;left:14%;width:33%;border-radius:5px;border:1px dashed #496274;color:#9bb4c1;background:#163142;font-size:.7rem;text-align:center}
+.assembly-part.wire-module{left:53%;width:32%}
+.assembly-part.cooler-module{top:88px;left:25%;width:50%}
+.assembly-part.cover-module{top:13px;left:35%;width:30%}
+.assembly-part.installed{background:#226c63;border:1px solid #88e4c7;color:#effff9;box-shadow:0 3px #102a2f}
+.assembly-part.selected{background:#673c36;border:2px solid #ffb08f;color:#fff0d7}
+.assembly-part.fitted{animation:part-fit .42s cubic-bezier(.2,.72,.5,1) both}
+@keyframes part-fit{0%{opacity:.18;transform:translateY(-48px)}79%{transform:translateY(3px)}100%{opacity:1;transform:translateY(0)}}
+.assembly-picture.scanning::after{content:"";position:absolute;inset:0 auto 0 0;width:34%;background:linear-gradient(90deg,transparent,#7de7de65);animation:inspection-scan .65s linear infinite;pointer-events:none}
+@keyframes inspection-scan{from{left:-34%}to{left:100%}}
+.inspection-list{padding:0;list-style:none;display:grid;gap:5px}
+.inspection-list li{display:flex;gap:8px;align-items:flex-start;background:#112633;padding:6px 8px;border:1px solid transparent;border-radius:6px}
+.inspection-list .fail{border-color:#ffac88;color:#ffbeaa}
+.inspection-list .scanning{border-color:#82ded5}
+.inspection-lamp{flex:none;width:10px;height:10px;margin-top:7px;border-radius:50%;background:#56717d}
+.pass .inspection-lamp{background:#78e2a3;box-shadow:0 0 8px #78e2a377}
+.fail .inspection-lamp{background:#ff987c}
+.scanning .inspection-lamp{background:#83fafa}
+.cause-name{font-size:.76rem;color:#ffe0b9}
+.shipment-badge{display:inline-block;padding:6px 12px;border:1px solid #8ae8b7;border-radius:18px;background:#163f36;color:#a2f4c6;font-weight:850}
+.shipment-confirm{animation:badge-in .48s .45s backwards}
+.all-pass .inspection-lamp{animation:lamp-in .34s var(--lamp-delay) backwards}
+@keyframes badge-in{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:scale(1)}}
+@keyframes lamp-in{from{opacity:.2;box-shadow:none}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.production *,.production *::after{animation:none!important}}

@@ -1,4 +1,5 @@
-import {mountProduction} from './production.mjs'
+import {mountSound} from './sound.mjs?v=3'
+import {mountProduction} from './production.mjs?v=3'
 import {
   ambient,defaults,duration,grade,hillEnd,hillStart,initialState,normalizeDesign,
   parameters,requirements,step,target
@@ -25,7 +26,8 @@ let history=read('history',[])
 if(!Array.isArray(history))history=[]
 let state=initialState(),samples=[state],running=false,timer=0,finished=false
 const inputs=new Map()
-const production=mountProduction({read,save,pause:()=>{pause();render()},log})
+const sound=mountSound($('se-toggle'),{read,save})
+const production=mountProduction({read,save,sound,pause:()=>{pause();render()},log})
 const fmt=(value,digits=1)=>value===null||!Number.isFinite(value)?'—':value.toFixed(digits)
 
 function showLesson(index,focus=false){

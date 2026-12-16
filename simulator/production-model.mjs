@@ -54,7 +54,8 @@ export const inspections=['外観・組付','電気・絶縁','機能・駆動',
 export function inspect(id,snapshot,requirements,work){
   const {measured}=snapshot
   const checks=criteria(snapshot,requirements)
-  const operation=work.find(item=>item.id===[0,2,1,2][id])
+  const stationId=[0,2,1,2][id]
+  const operation=work.find(item=>item.id===stationId)
   const error=operation?.error??30
   const designValues=[measured.distance,measured.peakCurrent,measured.peakCurrent,measured.peakTemp]
   const designLimits=[425,checks.current,checks.current,checks.thermal]
@@ -67,5 +68,5 @@ export function inspect(id,snapshot,requirements,work){
   const result=measuredValue.toFixed(1)+' '+unit+(id===1?' ≥ ':' ≤ ')+limit.toFixed(1)+' '+unit
   const cause=!designPass?'設計起因 · 製造マージンを含めた基準に届きません。':!assemblyPass?
     '組立起因 · '+stations[operation?.id??0].name+'の作業値や固定を確認してください。':'基準内です。'
-  return {id,passed,result,cause}
+  return {id,passed,result,cause,stationId,source:passed?null:designPass?'assembly':'design',parameter:['ratio','current','current','flow'][id]}
 }
