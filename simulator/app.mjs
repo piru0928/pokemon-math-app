@@ -1,3 +1,4 @@
+import {mountProduction} from './production.mjs'
 import {
   ambient,defaults,duration,grade,hillEnd,hillStart,initialState,normalizeDesign,
   parameters,requirements,step,target
@@ -14,7 +15,7 @@ function save(key,value){
 const lessons=[
   {name:'高校物理',formula:'F = ma　/　F勾配 ≈ mg × 勾配　/　P = VI',body:'上りに入ると勾配抵抗が増える。速度を保つには駆動力、電流、入力電力が増える。コースの坂と電流グラフの立ち上がりを比べよう。'},
   {name:'機械・熱流体',formula:'T車輪 ≈ Tモーター × ギア比 × η　/　CΔT ≈ (P損失 − P放熱)Δt',body:'減速比を上げると駆動力は増えるが、回転数も上がる。冷却流量を増やすと温度の上昇を抑えられる一方、ポンプの消費が増える。'},
-  {name:'電気工学',formula:'Vバス = V開放 − IR　/　P発熱 = I²R',body:'FCの出力追従が間に合わない場面では、蓄電池が差分を供給する。蓄電池容量を変えて、バス電圧と電力分担を確認しよう。'},
+  {name:'電気工学',formula:'Vバス = V開放 − IR　/　P発熱 = I²R',body:'主電源の出力追従が間に合わない場面では、蓄電池が差分を供給する。蓄電池容量を変えて、バス電圧と電力分担を確認しよう。'},
   {name:'半導体・制御',formula:'I指令 ≈ T指令 / Kt　/　Vモーター ≈ 逆起電力 + IR',body:'速度ゲインを大きくすると指令が強くなる。応答遅れで速度が目標を行き来する場合は、グラフと速度の振動表示を確認しよう。'},
   {name:'定格・FMEA',formula:'故障モード → 局所影響 → 車両への影響 → 対策',body:'例：電流定格超過 → インバータの発熱・保護動作 → 登坂で失速。電流定格や減速比を見直し、距離とエネルギーの判定も再確認しよう。'}
 ]
@@ -24,6 +25,7 @@ let history=read('history',[])
 if(!Array.isArray(history))history=[]
 let state=initialState(),samples=[state],running=false,timer=0,finished=false
 const inputs=new Map()
+const production=mountProduction({read,save,pause:()=>{pause();render()},log})
 const fmt=(value,digits=1)=>value===null||!Number.isFinite(value)?'—':value.toFixed(digits)
 
 function showLesson(index,focus=false){
@@ -114,7 +116,7 @@ const definitions=[
   ['phaseCurrent','モーター電流','A','#ffd088',185],
   ['temperature','温度','°C','#ff9786',88],
   ['voltage','バス電圧','V','#abd0ff',115],
-  ['fcPower','FC出力','kW','#70e1c4',12,1000],
+  ['fcPower','主電源出力','kW','#70e1c4',12,1000],
   ['batteryPower','蓄電池出力','kW','#cea7ff',12,1000],
 ]
 const charts=definitions.map(([id,name,unit,color,max,divisor=1])=>{
@@ -235,6 +237,7 @@ function advance(){
   if(state.time>=duration){
     finished=true;pause()
     const rows=requirements(state,design),failed=rows.filter(row=>!row.pass)
+    if(!failed.length)production.approve(design,state)
     log({title:failed.length?'試験結果 · 不適合':'試験結果 · 合格',
       detail:failed.length?failed.map(row=>row.name+' '+fmt(row.value)+' '+row.unit).join(' / '):
         fmt(state.distance,0)+' m · '+fmt(state.peakTemp)+' °C · '+fmt(state.energy)+' Wh'})

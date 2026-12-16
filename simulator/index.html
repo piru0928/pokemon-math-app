@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FC＋蓄電池ハイブリッド駆動シミュレーター</title>
+<title>主電源＋蓄電池ハイブリッド駆動シミュレーター</title>
 <link rel="stylesheet" href="./style.css">
 <script type="module" src="./app.mjs"></script>
 </head>
@@ -11,16 +11,17 @@
 <header><a href="../index.html">← サイトトップ</a><span>シミュレーター / プロトタイプ 01</span></header>
 <main>
   <section class="intro">
-    <div><h1>FC＋蓄電池<br>ハイブリッド駆動シミュレーター</h1><p>48秒の登坂試験で、速度・電流・温度・消費を確認しよう。</p></div>
+    <div><h1>主電源＋蓄電池<br>ハイブリッド駆動シミュレーター</h1><p>48秒の登坂試験で、速度・電流・温度・消費を確認しよう。</p></div>
     <div class="mission"><span>要求仕様</span><strong>425 <small>m 以上</small></strong><p>目標速度 10 m/s（36 km/h）</p></div>
   </section>
+  <nav id="phases" aria-label="進行フェーズ"></nav>
   <div class="workspace">
-    <aside class="left">
+    <aside class="left" id="design-left">
       <section class="panel"><h2>基礎と設計のつながり</h2><div id="topics" role="tablist" aria-label="基礎学習"></div><div id="lesson" role="tabpanel"></div></section>
       <section class="panel" id="design-panel"><h2>設計パラメータ</h2><fieldset id="design"><legend class="sr">試験する設計</legend></fieldset>
       <div class="row"><button id="recommended" type="button">比較設計を読み込む</button></div></section>
     </aside>
-    <div class="center">
+    <div class="center" id="design-center">
       <section class="panel run">
         <div class="row spread"><h2>試験コース</h2><span id="clock">0.0 / 48 s</span></div>
         <canvas id="track" height="220" aria-label="平坦路と上り坂を走る試験車両" role="img"></canvas>
@@ -34,6 +35,7 @@
       </section>
       <section class="panel"><div class="row spread"><h2>要求適合判定</h2><strong id="verdict" role="status">試験前</strong></div><div id="requirements"></div></section>
     </div>
+    <div id="production" class="production" hidden></div>
     <aside class="right">
       <section class="panel"><div class="row spread"><h2>欄外メモ</h2><small id="memo-status">自動保存</small></div>
         <textarea id="memo" aria-label="欄外メモ" placeholder="予想、途中式、次に変更する値…"></textarea>
