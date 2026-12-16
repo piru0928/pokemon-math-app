@@ -1,19 +1,22 @@
 import {drawHeroModel} from './actors.js?v=32'
 import {heroes} from './world.js?v=33'
-import {center,course,dashPads,finish,raceHalfWidth as halfWidth,raceObstacles,trackHeight} from './gourmet-race.js?v=44'
+import {gourmetStages} from './gourmet-stages.js?v=45'
 
-const gaps=course.filter(tile=>tile.type==='gap')
-const ledges=course.filter(tile=>tile.type==='ledge')
-const bounds=[-100,finish+85,...gaps.flatMap(h=>[h.from,h.to]),...ledges.flatMap(h=>[h.from,h.to])].sort((a,b)=>a-b)
-const terrain=bounds.slice(1).flatMap((end,index)=>{
-  const start=bounds[index]
-  if(gaps.some(gap=>gap.from===start&&gap.to===end))return []
-  const height=trackHeight((start+end)/2)
-  const count=Math.ceil((end-start)/26)
-  return Array.from({length:count},(_,i)=>({
-    a:start+(end-start)*i/count,b:start+(end-start)*(i+1)/count,height,
-    cap:i===0,back:i===count-1
-  }))
+const terrainByStage=gourmetStages.map(stage=>{
+  const gaps=stage.tiles.filter(tile=>tile.type==='gap')
+  const ledges=stage.tiles.filter(tile=>tile.type==='ledge')
+  const bounds=[-100,stage.finish+85,...gaps.flatMap(h=>[h.from,h.to]),...ledges.flatMap(h=>[h.from,h.to])].sort((a,b)=>a-b)
+  const terrain=bounds.slice(1).flatMap((end,index)=>{
+    const start=bounds[index]
+    if(gaps.some(gap=>gap.from===start&&gap.to===end))return []
+    const height=stage.trackHeight((start+end)/2)
+    const count=Math.ceil((end-start)/26)
+    return Array.from({length:count},(_,i)=>({
+      a:start+(end-start)*i/count,b:start+(end-start)*(i+1)/count,height,
+      cap:i===0,back:i===count-1
+    }))
+  })
+  return {gaps,terrain}
 })
 
 export function makeGourmetCourse(canvas){
@@ -39,6 +42,9 @@ export function makeGourmetCourse(canvas){
     const ratio=Math.min(devicePixelRatio||1,1.6),pw=Math.round(w*ratio),ph=Math.round(h*ratio)
     if(canvas.width!==pw||canvas.height!==ph){canvas.width=pw;canvas.height=ph}
     ctx.setTransform(ratio,0,0,ratio,0,0)
+    const stage=gourmetStages[frame.stageId]
+    const {center,tiles:course,pads:dashPads,finish,width:halfWidth,obstacles:raceObstacles,trackHeight}=stage
+    const {gaps,terrain}=terrainByStage[stage.id]
     const scale=Math.min(w/305,h/330),pitch=.71
     const target={x:center(own.z)*.7+own.x*.3,z:own.z-105,
       yaw:Math.atan2(center(own.z+105)-center(own.z-35),140)*.74}
@@ -51,7 +57,7 @@ export function makeGourmetCourse(canvas){
       return {x:w*.45+(dx*cos-dz*sin)*s,y:h*.90-(depth*pitch+y-22)*s,s,depth:depth-y*.42}
     }
     const sky=ctx.createLinearGradient(0,0,0,h)
-    sky.addColorStop(0,'#3f92aa');sky.addColorStop(.45,'#b5e7d9');sky.addColorStop(1,'#e4efc6')
+    sky.addColorStop(0,stage.sky[0]);sky.addColorStop(.45,stage.sky[1]);sky.addColorStop(1,stage.sky[2])
     ctx.fillStyle=sky;ctx.fillRect(0,0,w,h)
     oval(w*.79,h*.16,w*.115,w*.115,'#fff3bd')
     for(let i=0;i<10;i++){
@@ -65,6 +71,14 @@ export function makeGourmetCourse(canvas){
       polygon([{x:x-26,y},{x:x+32,y},{x:x+8,y:y+37}],i%2?'#577f8888':'#6294939e')
       oval(x+3,y,29,5,'#8fc5a1')
     }
+    if(stage.id===2){
+      for(let i=0;i<5;i++){
+        const x=w*(.10+i*.088)-camera.x*.02,y=h*(.36+(i%2)*.028)
+        ctx.fillStyle='#9c696eaa';ctx.fillRect(x,y-29,19,37)
+        polygon([{x:x-3,y:y-29},{x:x+9,y:y-45},{x:x+22,y:y-29}],'#fad287')
+        oval(x+10,y-17,2,4,'#ffdb91')
+      }
+    }
     const visible=z=>z>own.z-140&&z<own.z+1080
     const at=(z,offset,y)=>project(center(z)+offset,z,y)
     for(let i=terrain.length-1;i>=0;i--){
@@ -77,7 +91,7 @@ export function makeGourmetCourse(canvas){
       const backDepth=gapBack?29:58
       for(const side of [-halfWidth,halfWidth]){
         polygon([p(a,side),p(b,side),p(b,side,height-backDepth),p(a,side,height-frontDepth)],
-          side<0?'#47766e':'#396175')
+          side<0?stage.rock:'#396175')
         polygon([p(a,side),p(b,side),p(b,side,height-7),p(a,side,height-7)],'#a4c580')
       }
       if(cap||back){
@@ -87,9 +101,9 @@ export function makeGourmetCourse(canvas){
           cap?'#426b72':'#36566a','#345866')
         polygon([p(edge,-halfWidth),p(edge,halfWidth),p(edge,halfWidth,height-6),p(edge,-halfWidth,height-6)],'#e4ba71')
       }
-      polygon([p(a,-halfWidth),p(a,halfWidth),p(b,halfWidth),p(b,-halfWidth)],i%2?'#91c77c':'#92c87c')
+      polygon([p(a,-halfWidth),p(a,halfWidth),p(b,halfWidth),p(b,-halfWidth)],stage.grass[i%2])
       const road=halfWidth-17
-      polygon([p(a,-road),p(a,road),p(b,road),p(b,-road)],height?'#dcbc86':i%2?'#f2dba2':'#efd79c')
+      polygon([p(a,-road),p(a,road),p(b,road),p(b,-road)],height?stage.road[0]:stage.road[i%2])
       for(const edge of [-halfWidth+5,halfWidth-5])polygon([p(a,edge),p(a,edge+2),p(b,edge+2),p(b,edge)],'#e9f3ac')
       if(gapFront||gapBack){
         const edge=gapFront?a:b,inside=edge+(gapFront?6:-6)
@@ -137,7 +151,7 @@ export function makeGourmetCourse(canvas){
     }
     const objects=[
       ...raceObstacles.map(value=>({kind:'obstacle',value})),
-      ...frame.food.map(value=>({kind:'food',value})),
+      ...frame.food.map(([id,x,z,attractY])=>({kind:'food',value:{...stage.items[id],x,z,attractY}})),
       ...frame.players.map(value=>({kind:'player',value}))
     ].filter(o=>visible(o.value.z)).sort((a,b)=>project(b.value.x,b.value.z).depth-project(a.value.x,a.value.z).depth)
     const labels=[]

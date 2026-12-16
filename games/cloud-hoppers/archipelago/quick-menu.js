@@ -1,6 +1,7 @@
+import {gourmetStages} from './gourmet-stages.js?v=45'
 import {miniRecordLabel,recordMiniFrame} from './mini-records.js?v=43'
-import {createRace,raceFrame,raceTitle,tickRace} from './gourmet-race.js?v=44'
-import {makeRaceView,raceControls} from './gourmet-view.js?v=44'
+import {createRace,nextGourmetRace,raceFrame,raceTitle,tickRace} from './gourmet-race.js?v=45'
+import {makeRaceView,raceControls} from './gourmet-view.js?v=45'
 import {createMatch,difficulties,nextRound,press,quickFrame,tickMatch} from './quick-draw.js?v=36'
 import {makeQuickStage,quickPlayerName,quickRoundLabel,quickScores,quickSignal,quickStrike,quickTags} from './quick-stage.js?v=38'
 import {bomberFrame,bomberTitle,createBomber,pressBomber,tickBomber} from './bomber-rally.js?v=38'
@@ -25,10 +26,13 @@ export function setupQuickMenu({room,showTitle,showGame,openRoom}){
     for(const game of ['quick','bomber','gourmet'])$(game+'-best').textContent=miniRecordLabel(game)
     match=null;lastFrame=null;race.hidden=true;raceUI.hidden=true;raceInput.reset();game.hidden=true;menu.hidden=false;result.hidden=true
   }
+  const format=$('gourmet-format'),stageSelect=$('gourmet-stage')
+  for(const stage of gourmetStages)stageSelect.add(new Option(stage.name+' '+stage.rating+' 約'+stage.seconds+'秒',stage.id))
+  format.onchange=()=>$('gourmet-course-setting').hidden=format.value==='gp'
   function start(){
     const seats=humanSeats()
     const create=variant==='gourmet'?createRace:variant==='bomber'?createBomber:createMatch
-    match=create({id:crypto.randomUUID(),seats,difficulty:difficulty.value,roundLimit:Number($('quick-round-limit').value),now:performance.now()})
+    match=create({id:crypto.randomUUID(),seats,difficulty:difficulty.value,grandPrix:format.value==='gp',stageId:format.value==='gp'?0:Number(stageSelect.value),roundLimit:Number($('quick-round-limit').value),now:performance.now()})
     lastPhase='';lastSignal='';lastFrame=null;scores.hidden=false
     menu.hidden=true;game.hidden=false;result.hidden=true
     const gourmet=variant==='gourmet',bomber=variant==='bomber'
@@ -79,6 +83,7 @@ export function setupQuickMenu({room,showTitle,showGame,openRoom}){
     variant=selected
     $('quick-rules-title').textContent={quick:'しっぷうの はやうち',bomber:bomberTitle,gourmet:raceTitle}[variant]
     for(const option of ['quick','bomber','gourmet'])$(option+'-rules-copy').hidden=variant!==option
+    $('gourmet-options').hidden=variant!=='gourmet'
     $('quick-round-setting').hidden=variant!=='quick'
     number.value=String(Math.max(1,room.seats().length+1))
     updateLobby();rules.showModal()
@@ -90,7 +95,13 @@ export function setupQuickMenu({room,showTitle,showGame,openRoom}){
   $('quick-close-rules').onclick=()=>rules.close()
   $('quick-start').onclick=start
   $('quick-next').onclick=()=>{
-    nextRound(match,performance.now(),[0,...room.seats()])
+    if(variant==='gourmet'){
+      const next=nextGourmetRace(match,performance.now())
+      if(next===match)return
+      match=next;lastPhase='';result.hidden=true;raceInput.reset()
+      for(const seat of room.seats())room.input(seat)
+      lastFrame=raceFrame(match);renderRace(lastFrame,0)
+    }else nextRound(match,performance.now(),[0,...room.seats()])
   }
   $('quick-retry').onclick=()=>{
     lobby();updateLobby();rules.showModal()
@@ -146,8 +157,9 @@ export function setupQuickMenu({room,showTitle,showGame,openRoom}){
           recordMiniFrame(lastFrame,0)
           result.hidden=false
           $('quick-result-title').textContent='けっか発表 · 順位ボーナス＋たべもの＝合計'
-          $('quick-next').hidden=true
-          $('quick-retry').hidden=false
+          $('quick-next').hidden=!lastFrame.more
+          $('quick-next').textContent='つぎの ステージへ！'
+          $('quick-retry').hidden=lastFrame.more
         }
         lastPhase=lastFrame.phase
         return

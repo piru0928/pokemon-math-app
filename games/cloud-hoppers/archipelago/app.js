@@ -1,5 +1,5 @@
 import {paintTitlePopo} from './title-popo.js?v=43'
-import {setupQuickMenu} from './quick-menu.js?v=44'
+import {setupQuickMenu} from './quick-menu.js?v=45'
 import {setupRoomMenu} from './room-menu.js?v=34'
 import {sceneFrame} from './room-scene.js?v=33'
 import {abilities, heroes, regions, stages, secretStages, currentZone} from './world.js?v=33'

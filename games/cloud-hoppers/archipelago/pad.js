@@ -1,4 +1,4 @@
-import {makeRaceView,raceControls} from './gourmet-view.js?v=44'
+import {makeRaceView,raceControls} from './gourmet-view.js?v=45'
 import {makeQuickStage,quickPlayerName,quickRoundLabel,quickScores,quickSignal,quickStrike,quickTags} from './quick-stage.js?v=38'
 import {bomberTitle} from './bomber-rally.js?v=38'
 import {bomberButton,bomberCounter,bomberHud,bomberResult,bomberSound,bomberStatus} from './bomber-view.js?v=38'
@@ -11,7 +11,7 @@ import {courseGoal,residentAction} from './engine.js?v=33'
 const $=id=>document.getElementById(id)
 const race=$('guest-race'),raceUI=race.querySelector('.race-controls')
 const renderRace=makeRaceView({canvas:race.querySelector('canvas'),hud:race.querySelector('.race-hud'),
-  notice:race.querySelector('.race-notice'),controls:raceUI,scores:race.querySelector('ol')})
+  notice:race.querySelector('.race-notice'),controls:raceUI,scores:$('guest-race-result').querySelector('ol')})
 const raceInput=raceControls(raceUI,input=>{
   if(mode!=='race')return
   Object.assign(state,input)

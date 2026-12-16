@@ -134,3 +134,8 @@
 .race-controls [data-race-wind]:disabled{opacity:.68}
 .race-controls [data-race-wind].super-ready{background:#dfc5ff;color:#4a286f}
 .race-controls [data-race-wind].super-ready::after{background:linear-gradient(90deg,#8142af var(--charge,100%),#673e7e55 var(--charge,100%))}
+.race-stage-name{margin:0 0 5px;color:#ffedb3;font-size:.83rem;font-weight:800}
+.race-standings{padding:7px 10px;margin:6px 0;background:#284c57;border:1px solid #f2ce87;border-radius:8px}
+.race-standings h3{margin:0;font-size:.92rem;color:#ffedb3}
+.race-standings ol{display:grid;grid-template-columns:1fr 1fr;gap:4px;list-style:none;padding:0;margin:4px 0 0;font-size:.74rem}
+#gourmet-options select{width:100%;min-width:0}
