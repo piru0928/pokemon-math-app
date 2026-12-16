@@ -93,3 +93,15 @@ input[type=range]{display:block;width:100%;accent-color:var(--accent);margin:5px
 @keyframes badge-in{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:scale(1)}}
 @keyframes lamp-in{from{opacity:.2;box-shadow:none}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.production *,.production *::after{animation:none!important}}
+
+.story-panel{border-color:#436d74;padding:clamp(12px,3vw,24px);background:radial-gradient(ellipse at top right,#284449,#121f2b 62%)}
+.story-panel h3{font-size:1.04rem;color:#c1f1dd}
+.story-panel>.story-card{border-left:3px solid #7ee3c6;padding:18px 14px;min-height:144px;margin-top:12px;background:#152d37;border-radius:8px;animation:story-arrive .5s ease-out}
+.story-card p{margin-top:8px;line-height:1.8}
+.story-panel>button{margin-right:6px}
+.story-step,.story-panel blockquote{color:#b0d9d3}
+.story-panel blockquote{margin:8px 0;padding-left:10px;border-left:2px solid #8addca;overflow-wrap:anywhere}
+.story-option{display:grid;grid-template-columns:auto 1fr;gap:3px 8px;padding:8px 0;border-bottom:1px solid #42616a}
+.story-option input{margin:5px;accent-color:var(--accent)}
+.story-option small{grid-column:2;color:var(--muted)}
+@keyframes story-arrive{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}

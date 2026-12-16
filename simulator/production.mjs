@@ -1,3 +1,4 @@
+import {makeStory} from './story.mjs?v=4'
 import {makeChassis,tuneSlider} from './assembly-visual.mjs?v=3'
 import {criteria,defaultLine,defaultRequirements,equipment,evaluateLine,evaluateWork,inspect,inspections,stations,workTarget} from './production-model.mjs?v=3'
 
@@ -37,6 +38,8 @@ export function mountProduction({read,save,pause,log,sound}){
   let phase=data?.phase??0
   let fitted=-1,inspectionTimer=0,scanning=false,fault=null,celebrate=false
   if(!data?.snapshot)phase=0
+  const story=makeStory({read,save,sound,refresh:render,go,log})
+  story.capture(data)
   function store(){
     if(data){data.phase=phase;save('production',data)}
   }
@@ -54,6 +57,7 @@ export function mountProduction({read,save,pause,log,sound}){
   }
   function go(index){
     if(!unlocked(index))return
+    story.leave()
     if(index!==phase){
       stopScan()
       document.querySelectorAll('.parameter.cause-highlight').forEach(element=>element.classList.remove('cause-highlight'))
@@ -222,8 +226,11 @@ export function mountProduction({read,save,pause,log,sound}){
         log({title:failed.length?'出荷検査 · NG':'出荷合格',detail:failed.length?
           failed.map(result=>inspections[result.id]+' · '+result.cause).join(' / '):'1台目の全4項目が適合'})
       }
-      store();render()
-      if(!complete)scanNext()
+      store()
+      const openEnding=complete&&celebrate&&story.capture(data)
+      render()
+      if(openEnding)inspectionTimer=setTimeout(()=>{if(phase===4&&!story.active)story.open('front')},1000)
+      else if(!complete)scanNext()
     },650)
   }
   function focusFault(test){
@@ -282,7 +289,7 @@ export function mountProduction({read,save,pause,log,sound}){
         sound.unlock();scanning=true;render();scanNext()
       },{primary:true,disabled:scanning}))
     }
-    if(pass)section.append(node('p','次フェーズ · 出荷エンドロール／市場調査（今後追加）','hint'))
+    if(pass)section.append(button('出荷エンドロールを見る',()=>story.open('front'),{primary:true}))
     if(!pass&&!scanning){
       const actions=node('div',undefined,'row')
       actions.append(button('1台目を組み直す',()=>{resetBuild();go(3)}),
@@ -293,14 +300,17 @@ export function mountProduction({read,save,pause,log,sound}){
     return section
   }
   function render(){
-    $('design-left').hidden=phase!==0
-    $('design-center').hidden=phase!==0
-    host.hidden=phase===0
+    $('design-left').hidden=phase!==0||story.active
+    $('design-center').hidden=phase!==0||story.active
+    host.hidden=phase===0&&!story.active
     nav.replaceChildren(...names.map((name,index)=>{
-      const link=button((index+1)+'. '+name,()=>go(index),{disabled:!unlocked(index),primary:phase===index})
-      if(phase===index)link.setAttribute('aria-current','step')
+      const link=button((index+1)+'. '+name,()=>go(index),{disabled:!unlocked(index),primary:phase===index&&!story.active})
+      if(phase===index&&!story.active)link.setAttribute('aria-current','step')
       return link
     }))
+    if(story.available)nav.append(button('出荷エンドロール',()=>{pause();story.open('front')}))
+    if(story.unlocked)nav.append(button('裏ステージ',()=>{pause();story.open('field')}))
+    if(story.active){host.replaceChildren(story.render());return}
     if(!phase)return
     const pages=[requirementsPage,linePage,assemblyPage,inspectionPage]
     host.replaceChildren(specifications(),pages[phase-1]())

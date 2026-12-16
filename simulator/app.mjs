@@ -1,5 +1,5 @@
-import {mountSound} from './sound.mjs?v=3'
-import {mountProduction} from './production.mjs?v=3'
+import {mountSound} from './sound.mjs?v=4'
+import {mountProduction} from './production.mjs?v=4'
 import {
   ambient,defaults,duration,grade,hillEnd,hillStart,initialState,normalizeDesign,
   parameters,requirements,step,target
