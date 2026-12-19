@@ -105,3 +105,32 @@ input[type=range]{display:block;width:100%;accent-color:var(--accent);margin:5px
 .story-option input{margin:5px;accent-color:var(--accent)}
 .story-option small{grid-column:2;color:var(--muted)}
 @keyframes story-arrive{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* でんき設計ラボ タイトル画面 */
+.title-screen{display:grid;justify-items:center;gap:18px;padding:clamp(28px,7vh,72px) 0 40px;text-align:center}
+.logo-button{display:grid;justify-items:center;gap:10px;padding:30px 34px 24px;border:2px solid #2f5a52;border-radius:36px;background:radial-gradient(ellipse at 50% 0%,#1d4250,#12242f 70%);box-shadow:0 14px 34px #00000055,inset 0 1px 0 #ffffff22;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease}
+.logo-button:hover{transform:translateY(-2px) scale(1.01)}
+.logo-button:active{transform:scale(.97)}
+.logo-mark{width:clamp(104px,30vw,150px);height:auto;animation:logo-bob 2.6s ease-in-out infinite}
+.logo-ring{fill:#0e2a33;stroke:#71e1c5;stroke-width:5;stroke-dasharray:10 7;stroke-linecap:round}
+.logo-bolt{fill:#ffd94d;stroke:#e8a33d;stroke-width:3;stroke-linejoin:round;filter:drop-shadow(0 4px 10px #ffd94d66)}
+.logo-dot{fill:#71e1c5}
+@keyframes logo-bob{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-7px) rotate(1.5deg)}}
+.logo-text{font-size:clamp(2rem,8vw,3.4rem);font-weight:900;letter-spacing:.04em;line-height:1.1;color:#eafff7;text-shadow:0 3px 0 #14524a}
+.logo-text em{font-style:normal;color:#ffd94d}
+.logo-start{padding:7px 18px;border-radius:999px;background:#71e1c5;color:#0b3029;font-weight:800;font-size:.95rem;animation:logo-pulse 1.8s ease-in-out infinite}
+@keyframes logo-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.title-subtitle{color:var(--muted);font-size:clamp(.95rem,3.6vw,1.1rem);line-height:1.8}
+.test-menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;width:min(640px,100%)}
+.test-card{display:grid;gap:5px;justify-items:start;text-align:left;padding:16px 18px;border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--fg)}
+button.test-card{cursor:pointer;transition:transform .15s ease,border-color .15s ease}
+button.test-card:hover{transform:translateY(-2px);border-color:#71e1c5}
+.test-card strong{font-size:1.2rem}
+.test-card small{color:var(--muted);font-size:.82rem;line-height:1.6}
+.test-badge{padding:2px 10px;border-radius:999px;background:#173f36;color:#8ae8b7;font-size:.72rem;font-weight:800}
+.test-soon{opacity:.55}
+.test-soon .test-badge{background:#24313c;color:var(--muted)}
+.title-note{color:var(--muted);font-size:.76rem}
+.lab-kicker{color:#71e1c5;font-weight:800;font-size:.82rem;letter-spacing:.08em}
+.back-button{margin-top:12px;border-radius:999px}
+@media(prefers-reduced-motion:reduce){.logo-mark,.logo-start{animation:none}}
