@@ -6,7 +6,7 @@ const clamp=(n,min,max)=>Math.min(max,Math.max(min,n))
 export function createWorld(levels){
   return {time:0,notice:'音の乱れで、森のアライグマがおびえている。川をこえて様子を見にいこう。',
     bridge:false,rock:true,reveal:0,wall:0,waterEnemy:0,teamReady:0,combo:0,notes:[],clear:false,
-    boss:{...map.boss,hp:8,attack:0,stun:0,next:2,hit:false},
+    boss:{...map.boss,hp:12,calm:0,marked:0,smoke:0,attack:0,stun:0,next:2,hit:false},
     players:animals.map((_,id)=>({id,x:100+(id%3)*27,y:265+Math.floor(id/3)*53,level:levels[id],
       hp:4+levels[id],ready:0,down:0,guard:0,dash:0,dx:1,dy:0,skillAt:-10,warp:0,hurt:0}))}
 }
@@ -17,9 +17,12 @@ function damage(p,world){
   p.hp--;p.hurt=world.time+1
   if(p.hp===0)p.down=world.time+10
 }
-function soothe(world,hits){
-  world.boss.hp=Math.max(0,world.boss.hp-hits)
-  if(!world.boss.hp)notice(world,'アライグマは おちついた！ 東の出口へいこう。')
+function soothe(world,hits,calm){
+  const boss=world.boss
+  boss.hp=Math.max(0,boss.hp-hits)
+  boss.calm=Math.min(100,boss.calm+calm)
+  if(boss.calm>=100)notice(world,'アライグマは おちついた！ 右の出口へいこう。')
+  else if(!boss.hp)notice(world,'アライグマが へたりこんだ。みんなの わざで おちつかせよう。')
 }
 export function skill(world,id){
   const p=world.players[id],t=world.time
@@ -27,28 +30,49 @@ export function skill(world,id){
   p.ready=t+animals[id][3]*(1-(p.level-1)*.12)
   p.skillAt=t
   const boss=world.boss
-  if(id===0&&distance(p,boss)<165&&boss.hp){
-    boss.stun=t+3;notice(world,'煙幕で アライグマの突進が とまった！')
+  if(id===0&&distance(p,boss)<165&&boss.calm<100){
+    boss.smoke=t+3;boss.attack=0;boss.stun=t+2;notice(world,'けむりで 足がとまった！');soothe(world,0,10)
   }
   if(id===1){p.guard=t+1.5;world.wall=t+5}
   if(id===2&&distance(p,map.bridge)<155){
     world.bridge=true;world.waterEnemy=t+4;notice(world,'枝をつないで 渡れる橋を作った！')
+  }
+  if(id===2){
+    for(const ally of world.players){
+      if(ally===p||distance(ally,p)>120)continue
+      if(ally.down)revive(ally)
+      else ally.hp=Math.min(4+ally.level,ally.hp+1)
+    }
   }
   if(id===3){
     p.dash=t+.42
     if(distance(p,map.rock)<105&&world.rock){
       world.rock=false;notice(world,'ひび割れ岩が くずれた！')
     }
-    if(distance(p,boss)<110&&boss.hp)soothe(world,boss.stun>t?2:1)
+    if(distance(p,boss)<110&&boss.calm<100)soothe(world,boss.stun>t?3:1,boss.marked>t||boss.smoke>t?24:8)
   }
-  if(id===4){world.reveal=t+8;notice(world,'超音波で 隠れた足あととメモが見える！')}
+  if(id===4){
+    world.reveal=t+8
+    if(distance(p,boss)<245&&boss.calm<100){
+      boss.marked=t+5;notice(world,'じゃくてんが みえた！');soothe(world,1,9)
+    }else notice(world,'超音波で 隠れた足あととメモが見える！')
+  }
 }
 function combo(world,seat,solo){
   const p=world.players[seat],t=world.time
   if(p.down||world.teamReady>t)return
   if(!world.players.some(q=>q!==p&&!q.down&&distance(q,p)<=135&&(solo||t-q.skillAt<=1.5)))return
   world.teamReady=t+10;world.combo=t+.75
-  if(world.boss.hp&&distance(p,world.boss)<175){world.boss.stun=t+3;soothe(world,3)}
+  if(world.boss.calm<100&&distance(p,world.boss)<175){
+    world.boss.stun=t+3;world.boss.attack=0
+    notice(world,'ごうたい！ みんなの わざが つながった！')
+    if(solo){
+      for(const ally of world.players){
+        if(ally!==p&&!ally.down&&distance(p,ally)<135)skill(world,ally.id)
+      }
+    }
+    soothe(world,3,32)
+  }
   else notice(world,'みんなの 合体技！')
 }
 function move(p,x,y,world){
@@ -95,23 +119,24 @@ export function tick(world,inputs,leader,solo){
       if(world.notes.includes(note.id)||note.hidden&&world.reveal<t||distance(note,p)>=30)continue
       world.notes.push(note.id);notice(world,'生態メモ「'+note.title+'」を発見！')
     }
-    if(!world.boss.hp&&distance(p,map.exit)<41)world.clear=true
+    if(world.boss.calm>=100&&distance(p,map.exit)<41)world.clear=true
   }
   const boss=world.boss
-  if(!boss.hp||boss.stun>t)return
+  if(!boss.hp||boss.calm>=100||boss.stun>t)return
   const target=world.players.filter(p=>!p.down&&p.x>870).sort((a,b)=>distance(a,boss)-distance(b,boss))[0]
   if(!target){boss.attack=0;return}
-  if(!boss.attack&&t>boss.next){boss.attack=t+.73;boss.hit=false}
+  if(!boss.attack&&t>boss.next){boss.attack=t+(boss.hp>8?.88:boss.hp>4?.69:.54);boss.hit=false;notice(world,'まえ足を かいた！ よこに よけよう')}
   if(boss.attack&&t>=boss.attack){
     const d=distance(target,boss)
     if(d>1){
-      boss.x=clamp(boss.x+(target.x-boss.x)/d*260*dt,892,1190)
-      boss.y=clamp(boss.y+(target.y-boss.y)/d*260*dt,90,565)
+      boss.x=clamp(boss.x+(target.x-boss.x)/d*(boss.hp>4?260:325)*dt,892,1190)
+      boss.y=clamp(boss.y+(target.y-boss.y)/d*(boss.hp>4?260:325)*dt,90,565)
     }
     if(!boss.hit&&d<52){
       boss.hit=true
-      if(target.guard>t){boss.stun=t+2;soothe(world,1)}else damage(target,world)
+      if(target.guard>t){boss.stun=t+2;boss.attack=0;boss.next=t+2;soothe(world,1,14)}else damage(target,world)
     }
-    if(t>boss.attack+.45){boss.attack=0;boss.next=t+1.4}
+    if(boss.attack&&t>boss.attack+.45){boss.attack=0;boss.next=t+1.4}
   }
 }
+

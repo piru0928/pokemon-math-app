@@ -23,12 +23,16 @@ export function makeView(canvas){
     const x=Math.max(0,Math.min(map.width-w/scale,focus.x-w/(2*scale)))
     const y=Math.max(0,Math.min(map.height-h/scale,focus.y-h/(2*scale)))
     camera={x,y,scale}
-    c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle='#c7d999';c.fillRect(0,0,w,h)
+    c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle='#cbb475';c.fillRect(0,0,w,h)
     c.scale(scale,scale);c.translate(-x,-y)
     for(let i=0;i<34;i++){
       const tx=(i*151)%1260,ty=i%2===0?58+(i*17)%66:480+(i*19)%125
-      dot(tx+3,ty+10,26,'#8caf72');dot(tx,ty,26,i%3?'#729e62':'#bf9e58')
-      dot(tx-7,ty-7,12,'#9cbb70')
+      dot(tx+3,ty+10,26,'#8a7043');dot(tx,ty,26,i%3?'#ae693f':'#bd934f')
+      dot(tx-7,ty-7,12,'#d9a34e')
+    }
+    for(let i=0;i<170;i++){
+      const lx=(i*127.9)%1260,ly=(i*71.3)%620
+      dot(lx,ly,2+i%4,['#bd8249','#e5be73','#ad6841'][i%3])
     }
     c.fillStyle='#d9bb86';c.fillRect(0,272,1260,76)
     const water=c.createLinearGradient(430,0,570,0)
@@ -66,8 +70,12 @@ export function makeView(canvas){
     dot(boss.x-17,boss.y-19,8,'#5b504e');dot(boss.x+17,boss.y-19,8,'#5b504e')
     c.fillStyle='#443d49';c.fillRect(boss.x-17,boss.y-6,34,12)
     dot(boss.x-8,boss.y,3,'#fff4de');dot(boss.x+8,boss.y,3,'#fff4de')
-    label(boss.hp?'アライグマ '+boss.hp+'/8':'おちついた',boss.x,boss.y-36)
-    if(!boss.hp)label('出口 →',map.exit.x,map.exit.y-30)
+    if(boss.marked>world.time&&boss.calm<100){
+      c.strokeStyle='#8ff5eb';c.lineWidth=3;c.beginPath();c.arc(boss.x,boss.y,33,0,Math.PI*2);c.stroke()
+      label('✦',boss.x,boss.y+5,20)
+    }
+    label(boss.calm<100?'アライグマ':'おちついた',boss.x,boss.y-36)
+    if(boss.calm>=100)label('出口 →',map.exit.x,map.exit.y-30)
     for(const p of [...actors].sort((a,b)=>a.y-b.y)){
       const color=animals[p.id][5]
       dot(p.x,p.y+9,18,'#53725677')
@@ -75,7 +83,14 @@ export function makeView(canvas){
         for(let i=0;i<6;i++)dot(p.x+Math.cos(i*2)*24,p.y+Math.sin(i*2)*20,19,'#a899b276')
       }
       if(world.time-p.skillAt<.5||world.combo>world.time)dot(p.x,p.y,30,'#ffed9c86')
-      if(p.guard>world.time)dot(p.x,p.y,23,'#fff4b0')
+      if(p.guard>world.time)dot(p.x,p.y,23,'#9bf0da')
+      const age=world.time-p.skillAt
+      if(age>=0&&age<.65&&p.id>=2){
+        c.globalAlpha=1-age/.65
+        c.strokeStyle=['#9fffd4','#ffd193','#88eee7'][p.id-2]
+        c.lineWidth=4;c.beginPath();c.arc(p.x,p.y,21+age*100,0,Math.PI*2);c.stroke()
+        c.globalAlpha=1
+      }
       c.globalAlpha=p.down?.55:1
       dot(p.x-p.dx*15,p.y-p.dy*15,11,color)
       if(p.id===0){dot(p.x-p.dx*12,p.y-p.dy*12,4,'#fff1da')}
@@ -92,3 +107,4 @@ export function makeView(canvas){
     return {x:camera.x+(event.clientX-box.left)/camera.scale,y:camera.y+(event.clientY-box.top)/camera.scale}
   }}
 }
+
