@@ -61,3 +61,27 @@ a.popo-wordmark{--rim:#a0bbc8;--ink:#394f6d;--scene:linear-gradient(145deg,#e9f4
 a.game-wordmark .forest-logo,a.game-wordmark .popo-logo{
   font-size:var(--logo-size,clamp(24px,7.2vw,38px));font-weight:900;
 }
+a.denki-wordmark{--rim:#d9a94e;--ink:#4a3a16;--scene:radial-gradient(circle at 88% 18%,#fff8cf 0 7px,transparent 8px),linear-gradient(145deg,#fff6d8,#ffe3a3 55%,#ffd98a)}
+.denki-logo{
+  position:relative;display:inline-flex;align-items:center;gap:.08em;
+  font:900 clamp(24px,7.2vw,38px)/1.16 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",system-ui,sans-serif;
+  letter-spacing:-.04em;white-space:nowrap;transform:rotate(-2deg);
+}
+.denki-logo .denki-bolt{
+  flex:none;width:.78em;height:1.18em;background:linear-gradient(#ffe45c,#ffb52e);
+  clip-path:polygon(58% 0,12% 56%,42% 56%,30% 100%,88% 40%,55% 40%);
+  filter:drop-shadow(0 .05em 0 #b96f12) drop-shadow(0 .1em .08em #7a4a1255);
+  transform:rotate(6deg);
+}
+.denki-logo .denki-name{display:inline-flex;align-items:baseline}
+.denki-logo .denki-name span{font-size:inherit;font-weight:900;color:inherit;white-space:nowrap}
+.denki-logo .denki-kana{color:#fff7d6;-webkit-text-stroke:.06em #8a5a12;paint-order:stroke fill;text-shadow:0 .07em #c47f1d,0 .12em .14em #7a4a1255}
+.denki-logo .denki-kanji{color:#2f6fb4;font-size:.92em;-webkit-text-stroke:.055em #173f6b;paint-order:stroke fill;text-shadow:0 .07em #173f6b,0 .12em .14em #173f6b55}
+.denki-logo .denki-labo{color:#ff8a3d;-webkit-text-stroke:.06em #8a3d12;paint-order:stroke fill;text-shadow:0 .07em #b9551d,0 .12em .14em #7a341255}
+.denki-logo::after{
+  content:"";position:absolute;right:-.28em;top:-.18em;width:.24em;aspect-ratio:1;transform:rotate(45deg);
+  border-radius:35%;background:#fff3a6;box-shadow:0 0 .14em #ffe98a;
+}
+a.game-wordmark .denki-logo{font-size:clamp(30px,8.6vw,42px);font-weight:900}
+a.game-wordmark .denki-logo .denki-name span{font-size:inherit}
+a.game-wordmark .denki-logo .denki-name{font-size:inherit;font-weight:900}
