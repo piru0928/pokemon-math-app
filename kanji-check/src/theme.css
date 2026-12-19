@@ -1,0 +1,246 @@
+@import "tailwindcss";
+
+@theme {
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-base: 16px;
+  --text-base--line-height: 24px;
+  --text-lg: 18px;
+  --text-lg--line-height: 28px;
+  --text-xl: 20px;
+  --text-xl--line-height: 28px;
+  --text-2xl: 24px;
+  --text-2xl--line-height: 32px;
+  --text-3xl: 30px;
+  --text-3xl--line-height: 36px;
+  --text-4xl: 36px;
+  --text-4xl--line-height: 40px;
+  --text-5xl: 48px;
+  --text-5xl--line-height: 52px;
+}
+
+:root {
+  color-scheme: light dark;
+  --bg: #faf6ec;
+  --surface: #ffffff;
+  --surface-alt: #f3ecdb;
+  --text: #26302a;
+  --dim: #7a857c;
+  --border: #e3dcc8;
+  --accent: #2f6b4f;
+  --on-accent: #ffffff;
+  --radius: 14px;
+  --grade-a: #3d9970;
+  --grade-b: #e0a21a;
+  --grade-c: #d95d43;
+  --grade-none: #b9beb4;
+  --bandana: #c8402e;
+  --space-surface: var(--surface);
+  --space-surface-alt: var(--surface-alt);
+  --space-muted: var(--dim);
+  --space-border: var(--border);
+  --space-accent: var(--accent);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #171b17;
+    --surface: #222822;
+    --surface-alt: #2a322a;
+    --text: #eef2ea;
+    --dim: #a3aea2;
+    --border: #39423a;
+    --accent: #57b58a;
+    --on-accent: #0e2418;
+    --grade-a: #4cb98a;
+    --grade-b: #e8b23e;
+    --grade-c: #e8785c;
+    --grade-none: #5c665c;
+    --bandana: #e06a55;
+  }
+}
+
+body {
+  font-family: system-ui, "Hiragino Sans", "Noto Sans JP", sans-serif;
+}
+
+.font-round {
+  font-family: "Hiragino Maru Gothic ProN", "M PLUS Rounded 1c",
+    "Hiragino Sans", "Noto Sans JP", sans-serif;
+}
+
+/* 書き順アニメーション: 現在の画をなぞるように描く */
+@keyframes stroke-draw {
+  from {
+    stroke-dashoffset: 100;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.stroke-animating {
+  stroke-dasharray: 100;
+  animation: stroke-draw 0.55s ease forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stroke-animating {
+    animation: none;
+    stroke-dasharray: none;
+  }
+}
+
+/* ぬりえページ: 星のはじけ・紙吹雪・しちみの跳ね */
+@keyframes sparkle-pop {
+  0% {
+    opacity: 0;
+    scale: 0.3;
+  }
+  35% {
+    opacity: 1;
+    scale: 1.25;
+  }
+  100% {
+    opacity: 0;
+    scale: 0.7;
+  }
+}
+.sparkle-pop {
+  opacity: 0;
+  animation: sparkle-pop 0.85s ease-out forwards;
+}
+@keyframes confetti-fall {
+  0% {
+    transform: translateY(-16px) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(70vh) rotate(560deg);
+    opacity: 0.15;
+  }
+}
+.confetti-fall {
+  animation: confetti-fall 2.6s ease-in forwards;
+}
+@keyframes shichimi-bounce {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  25% {
+    transform: translateY(-14px);
+  }
+  50% {
+    transform: translateY(0);
+  }
+  70% {
+    transform: translateY(-8px);
+  }
+}
+.shichimi-bounce {
+  animation: shichimi-bounce 0.9s ease-in-out 2;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sparkle-pop,
+  .confetti-fall,
+  .shichimi-bounce {
+    animation: none;
+  }
+  .confetti-fall {
+    display: none;
+  }
+}
+
+/* 下部タブバー（約4rem＋セーフエリア）の上に浮かせる要素用。
+   sticky/fixed の bottom に使うと、タブバーの裏に隠れない。 */
+.bottom-above-tabbar {
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 4.75rem);
+}
+
+/* ページ全体で長押しを無効化: ゆっくり書いたり途中で止まったりしても、
+   iOSが長押しと誤判定してテキスト選択やコールアウト（選択メニュー）、
+   画像保存メニューを出さないようにする。文字入力欄だけ例外。 */
+html,
+body,
+body * {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+body {
+  touch-action: manipulation;
+}
+img {
+  -webkit-user-drag: none;
+}
+input,
+textarea,
+[contenteditable="true"] {
+  user-select: text;
+  -webkit-user-select: text;
+  -webkit-touch-callout: default;
+}
+
+@layer base {
+  button,
+  [role="button"],
+  select,
+  summary,
+  input:not([type="checkbox"], [type="radio"]) {
+    min-height: 2.25rem;
+  }
+}
+
+/* 印刷用レイアウト（A4シート）
+   ページ自体が210×297mmで余白（12mm）を含むので @page の余白は0。
+   アプリ側の余白・最大幅・タブを消して、シートだけが実寸で出る。 */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+  html,
+  body {
+    background: #ffffff !important;
+  }
+  .app-root {
+    background: #ffffff !important;
+    min-height: 0 !important;
+  }
+  .app-main {
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  .a4-pages {
+    margin: 0 !important;
+  }
+  .a4-page-wrap {
+    margin: 0 !important;
+  }
+  .a4-page {
+    width: 210mm !important;
+    max-width: none !important;
+    height: 297mm !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    overflow: hidden;
+    break-inside: avoid;
+    break-after: page;
+    page-break-after: always;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .a4-page-wrap:last-child .a4-page {
+    break-after: auto;
+    page-break-after: auto;
+  }
+}
+
+/* セーフエリア用ユーティリティ（静的版） */
+.pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+.pb-safe-offset-6 { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 1.5rem); }
+.pb-safe-offset-24 { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 6rem); }
