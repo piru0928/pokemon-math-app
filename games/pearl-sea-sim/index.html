@@ -92,7 +92,7 @@ th{color:#93bccb;font-weight:400;font-size:11px}
 #log::-webkit-scrollbar{display:none}
 #log div{border-bottom:1px dashed rgba(255,255,255,.08);padding:2px 0}
 .empty{text-align:center;color:#93bccb;font-size:13px;padding:14px 10px;line-height:1.9}
-nav{flex:none;display:grid;grid-template-columns:repeat(4,1fr);background:rgba(4,20,31,.96);
+nav{flex:none;display:grid;grid-template-columns:repeat(5,1fr);background:rgba(4,20,31,.96);
 border-top:1px solid rgba(140,200,220,.25);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
 nav button{background:none;border:none;font-size:12.5px;color:#93bccb;padding:9px 2px;border-radius:9px}
 nav button.on{color:#fff;background:rgba(29,111,142,.55);font-weight:700}
@@ -116,6 +116,31 @@ box-shadow:0 24px 60px rgba(0,0,0,.6)}
 border:1px solid #e8c877;color:#fff3d6;padding:10px 18px;border-radius:30px;font-size:13px;z-index:30;
 transition:transform .35s;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
 .toast.show{transform:translateX(-50%) translateY(0)}
+/* guide */
+#panel-guide{overflow:hidden}
+.guideScroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:6px}
+.guideScroll::-webkit-scrollbar{display:none}
+.guideScroll .card{margin-bottom:8px}
+.guideScroll p{font-size:12.5px;line-height:1.75;color:#d3e6ee;margin:6px 0}
+.guideScroll li{font-size:12.5px;line-height:1.7;color:#d3e6ee}
+.guideScroll ul{margin:4px 0;padding-left:18px}
+.guideScroll figure{margin:8px 0}
+.guideScroll figure img{width:100%;height:150px;object-fit:cover;border-radius:11px;display:block;background:#0a3d5c}
+.guideScroll figcaption{font-size:10px;color:#93bccb;line-height:1.55;margin-top:4px}
+.guideScroll figcaption a{color:#7fd4ef}
+.guideScroll table td,.guideScroll table th{text-align:left;vertical-align:top;line-height:1.55}
+.guideScroll table td:first-child{white-space:nowrap;font-weight:700;color:#f2d894}
+.diagRow{display:flex;gap:6px;align-items:baseline;font-size:12.5px;line-height:1.6;padding:5px 0;border-bottom:1px dashed rgba(255,255,255,.1)}
+.diagRow b{flex:none;min-width:92px}
+.diagRow .val{flex:none;font-weight:700}
+.diagRow .why{color:#a9cbd8;font-size:11.5px}
+.pos{color:#7fe0c3}.neg{color:#f4a58e}.neu{color:#93bccb}
+.flow{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:12px;line-height:2}
+.flow span{background:rgba(29,111,142,.55);border:1px solid rgba(127,212,239,.4);padding:3px 9px;border-radius:16px}
+.flow i{font-style:normal;color:#e8c877}
+.guideNav{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;flex:none;padding-bottom:6px}
+.guideNav::-webkit-scrollbar{display:none}
+.guideNav button{flex:none;padding:6px 10px;font-size:11.5px;border-radius:18px;background:rgba(255,255,255,.07)}
 /* graphs */
 .chartWrap{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center}
 .chart{width:100%;height:auto;max-height:46dvh;display:block}
@@ -177,12 +202,14 @@ nav{padding:4px 8px calc(4px + env(safe-area-inset-bottom))}nav button{padding:7
 <section class="panel" id="panel-buy"></section>
 <section class="panel" id="panel-market"></section>
 <section class="panel" id="panel-record"></section>
+<section class="panel" id="panel-guide"></section>
 </main>
 <nav>
 <button data-tab="sea" class="on">海・作業</button>
 <button data-tab="buy">仕入・設備</button>
 <button data-tab="market">市場</button>
 <button data-tab="record">記録</button>
+<button data-tab="guide">解説</button>
 </nav>
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
@@ -1159,12 +1186,132 @@ ${graphHTML()}</div>`
 <div><span>最高等級</span><b>${S.bestGrade!==null?GRADES[S.bestGrade].name:"—"}</b></div></div></div>
 <div class="card" id="logCard"><h3>記録</h3>
 <div id="log">${S.log.length?S.log.map(x=>`<div>${x}</div>`).join(""):"<div>まだ記録がない。</div>"}</div></div>
-<details class="ver-notes"><summary>β1.2 · 12/20 更新</summary>
-<p>画面の見切れを修正し、「今やること」の提示と、水温・プランクトン・貝の健康・汚れ・生存率・真珠径・漁場比較・資金と相場のグラフを追加しました。</p>
+<details class="ver-notes"><summary>β1.3 · 12/20 更新</summary>
+<p>「解説」タブを追加しました。健康が悪くなる原因と目安値、現在のロットの診断、工程と実写真、実際の養殖との違いをまとめています。</p>
+<p>β1.2：画面の見切れを修正し、「今やること」の提示とグラフを追加しました。</p>
 <p>β1.1：海・貝・網かご・筏・真珠の質感を写実寄りに描き直し、画面切り替えUIにしました。</p>
 <p>β1.0：リアルCG寄りの真珠養殖・経営シミュレーターとして刷新しました。</p></details>
 <div class="row" style="flex:none"><button class="ghost" onclick="resetGame()">最初からやり直す</button></div>`}`;
 }
+/* ---------- guide ---------- */
+function healthDiag(l){
+const t=tempOf(),pl=planktonOf(),site=SITES[l.site];
+const rows=[];
+rows.push({name:"餌（プランクトン）",v:(pl-.5)*1.4,why:`今 ${pl.toFixed(2)}。0.50が損益分岐、多いほど回復`});
+rows.push({name:"網の汚れ",v:-l.fouling*.8,why:`汚れ${Math.round(l.fouling*100)}%。掃除で0に戻り健康+4pt`});
+if(t>28)rows.push({name:"高水温",v:-2,why:`水温${t.toFixed(1)}℃。28℃超で毎日大きく低下`});
+else if(t<12)rows.push({name:"低水温",v:-.8,why:`水温${t.toFixed(1)}℃。12℃未満で低下`});
+else rows.push({name:"水温",v:0,why:`水温${t.toFixed(1)}℃。12〜28℃は健康への直接ペナルティなし`});
+const net=rows.reduce((a,r)=>a+r.v,0);
+return{rows,net,site};
+}
+const GUIDE_PHOTOS={
+"Akoya-gai_from_Ago_Bay.jpg":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/df/Akoya-gai_from_Ago_Bay.jpg/640px-Akoya-gai_from_Ago_Bay.jpg",
+"Pearl_Cultivation_in_Tategami_2016.jpg":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/Pearl_Cultivation_in_Tategami_2016.jpg/640px-Pearl_Cultivation_in_Tategami_2016.jpg",
+"Pearl_Oysters.jpg":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/Pearl_Oysters.jpg/640px-Pearl_Oysters.jpg",
+"Akoya_pearl.jpg":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Akoya_pearl.jpg/640px-Akoya_pearl.jpg"};
+function guidePhoto(file,cap,credit,lic){
+return`<figure><img loading="lazy" alt="${cap}" src="${GUIDE_PHOTOS[file]}">
+<figcaption>${cap}<br>写真：${credit}（${lic}）<a href="https://commons.wikimedia.org/wiki/File:${file}" target="_blank" rel="noopener">Wikimedia Commons</a></figcaption></figure>`;
+}
+function renderGuide(){
+const a=activeLots(),t=tempOf(),pl=planktonOf(),m=dateOf(S.day).month;
+const diag=a.length?a.map(l=>{
+const d=healthDiag(l);
+const mort=(.06+(1-l.health)*.4);
+return`<div class="card"><h3>${l.name}（${SITES[l.site].name}・${lotStage(l)}）</h3>
+<p>健康 <b>${Math.round(l.health*100)}%</b> ・ 汚れ ${Math.round(l.fouling*100)}% ・ ${l.count.toLocaleString()}個<br>
+今日の健康の増減見込み：<b class="${d.net>=0?"pos":"neg"}">${d.net>=0?"+":""}${d.net.toFixed(2)} pt/日</b>
+<span class="meta">（台風・赤潮の日は別途大きく下がります）</span></p>
+${d.rows.map(r=>`<div class="diagRow"><b>${r.name}</b><span class="val ${r.v>0.01?"pos":r.v<-0.01?"neg":"neu"}">${r.v>=0?"+":""}${r.v.toFixed(2)}pt</span><span class="why">${r.why}</span></div>`).join("")}
+<p class="meta">この健康だと自然減は約${mort.toFixed(2)}%/日（健康100%で0.06%/日、50%で0.26%/日）。
+${l.fouling>.4?"→ まず網掃除が効きます。":d.net<0?"→ 餌の多い時期・漁場への移動を検討。":"→ 今の管理で回復傾向です。"}</p>
+<div class="row"><button onclick="cleanLot(${l.id})">網を掃除 ${yen(l.count*14)}</button>
+<button onclick="moveDialog(${l.id})">漁場を移す</button>
+<button onclick="pickLot(${l.id});switchTab('sea')">海で見る</button></div></div>`}).join("")
+:`<div class="card"><h3>現在のロット診断</h3><p>養殖中のロットがありません。稚貝を入れると、ここに健康が上下する理由をロットごとに出します。</p>
+<div class="row"><button class="primary" onclick="switchTab('buy')">稚貝を仕入れる</button></div></div>`;
+$("#panel-guide").innerHTML=`
+<div class="guideNav">
+<button onclick="guideJump('g-diag')">今の診断</button>
+<button onclick="guideJump('g-health')">健康が悪くなる原因</button>
+<button onclick="guideJump('g-flow')">工程</button>
+<button onclick="guideJump('g-factors')">要素と目安値</button>
+<button onclick="guideJump('g-real')">実際の養殖</button>
+<button onclick="guideJump('g-money')">お金と相場</button></div>
+<div class="guideScroll" id="guideScroll">
+<div id="g-diag">${diag}</div>
+
+<div class="card" id="g-health"><h3>健康が悪くなる原因（ゲームの計算式）</h3>
+<p>健康は0〜100%で、毎日次の合計だけ増減します。<b>餌が足りない・汚れ・水温の極端さ</b>が日常の3大要因で、<b>赤潮・台風</b>が単発の大ダメージです。</p>
+<table><tr><th>要因</th><th>目安値と影響（1日あたり）</th><th>見分け方・対策</th></tr>
+<tr><td>餌不足</td><td>プランクトン0.50で±0。0.10なら約−0.56pt、0.85なら約+0.49pt、1.20なら約+0.98pt</td><td>海画面の「プランクトン」表示と記録グラフ。少ない時期は掃除で相殺し、沖合（餌豊富）への移動も有効</td></tr>
+<tr><td>汚れ放置</td><td>汚れ100%で−0.80pt/日、50%で−0.40pt/日。汚れは毎日約0.3〜0.9%増え、水温22℃超の夏は1.5倍速</td><td>汚れ55%超で警告、75%超で緊急。掃除（1個¥14）で汚れ0＋健康+4pt。夏は約2か月で要掃除域</td></tr>
+<tr><td>高水温</td><td>28℃超で−2.0pt/日。成長も0.6倍に落ちる。25℃超は赤潮の発生率が上がる</td><td>夏〜初秋。汚れを溜めないことと、安全な内湾への避難が対策</td></tr>
+<tr><td>低水温</td><td>12℃未満で−0.8pt/日。13℃未満は成長0.45倍</td><td>冬。成長は止まっても維持費はかかるため、浜揚げ時期の見極めが大事</td></tr>
+<tr><td>赤潮</td><td>発生日に内湾−3.2pt／外海−6.3pt／沖合−9.0pt。水温25℃超で発生しやすい</td><td>発生はランダムで予防不可。被害を抑えるには内湾が安全。事前に健康を高く保つ</td></tr>
+<tr><td>台風</td><td>発生日に内湾−2.5pt／外海−4.9pt／沖合−7.0pt。沖合はさらに25%の確率で貝の3〜10%が流失。7〜10月に多い</td><td>台風シーズンは沖合ロットの内湾移動を検討</td></tr>
+<tr><td>挿核ストレス</td><td>挿核直後に健康−12pt。成功率は「55＋健康×40−（核径−6）×4.5」%（35〜97%に制限）</td><td>健康が高いときに、無理のない核径で。健康90%・7mm核なら約87%</td></tr>
+<tr><td>過密</td><td>このゲームでは1ロットの個数による健康ペナルティはありません。制限は筏の数（ロット数）だけ</td><td>個数を増やすほど管理費（1個0.55円/日）と掃除代は比例して増えます</td></tr></table>
+<p>健康が下がると自然減が増えます：1日あたり 0.06%＋（1−健康）×0.4%。健康50%なら約0.26%/日＝月約7%減。挿核45日を過ぎると、健康50%超のロットは真珠の質も少しずつ上がり、50%未満では下がります。</p>
+${guidePhoto("Akoya-gai_from_Ago_Bay.jpg","三重県志摩市で養殖されたアコヤガイ。殻の内側の真珠層が、真珠の光沢の元になります。","Miyuki Meinaka","パブリックドメイン")}
+</div>
+
+<div class="card" id="g-flow"><h3>真珠養殖の工程（ゲームの流れ）</h3>
+<div class="flow"><span>稚貝を入れる</span><i>→</i><span>育成 約14日</span><i>→</i><span>挿核</span><i>→</i><span>養生 7日</span><i>→</i><span>沖出し育成</span><i>→</i><span>浜揚げ 45日〜</span><i>→</i><span>選別・販売</span></div>
+<ul>
+<li><b>稚貝育成</b>：成長は「漁場×プランクトン×水温係数」で進みます。表示日数より、餌と水温で前後します。</li>
+<li><b>挿核</b>：核径5.0〜9.5mmを選択。大きい核ほど真珠は大きく高値ですが、脱落が増えます。費用は1個あたり38＋核径×9円。</li>
+<li><b>養生〜沖出し</b>：真珠径はおおよそ「核径＋育成月数×約1.05mm×漁場係数」。長く育てるほど大きく、質も上がりますが、災害と維持費のリスクが続きます。</li>
+<li><b>浜揚げ・選別</b>：質（健康・漁場・育成期間）と大きさで特選〜規格外に分かれます。外海は質に+0.12の上乗せがあり、光沢が出やすい設定です。</li>
+</ul>
+${guidePhoto("Pearl_Cultivation_in_Tategami_2016.jpg","三重県志摩市阿児町立神の真珠養殖風景。筏から網かごを吊るして貝を育てます。","Miyuki Meinaka","CC BY-SA 4.0")}
+${guidePhoto("Pearl_Oysters.jpg","貝を開けて真珠を取り出す浜揚げの様子。","Keith Pomakis","CC BY-SA 2.5")}
+</div>
+
+<div class="card" id="g-factors"><h3>ゲームで考慮している要素と目安値</h3>
+<table><tr><th>要素</th><th>ゲームでの目安・影響</th></tr>
+<tr><td>水温</td><td>月ごとに約11〜27℃で推移（8月が最高、1〜2月が最低）。成長が速いのは13〜28℃。28℃超で健康−2pt/日・成長0.6倍、13℃未満で成長0.45倍、12℃未満で健康−0.8pt/日</td></tr>
+<tr><td>プランクトン</td><td>0.10〜1.20で変動し、水温20〜27℃で増えやすい。成長速度にそのまま比例し、0.50を境に健康が増減</td></tr>
+<tr><td>漁場</td><td>内湾：成長×0.85・災害リスク0.35で安全。沖合：成長×1.15だがリスク1.0で台風流失あり。外海：成長×1.0・リスク0.7・真珠の質+0.12</td></tr>
+<tr><td>汚れ</td><td>毎日増加し夏は1.5倍。55%超で警告。掃除でリセット＋健康+4pt</td></tr>
+<tr><td>核の大きさ</td><td>5.0〜9.5mm。1mm大きくすると成功率−4.5pt、費用+9円/個。真珠の価格は径の約2.2乗で上がるため、大粒は強いが脱落と相殺</td></tr>
+<tr><td>挿核の時期</td><td>季節そのものの補正はなく、水温・餌・災害シーズン経由で効きます。高水温期と台風期の挿核は、直後の健康低下と重なって不利です</td></tr>
+<tr><td>育成期間</td><td>浜揚げは挿核後45日から。真珠径は月約1mm強ずつ増え、45日超は健康次第で質も変動。長期化は災害・維持費とのトレードオフ</td></tr>
+<tr><td>等級と価格</td><td>単価は等級倍率（特選6.5／上級3.4／中級1.7／並級0.8／規格外0.22）×径の2.2乗×相場で決まります</td></tr>
+<tr><td>作業員</td><td>現行仕様では維持費（1人900円/日）が増えるだけで、作業速度や健康への効果はまだありません。雇いすぎに注意</td></tr>
+<tr><td>維持費</td><td>基本600円/日＋作業員900円/人/日＋貝1個0.55円/日。稚貝1個120円、筏増設180,000円</td></tr></table>
+<p class="meta">現在の環境：水温${t.toFixed(1)}℃、プランクトン${pl.toFixed(2)}（${pl>.85?"豊富":pl>.55?"普通":"少ない"}）、${m}月${m>=7&&m<=10?"（台風シーズン）":""}${t>25?"、赤潮注意域":""}。</p>
+</div>
+
+<div class="card" id="g-real"><h3>実際の養殖では（ゲームとの違い）</h3>
+<p>ゲームは工程を数十日に圧縮しています。実際のあこや真珠養殖は年単位です。</p>
+<ul>
+<li>母貝は稚貝から<b>2〜3年</b>育てて挿核します。挿核では核と一緒に、別の貝の外套膜の小片（ピース）を入れ、真珠袋が核を包んで真珠層を分泌します。</li>
+<li>挿核後は養生してから筏に吊るし、浜揚げまで<b>およそ9〜16か月</b>（約1年）育てるのが一般的とされます。真珠層（巻き）は0.3〜0.5mm程度と薄く、光沢と巻きの厚さが品質を左右します。</li>
+<li>浜揚げは光沢がよい<b>11月〜翌2月の冬</b>に行われることが多く、水温が下がる秋冬に結晶が整って照りが増すとされます。</li>
+<li>網かごは海面から約2mに吊るし、付着生物（フジツボ、海藻、ホヤ等）の掃除を怠ると成長不良や死亡につながります。赤潮や淡水の影響時は吊るす深さを変える対策もあります。</li>
+<li>冬季に水温が<b>8〜10℃以下</b>になる海域では貝が死亡することがあり、水温の高い場所へ避寒移動します。ゲームの低水温ペナルティはこれを簡略化したものです。</li>
+<li>あこや貝の殻は6〜8cmほどと小さく、真珠は6〜8mmが中心で、10mm超は極めて稀で高価です。ゲームの9.5mm核は上限寄りの挑戦設定です。</li>
+</ul>
+${guidePhoto("Akoya_pearl.jpg","あこや真珠。白地にピンクやグリーンの干渉色が浮かぶ、鋭い照りが特徴です。","MASAYUKI KATO","CC BY 3.0")}
+<p class="meta">実際の数値は産地・年・貝の系統で変わります。ここでは一般に紹介される目安として書いています。</p>
+</div>
+
+<div class="card" id="g-money"><h3>お金と相場の見方</h3>
+<ul>
+<li>相場指数は55〜190で日々変動し、11〜12月はギフト需要で上がりやすくなっています。在庫があるときは指数112以上で売り時確認、128以上は好機の目安です。</li>
+<li>注文は相場の125〜170%で買い取ってくれます。期限（25〜60日）までに該当等級の在庫を揃えられれば、市場売却より有利です。</li>
+<li>利益の源泉は「大粒×高等級×高相場」。逆に、汚れ放置と災害で健康を落とすと、生存率・等級・価格が同時に悪化します。</li>
+<li>資金が尽きると維持費が払えなくなります。「今やること」の資金警告が出たら、在庫売却を優先してください。</li>
+</ul>
+<div class="row"><button onclick="switchTab('market')">市場を見る</button>
+<button onclick="setRecView('graph');switchTab('record')">グラフを見る</button></div>
+</div>
+</div>`;
+}
+window.guideJump=id=>{const el=document.getElementById(id),sc=$("#guideScroll");
+if(el&&sc)sc.scrollTo({top:el.offsetTop-4,behavior:"smooth"})};
 function render(){
 const d=dateOf(S.day);
 $("#dateTxt").textContent=`${d.year}年目 ${d.month}月${d.date}日`;
@@ -1181,7 +1328,8 @@ renderTodos();
 if(curTab==="sea")renderSea();
 else if(curTab==="buy")renderBuy();
 else if(curTab==="market")renderMarket();
-else renderRecord();
+else if(curTab==="record")renderRecord();
+else renderGuide();
 }
 function switchTab(name){
 curTab=name;
