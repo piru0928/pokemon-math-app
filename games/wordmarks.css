@@ -85,3 +85,47 @@ a.denki-wordmark{--rim:#d9a94e;--ink:#4a3a16;--scene:radial-gradient(circle at 8
 a.game-wordmark .denki-logo{font-size:clamp(30px,8.6vw,42px);font-weight:900}
 a.game-wordmark .denki-logo .denki-name span{font-size:inherit}
 a.game-wordmark .denki-logo .denki-name{font-size:inherit;font-weight:900}
+a.skunk-wordmark{--rim:#7fae7a;--ink:#2e4a34;--scene:radial-gradient(circle at 10% 22%,#ffffffaa 0 5px,transparent 6px),radial-gradient(circle at 90% 16%,#fff3b8 0 9px,transparent 10px),linear-gradient(145deg,#eef7dc,#cfe8bd 58%,#a9d69a)}
+.skunk-logo{
+  position:relative;display:inline-grid;justify-items:center;gap:.02em;
+  font:900 clamp(24px,7.2vw,38px)/1.16 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",system-ui,sans-serif;
+  letter-spacing:-.04em;white-space:nowrap;
+}
+.skunk-logo .skunk-tag{
+  position:relative;z-index:1;line-height:1.28;font-size:.46em;font-weight:900;letter-spacing:.06em;
+  color:#fff8dc;background:#3f7a4e;padding:.08em .7em;border-radius:999px;
+  box-shadow:0 .14em #2c5a39;transform:translate(-1.15em,.18em) rotate(-6deg);
+}
+.skunk-logo .skunk-main{position:relative;display:inline-flex;align-items:flex-end;gap:.05em;transform:rotate(-2deg)}
+.skunk-logo .skunk-tail{
+  flex:none;width:.72em;height:1.15em;margin-right:-.12em;margin-bottom:.02em;
+  background:linear-gradient(100deg,#2b2b30 0 34%,#ffffff 35% 58%,#2b2b30 59% 100%);
+  border:.045em solid #1d1d21;border-radius:70% 90% 55% 80%/90% 95% 45% 60%;
+  transform:rotate(-18deg);box-shadow:0 .08em .1em #2e4a3455;
+}
+.skunk-logo b{
+  color:#ffffff;font-size:1.18em;line-height:1;font-weight:900;
+  -webkit-text-stroke:.07em #26313a;paint-order:stroke fill;
+  text-shadow:0 .07em #5b8f5e,0 .12em #35663f,0 .16em .18em #2e4a3466;
+}
+.skunk-logo .skunk-sub{
+  color:#ffe9a8;font-size:.52em;line-height:1.1;font-weight:900;margin-bottom:.12em;
+  -webkit-text-stroke:.05em #6b4a1f;paint-order:stroke fill;
+  text-shadow:0 .08em #a8742c,0 .12em .14em #6b4a1f55;transform:rotate(3deg);
+}
+.skunk-logo::before,.skunk-logo::after{
+  content:"";position:absolute;pointer-events:none;width:.34em;height:.3em;opacity:.55;
+  background:
+    radial-gradient(circle at 50% 68%,#4a6b4f 0 30%,transparent 32%),
+    radial-gradient(circle at 18% 34%,#4a6b4f 0 16%,transparent 18%),
+    radial-gradient(circle at 42% 18%,#4a6b4f 0 16%,transparent 18%),
+    radial-gradient(circle at 66% 18%,#4a6b4f 0 16%,transparent 18%),
+    radial-gradient(circle at 86% 36%,#4a6b4f 0 16%,transparent 18%);
+}
+.skunk-logo::before{left:-.55em;bottom:-.08em;transform:rotate(-18deg)}
+.skunk-logo::after{right:-.5em;top:.28em;transform:rotate(22deg) scale(.82)}
+a.game-wordmark .skunk-logo{font-size:clamp(27px,8vw,40px);font-weight:900}
+a.game-wordmark .skunk-logo span{font-size:inherit;font-weight:900;color:inherit;white-space:nowrap}
+a.game-wordmark .skunk-logo .skunk-tag{font-size:.46em;color:#fff8dc}
+a.game-wordmark .skunk-logo .skunk-sub{font-size:.52em;color:#ffe9a8}
+a.game-wordmark .skunk-logo b{font-size:1.18em}
