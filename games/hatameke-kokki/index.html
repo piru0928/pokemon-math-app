@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>はためけ！世界のこっき β1.5</title>
+<title>はためけ！世界のこっき β1.6</title>
 <link rel="icon" href="../../favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;900&display=swap" rel="stylesheet">
 <style>
@@ -156,11 +156,46 @@ main{padding:2px 8px 6px}
 .face .flipHint{position:absolute;right:12px;bottom:8px;font-size:12px;color:#6b8aa3;font-weight:900}
 @media (max-height:700px){#dailyCard{padding:5px 10px 6px}#daily .big{font-size:19px}}
 </style>
+
+<style>
+/* v16: one-line badges, bigger globe, no clipped text */
+#badges{display:flex;flex-wrap:nowrap;gap:2px;justify-content:space-between}
+.badge{flex:1 1 auto;white-space:nowrap;text-align:center;padding:1px 1px;margin:0;font-size:9px;letter-spacing:-.02em}
+#dailyCard{padding:6px 10px 7px}
+/* country panels: illustration shrinks, text never clipped */
+#lifeCard{overflow:hidden;padding:8px 10px}
+#lifeCv{flex:1 1 0;min-height:0;height:0}
+#lifeText{flex:none;font-size:14.5px;line-height:1.8;margin:6px 2px 0}
+#lifeCard h3{flex:none}
+.face{overflow:hidden}
+#panel-meaning{overflow:hidden}
+#meaning{flex:none}
+/* quiz: reserve two lines for the message, button clear of text with bottom margin */
+#scr-quiz .card{padding:10px 14px 16px}
+#quizFlag{height:min(175px,24dvh)}
+.choice{padding:9px;margin:5px 0}
+#quizMsg{flex:none;min-height:58px;margin:2px 0 4px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;line-height:1.8}
+#quizNext{flex:none;margin-top:auto;margin-bottom:8px}
+@media (max-height:700px){
+ #flag{height:min(132px,20dvh)}
+ #cname{font-size:20px;line-height:1.5}
+ .ctabs{margin:5px 0 4px}
+ .ctabs button{padding:6px 2px;font-size:13px}
+ #lifeCv{min-height:0}
+ #lifeText{font-size:13.5px;line-height:1.72}
+ .face p{font-size:13.5px;line-height:1.72}
+ #meaning{font-size:15px;padding:10px 12px;line-height:1.8}
+ #panel-meaning .chip{font-size:14px;padding:7px 14px}
+ #quizFlag{height:min(140px,21dvh)}
+ .choice{padding:7px;margin:4px 0;font-size:16px}
+ #quizMsg{min-height:52px}
+}
+</style>
 </head><body>
-<header><a href="../../">← トップ</a><h1><b>はためけ！</b>世界の<i>こっき</i></h1><span id="prog">0/193</span></header><style>.ver-notes{font-size:11px;opacity:.85;text-align:center;margin:6px auto;max-width:92%}.ver-notes summary{cursor:pointer;font-weight:700}.ver-notes p{margin:4px 0;line-height:1.5}</style><details class="ver-notes"><summary>β1.5 · 12/20 更新</summary><p>不要なボタンを整理し、地球儀を大きく表示。宇宙に浮かぶ地球儀と、布の質感のある国旗にグラフィックを向上しました。</p></details>
+<header><a href="../../">← トップ</a><h1><b>はためけ！</b>世界の<i>こっき</i></h1><span id="prog">0/193</span></header><style>.ver-notes{font-size:11px;opacity:.85;text-align:center;margin:6px auto;max-width:92%}.ver-notes summary{cursor:pointer;font-weight:700}.ver-notes p{margin:4px 0;line-height:1.5}</style><details class="ver-notes"><summary>β1.6 · 12/20 更新</summary><p>大陸バッジを1行に収めて地球儀をさらに大きくし、説明文の見切れとクイズの文字とボタンの重なりを直しました。</p></details>
 <main>
 <section id="scr-map" class="screen on">
- <div id="mapWrap"><canvas id="map"></canvas><div id="mapHint">👆 まわして旗ピンをタップ！</div><div style="position:absolute;right:10px;bottom:10px;display:flex;gap:6px"><button id="zoomOut" style="width:38px;height:38px;border-radius:50%;background:#ffffffdd;font-size:20px;box-shadow:0 3px #b9d6ea">−</button><button id="zoomIn" style="width:38px;height:38px;border-radius:50%;background:#ffffffdd;font-size:20px;box-shadow:0 3px #b9d6ea">＋</button></div></div>
+ <div id="mapWrap"><canvas id="map"></canvas><div style="position:absolute;right:10px;bottom:10px;display:flex;gap:6px"><button id="zoomOut" style="width:38px;height:38px;border-radius:50%;background:#ffffffdd;font-size:20px;box-shadow:0 3px #b9d6ea">−</button><button id="zoomIn" style="width:38px;height:38px;border-radius:50%;background:#ffffffdd;font-size:20px;box-shadow:0 3px #b9d6ea">＋</button></div></div>
  <div class="card" id="dailyCard"><div id="daily"><span class="big">✈️</span><div style="flex:1;min-width:0"><b>きょうの国</b><div id="dailyName"></div></div><button class="btn" id="dailyBtn">GO!</button></div>
  <div id="colRow"><span>あつめた国</span><span id="colCount"></span><div class="bar"><i id="colBar"></i></div></div><div id="badges"></div></div>
 </section>
