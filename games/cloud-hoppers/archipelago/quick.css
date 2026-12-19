@@ -139,3 +139,9 @@
 .race-standings h3{margin:0;font-size:.92rem;color:#ffedb3}
 .race-standings ol{display:grid;grid-template-columns:1fr 1fr;gap:4px;list-style:none;padding:0;margin:4px 0 0;font-size:.74rem}
 #gourmet-options select{width:100%;min-width:0}
+
+/* Double-tap zoom / long-press guards for mini games (gourmet race etc.). */
+.quick-page{touch-action:manipulation;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+.quick-page select{-webkit-user-select:auto;user-select:auto}
+.race-panel,.race-field,.quick-field,.race-controls,.race-controls button{touch-action:none}
+.race-controls button{-webkit-touch-callout:none}

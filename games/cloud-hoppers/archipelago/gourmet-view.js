@@ -2,7 +2,7 @@ import {spinCooldown} from './gourmet-race.js?v=45'
 import {gourmetStages} from './gourmet-stages.js?v=45'
 import {makeGourmetCourse} from './gourmet-course.js?v=45'
 import {makeQuickStage,quickPlayerName} from './quick-stage.js?v=38'
-import {playEffect} from './sound.js?v=34'
+import {playEffect} from './sound.js?v=48'
 
 export const raceIdle=()=>({x:0,z:0,holdJump:false,jump:false,tap:false})
 
@@ -20,6 +20,7 @@ export function raceControls(root,send,keyboard=false){
     send(state)
   }
   stick.onpointerdown=event=>{
+    event.preventDefault()
     if(held!==undefined)return
     held=event.pointerId;stick.setPointerCapture(held);updateStick(event)
   }
@@ -32,9 +33,9 @@ export function raceControls(root,send,keyboard=false){
   const lift=()=>{state.holdJump=state.jump=true;send(state)}
   const release=()=>{state.holdJump=false;send(state)}
   const gust=()=>{state.tap=true;send(state)}
-  jump.onpointerdown=e=>{jump.setPointerCapture(e.pointerId);lift()}
+  jump.onpointerdown=e=>{e.preventDefault();jump.setPointerCapture(e.pointerId);lift()}
   jump.onlostpointercapture=release
-  wind.onpointerdown=gust
+  wind.onpointerdown=e=>{e.preventDefault();gust()}
   jump.onclick=e=>{if(!e.detail){lift();release()}}
   wind.onclick=e=>{if(!e.detail)gust()}
   function key(event){
@@ -132,7 +133,7 @@ export function makeRaceView({canvas,hud,notice,controls,scores}){
       own.event?.type==='bump'&&frame.elapsed-own.event.at<750?'ぶつかった！':'')
     if(phase!==frame.phase){
       notice.classList.toggle('race-award',finished)
-      if(frame.phase==='running')playEffect('quickCue')
+      if(frame.phase==='running')playEffect('go')
       if(finished){
         finishedAt=performance.now();tally=-1
         cumulative.querySelector('h3').textContent=frame.more?'ここまでの 総合順位':'グランプリ 総合順位'
@@ -151,7 +152,7 @@ export function makeRaceView({canvas,hud,notice,controls,scores}){
         tally=reveal
         const final=reveal===2
         const order=final?frame.results:[...frame.players].sort((a,b)=>a.rank-b.rank).map(p=>p.seat)
-        playEffect(final?'clear':reveal?'coin':'quickCue')
+        playEffect(final?'fanfare':reveal?'combo':'count')
         scores.replaceChildren(...order.map((seat,index)=>{
           const p=frame.players[seat],row=document.createElement('li')
           row.classList.toggle('winner',final&&index===0)
@@ -175,11 +176,14 @@ export function makeRaceView({canvas,hud,notice,controls,scores}){
     for(const p of frame.players){
       if(!p.event||heard.get(p.seat)===p.event.id)continue
       heard.set(p.seat,p.event.id)
-      if(p.event.type==='finish')playEffect('quickSlash')
-      if(p.seat===seat&&p.event.type==='food')playEffect('coin')
-      if(p.seat===seat&&p.event.type==='dash')playEffect('float')
-      if(p.seat===seat&&['bump','spin-hit'].includes(p.event.type))playEffect('hit')
-      if(p.seat===seat&&p.event.type==='balloon')playEffect('seed')
+      if(p.event.type==='finish'&&p.seat===seat)playEffect('fanfare')
+      if(p.seat===seat&&p.event.type==='food')playEffect(p.event.combo>=3?'combo':'eat')
+      if(p.seat===seat&&p.event.type==='dash')playEffect('dash')
+      if(p.seat===seat&&p.event.type==='bump')playEffect('bump')
+      if(p.seat===seat&&p.event.type==='spin-hit')playEffect('hurt')
+      if(p.seat===seat&&p.event.type==='fall')playEffect('fall')
+      if(p.seat===seat&&p.event.type==='tornado')playEffect('spin')
+      if(p.seat===seat&&p.event.type==='balloon')playEffect('balloon')
     }
     const now=performance.now()
     const amount=1-Math.exp(-Math.min(70,now-lastDraw)/46)

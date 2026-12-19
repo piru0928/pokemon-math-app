@@ -1,12 +1,12 @@
 import {gourmetStages} from './gourmet-stages.js?v=45'
 import {miniRecordLabel,recordMiniFrame} from './mini-records.js?v=43'
 import {createRace,nextGourmetRace,raceFrame,raceTitle,tickRace} from './gourmet-race.js?v=45'
-import {makeRaceView,raceControls} from './gourmet-view.js?v=45'
+import {makeRaceView,raceControls} from './gourmet-view.js?v=48'
 import {createMatch,difficulties,nextRound,press,quickFrame,tickMatch} from './quick-draw.js?v=36'
 import {makeQuickStage,quickPlayerName,quickRoundLabel,quickScores,quickSignal,quickStrike,quickTags} from './quick-stage.js?v=38'
 import {bomberFrame,bomberTitle,createBomber,pressBomber,tickBomber} from './bomber-rally.js?v=38'
-import {bomberButton,bomberCounter,bomberHud,bomberResult,bomberSound,bomberStatus} from './bomber-view.js?v=38'
-import {pauseMusic,playEffect,unlockSound} from './sound.js?v=34'
+import {bomberButton,bomberCounter,bomberHud,bomberResult,bomberSound,bomberStatus} from './bomber-view.js?v=48'
+import {pauseMusic,playEffect,playMiniMusic,unlockSound} from './sound.js?v=48'
 
 export function setupQuickMenu({room,showTitle,showGame,openRoom}){
   const $=id=>document.getElementById(id)
@@ -18,11 +18,12 @@ export function setupQuickMenu({room,showTitle,showGame,openRoom}){
   const raceInput=raceControls(raceUI,()=>{},true)
   const renderRace=makeRaceView({canvas:race.querySelector('canvas'),hud:race.querySelector('.race-hud'),
     notice:race.querySelector('.race-notice'),controls:raceUI,scores})
-  let active=false,variant='quick',match,lastPhase='',lastSignal='',lastSeats='',lastFrame
+  let active=false,variant='quick',match,lastPhase='',lastSignal='',lastSeats='',lastFrame,lastCountdown=-1,lastRaceEvent=0
   function humanSeats(){
     return [0,...room.seats().slice(0,Number(number.value)-1)]
   }
   function lobby(){
+    playMiniMusic('menu')
     for(const game of ['quick','bomber','gourmet'])$(game+'-best').textContent=miniRecordLabel(game)
     match=null;lastFrame=null;race.hidden=true;raceUI.hidden=true;raceInput.reset();game.hidden=true;menu.hidden=false;result.hidden=true
   }
@@ -51,6 +52,10 @@ export function setupQuickMenu({room,showTitle,showGame,openRoom}){
       $('quick-signal').textContent='かまえて…'
     }
     if(rules.open)rules.close()
+    lastCountdown=-1;lastRaceEvent=0
+    // Iaido (quick) keeps its original silent-tension presentation.
+    if(variant==='quick')pauseMusic();else playMiniMusic(variant)
+    playEffect('start')
     unlockSound()
   }
   function strikeNow(){
@@ -74,7 +79,7 @@ export function setupQuickMenu({room,showTitle,showGame,openRoom}){
   for(const [id,item] of Object.entries(difficulties))difficulty.add(new Option(item.label,id))
   difficulty.value='normal'
   $('open-quick').onclick=()=>{
-    active=true;pauseMusic();showGame();lobby()
+    active=true;showGame();lobby()
   }
   $('quick-leave').onclick=()=>{
     active=false;lobby();showTitle()
@@ -153,6 +158,10 @@ export function setupQuickMenu({room,showTitle,showGame,openRoom}){
         raceInput.state.jump=raceInput.state.tap=false
         lastFrame=raceFrame(match)
         renderRace(lastFrame,0)
+        if(lastFrame.phase==='countdown'&&lastFrame.countdown!==lastCountdown){
+          lastCountdown=lastFrame.countdown
+          if(lastCountdown>0)playEffect('count')
+        }
         if(lastFrame.phase==='finished'&&lastPhase!=='finished'){
           recordMiniFrame(lastFrame,0)
           result.hidden=false

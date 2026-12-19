@@ -1,6 +1,6 @@
 import {bomberDanger,bomberTiming} from './bomber-rally.js?v=38'
 import {quickPlayerName} from './quick-stage.js?v=38'
-import {playEffect} from './sound.js?v=34'
+import {playEffect} from './sound.js?v=48'
 
 export function bomberStatus(frame,seat){
   if(frame.phase==='finished')return '優勝！'
@@ -30,9 +30,9 @@ export function bomberButton(button,frame,seat,pending=false){
 }
 
 export function bomberSound(frame,previous){
-  if(frame.phase==='finished'&&previous?.phase!=='finished')playEffect('clear')
+  if(frame.phase==='finished'&&previous?.phase!=='finished')playEffect('fanfare')
   else if(frame.event&&frame.event.id!==previous?.event?.id){
-    const effect={just:'quickSlash',return:'quickCue',blast:'hit'}[frame.event.type]
+    const effect={just:'bomberJust',return:'bomberReturn',blast:'bomberBlast'}[frame.event.type]
     if(effect)playEffect(effect)
   }else if(frame.phase==='rally'&&bomberDanger(frame)>=2){
     const interval=bomberDanger(frame)===3?260:430

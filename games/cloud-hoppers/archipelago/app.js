@@ -1,11 +1,11 @@
 import {paintTitlePopo} from './title-popo.js?v=43'
-import {setupQuickMenu} from './quick-menu.js?v=45'
+import {setupQuickMenu} from './quick-menu.js?v=48'
 import {setupRoomMenu} from './room-menu.js?v=34'
 import {sceneFrame} from './room-scene.js?v=33'
 import {abilities, heroes, regions, stages, secretStages, currentZone} from './world.js?v=33'
 import {createRun, advance, setRemotePlayers, runSave, gatesOpen, courseGoal, canHelp, nearbySkillPost, residentAction, canMouthful, pickupDuration} from './engine.js?v=47'
 import {makeView} from './view.js?v=47'
-import {playMusic, pauseMusic, playEffect, soundEnabled, toggleSound, unlockSound, playTitleMusic, playDeparture, playMapMusic, playBossMusic, getVolume, setVolume} from './sound.js?v=34'
+import {playMusic, pauseMusic, playEffect, soundEnabled, toggleSound, unlockSound, playTitleMusic, playDeparture, playMapMusic, playBossMusic, getVolume, setVolume} from './sound.js?v=48'
 
 const $=id=>document.getElementById(id)
 const storageKey='popo-archipelago-v1'
@@ -37,7 +37,18 @@ function viewport(){
 viewport()
 addEventListener('resize',viewport)
 visualViewport?.addEventListener('resize',viewport)
-document.addEventListener('contextmenu',event=>{if(run)event.preventDefault()})
+document.addEventListener('contextmenu',event=>{if(!event.target.closest('input,textarea,select'))event.preventDefault()})
+// Block browser double-tap / pinch zoom and long-press callouts in game.
+document.addEventListener('gesturestart',event=>event.preventDefault(),{passive:false})
+document.addEventListener('dblclick',event=>event.preventDefault(),{passive:false})
+let lastSelectSound=0
+document.addEventListener('pointerdown',event=>{
+  const button=event.target.closest('button')
+  if(!button||button.disabled||button.closest('#pads,.race-controls')||button.id==='quick-strike')return
+  const now=performance.now()
+  if(now-lastSelectSound<70)return
+  lastSelectSound=now;unlockSound().then(()=>playEffect('select'))
+},{capture:true,passive:true})
 document.addEventListener('touchmove',event=>{
   if(run&&!run.pause&&event.cancelable)event.preventDefault()
 },{passive:false})
@@ -574,7 +585,7 @@ function resumeRun(){
 }
 
 function finish(){
-  run.pause=true;clearInput();pauseMusic();playEffect('clear')
+  run.pause=true;clearInput();pauseMusic();playEffect('fanfare')
   const {stage}=run
   const best=save.scores[stage.id]
   const newRecord=!best||run.time<best
