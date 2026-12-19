@@ -151,3 +151,19 @@
 .quick-page select{-webkit-user-select:auto;user-select:auto}
 .race-panel,.race-field,.quick-field,.race-controls,.race-controls button{touch-action:none}
 .race-controls button{-webkit-touch-callout:none}
+
+/* Mini-game select cards: colorful gradients for every game (Ver.51) */
+.quick-menu{gap:9px}
+.quick-menu h1{margin:clamp(6px,2.5dvh,22px) 0 2px}
+.quick-menu .mini-card{min-height:72px;border:2px solid #ffffffcc;box-shadow:0 5px 0 #0d2b3d8c,inset 0 1px 0 #ffffffb3}
+.quick-menu .mini-card:active{transform:translateY(2px);box-shadow:0 3px 0 #0d2b3d8c}
+.quick-menu #quick-select{background:linear-gradient(135deg,#ffe29a,#ffb3c7 60%,#ff8fab);color:#5a2438}
+.quick-menu #bomber-select{background:linear-gradient(135deg,#a8f0d1,#7fd8ff 65%,#6fb7ff);color:#14404a}
+.quick-menu #gourmet-select{background:linear-gradient(135deg,#fff0b3,#ffc98a 55%,#ff9e7a);color:#5a3410}
+.quick-menu #air-select{background:linear-gradient(135deg,#8fd8ff,#c3b2ff 55%,#ffd9ec);color:#27435c}
+.quick-menu #mikawa-select{background:linear-gradient(135deg,#cdeeb4,#8fe3c0 50%,#7fd8ff);color:#1e4630}
+.quick-menu .mini-card .mini-icon{background:#ffffff8c;box-shadow:inset 0 1px 0 #fff,0 2px 5px #00000022}
+.quick-menu .mini-card-copy strong{text-shadow:0 1px 0 #ffffff99}
+.quick-menu .mini-card-copy span{color:inherit;opacity:.82}
+.quick-menu .mini-card-copy small{color:inherit;opacity:.75}
+.quick-menu .mini-arrow{color:inherit;opacity:.7}
