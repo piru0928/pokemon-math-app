@@ -256,8 +256,23 @@ const effectVoices={
   change:t=>arp([72,79,84,91],t,.06,.09),
   rescue:t=>arp([72,76,79,84,88],t,.07,.09),
   save:t=>arp([76,84,88],t,.08,.07),
-  count:t=>marimba(sfx,79,t,.1,.3),
-  go:t=>{arp([72,76,79,84,88],t,.05,.1);flute(sfx,96,t,.5,.05)},
+  count:t=>{tone(sfx,86,t,.16,.11,'square');tone(sfx,86,t,.16,.05,'sine')},
+  go:t=>{
+    // starter pistol: sharp crack, body thump and a short echo tail
+    noise(sfx,t,.05,.34,'highpass',1800)
+    noise(sfx,t,.16,.3,'bandpass',950)
+    noise(sfx,t+.02,.34,.12,'lowpass',700)
+    sweep(66,40,t,.22,.16,'triangle')
+    noise(sfx,t+.19,.22,.05,'bandpass',1100)
+    noise(sfx,t+.38,.3,.028,'bandpass',900)
+    arp([79,84,88],t+.03,.05,.07)
+  },
+  shock:t=>{
+    for(let i=0;i<7;i++)noise(sfx,t+i*.085,.07,.1,'highpass',2600)
+    sweep(95,72,t,.55,.07,'sawtooth')
+    sweep(88,64,t+.12,.45,.05,'square')
+  },
+  crackle:t=>{noise(sfx,t,.05,.035,'highpass',3200);noise(sfx,t+.07,.04,.028,'highpass',3800)},
   fanfare:t=>{
     arp([72,76,79,84],t,.09,.1)
     arp([76,79,84,88],t+.36,.09,.1)

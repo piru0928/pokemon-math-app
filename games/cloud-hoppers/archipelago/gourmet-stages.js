@@ -46,6 +46,15 @@ export const gourmetStages=definitions.map((config,id)=>{
       food.push({id:food.length,z:start+z,x:center(start+z)+offset*side,type,y:type===2?40:type===3?16:0,taken:false})
     }
   }
-  return {...config,id,tiles,pads,obstacles,items:food,trackHeight:z=>
+  // Electric floor: replaces the old yellow/black striped warning strips.
+  // A live electric patch sits on the straight after each gap, covering one
+  // side of the road so the other side stays a safe lane. Touching it
+  // while grounded shocks you.
+  const shocks=tiles.filter(tile=>tile.type==='gap').map((gap,index)=>{
+    const side=index%2===0?1:-1
+    return {from:gap.to+72,to:gap.to+140,side,
+      lo:side>0?10:-config.width+8,hi:side>0?config.width-8:-10}
+  })
+  return {...config,id,tiles,pads,obstacles,items:food,shocks,trackHeight:z=>
     tiles.find(h=>h.type==='ledge'&&z>=h.from&&z<h.to)?.height??0}
 })

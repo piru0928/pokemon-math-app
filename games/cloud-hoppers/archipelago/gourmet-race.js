@@ -1,4 +1,4 @@
-import {gourmetStages} from './gourmet-stages.js?v=45'
+import {gourmetStages} from './gourmet-stages.js?v=49'
 export const raceTitle='きらめき グルメレース'
 export const spinCooldown=2000
 const comboWindow=2200
@@ -21,7 +21,7 @@ export function createRace({id,seats,difficulty,now,random=Math.random,stageId=0
     players:[0,1,2,3].map(seat=>({seat,human:seats.includes(seat),x:(seat-1.5)*42,z:0,
       peak:0,y:0,vy:0,food:0,dy:0,dx:0,hover:0,nextWind:0,windAt:null,event:null,combo:0,lastFood:-Infinity,balloon:false,tornadoUntil:0,hitAt:null,
       spinDashUntil:0,recoverUntil:0,affected:new Set(),
-      finishRank:null,time:null,bonus:0,fall:0,plan:null,obstacle:null,boostUntil:0,slowUntil:0,shoveX:0,shoveZ:0}))}
+      finishRank:null,time:null,bonus:0,fall:0,plan:null,obstacle:null,boostUntil:0,slowUntil:0,shockUntil:0,shockImmuneUntil:0,shoveX:0,shoveZ:0}))}
 }
 
 export function nextGourmetRace(race,now){
@@ -41,11 +41,15 @@ function botInput(race,p){
   const hazard=course.find(h=>h.type!=='lift'&&h.to>p.z&&h.from-p.z<108)
   if(hazard&&p.plan?.hazard!==hazard)p.plan={hazard,jump:random()<settings.jump,retry:race.elapsed+450+random()*420}
   const target=food.find(f=>!f.taken&&f.z>p.z&&f.z-p.z<110&&((f.id*17+p.seat*13)%100)/100<settings.food)
-  const preferred=target?.x??center(p.z+26)+(p.seat-1.5)*25
+  const shock=race.stage.shocks.find(s=>s.to>p.z&&s.from-p.z<195)
+  const onShockSide=shock&&(p.x-center(p.z))*shock.side>-6
+  const preferred=shock?center(p.z+30)-shock.side*race.stage.width*.34
+    :target?.x??center(p.z+26)+(p.seat-1.5)*25
   const obstacle=raceObstacles.find(o=>o.z>=p.z-12&&o.z-p.z<58&&Math.abs(o.x-p.x)<o.width+9)
   const seekCake=target?.type===2&&target.z-p.z<68
-  const holdJump=!!(obstacle||seekCake||hazard&&(p.plan.jump||race.elapsed>=p.plan.retry||p.fall>0)&&p.z>hazard.from-45)
-  return {x:clamp((preferred-p.x)/38,-1,1)*.75,z:1,holdJump,
+  const holdJump=!!(obstacle||seekCake||shock&&onShockSide&&p.z>shock.from-42||hazard&&(p.plan.jump||race.elapsed>=p.plan.retry||p.fall>0)&&p.z>hazard.from-45)
+  const steer=p.y>0?.2:shock?.88:.75
+  return {x:clamp((preferred-p.x)/38,-1,1)*steer,z:1,holdJump,
     jump:holdJump&&p.y===0,tap:!!target&&target.type!==3&&Math.hypot(target.x-p.x,target.z-p.z)<76}
 }
 function collect(race,p,item){
@@ -120,13 +124,15 @@ function advancePulls(race){
 
 function stepPlayer(race,p,input,dt){
   const {tiles:course,finish,width,center,trackHeight,pads:dashPads,obstacles:raceObstacles}=race.stage
-  const {x=0,z=0,holdJump=false,jump=false,tap=false}=input??{}
+  let {x=0,z=0,holdJump=false,jump=false,tap=false}=input??{}
   if(race.elapsed<p.recoverUntil)return
+  const shocked=race.elapsed<p.shockUntil
+  if(shocked){x=0;z=0;holdJump=false;jump=false;tap=false}
   const tornado=race.elapsed<p.tornadoUntil
   if(tap&&race.elapsed>=p.nextWind&&!tornado)spin(race,p,x,z)
   const powered=race.elapsed<p.tornadoUntil
   const dash=powered?1.8:race.elapsed<p.boostUntil?1.5:race.elapsed<p.spinDashUntil?1.16:1
-  const slow=!powered&&race.elapsed<p.slowUntil?.57:1
+  const slow=shocked?.1:!powered&&race.elapsed<p.slowUntil?.57:1
   const speed=(p.human?160:race.settings.speed)*1.5*dash*slow
   const norm=Math.max(1,Math.hypot(x,z))
   const previous=p.z
@@ -166,6 +172,18 @@ function stepPlayer(race,p,input,dt){
     event(race,p,'bump')
   }
   p.obstacle=obstacle
+  const shockZone=race.stage.shocks.find(s=>p.z>=s.from&&p.z<s.to)
+  if(!powered&&shockZone&&p.y<4&&race.elapsed>=p.shockImmuneUntil){
+    const offset=p.x-center(p.z)
+    if(offset>=shockZone.lo&&offset<=shockZone.hi){
+      p.shockUntil=race.elapsed+950
+      p.shockImmuneUntil=race.elapsed+2400
+      p.slowUntil=Math.max(p.slowUntil,race.elapsed+1500)
+      p.hitAt=race.elapsed;p.shoveX=0;p.shoveZ=-55
+      p.combo=0;p.lastFood=-Infinity
+      event(race,p,'shock')
+    }
+  }
   const pad=dashPads.find(pad=>Math.abs(pad.z-p.z)<18&&Math.abs(pad.x-p.x)<25)
   if(pad&&p.y<4&&z>.1&&p.dashPad!==pad){
     p.boostUntil=race.elapsed+1250
@@ -217,6 +235,6 @@ export function raceFrame(race){
     players:race.players.map(p=>({seat:p.seat,human:p.human,x:p.x,z:p.z,y:p.y,dx:p.dx,dy:p.dy,
       food:p.food,bonus:p.bonus,rank:order.indexOf(p)+1,boost:race.elapsed<p.boostUntil,windAt:p.windAt,
       cooldown:Math.max(0,p.nextWind-race.elapsed),balloon:p.balloon,tornado:race.elapsed<p.tornadoUntil,
-      hitAt:p.hitAt,recovery:Math.max(0,p.recoverUntil-race.elapsed),time:p.time,finishRank:p.finishRank,event:p.event})),
+      hitAt:p.hitAt,shock:Math.max(0,p.shockUntil-race.elapsed),recovery:Math.max(0,p.recoverUntil-race.elapsed),time:p.time,finishRank:p.finishRank,event:p.event})),
     food:race.food.filter(f=>!f.taken).map(f=>[f.id,f.x,f.z,f.attractY??null]),results:results.map(p=>p.seat)}
 }

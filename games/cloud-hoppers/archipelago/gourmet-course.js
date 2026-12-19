@@ -1,6 +1,6 @@
 import {drawHeroModel} from './actors.js?v=32'
 import {heroes} from './world.js?v=33'
-import {gourmetStages} from './gourmet-stages.js?v=45'
+import {gourmetStages} from './gourmet-stages.js?v=49'
 
 const terrainByStage=gourmetStages.map(stage=>{
   const gaps=stage.tiles.filter(tile=>tile.type==='gap')
@@ -108,9 +108,6 @@ export function makeGourmetCourse(canvas){
       if(gapFront||gapBack){
         const edge=gapFront?a:b,inside=edge+(gapFront?6:-6)
         polygon([p(edge,-halfWidth),p(edge,halfWidth),p(inside,halfWidth),p(inside,-halfWidth)],'#244d60')
-        for(let x=-halfWidth+6;x<halfWidth-12;x+=18)polygon([
-          p(edge,x),p(edge,x+8),p(inside,x+12),p(inside,x+4)
-        ],'#ffe299')
       }
     }
     for(const z of [0,finish]){
@@ -138,6 +135,42 @@ export function makeGourmetCourse(canvas){
       for(const dx of [-12,12]){
         polygon([p(dx-8,-6),p(dx,9),p(dx+8,-6),p(dx,-1)],'#e0ffd5')
       }
+    }
+    for(const zone of stage.shocks){
+      if(!visible(zone.from)&&!visible(zone.to))continue
+      const t=reduced?0:frame.elapsed/1000
+      const flicker=reduced?.75:.62+.38*Math.sin(t*23+zone.from)
+      // glowing electric plate on one side of the road
+      polygon([at(zone.from,zone.lo,1.5),at(zone.from,zone.hi,1.5),at(zone.to,zone.hi,1.5),at(zone.to,zone.lo,1.5)],
+        'rgba(24,52,110,'+(.82*flicker+.18)+')','#8fe8ff')
+      polygon([at(zone.from+4,zone.lo+4,1.8),at(zone.from+4,zone.hi-4,1.8),at(zone.to-4,zone.hi-4,1.8),at(zone.to-4,zone.lo+4,1.8)],
+        'rgba(64,150,255,'+(.30+.22*flicker)+')')
+      // crackling lightning arcs across the plate
+      ctx.save();ctx.lineJoin='round';ctx.lineCap='round'
+      for(let i=0;i<6;i++){
+        const seed=Math.floor(t*9)+i*17+Math.floor(zone.from)
+        const rnd=n=>{const v=Math.sin(seed*127.1+n*311.7)*43758.5453;return v-Math.floor(v)}
+        const z0=zone.from+6+rnd(1)*(zone.to-zone.from-12)
+        const x0=zone.lo+8+rnd(2)*(zone.hi-zone.lo-16)
+        ctx.strokeStyle=i%2?'rgba(190,245,255,.95)':'rgba(255,240,150,.95)'
+        ctx.lineWidth=1.6;ctx.shadowColor='#57c8ff';ctx.shadowBlur=7
+        ctx.beginPath()
+        let px=x0,pz=z0
+        const start=at(pz,px,3);ctx.moveTo(start.x,start.y)
+        for(let k=1;k<=4;k++){
+          px=Math.max(zone.lo+4,Math.min(zone.hi-4,px+(rnd(k+2)-.5)*34));pz+=(rnd(k+6)-.3)*20
+          const pt=at(pz,px,3+k*2.2);ctx.lineTo(pt.x,pt.y)
+        }
+        ctx.stroke()
+      }
+      ctx.restore()
+      // warning sign at the near edge: yellow triangle with a bolt
+      const sign=at(zone.from-4,(zone.lo+zone.hi)/2,26)
+      const ss=Math.max(.55,sign.s)
+      polygon([{x:sign.x,y:sign.y-17*ss},{x:sign.x-15*ss,y:sign.y+11*ss},{x:sign.x+15*ss,y:sign.y+11*ss}],'#ffd83d','#3a3a3a')
+      polygon([{x:sign.x+2*ss,y:sign.y-11*ss},{x:sign.x-4*ss,y:sign.y+1*ss},{x:sign.x,y:sign.y+1*ss},
+        {x:sign.x-2*ss,y:sign.y+9*ss},{x:sign.x+5*ss,y:sign.y-2*ss},{x:sign.x+1*ss,y:sign.y-2*ss}],'#222')
+      text('でんき！',sign.x,sign.y+24*ss,Math.max(10,13*ss),'#bff1ff')
     }
     for(const tile of course){
       if(tile.type!=='lift'||!visible(tile.from))continue
@@ -200,11 +233,30 @@ export function makeGourmetCourse(canvas){
         const hitAge=p.hitAt===null?Infinity:frame.elapsed-p.hitAt
         const angle=reduced?0:hitAge<500?hitAge*.038:windAge<360||p.tornado?windAge*.052:0
         const heading=Math.atan2(p.dx,p.dy||1)+angle
-        const model=(x,z,y)=>project(p.x+(x-p.x)*.7,p.z+(z-p.z)*.7,altitude+(y-altitude)*.7)
+        const jitter=p.shock>0&&!reduced?(Math.sin(frame.elapsed*.09+p.seat*7)*3.2):0
+        const model=(x,z,y)=>project(p.x+(x-p.x)*.7+jitter,p.z+(z-p.z)*.7,altitude+(y-altitude)*.7)
         drawHeroModel(ctx,model,{...p,hero:heroes[p.seat],dx:Math.sin(heading),dz:Math.cos(heading),
           grounded:p.y<2&&!p.recovery,floating:p.y>=2||!!p.recovery,running:Math.hypot(p.dx,p.dy)>.05,
           moveSpeed:p.boost||p.tornado?340:240,power:'breeze',flash:0},
           altitude,frame.elapsed/1000,p.seat,reduced,null,camera.yaw,pitch)
+        if(p.shock>0){
+          ctx.save();ctx.lineJoin='round';ctx.lineCap='round'
+          for(let i=0;i<5;i++){
+            const seed=Math.floor(frame.elapsed/70)+i*13+p.seat*31
+            const rnd=n=>{const v=Math.sin(seed*91.7+n*57.3)*24634.63;return v-Math.floor(v)}
+            const base=project(p.x+(rnd(1)-.5)*34,p.z+(rnd(2)-.5)*20,altitude+6+rnd(3)*40)
+            ctx.strokeStyle=i%2?'rgba(190,245,255,.95)':'rgba(255,240,150,.95)'
+            ctx.lineWidth=2;ctx.shadowColor='#57c8ff';ctx.shadowBlur=8
+            ctx.beginPath();ctx.moveTo(base.x,base.y)
+            ctx.lineTo(base.x+(rnd(4)-.5)*22,base.y-10-rnd(5)*12)
+            ctx.lineTo(base.x+(rnd(6)-.5)*16,base.y-4)
+            ctx.lineTo(base.x+(rnd(7)-.5)*24,base.y-20-rnd(8)*14)
+            ctx.stroke()
+          }
+          ctx.restore()
+          const labelAt=project(p.x,p.z,altitude+86)
+          text('ビリビリ！',labelAt.x,labelAt.y,Math.max(12,15*labelAt.s),'#ffe66e')
+        }
         if(p.boost||p.tornado){
           for(let i=0;i<5;i++){
             const tail=project(p.x+(i-2)*7,p.z-14-i*10,floor+6)

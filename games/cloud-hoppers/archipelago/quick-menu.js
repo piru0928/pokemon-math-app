@@ -1,12 +1,12 @@
-import {gourmetStages} from './gourmet-stages.js?v=45'
+import {gourmetStages} from './gourmet-stages.js?v=49'
 import {miniRecordLabel,recordMiniFrame} from './mini-records.js?v=43'
-import {createRace,nextGourmetRace,raceFrame,raceTitle,tickRace} from './gourmet-race.js?v=45'
-import {makeRaceView,raceControls} from './gourmet-view.js?v=48'
+import {createRace,nextGourmetRace,raceFrame,raceTitle,tickRace} from './gourmet-race.js?v=49'
+import {makeRaceView,raceControls} from './gourmet-view.js?v=49'
 import {createMatch,difficulties,nextRound,press,quickFrame,tickMatch} from './quick-draw.js?v=36'
 import {makeQuickStage,quickPlayerName,quickRoundLabel,quickScores,quickSignal,quickStrike,quickTags} from './quick-stage.js?v=38'
 import {bomberFrame,bomberTitle,createBomber,pressBomber,tickBomber} from './bomber-rally.js?v=38'
 import {bomberButton,bomberCounter,bomberHud,bomberResult,bomberSound,bomberStatus} from './bomber-view.js?v=48'
-import {pauseMusic,playEffect,playMiniMusic,unlockSound} from './sound.js?v=48'
+import {pauseMusic,playEffect,playMiniMusic,unlockSound} from './sound.js?v=49'
 
 export function setupQuickMenu({room,showTitle,showGame,openRoom}){
   const $=id=>document.getElementById(id)

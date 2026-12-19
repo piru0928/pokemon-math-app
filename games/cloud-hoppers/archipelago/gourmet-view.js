@@ -1,8 +1,8 @@
-import {spinCooldown} from './gourmet-race.js?v=45'
-import {gourmetStages} from './gourmet-stages.js?v=45'
-import {makeGourmetCourse} from './gourmet-course.js?v=45'
+import {spinCooldown} from './gourmet-race.js?v=49'
+import {gourmetStages} from './gourmet-stages.js?v=49'
+import {makeGourmetCourse} from './gourmet-course.js?v=49'
 import {makeQuickStage,quickPlayerName} from './quick-stage.js?v=38'
-import {playEffect} from './sound.js?v=48'
+import {playEffect} from './sound.js?v=49'
 
 export const raceIdle=()=>({x:0,z:0,holdJump:false,jump:false,tap:false})
 
@@ -97,7 +97,11 @@ export function makeRaceView({canvas,hud,notice,controls,scores}){
   const progress=progressBar(canvas.parentElement.querySelector('.race-progress-track'))
   const celebrate=makeQuickStage(canvas)
   const heard=new Map()
-  let token,phase,lastDraw=0,lastWind=null,finishedAt=0,tally=-1
+  const countdownEl=document.createElement('div')
+  countdownEl.className='race-countdown';countdownEl.hidden=true
+  countdownEl.setAttribute('aria-live','polite')
+  canvas.parentElement.append(countdownEl)
+  let token,phase,lastDraw=0,lastWind=null,finishedAt=0,tally=-1,lastCount=null,goUntil=0,lastCrackle=0
   const positions=new Map()
   const heading=canvas.closest(".race-panel").querySelector(".race-stage-name")
   const cumulative=canvas.closest(".race-panel").querySelector(".race-standings")
@@ -105,7 +109,7 @@ export function makeRaceView({canvas,hud,notice,controls,scores}){
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
   const setText=(node,value)=>{if(node.textContent!==value)node.textContent=value}
   return (frame,seat)=>{
-    if(token!==frame.token){token=frame.token;phase=null;heard.clear();positions.clear();lastWind=null}
+    if(token!==frame.token){token=frame.token;phase=null;heard.clear();positions.clear();lastWind=null;lastCount=null;goUntil=0}
     const stage=gourmetStages[frame.stageId]
     const {finish,limit:timeLimit}=stage
     setText(heading,(frame.grandPrix?(stage.id+1)+'/3 · ':'')+stage.name)
@@ -123,14 +127,35 @@ export function makeRaceView({canvas,hud,notice,controls,scores}){
     }
     setText(hud,finished?(frame.grandPrix?'累計 ':'総合 ') + ((frame.grandPrix?frame.standings:frame.results).indexOf(seat)+1)+'位 · '+frame.totals[seat]+'pt':own.rank+'位 · '+Math.floor(own.z/finish*100)+'% · '+own.food+'pt · あと'+Math.ceil((timeLimit-frame.elapsed)/1000)+'秒')
     const mostRecent=[...frame.players].filter(p=>p.finishRank!==null).sort((a,b)=>b.finishRank-a.finishRank)[0]
-    if(!finished)setText(notice,frame.phase==='countdown'?'スタートまで '+frame.countdown:
-      frame.elapsed<850?'スタート！':mostRecent?label(mostRecent)+' ゴール！ '+timeText(mostRecent.time)+' / ＋'+mostRecent.bonus+'pt':
+    if(!finished)setText(notice,frame.phase==='countdown'?'よーい…':
+      frame.elapsed<850?'スタート！':
+      own.shock>0?'ビリビリ！ しびれて うごけない！':mostRecent?label(mostRecent)+' ゴール！ '+timeText(mostRecent.time)+' / ＋'+mostRecent.bonus+'pt':
       own.event?.type==='fall'&&frame.elapsed-own.event.at<1300?'もう一度「ふわっ」で わたろう！':
       own.tornado?'スーパー竜巻！':
       own.event?.type==='spin-hit'&&frame.elapsed-own.event.at<900?(own.event.lost?'スピン！ −'+own.event.lost+'pt':'スピン！'):
       own.event?.type==='balloon'&&frame.elapsed-own.event.at<1100?'スーパー竜巻をゲット！':
       own.boost?'ダッシュ！':
       own.event?.type==='bump'&&frame.elapsed-own.event.at<750?'ぶつかった！':'')
+    if(frame.phase==='countdown'){
+      const value=String(Math.max(1,frame.countdown))
+      if(lastCount!==value){
+        lastCount=value;playEffect('count')
+        countdownEl.textContent=value
+        countdownEl.classList.remove('pop');void countdownEl.offsetWidth
+        countdownEl.classList.add('pop')
+      }
+      countdownEl.hidden=false
+    }else if(frame.phase==='running'&&frame.elapsed<1150){
+      if(lastCount!=='GO!'){
+        lastCount='GO!';countdownEl.textContent='GO!'
+        countdownEl.classList.remove('pop');void countdownEl.offsetWidth
+        countdownEl.classList.add('pop','go')
+      }
+      countdownEl.hidden=false
+    }else{
+      countdownEl.hidden=true;countdownEl.classList.remove('go')
+      if(frame.phase!=='countdown')lastCount=null
+    }
     if(phase!==frame.phase){
       notice.classList.toggle('race-award',finished)
       if(frame.phase==='running')playEffect('go')
@@ -184,6 +209,11 @@ export function makeRaceView({canvas,hud,notice,controls,scores}){
       if(p.seat===seat&&p.event.type==='fall')playEffect('fall')
       if(p.seat===seat&&p.event.type==='tornado')playEffect('spin')
       if(p.seat===seat&&p.event.type==='balloon')playEffect('balloon')
+      if(p.seat===seat&&p.event.type==='shock')playEffect('shock')
+    }
+    if(frame.phase==='running'&&own.shock===0){
+      const nearShock=stage.shocks.some(s=>own.z>s.from-230&&own.z<s.to&&own.y<30)
+      if(nearShock&&performance.now()-lastCrackle>650){lastCrackle=performance.now();playEffect('crackle')}
     }
     const now=performance.now()
     const amount=1-Math.exp(-Math.min(70,now-lastDraw)/46)

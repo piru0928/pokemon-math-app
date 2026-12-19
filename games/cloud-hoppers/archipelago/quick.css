@@ -80,6 +80,12 @@
 .race-field canvas{display:block;width:100%;height:100%}
 .race-notice{position:absolute;inset:8px 7px auto;text-align:center;pointer-events:none}
 .race-notice:empty{display:none}
+.race-countdown{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:3;font:900 clamp(4.5rem,26vw,8.5rem)/1 system-ui;color:#fff8df;-webkit-text-stroke:3px #17394d;text-shadow:0 5px 0 #17394d,0 10px 26px #0d2b3d99}
+.race-countdown[hidden]{display:none}
+.race-countdown.go{color:#ffe66e}
+.race-countdown.pop{animation:race-count-pop .62s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes race-count-pop{0%{transform:scale(2.1);opacity:0}35%{transform:scale(1);opacity:1}78%{transform:scale(.96);opacity:1}100%{transform:scale(.92);opacity:.92}}
+@media(prefers-reduced-motion:reduce){.race-countdown.pop{animation:none}}
 .race-controls{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;min-height:88px;padding-inline:4px}
 .race-controls button{touch-action:none;user-select:none;-webkit-user-select:none;min-height:52px;background:#ffe4a8;color:#244652;font-weight:800;padding:5px 10px}
 .race-controls .race-stick{width:82px;height:82px;display:grid;place-items:center;border-radius:50%;background:#24566c;color:#e1fff4;border:2px solid #8fcfc7}
