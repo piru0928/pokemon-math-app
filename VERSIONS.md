@@ -9,7 +9,7 @@
 | とびだせ しんじゅのうみ | β1.8 | games/pearl-sea-sim/ |
 | はためけ！世界のこっき | β1.8 | games/hatameke-kokki/ |
 | でんき設計ラボ | β1.0 | simulator/ |
-| かんじチェック | β1.0 | kanji-check/ |
+| かんじチェック | β1.1 | kanji-check/ |
 | あつまれ！クラフトの森 | β0.1.29 | games/craft/preview/29/ |
 | サイト全体 | Ver 2.5.0 | index.html |
 
