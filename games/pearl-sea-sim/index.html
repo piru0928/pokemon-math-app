@@ -12,22 +12,28 @@ body{background:#04121d;color:#e8f2f5;font-family:"Hiragino Kaku Gothic ProN","N
 user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;
 max-width:520px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;
 background:linear-gradient(#07283c,#04121d 55%)}
-header{flex:none;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 14px 3px}
-h1{font-size:16px;margin:0;letter-spacing:.06em;font-weight:700;white-space:nowrap}
-h1 small{display:block;font-size:9px;color:#9fc6d4;letter-spacing:.2em;margin-top:1px;font-weight:400}
-#clock{text-align:right;font-size:11px;color:#cfe6ee;line-height:1.35;white-space:nowrap}
-#clock b{font-size:14px;color:#fff}
+header{flex:none;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 12px 3px;min-width:0}
+h1{font-size:clamp(13px,4.3vw,16px);margin:0;letter-spacing:.04em;font-weight:700;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
+h1 small{display:block;font-size:8px;color:#9fc6d4;letter-spacing:.13em;margin-top:1px;font-weight:400;overflow:hidden;text-overflow:ellipsis}
+#clock{flex:none;text-align:right;font-size:11px;color:#cfe6ee;line-height:1.35;white-space:nowrap}
+#clock b{font-size:13px;color:#fff}
 #hud{flex:none;display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:6px;padding:3px 12px}
 .hud{background:rgba(10,44,62,.72);border:1px solid rgba(140,200,220,.22);border-radius:10px;padding:4px 9px 5px}
 .hud span{display:block;font-size:9.5px;color:#93bccb;letter-spacing:.12em}
 .hud b{font-size:15px}
 .hud i{font-style:normal;font-size:11px;color:#ffd98a}
-#objective{flex:none;margin:5px 12px 0;padding:6px 11px;border-left:3px solid #e8c877;
-background:rgba(232,200,119,.09);font-size:12.5px;border-radius:0 10px 10px 0;
-height:40px;display:flex;align-items:center;line-height:1.35;font-size:12px}
-main{flex:1;min-height:0;padding:7px 12px 6px}
+#todo{flex:none;margin:5px 12px 0;padding:5px 8px 5px 10px;border-left:3px solid #e8c877;
+background:rgba(232,200,119,.09);border-radius:0 10px 10px 0;display:flex;align-items:center;gap:6px;min-height:38px}
+#todo .todoLabel{flex:none;font-size:10px;font-weight:700;color:#f2d894;letter-spacing:.08em;line-height:1.3;text-align:center}
+#todoList{flex:1;min-width:0;display:flex;gap:5px;overflow-x:auto;scrollbar-width:none}
+#todoList::-webkit-scrollbar{display:none}
+#todoList button{flex:none;padding:6px 9px;font-size:11.5px;border-radius:20px;background:rgba(255,255,255,.08);
+border-color:rgba(232,200,119,.45);white-space:nowrap}
+#todoList button.urgent{background:rgba(184,58,46,.35);border-color:#e87a5a;color:#ffe2d6}
+#todoList button.good{background:rgba(29,111,142,.6);border-color:#7fd4ef}
+main{flex:1;min-height:0;padding:7px 12px 6px;overflow:hidden}
 .panel{display:none;height:100%}
-.panel.active{display:flex;flex-direction:column;min-height:0}
+.panel.active{display:flex;flex-direction:column;min-height:0;overflow:hidden}
 button{font:inherit;color:inherit;background:rgba(16,62,86,.9);border:1px solid rgba(150,210,230,.35);
 border-radius:10px;padding:9px 12px;font-size:13px;cursor:pointer;touch-action:manipulation}
 button:active{transform:translateY(1px)}
@@ -36,7 +42,7 @@ button.primary{background:linear-gradient(#c39a45,#8f6a24);border-color:#e8c877;
 button.ghost{background:rgba(255,255,255,.06)}
 button.on{background:#1d6f8e;border-color:#7fd4ef;color:#fff}
 /* sea screen */
-#sceneWrap{position:relative;flex:1;min-height:230px;border-radius:16px;overflow:hidden;
+#sceneWrap{position:relative;flex:1;min-height:110px;border-radius:16px;overflow:hidden;
 border:1px solid rgba(150,210,230,.3);box-shadow:0 10px 30px rgba(0,0,0,.5);background:#0a3d5c}
 #scene{display:block;width:100%;height:100%;touch-action:none}
 #envBar{position:absolute;left:0;right:0;bottom:0;display:flex;gap:10px;padding:14px 10px 6px;font-size:11px;
@@ -90,14 +96,18 @@ nav{flex:none;display:grid;grid-template-columns:repeat(4,1fr);background:rgba(4
 border-top:1px solid rgba(140,200,220,.25);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
 nav button{background:none;border:none;font-size:12.5px;color:#93bccb;padding:9px 2px;border-radius:9px}
 nav button.on{color:#fff;background:rgba(29,111,142,.55);font-weight:700}
-.modal{position:fixed;inset:0;background:rgba(2,10,16,.8);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
+.modal{position:fixed;inset:0;background:rgba(2,10,16,.8);display:none;align-items:center;justify-content:center;z-index:20;padding:10px}
 .modal.open{display:flex}
 .sheet{background:linear-gradient(#0b3249,#06202f);border:1px solid rgba(150,210,230,.4);border-radius:18px;
-padding:16px;width:min(430px,100%);max-height:92dvh;overflow-y:auto;scrollbar-width:none;
+padding:13px 14px;width:min(430px,100%);max-height:calc(100dvh - 20px);overflow:hidden;
+display:flex;flex-direction:column;
 box-shadow:0 24px 60px rgba(0,0,0,.6)}
 .sheet::-webkit-scrollbar{display:none}
 .sheet h2{margin:0 0 8px;font-size:17px}
-.sheet canvas{display:block;margin:4px auto;border-radius:12px;max-width:100%}
+.sheet canvas{display:block;margin:2px auto;border-radius:12px;max-width:100%;width:auto;height:auto;max-height:34dvh;flex:none}
+.sheet .row{flex:none}
+.sheet table{flex:none}
+.sheet p,.sheet label{flex:none}
 .big{font-size:22px;font-weight:700;color:#f2d894}
 .ver-notes{flex:none;font-size:11px;opacity:.85;text-align:center;margin:8px auto 0;max-width:92%}
 .ver-notes summary{cursor:pointer;font-weight:700}
@@ -106,6 +116,38 @@ box-shadow:0 24px 60px rgba(0,0,0,.6)}
 border:1px solid #e8c877;color:#fff3d6;padding:10px 18px;border-radius:30px;font-size:13px;z-index:30;
 transition:transform .35s;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
 .toast.show{transform:translateX(-50%) translateY(0)}
+/* graphs */
+.chartWrap{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center}
+.chart{width:100%;height:auto;max-height:46dvh;display:block}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:#c4dde7;margin-top:4px}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:4px}
+.cmpRow{display:grid;grid-template-columns:52px 1fr 74px;gap:7px;align-items:center;font-size:11.5px;margin-top:7px}
+.cmpRow .bar{margin:0}
+.seg.small button{padding:6px 2px;font-size:11.5px}
+.chartWrap+.chartWrap .chart,.chartWrap .chart{max-height:34dvh}
+/* short screens (browser chrome visible) */
+@media (max-height:740px){
+header{padding:4px 12px 1px}h1 small{display:none}
+.hud{padding:2px 8px 3px}.hud b{font-size:13.5px}
+#todo{min-height:33px;margin-top:4px;padding:3px 7px 3px 9px}
+main{padding:5px 10px 4px}
+.card{padding:8px 10px}.card+.card{margin-top:6px}.card h3{font-size:13px;margin-bottom:3px}
+.meta{font-size:11.5px;line-height:1.5}
+label{margin-top:4px;font-size:11px}
+.seg{margin:4px 0}.seg button{padding:6px 2px;font-size:12px}
+.sitePick{margin:4px 0}.sitePick button{padding:6px 4px;font-size:11.5px}
+.sitePick button small{font-size:9.5px}
+.row{margin-top:6px}.row button{padding:8px 4px}
+#timeCtl{padding-top:5px}#timeCtl button{padding:6px 2px}
+#lotChips{padding-top:5px}#lotDetail{margin-top:5px}
+.spark{height:38px}
+td,th{padding:3.5px 4px}
+nav{padding:4px 8px calc(4px + env(safe-area-inset-bottom))}nav button{padding:7px 2px}
+.hideShort{display:none}
+.sheet h2{font-size:15.5px;margin-bottom:4px}
+.sheet canvas{max-height:27dvh}
+.big{font-size:19px}
+}
 </style>
 </head>
 <body>
@@ -118,7 +160,7 @@ transition:transform .35s;white-space:nowrap;max-width:94vw;overflow:hidden;text
 <div class="hud"><span>真珠相場</span><b id="priceIdx">100</b> <i id="priceTrend"></i></div>
 <div class="hud"><span>養殖ロット</span><b id="lotCount">0</b> <i id="capTxt"></i></div>
 </div>
-<div id="objective">まずは稚貝を仕入れて、養殖を始めよう。</div>
+<div id="todo"><span class="todoLabel">今やる<br>こと</span><div id="todoList"></div></div>
 <main>
 <section class="panel active" id="panel-sea">
 <div id="sceneWrap"><canvas id="scene"></canvas>
@@ -170,21 +212,46 @@ let S;
 function fresh(){
 return {v:1,money:800000,day:0,speed:1,capacity:3,workers:1,
 price:100,priceHist:[100],moneyHist:[800000],
-lots:[],inventory:[],orders:[],log:[],nextId:1,soldTotal:0,harvests:0,bestGrade:null};
+lots:[],inventory:[],orders:[],log:[],nextId:1,soldTotal:0,harvests:0,bestGrade:null,hist:[]};
 }
 try{S=JSON.parse(localStorage.getItem("pearl-sea-sim-v1"))||fresh()}catch(e){S=fresh()}
 if(!S.lots)S=fresh();
+if(!Array.isArray(S.hist))S.hist=[];
 function save(){try{localStorage.setItem("pearl-sea-sim-v1",JSON.stringify(S))}catch(e){}}
 function dateOf(day){const m=[31,30,31,30,31,31,30,31,30,31,31,28];let d=day%365,mo=3;
 while(d>=m[mo]){d-=m[mo];mo=(mo+1)%12}return{year:Math.floor(day/365)+1,month:mo+1,date:d+1}}
 function seasonOf(m){return m>=3&&m<=5?"春":m>=6&&m<=8?"夏":m>=9&&m<=11?"秋":"冬"}
-function tempOf(){const m=dateOf(S.day).month;const base=[11,11.5,14,17,20,23,26,27,25,22,18,14][m-1];return base+Math.sin(S.day*.7)*.6}
-function planktonOf(){const t=tempOf();return clamp(.45+Math.sin(S.day/23)*.3+(t>20&&t<27?.25:0),.1,1.2)}
+function tempAt(day){const m=dateOf(day).month;const base=[11,11.5,14,17,20,23,26,27,25,22,18,14][m-1];return base+Math.sin(day*.7)*.6}
+function plankAt(day){const t=tempAt(day);return clamp(.45+Math.sin(day/23)*.3+(t>20&&t<27?.25:0),.1,1.2)}
+function tempOf(){return tempAt(S.day)}
+function planktonOf(){return plankAt(S.day)}
+function histSnapshot(){
+const a=activeLots();
+const init=a.reduce((x,l)=>x+(l.initCount||l.count),0);
+const imp=a.filter(l=>l.implanted);
+return{d:S.day,temp:+tempOf().toFixed(1),plank:+planktonOf().toFixed(2),money:Math.round(S.money),
+price:+S.price.toFixed(1),
+health:a.length?+(a.reduce((x,l)=>x+l.health,0)/a.length*100).toFixed(0):null,
+foul:a.length?+(a.reduce((x,l)=>x+l.fouling,0)/a.length*100).toFixed(0):null,
+surv:init?+(a.reduce((x,l)=>x+l.count,0)/init*100).toFixed(1):null,
+dia:imp.length?+(imp.reduce((x,l)=>x+estDia(l),0)/imp.length).toFixed(1):null};
+}
+function estDia(l){return l.nucleus+(l.postAge/30)*1.05*SITES[l.site].growth}
+function seedHist(){
+if(S.hist.length)return;
+const n=Math.min(60,S.day);
+for(let i=n;i>=1;i--){const d=S.day-i;
+S.hist.push({d,temp:+tempAt(d).toFixed(1),plank:+plankAt(d).toFixed(2),
+money:S.moneyHist[Math.max(0,S.moneyHist.length-1-Math.floor(i/3))]??S.money,
+price:S.priceHist[Math.max(0,S.priceHist.length-1-Math.floor(i/3))]??S.price,
+health:null,foul:null,surv:null,dia:null});}
+S.hist.push(histSnapshot());
+}
 function log(msg){S.log.unshift(`${msg}`);S.log=S.log.slice(0,40)}
 let toastTimer;
 function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2600)}
 /* ui-only state (not saved) */
-let curTab="sea",selLotId=null,buyCount=1000,buySite="bay";
+let curTab="sea",selLotId=null,buyCount=1000,buySite="bay",recView="graph",graphKind="env";
 function activeLots(){return S.lots.filter(l=>!l.harvested)}
 function selLot(){const a=activeLots();return a.find(l=>l.id===selLotId)||a[0]||null}
 
@@ -239,6 +306,7 @@ if(l.implanted&&l.postAge>45)l.quality=clamp((l.quality||.6)+growth*.004*(l.heal
 }
 S.money-=cost;
 if(S.money<0){S.money=0;log("資金が底をついた。真珠を売って立て直そう。")}
+S.hist.push(histSnapshot());S.hist=S.hist.slice(-240);
 }
 function buyLot(count,site){
 const cost=count*120;
@@ -246,7 +314,7 @@ if(S.money<cost)return toast("資金が足りない");
 if(activeLots().length>=S.capacity)return toast("筏の空きがない。設備を増設しよう");
 S.money-=cost;
 const l={id:S.nextId++,name:"ロット"+(S.nextId-1),count,site,age:0,postAge:0,implanted:false,
-nucleus:0,health:rand(.85,.97),fouling:rand(.02,.1),quality:.6,harvested:false,bornDay:S.day};
+nucleus:0,health:rand(.85,.97),fouling:rand(.02,.1),quality:.6,harvested:false,bornDay:S.day,initCount:count};
 S.lots.push(l);selLotId=l.id;
 log(`${SITES[site].name}に稚貝${count}個を入れた（${yen(cost)}）。`);
 save();render();toast("稚貝を海に入れた");return true;
@@ -857,7 +925,7 @@ function closeModal(){$("#modal").classList.remove("open")}
 $("#modal").addEventListener("click",e=>{if(e.target.id==="modal")closeModal()});
 function showImplant(l,mm,lost){
 openModal(`<h2>挿核完了 — ${l.name}</h2>
-<canvas id="mCv" width="380" height="300"></canvas>
+<canvas id="mCv" width="380" height="250"></canvas>
 <p class="meta">直径${mm}mmの核を入れ、養生に入った。術後の脱落は${lost}個。残り${l.count.toLocaleString()}個。<br>
 核が大きいほど真珠は大きくなるが、脱落と変形のリスクも上がる。ここから約45日以上育てると浜揚げできる。長く育てるほど真珠層が厚くなり、光沢と等級が上がる。</p>
 <div class="row"><button class="primary" onclick="closeModal()">海へ戻す</button></div>`);
@@ -867,7 +935,7 @@ function showHarvest(l,dist,size){
 const best=dist.findIndex(q=>q>0);
 const total=dist.reduce((a,b)=>a+b,0);
 openModal(`<h2>浜揚げ — 選別結果</h2>
-<canvas id="mCv" width="380" height="320"></canvas>
+<canvas id="mCv" width="380" height="235"></canvas>
 <p style="text-align:center;margin:4px 0"><span class="big">${GRADES[best].name}</span> <span class="meta">平均 ${size.toFixed(1)}mm ・ ${GRADES[best].color}</span></p>
 <table><tr><th>等級</th><th>粒数</th><th>割合</th></tr>
 ${dist.map((q,g)=>`<tr><td>${GRADES[g].name}</td><td>${q.toLocaleString()}粒</td><td>${total?Math.round(q/total*100):0}%</td></tr>`).join("")}
@@ -880,7 +948,7 @@ drawHarvestArt($("#mCv"),size,best,dist);
 function implantDialog(id){
 const l=S.lots.find(x=>x.id===id);if(!l)return;
 openModal(`<h2>挿核 — ${l.name}</h2>
-<canvas id="mCv" width="380" height="230"></canvas>
+<canvas id="mCv" width="380" height="185"></canvas>
 <p class="meta">貝の健康 ${Math.round(l.health*100)}% ・ ${l.count.toLocaleString()}個。核の大きさを選ぼう。</p>
 <label>核の直径：<b id="mmTxt">7.0mm</b></label>
 <input type="range" id="mm" min="5" max="9.5" step="0.5" value="7">
@@ -903,18 +971,38 @@ openModal(`<h2>漁場を移す — ${l.name}</h2>
 }
 
 /* ---------- render (one screen per tab, no page scroll) ---------- */
-function objective(){
-const active=activeLots();
-if(!active.length&&!S.inventory.length)return"まずは稚貝を仕入れて、養殖を始めよう。「仕入・設備」から。";
-const ready=active.find(l=>lotStage(l)==="浜揚げ可");
-if(ready)return`${ready.name}が浜揚げできる。長く育てるほど等級は上がるが、台風・赤潮のリスクも続く。`;
-const imp=active.find(l=>lotStage(l)==="挿核可");
-if(imp)return`${imp.name}が挿核できる大きさになった。核の大きさが将来の真珠を決める。`;
-const dirty=active.find(l=>l.fouling>.55);
-if(dirty)return`${dirty.name}の網が汚れている。掃除しないと健康と光沢が落ちる。`;
-if(S.inventory.length)return"真珠の在庫がある。相場の推移と注文を見て売り時を決めよう。";
-if(active.length)return"貝が育っている。水温・プランクトン・汚れを見ながら管理しよう。";
-return"次のロットを仕入れて、回転を続けよう。";
+function todos(){
+const a=activeLots(),out=[];
+const invQty=S.inventory.reduce((x,p)=>x+p.qty,0);
+const daily=600+S.workers*900+a.reduce((x,l)=>x+l.count*.55,0);
+if(S.money<daily*10)out.push({p:1,cls:"urgent",txt:invQty?"⚠ 資金が心もとない。在庫を売ろう":"⚠ 資金が心もとない",
+tab:invQty?"market":"record"});
+for(const o of S.orders){const dl=o.deadline-S.day;const p=S.inventory.find(x=>x.grade===o.grade);
+if(p&&p.qty>=o.qty)out.push({p:dl<=10?1:3,cls:dl<=10?"urgent":"good",
+txt:`📦 ${GRADES[o.grade].name}の注文を納品できる（期限${dl}日）`,tab:"market"});
+else if(dl<=7)out.push({p:2,cls:"urgent",txt:`📦 注文期限まで${dl}日（${GRADES[o.grade].name}${o.qty}粒）`,tab:"market"});}
+for(const l of a){const st=lotStage(l);
+if(st==="浜揚げ可")out.push({p:2,cls:"good",txt:`✨ ${l.name}は浜揚げできる`,tab:"sea",lot:l.id});
+if(st==="挿核可")out.push({p:2,cls:"good",txt:`🐚 ${l.name}に挿核できる`,tab:"sea",lot:l.id});
+if(l.fouling>.55)out.push({p:l.fouling>.75?1:3,cls:l.fouling>.75?"urgent":"",
+txt:`🧹 ${l.name}の網掃除（汚れ${Math.round(l.fouling*100)}%）`,tab:"sea",lot:l.id});
+if(l.health<.55)out.push({p:2,cls:"urgent",txt:`💧 ${l.name}の健康が低い（${Math.round(l.health*100)}%）`,tab:"sea",lot:l.id});
+if(l.implanted&&l.postAge>80)out.push({p:4,txt:`⏳ ${l.name}は長期育成中。災害リスクと相談`,tab:"sea",lot:l.id});}
+if(invQty&&S.price>=128)out.push({p:3,cls:"good",txt:`💰 相場が高い（${Math.round(S.price)}）。売却検討`,tab:"market"});
+else if(invQty&&S.price>=112)out.push({p:5,txt:`💰 在庫${invQty.toLocaleString()}粒。相場${Math.round(S.price)}で売り時確認`,tab:"market"});
+const m=dateOf(S.day).month;
+if(m>=7&&m<=10&&a.some(l=>l.site==="off"))out.push({p:4,txt:"🌀 台風シーズン。沖合ロットの移動を検討",tab:"sea"});
+if(tempOf()>25&&a.length)out.push({p:4,txt:"🌡 高水温で赤潮注意。汚れを溜めない",tab:"sea"});
+if(!a.length&&!invQty)out.push({p:2,cls:"good",txt:"🐚 まずは稚貝を仕入れよう",tab:"buy"});
+else if(a.length<S.capacity&&S.money>300000)out.push({p:6,txt:"🐚 筏に空きあり。次のロット仕入れ検討",tab:"buy"});
+if(a.length>=S.capacity&&S.money>400000)out.push({p:6,txt:"⚓ 筏が満杯。増設で規模拡大できる",tab:"buy"});
+out.sort((x,y)=>x.p-y.p);
+if(!out.length)out.push({p:9,txt:"🌊 順調。時間を進めて貝を育てよう",tab:"sea"});
+return out.slice(0,4);
+}
+function renderTodos(){
+$("#todoList").innerHTML=todos().map((t,i)=>
+`<button class="${t.cls||""}" onclick="goTodo(${i})">${t.txt}</button>`).join("");
 }
 function sparkline(data,color){
 const min=Math.min(...data),max=Math.max(...data),rg=(max-min)||1;
@@ -924,6 +1012,65 @@ return`<svg class="spark" viewBox="0 0 100 58" preserveAspectRatio="none">
 <polygon points="0,58 ${pts} 100,58" fill="${color}" opacity=".14"/>
 <polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2" vector-effect="non-scaling-stroke"/>
 <circle cx="${last[0]}" cy="${last[1]}" r="2.2" fill="${color}"/></svg>`;
+}
+function lineChart(series,unit){
+const W=340,H=170,padL=34,padR=8,padT=10,padB=20;
+let vals=[];series.forEach(sr=>sr.data.forEach(v=>{if(v!=null)vals.push(v)}));
+if(!vals.length)return`<div class="empty">まだ記録がない。日が進むとグラフになる。</div>`;
+let min=Math.min(...vals),max=Math.max(...vals);
+if(max-min<1e-6){max+=1;min-=1}
+const rg=max-min;min-=rg*.12;max+=rg*.12;
+const n=Math.max(...series.map(sr=>sr.data.length));
+const X=i=>padL+(n<=1?.5:i/(n-1))*(W-padL-padR);
+const Y=v=>padT+(1-(v-min)/(max-min))*(H-padT-padB);
+let g="";
+for(let i=0;i<=3;i++){const v=min+(max-min)*i/3,y=Y(v);
+g+=`<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="rgba(255,255,255,.1)"/>
+<text x="${padL-4}" y="${y+3}" fill="#93bccb" font-size="9" text-anchor="end">${unit==="yen"?"¥"+Math.round(v/1000)+"k":v.toFixed(Math.abs(v)<10?1:0)}</text>`}
+series.forEach(sr=>{
+const pts=sr.data.map((v,i)=>v==null?null:`${X(i).toFixed(1)},${Y(v).toFixed(1)}`).filter(Boolean);
+if(pts.length>1)g+=`<polyline points="${pts.join(" ")}" fill="none" stroke="${sr.color}" stroke-width="2.2" stroke-linejoin="round"/>`;
+if(pts.length){const last=pts[pts.length-1].split(",");
+g+=`<circle cx="${last[0]}" cy="${last[1]}" r="3" fill="${sr.color}"/>`}});
+const first=S.hist[0],lastH=S.hist[S.hist.length-1];
+const fmtD=d=>{const x=dateOf(d);return`${x.month}/${x.date}`};
+g+=`<text x="${padL}" y="${H-5}" fill="#93bccb" font-size="9">${first?fmtD(first.d):""}</text>
+<text x="${W-padR}" y="${H-5}" fill="#93bccb" font-size="9" text-anchor="end">${lastH?fmtD(lastH.d):""}</text>`;
+const legend=series.map(sr=>{const v=[...sr.data].reverse().find(x=>x!=null);
+return`<span><i style="background:${sr.color}"></i>${sr.label} <b>${v==null?"—":sr.fmt?sr.fmt(v):v}</b></span>`}).join("");
+return`<div class="chartWrap"><svg class="chart" viewBox="0 0 ${W} ${H}">${g}</svg>
+<div class="legend">${legend}</div></div>`;
+}
+function graphHTML(){
+const h=S.hist;
+if(graphKind==="env")return lineChart([
+{label:"水温℃",color:"#e87a5a",data:h.map(x=>x.temp),fmt:v=>v.toFixed(1)+"℃"},
+{label:"プランクトン×20",color:"#7fe0c3",data:h.map(x=>x.plank*20),fmt:v=>(v/20).toFixed(2)}]);
+if(graphKind==="shell")return lineChart([
+{label:"健康%",color:"#7fe0c3",data:h.map(x=>x.health),fmt:v=>Math.round(v)+"%"},
+{label:"汚れ%",color:"#e8c877",data:h.map(x=>x.foul),fmt:v=>Math.round(v)+"%"},
+{label:"生存率%",color:"#7fd4ef",data:h.map(x=>x.surv),fmt:v=>v.toFixed(1)+"%"}]);
+if(graphKind==="money")return lineChart([
+{label:"資金",color:"#7fe0c3",data:h.map(x=>x.money),fmt:v=>yen(v)}],"yen")
++lineChart([{label:"真珠相場",color:"#e8c877",data:h.map(x=>x.price),fmt:v=>Math.round(v)}]);
+if(graphKind==="dia"){
+const a=activeLots().filter(l=>l.implanted);
+const chart=lineChart([{label:"平均真珠径mm",color:"#f3c6d8",data:h.map(x=>x.dia),fmt:v=>v.toFixed(1)+"mm"}]);
+const rows=a.length?a.map(l=>{const d=estDia(l);
+return`<div class="cmpRow"><span>${l.name}</span><div class="bar"><i style="width:${clamp(d/11*100,0,100)}%"></i></div><span>${d.toFixed(1)}mm・核${l.nucleus}</span></div>`}).join("")
+:`<div class="meta">挿核済みロットがない。</div>`;
+return chart+rows;}
+/* site comparison */
+const a=activeLots();
+return Object.entries(SITES).map(([k,v])=>{
+const lots=a.filter(l=>l.site===k);
+const avg=f=>lots.length?Math.round(lots.reduce((x,l)=>x+f(l),0)/lots.length*100):null;
+return`<div class="cmpRow"><span>${v.name.replace("漁場","")}</span>
+<div class="bar"><i style="width:${v.growth/1.3*100}%"></i></div>
+<span>成長×${v.growth}</span></div>
+<div class="meta" style="margin-left:59px">リスク${"●".repeat(Math.round(v.risk*3))}${"○".repeat(3-Math.round(v.risk*3))}
+・ロット${lots.length}・健康${avg(l=>l.health)??"—"}%・汚れ${avg(l=>l.fouling)??"—"}%</div>`}).join("")
++`<p class="meta" style="margin-top:8px">沖合は成長が速いが台風・赤潮に弱い。外海は光沢が出やすく、内湾は安全だがゆっくり。</p>`;
 }
 function renderSea(){
 const active=activeLots(),sel=selLot();
@@ -971,7 +1118,7 @@ $("#panel-buy").innerHTML=`
 <div class="row"><button onclick="expandRaft()">筏を増設 ¥180,000</button>
 <button onclick="hire()">作業員を雇う</button></div>
 <p class="meta">維持費は毎日、資金から引かれる。貝の管理費（1個あたり）も別途かかる。</p></div>
-<div class="card"><div class="meta">水温13〜28℃でよく育ち、プランクトンが多いほど成長する。網の汚れは健康と光沢を落とす。台風・赤潮の被害は漁場で変わる。</div></div>`;
+<div class="card hideShort"><div class="meta">水温13〜28℃でよく育ち、プランクトンが多いほど成長する。網の汚れは健康と光沢を落とす。台風・赤潮の被害は漁場で変わる。</div></div>`;
 }
 function renderMarket(){
 const invValue=S.inventory.reduce((a,p)=>a+pearlPrice(p)*p.qty,0);
@@ -993,18 +1140,30 @@ return`<div class="meta" style="display:flex;align-items:center;gap:6px;margin-t
 :`<div class="meta">今は注文がない。等級の高い真珠ほど高値の注文が来る。</div>`}</div>`;
 }
 function renderRecord(){
+const kinds=[["env","環境"],["shell","貝の状態"],["dia","真珠径"],["site","漁場比較"],["money","経営"]];
 $("#panel-record").innerHTML=`
-<div class="card"><h3>資金の推移</h3>${sparkline(S.moneyHist,"#7fe0c3")}
+<div class="seg small" style="flex:none;margin:0 0 6px">
+<button class="${recView==="graph"?"on":""}" onclick="setRecView('graph')">📈 グラフ</button>
+<button class="${recView==="log"?"on":""}" onclick="setRecView('log')">📒 記録・成績</button></div>
+${recView==="graph"?`
+<div class="seg small" style="flex:none;margin:0 0 6px">${kinds.map(([k,n])=>
+`<button class="${graphKind===k?"on":""}" onclick="setGraph('${k}')">${n}</button>`).join("")}</div>
+<div class="card" style="flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden">
+<h3>${kinds.find(k=>k[0]===graphKind)[1]}の推移（直近${Math.min(S.hist.length,240)}日）</h3>
+${graphHTML()}</div>`
+:`
+<div class="card"><h3>成績</h3>
 <div class="statGrid">
 <div><span>累計売上</span><b>${yen(S.soldTotal)}</b></div>
 <div><span>浜揚げ</span><b>${S.harvests}回</b></div>
 <div><span>最高等級</span><b>${S.bestGrade!==null?GRADES[S.bestGrade].name:"—"}</b></div></div></div>
 <div class="card" id="logCard"><h3>記録</h3>
 <div id="log">${S.log.length?S.log.map(x=>`<div>${x}</div>`).join(""):"<div>まだ記録がない。</div>"}</div></div>
-<details class="ver-notes"><summary>β1.1 · 12/20 更新</summary>
-<p>海・貝・網かご・筏・真珠の質感を写実寄りに描き直し、スクロールなしの画面切り替えUI（海・作業／仕入・設備／市場／記録）にしました。</p>
+<details class="ver-notes"><summary>β1.2 · 12/20 更新</summary>
+<p>画面の見切れを修正し、「今やること」の提示と、水温・プランクトン・貝の健康・汚れ・生存率・真珠径・漁場比較・資金と相場のグラフを追加しました。</p>
+<p>β1.1：海・貝・網かご・筏・真珠の質感を写実寄りに描き直し、画面切り替えUIにしました。</p>
 <p>β1.0：リアルCG寄りの真珠養殖・経営シミュレーターとして刷新しました。</p></details>
-<div class="row" style="flex:none"><button class="ghost" onclick="resetGame()">最初からやり直す</button></div>`;
+<div class="row" style="flex:none"><button class="ghost" onclick="resetGame()">最初からやり直す</button></div>`}`;
 }
 function render(){
 const d=dateOf(S.day);
@@ -1018,7 +1177,7 @@ $("#lotCount").textContent=active.length;$("#capTxt").textContent="/ 筏"+S.capa
 $("#envTemp").textContent="水温 "+tempOf().toFixed(1)+"℃";
 const pl=planktonOf();$("#envPlank").textContent="プランクトン "+(pl>.85?"豊富":pl>.55?"普通":"少ない");
 $("#envRisk").textContent=tempOf()>25?"赤潮注意":(d.month>=7&&d.month<=10)?"台風注意":"";
-$("#objective").textContent=objective();
+renderTodos();
 if(curTab==="sea")renderSea();
 else if(curTab==="buy")renderBuy();
 else if(curTab==="market")renderMarket();
@@ -1032,7 +1191,10 @@ if(name==="sea")fitScene();
 render();
 }
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
-window.switchTab=switchTab;window.closeModal=closeModal;window.implantDialog=implantDialog;
+window.switchTab=switchTab;
+window.goTodo=i=>{const t=todos()[i];if(!t)return;if(t.lot)selLotId=t.lot;switchTab(t.tab)};
+window.setRecView=v=>{recView=v;render()};
+window.setGraph=k=>{graphKind=k;render()};window.closeModal=closeModal;window.implantDialog=implantDialog;
 window.moveDialog=moveDialog;
 window.pickLot=id=>{selLotId=id;render()};
 window.setBuyCount=n=>{buyCount=n;render()};
@@ -1075,7 +1237,7 @@ const now=Date.now();
 if(now-lastTouchEnd<320&&!e.target.closest("button,input,select"))e.preventDefault();
 lastTouchEnd=now;
 },{passive:false});
-render();setSpeed(S.speed??1);fitScene();requestAnimationFrame(drawScene);
+seedHist();render();setSpeed(S.speed??1);fitScene();requestAnimationFrame(drawScene);
 </script>
 </body>
 </html>
