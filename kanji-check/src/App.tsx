@@ -2288,7 +2288,7 @@ function RetestTab({
               {results.length}字中 {good}字「書けた」でした。書けなかった字は明日、また会いましょう。
               {results.some((r) => r.wasA && r.result === "good" && r.reviewedAt) && (
                 <span className="mt-1 block font-bold text-[var(--accent)]">
-                  🎨 Aの<FuriganaText text="復習" />ができた字は
+                  🎨 <FuriganaText text="復習" />ができた字は
                   <FuriganaText text="復習ずみ" />マークが付いて、
                   <FuriganaText text="ぬりえ" />が<FuriganaText text="塗" />れます！
                 </span>

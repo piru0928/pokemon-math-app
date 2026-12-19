@@ -1537,18 +1537,18 @@ interface LearnBlockParams {
    2字: ブロック高さ約125.8mm。書き順は全幅、図解を大きく。 */
 const LEARN_PARAMS: Record<2 | 4, LearnBlockParams> = {
   4: {
-    bigBox: 11.5, titleFont: 4.6, meaningFont: 3.2, metaFont: 3.0, readFont: 2.95,
-    stepLabelW: 12, stepSize: 7.0, stepFont: 3.4, stepPadTop: 1.2, stepsInLeft: true,
+    bigBox: 10.5, titleFont: 4.6, meaningFont: 3.2, metaFont: 3.0, readFont: 2.95,
+    stepLabelW: 12, stepSize: 6.2, stepFont: 3.4, stepPadTop: 1.2, stepsInLeft: true,
     midFont: 3.0, midLH: 1.85, wordCount: 3, exampleCount: 1,
-    leftW: 116, diagramW: 70, diagramH: 23, captionFont: 3.05, headingFont: 3.4,
-    writeBox: 16, writeBlank: 9, writeGap: 2.2, gap: 1.0, badgeMm: 3.6,
+    leftW: 116, diagramW: 70, diagramH: 19, captionFont: 3.05, headingFont: 3.4,
+    writeBox: 24, writeBlank: 4, writeGap: 17.5, gap: 1.0, badgeMm: 3.6,
   },
   2: {
     bigBox: 26, titleFont: 6.2, meaningFont: 3.9, metaFont: 3.6, readFont: 3.8,
     stepLabelW: 16, stepSize: 13, stepFont: 4.2, stepPadTop: 1.6, stepsInLeft: false,
     midFont: 4.0, midLH: 1.9, wordCount: 4, exampleCount: 2,
     leftW: 112, diagramW: 74, diagramH: 52, captionFont: 3.8, headingFont: 4.2,
-    writeBox: 24, writeBlank: 6, writeGap: 3, gap: 2, badgeMm: 5,
+    writeBox: 24, writeBlank: 4, writeGap: 17.5, gap: 2, badgeMm: 5,
   },
 };
 
@@ -1798,9 +1798,9 @@ function LearnKanjiBlock({
         </p>
       </div>
 
-      <div className="flex shrink-0" style={{ gap: mm(3) }}>
+      <div className="flex shrink-0" style={{ gap: mm(17.5) }}>
         <PrintStrokeBox kanji={kanji} upto={total} sizeMm={writeBox} light numbers />
-        {Array.from({ length: 6 }, (_, i) => (
+        {Array.from({ length: 4 }, (_, i) => (
           <PrintWritingBox key={i} sizeMm={writeBox} />
         ))}
       </div>
@@ -1825,7 +1825,7 @@ export function LearnPrintSheet({
     [job.kanjis, job.perPage],
   );
   const totalPages = pages.length;
-  const writeBox = job.perPage === 4 ? 16 : 24;
+  const writeBox = 24;
 
   useEffect(() => {
     window.scrollTo({ top: 0 });
@@ -2546,8 +2546,8 @@ function drawLearnBlockCanvas(
     light: true,
     numbers: true,
   });
-  for (let i = 0; i < 6; i++) {
-    drawWritingBox(ctx, xMm + (writeBox + 3) * (i + 1), writeY, writeBox);
+  for (let i = 0; i < 4; i++) {
+    drawWritingBox(ctx, xMm + (writeBox + 17.5) * (i + 1), writeY, writeBox);
   }
 }
 
@@ -2630,7 +2630,7 @@ const COLORING_PRINT_CONFIGS: Record<ColoringPrintGrade, ColoringPrintConfig> = 
 };
 
 const COLORING_INSTRUCTION =
-  "Aになったら なぞろう。復習でも 書けたら、いろの まると おなじ いろで ぬろう。";
+  "「書けた！」になったら なぞろう。復習でも 書けたら、いろの まると おなじ いろで ぬろう。";
 
 const LEGEND_ORDER: PieceColor[] = [
   "kuro", "kogecha", "cha", "hada", "aka", "pink", "kiiro",

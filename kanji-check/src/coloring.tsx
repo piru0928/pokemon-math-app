@@ -830,7 +830,7 @@ function ColoringBoard({
                   ? "ぬれたよ！"
                   : (current.get(selected.kanji) ?? 0) >= 1
                     ? "なぞれたよ。つぎも かけたら ぬれるよ"
-                    : "まだだよ。Aに なったら なぞれるよ"
+                    : "まだだよ。「書けた！」に なったら なぞれるよ"
               }`
             : caption}
         </p>
@@ -845,7 +845,7 @@ function ColoringBoard({
         )}
       </div>
       <p className="pb-1 text-sm text-[var(--dim)]">
-        Aで なぞり、ふくしゅうでも かけたら いろの まるの いろで ぬれるよ。ピースを
+        「書けた！」になったら なぞり、ふくしゅうでも かけたら いろの まるの いろで ぬれるよ。ピースを
         タップすると わかるよ。
         {config.grade === 2 ? "ピンチや ＋ボタンで おおきく できるよ。" : ""}
       </p>
