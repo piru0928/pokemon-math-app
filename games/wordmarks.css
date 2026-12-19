@@ -75,9 +75,10 @@ a.denki-wordmark{--rim:#d9a94e;--ink:#4a3a16;--scene:radial-gradient(circle at 8
 }
 .denki-logo .denki-name{display:inline-flex;align-items:baseline}
 .denki-logo .denki-name span{font-size:inherit;font-weight:900;color:inherit;white-space:nowrap}
-.denki-logo .denki-kana{color:#fff7d6;-webkit-text-stroke:.06em #8a5a12;paint-order:stroke fill;text-shadow:0 .07em #c47f1d,0 .12em .14em #7a4a1255}
-.denki-logo .denki-kanji{color:#2f6fb4;font-size:.92em;-webkit-text-stroke:.055em #173f6b;paint-order:stroke fill;text-shadow:0 .07em #173f6b,0 .12em .14em #173f6b55}
-.denki-logo .denki-labo{color:#ff8a3d;-webkit-text-stroke:.06em #8a3d12;paint-order:stroke fill;text-shadow:0 .07em #b9551d,0 .12em .14em #7a341255}
+/* 明るい塗り＋影ベースの縁取り（-webkit-text-strokeはiOSで塗りを潰すため使わない） */
+.denki-logo .denki-name .denki-kana{color:#fffdf2;text-shadow:.035em 0 #9a6214,-.035em 0 #9a6214,0 .035em #9a6214,0 -.035em #9a6214,.025em .025em #9a6214,-.025em .025em #9a6214,.025em -.025em #9a6214,-.025em -.025em #9a6214,0 .08em #c47f1d,0 .13em .14em #7a4a1255}
+.denki-logo .denki-name .denki-kanji{color:#8fd0ff;font-size:.92em;text-shadow:.035em 0 #1d4e7e,-.035em 0 #1d4e7e,0 .035em #1d4e7e,0 -.035em #1d4e7e,.025em .025em #1d4e7e,-.025em .025em #1d4e7e,.025em -.025em #1d4e7e,-.025em -.025em #1d4e7e,0 .08em #1d4e7e,0 .13em .14em #173f6b55}
+.denki-logo .denki-name .denki-labo{color:#ffb066;text-shadow:.035em 0 #9a4a14,-.035em 0 #9a4a14,0 .035em #9a4a14,0 -.035em #9a4a14,.025em .025em #9a4a14,-.025em .025em #9a4a14,.025em -.025em #9a4a14,-.025em -.025em #9a4a14,0 .08em #c05a1d,0 .13em .14em #7a341255}
 .denki-logo::after{
   content:"";position:absolute;right:-.28em;top:-.18em;width:.24em;aspect-ratio:1;transform:rotate(45deg);
   border-radius:35%;background:#fff3a6;box-shadow:0 0 .14em #ffe98a;
