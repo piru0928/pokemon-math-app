@@ -29,7 +29,7 @@ export function makeView(canvas){
       const old=previous?.players[i]
       return old?{...p,x:mix(old.x,p.x,alpha),y:mix(old.y,p.y,alpha)}:p
     })
-    const focus=actors[id]??actors[0],scale=Math.max(.66,Math.min(1.25,w/570))
+    const focus=actors[id]??actors[0],scale=Math.max(.66,w/570,h/map.height)
     const x=Math.max(0,Math.min(map.width-w/scale,focus.x-w/(2*scale)))
     const y=Math.max(0,Math.min(map.height-h/scale,focus.y-h/(2*scale)))
     camera={x,y,scale}

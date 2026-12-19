@@ -24,3 +24,26 @@ html,body{overscroll-behavior:none}
 .playing dialog{touch-action:pan-y;user-select:text;-webkit-user-select:text;-webkit-touch-callout:default}
 .credit{color:#fff4de;font-size:.75rem}
 #titleMusic{min-width:60px;justify-self:end}
+
+/* 縦画面レイアウト: 画面内に収め、スクロールさせない */
+html,body{height:100%}
+body{overflow:hidden}
+main{position:relative;height:100dvh;max-height:100dvh;display:flex;flex-direction:column;padding:8px max(10px,env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-right))}
+#front{flex:1;min-height:0}
+#front h2{font-size:clamp(1.7rem,7.4vw,3.6rem);white-space:nowrap}
+#play{flex:1;min-height:0;display:flex;flex-direction:column}
+#play header{flex:none;font-size:.85rem}
+h1{flex:none;font-size:clamp(1rem,4.2vw,1.7rem);white-space:nowrap;margin:.15em 0}
+#menu{position:absolute;top:32px;right:max(10px,env(safe-area-inset-right));float:none;z-index:5;min-height:38px}
+.toolbar,#connection,#switches,.controls{flex:none}
+.game{flex:1;min-height:0;margin:6px 0}
+#field{width:100%;height:100%}
+.controls{padding-top:4px}
+@media (max-height:500px){
+  #front{padding:12px 20px;gap:8px}
+  #front h2{font-size:2rem;margin-bottom:6px}
+  #front button{min-height:40px}
+  h1{display:none}
+  #menu{top:4px;min-height:34px}
+  main{padding-top:4px}
+}
