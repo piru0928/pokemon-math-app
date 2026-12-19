@@ -6,9 +6,9 @@
 <title>そよかぜポポ　風めぐる空の島</title>
 <link rel="stylesheet" href="style.css?v=51">
 <script type="module" src="app.js?v=51"></script>
-<link rel="stylesheet" href="quick.css?v=54">
+<link rel="stylesheet" href="quick.css?v=55">
 <link rel="stylesheet" href="air-ride.css?v=54">
-<link rel="stylesheet" href="mikawa-rail.css?v=53">
+<link rel="stylesheet" href="mikawa-rail.css?v=55">
 </head>
 <body>
 <main id="shell">
@@ -48,8 +48,8 @@
       </div>
     </div>
     <details class="release-notes">
-      <summary>Ver. 54 · <time datetime="2026-12-20">12/20 更新</time></summary>
-      <p>「きらりん エアライド」のグラフィックを本編・グルメレースと同じ質感にそろえ、コースを広くしてアイテムカプセル（ターボ／バリア／ライバルスロー）を追加しました。ミニゲームは全部、説明を減らして画面いっぱいに表示されます。</p>
+      <summary>Ver. 55 · <time datetime="2026-12-20">12/20 更新</time></summary>
+      <p>ミニゲームでBGMが2曲かさなって聴こえる問題を直しました。「ぽぽっと みかわすごろく」は三河の本物の駅119駅・10路線がマスになりました（主要駅が物件駅、全体／拡大表示つき）。ミニゲームは画面いっぱい表示で、どこでもタップ・ドラッグ・フリックで操作でき、参加人数はポップアップではなく画面内で選べます。</p>
     </details>
   </section>
   <section id="quick" class="quick-page" hidden aria-label="ミニゲーム">
@@ -87,7 +87,7 @@
         <p id="quick-lineup" aria-live="polite"></p>
       </div>
     </div>
-    <dialog id="quick-rules" aria-labelledby="quick-rules-title">
+    <section id="quick-rules" aria-labelledby="quick-rules-title" hidden>
       <h2 id="quick-rules-title">しっぷう はやうち</h2>
       <div id="quick-rules-copy" class="quick-rules-copy">
         <p><strong>「！」が 出たら「うつ！」</strong></p>
@@ -99,7 +99,7 @@
       </div>
       <div id="gourmet-rules-copy" class="quick-rules-copy" hidden>
         <p><strong>はやく走って、たべものも集めよう！</strong></p>
-        <p>丸で移動、「ふわっ」でジャンプ、「くるっ」で加速＆吸いこみ。ケーキは30pt、制限時間55秒。</p>
+        <p>画面をドラッグで移動、タップでジャンプ、フリックで加速＆吸いこみ。ケーキは30pt、制限時間55秒。</p>
       </div>
       <div id="gourmet-options" hidden>
         <label>レース数 <select id="gourmet-format"><option value="single">1ステージだけ（単発）</option><option value="gp">全3ステージ（グランプリ）</option></select></label>
@@ -118,7 +118,7 @@
         <button id="quick-start" type="button" class="primary">スタート！</button>
         <button id="quick-close-rules" type="button">もどる</button>
       </div>
-    </dialog>
+    </section>
     <div id="quick-match" class="quick-match" hidden>
     <section id="host-race" class="race-panel" aria-label="もぐもぐ グルメレース" hidden>
       <div class="quick-heading"><strong>もぐもぐ グルメレース</strong></div>
@@ -169,7 +169,7 @@
       <div id="mk-game" hidden>
         <div id="mk-status"><span id="mk-when"></span><span id="mk-dest"></span></div>
         <div id="mk-players"></div>
-        <div class="mk-field"><canvas id="mk-canvas" aria-label="三河地方の地図"></canvas></div>
+        <div class="mk-field"><canvas id="mk-canvas" aria-label="三河地方の鉄道路線図"></canvas><button id="mk-zoom" type="button">🗺 全体</button></div>
         <div id="mk-log" aria-live="polite"></div>
         <div id="mk-action"></div>
       </div>
@@ -196,7 +196,7 @@
     </div>
   </section>
 </main>
-<script type="module">import{setupAirRide}from'./air-ride.js?v=54';setupAirRide()</script>
-<script type="module">import{setupMikawa}from'./mikawa-rail.js?v=53';setupMikawa()</script>
+<script type="module">import{setupAirRide}from'./air-ride.js?v=55';setupAirRide()</script>
+<script type="module">import{setupMikawa}from'./mikawa-rail.js?v=55';setupMikawa()</script>
 </body>
 </html>

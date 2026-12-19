@@ -1,7 +1,7 @@
 import {gourmetStages} from './gourmet-stages.js?v=49'
 import {miniRecordLabel,recordMiniFrame} from './mini-records.js?v=43'
 import {createRace,nextGourmetRace,raceFrame,raceTitle,tickRace} from './gourmet-race.js?v=49'
-import {makeRaceView,raceControls} from './gourmet-view.js?v=49'
+import {makeRaceView,raceControls} from './gourmet-view.js?v=55'
 import {createMatch,difficulties,nextRound,press,quickFrame,tickMatch} from './quick-draw.js?v=36'
 import {makeQuickStage,quickPlayerName,quickRoundLabel,quickScores,quickSignal,quickStrike,quickTags} from './quick-stage.js?v=38'
 import {bomberFrame,bomberTitle,createBomber,pressBomber,tickBomber} from './bomber-rally.js?v=38'
@@ -51,7 +51,7 @@ export function setupQuickMenu({room,showTitle,showGame,openRoom}){
       $('quick-round').textContent=quickRoundLabel(frame)
       $('quick-signal').textContent='かまえて…'
     }
-    if(rules.open)rules.close()
+    rules.hidden=true;$('quick-menu').hidden=true
     lastCountdown=-1;lastRaceEvent=0
     // Iaido (quick) keeps its original silent-tension presentation.
     if(variant==='quick')pauseMusic();else playMiniMusic(variant)
@@ -91,13 +91,13 @@ export function setupQuickMenu({room,showTitle,showGame,openRoom}){
     $('gourmet-options').hidden=variant!=='gourmet'
     $('quick-round-setting').hidden=variant!=='quick'
     number.value=String(Math.max(1,room.seats().length+1))
-    updateLobby();rules.showModal()
+    updateLobby();$('quick-menu').hidden=true;rules.hidden=false
   }
   $('quick-select').onclick=()=>openRules('quick')
   $('bomber-select').onclick=()=>openRules('bomber')
   $('gourmet-select').onclick=()=>openRules('gourmet')
   $('quick-connect').onclick=openRoom
-  $('quick-close-rules').onclick=()=>rules.close()
+  $('quick-close-rules').onclick=()=>{rules.hidden=true;$('quick-menu').hidden=false}
   $('quick-start').onclick=start
   $('quick-next').onclick=()=>{
     if(variant==='gourmet'){
@@ -109,13 +109,14 @@ export function setupQuickMenu({room,showTitle,showGame,openRoom}){
     }else nextRound(match,performance.now(),[0,...room.seats()])
   }
   $('quick-retry').onclick=()=>{
-    lobby();updateLobby();rules.showModal()
+    lobby();updateLobby();$('quick-menu').hidden=true;rules.hidden=false
   }
   $('quick-back-list').onclick=lobby
   strike.addEventListener('pointerdown',event=>{
     if(event.button===0){event.preventDefault();strikeNow()}
   })
   strike.onclick=event=>{if(event.detail===0)strikeNow()}
+  document.querySelector('.quick-field').addEventListener('pointerdown',event=>{if(event.button===0){event.preventDefault();strikeNow()}})
   document.addEventListener('keydown',event=>{
     if(!active||!match||variant==='gourmet'||event.repeat||!['Space','KeyX'].includes(event.code)||event.target.tagName==='BUTTON')return
     event.preventDefault();strikeNow()

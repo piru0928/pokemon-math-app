@@ -1,37 +1,152 @@
 // ぽぽっと みかわすごろく: 愛知県三河地方の市町村をめぐる、すごろく＋物件経営ミニゲーム（オリジナル）
 import {drawHeroModel} from './actors.js?v=47'
+import {pauseMusic,playMiniMusic} from './sound.js?v=49'
 const $=id=>document.getElementById(id)
 const sleep=ms=>new Promise(r=>setTimeout(r,ms))
 const rnd=n=>Math.floor(Math.random()*n)
 const pick=a=>a[rnd(a.length)]
 const fmt=n=>(n<0?'−':'')+Math.abs(Math.round(n)).toLocaleString()+'万円'
 
-// ---- 駅（市町村）データ: x,y は三河地方の概ねの位置関係（yは北が小さい） ----
+// ---- 駅データ: 三河地方の実際の鉄道路線の駅をマスにする（x,y は概ねの位置関係） ----
 const STATIONS=[
- {id:'miyoshi',name:'みよし',kanji:'みよし市',x:26,y:12,type:'prop',props:[['なし園',400,12],['公園の売店',500,8]]},
- {id:'toyota',name:'豊田',yomi:'とよた',kanji:'豊田市',x:40,y:16,type:'prop',props:[['クルマ工場',3000,8],['スタジアム',1500,6],['お茶畑',600,10]]},
- {id:'shitara',name:'設楽',yomi:'したら',kanji:'設楽町',x:64,y:12,type:'event'},
- {id:'toei',name:'東栄',yomi:'とうえい',kanji:'東栄町',x:82,y:14,type:'event'},
- {id:'chiryu',name:'知立',yomi:'ちりゅう',kanji:'知立市',x:20,y:34,type:'card'},
- {id:'kariya',name:'刈谷',yomi:'かりや',kanji:'刈谷市',x:12,y:42,type:'prop',props:[['高速オアシス',1000,8],['交通公園',600,9]]},
- {id:'okazaki',name:'岡崎',yomi:'おかざき',kanji:'岡崎市',x:45,y:36,type:'prop',props:[['お城',1200,7],['花火工場',900,10],['八丁みそ蔵',700,12]]},
- {id:'shinshiro',name:'新城',yomi:'しんしろ',kanji:'新城市',x:77,y:31,type:'prop',props:[['滝の茶屋',500,10],['桜並木公園',600,9]]},
- {id:'anjo',name:'安城',yomi:'あんじょう',kanji:'安城市',x:30,y:50,type:'prop',props:[['農業公園',800,9],['そうめん工場',500,11]]},
- {id:'takahama',name:'高浜',yomi:'たかはま',kanji:'高浜市',x:14,y:55,type:'event'},
- {id:'kota',name:'幸田',yomi:'こうた',kanji:'幸田町',x:49,y:55,type:'card'},
- {id:'toyokawa',name:'豊川',yomi:'とよかわ',kanji:'豊川市',x:68,y:50,type:'prop',props:[['いなり寿司屋',600,12],['門前商店街',1000,8]]},
- {id:'hekinan',name:'碧南',yomi:'へきなん',kanji:'碧南市',x:11,y:69,type:'prop',props:[['みりん蔵',700,11],['水族館',800,8]]},
- {id:'nishio',name:'西尾',yomi:'にしお',kanji:'西尾市',x:29,y:68,type:'prop',props:[['抹茶畑',900,12],['うなぎ養殖場',800,10]]},
- {id:'gamagori',name:'蒲郡',yomi:'がまごおり',kanji:'蒲郡市',x:54,y:70,type:'prop',props:[['みかん畑',700,11],['水族館',900,8],['温泉旅館',1400,7]]},
- {id:'toyohashi',name:'豊橋',yomi:'とよはし',kanji:'豊橋市',x:81,y:63,type:'prop',props:[['路面電車',1100,7],['ちくわ工場',600,11],['動物園',1000,8]]},
- {id:'tahara',name:'田原',yomi:'たはら',kanji:'田原市',x:70,y:88,type:'card'},
+ {id:"kariya",name:"刈谷",yomi:"かりや",x:10,y:44,type:"prop",props:[["高速オアシス", 1000, 8], ["交通公園", 600, 9]]},
+ {id:"nodashinmachi",name:"野田新町",yomi:"のだしんまち",x:13,y:47,type:"pass"},
+ {id:"higashikariya",name:"東刈谷",yomi:"ひがしかりや",x:16,y:49,type:"pass"},
+ {id:"mikawaanjo",name:"三河安城",yomi:"みかわあんじょう",x:20,y:51,type:"event"},
+ {id:"anjo",name:"安城",yomi:"あんじょう",x:24,y:53,type:"prop",props:[["農業公園", 800, 9], ["そうめん工場", 500, 11]]},
+ {id:"nishiokazaki",name:"西岡崎",yomi:"にしおかざき",x:33,y:52,type:"pass"},
+ {id:"okazaki",name:"岡崎",yomi:"おかざき",x:39,y:50,type:"prop",props:[["お城", 1200, 7], ["花火工場", 900, 10], ["八丁みそ蔵", 700, 12]]},
+ {id:"aimi",name:"相見",yomi:"あいみ",x:44,y:54,type:"pass"},
+ {id:"kota",name:"幸田",yomi:"こうた",x:48,y:57,type:"card"},
+ {id:"sangane",name:"三ケ根",yomi:"さんがね",x:52,y:60,type:"pass"},
+ {id:"mikawashiotsu",name:"三河塩津",yomi:"みかわしおつ",x:55,y:63,type:"event"},
+ {id:"gamagori",name:"蒲郡",yomi:"がまごおり",x:58,y:66,type:"prop",props:[["みかん畑", 700, 11], ["水族館", 900, 8], ["温泉旅館", 1400, 7]]},
+ {id:"mikawamiya",name:"三河三谷",yomi:"みかわみや",x:62,y:67,type:"pass"},
+ {id:"mikawaotsuka",name:"三河大塚",yomi:"みかわおおつか",x:66,y:67,type:"pass"},
+ {id:"aichimito",name:"愛知御津",yomi:"あいちみと",x:70,y:66,type:"card"},
+ {id:"nishikozakai",name:"西小坂井",yomi:"にしこざかい",x:74,y:65,type:"pass"},
+ {id:"toyohashi",name:"豊橋",yomi:"とよはし",x:79,y:63,type:"prop",props:[["路面電車", 1100, 7], ["ちくわ工場", 600, 11], ["動物園", 1000, 8]]},
+ {id:"chiryu",name:"知立",yomi:"ちりゅう",x:17,y:40,type:"prop",props:[["花しょうぶ園", 500, 10], ["知立神社", 600, 9]]},
+ {id:"shinanjo",name:"新安城",yomi:"しんあんじょう",x:22,y:45,type:"card"},
+ {id:"uto",name:"宇頭",yomi:"うとう",x:27,y:46,type:"pass"},
+ {id:"yahagibashi",name:"矢作橋",yomi:"やはぎばし",x:32,y:46,type:"pass"},
+ {id:"higashiokazaki",name:"東岡崎",yomi:"ひがしおかざき",x:37,y:45,type:"prop",props:[["駅前商店街", 900, 9], ["乙川の船着場", 600, 10]]},
+ {id:"okazakikoenmae",name:"岡崎公園前",yomi:"おかざきこうえんまえ",x:41,y:44,type:"event"},
+ {id:"miai",name:"美合",yomi:"みあい",x:46,y:44,type:"pass"},
+ {id:"motojuku",name:"本宿",yomi:"もとじゅく",x:51,y:45,type:"pass"},
+ {id:"ko",name:"国府",yomi:"こう",x:62,y:52,type:"prop",props:[["国府の宿場", 700, 10], ["みかん園", 600, 11]]},
+ {id:"ina",name:"伊奈",yomi:"いな",x:68,y:57,type:"pass"},
+ {id:"odabuchi",name:"小田渕",yomi:"おだぶち",x:73,y:60,type:"pass"},
+ {id:"sanage",name:"猿投",yomi:"さなげ",x:34,y:8,type:"event"},
+ {id:"hiratobashi",name:"平戸橋",yomi:"ひらとばし",x:33,y:12,type:"pass"},
+ {id:"koshido",name:"越戸",yomi:"こしど",x:32,y:16,type:"pass"},
+ {id:"umetsubo",name:"梅坪",yomi:"うめつぼ",x:31,y:20,type:"card"},
+ {id:"toyotashi",name:"豊田市",yomi:"とよたし",x:30,y:24,type:"prop",props:[["クルマ工場", 3000, 8], ["スタジアム", 1500, 6], ["お茶畑", 600, 10]]},
+ {id:"kamigomo",name:"上挙母",yomi:"かみごろも",x:29,y:28,type:"pass"},
+ {id:"tsuchihashi",name:"土橋",yomi:"つちはし",x:26,y:32,type:"pass"},
+ {id:"wakabayashi",name:"若林",yomi:"わかばやし",x:22,y:36,type:"pass"},
+ {id:"shigehara",name:"重原",yomi:"しげはら",x:15,y:45,type:"pass"},
+ {id:"kariyashi",name:"刈谷市",yomi:"かりやし",x:9,y:49,type:"pass"},
+ {id:"ogakie",name:"小垣江",yomi:"おがきえ",x:9,y:54,type:"event"},
+ {id:"yoshihama",name:"吉浜",yomi:"よしはま",x:11,y:58,type:"pass"},
+ {id:"mikawatakahama",name:"三河高浜",yomi:"みかわたかはま",x:12,y:62,type:"pass"},
+ {id:"takahamaminato",name:"高浜港",yomi:"たかはまみなと",x:11,y:66,type:"pass"},
+ {id:"hekinanchuo",name:"碧南中央",yomi:"へきなんちゅうおう",x:10,y:70,type:"card"},
+ {id:"hekinan",name:"碧南",yomi:"へきなん",x:10,y:74,type:"prop",props:[["みりん蔵", 700, 11], ["水族館", 800, 8]]},
+ {id:"minamianjo",name:"南安城",yomi:"みなみあんじょう",x:22,y:52,type:"pass"},
+ {id:"hekaifurui",name:"碧海古井",yomi:"へきかいふるい",x:21,y:57,type:"pass"},
+ {id:"horinaikoen",name:"堀内公園",yomi:"ほりないこうえん",x:20,y:61,type:"event"},
+ {id:"sakurai",name:"桜井",yomi:"さくらい",x:20,y:65,type:"pass"},
+ {id:"minamisakurai",name:"南桜井",yomi:"みなみさくらい",x:19,y:69,type:"pass"},
+ {id:"yonetsu",name:"米津",yomi:"よねづ",x:21,y:73,type:"pass"},
+ {id:"nishio",name:"西尾",yomi:"にしお",x:24,y:76,type:"prop",props:[["抹茶畑", 900, 12], ["うなぎ養殖場", 800, 10]]},
+ {id:"nishioguchi",name:"西尾口",yomi:"にしおぐち",x:26,y:80,type:"pass"},
+ {id:"kamiyokosuka",name:"上横須賀",yomi:"かみよこすか",x:28,y:83,type:"pass"},
+ {id:"fukuchi",name:"福地",yomi:"ふくち",x:30,y:86,type:"pass"},
+ {id:"kirayoshida",name:"吉良吉田",yomi:"きらよしだ",x:33,y:89,type:"card"},
+ {id:"mikawatoriha",name:"三河鳥羽",yomi:"みかわとば",x:38,y:88,type:"pass"},
+ {id:"nishihazu",name:"西幡豆",yomi:"にしはず",x:42,y:86,type:"pass"},
+ {id:"higashihazu",name:"東幡豆",yomi:"ひがしはず",x:46,y:84,type:"event"},
+ {id:"kodomonokuni",name:"こどもの国",yomi:"こどものくに",x:49,y:82,type:"card"},
+ {id:"nishiura",name:"西浦",yomi:"にしうら",x:52,y:79,type:"pass"},
+ {id:"katahara",name:"形原",yomi:"かたはら",x:55,y:75,type:"pass"},
+ {id:"mikawakashima",name:"三河鹿島",yomi:"みかわかしま",x:56,y:71,type:"pass"},
+ {id:"gamagorikyoteijomae",name:"蒲郡競艇場前",yomi:"がまごおりきょうていじょうまえ",x:57,y:68,type:"pass"},
+ {id:"yawata",name:"八幡",yomi:"やわた",x:64,y:49,type:"pass"},
+ {id:"suwacho",name:"諏訪町",yomi:"すわちょう",x:66,y:47,type:"pass"},
+ {id:"inariguchi",name:"稲荷口",yomi:"いなりぐち",x:67,y:45,type:"pass"},
+ {id:"toyokawainari",name:"豊川稲荷",yomi:"とよかわいなり",x:68,y:43,type:"prop",props:[["いなり寿司屋", 600, 12], ["門前商店街", 1000, 8]]},
+ {id:"rokuna",name:"六名",yomi:"ろくな",x:40,y:46,type:"pass"},
+ {id:"nakaokazaki",name:"中岡崎",yomi:"なかおかざき",x:41,y:42,type:"card"},
+ {id:"kitaokazaki",name:"北岡崎",yomi:"きたおかざき",x:42,y:38,type:"pass"},
+ {id:"daimon",name:"大門",yomi:"だいもん",x:43,y:34,type:"pass"},
+ {id:"kitanomasuzuka",name:"北野桝塚",yomi:"きたのますづか",x:42,y:30,type:"event"},
+ {id:"suenohara",name:"末野原",yomi:"すえのはら",x:40,y:27,type:"pass"},
+ {id:"mikawatoyota",name:"三河豊田",yomi:"みかわとよた",x:37,y:25,type:"pass"},
+ {id:"shinkamigomo",name:"新上挙母",yomi:"しんかみごろも",x:34,y:23,type:"pass"},
+ {id:"shintoyota",name:"新豊田",yomi:"しんとよた",x:31,y:22,type:"event"},
+ {id:"funamachi",name:"船町",yomi:"ふなまち",x:78,y:59,type:"pass"},
+ {id:"shimoji",name:"下地",yomi:"しもじ",x:76,y:55,type:"pass"},
+ {id:"kozakai",name:"小坂井",yomi:"こざかい",x:73,y:52,type:"event"},
+ {id:"ushikubo",name:"牛久保",yomi:"うしくぼ",x:71,y:49,type:"pass"},
+ {id:"toyokawa",name:"豊川",yomi:"とよかわ",x:69,y:46,type:"prop",props:[["いなり寿司屋", 700, 11], ["自衛隊グッズ店", 500, 10]]},
+ {id:"mikawaichinomiya",name:"三河一宮",yomi:"みかわいちのみや",x:68,y:42,type:"card"},
+ {id:"nagayama",name:"長山",yomi:"ながやま",x:69,y:38,type:"pass"},
+ {id:"ejima",name:"江島",yomi:"えじま",x:70,y:35,type:"pass"},
+ {id:"tojo",name:"東上",yomi:"とうじょう",x:72,y:32,type:"pass"},
+ {id:"nodajo",name:"野田城",yomi:"のだじょう",x:74,y:29,type:"event"},
+ {id:"shinshiro",name:"新城",yomi:"しんしろ",x:76,y:26,type:"prop",props:[["滝の茶屋", 500, 10], ["桜並木公園", 600, 9]]},
+ {id:"higashishinmachi",name:"東新町",yomi:"ひがししんまち",x:78,y:22,type:"pass"},
+ {id:"chausu",name:"茶臼山",yomi:"ちゃうすやま",x:80,y:19,type:"pass"},
+ {id:"mikawatogo",name:"三河東郷",yomi:"みかわとうごう",x:82,y:16,type:"pass"},
+ {id:"omi",name:"大海",yomi:"おおみ",x:84,y:13,type:"card"},
+ {id:"torii",name:"鳥居",yomi:"とりい",x:86,y:11,type:"pass"},
+ {id:"nagashinojo",name:"長篠城",yomi:"ながしのじょう",x:88,y:9,type:"event"},
+ {id:"honnagashino",name:"本長篠",yomi:"ほんながしの",x:90,y:7,type:"pass"},
+ {id:"mikawaono",name:"三河大野",yomi:"みかわおおの",x:92,y:5,type:"pass"},
+ {id:"yuyaonsen",name:"湯谷温泉",yomi:"ゆやおんせん",x:93,y:8,type:"card"},
+ {id:"mikawamakihara",name:"三河槙原",yomi:"みかわまきはら",x:94,y:12,type:"pass"},
+ {id:"kakidaira",name:"柿平",yomi:"かきだいら",x:93,y:16,type:"pass"},
+ {id:"mikawakawai",name:"三河川合",yomi:"みかわかわい",x:91,y:19,type:"pass"},
+ {id:"ikeba",name:"池場",yomi:"いけば",x:89,y:16,type:"pass"},
+ {id:"toei",name:"東栄",yomi:"とうえい",x:87,y:13,type:"event"},
+ {id:"shintoyohashi",name:"新豊橋",yomi:"しんとよはし",x:80,y:67,type:"card"},
+ {id:"yagyubashi",name:"柳生橋",yomi:"やぎゅうばし",x:80,y:70,type:"pass"},
+ {id:"koike",name:"小池",yomi:"こいけ",x:79,y:73,type:"pass"},
+ {id:"aichidaigakumae",name:"愛知大学前",yomi:"あいちだいがくまえ",x:78,y:75,type:"pass"},
+ {id:"nansakae",name:"南栄",yomi:"なんさかえ",x:78,y:78,type:"event"},
+ {id:"takashi",name:"高師",yomi:"たかし",x:77,y:80,type:"pass"},
+ {id:"ashihara",name:"芦原",yomi:"あしはら",x:76,y:82,type:"pass"},
+ {id:"ueta",name:"植田",yomi:"うえた",x:75,y:84,type:"pass"},
+ {id:"mukaigaoka",name:"向ヶ丘",yomi:"むかいがおか",x:74,y:86,type:"pass"},
+ {id:"oshimizu",name:"大清水",yomi:"おおしみず",x:73,y:88,type:"card"},
+ {id:"roji",name:"老津",yomi:"おいつ",x:72,y:90,type:"pass"},
+ {id:"sugiyama",name:"杉山",yomi:"すぎやま",x:71,y:91,type:"pass"},
+ {id:"yagumadai",name:"やぐま台",yomi:"やぐまだい",x:70,y:92,type:"pass"},
+ {id:"toyoshima",name:"豊島",yomi:"とよしま",x:69,y:93,type:"event"},
+ {id:"kande",name:"神戸",yomi:"かんべ",x:68,y:94,type:"pass"},
+ {id:"mikawatahara",name:"三河田原",yomi:"みかわたはら",x:66,y:95,type:"prop",props:[["メロン畑", 900, 12], ["菜の花畑", 700, 11]]},
+ {id:"josui",name:"浄水",yomi:"じょうすい",x:28,y:16,type:"pass"},
+ {id:"miyoshigaoka",name:"三好ケ丘",yomi:"みよしがおか",x:24,y:12,type:"event"},
 ]
-const EDGES=[['miyoshi','toyota'],['miyoshi','chiryu'],['toyota','okazaki'],['toyota','shitara'],
- ['chiryu','kariya'],['chiryu','anjo'],['kariya','takahama'],['anjo','okazaki'],['anjo','takahama'],
- ['anjo','nishio'],['takahama','hekinan'],['hekinan','nishio'],['nishio','kota'],['nishio','gamagori'],
- ['okazaki','kota'],['okazaki','toyokawa'],['kota','gamagori'],['gamagori','toyokawa'],
- ['toyokawa','toyohashi'],['toyohashi','tahara'],['toyokawa','shinshiro'],['shinshiro','shitara'],
- ['shinshiro','toei'],['shitara','toei'],['okazaki','shinshiro']]
+const LINES=[
+ {name:"JR東海道線",color:"#f68b1e",stations:["kariya", "nodashinmachi", "higashikariya", "mikawaanjo", "anjo", "nishiokazaki", "okazaki", "aimi", "kota", "sangane", "mikawashiotsu", "gamagori", "mikawamiya", "mikawaotsuka", "aichimito", "nishikozakai", "toyohashi"]},
+ {name:"名鉄名古屋本線",color:"#e60012",stations:["chiryu", "shinanjo", "uto", "yahagibashi", "higashiokazaki", "okazakikoenmae", "miai", "motojuku", "ko", "ina", "odabuchi", "toyohashi"]},
+ {name:"名鉄三河線",color:"#00a650",stations:["sanage", "hiratobashi", "koshido", "umetsubo", "toyotashi", "kamigomo", "tsuchihashi", "wakabayashi", "chiryu", "shigehara", "kariya", "kariyashi", "ogakie", "yoshihama", "mikawatakahama", "takahamaminato", "hekinanchuo", "hekinan"]},
+ {name:"名鉄西尾線",color:"#92278f",stations:["shinanjo", "minamianjo", "hekaifurui", "horinaikoen", "sakurai", "minamisakurai", "yonetsu", "nishio", "nishioguchi", "kamiyokosuka", "fukuchi", "kirayoshida"]},
+ {name:"名鉄蒲郡線",color:"#ec008c",stations:["kirayoshida", "mikawatoriha", "nishihazu", "higashihazu", "kodomonokuni", "nishiura", "katahara", "mikawakashima", "gamagorikyoteijomae", "gamagori"]},
+ {name:"名鉄豊川線",color:"#8dc63f",stations:["ko", "yawata", "suwacho", "inariguchi", "toyokawainari"]},
+ {name:"愛知環状鉄道",color:"#0072bc",stations:["okazaki", "rokuna", "nakaokazaki", "kitaokazaki", "daimon", "kitanomasuzuka", "suenohara", "mikawatoyota", "shinkamigomo", "shintoyota"]},
+ {name:"JR飯田線",color:"#00a19a",stations:["toyohashi", "funamachi", "shimoji", "kozakai", "ushikubo", "toyokawa", "mikawaichinomiya", "nagayama", "ejima", "tojo", "nodajo", "shinshiro", "higashishinmachi", "chausu", "mikawatogo", "omi", "torii", "nagashinojo", "honnagashino", "mikawaono", "yuyaonsen", "mikawamakihara", "kakidaira", "mikawakawai", "ikeba", "toei"]},
+ {name:"豊橋鉄道渥美線",color:"#f26522",stations:["shintoyohashi", "yagyubashi", "koike", "aichidaigakumae", "nansakae", "takashi", "ashihara", "ueta", "mukaigaoka", "oshimizu", "roji", "sugiyama", "yagumadai", "toyoshima", "kande", "mikawatahara"]},
+ {name:"名鉄豊田線",color:"#009ad6",stations:["miyoshigaoka", "josui", "umetsubo"]},
+]
+const TRANSFERS=[["okazakikoenmae", "nakaokazaki"], ["toyotashi", "shintoyota"], ["toyokawa", "toyokawainari"], ["toyohashi", "shintoyohashi"], ["mikawashiotsu", "gamagorikyoteijomae"]]
+const EDGES=[]
+for(const line of LINES)for(let i=0;i+1<line.stations.length;i++)EDGES.push([line.stations[i],line.stations[i+1]])
+for(const t of TRANSFERS)EDGES.push(t)
+const LINE_OF={}
+for(const line of LINES)for(const id of line.stations)(LINE_OF[id]??=[]).push(line.name)
 const ST=Object.fromEntries(STATIONS.map(s=>[s.id,s]))
 const ADJ={};STATIONS.forEach(s=>ADJ[s.id]=[])
 EDGES.forEach(([a,b])=>{ADJ[a].push(b);ADJ[b].push(a)})
@@ -51,10 +166,6 @@ const CHARS=[
  {name:'うさこ',color:'#c9b8f5',wing:'#eadfff',dark:'#7a5fc0',kind:'rabbit',mark:'波'},
  {name:'たぬきち',color:'#8fbf6f',wing:'#cde8a8',dark:'#3d7d42',kind:'tanuki',mark:'葉'},
 ]
-// 駅名ラベルの置き場所（dx,dy は駅中心からのpx）。路線や隣の駅名と重ならない向きに逃がす
-const LABEL={miyoshi:[-4,-24],toyota:[0,-25],shitara:[2,-24],toei:[6,-23],chiryu:[-24,-8],kariya:[-25,-6],
- okazaki:[-40,-26],shinshiro:[25,-12],anjo:[-31,0],takahama:[-27,4],kota:[24,8],toyokawa:[26,-8],
- hekinan:[-24,10],nishio:[-22,14],gamagori:[8,24],toyohashi:[26,2],tahara:[24,8]}
 const CARDS={
  express:{name:'急行カード',icon:'🚃',desc:'サイコロ2個で進む'},
  limited:{name:'特急カード',icon:'🚄',desc:'サイコロ3個で進む'},
@@ -121,8 +232,9 @@ function newGame(humans,years){
   setDest(true)
 }
 function setDest(first){
-  const far=STATIONS.filter(s=>G.players.every(p=>dist(p.pos,s.id)>=4))
-  G.dest=pick(far.length?far:STATIONS).id
+  const dests=STATIONS.filter(s=>s.type==='prop')
+  const far=dests.filter(s=>G.players.every(p=>dist(p.pos,s.id)>=9))
+  G.dest=pick(far.length?far:dests).id
   if(!first)log('🎯 つぎの目的地は '+ST[G.dest].name+'（'+(ST[G.dest].yomi||ST[G.dest].name)+'）！')
 }
 function assets(p){return p.money+p.props.reduce((a,pr)=>a+pr.price,0)}
@@ -147,6 +259,7 @@ function celebrate(p,stId=p.pos){setMood(p,'happy',2200);burst(stId,['#ff7fa5','
 
 // ---- 描画 ----
 let cv,ctx2,rafId=null
+let mkView={x:50,y:50,s:1,overview:false}
 function drawChar(x,cx,cy,p,i,time,dpr,moving=false){
   const mood=performance.now()<p.moodUntil?p.mood:null
   const t=time/1000
@@ -233,7 +346,17 @@ function drawMap(highlight,time=performance.now()){
   const r=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1)
   if(cv.width!==Math.round(r.width*dpr)||cv.height!==Math.round(r.height*dpr)){cv.width=r.width*dpr;cv.height=r.height*dpr}
   const W=cv.width,H=cv.height,x=ctx2
-  const px=s=>s.x/100*W, py=s=>s.y/100*H
+  // カメラ: 今の番の子を追って拡大（全体表示も切替可）
+  let tx=50,ty=50,ts=1
+  if(G&&!mkView.overview){const cur=G.players[G.turn]
+    if(cur?.anim){const a=ST[cur.anim.from],b=ST[cur.anim.to],k=Math.min(1,(time-cur.anim.start)/cur.anim.dur)
+      tx=a.x+(b.x-a.x)*k;ty=a.y+(b.y-a.y)*k}
+    else if(cur){tx=ST[cur.pos].x;ty=ST[cur.pos].y}
+    ts=2.05}
+  const ease=reduced?1:.09
+  mkView.x+=(tx-mkView.x)*ease;mkView.y+=(ty-mkView.y)*ease;mkView.s+=(ts-mkView.s)*ease
+  const px=s=>W/2+(s.x-mkView.x)/100*W*mkView.s, py=s=>H/2+(s.y-mkView.y)/100*H*mkView.s
+  const X=lx=>W/2+(lx-mkView.x)/100*W*mkView.s, Y=ly=>H/2+(ly-mkView.y)/100*H*mkView.s
   const sea=x.createLinearGradient(0,0,0,H);sea.addColorStop(0,'#b5e6f5');sea.addColorStop(1,'#4fa8d4')
   x.fillStyle=sea;x.fillRect(0,0,W,H)
   // 波のきらめき
@@ -241,24 +364,28 @@ function drawMap(highlight,time=performance.now()){
   for(let i=0;i<14;i++){const wx=((i*67+time*.008*(1+i%3))%(W+40))-20,wy=H*(.06+(i*37%88)/100)
     x.beginPath();x.arc(wx,wy,7*dpr,Math.PI*1.08,Math.PI*1.72);x.stroke()}
   const land=[[4,6],[30,2],[58,2],[92,6],[97,26],[90,52],[86,72],[76,96],[62,97],[58,80],[40,78],[22,82],[6,76],[2,52],[3,28]]
-  x.beginPath();land.forEach(([lx,ly],i)=>i?x.lineTo(lx/100*W,ly/100*H):x.moveTo(lx/100*W,ly/100*H));x.closePath()
+  x.beginPath();land.forEach(([lx,ly],i)=>i?x.lineTo(X(lx),Y(ly)):x.moveTo(X(lx),Y(ly)));x.closePath()
   const lg=x.createLinearGradient(0,0,0,H);lg.addColorStop(0,'#dcf5bd');lg.addColorStop(1,'#a9dd8d')
   x.fillStyle=lg;x.fill();x.strokeStyle='#7fbd68';x.lineWidth=2.4*dpr;x.stroke()
   // 山と木の飾り（駅と重ならない場所に薄く）
   x.font=`${13*dpr}px system-ui`;x.globalAlpha=.5
   for(const [tx,ty,e] of [[34,26,'🌲'],[56,22,'⛰️'],[66,38,'🌲'],[24,62,'🌷'],[60,60,'🌲'],[86,44,'🌲']])
-    x.fillText(e,tx/100*W,ty/100*H)
+    x.fillText(e,X(tx),Y(ty))
   x.globalAlpha=1
-  x.beginPath();x.ellipse(.55*W,.80*H,.13*W,.055*H,-.25,0,7);x.fillStyle='#4fa8d4';x.fill()
+  x.beginPath();x.ellipse(X(55),Y(80),.13*W*mkView.s,.055*H*mkView.s,-.25,0,7);x.fillStyle='#4fa8d4';x.fill()
   x.fillStyle='rgba(36,96,128,.75)';x.font=`700 ${10*dpr}px system-ui`
-  x.fillText('三河湾',.505*W,.815*H);x.fillText('遠州灘',.80*W,.94*H)
+  x.fillText('三河湾',X(50.5),Y(81.5));x.fillText('遠州灘',X(80),Y(94))
   x.fillStyle='rgba(70,120,60,.55)';x.font=`800 ${11*dpr}px system-ui`
-  x.fillText('西三河',.075*W,.20*H);x.fillText('東三河',.685*W,.185*H)
-  // 路線（枕木つき）
-  x.strokeStyle='#fffdf2';x.lineWidth=6*dpr;x.lineCap='round'
-  EDGES.forEach(([a,b])=>{x.beginPath();x.moveTo(px(ST[a]),py(ST[a]));x.lineTo(px(ST[b]),py(ST[b]));x.stroke()})
-  x.strokeStyle='#8a6a45';x.lineWidth=2*dpr;x.setLineDash([2.5*dpr,5*dpr])
-  EDGES.forEach(([a,b])=>{x.beginPath();x.moveTo(px(ST[a]),py(ST[a]));x.lineTo(px(ST[b]),py(ST[b]));x.stroke()})
+  x.fillText('西三河',X(7.5),Y(20));x.fillText('東三河',X(68.5),Y(18.5))
+  // 路線ごとに色分け（白い縁取り＋路線色）
+  x.lineCap='round';x.lineJoin='round'
+  for(const line of LINES){
+    x.beginPath();line.stations.forEach((id,i)=>i?x.lineTo(px(ST[id]),py(ST[id])):x.moveTo(px(ST[id]),py(ST[id])))
+    x.strokeStyle='rgba(255,253,242,.92)';x.lineWidth=5.4*dpr;x.stroke()
+    x.strokeStyle=line.color;x.lineWidth=2.8*dpr;x.stroke()}
+  // 乗換連絡（点線）
+  x.strokeStyle='rgba(90,90,90,.65)';x.lineWidth=1.6*dpr;x.setLineDash([3*dpr,3.4*dpr])
+  TRANSFERS.forEach(([a,b])=>{x.beginPath();x.moveTo(px(ST[a]),py(ST[a]));x.lineTo(px(ST[b]),py(ST[b]));x.stroke()})
   x.setLineDash([])
   // 移動中の子の通った道を光らせる
   if(G)for(const p of G.players)if(p.anim){
@@ -274,24 +401,26 @@ function drawMap(highlight,time=performance.now()){
       x.font=`${16*dpr}px system-ui`;x.fillText('🚩',cx+3*dpr,cy-14*dpr+(reduced?0:Math.sin(time/300)*1.6*dpr))}
     if(hi){x.beginPath();x.arc(cx,cy,15*dpr+(reduced?0:Math.sin(time/160)*2*dpr),0,7)
       x.fillStyle='rgba(255,214,64,.55)';x.fill();x.strokeStyle='#f5a623';x.lineWidth=2.6*dpr;x.stroke()}
-    x.beginPath();x.arc(cx,cy,8*dpr,0,7)
+    const major=s.type==='prop'
+    x.beginPath();x.arc(cx,cy,(major?7.5:4.6)*dpr,0,7)
     x.fillStyle=s.type==='card'?'#ffd93d':s.type==='event'?'#c39bff':'#ffffff';x.fill()
-    x.strokeStyle=isDest?'#e33':'#4a7a5c';x.lineWidth=2.2*dpr;x.stroke()
-    x.fillStyle='#4a5a3a';x.font=`900 ${8.5*dpr}px system-ui`;x.textAlign='center'
-    x.fillText(s.type==='card'?'🃏':s.type==='event'?'✨':'¥',cx,cy+3*dpr)
-    // 駅名ピル（名前＋読み）。置き場所は駅ごとに固定して重なりを避ける
-    const [ldx,ldy]=LABEL[s.id]||[0,-22]
-    const label=s.name,sub=s.yomi||''
-    x.font=`800 ${11*dpr}px system-ui`;const w1=x.measureText(label).width
-    x.font=`600 ${7.5*dpr}px system-ui`;const w2=sub?x.measureText(sub).width:0
-    const pw=Math.max(w1,w2)+10*dpr,ph=(sub?24:16)*dpr
-    const lx=Math.max(2*dpr,Math.min(W-pw-2*dpr,cx+ldx*dpr-pw/2)),ly=Math.max(2*dpr,Math.min(H-ph-2*dpr,cy+ldy*dpr-ph/2))
-    x.beginPath();x.roundRect(lx,ly,pw,ph,7*dpr);x.fillStyle='rgba(255,253,242,.92)';x.fill()
-    x.strokeStyle='rgba(90,130,90,.45)';x.lineWidth=1*dpr;x.stroke()
-    x.fillStyle='#274435';x.font=`800 ${11*dpr}px system-ui`
-    x.fillText(label,lx+pw/2,ly+(sub?11.5:12)*dpr)
-    if(sub){x.fillStyle='#6d8a76';x.font=`600 ${7.5*dpr}px system-ui`;x.fillText(sub,lx+pw/2,ly+20.5*dpr)}
-    x.textAlign='left'
+    x.strokeStyle=isDest?'#e33':'#4a7a5c';x.lineWidth=(major?2.2:1.6)*dpr;x.stroke()
+    if(major||s.type!=='pass'){x.fillStyle='#4a5a3a';x.font=`900 ${(major?8.5:7)*dpr}px system-ui`;x.textAlign='center'
+      x.fillText(s.type==='card'?'🃏':s.type==='event'?'✨':'¥',cx,cy+3*dpr)}
+    // 駅名ラベル: 主要駅は常時、その他は拡大表示のときだけ（読み仮名つき）
+    const onScreen=cx>-30*dpr&&cx<W+30*dpr&&cy>-20*dpr&&cy<H+20*dpr
+    if(onScreen&&(major||hi||isDest||mkView.s>1.35)){
+      const sub=(major||hi||isDest)?s.yomi:''
+      x.font=`800 ${(major?11:9.5)*dpr}px system-ui`;const w1=x.measureText(s.name).width
+      x.font=`600 ${7.5*dpr}px system-ui`;const w2=sub?x.measureText(sub).width:0
+      const pw=Math.max(w1,w2)+10*dpr,ph=(sub?24:15)*dpr
+      const lx=Math.max(2*dpr,Math.min(W-pw-2*dpr,cx-pw/2)),ly=Math.max(2*dpr,Math.min(H-ph-2*dpr,cy-(major?30:24)*dpr))
+      x.beginPath();x.roundRect(lx,ly,pw,ph,7*dpr);x.fillStyle='rgba(255,253,242,.92)';x.fill()
+      x.strokeStyle='rgba(90,130,90,.45)';x.lineWidth=1*dpr;x.stroke()
+      x.fillStyle='#274435';x.font=`800 ${(major?11:9.5)*dpr}px system-ui`;x.textAlign='center'
+      x.fillText(s.name,lx+pw/2,ly+(sub?11.5:11)*dpr)
+      if(sub){x.fillStyle='#6d8a76';x.font=`600 ${7.5*dpr}px system-ui`;x.fillText(sub,lx+pw/2,ly+20.5*dpr)}
+      x.textAlign='left'}
   }
   // キャラクター（奥の子から描く）
   if(G){
@@ -310,7 +439,7 @@ function drawMap(highlight,time=performance.now()){
   // 粒子
   particles=particles.filter(pt=>time-pt.born<pt.life)
   for(const pt of particles){const age=(time-pt.born)/1000,k=(time-pt.born)/pt.life
-    const cx=(pt.x+pt.vx*age)/100*W,cy=(pt.y+pt.vy*age+16*age*age)/100*H
+    const cx=X(pt.x+pt.vx*age),cy=Y(pt.y+pt.vy*age+16*age*age)
     x.save();x.translate(cx,cy);x.rotate(pt.rot+age*5);x.globalAlpha=1-k;x.fillStyle=pt.color
     if(pt.shape===0){x.beginPath();x.arc(0,0,pt.size*dpr,0,7);x.fill()}
     else if(pt.shape===1)x.fillRect(-pt.size*dpr,-pt.size*.55*dpr,pt.size*2*dpr,pt.size*1.1*dpr)
@@ -321,7 +450,7 @@ function drawMap(highlight,time=performance.now()){
   floaters=floaters.filter(f=>time-f.born<1500)
   for(const f of floaters){const k=(time-f.born)/1500
     x.globalAlpha=1-k*k;x.font=`900 ${13*dpr}px system-ui`;x.textAlign='center'
-    const cx=f.x/100*W,cy=f.y/100*H-(26+k*30)*dpr+f.dy*dpr
+    const cx=X(f.x),cy=Y(f.y)-(26+k*30)*dpr+f.dy*dpr
     x.lineWidth=3.6*dpr;x.strokeStyle='#17394d';x.strokeText(f.text,cx,cy)
     x.fillStyle=f.color;x.fillText(f.text,cx,cy);x.textAlign='left'}
   x.globalAlpha=1
@@ -414,7 +543,7 @@ async function takeTurn(p,token){
     setAction(`<div class="mk-turn"><b style="color:${p.dark}">● ${p.name}（COM）の番</b><span>${ST[p.pos].name}・${fmt(p.money)}</span></div>`)
     await sleep(650);if(token!==runToken)return
     const d=dist(p.pos,G.dest)
-    const ci=p.cards.findIndex(c=>(c==='limited'&&d>=9)||(c==='express'&&d>=7)||(c==='six'&&d===6))
+    const ci=p.cards.findIndex(c=>(c==='limited'&&d>=13)||(c==='express'&&d>=10)||(c==='six'&&d===6))
     if(ci>=0){const c=p.cards.splice(ci,1)[0];log(`${p.name}は ${CARDS[c].name} を使った！`);Snd.se('card')
       diceCount=c==='limited'?3:c==='express'?2:1;if(c==='six')forced=6;await sleep(500)}
   }
@@ -442,7 +571,7 @@ async function useCard(p,key,token){
     log(`🌀 ${p.name}は ${ST[p.pos].name} にワープした！`);await sleep(700)
     await arrive(p,token);return 'moved'}
   if(key==='dest'){
-    const near=STATIONS.filter(s=>dist(p.pos,s.id)>=2&&dist(p.pos,s.id)<=4)
+    const near=STATIONS.filter(s=>s.type==='prop'&&dist(p.pos,s.id)>=5&&dist(p.pos,s.id)<=11)
     if(near.length)G.dest=pick(near).id
     log(`🎯 目的地が ${ST[G.dest].name} に変わった！`);renderStatus();await sleep(600);return null}
   if(key==='steal'){
@@ -539,6 +668,11 @@ async function arrive(p,token,fromDest=false){
       ${p.human?'<button class="mk-btn primary" data-act="ok">OK</button>':''}</div>`)
     if(p.human)await waitChoice();else await sleep(700)
     return}
+  if(s.type==='pass'){
+    log(`🚃 ${p.name}は ${s.name}駅（${s.yomi}）に着いた`)
+    setAction(`<div class="mk-turn"><b>🚃 ${s.name}駅</b><span>${(LINE_OF[s.id]||[]).join('・')}</span></div>`)
+    await sleep(p.human?650:350)
+    return}
   // 物件駅
   const list=s.props.map((pr,idx)=>({name:pr[0],price:pr[1],rate:pr[2],idx,owner:G.owners[s.id+':'+idx]}))
   if(p.human){
@@ -582,7 +716,7 @@ export function setupMikawa(){
     setupEl.innerHTML=`<div class="mk-card setup">
       <h3>🚃 ぽぽっと みかわすごろく</h3>
       <div class="mk-cast">${CHARS.map(c=>`<span style="--c:${c.color}"><i></i>${c.name}</span>`).join('')}</div>
-      <p>ポポたちが三河地方（西三河・東三河）の市町村を旅するすごろく。サイコロで跳ねながら進んで目的地を目指し、物件（¥）を買って決算で収益をもらおう。🃏はカード駅、✨はイベント駅。びんぼうオバケ「すっから」に取り憑かれると悪さをされるよ！</p>
+      <p>ポポたちが三河地方の実際の電車の駅をマスにして旅するすごろく（全119駅・10路線）。サイコロで跳ねながら進んで目的地を目指し、主要駅で物件（¥）を買って決算で収益をもらおう。🃏はカード駅、✨はイベント駅。地図は今の番の子を追いかけて拡大表示、ボタンで全体も見られるよ。びんぼうオバケ「すっから」に取り憑かれると悪さをされるよ！</p>
       <div class="mk-opt"><span>人間の人数</span><div>${[1,2,3,4].map(n=>`<button class="mk-btn small${humans===n?' sel':''}" data-humans="${n}">${n}人${n>1?'（交代）':''}</button>`).join('')}</div>
       <small>残りはCOMが担当。最大4人対戦</small></div>
       <div class="mk-opt"><span>対戦年数</span><div>${[1,2,3].map(n=>`<button class="mk-btn small${years===n?' sel':''}" data-years="${n}">${n}年</button>`).join('')}</div>
@@ -590,7 +724,7 @@ export function setupMikawa(){
       <button class="mk-btn primary big" data-act="start">しゅっぱつ！</button></div>`
   }
   function start(){
-    Snd.ensure();Snd.startBgm()
+    pauseMusic();Snd.ensure();Snd.startBgm()
     newGame(humans,years)
     setupEl.hidden=true;gameEl.hidden=false;mkHighlight=[];diceFx=null;particles=[];floaters=[]
     log(`🚃 しゅっぱつ！ 目的地は ${ST[G.dest].name}（${ST[G.dest].yomi||''}）`)
@@ -615,8 +749,9 @@ export function setupMikawa(){
   cv.addEventListener('pointerdown',e=>{
     if(!G||!choiceResolve||!document.querySelector('#mk-action [data-go]'))return
     const r=cv.getBoundingClientRect()
-    const mx=(e.clientX-r.left)/r.width*100,my=(e.clientY-r.top)/r.height*100
-    let best=null,bd=9
+    const mx=mkView.x+((e.clientX-r.left)/r.width-.5)*100/mkView.s
+    const my=mkView.y+((e.clientY-r.top)/r.height-.5)*100/mkView.s
+    let best=null,bd=9/mkView.s
     for(const s of STATIONS){const d=Math.hypot(s.x-mx,(s.y-my)*1.4);if(d<bd){bd=d;best=s}}
     if(best)choose(best.id)
   })
@@ -624,22 +759,25 @@ export function setupMikawa(){
   $('mikawa-select').onclick=()=>{
     $('quick-menu').hidden=true;$('quick-match').hidden=true
     const air=$('air-race');if(air)air.hidden=true
-    panel.hidden=false;showSetup();Snd.ensure()
+    panel.hidden=false;showSetup();pauseMusic();Snd.ensure()
     if(!rafId)rafId=requestAnimationFrame(loop)
   }
   $('mk-leave').onclick=()=>{
-    runToken++;choose(null);Snd.stopBgm();panel.hidden=true;$('quick-menu').hidden=false;mkHighlight=[];diceFx=null
+    runToken++;choose(null);Snd.stopBgm();panel.hidden=true;$('quick-menu').hidden=false;playMiniMusic('menu');mkHighlight=[];diceFx=null
   }
   $('mk-sound').onclick=()=>{Snd.muted=!Snd.muted
     if(Snd.master)Snd.master.gain.value=Snd.muted?0:.9
     $('mk-sound').textContent=Snd.muted?'🔇':'🔊'}
   window.addEventListener('resize',()=>{if(!panel.hidden)drawMap()})
+  const zoomBtn=$('mk-zoom')
+  if(zoomBtn)zoomBtn.onclick=()=>{mkView.overview=!mkView.overview
+    zoomBtn.textContent=mkView.overview?'🔍 拡大':'🗺 全体';Snd.se('click')}
   // 検証用フック
-  window.__mikawa={get state(){return G},stations:STATIONS,
+  window.__mikawa={get state(){return G},stations:STATIONS,lines:LINES,get view(){return mkView},
     debugPoverty(){if(G){attachPoverty(G.players[0]);renderStatus()}},
     debugDest(){if(G){G.dest=ADJ[G.players[0].pos][0];renderStatus()}},
     debugSettle(){if(G){G.month=12;G.turn=3}},
-    debugBuy(){if(G){const p=G.players[0];p.pos='toyota';p.money=5000;G.turn=0;renderStatus();arrive(p,runToken)}},
+    debugBuy(){if(G){const p=G.players[0];p.pos='toyotashi';p.money=5000;G.turn=0;renderStatus();arrive(p,runToken)}},
     debugDice(){diceFx={values:[6,4],start:performance.now()}},
     debugCelebrate(){if(G)celebrate(G.players[0])} }
 }

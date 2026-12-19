@@ -37,6 +37,12 @@ export function raceControls(root,send,keyboard=false){
   jump.onlostpointercapture=release
   wind.onpointerdown=e=>{e.preventDefault();gust()}
   jump.onclick=e=>{if(!e.detail){lift();release()}}
+  // 画面のどこでも: ドラッグ=移動 / タップ=ジャンプ / フリック=くるっ
+  const field=(root.closest('.race-panel')||document).querySelector('.race-field');let dragId,dragX=0,dragY=0,dragT=0,moved=0
+  field.addEventListener('pointerdown',e=>{if(dragId!==undefined||e.target.closest('button'))return;dragId=e.pointerId;dragX=e.clientX;dragY=e.clientY;dragT=performance.now();moved=0;field.setPointerCapture(dragId)})
+  field.addEventListener('pointermove',e=>{if(e.pointerId!==dragId)return;const dx=e.clientX-dragX,dy=e.clientY-dragY;moved=Math.max(moved,Math.hypot(dx,dy));const l=Math.max(1,Math.hypot(dx,dy)/55);state.x=dx/55/l;state.z=-dy/55/l;knob.style.transform='translate('+state.x*26+'px,'+(-state.z*26)+'px)';send(state)})
+  const endDrag=e=>{if(e.pointerId!==dragId)return;dragId=undefined;const dt=performance.now()-dragT;state.x=state.z=0;knob.style.transform='';send(state);if(moved<14&&dt<300){lift();setTimeout(release,140)}else if(moved>70&&dt<280)gust()}
+  field.addEventListener('pointerup',endDrag);field.addEventListener('pointercancel',endDrag)
   wind.onclick=e=>{if(!e.detail)gust()}
   function key(event){
     if(!keyboard||root.hidden||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space','KeyX'].includes(event.code))return

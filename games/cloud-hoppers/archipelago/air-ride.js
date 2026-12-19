@@ -1,6 +1,7 @@
 // きらりんエアライド: 本編と同じ投影メッシュ・テーマ色で空島を一周するレース（オリジナル）
 import {drawHeroModel} from './actors.js?v=47'
 // コースは閉じた周回路。プレイヤーはコース沿いの距離 s と横位置 lat で進むので迷わない。
+import {pauseMusic,playMiniMusic} from './sound.js?v=49'
 const $=id=>document.getElementById(id)
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v))
 const lerp=(a,b,t)=>a+(b-a)*t
@@ -133,10 +134,10 @@ export function setupAirRide(){
   function start(){
     $('quick-menu').hidden=true;$('quick-match').hidden=true;panel.hidden=false;result.hidden=true
     state=newState();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame)
-    AudioFX.ensure();AudioFX.startBgm();showNotice('3',800);AudioFX.beep(false)
+    pauseMusic();AudioFX.ensure();AudioFX.startBgm();showNotice('3',800);AudioFX.beep(false)
   }
   function leave(){cancelAnimationFrame(raf);state=null;panel.hidden=true
-    $('quick-menu').hidden=false;AudioFX.stopBgm()}
+    $('quick-menu').hidden=false;AudioFX.stopBgm();playMiniMusic('menu')}
 
   function update(dt){
     const st=state;if(!st)return
@@ -533,10 +534,10 @@ export function setupAirRide(){
 
   // 操作
   let startX=0
-  canvas.addEventListener('pointerdown',e=>{e.preventDefault();dragging=true;startX=e.clientX;steerDrag=0
+  canvas.addEventListener('pointerdown',e=>{e.preventDefault();if(dragging){boostHeld=true;return}dragging=true;startX=e.clientX;steerDrag=0
     canvas.setPointerCapture(e.pointerId)})
   canvas.addEventListener('pointermove',e=>{if(dragging)steerDrag=clamp((e.clientX-startX)/70,-1,1)})
-  const endDrag=()=>{dragging=false;steerDrag=0}
+  const endDrag=()=>{if(boostHeld){boostHeld=false;return}dragging=false;steerDrag=0}
   canvas.addEventListener('pointerup',endDrag);canvas.addEventListener('pointercancel',endDrag)
   const boostBtn=$('air-boost')
   boostBtn.addEventListener('pointerdown',e=>{e.preventDefault();boostHeld=true})

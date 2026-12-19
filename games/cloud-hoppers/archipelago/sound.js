@@ -207,15 +207,24 @@ export function toggleSound(){
 function playTrack(index){
   if(started&&area===index)return
   area=index;step=0;started=true
-  if(ctx)next=ctx.currentTime+.035
+  if(ctx){next=ctx.currentTime+.035
+    if(music){music.gain.cancelScheduledValues(ctx.currentTime)
+      music.gain.setTargetAtTime(volumes.music,ctx.currentTime,.03)}}
   unlockSound()
   schedule()
 }
+// 現在鳴っているBGMの状態（検証用）。started=false なら無音。
+export const musicState=()=>({started,area})
 export const playMusic=index=>playTrack(index%scores.length)
 export const playMapMusic=()=>playTrack(-2)
 export const playBossMusic=()=>playTrack(-3)
 export const playMiniMusic=kind=>playTrack(kind==='gourmet'?-5:kind==='bomber'?-6:-4)
-export function pauseMusic(){started=false}
+export function pauseMusic(){
+  started=false
+  // 先読みで予約済みの音も含めて確実に止める（他BGMとの重なり防止）
+  if(ctx&&music){music.gain.cancelScheduledValues(ctx.currentTime)
+    music.gain.setTargetAtTime(0,ctx.currentTime,.02)}
+}
 // --- effects ---------------------------------------------------------------
 function sweep(from,to,at,duration,volume,wave='sine'){
   const osc=ctx.createOscillator(),gain=ctx.createGain()

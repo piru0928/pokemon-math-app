@@ -187,3 +187,10 @@
 
 #quick-duel .quick-tags{inset:calc(46px + env(safe-area-inset-top)) 7px 104px}
 .race-panel .race-progress-track{top:calc(96px + env(safe-area-inset-top));bottom:128px;right:10px}
+
+/* 参加人数などはポップアップにせず画面内UIで表示。ミニゲームは画面いっぱい */
+#quick-rules{position:fixed;inset:0;z-index:6;width:100%;max-width:none;max-height:none;margin:0;border:0;border-radius:0;padding:calc(14px + env(safe-area-inset-top)) 16px calc(14px + env(safe-area-inset-bottom));overflow-y:auto}
+#quick-rules .quick-actions{margin-top:14px}
+#quick-rules #quick-start{flex:1;min-height:56px;font-size:1.15rem;font-weight:900}
+.quick-field{touch-action:none}
+.race-panel .race-notice{top:calc(96px + env(safe-area-inset-top))}
