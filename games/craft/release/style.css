@@ -731,3 +731,20 @@ h1 {-webkit-text-stroke:.4px #f8efb9;paint-order:stroke fill}
 .study-program .current {background:#d0e9d5;outline:2px solid #41775c}
 .study-program .stopped {background:#f5d7ca;outline:2px solid #a44f3a}
 #menu-body .study-hint {margin:0;padding:8px 10px;border-inline-start:4px solid #ab793f;border-radius:7px;background:#fff0cb;color:#4d3b2c}
+
+/* Confirm the destination and the new object without animating the grid. */
+.garden-object.garden-placement-preview {
+  z-index:4;pointer-events:none;background:#fffde3c4;color:#3e5339;
+  border:2px dashed #426d47;box-shadow:0 0 0 1px #fff9d1;
+}
+.garden-object.garden-arrival {
+  animation:garden-arrival .32s cubic-bezier(.18,.75,.33,1) both;
+}
+@keyframes garden-arrival {
+  0% {transform:translateY(-5px) scale(.83);opacity:.55;box-shadow:0 0 0 1px #fff0a0}
+  55% {transform:translateY(0) scale(1.06);opacity:1;box-shadow:0 0 0 4px #fff0a0}
+  100% {transform:none;opacity:1;box-shadow:none}
+}
+@media(prefers-reduced-motion:reduce) {
+  .garden-object.garden-arrival {animation:none}
+}

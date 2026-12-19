@@ -830,6 +830,7 @@ function startGame({scene,draw,project,portrait}) {
     for(const item of draft)totals[item.name]=(totals[item.name]??0)+1
     const groups=['くらし・おにわ','あそび・なかま','ぼうけん・しせつ','ギミック・とくべつ']
     let category=0, layer=preselect?gardenLayer(preselect):'家具', picked=preselect??null, selected=-1, gesture=null, armed=false
+    let landed=null
     const board=get('garden-grid'),palette=get('garden-palette'), controls=get('garden-controls'), note=get('garden-note')
     const inventory=name=>(totals[name]??0)-draft.filter(p=>p.name===name).length
     const cell=(p)=>nearestGardenCell(mode,p)
@@ -865,7 +866,9 @@ function startGame({scene,draw,project,portrait}) {
     function message(value){note.textContent=value}
     function place(i){
       if(!canPlaceAt(i))return false
-      draft.push({name:picked,...gardenPosition(mode,i),rotation:0,zone})
+      const furniture={name:picked,...gardenPosition(mode,i),rotation:0,zone}
+      draft.push(furniture)
+      if(!gesture?.paint)landed=furniture
       return true
     }
     function move(i,to){
@@ -876,7 +879,7 @@ function startGame({scene,draw,project,portrait}) {
         const top=matches(i,'卓上')
         if(top)Object.assign(top,position)
       }
-      Object.assign(source,position);selected=to
+      Object.assign(source,position);selected=to;landed=source
     }
     function render(){
       const stacked=draft.reduce((all,p)=>{
@@ -897,11 +900,20 @@ function startGame({scene,draw,project,portrait}) {
           mark.dataset.layer=gardenLayer(p.name)
           mark.dataset.shape=gardenShape(p.name)
           mark.textContent=gardenIcon(p.name)
+          if(p===landed)mark.classList.add('garden-arrival')
           const direction=document.createElement('i')
           direction.style.transform='rotate('+p.rotation+'rad)'
           mark.append(direction)
           mark.classList.toggle('chosen',i===selected&&!picked&&gardenLayer(p.name)===layer)
           tile.append(mark)
+        }
+        if(suggested&&gesture&&!gesture.paint&&gesture.last===gesture.from&&i===gesture.from){
+          const preview=document.createElement('span')
+          preview.className='garden-object garden-placement-preview'
+          preview.dataset.layer=layer
+          preview.textContent=gardenIcon(picked)
+          preview.setAttribute('aria-hidden','true')
+          tile.append(preview)
         }
         tile.setAttribute('aria-label',(i%cols+1)+'れつ '+(Math.floor(i/cols)+1)+'だん '+(stacked[i]?.map(p=>p.name).join('、')??'あき')+(suggested?'、ここに おける':''))
       })
@@ -930,7 +942,8 @@ function startGame({scene,draw,project,portrait}) {
       const hasTarget=Boolean(picked&&tiles.some((_,i)=>canPlaceAt(i)))
       const issue=selected>=0&&picked?placementIssue(selected,layer):''
       const title=picked?(inventory(picked)<1?'もちものが ないよ':layer==='卓上'&&!hasTarget?'あいている テーブルが ひつようだよ':issue||(layer==='卓上'?'ひかる テーブルの 上に おこう':'ひかる マスに '+picked+' を おこう')):combos?'水車と 小川が つながった！':'かぐを えらんで、マスを おそう'
-      message(armed?'もういちど おすと この場所の かぐを 全部しまうよ':title)
+      message(armed?'もういちど おすと この場所の かぐを 全部しまうよ':landed?landed.name+' を おいたよ':title)
+      landed=null
     }
     const hit=event=>{
       const tile=document.elementFromPoint(event.clientX,event.clientY)?.closest('[data-cell]')
