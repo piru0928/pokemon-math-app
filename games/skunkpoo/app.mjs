@@ -8,12 +8,12 @@ import {bookAnimals} from './book.mjs'
 
 const $=id=>document.getElementById(id)
 // タイトル画面のデフォルメ5匹
-{const tc=$('titleArt');if(tc){const g=tc.getContext('2d');const draw=t=>{g.clearRect(0,0,tc.width,tc.height);for(let i=0;i<5;i++)drawChibi(g,i,42+i*66,72,i===4?62:58,1,t/1000,true);if(!$('front').hidden)requestAnimationFrame(draw)};requestAnimationFrame(draw)}}
+{const tc=$('titleArt');if(tc){const g=tc.getContext('2d');const draw=t=>{g.clearRect(0,0,tc.width,tc.height);for(let i=0;i<5;i++)drawChibi(g,i,42+i*66,72,i===4?62:58,1,.4,t/1000,true);if(!$('front').hidden)requestAnimationFrame(draw)};requestAnimationFrame(draw)}}
 const saved=load(),canvas=$('field'),view=makeView(canvas)
 const invited=new URLSearchParams(location.search).get('room')
 const guest=validRoom(invited)
 let world=createWorld(saved.levels),previous,lastPacket=0,seat=0,link,invite=''
-let active=false,done=false,nextFrame=0,updated=performance.now(),accumulator=0
+let active=false,done=false,stepPos=null,stepAcc=0,nextFrame=0,updated=performance.now(),accumulator=0
 const input={x:0,y:0}
 const music=$('music')
 let musicEnabled=true
@@ -23,11 +23,12 @@ function syncMusic(){
   $('musicToggle').textContent=musicEnabled?'BGM ON':'BGM OFF'
   $('musicToggle').setAttribute('aria-pressed',String(musicEnabled))
   $('titleMusic').textContent=musicEnabled?'♪ ON':'♪ OFF'
-  if(musicEnabled&&!document.hidden)music.play().catch(()=>{})
+  if(musicEnabled&&!document.hidden&&!bossTimer)music.play().catch(()=>{})
   else music.pause()
 }
 function toggleMusic(){
   musicEnabled=!musicEnabled
+  if(!musicEnabled&&bossTimer){clearInterval(bossTimer);bossTimer=null}
   try{localStorage.setItem('skunkpoo-bgm',musicEnabled?'on':'off')}catch{}
   syncMusic()
 }
@@ -37,20 +38,85 @@ document.addEventListener('pointerdown',syncMusic,{once:true})
 document.addEventListener('visibilitychange',syncMusic)
 const buttons=[...$('stick').querySelectorAll('button')]
 const held=new Map()
-let swipe=null, audio
-function sound(notes){
+let swipe=null, audio, bossTimer=null, bossStep=0, bossNext=0
+function ensureAudio(){
+  try{audio??=new AudioContext();if(audio.state==='suspended')audio.resume().catch(()=>{})}catch{}
+  return audio
+}
+function tone(f,dur=.15,type='triangle',vol=.06,slide=0,delay=0){
+  if(!musicEnabled||!ensureAudio())return
   try{
-    audio ??= new AudioContext()
-    if(audio.state==='suspended')audio.resume().catch(()=>{})
-    notes.forEach((frequency,i)=>{
-      const start=audio.currentTime+i*.09
-      const tone=audio.createOscillator(),gain=audio.createGain()
-      tone.type='triangle';tone.frequency.value=frequency
-      gain.gain.setValueAtTime(.045,start)
-      gain.gain.exponentialRampToValueAtTime(.001,start+.13)
-      tone.connect(gain).connect(audio.destination);tone.start(start);tone.stop(start+.14)
-    })
+    const t0=audio.currentTime+delay,o=audio.createOscillator(),g=audio.createGain()
+    o.type=type;o.frequency.setValueAtTime(f,t0)
+    if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t0+dur)
+    g.gain.setValueAtTime(vol,t0);g.gain.exponentialRampToValueAtTime(.001,t0+dur)
+    o.connect(g).connect(audio.destination);o.start(t0);o.stop(t0+dur+.02)
   }catch{}
+}
+function noise(dur=.25,freq=900,vol=.07,delay=0){
+  if(!musicEnabled||!ensureAudio())return
+  try{
+    const t0=audio.currentTime+delay,len=Math.max(1,audio.sampleRate*dur)
+    const buf=audio.createBuffer(1,len,audio.sampleRate),d=buf.getChannelData(0)
+    for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len)
+    const src=audio.createBufferSource();src.buffer=buf
+    const f=audio.createBiquadFilter();f.type='bandpass';f.frequency.value=freq;f.Q.value=.8
+    const g=audio.createGain();g.gain.setValueAtTime(vol,t0);g.gain.exponentialRampToValueAtTime(.001,t0+dur)
+    src.connect(f).connect(g).connect(audio.destination);src.start(t0)
+  }catch{}
+}
+function sfx(name,id){
+  switch(name){
+    case 'step':noise(.05,500,.016);break
+    case 'skill':
+      if(id===0){noise(.5,650,.09);tone(196,.4,'sawtooth',.03,-90)}
+      else if(id===1){tone(880,.12,'square',.035);tone(1174,.16,'square',.03,0,.07)}
+      else if(id===2){noise(.35,1100,.08);tone(392,.18,'triangle',.05,180,.05)}
+      else if(id===3){tone(220,.34,'sawtooth',.045,420);noise(.2,1800,.04,.05)}
+      else{tone(1568,.3,'sine',.055,-700);tone(2093,.34,'sine',.04,-900,.1)}
+      break
+    case 'combo':[523,659,784,1046].forEach((f,i)=>tone(f,.22,'triangle',.06,0,i*.08));noise(.4,1400,.05,.1);break
+    case 'hurt':tone(330,.18,'square',.05,-160);break
+    case 'down':tone(392,.5,'triangle',.06,-240);break
+    case 'revive':case 'heal':[659,880].forEach((f,i)=>tone(f,.2,'sine',.05,0,i*.1));break
+    case 'bridge':[262,330,392].forEach((f,i)=>{noise(.09,700,.06,i*.13);tone(f,.16,'triangle',.05,0,i*.13)});break
+    case 'rock':noise(.55,320,.13);tone(98,.5,'sine',.09,-40);break
+    case 'note':[1046,1318,1568].forEach((f,i)=>tone(f,.24,'sine',.055,0,i*.09));break
+    case 'bossStart':tone(147,.7,'sawtooth',.07,-40);tone(220,.7,'sawtooth',.05,-60,.12);noise(.5,400,.06);break
+    case 'bossWindup':tone(440,.24,'square',.035,220);break
+    case 'bossSwipe':noise(.22,1600,.08);tone(700,.2,'sawtooth',.03,-480);break
+    case 'reflect':tone(1318,.2,'square',.05);tone(1760,.26,'square',.04,0,.08);break
+    case 'calm':[523,659,784].forEach((f,i)=>tone(f,.4,'sine',.055,0,i*.16));break
+    case 'clear':[392,523,659,784,1046].forEach((f,i)=>tone(f,.42,'triangle',.065,0,i*.13));break
+    case 'warp':tone(880,.25,'sine',.045,-520);break
+    case 'start':[392,523,659].forEach((f,i)=>tone(f,.2,'triangle',.055,0,i*.09));break
+  }
+}
+function drainEvents(){
+  if(!world.events?.length)return
+  for(const e of world.events)sfx(e.type,e.id)
+  world.events=[]
+}
+// ボス戦BGM：オリジナル作曲の緊張感のあるループ（Web Audio生成）
+const BOSS_BASS=[110,110,131,110,98,98,117,98,110,110,131,147,165,147,131,123]
+const BOSS_LEAD=[440,0,523,494,440,0,392,440,466,0,587,523,494,440,392,0]
+function bossBgm(on){
+  if(on&&musicEnabled&&active&&!document.hidden){
+    if(bossTimer)return
+    ensureAudio();music.pause();bossStep=0;bossNext=audio?audio.currentTime+.05:0
+    bossTimer=setInterval(()=>{
+      if(!audio)return
+      while(bossNext<audio.currentTime+.22){
+        const delay=Math.max(0,bossNext-audio.currentTime),i=bossStep%16
+        tone(BOSS_BASS[i],.2,'sawtooth',.045,0,delay)
+        if(BOSS_LEAD[i])tone(BOSS_LEAD[i],.17,'square',.026,0,delay)
+        if(i%4===2)noise(.05,3200,.02,delay)
+        bossNext+=60/142/2;bossStep++
+      }
+    },90)
+  }else if(bossTimer){
+    clearInterval(bossTimer);bossTimer=null;syncMusic()
+  }
 }
 function start(){
   $('front').hidden=true;$('play').hidden=false;active=true
@@ -63,7 +129,7 @@ function mapMenu(){
   $('solo').hidden=true;$('party').hidden=true;$('stage').hidden=false
 }
 $('stage').onclick=()=>{
-  world=createWorld(saved.levels);done=false;start();sound([392,523,659])
+  world=createWorld(saved.levels);done=false;start();sfx('start')
 }
 $('party').onclick=()=>{$('room').click()}
 $('menu').onclick=()=>{
@@ -144,7 +210,7 @@ function endGesture(event,tap=false){
   const fallen=world.players.find(p=>p.down&&distance(p,point)<55&&distance(own,p)<95)
   if(fallen)input.revive=fallen.id
   else if(!own.down&&world.time>=own.ready){
-    input.skill=true;sound([[220],[146],[392,523],[131,196],[622,831]][seat])
+    input.skill=true
   }
 }
 canvas.onpointerup=event=>endGesture(event,true)
@@ -230,7 +296,7 @@ function rewards(){
     saved.notes.push(id);saved.points++;store()
   }
   if(world.clear&&!done){
-    done=true;sound([392,523,659,784])
+    done=true
     if(!saved.cleared.includes('1')){saved.cleared.push('1');saved.points+=3;store()}
     showDialog(text('h2','森に しずけさが もどった！'),
       text('p','アライグマを安心させました。森に残る 音の乱れの なぞは、次の章へ。'),
@@ -256,6 +322,11 @@ function update(now){
   updated=now
   if(active){
     view.draw(world,seat,guest?previous:null,Math.min(1,(now-lastPacket)/67))
+    drainEvents();bossBgm(world.autoBattle&&!world.clear)
+    {const me=world.players[seat]
+     if(stepPos&&!me.down){stepAcc+=Math.hypot(me.x-stepPos.x,me.y-stepPos.y)
+       if(stepAcc>52){stepAcc=0;sfx('step')}}
+     stepPos={x:me.x,y:me.y}}
     const own=world.players[seat],remaining=Math.max(0,own.ready-world.time)
     const notice=world.clear?'森を クリア！':world.notice
     if($('notice').textContent!==notice)$('notice').textContent=notice
@@ -266,8 +337,8 @@ function update(now){
     $('hud').textContent=animals[seat][0]+' · '+world.players.map(p=>'♥'+p.hp).join('  ')+' · 生態メモ '+world.notes.length+'/3'
     $('skill').textContent=animals[seat][4]+(remaining?' '+remaining.toFixed(1)+'秒':'')
     $('skill').disabled=Boolean(own.down||remaining||world.clear)
-    $('combo').hidden=Boolean(link)||world.autoBattle
-    $('skill').hidden=world.autoBattle
+    $('combo').style.visibility=Boolean(link)||world.autoBattle?'hidden':'visible'
+    $('skill').style.visibility=world.autoBattle?'hidden':'visible'
     $('autoStatus').hidden=!world.autoBattle
     $('roster').hidden=guest
     $('combo').disabled=world.time<world.teamReady||world.clear
