@@ -12,6 +12,14 @@ function sphere(rings,sides){
   return points
 }
 const fullSphere=sphere(12,24),smallSphere=sphere(7,14)
+// Soft, round motion: anticipation, hold, then an overshooting release.
+export const easeOutBack=t=>{const c=1.70158;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)}
+export const easeInOut=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2
+function outlineColor(hex){
+  if(!/^#[0-9a-f]{6}$/i.test(hex))return hex
+  const rgb=[1,3,5].map(o=>Math.round(parseInt(hex.slice(o,o+2),16)*.52+28))
+  return 'rgb('+rgb.join(',')+')'
+}
 const materials=new Map()
 function material(hex){
   if(!materials.has(hex)){
@@ -85,14 +93,26 @@ function drawMesh(ctx,project,position,yaw,parts){
     if(outline.length>2)visible.push({outline,depth,color:part.color,left:left.x,right:right.x,top:top.y,bottom:bottom.y})
   }
   visible.sort((a,b)=>b.depth-a.depth)
-  ctx.lineWidth=.7
+  ctx.lineJoin='round';ctx.lineCap='round'
   for(const part of visible){
     const {outline,color}=part
     const shading=softMaterial(ctx,color,part)
-    ctx.fillStyle=shading;ctx.strokeStyle=shading
-    ctx.beginPath();ctx.moveTo(outline[0].x,outline[0].y)
-    for(let i=1;i<outline.length;i++) ctx.lineTo(outline[i].x,outline[i].y)
-    ctx.closePath();ctx.fill();ctx.stroke()
+    const trace=()=>{ctx.beginPath();ctx.moveTo(outline[0].x,outline[0].y)
+      for(let i=1;i<outline.length;i++) ctx.lineTo(outline[i].x,outline[i].y)
+      ctx.closePath()}
+    trace();ctx.fillStyle=shading;ctx.fill()
+    // A soft shade pooled along the lower edge keeps the form round.
+    const w=part.right-part.left,h=part.bottom-part.top
+    if(w>34&&h>26){
+      ctx.save();trace();ctx.clip()
+      ctx.fillStyle='rgba(96,44,82,.16)'
+      ctx.beginPath();ctx.ellipse((part.left+part.right)/2,part.bottom-h*.02,w*.46,h*.3,0,0,TAU);ctx.fill()
+      ctx.restore()
+    }
+    trace()
+    ctx.strokeStyle=outlineColor(color)
+    ctx.lineWidth=Math.max(1.1,Math.min(4.2,w*.06))
+    ctx.stroke()
   }
 }
 
@@ -132,31 +152,45 @@ function copyHat(parts,p,y){
   }
 }
 
-export function drawHeroModel(ctx,project,p,y,time,index,lessMotion,celebration,cameraYaw,cameraPitch){
+export function drawHeroModel(ctx,project,p,y,time,index,lessMotion,celebration,cameraYaw,cameraPitch,inhale=0){
   const parts=[],shape=p.hero
   const motion=lessMotion?.25:1
   const stride=!celebration&&p.running&&p.grounded?Math.sin(time*(p.moveSpeed>205?19:12)+index*.65)*motion:0
   const bounce=Math.abs(stride)*(p.moveSpeed>205?5:2.8)
   const reaction=p.reaction
   const spring=reaction?Math.cos(reaction.age*21)*Math.exp(-reaction.age*10)*reaction.amount:0
-  const stretch=1+motion*(spring*1.26+(p.grounded?-.045+Math.abs(stride)*.058:p.vy>10?.15:-.065))
+  let stretch=1+motion*(spring*1.26+(p.grounded?-.045+Math.abs(stride)*.058:p.vy>10?.15:-.065))
+  // Key poses with easing instead of a plain sine wobble: crouch before the
+  // leap, hold the squash on landing, then release with an overshoot.
+  if(reaction&&!lessMotion){
+    if(reaction.kind==='jump'){
+      stretch=reaction.age<.08?.84+.1*easeInOut(reaction.age/.08)
+        :.94+.19*easeOutBack(Math.min(1,(reaction.age-.08)/.22))
+    }else if(reaction.kind==='land'){
+      stretch=reaction.age<.1?.8
+        :.8+.2*easeOutBack(Math.min(1,(reaction.age-.1)/.26))
+    }
+  }
+  const puff=easeInOut(Math.min(1,inhale))
   const attack=p.flash>0?(1-p.flash/.26):0
-  const bodyY=27+bounce-(p.power==='stone'&&p.flash>0?6*Math.sin(attack*Math.PI):0), bodyLean=(p.running?.12:0)-(p.flash>0?.19:0)
-  ellipsoid(parts,shape.color,0,bodyY,0,24/stretch,23*stretch,20,0,bodyLean)
-  ellipsoid(parts,shape.wing,0,bodyY-6,10,17,13,11)
+  const floatBob=p.floating&&!lessMotion?Math.sin(time*2.1+index)*3.2:0
+  const bodyY=27+bounce+floatBob-(p.power==='stone'&&p.flash>0?6*Math.sin(attack*Math.PI):0)
+  const bodyLean=(p.running?.12:0)-(p.flash>0?.19:0)+(p.floating&&!lessMotion?Math.sin(time*1.7+index)*.09:0)
+  ellipsoid(parts,shape.color,0,bodyY,0,(24+puff*6)/stretch,23*stretch,20+puff*3,0,bodyLean)
+  ellipsoid(parts,shape.wing,0,bodyY-7,11,13,10,9)
   for(const side of [-1,1]){
     const step=stride*side
     const flight=p.grounded?0:7
     const stepUp=Math.max(0,step)*8
     const sole=p.form==='spring'?'#e9b658':shape.mark==='葉'?'#247b72':'#b64977'
     const footZ=p.grounded?step*12:0
-    ellipsoid(parts,sole,side*10,5+stepUp+flight,footZ,8,5,12,side*.1,step*.35)
+    ellipsoid(parts,sole,side*10,5+stepUp+flight,footZ,9.5,5.5,13.5,side*.1,step*.35)
     if(p.form==='spring')ellipsoid(parts,'#f8e28c',side*10,8+stepUp+flight,footZ,7,2,9)
-    const flap=celebration?-.95:p.flash>0?-.9+attack*2.4:p.charge>.13?-.85:Math.sin(time*(p.floating?21:10)+index)*.62*motion
-    const wing=side*(p.floating?22:19)
-    for(let feather=0;feather<3;feather++){
-      ellipsoid(parts,shape.wing,wing+side*feather*(celebration?1:4),bodyY+(celebration?13+feather*5:3-feather*3),p.flash>0?12*attack:0,
-        12-feather,5,7,side*(celebration?-flap:flap+.21*feather),p.flash>0?-.54:0)
+    const flap=celebration?-.95:p.flash>0?-.9+attack*2.4:p.charge>.13?-.85:Math.sin(time*(p.floating?13:9)+index)*.55*motion
+    const wing=side*(p.floating?21:19)
+    for(let feather=0;feather<2;feather++){
+      ellipsoid(parts,shape.wing,wing+side*feather*(celebration?1:3),bodyY+(celebration?12+feather*5:2-feather*3),p.flash>0?12*attack:0,
+        9.5-feather*1.5,4.6,6.5,side*(celebration?-flap:flap+.2*feather),p.flash>0?-.54:0)
     }
   }
   if(p.power==='breeze'){
@@ -168,6 +202,10 @@ export function drawHeroModel(ctx,project,p,y,time,index,lessMotion,celebration,
   const spin=celebration?celebration.progress:p.flash>0&&(p.power==='vortex'||p.power==='breeze')?attack:0
   const yaw=Math.atan2(p.dx,p.dz)+(lessMotion?0:spin*TAU)
   const position={x:p.x,z:p.z,y}
+  // Draw the hero larger than its collision size so the face reads on screen.
+  const HERO_SCALE=1.24
+  const scaleParts=list=>list.forEach(part=>{part.x*=HERO_SCALE;part.y*=HERO_SCALE;part.z*=HERO_SCALE;part.rx*=HERO_SCALE;part.ry*=HERO_SCALE;part.rz*=HERO_SCALE})
+  scaleParts(parts)
   drawMesh(ctx,project,position,yaw,parts)
 
   // Paint only the facial details on the camera-facing surface of the body.
@@ -181,14 +219,15 @@ export function drawHeroModel(ctx,project,p,y,time,index,lessMotion,celebration,
   for(const side of [-1,1]){
     const eyeX=side*7
     if(facesCamera(eyeX,5,eyeZ)){
-      ellipsoid(face,'#422943',eyeX,bodyY+5,eyeZ,2.8,blink?.85:4.8,2.1)
-      if(!blink)ellipsoid(face,'#fff6dc',eyeX-.48,bodyY+7,eyeZ+1.4,.85,1.1,.9)
+      ellipsoid(face,'#422943',eyeX,bodyY+5,eyeZ,4.2,blink?1.1:7.2,2.4)
+      if(!blink)ellipsoid(face,'#fff6dc',eyeX-.8,bodyY+7.6,eyeZ+1.6,1.35,1.8,1)
     }
     if(facesCamera(side*13,-1,16)){
-      ellipsoid(face,shape.mark==='葉'?'#f5cf79':'#ec7199',side*13,bodyY-1,16,3.9,2.5,2.3)
+      ellipsoid(face,shape.mark==='葉'?'#f2b84b':'#f45d8f',side*13.5,bodyY-1.5,16,5.6+puff*1.6,3.7+puff,2.5)
     }
   }
-  if(facesCamera(0,-2,20))ellipsoid(face,'#713b5a',0,bodyY-2,20,2.4,1.6,1)
+  if(facesCamera(0,-2,20))ellipsoid(face,'#713b5a',0,bodyY-2.5,20,2.8+puff*5.2,1.9+puff*4.6,1.2)
+  scaleParts(face)
   drawMesh(ctx,project,position,yaw,face)
 }
 

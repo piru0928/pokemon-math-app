@@ -1,6 +1,6 @@
-import {drawHeroModel,drawBossModel} from './actors.js?v=32'
+import {drawHeroModel,drawBossModel} from './actors.js?v=46'
 import {abilities, regions, plateHeight, enemyTypes, copyLocks} from './world.js?v=33'
-import {gatesOpen, floorBelow, nearbySkillPost, residentAction, stageResident, recoveryTime, pickupDuration} from './engine.js?v=33'
+import {gatesOpen, floorBelow, nearbySkillPost, residentAction, stageResident, recoveryTime, pickupDuration} from './engine.js?v=46'
 
 // Follow the next stretch of the course rather than rotating under a held
 // screen-relative movement input. Look ahead through corners for a smooth turn.
@@ -30,7 +30,7 @@ function courseHeading(nodes,player){
 
 export function makeView(canvas){
   const ctx=canvas.getContext('2d',{alpha:false})
-  let width=0,height=0,ratio=1,cameraX=0,cameraZ=0,cameraZoom=1,cameraLift=0,cameraYaw=0,cameraPitch=.52,viewCos=1,viewSin=0,projectionScale=1
+  let width=0,height=0,ratio=1,cameraX=0,cameraZ=0,cameraZoom=1,cameraLift=0,cameraYaw=0,cameraPitch=.44,viewCos=1,viewSin=0,projectionScale=1
   let needsDraw=true
   const sizeObserver=new ResizeObserver(()=>{
     const box=canvas.getBoundingClientRect()
@@ -80,7 +80,7 @@ export function makeView(canvas){
     for(const layer of [0,1,2]){
       const depth=(layer+1)/3
       const drift=cameraX*(.016+depth*.062)+cameraZ*(.011+depth*.034)
-      ctx.save();ctx.globalAlpha=.28+depth*.64
+      ctx.save();ctx.globalAlpha=.15+depth*.48
       for(let i=0;i<7;i++){
         const x=((i*width*.247-drift*(i%2?.65:1))%(width*1.7)+width*1.7)%(width*1.7)-width*.23
         const y=height*(.33+depth*.25+(i%3)*.038)
@@ -94,9 +94,9 @@ export function makeView(canvas){
       }
       ctx.restore()
     }
-    const haze=ctx.createLinearGradient(0,height*.43,0,height)
-    haze.addColorStop(0,'#eaf4e600');haze.addColorStop(1,'#eefbf5ba')
-    ctx.fillStyle=haze;ctx.fillRect(0,height*.43,width,height*.57)
+    const haze=ctx.createLinearGradient(0,height*.36,0,height)
+    haze.addColorStop(0,'#eaf4e600');haze.addColorStop(.55,'#e8f6ec55');haze.addColorStop(1,'#eefbf5d9')
+    ctx.fillStyle=haze;ctx.fillRect(0,height*.36,width,height*.64)
   }
 
   function drawMotif(x,y,u,theme,region){
@@ -125,6 +125,8 @@ export function makeView(canvas){
     polygon([b,c,project(x+w/2,z+d,far-80),project(x+w/2,z,h-80)],'#29485a80')
     polygon([a,e,project(x-w/2,z+d,far-80),project(x-w/2,z,h-80)],theme.side)
     polygon([a,b,c,e],plate.sidePath?theme.tint:theme.land,'#263f4d')
+    // Round the plateau corners so the terrain reads soft, not cut out.
+    for(const corner of [a,b,c,e])oval(corner.x,corner.y,11*corner.s,6.5*corner.s,plate.sidePath?theme.tint:theme.land)
     ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.lineTo(c.x,c.y);ctx.lineTo(e.x,e.y);ctx.closePath()
     ctx.strokeStyle='#fff4c7';ctx.lineWidth=2;ctx.stroke()
     const rim=project(x+w/2,z,h-7),rimLeft=project(x-w/2,z,h-7)
@@ -155,12 +157,19 @@ export function makeView(canvas){
       const low=project(x-w*.39+i*w*.13,z+10,h-68)
       polygon([{x:pos.x-3*pos.s,y:pos.y},{x:pos.x+7*pos.s,y:pos.y},{x:low.x,y:low.y}], '#ccd4b240')
     }
-    for(let i=0;i<17;i++){
+    for(let i=0;i<38;i++){
       const at=z+(i*.317%1)*d
       const pos=project(x+Math.sin(i*3.9)*w*.45,at,plateHeight(plate,at)+.3)
       if(i%4===0){
         oval(pos.x,pos.y,5*pos.s,2*pos.s,'#244d4a42')
-        oval(pos.x-1*pos.s,pos.y-3*pos.s,2.4*pos.s,2.4*pos.s,region===3?'#fff4af':'#ffe0b2')
+        const petal=['#fff4af','#ffd7e8','#ffffff','#ffe0b2'][i%4]
+        for(let k=0;k<5;k++){const ang=k/5*Math.PI*2
+          oval(pos.x+Math.cos(ang)*2.6*pos.s,pos.y-3*pos.s+Math.sin(ang)*1.7*pos.s,1.9*pos.s,1.5*pos.s,petal)}
+        oval(pos.x,pos.y-3*pos.s,1.5*pos.s,1.5*pos.s,'#f7c948')
+      }else if(i%3===0){
+        ctx.strokeStyle='#dff5c9a6';ctx.lineWidth=Math.max(1,1.4*pos.s);ctx.lineCap='round'
+        for(let k=-1;k<=1;k++){ctx.beginPath();ctx.moveTo(pos.x+k*2*pos.s,pos.y)
+          ctx.quadraticCurveTo(pos.x+k*3.4*pos.s,pos.y-4*pos.s,pos.x+k*4.6*pos.s,pos.y-6.5*pos.s);ctx.stroke()}
       }else oval(pos.x,pos.y,2.8*pos.s,1.05*pos.s,'#edf2c578')
     }
   }
@@ -202,7 +211,7 @@ export function makeView(canvas){
     const visualY=p.y+(easyMotion?16:84)*recovery**1.45
     const origin=project(p.x,p.z,visualY)
     const s=origin.s
-    contactShadow(run,p.x,p.z,visualY,22)
+    contactShadow(run,p.x,p.z,visualY,29)
     if(recovery){
       const q=project(p.x,p.z,p.y)
       ctx.strokeStyle=p.hero.wing;ctx.lineWidth=2
@@ -221,7 +230,7 @@ export function makeView(canvas){
       const spin=celebration&&!easyMotion?celebration.progress*Math.PI*2:0
       blockModel(p.x,p.z,visualY,Math.atan2(p.dx,p.dz)+spin,71+pulse*11,57,62-pulse*14,
         ['#cf7494','#a54c76','#ffc1cc','#753d59'],true)
-    }else drawHeroModel(ctx,project,p,visualY,time,index,easyMotion,celebration,cameraYaw,cameraPitch)
+    }else drawHeroModel(ctx,project,p,visualY,time,index,easyMotion,celebration,cameraYaw,cameraPitch,run.inhale?.player===p?Math.min(1,run.inhale.elapsed/.34):0)
     if(p.flash>0&&p.attackDirection&&(p.power==='breeze'||p.form==='block')){
       const {dx,dz}=p.attackDirection
       const progress=1-p.flash/.26
@@ -422,9 +431,9 @@ export function makeView(canvas){
     const difference=Math.atan2(Math.sin(chosen-cameraYaw),Math.cos(chosen-cameraYaw))
     cameraYaw+=difference*smoothing
     const high=Math.min(1,Math.max(0,(leader.y-115)/175))
-    const pitch=(run.settings.cameraHeight??.59)-high*.16
+    const pitch=(run.settings.cameraHeight??.45)-high*.12
     cameraPitch+=(pitch-cameraPitch)*smoothing
-    const followDistance=boss?145:125
+    const followDistance=boss?128:104
     const targetX=center.x-Math.sin(cameraYaw)*followDistance
     const targetZ=center.z-Math.cos(cameraYaw)*followDistance
     cameraX+=(targetX-cameraX)*.11
@@ -443,7 +452,7 @@ export function makeView(canvas){
       cameraLift=player.y-45
     }
     viewCos=Math.cos(cameraYaw);viewSin=Math.sin(cameraYaw)
-    projectionScale=Math.min(width/510,height/390)*cameraZoom
+    projectionScale=Math.min(width/425,height/332)*cameraZoom
     ctx.setTransform(ratio,0,0,ratio,0,0)
     const theme=regions[run.stage.region]
     scenery(theme,run.settings.lessMotion?0:time,run.stage.region)
@@ -753,6 +762,20 @@ export function makeView(canvas){
       if(part.kind==='ring'){
         ctx.strokeStyle=part.color;ctx.lineWidth=1.5
         ctx.beginPath();ctx.ellipse(q.x,q.y,Math.max(.5,(9-r)*q.s),3*q.s,0,0,Math.PI*2);ctx.stroke()
+      }else if(part.kind==='smoke'){
+        const grow=1+(0.55-part.life)*2.2
+        ctx.save();ctx.globalAlpha=Math.max(0,Math.min(.85,part.life*1.7))
+        oval(q.x,q.y,7.5*grow*q.s,5.4*grow*q.s,'#ffffff')
+        oval(q.x-4*grow*q.s,q.y+1.5*q.s,5*grow*q.s,3.8*grow*q.s,'#f4fbff')
+        oval(q.x+4.5*grow*q.s,q.y+1*q.s,4.6*grow*q.s,3.4*grow*q.s,'#eef7ff')
+        ctx.restore()
+      }else if(part.kind==='star'){
+        ctx.save();ctx.translate(q.x,q.y);ctx.rotate(part.life*7)
+        ctx.globalAlpha=Math.max(0,Math.min(1,part.life*2.2))
+        ctx.fillStyle=part.color;ctx.beginPath()
+        for(let k=0;k<10;k++){const ang=k/10*Math.PI*2-Math.PI/2,rad=(k%2?r*.45:r*1.25)
+          const px=Math.cos(ang)*rad,py=Math.sin(ang)*rad;k?ctx.lineTo(px,py):ctx.moveTo(px,py)}
+        ctx.closePath();ctx.fill();ctx.restore()
       }else if(part.kind==='light'||part.kind==='stone'||part.kind==='fire'){
         polygon([{x:q.x,y:q.y-r*1.6},{x:q.x+r,y:q.y},{x:q.x,y:q.y+r*1.6},{x:q.x-r,y:q.y}],part.color)
       }else oval(q.x,q.y,r,r*.68,part.color)
@@ -789,7 +812,7 @@ export function makeView(canvas){
     reset(x,z,settings){
       needsDraw=true
       cameraX=x;cameraZ=z-90;cameraZoom=1;cameraLift=0
-      cameraYaw=settings.cameraAngle??0;cameraPitch=settings.cameraHeight??.52
+      cameraYaw=settings.cameraAngle??0;cameraPitch=settings.cameraHeight??.44
     }
   }
 }

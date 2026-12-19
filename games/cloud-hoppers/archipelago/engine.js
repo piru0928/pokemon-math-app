@@ -130,7 +130,13 @@ function pose(p,kind,amount){
 function burst(run,x,z,y,color,count=10,kind='spark'){
   for(let i=0;i<count;i++){
     const angle=i*2.39996
-    run.sparks.push({x,z,y,dx:Math.cos(angle)*103,dz:Math.sin(angle)*103,dy:75+i*4,life:.48+(i%3)*.11,color,kind})
+    if(kind==='smoke'){
+      run.sparks.push({x:x+Math.cos(angle)*9,z:z+Math.sin(angle)*9,y:y+2,dx:Math.cos(angle)*46,dz:Math.sin(angle)*46,dy:26+(i%3)*9,life:.5+(i%3)*.13,color,kind})
+    }else if(kind==='star'){
+      run.sparks.push({x,z,y,dx:Math.cos(angle)*88,dz:Math.sin(angle)*88,dy:95+(i%3)*22,life:.55+(i%3)*.12,color,kind})
+    }else{
+      run.sparks.push({x,z,y,dx:Math.cos(angle)*103,dz:Math.sin(angle)*103,dy:75+i*4,life:.48+(i%3)*.11,color,kind})
+    }
   }
 }
 
@@ -362,7 +368,7 @@ function hurt(run,p,origin){
   p.vy=210
   const n=distance(p,origin)||1
   p.x+=38*(p.x-origin.x)/n;p.z+=38*(p.z-origin.z)/n
-  burst(run,p.x,p.z,p.y+18,'#ffadae',7)
+  burst(run,p.x,p.z,p.y+24,'#ffe27a',8,'star');burst(run,p.x,p.z,p.y+10,'#ffffff',4,'smoke')
   run.emit('hurt','')
   if(p.hp<=0){
     if(run.players.length>1&&run.players.some(other=>other!==p&&!other.helper&&other.hp>0)){
@@ -480,7 +486,7 @@ function advanceHero(run,p,i,input,dt){
     p.coyote=0;p.grounded=false;p.buffer=0
     p.floatCeiling=p.y+(groundJump?(p.form==='sail'?184:127):76)
     pose(p,'jump',.23)
-    burst(run,p.x,p.z,p.y+3,p.hero.wing,5)
+    burst(run,p.x,p.z,p.y+3,'#ffffff',6,'smoke')
     run.emit('jump','')
   }
   if(input.attack)p.charge+=dt
@@ -554,11 +560,15 @@ function advanceHero(run,p,i,input,dt){
   if(wasGrounded&&moving&&!p.running&&(!p.reaction||p.reaction.age>.23))pose(p,'step',-.13)
   p.moveSpeed=Math.min(1,size)*speed
   p.running=wasGrounded&&moving
+  if(p.running&&p.moveSpeed>205){
+    p.trailT=(p.trailT??0)-dt
+    if(p.trailT<=0){p.trailT=.09;burst(run,p.x-p.dx*14,p.z-p.dz*14,p.y+3,'#ffffff',1,'smoke')}
+  }
   p.grounded=surface!==-Infinity
   if(p.grounded){
     if(!wasGrounded&&p.vy<-70){
       pose(p,'land',-Math.min(.29,-p.vy*.00065))
-      burst(run,p.x,p.z,surface+3,p.hero.wing,5,'ring')
+      burst(run,p.x,p.z,surface+3,'#ffffff',7,'smoke');burst(run,p.x,p.z,surface+12,'#ffe9a8',4,'star')
     }
     p.y=surface;p.vy=0;p.airBoosts=0;p.floatCeiling=undefined
     const plate=run.map.platforms.find(t=>onPlate(p.x,p.z,t)&&plateHeight(t,p.z)===surface)
@@ -854,7 +864,7 @@ export function advance(run,inputs,dt){
   run.spirits=run.spirits.filter(spirit=>spirit.life>0)
   for(const particle of run.sparks){
     particle.x+=particle.dx*dt;particle.z+=particle.dz*dt;particle.y+=particle.dy*dt
-    particle.dy-=240*dt;particle.life-=dt
+    particle.dy-=(particle.kind==='smoke'?-38:particle.kind==='star'?150:240)*dt;particle.life-=dt
   }
   run.sparks=run.sparks.filter(p=>p.life>0)
 }
