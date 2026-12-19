@@ -3,6 +3,16 @@ const map=stages[0].map
 function mix(a,b,t){return a+(b-a)*t}
 export function makeView(canvas){
   const c=canvas.getContext('2d')
+  const atlas=new Image()
+  atlas.src=new URL('./assets/animals.webp',import.meta.url)
+  function animalSprite(id,x,y,size,facing,time,activity){
+    if(!atlas.complete||!atlas.naturalWidth)return false
+    const step=Math.sin(time*(activity?15:4)+id)* (activity?3:1)
+    c.save();c.translate(x,y+step);c.scale(facing<-.08?-1:1,1)
+    c.drawImage(atlas,(id%3)*192,Math.floor(id/3)*192,192,192,-size/2,-size*.81,size,size)
+    c.restore()
+    return true
+  }
   let camera={x:0,y:0,scale:1}
   const dot=(x,y,r,color)=>{c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()}
   const label=(text,x,y,size=15)=>{
@@ -66,10 +76,12 @@ export function makeView(canvas){
     const boss=world.boss
     dot(boss.x,boss.y+14,28,'#56755888')
     if(boss.attack&&boss.hp)dot(boss.x,boss.y,46,'#f6bb768e')
+    if(!animalSprite(5,boss.x,boss.y,117,boss.x-focus.x>0?-1:1,world.time,boss.attack)){
     dot(boss.x,boss.y,25,'#8b7c73')
     dot(boss.x-17,boss.y-19,8,'#5b504e');dot(boss.x+17,boss.y-19,8,'#5b504e')
     c.fillStyle='#443d49';c.fillRect(boss.x-17,boss.y-6,34,12)
     dot(boss.x-8,boss.y,3,'#fff4de');dot(boss.x+8,boss.y,3,'#fff4de')
+    }
     if(boss.marked>world.time&&boss.calm<100){
       c.strokeStyle='#8ff5eb';c.lineWidth=3;c.beginPath();c.arc(boss.x,boss.y,33,0,Math.PI*2);c.stroke()
       label('✦',boss.x,boss.y+5,20)
@@ -92,12 +104,14 @@ export function makeView(canvas){
         c.globalAlpha=1
       }
       c.globalAlpha=p.down?.55:1
+      if(!animalSprite(p.id,p.x,p.y,p.id===4?70:59,p.dx,world.time,age<.6||world.autoBattle)){
       dot(p.x-p.dx*15,p.y-p.dy*15,11,color)
       if(p.id===0){dot(p.x-p.dx*12,p.y-p.dy*12,4,'#fff1da')}
       if(p.id===1)for(let i=0;i<6;i++)dot(p.x+Math.cos(i)*15,p.y+Math.sin(i)*15,4,'#6e4541')
       dot(p.x,p.y,16,color)
       dot(p.x-10,p.y-13,5,color);dot(p.x+10,p.y-13,5,color)
       dot(p.x-5,p.y-2,2.4,'#fff8df');dot(p.x+5,p.y-2,2.4,'#fff8df')
+      }
       c.globalAlpha=1
       label(p.down?'おこす '+Math.ceil(p.down-world.time)+'秒':p.id===id?'▼':'',p.x,p.y-26,13)
     }

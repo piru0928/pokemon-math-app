@@ -1,16 +1,16 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>それゆけ、スカンプーのぼうけん β 0.2.0</title>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>それゆけ、スカンプーのぼうけん β 0.3.0</title>
 <link rel="stylesheet" href="./style.css">
 <script defer src="../cloud-hoppers/archipelago/vendor/peerjs-1.5.5.js"></script>
 <script type="module" src="./app.mjs"></script></head>
 <body><main>
-<section id="front"><small>β 0.2.0</small><h2>それゆけ、<br>スカンプーのぼうけん</h2><button id="solo">ひとりで</button><button id="party">いっしょに</button><button id="stage" hidden>① 落葉樹のささやき森</button></section>
+<section id="front"><small>β 0.3.0</small><button id="titleMusic">♪ ON</button><a class="credit" href="https://opengameart.org/content/forest-theme">BGM · The Outer Forest / Zydro</a><h2>それゆけ、<br>スカンプーのぼうけん</h2><button id="solo">ひとりで</button><button id="party">いっしょに</button><button id="stage" hidden>① 落葉樹のささやき森</button></section>
 <section id="play" hidden>
-<header><a href="../../index.html">← ゲーム一覧</a><span>ステージ1 · β 0.2.0</span></header>
+<header><a href="../../index.html">← ゲーム一覧</a><span>ステージ1 · β 0.3.0</span></header>
 <h1>それゆけ、スカンプーのぼうけん</h1>
-<button id="menu" aria-expanded="false">☰ メニュー</button><div class="toolbar" hidden><button id="gather">みんなのもとへ</button><button id="room">QRで なかまをよぶ</button><button id="book">生態図鑑</button><button id="upgrade">強化</button></div>
+<button id="menu" aria-expanded="false">☰ メニュー</button><div class="toolbar" hidden><button id="musicToggle">BGM ON</button><a class="credit" href="https://opengameart.org/content/forest-theme">音楽クレジット</a><button id="gather">みんなのもとへ</button><button id="room">QRで なかまをよぶ</button><button id="book">生態図鑑</button><button id="upgrade">強化</button></div>
 <p id="connection" role="status"></p>
-<div class="game"><canvas id="field" aria-label="落葉樹のささやき森"></canvas><p id="notice" role="status"></p><div id="battleHud" hidden><b>アライグマ</b><label>HP <meter id="bossHp" max="12"></meter></label><label>おちつき <meter id="calm" max="100"></meter></label></div><p id="hud"></p></div>
+<div class="game"><canvas id="field" aria-label="落葉樹のささやき森"></canvas><p id="notice" role="status"></p><div id="battleHud" hidden><b>アライグマ</b><label>HP <meter id="bossHp" max="12"></meter></label><label>おちつき <meter id="calm" max="100"></meter></label></div><p id="autoStatus" hidden>みんなで オートバトル</p><p id="hud"></p></div>
 <div id="switches" hidden aria-label="そうさする なかま"></div>
 <div class="controls"><button id="roster" aria-expanded="false">なかま</button>
  <div hidden class="stick" id="stick" role="group" aria-label="方向ボタン">
@@ -19,5 +19,5 @@
  <div class="actions"><button id="skill">わざ</button><button id="combo">合体技</button></div>
 </div>
 </section><dialog id="modal"><div id="dialog-content"></div><form method="dialog"><button>とじる</button></form></dialog>
-</main></body></html>
+<audio id="music" src="./assets/forest.mp3" preload="none" loop></audio></main></body></html>
 

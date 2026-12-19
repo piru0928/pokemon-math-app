@@ -5,7 +5,7 @@ const map=stages[0].map
 const clamp=(n,min,max)=>Math.min(max,Math.max(min,n))
 export function createWorld(levels){
   return {time:0,notice:'音の乱れで、森のアライグマがおびえている。川をこえて様子を見にいこう。',
-    bridge:false,rock:true,reveal:0,wall:0,waterEnemy:0,teamReady:0,combo:0,notes:[],clear:false,
+    autoBattle:false,bridge:false,rock:true,reveal:0,wall:0,waterEnemy:0,teamReady:0,combo:0,notes:[],clear:false,
     boss:{...map.boss,hp:12,calm:0,marked:0,smoke:0,attack:0,stun:0,next:2,hit:false},
     players:animals.map((_,id)=>({id,x:100+(id%3)*27,y:265+Math.floor(id/3)*53,level:levels[id],
       hp:4+levels[id],ready:0,down:0,guard:0,dash:0,dx:1,dy:0,skillAt:-10,warp:0,hurt:0}))}
@@ -30,6 +30,14 @@ export function skill(world,id){
   p.ready=t+animals[id][3]*(1-(p.level-1)*.12)
   p.skillAt=t
   const boss=world.boss
+  const rockTarget=id===3&&world.rock&&distance(p,map.rock)<130
+  if(id===0||id===3||id===4){
+    const target=rockTarget?map.rock:boss.calm<100&&distance(p,boss)<280?boss:null
+    if(target){
+      const d=distance(p,target)
+      if(d>0){p.dx=(target.x-p.x)/d;p.dy=(target.y-p.y)/d}
+    }
+  }
   if(id===0&&distance(p,boss)<165&&boss.calm<100){
     boss.smoke=t+3;boss.attack=0;boss.stun=t+2;notice(world,'けむりで 足がとまった！');soothe(world,0,10)
   }
@@ -85,14 +93,38 @@ function move(p,x,y,world){
   }
   p.x=nextX;p.y=nextY
 }
+function battleInput(world,p){
+  const boss=world.boss,t=world.time,d=distance(p,boss)
+  const urgent=world.players.find(ally=>ally!==p&&(ally.down||ally.hp<=2))
+  const target=p.id===2&&urgent?urgent:boss
+  const radius=[135,44,urgent?85:110,85,190][p.id]
+  const range=distance(p,target)
+  const side=p.y<boss.y?-1:1
+  const retreat=target===boss&&d<radius-36&&p.id!==1&&p.id!==3
+  const x=range>radius+12?target.x-p.x:retreat?p.x-boss.x:0
+  const y=range>radius+12?target.y-p.y:retreat?(p.y-boss.y||side*20):0
+  const skill=[
+    d<160&&(boss.attack||boss.hp===0||boss.marked>t),
+    d<95&&Boolean(boss.attack)&&boss.attack-t<.48,
+    range<=120&&Boolean(urgent||world.players.some(ally=>ally!==p&&ally.hp<4+ally.level&&distance(p,ally)<120)),
+    d<105&&(boss.stun>t||boss.marked>t||boss.hp===0),
+    d<242
+  ][p.id]
+  return {x,y,skill:Boolean(skill)}
+}
 export function tick(world,inputs,leader,solo){
   world.time+=dt
   if(world.clear)return
   const t=world.time
   const lead=world.players[leader]
+  if(world.boss.calm<100&&!world.autoBattle&&world.players.some(p=>p.x>=875&&inputs[p.id])){
+    world.autoBattle=true
+    world.notice='みんなで アライグマを おちつかせよう！'
+  }
+  if(world.boss.calm>=100)world.autoBattle=false
   for(const p of world.players){
     if(p.down){if(t>=p.down)revive(p);else continue}
-    const input=inputs[p.id]
+    const input=world.autoBattle?battleInput(world,p):inputs[p.id]
     if(input?.revive!==undefined){
       const ally=world.players[input.revive]
       if(ally?.down&&distance(ally,p)<95)revive(ally)
@@ -103,7 +135,7 @@ export function tick(world,inputs,leader,solo){
         group.filter(a=>distance(a,best)<135).length?q:best,null)
       if(anchor){p.x=anchor.x-18;p.y=anchor.y+18;p.warp=t+4}
     }
-    if(input?.skill){skill(world,p.id);if(!solo)combo(world,p.id,false)}
+    if(input?.skill&&t>=p.ready){skill(world,p.id);if(!solo||world.autoBattle)combo(world,p.id,false)}
     if(input?.combo&&solo)combo(world,p.id,true)
     let x=input?.x??0,y=input?.y??0
     if(!input&&p!==lead&&distance(p,lead)>57){
@@ -111,7 +143,7 @@ export function tick(world,inputs,leader,solo){
       if(world.bridge&&(p.x<430&&lead.x>570||p.x>570&&lead.x<430)&&Math.abs(p.y-310)>27){x=0;y=310-p.y}
     }
     const length=Math.hypot(x,y)
-    if(length>.08){p.dx=x/length;p.dy=y/length}
+    if(length>.08&&p.dash<=t){p.dx=x/length;p.dy=y/length}
     const dash=p.dash>t,water=p.x>430&&p.x<570
     const speed=(dash?320:p.id===2&&water?210:animals[p.id][2])*(1+(p.level-1)*.08)
     if(dash||length>.08)move(p,p.x+p.dx*speed*dt,p.y+p.dy*speed*dt,world)

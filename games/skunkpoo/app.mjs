@@ -12,9 +12,29 @@ const guest=validRoom(invited)
 let world=createWorld(saved.levels),previous,lastPacket=0,seat=0,link,invite=''
 let active=false,done=false,nextFrame=0,updated=performance.now(),accumulator=0
 const input={x:0,y:0}
+const music=$('music')
+let musicEnabled=true
+try{musicEnabled=localStorage.getItem('skunkpoo-bgm')!=='off'}catch{}
+music.volume=.32
+function syncMusic(){
+  $('musicToggle').textContent=musicEnabled?'BGM ON':'BGM OFF'
+  $('musicToggle').setAttribute('aria-pressed',String(musicEnabled))
+  $('titleMusic').textContent=musicEnabled?'♪ ON':'♪ OFF'
+  if(musicEnabled&&!document.hidden)music.play().catch(()=>{})
+  else music.pause()
+}
+function toggleMusic(){
+  musicEnabled=!musicEnabled
+  try{localStorage.setItem('skunkpoo-bgm',musicEnabled?'on':'off')}catch{}
+  syncMusic()
+}
+$('musicToggle').onclick=toggleMusic
+$('titleMusic').onclick=toggleMusic
+document.addEventListener('pointerdown',syncMusic,{once:true})
+document.addEventListener('visibilitychange',syncMusic)
 const buttons=[...$('stick').querySelectorAll('button')]
 const held=new Map()
-let swipe=null, travelUntil=0, audio
+let swipe=null, audio
 function sound(notes){
   try{
     audio ??= new AudioContext()
@@ -31,10 +51,11 @@ function sound(notes){
 }
 function start(){
   $('front').hidden=true;$('play').hidden=false;active=true
+  document.body.classList.add('playing');syncMusic()
 }
 $('solo').onclick=()=>mapMenu()
 function mapMenu(){
-  active=false;resetInput();$('front').hidden=false;$('play').hidden=true
+  active=false;document.body.classList.remove('playing');resetInput();$('front').hidden=false;$('play').hidden=true
   $('front').querySelector('h2').textContent='もりの ちず'
   $('solo').hidden=true;$('party').hidden=true;$('stage').hidden=false
 }
@@ -54,7 +75,7 @@ function moveInput(){
   input.x=0;input.y=0
   for(const cell of held.values()){input.x+=Number(cell.dataset.x);input.y+=Number(cell.dataset.y)}
 }
-function resetInput(){held.clear();travelUntil=0;swipe=null;moveInput()}
+function resetInput(){held.clear();swipe=null;moveInput()}
 addEventListener('blur',resetInput)
 for(const button of buttons){
   button.onpointerdown=event=>{
@@ -93,21 +114,25 @@ $('skill').onclick=()=>{input.skill=true}
 $('combo').onclick=()=>{input.combo=true}
 $('gather').onclick=()=>{input.warp=true}
 canvas.onpointerdown=event=>{
-  if(!active||swipe)return
-  swipe={id:event.pointerId,x:event.clientX,y:event.clientY}
+  if(!active||swipe||world.autoBattle||event.button!==0)return
+  event.preventDefault()
+  swipe={id:event.pointerId,x:event.clientX,y:event.clientY,start:performance.now(),moved:false}
   canvas.setPointerCapture(event.pointerId)
 }
-canvas.onpointerup=event=>{
+canvas.onpointermove=event=>{
   if(swipe?.id!==event.pointerId)return
   const dx=event.clientX-swipe.x,dy=event.clientY-swipe.y
-  swipe=null
-  if(Math.hypot(dx,dy)>=22){
-    input.x=Math.abs(dx)>Math.abs(dy)?Math.sign(dx):0
-    input.y=input.x?0:Math.sign(dy)
-    travelUntil=performance.now()+Math.min(1150,Math.max(330,Math.hypot(dx,dy)*5))
-    return
-  }
-  if(Math.hypot(dx,dy)>12)return
+  if(swipe.moved||Math.hypot(dx,dy)<20)return
+  swipe.moved=true
+  held.set(event.pointerId,{dataset:{x:Math.abs(dx)>=Math.abs(dy)?Math.sign(dx):0,y:Math.abs(dx)>=Math.abs(dy)?0:Math.sign(dy)}})
+  moveInput()
+}
+function endGesture(event,tap=false){
+  if(swipe?.id!==event.pointerId)return
+  const gesture=swipe
+  swipe=null;held.delete(event.pointerId);moveInput()
+  if(!tap||gesture.moved||performance.now()-gesture.start>350||
+    Math.hypot(event.clientX-gesture.x,event.clientY-gesture.y)>12||world.autoBattle)return
   const point=view.point(event),own=world.players[seat]
   const fallen=world.players.find(p=>p.down&&distance(p,point)<55&&distance(own,p)<95)
   if(fallen)input.revive=fallen.id
@@ -115,7 +140,14 @@ canvas.onpointerup=event=>{
     input.skill=true;sound([[220],[146],[392,523],[131,196],[622,831]][seat])
   }
 }
-canvas.onpointercancel=resetInput
+canvas.onpointerup=event=>endGesture(event,true)
+canvas.onpointercancel=endGesture
+canvas.onlostpointercapture=endGesture
+const play=$('play')
+for(const type of ['contextmenu','selectstart','dragstart','gesturestart','gesturechange','gestureend','dblclick']){
+  play.addEventListener(type,event=>event.preventDefault(),{passive:false})
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)resetInput()})
 $('book').onclick=()=>{
   const first=stages[0].map.notes
   const list=first.map(note=>text('p',saved.notes.includes(note.id)?note.title+'　'+note.body:'？　森を たんけんして 見つけよう。'))
@@ -187,7 +219,7 @@ function rewards(){
   }
 }
 function update(now){
-  if(travelUntil&&now>=travelUntil){travelUntil=0;moveInput()}
+  if(world.autoBattle&&swipe)resetInput()
   if(guest){
     if(now>=nextFrame){if(link?.input(input))sent();nextFrame=now+50}
   }else{
@@ -205,14 +237,16 @@ function update(now){
     const own=world.players[seat],remaining=Math.max(0,own.ready-world.time)
     const notice=world.clear?'森を クリア！':world.notice
     if($('notice').textContent!==notice)$('notice').textContent=notice
-    $('battleHud').hidden=own.x<875
+    $('battleHud').hidden=own.x<875&&!world.autoBattle
     $('notice').classList.toggle('bossNotice',own.x>=875)
     $('bossHp').value=world.boss.hp
     $('calm').value=world.boss.calm
     $('hud').textContent=animals[seat][0]+' · '+world.players.map(p=>'♥'+p.hp).join('  ')+' · 生態メモ '+world.notes.length+'/3'
     $('skill').textContent=animals[seat][4]+(remaining?' '+remaining.toFixed(1)+'秒':'')
     $('skill').disabled=Boolean(own.down||remaining||world.clear)
-    $('combo').hidden=Boolean(link)
+    $('combo').hidden=Boolean(link)||world.autoBattle
+    $('skill').hidden=world.autoBattle
+    $('autoStatus').hidden=!world.autoBattle
     $('roster').hidden=guest
     $('combo').disabled=world.time<world.teamReady||world.clear
     const reserved=link?.reserved()??[]

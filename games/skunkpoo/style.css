@@ -14,3 +14,13 @@ meter{width:100%}#bossHp::-webkit-meter-optimum-value{background:#e88067}#calm::
 dialog{color:#263d30}
 #notice,#hud{color:#283b30}#notice.bossNotice{top:108px}
 #field{height:clamp(310px,calc(100dvh - 215px),820px)}
+
+html,body{overscroll-behavior:none}
+#play{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#play button{touch-action:manipulation}
+#autoStatus{position:absolute;left:8px;bottom:38px;padding:5px 10px;border-radius:12px;background:#243e33;color:#fff4d2;font-size:.78rem;pointer-events:none}
+
+.playing{touch-action:none;overscroll-behavior:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.playing dialog{touch-action:pan-y;user-select:text;-webkit-user-select:text;-webkit-touch-callout:default}
+.credit{color:#fff4de;font-size:.75rem}
+#titleMusic{min-width:60px;justify-self:end}
