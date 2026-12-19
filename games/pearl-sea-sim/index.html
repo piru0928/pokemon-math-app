@@ -194,11 +194,23 @@ nav{padding:4px 8px calc(4px + env(safe-area-inset-bottom))}nav button{padding:7
 .sheet canvas{max-height:27dvh}
 .big{font-size:19px}
 }
+
+#sndBtn{flex:none;padding:6px 10px;border-radius:20px;font-size:15px;line-height:1}
+.guideSnd{flex:none;padding:7px 10px;border-radius:20px;font-size:14px;line-height:1}
+#sndPanel{position:fixed;top:52px;right:10px;z-index:50;width:220px;background:rgba(6,32,47,.97);
+border:1px solid rgba(150,210,230,.45);border-radius:14px;padding:12px 14px;display:none;
+box-shadow:0 18px 44px rgba(0,0,0,.6)}
+#sndPanel.open{display:block}
+#sndPanel h3{margin:0 0 8px;font-size:13px}
+#sndPanel .row{margin-top:4px}
+#sndPanel input[type=range]{margin:2px 0}
+#sndPanel label{margin-top:8px}
 </style>
 </head>
 <body>
 <header>
-<h1>とびだせ しんじゅのうみ<small>PEARL FARMING &amp; MANAGEMENT SIMULATOR β</small></h1>
+<h1>とびだせ しんじゅのうみ<small>PEARL FARMING SIMULATOR β</small></h1>
+<button id="sndBtn" aria-label="音の設定" title="音の設定">🔊</button>
 <div id="clock"><b id="dateTxt">1年目 4月1日</b><br><span id="seasonTxt">春</span></div>
 </header>
 <div id="hud">
@@ -232,6 +244,11 @@ nav{padding:4px 8px calc(4px + env(safe-area-inset-bottom))}nav button{padding:7
 <button data-tab="record">記録</button>
 <button data-tab="guide">解説</button>
 </nav>
+<div id="sndPanel"><h3>🎵 音の設定</h3>
+<div class="row"><button id="sndToggle" class="primary">音 ON</button></div>
+<label>音量 <b id="sndVolTxt">70%</b></label>
+<input type="range" id="sndVol" min="0" max="100" step="1" value="70">
+<p class="meta">深海のようなBGMと、海のSEが流れます。最初のタップで音が始まります。</p></div>
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
 <div id="photoViewer" onclick="closeGuidePhoto()"><img id="pvImg" alt=""><div class="pvCap" id="pvCap"></div><button>閉じる</button></div>
@@ -337,8 +354,8 @@ S.orders=S.orders.filter(o=>o.deadline>=S.day);
 const stormP=(m>=7&&m<=10)?.012:.003, redP=(t>25)?.01:.0015;
 let event=null;
 if(Math.random()<stormP)event="storm";else if(Math.random()<redP)event="red";
-if(event==="storm"){log("台風接近。沖合の筏が大きく揺れている。");toast("台風接近 — 沖合漁場に被害リスク")}
-if(event==="red"){log("赤潮が発生。水質が悪化している。");toast("赤潮発生 — 貝の健康に注意")}
+if(event==="storm"){log("台風接近。沖合の筏が大きく揺れている。");toast("台風接近 — 沖合漁場に被害リスク");se("storm");setMood("crisis",18)}
+if(event==="red"){log("赤潮が発生。水質が悪化している。");toast("赤潮発生 — 貝の健康に注意");se("bad");setMood("crisis",14)}
 let cost=600+S.workers*900+(S.insurance?350+activeLots().length*180:0)+(S.loan>0?S.loan*.0008:0);
 for(const l of S.lots){
 if(l.harvested)continue;
@@ -370,7 +387,7 @@ const lifeEv=[
 ["後継ぎの若い衆が研修に来た。海の仕事に目を輝かせている。",2],
 ["産地の直売所で真珠を見たお客さんから、直接の注文が入った。",3]];
 const ev=lifeEv[Math.floor(Math.random()*lifeEv.length)];
-log("🌿 "+ev[0]);toast("暮らしの出来事");
+log("🌿 "+ev[0]);toast("暮らしの出来事");se("event");
 if(ev[1]===1)for(const l of activeLots())l.fouling=clamp(l.fouling-.15,0,1);
 if(ev[1]===2&&S.craft<5&&Math.random()<.5){S.craft++;log(`挿核の腕が上がった（職人レベル${S.craft}）。`)}
 if(ev[1]===3){const g=Math.floor(rand(0,2));S.orders.push({id:S.nextId++,grade:g,qty:Math.floor(rand(30,120)),premium:rand(1.35,1.8),deadline:S.day+40})}}
@@ -379,7 +396,7 @@ if(S.day-S.auctionDay>=55&&Math.random()<.6){S.auctionDay=S.day;
 const up=Math.random()<.55;const mv=up?rand(1.06,1.18):rand(.86,.95);
 S.price=clamp(S.price*mv,55,190);
 log(up?"🔨 入札会で海外バイヤーが競り合い、相場が上がった。":"🔨 入札会は買い気が弱く、相場が下がった。");
-toast(up?"入札会：相場上昇":"入札会：相場下落")}
+toast(up?"入札会：相場上昇":"入札会：相場下落");se(up?"good":"bad")}
 S.money-=cost;
 if(S.money<0){S.money=0;log("資金が底をついた。真珠を売って立て直そう。")}
 S.hist.push(histSnapshot());S.hist=S.hist.slice(-240);
@@ -393,7 +410,7 @@ const l={id:S.nextId++,name:"ロット"+(S.nextId-1),count,site,age:0,postAge:0,
 nucleus:0,health:rand(.85,.97),fouling:rand(.02,.1),quality:.6,harvested:false,bornDay:S.day,initCount:count};
 S.lots.push(l);selLotId=l.id;
 log(`${SITES[site].name}に稚貝${count}個を入れた（${yen(cost)}）。`);
-save();render();toast("稚貝を海に入れた");return true;
+save();render();toast("稚貝を海に入れた");se("splash");return true;
 }
 function implant(l,nucleusMm){
 const cost=l.count*(38+nucleusMm*9);
@@ -404,13 +421,13 @@ const lost=Math.floor(l.count*(1-success)*rand(.5,.9));
 l.count-=lost;l.health=clamp(l.health-.12,.1,1);
 l.quality=clamp(.45+l.health*.35+(l.site==="deep"?.12:0)+(S.craft-1)*.04,.1,1.15);
 log(`${l.name}に${nucleusMm}mm核を挿核。術後${lost}個が脱落した。`);
-save();showImplant(l,nucleusMm,lost);render();
+save();showImplant(l,nucleusMm,lost);render();se("implant");
 }
 function clean(l){
 const cost=Math.floor(l.count*14);
 if(S.money<cost)return toast("資金が足りない");
 S.money-=cost;l.fouling=0;l.health=clamp(l.health+.04,0,1);
-log(`${l.name}の網を掃除した（${yen(cost)}）。`);save();render();toast("網がきれいになった");
+log(`${l.name}の網を掃除した（${yen(cost)}）。`);save();render();toast("網がきれいになった");se("clean");
 }
 function harvest(l){
 l.harvested=true;S.harvests++;
@@ -446,7 +463,7 @@ l.lastAxes=baseAxes;
 const best=dist.findIndex(q=>q>0);
 if(S.bestGrade===null||best<S.bestGrade)S.bestGrade=best;
 log(`${l.name}を浜揚げ。真珠${totalQty}粒（特選${dist[0]}・上級${dist[1]}・中級${dist[2]}）。`);
-save();showHarvest(l,dist,sizeBase,l.lastAxes);render();
+save();showHarvest(l,dist,sizeBase,l.lastAxes);render();se("shell");setTimeout(()=>se("sparkle"),350);setMood("harvest",16);
 }
 const AXES=[["luster","照り"],["nacre","巻き"],["color","色"],["shape","形"],["surface","傷の少なさ"]];
 function axisFactor(p){if(!p.axes)return 1;const a=p.axes;
@@ -460,7 +477,7 @@ for(const p of S.inventory){total+=pearlPrice(p)*p.qty;qty+=p.qty}
 if(!qty)return toast("売る真珠がない");
 S.money+=total;S.soldTotal+=total;S.inventory=[];
 log(`市場で真珠${qty}粒を販売し、${yen(total)}を得た。`);
-save();render();toast(`${yen(total)} の売上`);
+save();render();toast(`${yen(total)} の売上`);se("coin");setTimeout(()=>se("sparkle"),180);
 }
 function fillOrder(id){
 const o=S.orders.find(x=>x.id===id);if(!o)return;
@@ -469,7 +486,7 @@ if(!p||p.qty<o.qty)return toast("在庫が足りない");
 const total=pearlPrice(p)*o.qty*o.premium;
 p.qty-=o.qty;if(p.qty<=0)S.inventory=S.inventory.filter(x=>x!==p);
 S.money+=total;S.soldTotal+=total;S.orders=S.orders.filter(x=>x.id!==id);
-log(`注文を納品し、${yen(total)}を得た。`);save();render();toast(`納品完了 ${yen(total)}`);
+log(`注文を納品し、${yen(total)}を得た。`);save();render();toast(`納品完了 ${yen(total)}`);se("coin");
 }
 
 /* ---------- realistic procedural graphics ---------- */
@@ -1257,10 +1274,11 @@ ${graphHTML()}</div>`
 <div><span>最高等級</span><b>${S.bestGrade!==null?GRADES[S.bestGrade].name:"—"}</b></div></div></div>
 <div class="card" id="logCard"><h3>記録</h3>
 <div id="log">${S.log.length?S.log.map(x=>`<div>${x}</div>`).join(""):"<div>まだ記録がない。</div>"}</div></div>
-<details class="ver-notes"><summary>β1.6 · 12/20 更新</summary>
+<details class="ver-notes"><summary>β1.7 · 12/20 更新</summary>
+<p>幻想的で深海のようなBGM（パッド、きらめくアルペジオ、遠くのクジラの声）と海のSEを追加しました。解説では静かに、浜揚げでは高揚し、台風・赤潮では不穏に変化します。画面右上の🔊からON/OFFと音量を調整できます。</p>
+<p>β1.6：解説に良い真珠の見分け方、真珠経営のリアル、業者の暮らしを追加し、評価軸・入札会・共済・借入・職人育成・暮らしの出来事をゲームに反映しました。</p>
 <p>解説「真珠養殖の基本」に、良い真珠の見分け方、真珠経営のリアル、業者の暮らしの3章を追加しました。ゲームにも評価軸（照り・巻き・色・形・傷）、入札会、養殖共済、借入、挿核職人の育成、暮らしの出来事を反映しています。</p>
 <p>β1.5：解説の写真が表示されない問題を修正しました（写真をページ内に埋め込み）。解説にはスクロールバーと読書進捗（%）表示を追加しました。</p>
-<p>解説の写真が表示されない問題を修正しました（写真をページ内に埋め込み）。解説にはスクロールバーと読書進捗（%）表示を追加しました。</p>
 <p>β1.4：解説を読んでいる間は時間が止まるポーズモードになり、画面全体で写真と文章を楽しめるようになりました。写真はタップで拡大できます。</p>
 <p>β1.3：「解説」タブを追加しました。健康が悪くなる原因と目安値、現在のロットの診断、工程と実写真、実際の養殖との違いをまとめています。</p>
 <p>β1.2：画面の見切れを修正し、「今やること」の提示とグラフを追加しました。</p>
@@ -1308,7 +1326,7 @@ ${l.fouling>.4?"→ まず網掃除が効きます。":d.net<0?"→ 餌の多い
 :`<div class="card"><h3>現在のロット診断</h3><p>養殖中のロットがありません。稚貝を入れると、ここに健康が上下する理由をロットごとに出します。</p>
 <div class="row"><button class="primary" onclick="switchTab('buy')">稚貝を仕入れる</button></div></div>`;
 $("#panel-guide").innerHTML=`
-<div class="guideTop"><h2>📖 真珠養殖の基本</h2><span class="pauseBadge">⏸ ポーズ中</span><button class="guideClose" onclick="closeGuide()">✕ 閉じる</button></div>
+<div class="guideTop"><h2>📖 真珠養殖の基本</h2><span class="pauseBadge">⏸ ポーズ中</span><button class="guideSnd" aria-label="音の設定" onclick="toggleSndPanel(event)">🔊</button><button class="guideClose" onclick="closeGuide()">✕ 閉じる</button></div>
 <div class="guideNav">
 <button onclick="guideJump('g-intro')">はじめに</button>
 <button onclick="guideJump('g-shell')">貝の生態</button>
@@ -1527,7 +1545,7 @@ else renderGuide();
 function switchTab(name){
 if(name==="guide"&&curTab!=="guide")prevTab=curTab;
 curTab=name;
-document.body.classList.toggle("guide-mode",name==="guide");
+document.body.classList.toggle("guide-mode",name==="guide");setMood(name==="guide"?"guide":"normal");
 applyTimer();
 document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.tab===name));
 document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id==="panel-"+name));
@@ -1551,17 +1569,199 @@ window.setBuySite=k=>{buySite=k;render()};
 window.harvestLot=id=>{const l=S.lots.find(x=>x.id===id);if(l)harvest(l)};
 window.cleanLot=id=>{const l=S.lots.find(x=>x.id===id);if(l)clean(l)};
 window.doMove=(id,k)=>{const l=S.lots.find(x=>x.id===id);if(!l)return;
-l.site=k;log(`${l.name}を${SITES[k].name}へ移した。`);save();closeModal();render();toast(SITES[k].name+"へ移動")};
+l.site=k;log(`${l.name}を${SITES[k].name}へ移した。`);save();closeModal();render();toast(SITES[k].name+"へ移動");se("splash")};
 window.doBuy=()=>{if(buyLot(buyCount,buySite))switchTab("sea")};
 window.expandRaft=()=>{if(S.money<180000)return toast("資金が足りない");
-S.money-=180000;S.capacity++;log("筏を増設した。");save();render()};
-window.hire=()=>{S.workers++;log("作業員を雇った。維持費が増える。");save();render()};
+S.money-=180000;S.capacity++;log("筏を増設した。");save();render();se("coin")};
+window.hire=()=>{S.workers++;log("作業員を雇った。維持費が増える。");save();render();se("event")};
 window.sellAll=sellAll;window.fillOrder=fillOrder;
-window.toggleInsurance=()=>{S.insurance=!S.insurance;log(S.insurance?"養殖共済に加入した。":"養殖共済を解約した。");save();render();toast(S.insurance?"共済に加入":"共済を解約")};
-window.trainCraft=()=>{const c=60000*S.craft;if(S.craft>=5)return toast("職人は最高レベル");if(S.money<c)return toast("資金が足りない");S.money-=c;S.craft++;log(`挿核職人を育成した（レベル${S.craft}）。`);save();render();toast("職人レベル"+S.craft)};
-window.borrow=()=>{S.money+=300000;S.loan+=300000;log("運転資金300,000円を借りた。利息に注意。");save();render();toast("借入 ¥300,000")};
-window.repay=()=>{const pay=Math.min(S.loan,S.money);if(pay<=0)return toast("返済できる資金がない");S.money-=pay;S.loan-=pay;log(`借入を${yen(pay)}返済した（残り${yen(S.loan)}）。`);save();render()};
+window.toggleInsurance=()=>{S.insurance=!S.insurance;log(S.insurance?"養殖共済に加入した。":"養殖共済を解約した。");save();render();toast(S.insurance?"共済に加入":"共済を解約");se("event")};
+window.trainCraft=()=>{const c=60000*S.craft;if(S.craft>=5)return toast("職人は最高レベル");if(S.money<c)return toast("資金が足りない");S.money-=c;S.craft++;log(`挿核職人を育成した（レベル${S.craft}）。`);save();render();toast("職人レベル"+S.craft);se("good")};
+window.borrow=()=>{S.money+=300000;S.loan+=300000;log("運転資金300,000円を借りた。利息に注意。");save();render();toast("借入 ¥300,000");se("coin")};
+window.repay=()=>{const pay=Math.min(S.loan,S.money);if(pay<=0)return toast("返済できる資金がない");S.money-=pay;S.loan-=pay;log(`借入を${yen(pay)}返済した（残り${yen(S.loan)}）。`);save();render();se("coin")};
 window.resetGame=()=>{if(confirm("最初からやり直しますか？")){S=fresh();selLotId=null;save();switchTab("sea");setSpeed(1)}};
+
+/* ---------- deep-sea audio: original BGM + SE (Web Audio) ---------- */
+const AU={ctx:null,on:true,vol:.7,mood:"normal",moodUntil:0,chordIdx:0,nextChord:0,nextArp:0,nextWhale:0,seCount:0,lastSe:"",timer:null};
+try{const a=JSON.parse(localStorage.getItem("pearl-sea-sim-audio")||"null");if(a){AU.on=a.on!==false;AU.vol=clamp(+a.vol||.7,0,1)}}catch(e){}
+function auSave(){try{localStorage.setItem("pearl-sea-sim-audio",JSON.stringify({on:AU.on,vol:AU.vol}))}catch(e){}}
+const mf=m=>440*Math.pow(2,(m-69)/12);
+function auInit(){
+if(AU.ctx||!AU.on)return;
+const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+const c=AU.ctx=new AC();
+AU.master=c.createGain();AU.master.gain.value=AU.vol;
+const comp=c.createDynamicsCompressor();comp.threshold.value=-20;comp.ratio.value=6;
+AU.master.connect(comp);comp.connect(c.destination);
+AU.bgm=c.createGain();AU.bgm.gain.value=.5;AU.bgm.connect(AU.master);
+AU.se=c.createGain();AU.se.gain.value=.9;AU.se.connect(AU.master);
+/* generated impulse reverb: deep water space */
+const len=Math.floor(c.sampleRate*3.2),imp=c.createBuffer(2,len,c.sampleRate);
+for(let ch=0;ch<2;ch++){const d=imp.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6)}
+AU.verb=c.createConvolver();AU.verb.buffer=imp;
+AU.verbGain=c.createGain();AU.verbGain.gain.value=.55;
+AU.verb.connect(AU.verbGain);AU.verbGain.connect(AU.master);
+AU.bgmVerb=c.createGain();AU.bgmVerb.gain.value=.8;AU.bgmVerb.connect(AU.verb);
+AU.seVerb=c.createGain();AU.seVerb.gain.value=.35;AU.seVerb.connect(AU.verb);
+/* gentle water noise bed */
+const nlen=c.sampleRate*2,nbuf=c.createBuffer(1,nlen,c.sampleRate),nd=nbuf.getChannelData(0);
+let last=0;for(let i=0;i<nlen;i++){const w=Math.random()*2-1;last=(last+.02*w)/1.02;nd[i]=last*3.2}
+AU.noiseBuf=nbuf;
+const src=c.createBufferSource();src.buffer=nbuf;src.loop=true;
+const nf=c.createBiquadFilter();nf.type="lowpass";nf.frequency.value=420;
+AU.waterGain=c.createGain();AU.waterGain.gain.value=.05;
+src.connect(nf);nf.connect(AU.waterGain);AU.waterGain.connect(AU.bgm);src.start();
+const lfo=c.createOscillator();lfo.frequency.value=.07;const lg=c.createGain();lg.gain.value=.025;
+lfo.connect(lg);lg.connect(AU.waterGain.gain);lfo.start();
+/* wind layer for crisis */
+const wsrc=c.createBufferSource();wsrc.buffer=nbuf;wsrc.loop=true;wsrc.playbackRate.value=.7;
+const wf=c.createBiquadFilter();wf.type="bandpass";wf.frequency.value=650;wf.Q.value=.6;
+AU.windGain=c.createGain();AU.windGain.gain.value=0;
+wsrc.connect(wf);wf.connect(AU.windGain);AU.windGain.connect(AU.bgm);wsrc.start();
+AU.nextChord=c.currentTime+.1;AU.nextArp=c.currentTime+1.2;AU.nextWhale=c.currentTime+9;
+AU.timer=setInterval(auTick,240);auTick();
+}
+function auResume(){if(AU.ctx&&AU.ctx.state==="suspended"&&AU.on)AU.ctx.resume()}
+const CHORDS={
+normal:[[50,54,57,61],[47,50,54,57],[43,47,50,54],[45,49,52,59]],
+guide:[[50,54,57,61],[47,50,54,57],[43,47,50,54],[45,49,52,59]],
+harvest:[[50,54,57,62],[52,55,59,64],[47,50,54,59],[45,49,52,57]],
+crisis:[[50,51,57,60],[46,50,53,56],[48,51,55,58],[45,46,52,55]]};
+const SCALES={normal:[62,66,69,73,76,78,81],guide:[62,66,69,73,76],harvest:[62,66,69,73,76,78,81,85],crisis:[62,63,69,70,74]};
+function padChord(notes,dur,level){
+const c=AU.ctx,t=c.currentTime;
+for(const m of notes)for(const det of[-5,5]){
+const o=c.createOscillator();o.type="triangle";o.frequency.value=mf(m);o.detune.value=det;
+const f=c.createBiquadFilter();f.type="lowpass";f.frequency.value=AU.mood==="crisis"?520:900;
+const g=c.createGain();g.gain.setValueAtTime(0,t);
+g.gain.linearRampToValueAtTime(level,t+dur*.32);
+g.gain.setValueAtTime(level,t+dur*.68);
+g.gain.linearRampToValueAtTime(0,t+dur+.4);
+o.connect(f);f.connect(g);g.connect(AU.bgm);g.connect(AU.bgmVerb);
+o.start(t);o.stop(t+dur+.6);}
+const sub=c.createOscillator();sub.type="sine";sub.frequency.value=mf(notes[0]-12);
+const sg=c.createGain();sg.gain.setValueAtTime(0,t);
+sg.gain.linearRampToValueAtTime(level*.9,t+dur*.3);
+sg.gain.linearRampToValueAtTime(0,t+dur+.3);
+sub.connect(sg);sg.connect(AU.bgm);sub.start(t);sub.stop(t+dur+.5);
+}
+function arpNote(m){
+const c=AU.ctx,t=c.currentTime;
+for(const[mult,lv]of[[1,.16],[2,.05],[3.01,.02]]){
+const o=c.createOscillator();o.type="sine";o.frequency.value=mf(m)*mult;
+const g=c.createGain();g.gain.setValueAtTime(0,t);
+g.gain.linearRampToValueAtTime(lv,t+.015);
+g.gain.exponentialRampToValueAtTime(.0001,t+2.6);
+o.connect(g);g.connect(AU.bgm);g.connect(AU.bgmVerb);o.start(t);o.stop(t+2.8);}
+}
+function whaleCall(){
+const c=AU.ctx,t=c.currentTime,base=rand(150,210);
+const o=c.createOscillator();o.type="sine";
+o.frequency.setValueAtTime(base,t);
+o.frequency.exponentialRampToValueAtTime(base*1.7,t+1.1);
+o.frequency.exponentialRampToValueAtTime(base*1.25,t+2.4);
+const vib=c.createOscillator();vib.frequency.value=5.5;
+const vg=c.createGain();vg.gain.value=4;vib.connect(vg);vg.connect(o.frequency);
+const g=c.createGain();g.gain.setValueAtTime(0,t);
+g.gain.linearRampToValueAtTime(.07,t+.7);
+g.gain.linearRampToValueAtTime(0,t+2.8);
+o.connect(g);g.connect(AU.bgm);g.connect(AU.bgmVerb);
+o.start(t);o.stop(t+3);vib.start(t);vib.stop(t+3);
+}
+function auTick(){
+if(!AU.ctx||!AU.on)return;
+const c=AU.ctx,now=c.currentTime;
+if(AU.moodUntil&&now>AU.moodUntil){AU.moodUntil=0;setMood(curTab==="guide"?"guide":"normal")}
+const mood=AU.mood;
+const target=mood==="guide"?.16:mood==="crisis"?.42:mood==="harvest"?.55:.5;
+AU.bgm.gain.setTargetAtTime(target,now,1.2);
+AU.windGain.gain.setTargetAtTime(mood==="crisis"?.16:0,now,1.5);
+if(now>=AU.nextChord){
+const dur=mood==="guide"?11:mood==="harvest"?6:8.5;
+padChord(CHORDS[mood][AU.chordIdx%4],dur,mood==="guide"?.028:.042);
+AU.chordIdx++;AU.nextChord=now+dur;}
+if(now>=AU.nextArp){
+const sc=SCALES[mood];
+if(Math.random()<(mood==="guide"?.45:mood==="harvest"?.95:.75))
+arpNote(sc[Math.floor(Math.random()*sc.length)]);
+AU.nextArp=now+(mood==="harvest"?rand(.45,.9):mood==="guide"?rand(1.8,3.4):rand(.9,1.9));}
+if(now>=AU.nextWhale){if(mood!=="crisis")whaleCall();AU.nextWhale=now+rand(16,30)}
+}
+function setMood(m,secs){
+AU.mood=m;AU.moodUntil=secs&&AU.ctx?AU.ctx.currentTime+secs:0;
+if(AU.ctx)auTick();
+}
+function seTone(freq,dur,type,level,slideTo,delay){
+const c=AU.ctx,t=c.currentTime+(delay||0);
+const o=c.createOscillator();o.type=type||"sine";o.frequency.setValueAtTime(freq,t);
+if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
+const g=c.createGain();g.gain.setValueAtTime(0,t);
+g.gain.linearRampToValueAtTime(level||.12,t+.012);
+g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+o.connect(g);g.connect(AU.se);g.connect(AU.seVerb);o.start(t);o.stop(t+dur+.05);
+}
+function seNoise(dur,fFrom,fTo,level,type,delay){
+const c=AU.ctx,t=c.currentTime+(delay||0);
+const src=c.createBufferSource();src.buffer=AU.noiseBuf;src.loop=true;
+src.playbackRate.value=rand(.9,1.1);
+const f=c.createBiquadFilter();f.type=type||"lowpass";
+f.frequency.setValueAtTime(fFrom,t);
+f.frequency.exponentialRampToValueAtTime(Math.max(fTo,40),t+dur);
+const g=c.createGain();g.gain.setValueAtTime(0,t);
+g.gain.linearRampToValueAtTime(level,t+dur*.25);
+g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+src.connect(f);f.connect(g);g.connect(AU.se);g.connect(AU.seVerb);
+src.start(t);src.stop(t+dur+.05);
+}
+function se(name){
+if(!AU.on)return;auInit();auResume();if(!AU.ctx)return;
+AU.seCount++;AU.lastSe=name;
+switch(name){
+case "tap":seTone(880,.09,"sine",.05,660);break;
+case "bubble":for(let i=0;i<4;i++)seTone(rand(500,700),.16,"sine",.07,rand(1100,1500),i*.07);break;
+case "splash":seNoise(.55,1400,300,.16);seTone(320,.3,"sine",.05,140);break;
+case "shell":seNoise(.12,2600,900,.14,"bandpass");seTone(190,.22,"triangle",.14,90,.03);seNoise(.4,900,250,.08,"lowpass",.08);break;
+case "sparkle":[1568,2093,2637,3136].forEach((f,i)=>seTone(f,.7,"sine",.07,null,i*.09));break;
+case "coin":seTone(1319,.14,"square",.045);seTone(1760,.34,"square",.045,null,.09);break;
+case "event":seTone(784,.5,"sine",.08);seTone(1175,.7,"sine",.07,null,.14);break;
+case "good":[659,880,1175].forEach((f,i)=>seTone(f,.55,"sine",.08,null,i*.11));break;
+case "bad":seTone(330,.5,"triangle",.09,220);seTone(311,.6,"triangle",.07,196,.12);break;
+case "storm":seNoise(2.2,300,900,.2,"bandpass");seNoise(2.2,1200,400,.1,"lowpass",.2);seTone(98,2,"sine",.1,73);break;
+case "clean":for(let i=0;i<3;i++)seNoise(.28,1800,700,.09,"bandpass",i*.16);seTone(520,.3,"sine",.05,780,.4);break;
+case "implant":seTone(440,.25,"sine",.09,660);se("sparkle");break;
+case "error":seTone(220,.25,"triangle",.07,185);break;
+}}
+function auSyncUI(){
+const b=$("#sndBtn");if(b)b.textContent=AU.on?"🔊":"🔇";
+document.querySelectorAll(".guideSnd").forEach(x=>x.textContent=AU.on?"🔊":"🔇");
+const t=$("#sndToggle");if(t){t.textContent=AU.on?"音 ON":"音 OFF";t.classList.toggle("on",AU.on)}
+const v=$("#sndVol");if(v)v.value=Math.round(AU.vol*100);
+const vt=$("#sndVolTxt");if(vt)vt.textContent=Math.round(AU.vol*100)+"%";
+}
+window.toggleSndPanel=e=>{if(e)e.stopPropagation();auInit();auResume();
+$("#sndPanel").classList.toggle("open");auSyncUI()};
+$("#sndBtn").onclick=e=>toggleSndPanel(e);
+document.addEventListener("pointerdown",e=>{
+if(!e.target.closest("#sndPanel,#sndBtn,.guideSnd"))$("#sndPanel").classList.remove("open");
+if(AU.on){auInit();auResume()}
+},{passive:true});
+$("#sndToggle").onclick=()=>{
+AU.on=!AU.on;auSave();auSyncUI();
+if(AU.on){auInit();auResume();se("event")}
+else if(AU.ctx)AU.ctx.suspend();};
+$("#sndVol").addEventListener("input",e=>{
+AU.vol=clamp(+e.target.value/100,0,1);auSave();
+if(AU.ctx)AU.master.gain.setTargetAtTime(AU.vol,AU.ctx.currentTime,.05);
+$("#sndVolTxt").textContent=e.target.value+"%";});
+$("#sndVol").addEventListener("change",()=>se("bubble"));
+document.addEventListener("click",e=>{
+const b=e.target.closest("button");
+if(b&&!b.closest("#sndPanel")&&b.id!=="sndBtn"&&!b.classList.contains("guideSnd"))se("tap");
+});
+window.__pearlAudio={state:()=>({on:AU.on,vol:AU.vol,mood:AU.mood,started:!!AU.ctx,
+ctxState:AU.ctx?AU.ctx.state:"none",seCount:AU.seCount,lastSe:AU.lastSe,
+bgmGain:AU.ctx?+AU.bgm.gain.value.toFixed(3):0}),se,setMood};
+
 /* time */
 let timer=null;
 function applyTimer(){
@@ -1581,7 +1781,7 @@ const r=cv.getBoundingClientRect();
 for(let i=0;i<6;i++)bubbles.push({x:(e.clientX-r.left)/r.width+(Math.random()-.5)*.05,
 y:(e.clientY-r.top)/r.height,r:1+Math.random()*2.6,s:.09+Math.random()*.08,ph:Math.random()*6.28});
 if(bubbles.length>60)bubbles.splice(0,bubbles.length-60);
-if(navigator.vibrate)navigator.vibrate(8);
+if(navigator.vibrate)navigator.vibrate(8);se("bubble");
 });
 /* prevent long-press / double-tap zoom misfires */
 ["gesturestart","dblclick","contextmenu","selectstart"].forEach(ev=>
@@ -1592,7 +1792,7 @@ const now=Date.now();
 if(now-lastTouchEnd<320&&!e.target.closest("button,input,select"))e.preventDefault();
 lastTouchEnd=now;
 },{passive:false});
-seedHist();render();setSpeed(S.speed??1);fitScene();requestAnimationFrame(drawScene);
+seedHist();render();auSyncUI();setSpeed(S.speed??1);fitScene();requestAnimationFrame(drawScene);
 </script>
 </body>
 </html>
