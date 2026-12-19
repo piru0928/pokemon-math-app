@@ -1,211 +1,70 @@
-import {animals,stages} from './stages.mjs'
-export const dt=1/60
-export const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
-const map=stages[0].map
-const clamp=(n,min,max)=>Math.min(max,Math.max(min,n))
-export function createWorld(levels){
-  return {time:0,notice:'音の乱れで、森のアライグマがおびえている。川をこえて様子を見にいこう。',
-    autoBattle:false,events:[],bridge:false,rock:true,reveal:0,wall:0,waterEnemy:0,teamReady:0,combo:0,notes:[],clear:false,
-    boss:{...map.boss,hp:34,calm:0,marked:0,smoke:0,attack:0,stun:0,next:2,hit:false,atkCount:0,stunResist:0},
-    players:animals.map((_,id)=>({id,x:100+(id%3)*27,y:265+Math.floor(id/3)*53,level:levels[id],
-      hp:4+levels[id],ready:0,down:0,guard:0,dash:0,dx:1,dy:0,skillAt:-10,warp:0,hurt:0}))}
+// ステージ1「落葉樹のささやき森」横スクロール構成
+// 座標: x右+, y下+。地面上面 y=560 が基準。
+export const WORLD={w:5800,h:760,groundY:560};
+const G=(x,w)=>({x,y:WORLD.groundY,w,h:220,kind:'ground'});
+const P=(x,y,w,kind='log')=>({x,y,w,h:22,kind});
+export function buildLevel(){
+  return {
+    solids:[
+      G(-200,1290),                 // 0-1090 スタート草原
+      P(520,452,150),P(740,372,140),
+      G(1180,720),                  // 1180-1900（1050-1180 谷ジャンプ）
+      P(1330,448,150),P(1560,362,150),
+      G(1900,520),                  // 1900-2420 トゲ茂み区間
+      P(2050,440,170),
+      // 2420-2820 川（ビーバーのダムで橋）
+      G(2820,760),                  // 2820-3580
+      P(2980,446,150),P(3220,360,150),
+      {x:3600,y:392,w:64,h:168,kind:'rock'},   // ひびわれ岩（ハコガメで破壊）
+      G(3580,900),                  // 3580-4480
+      P(3820,444,160),P(4060,352,160),P(4280,444,140),
+      G(4480,1500),                 // 4480-5980 ボス広場〜ゴール
+      P(4720,448,150),P(5120,448,150),
+    ],
+    river:{x:2420,w:400,y:612},
+    thorns:[{x:1980,w:300},{x:3920,w:190}],
+    rockX:3600,
+    acorns:[300,420,585,800,950,1120,1400,1630,1760,2130,2280,2560,2680,3050,3290,3450,3890,4130,4350,4790,5190,5380]
+      .map((x,i)=>({x,y:[500,500,400,320,500,470,396,310,500,388,500,470,470,394,308,500,392,300,392,396,396,500][i],got:false})),
+    notes:[
+      {id:1,x:805,y:318,title:'落ち葉のかくれ家',hidden:false,got:false,
+       body:'落ち葉の下には小さな生き物がすみ、分解された葉は土に戻ります。'},
+      {id:2,x:2620,y:420,title:'川をつくりかえるビーバー',hidden:false,got:false,
+       body:'枝のダムは流れをゆるめ、湿地にすむ生き物の居場所を増やします。'},
+      {id:3,x:4135,y:298,title:'夜の音の地図',hidden:true,got:false,
+       body:'多くのコウモリは、声の反響で周囲のものまでの距離をとらえます。'},
+    ],
+    enemies:[
+      {kind:'crow',x:900,y:470,baseX:900,range:130,t:0,alive:true},
+      {kind:'bee',x:1700,y:430,baseX:1700,range:90,t:2,alive:true},
+      {kind:'crow',x:3150,y:460,baseX:3150,range:150,t:1,alive:true},
+      {kind:'bee',x:4250,y:420,baseX:4250,range:100,t:4,alive:true},
+    ],
+    checkpoints:[{x:1200,hit:false},{x:2860,hit:false},{x:4520,hit:false}],
+    signs:[
+      {x:330,text:'ドラッグで移動、タップでジャンプ！'},
+      {x:1080,text:'谷はジャンプで渡ろう'},
+      {x:1900,text:'トゲはヤマアラシ・ハコガメ・コウモリなら平気'},
+      {x:2320,text:'川はビーバーの「じゃぶじゃぶダムビルド！」で橋に'},
+      {x:3460,text:'ひびわれ岩はハコガメの甲羅アタック！'},
+      {x:3980,text:'高い所はコウモリで飛んでみよう。隠れたメモも…？'},
+    ],
+    bossX:5050, arenaX:4560, goalX:5560,
+  };
 }
-function notice(world,text){world.notice=text}
-function ev(world,type,id){(world.events??=[]).push({type,id})}
-function stunBoss(world,dur){
-  const boss=world.boss,t=world.time
-  if(t<boss.stunResist)dur*=.4
-  boss.stun=Math.max(boss.stun,t+dur);boss.stunResist=t+dur+3
-}
-function revive(p,world){p.down=0;p.hp=4+p.level;if(world)ev(world,'revive',p.id)}
-function damage(p,world){
-  if(p.down||p.guard>world.time||p.hurt>world.time)return
-  p.hp--;p.hurt=world.time+1;ev(world,'hurt',p.id)
-  if(p.hp===0){p.down=world.time+10;ev(world,'down',p.id)}
-}
-function soothe(world,hits,calm){
-  const boss=world.boss
-  boss.hp=Math.max(0,boss.hp-hits)
-  boss.calm=Math.min(100,boss.calm+calm)
-  if(boss.calm>=100&&!world.calmDone){world.calmDone=true;ev(world,'calm');notice(world,'アライグマは おちついた！ 右の出口へいこう。')}
-  else if(!boss.hp)notice(world,'アライグマが へたりこんだ。みんなの わざで おちつかせよう。')
-}
-export function skill(world,id){
-  const p=world.players[id],t=world.time
-  if(p.down||t<p.ready||world.clear)return
-  p.ready=t+animals[id][3]*(1-(p.level-1)*.12)
-  p.skillAt=t;ev(world,'skill',id)
-  const boss=world.boss
-  const rockTarget=id===3&&world.rock&&distance(p,map.rock)<130
-  if(id===0||id===3||id===4){
-    const target=rockTarget?map.rock:boss.calm<100&&distance(p,boss)<280?boss:null
-    if(target){
-      const d=distance(p,target)
-      if(d>0){p.dx=(target.x-p.x)/d;p.dy=(target.y-p.y)/d}
-    }
-  }
-  if(id===0&&distance(p,boss)<165&&boss.calm<100){
-    boss.smoke=t+3;boss.attack=0;stunBoss(world,1.2);notice(world,'くさくさスモーク！ アライグマの 足がとまった！');soothe(world,0,1.5)
-  }
-  if(id===1){p.guard=t+1.5;world.wall=t+5;if(world.autoBattle)notice(world,'トゲトゲまんまるシールド！')}
-  if(id===2&&distance(p,map.bridge)<155){
-    if(!world.bridge)ev(world,'bridge',2);world.bridge=true;world.waterEnemy=t+4;notice(world,'じゃぶじゃぶダムビルド！ 渡れる橋が できた！')
-  }
-  if(id===2){
-    let helped=false
-    for(const ally of world.players){
-      if(ally===p||distance(ally,p)>120)continue
-      if(ally.down){revive(ally,world);helped=true}
-      else if(ally.hp<4+ally.level){ally.hp++;helped=true}
-    }
-    if(helped)ev(world,'heal',2);if(helped&&world.autoBattle)notice(world,'じゃぶじゃぶダムビルド！ なかまを 回復！')
-  }
-  if(id===3){
-    p.dash=t+.42
-    if(distance(p,map.rock)<105&&world.rock){
-      world.rock=false;ev(world,'rock',3);notice(world,'ひび割れ岩が くずれた！')
-    }
-    if(distance(p,boss)<110&&boss.calm<100){notice(world,'ぐるぐる甲羅アタック！');soothe(world,boss.stun>t?2:1,boss.marked>t||boss.smoke>t?2.2:1.2)}
-  }
-  if(id===4){
-    world.reveal=t+8
-    if(distance(p,boss)<245&&boss.calm<100){
-      boss.marked=t+5;notice(world,'ピピッとエコーソナー！ じゃくてんが みえた！');soothe(world,1,1.5)
-    }else notice(world,'ピピッとエコーソナー！ 隠れた足あととメモが見える！')
-  }
-}
-function combo(world,seat,solo){
-  const p=world.players[seat],t=world.time
-  if(p.down||world.teamReady>t)return
-  if(world.autoBattle&&distance(p,world.boss)>=175)return
-  if(!world.players.some(q=>q!==p&&!q.down&&distance(q,p)<=135&&(solo||world.autoBattle||t-q.skillAt<=1.5)))return
-  world.teamReady=t+15;world.combo=t+.75;ev(world,'combo',seat)
-  if(world.boss.calm<100&&distance(p,world.boss)<175){
-    stunBoss(world,2);world.boss.attack=0
-    notice(world,'みんなでドッカン！なかよしスペシャル！')
-    if(solo){
-      for(const ally of world.players){
-        if(ally!==p&&!ally.down&&distance(p,ally)<135)skill(world,ally.id)
-      }
-    }
-    soothe(world,2,7)
-  }
-  else notice(world,'みんなでドッカン！なかよしスペシャル！')
-}
-function move(p,x,y,world){
-  const nextX=clamp(x,25,map.width-25),nextY=clamp(y,75,map.height-30)
-  const river=nextX>map.river.start&&nextX<map.river.end
-  if(river&&p.id!==4&&!(world.bridge&&Math.abs(nextY-310)<42)&&!(world.wall>world.time&&Math.abs(nextY-250)<20))return
-  if(nextX>=655&&nextX<=704&&world.rock)return
-  const inThorns=p.x>765&&p.x<820&&Math.abs(p.y-315)<65
-  if(!inThorns&&nextX>765&&nextX<820&&Math.abs(nextY-315)<65&&p.id!==4&&!(p.id===3&&p.dash>world.time)){
-    if(p.id===world.leader)damage(p,world);return
-  }
-  p.x=nextX;p.y=nextY
-}
-function battleInput(world,p){
-  const boss=world.boss,t=world.time,d=distance(p,boss)
-  const urgent=world.players.find(ally=>ally!==p&&(ally.down||ally.hp<=2))
-  const target=p.id===2&&urgent?urgent:boss
-  const radius=[135,44,urgent?85:110,85,190][p.id]
-  const range=distance(p,target)
-  const side=p.y<boss.y?-1:1
-  const retreat=target===boss&&d<radius-36&&p.id!==1&&p.id!==3
-  // 仲間ごとにボスのまわりの持ち場を分けて、固まらないようにする
-  const slotAngle=Math.PI+(p.id-2)*.62
-  const slot=target===boss?{x:boss.x+Math.cos(slotAngle)*radius,y:boss.y+Math.sin(slotAngle)*radius*.82}:target
-  const slotDist=distance(p,slot)
-  let x=slotDist>16?slot.x-p.x:retreat?p.x-boss.x:0
-  if(x<0&&p.x<=855&&slotDist<=16)x=0
-  const y=slotDist>16?slot.y-p.y:retreat?(p.y-boss.y||side*20):0
-  const skill=[
-    d<160&&(boss.attack||boss.hp===0||boss.marked>t),
-    d<95&&Boolean(boss.attack)&&boss.attack-t<.48,
-    range<=120&&Boolean(urgent||world.players.some(ally=>ally!==p&&ally.hp<4+ally.level&&distance(p,ally)<120)),
-    d<105&&(boss.stun>t||boss.marked>t||boss.hp===0),
-    d<242
-  ][p.id]
-  return {x,y,skill:Boolean(skill)}
-}
-export function tick(world,inputs,leader,solo){
-  world.time+=dt;world.leader=leader
-  if(world.clear)return
-  const t=world.time
-  const lead=world.players[leader]
-  if(world.boss.calm<100&&!world.autoBattle&&world.players.some(p=>p.x>=875&&inputs[p.id])){
-    world.autoBattle=true;ev(world,'bossStart')
-    world.notice='みんなで アライグマを おちつかせよう！'
-  }
-  if(world.boss.calm>=100)world.autoBattle=false
-  for(const p of world.players){
-    if(p.down){if(t>=p.down)revive(p,world);else continue}
-    const input=world.autoBattle?battleInput(world,p):inputs[p.id]
-    if(input?.revive!==undefined){
-      const ally=world.players[input.revive]
-      if(ally?.down&&distance(ally,p)<95)revive(ally,world)
-    }
-    if(input?.warp&&t>=p.warp){
-      const group=world.players.filter(q=>q!==p&&!q.down)
-      const anchor=group.reduce((best,q)=>!best||group.filter(a=>distance(a,q)<135).length>
-        group.filter(a=>distance(a,best)<135).length?q:best,null)
-      if(anchor){for(const [ox,oy] of [[-18,18],[18,18],[-18,-18],[18,-18],[0,34],[0,-34]]){const nx=anchor.x+ox,ny=anchor.y+oy;if(nx>430&&nx<570&&p.id!==4)continue;if(nx>=655&&nx<=704&&world.rock)continue;p.x=nx;p.y=ny;break}p.warp=t+4;ev(world,'warp',p.id)}
-    }
-    if(input?.skill&&t>=p.ready){skill(world,p.id);if(!solo||world.autoBattle)combo(world,p.id,false)}
-    if(input?.combo&&solo)combo(world,p.id,true)
-    let x=input?.x??0,y=input?.y??0
-    if(!input&&p!==lead){
-      // 個体ごとの隊形スロット（リーダーの向きに合わせて回転）へ向かう
-      const slots=[[-74,-58],[-92,6],[-74,66],[-140,-34],[-140,44]]
-      const [ox,oy]=slots[p.id]
-      const fx=lead.dx||1,fy=lead.dy||0
-      const tx=lead.x+ox*fx-oy*fy,ty=lead.y+ox*fy+oy*fx
-      if(distance(p,{x:tx,y:ty})>20){x=tx-p.x;y=ty-p.y}
-      if(world.bridge&&(p.x<430&&lead.x>570||p.x>570&&lead.x<430)){
-        const fromLeft=p.x<430
-        if(Math.abs(p.y-310)>22){x=(fromLeft?398:602)-p.x;y=310-p.y}
-        else{x=(fromLeft?602:398)-p.x;y=310-p.y}
-      }
-    }
-    const length=Math.hypot(x,y)
-    if(length>.08&&p.dash<=t){p.dx=x/length;p.dy=y/length}
-    const dash=p.dash>t
-    const speed=(dash?320:animals[p.id][2])*(1+(p.level-1)*.08)
-    if(dash||length>.08)move(p,p.x+p.dx*speed*dt,p.y+p.dy*speed*dt,world)
-    for(const note of map.notes){
-      if(world.notes.includes(note.id)||note.hidden&&world.reveal<t||distance(note,p)>=30)continue
-      world.notes.push(note.id);ev(world,'note',p.id);notice(world,'生態メモ「'+note.title+'」を発見！')
-    }
-    if(world.boss.calm>=100&&distance(p,map.exit)<41&&!world.clear){world.clear=true;ev(world,'clear')}
-  }
-  // 分離：近すぎる仲間同士を押し合って重なりを防ぐ
-  for(let i=0;i<world.players.length;i++)for(let j=i+1;j<world.players.length;j++){
-    const a=world.players[i],b=world.players[j]
-    if(a.down||b.down)continue
-    const d=distance(a,b)
-    if(d<58){
-      const ux=d>0?(a.x-b.x)/d:1,uy=d>0?(a.y-b.y)/d:0,push=Math.min(1.8,(58-d)*.06)
-      const wa=a.id===leader?.25:1,wb=b.id===leader?.25:1
-      move(a,a.x+ux*push*wa,a.y+uy*push*wa,world)
-      move(b,b.x-ux*push*wb,b.y-uy*push*wb,world)
-    }
-  }
-  const boss=world.boss
-  if(!boss.hp||boss.calm>=100||boss.stun>t)return
-  const candidates=world.players.filter(p=>!p.down&&p.x>870).sort((a,b)=>distance(a,boss)-distance(b,boss))
-  const target=candidates[boss.atkCount%3===2?Math.min(2,candidates.length-1):0]
-  if(!target){boss.attack=0;return}
-  if(!boss.attack&&t>boss.next){boss.atkCount++;ev(world,'bossWindup');boss.attack=t+(boss.hp>22?.82:boss.hp>11?.68:.55);boss.hit=false;boss.swiped=false;notice(world,'まえ足を かいた！ よこに よけよう')}
-  if(boss.attack&&t>=boss.attack){if(!boss.swiped){boss.swiped=true;ev(world,'bossSwipe')}
-    const d=distance(target,boss)
-    if(d>1){
-      boss.x=clamp(boss.x+(target.x-boss.x)/d*(boss.hp>11?215:275)*dt,892,1190)
-      boss.y=clamp(boss.y+(target.y-boss.y)/d*(boss.hp>11?215:275)*dt,90,565)
-    }
-    if(!boss.hit&&d<54){
-      boss.hit=true
-      if(target.guard>t){ev(world,'reflect',target.id);stunBoss(world,1.5);boss.attack=0;boss.next=t+2;notice(world,'トゲトゲまんまるシールドで はねかえした！');soothe(world,1,3)}else damage(target,world)
-    }
-    if(boss.attack&&t>boss.attack+.45){boss.attack=0;boss.next=t+1.25}
-  }
-}
-
+export const STORY_INTRO=[
+  {face:0,name:'スカンプー',text:'北アメリカの森は、秋のにおい。ぼくたち5匹は、巨木のてっぺんを目指して旅に出るんだ！'},
+  {face:2,name:'ビーバー',text:'でも最近、森の動物たちがおびえて暴れているらしいよ。川の向こうも大変みたい。'},
+  {face:4,name:'コウモリ',text:'倒すんじゃなくて、落ち着かせてあげよう。みんなの得意技がきっと役に立つよ。'},
+  {face:0,name:'スカンプー',text:'それゆけ！まずは落葉樹のささやき森を抜けよう！'},
+];
+export const STORY_BOSS=[
+  {face:5,name:'アライグマ',text:'シャーッ！ここは通さない！ぼくの木の実、全部とる気だろう！'},
+  {face:3,name:'ハコガメ',text:'ちがうよ。ぼくたちはただ通りたいだけ。落ち着いて…。'},
+  {face:0,name:'スカンプー',text:'みんなの技で、アライグマをおちつかせよう！おちつき100%で友達になれるはず！'},
+];
+export const STORY_CLEAR=[
+  {face:5,name:'アライグマ',text:'…ふう。なんだか、ほっとした。ごめんね、ぼく、冬の食料が心配で…。'},
+  {face:1,name:'ヤマアラシ',text:'大丈夫。森の木の実は、みんなの分ちゃんとあるよ。'},
+  {face:5,name:'アライグマ',text:'ありがとう！巨木への道はこの先だよ。気をつけてね！'},
+];

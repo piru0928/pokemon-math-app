@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>はためけ！世界のこっき β1.7</title>
+<title>はためけ！世界のこっき β1.8</title>
 <link rel="icon" href="../../favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;900&display=swap" rel="stylesheet">
 <style>
@@ -258,8 +258,33 @@ nav button{line-height:1.8}
  nav button{padding:6px 2px;font-size:14px}
 }
 </style>
+
+<style>
+/* v18 photos + sound */
+#sndBtn{flex:none;width:32px;height:32px;border-radius:50%;background:#fff;font-size:17px;box-shadow:0 3px #b9d6ea;padding:0}
+#sndPop{position:fixed;top:54px;right:10px;z-index:60;background:#fff;border:3px solid #cfe8f7;border-radius:18px;box-shadow:0 10px 30px #0003;padding:12px 14px;display:none;width:220px}
+#sndPop.on{display:block}
+#sndPop .row{display:flex;align-items:center;gap:8px;font-weight:900;font-size:14px;margin:6px 0}
+#sndPop input[type=range]{flex:1;min-width:0}
+#sndToggle{background:linear-gradient(#4db2ff,#2b7bbb);color:#fff;border-radius:999px;padding:7px 14px;font-size:14px}
+#lifePhotoWrap{position:relative;flex:1 1 0;min-height:0;border-radius:14px;overflow:hidden;cursor:pointer;background:#dceef8}
+#lifePhotoWrap #lifeCv{position:absolute;inset:0;width:100%;height:100%;min-height:0;object-fit:cover}
+#lifePhoto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
+#lifePhoto.on{display:block}
+#lifeCap{position:absolute;left:8px;top:8px;background:#00000088;color:#fff;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:900;display:none;max-width:92%}
+#lifeCap.on{display:block}
+#lifeCredit{position:absolute;right:6px;bottom:5px;background:#00000077;color:#fff;border-radius:8px;padding:2px 7px;font-size:9px;font-weight:700;display:none;max-width:94%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lifeCredit.on{display:block}
+#photoZoom{position:fixed;inset:0;z-index:70;background:#0b1c2bd9;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px}
+#photoZoom.on{display:flex}
+#photoZoom img{max-width:96vw;max-height:76svh;border-radius:16px;box-shadow:0 18px 50px #000a}
+#photoZoomCap{color:#fff;font-weight:900;font-size:16px;text-align:center}
+#photoZoomCredit{color:#cfe8f7;font-size:11px;text-align:center;max-width:92vw}
+#photoZoomHint{color:#fff;background:#ffffff33;border-radius:999px;padding:5px 14px;font-weight:900;font-size:13px}
+header{gap:5px}header a{font-size:13px;padding:5px 8px}h1{font-size:clamp(13px,4vw,17px)}#prog{font-size:13px;padding:4px 8px}#lifeCap{line-height:2;padding:1px 10px 3px}
+</style>
 </head><body>
-<header><a href="../../">← トップ</a><h1><b>はためけ！</b>世界の<i>こっき</i></h1><span id="prog">0/193</span></header><style>.ver-notes{font-size:11px;opacity:.85;text-align:center;margin:6px auto;max-width:92%}.ver-notes summary{cursor:pointer;font-weight:700}.ver-notes p{margin:4px 0;line-height:1.5}</style><details class="ver-notes"><summary>β1.7 · 12/20 更新</summary><p>画面の高さに合わせて旗やカードの大きさが縮むようにし、タブやボタンが他の文字・素材に被ったり画面外に見切れたりしないようにしました。</p></details>
+<header><a href="../../">← トップ</a><h1><b>はためけ！</b>世界の<i>こっき</i></h1><button id="sndBtn" aria-label="おと">🔊</button><span id="prog">0/193</span></header><div id="sndPop"><div class="row"><span>🎵 おと</span><button id="sndToggle">ON</button></div><div class="row"><span>🔈</span><input id="sndVol" type="range" min="0" max="100" value="70"><span>🔊</span></div></div><style>.ver-notes{font-size:11px;opacity:.85;text-align:center;margin:6px auto;max-width:92%}.ver-notes summary{cursor:pointer;font-weight:700}.ver-notes p{margin:4px 0;line-height:1.5}</style><details class="ver-notes"><summary>β1.8 · 12/20 更新</summary><p>「その国のくらし」が本物の写真になりました（首都の風景・Wikimedia Commons）。タップで大きく見られます。旅行気分のBGMとジェット機の音、国ごとの地域らしい音楽、音のON/OFFと音量調整も追加しました。</p></details>
 <main>
 <section id="scr-map" class="screen on">
  <div id="mapWrap"><canvas id="map"></canvas><div style="position:absolute;right:10px;bottom:10px;display:flex;gap:6px"><button id="zoomOut" style="width:38px;height:38px;border-radius:50%;background:#ffffffdd;font-size:20px;box-shadow:0 3px #b9d6ea">−</button><button id="zoomIn" style="width:38px;height:38px;border-radius:50%;background:#ffffffdd;font-size:20px;box-shadow:0 3px #b9d6ea">＋</button></div></div>
@@ -275,7 +300,7 @@ nav button{line-height:1.8}
  <div class="cpanel" id="panel-card"><div class="flip" id="flip"><div class="flipInner">
   <div class="face" id="faceFront"></div><div class="face back" id="faceBack"></div>
  </div></div></div>
- <div id="lifeCard"><h3>🏠 その国のくらし</h3><canvas id="lifeCv" width="680" height="300"></canvas><p id="lifeText"></p><small class="note">絵をタップすると大きくなるよ</small></div>
+ <div id="lifeCard"><h3>🏠 その国のくらし</h3><div id="lifePhotoWrap"><canvas id="lifeCv" width="680" height="300"></canvas><img id="lifePhoto" alt=""><span id="lifeCap"></span><span id="lifeCredit"></span></div><p id="lifeText"></p><small class="note">しゃしんをタップすると大きくなるよ</small></div>
 </section>
 <section id="scr-book" class="screen"><div class="card"><b>こっき図鑑</b><div id="bookBars"></div></div><div id="book"></div></section>
 <section id="scr-quiz" class="screen">
@@ -285,7 +310,7 @@ nav button{line-height:1.8}
  <button class="btn" id="quizNext">つぎの問題</button></div>
 </section>
 </main>
-<div id="toast"></div>
+<div id="toast"></div><div id="photoZoom"><div id="photoZoomCap"></div><img id="photoZoomImg" alt=""><div id="photoZoomCredit"></div><div id="photoZoomHint">タップで もどる</div></div>
 <nav>
  <button data-scr="map" class="on">🌍 ちず</button><button data-scr="book">📖 ずかん</button><button data-scr="quiz">⭐ クイズ</button>
 </nav>
@@ -641,7 +666,7 @@ save.collected=save.collected||[];save.quiz=save.quiz||0;
 const persist=()=>localStorage.setItem("hatameke-kokki-v1",JSON.stringify(save));
 const byId=id=>C.find(c=>c[0]===id);
 // sound
-let AC;function beep(f,d=.12,type="sine",v=.15){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();let o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+let AC;function beep(f,d=.12,type="sine",v=.15){try{if(window.SND&&!SND.on)return;ensureAC();let o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v*(window.SND?SND.vol:1),AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
 function chime(){[659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.18,"triangle",.18),i*90))}
 function toast(msg){let t=$("#toast");t.innerHTML=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),1900)}
 function burst(x,y){for(let i=0;i<14;i++){let s=document.createElement("div");s.className="star";s.textContent=["⭐","✨","🎉"][i%3];s.style.left=x+"px";s.style.top=y+"px";s.style.setProperty("--x",(Math.random()*220-110)+"px");s.style.setProperty("--y",(Math.random()*-180-20)+"px");document.body.append(s);setTimeout(()=>s.remove(),1050)}}
@@ -680,7 +705,7 @@ document.querySelectorAll(".ctabs button").forEach(b=>b.onclick=()=>{beep(560,.0
 // screens
 function show(name){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on"));$("#scr-"+name).classList.add("on");
  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.scr===name||(name==="country"&&b.dataset.scr==="map")));
- if(name==="book")renderBook();if(name==="map")drawMap();window.scrollTo(0,0)}
+ if(name==="book")renderBook();if(name==="map")drawMap();if(name!=="country")playTravelMusic();window.scrollTo(0,0)}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{beep(520,.07);show(b.dataset.scr);if(b.dataset.scr==="quiz")newQuiz()});
 // ===== globe (orthographic projection) =====
 const map=$("#map"),mx=map.getContext("2d");
@@ -853,7 +878,7 @@ map.addEventListener("pointermove",e=>{
 function endPointer(e){
  pointers.delete(e.pointerId);if(pointers.size<2)pinchDist=0;
  if(!drag)return;let wasDrag=drag.moved>8;drag=null;
- if(wasDrag||e.type==="pointercancel")return;
+ if(wasDrag){if(Math.abs(velLon)>0.7)whooshSE();return}if(e.type==="pointercancel")return;
  const r=map.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;
  let best=null,bd=36;(map._pins||[]).forEach(p=>{let d=Math.hypot(p.x-px,p.y-9-py);if(d<bd){bd=d;best=p.c}});
  if(best)flyTo(best);else beep(300,.08,"sine",.06);
@@ -868,7 +893,7 @@ function flyTo(c){
   const r=map.getBoundingClientRect();
   let[x,y]=projG(c[4],c[5],map._cx||r.width/2,map._cy||190,map._R||160);
   plane={x0:(map._cx||r.width/2)-70,y0:(map._cy||190)+120,x1:x,y1:y,t0:performance.now(),id:c[0]};
-  beep(440,.3,"sine",.08);setTimeout(()=>beep(660,.3,"sine",.08),200)}};
+  jetSE();}};
 }
 // daily
 const today=new Date(),daily=C[(today.getFullYear()*372+today.getMonth()*31+today.getDate())%C.length];
@@ -884,7 +909,7 @@ function renderProg(){$("#prog").textContent=save.collected.length+"/"+C.length;
 // country + waving flag
 let cur=null,waveAmp=1,waveBoost=0,flagOff=document.createElement("canvas");flagOff.width=300;flagOff.height=200;
 function openCountry(id,arrived){
- cur=byId(id);show("country");showPanel("meaning");
+ cur=byId(id);show("country");showPanel("meaning");playCountryMusic(cur);loadLifePhoto(cur);
  drawFlag(flagOff.getContext("2d"),cur,300,200);
  $("#cname").innerHTML=cur[6]+" "+rubyfy(cur[1]);
  $("#meaning").innerHTML=rubyfy("色や星をタップしてみよう！");
@@ -900,7 +925,7 @@ function openCountry(id,arrived){
  if(isNew){save.collected.push(id)}
  if(id===daily[0])save.daily=today.toDateString();
  persist();renderProg();
- if(arrived){chime();burst(innerWidth/2,220);
+ if(arrived){landSE();chime();burst(innerWidth/2,220);
    toast(isNew?`🎉 ${rubyfy(cur[1])}の${rubyfy("旗")}をゲット！<br><small>${save.collected.length}/${C.length} か${rubyfy("国")}</small>`:`✈️ ${rubyfy(cur[1])}に${rubyfy("到着")}！`)}
  waveBoost=2.5;
 }
@@ -1007,7 +1032,7 @@ function drawLife(c){
   C2(x-10*sc,y-71*sc,4*sc,"#ffb3c8aa");C2(x+10*sc,y-71*sc,4*sc,"#ffb3c8aa");
  }
 }
-$("#lifeCv").onclick=()=>{$("#lifeCard").classList.toggle("big");beep(760,.08,"triangle",.1)};
+$("#lifePhotoWrap").onclick=openPhotoZoom;$("#photoZoom").onclick=closePhotoZoom;
 // book
 function renderBook(){
  $("#bookBars").innerHTML=Object.entries(CONT).map(([k,v])=>{let all=C.filter(c=>c[3]===k),got=all.filter(c=>save.collected.includes(c[0])).length;
@@ -1052,5 +1077,240 @@ function newQuiz(){
  });
 }
 $("#quizNext").onclick=newQuiz;
+
+// ===== v18: life photos (Wikimedia Commons, embedded per continent) =====
+const photoLoaded={};
+function loadLifePhoto(c){
+ const img=$("#lifePhoto"),cap=$("#lifeCap"),cred=$("#lifeCredit");
+ img.classList.remove("on");cap.classList.remove("on");cred.classList.remove("on");img.removeAttribute("src");
+ const apply=()=>{
+   const ph=(window.LIFE_PHOTOS||{})[c[0]];
+   if(!ph||!cur||cur[0]!==c[0])return;
+   img.src=ph[0];img.alt=c[1]+" "+c[2];
+   cap.innerHTML="📷 "+rubyfy("首都")+" "+rubyfy(c[2]);
+   cred.textContent=ph[1];
+   img.classList.add("on");cap.classList.add("on");cred.classList.add("on");
+ };
+ if((window.LIFE_PHOTOS||{})[c[0]]){apply();return}
+ if(photoLoaded[c[3]]){photoLoaded[c[3]].then(apply);return}
+ photoLoaded[c[3]]=new Promise(res=>{
+   const sc=document.createElement("script");
+   sc.src="photos-"+c[3]+".js?v=18";sc.onload=()=>res();sc.onerror=()=>res();
+   document.head.appendChild(sc);
+ });
+ photoLoaded[c[3]].then(apply);
+}
+function openPhotoZoom(){
+ const img=$("#lifePhoto");
+ if(img.classList.contains("on")&&img.src){
+   $("#photoZoomImg").src=img.src;
+   $("#photoZoomCap").innerHTML=cur?cur[6]+" "+rubyfy(cur[1])+"・"+rubyfy("首都")+" "+rubyfy(cur[2]):"";
+   $("#photoZoomCredit").textContent=$("#lifeCredit").textContent;
+ }else{
+   $("#photoZoomImg").src=$("#lifeCv").toDataURL();
+   $("#photoZoomCap").innerHTML=cur?cur[6]+" "+rubyfy(cur[1]):"";
+   $("#photoZoomCredit").textContent="";
+ }
+ $("#photoZoom").classList.add("on");beep(760,.08,"triangle",.1);
+}
+function closePhotoZoom(){$("#photoZoom").classList.remove("on");beep(560,.07,"triangle",.08)}
+
+// ===== v18: music & jet SE (all original, Web Audio) =====
+const SND={on:true,vol:.7};
+try{Object.assign(SND,JSON.parse(localStorage.getItem("hatameke-sound")||"{}"))}catch(e){}
+function saveSnd(){try{localStorage.setItem("hatameke-sound",JSON.stringify(SND))}catch(e){}}
+let musGain=null,noiseBuf=null;
+function ensureAC(){
+ if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();
+  musGain=AC.createGain();musGain.gain.value=SND.on?SND.vol*.42:0;musGain.connect(AC.destination);
+  noiseBuf=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);
+  const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+ }
+ if(AC.state==="suspended")AC.resume();
+ return AC;
+}
+function tone(f,t,dur,type,vol,slideTo){
+ const o=AC.createOscillator(),g=AC.createGain();
+ o.type=type;o.frequency.setValueAtTime(f,t);
+ if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.012);
+ g.gain.exponentialRampToValueAtTime(.0008,t+dur);
+ o.connect(g).connect(musGain);o.start(t);o.stop(t+dur+.05);
+}
+function noiseHit(t,dur,vol,fType,fFreq,q){
+ const src=AC.createBufferSource();src.buffer=noiseBuf;src.loop=true;
+ const fl=AC.createBiquadFilter();fl.type=fType;fl.frequency.value=fFreq;fl.Q.value=q||.8;
+ const g=AC.createGain();g.gain.setValueAtTime(vol,t);
+ g.gain.exponentialRampToValueAtTime(.0008,t+dur);
+ src.connect(fl).connect(g).connect(musGain);src.start(t);src.stop(t+dur+.05);
+}
+const STYLES={
+ travel:{bpm:134,root:60,scale:[0,2,4,7,9],chords:[[0,4,7],[7,11,14],[9,12,16],[5,9,12]],wave:"triangle",perc:"pop",arp:true},
+ eastasia:{bpm:96,root:62,scale:[0,2,4,7,9],chords:[[0,4,7],[9,12,16],[5,9,12],[7,11,14]],wave:"triangle",perc:"soft",pluck:true},
+ seasia:{bpm:106,root:60,scale:[0,2,3,7,8],chords:[[0,3,7],[8,12,15],[5,8,12],[7,10,14]],wave:"sine",perc:"gong",bell:true},
+ southasia:{bpm:102,root:57,scale:[0,2,4,6,7,9,11],chords:[[0,4,7],[0,4,7],[5,9,12],[7,11,14]],wave:"sawtooth",perc:"tabla",drone:true,soft:true},
+ centralasia:{bpm:94,root:57,scale:[0,3,5,7,10],chords:[[0,3,7],[5,8,12],[3,7,10],[7,10,14]],wave:"triangle",perc:"soft",pluck:true},
+ mideast:{bpm:100,root:57,scale:[0,1,4,5,7,8,10],chords:[[0,4,7],[8,12,15],[5,8,12],[7,11,14]],wave:"sawtooth",perc:"darbuka",soft:true},
+ europe:{bpm:112,root:60,scale:[0,2,4,5,7,9,11],chords:[[0,4,7],[5,9,12],[7,11,14],[0,4,7]],wave:"triangle",perc:"waltz",steps:12},
+ nordic:{bpm:88,root:62,scale:[0,2,4,7,9],chords:[[0,4,7],[9,12,16],[5,9,12],[7,11,14]],wave:"sine",perc:"soft",sparse:true},
+ med:{bpm:118,root:57,scale:[0,2,3,5,7,8,11],chords:[[0,3,7],[8,12,15],[5,8,12],[7,11,14]],wave:"triangle",perc:"pop",pluck:true,fast:true},
+ africa:{bpm:122,root:60,scale:[0,2,4,7,9],chords:[[0,4,7],[5,9,12],[9,12,16],[7,11,14]],wave:"sine",perc:"poly",bell:true},
+ northam:{bpm:110,root:60,scale:[0,2,4,7,9],chords:[[0,4,7],[5,9,12],[0,4,7],[7,11,14]],wave:"triangle",perc:"pop",pluck:true},
+ latin:{bpm:120,root:60,scale:[0,2,4,5,7,9,11],chords:[[0,4,7],[9,12,16],[5,9,12],[7,11,14]],wave:"square",perc:"clave",soft:true},
+ caribbean:{bpm:112,root:62,scale:[0,2,4,7,9],chords:[[0,4,7],[5,9,12],[9,12,16],[7,11,14]],wave:"sine",perc:"clave",bell:true},
+ andean:{bpm:100,root:57,scale:[0,3,5,7,10],chords:[[0,3,7],[8,12,15],[3,7,10],[7,10,14]],wave:"sine",perc:"soft",breath:true},
+ oceania:{bpm:98,root:60,scale:[0,2,4,7,9],chords:[[0,4,7],[9,12,16],[5,9,12],[7,11,14]],wave:"triangle",perc:"log",pluck:true}
+};
+const REGION={
+ jp:"eastasia",kr:"eastasia",kp:"eastasia",cn:"eastasia",mn:"eastasia",
+ th:"seasia",vn:"seasia",id:"seasia",my:"seasia",ph:"seasia",sg:"seasia",kh:"seasia",la:"seasia",mm:"seasia",bn:"seasia",tl:"seasia",
+ in:"southasia",pk:"southasia",bd:"southasia",np:"southasia",lk:"southasia",bt:"southasia",mv:"southasia",af:"southasia",
+ kz:"centralasia",uz:"centralasia",tm:"centralasia",tj:"centralasia",kg:"centralasia",az:"centralasia",ge:"centralasia",am:"centralasia",
+ sa:"mideast",ae:"mideast",qa:"mideast",kw:"mideast",om:"mideast",ye:"mideast",iq:"mideast",ir:"mideast",il:"mideast",jo:"mideast",lb:"mideast",sy:"mideast",tr:"mideast",eg:"mideast",ly:"mideast",dz:"mideast",tn:"mideast",ma:"mideast",sd:"mideast",
+ no:"nordic",se:"nordic",fi:"nordic",dk:"nordic",is:"nordic",ee:"nordic",lv:"nordic",lt:"nordic",ie:"nordic",gb:"nordic",
+ es:"med",pt:"med",it:"med",gr:"med",hr:"med",me:"med",al:"med",mt:"med",cy:"med",ba:"med",rs:"med",mk:"med",bg:"med",ro:"med",si:"med",sm:"med",mc:"med",ad:"med",
+ us:"northam",ca:"northam",mx:"latin",
+ cu:"caribbean",jm:"caribbean",ht:"caribbean",do:"caribbean",bs:"caribbean",bb:"caribbean",tt:"caribbean",gd:"caribbean",lc:"caribbean",vc:"caribbean",ag:"caribbean",dm:"caribbean",kn:"caribbean",
+ pe:"andean",bo:"andean",ec:"andean",cl:"andean",ar:"andean",
+ br:"latin",co:"latin",ve:"latin",py:"latin",uy:"latin",gy:"latin",sr:"latin",gt:"latin",hn:"latin",sv:"latin",ni:"latin",cr:"latin",pa:"latin",bz:"latin"
+};
+function styleFor(c){
+ if(REGION[c[0]])return REGION[c[0]];
+ return {asia:"eastasia",europe:"europe",africa:"africa",americas:"latin",oceania:"oceania"}[c[3]]||"travel";
+}
+let song=null,songTimer=null,nextStep=0,nextTime=0;
+function makeSong(styleName,seedStr){
+ const st=STYLES[styleName],rnd=seedRand(seedStr),stepsPerBar=st.steps||16,bars=4;
+ const melody=[];let deg=2+Math.floor(rnd()*3);
+ for(let i=0;i<stepsPerBar*bars;i++){
+   const r=rnd();
+   if(r<(st.sparse?.42:.2)){melody.push(null);continue}
+   deg=Math.max(0,Math.min(st.scale.length+3,deg+[-2,-1,-1,0,1,1,2][Math.floor(rnd()*7)]));
+   const oct=Math.floor(deg/st.scale.length),note=st.scale[deg%st.scale.length]+12*oct;
+   melody.push(note);
+ }
+ return {st,stepsPerBar,bars,melody,rootShift:[0,0,2,-2,5][Math.floor(rnd()*5)]};
+}
+function freq(midi){return 440*Math.pow(2,(midi-69)/12)}
+function scheduleStep(step,t){
+ const {st,stepsPerBar,bars,melody,rootShift}=song;
+ const bar=Math.floor(step/stepsPerBar)%bars,sib=step%stepsPerBar;
+ const chord=st.chords[bar%st.chords.length],root=st.root+rootShift;
+ const stepDur=60/st.bpm/2;
+ if(sib===0){ // pad + bass root
+   chord.forEach(n=>tone(freq(root+n),t,stepDur*stepsPerBar*.95,"sine",.028));
+   if(st.drone)tone(freq(root-12),t,stepDur*stepsPerBar,"sawtooth",.02);
+ }
+ if(sib%4===0)tone(freq(root-12+chord[0]%12),t,stepDur*1.8,"triangle",.11);
+ if(sib%8===4)tone(freq(root-12+7),t,stepDur*1.4,"triangle",.07);
+ const mel=melody[step%(stepsPerBar*bars)];
+ if(mel!==null&&mel!==undefined){
+   const f=freq(root+12+mel),dur=st.pluck?stepDur*1.1:(st.breath?stepDur*2.2:stepDur*1.7);
+   tone(f,t,dur,st.wave,st.soft?.045:.075);
+   if(st.bell)tone(f*3.01,t,stepDur*.8,"sine",.02);
+   if(st.arp&&sib%2===0)tone(freq(root+chord[(sib/2)%3]+12),t,stepDur*.9,"sine",.03);
+ }
+ // percussion
+ const P=st.perc;
+ if(P==="pop"||P==="clave"||P==="poly"||P==="log"){
+   if(sib%8===0)tone(120,t,.16,"sine",.16,48);
+   if(sib%8===4)noiseHit(t,.09,.06,"bandpass",1800,1);
+   if(sib%2===0)noiseHit(t,.04,.022,"highpass",6500,1);
+   if(P==="clave"&&[0,3,6,10,12].includes(sib))tone(1700,t,.06,"square",.035);
+   if(P==="poly"&&sib%3===0)tone(sib%6===0?210:320,t,.12,"sine",.07,120);
+   if(P==="log"&&sib%4===2)tone(390,t,.1,"sine",.06,240);
+ }else if(P==="darbuka"||P==="tabla"){
+   if(sib%4===0)tone(150,t,.14,"sine",.13,70);
+   if(sib%4===2)noiseHit(t,.06,.05,"bandpass",2400,2);
+   if(sib%2===1)noiseHit(t,.035,.02,"highpass",7000,1);
+ }else if(P==="gong"){
+   if(sib===0)tone(freq(root-12),t,1.6,"sine",.09);
+   if(sib%2===0)tone(sib%4===0?880:1174,t,.14,"sine",.025);
+   if(sib%8===4)noiseHit(t,.07,.035,"bandpass",3000,1);
+ }else if(P==="waltz"){
+   if(sib%6===0)tone(110,t,.18,"sine",.13,50);
+   if(sib%6===2||sib%6===4)chord.forEach(n=>tone(freq(root+n),t,stepDur*1.6,"triangle",.035));
+ }else{ // soft
+   if(sib%8===0)tone(100,t,.2,"sine",.07,55);
+   if(sib%4===2)noiseHit(t,.05,.018,"highpass",6000,1);
+ }
+}
+function startSong(styleName,seedStr){
+ if(!SND.on)return;
+ ensureAC();
+ song=makeSong(styleName,seedStr);
+ nextStep=0;nextTime=AC.currentTime+.06;
+ if(songTimer)clearInterval(songTimer);
+ songTimer=setInterval(()=>{
+   if(!SND.on||!song)return;
+   const stepDur=60/song.st.bpm/2;
+   while(nextTime<AC.currentTime+.22){
+     scheduleStep(nextStep,nextTime);
+     nextStep++;nextTime+=stepDur;
+   }
+ },80);
+}
+let curMusicKey="";
+function playTravelMusic(){if(curMusicKey==="travel")return;curMusicKey="travel";startSong("travel","travel-trip")}
+function playCountryMusic(c){const k="c:"+c[0];if(curMusicKey===k)return;curMusicKey=k;startSong(styleFor(c),c[0]+c[1])}
+function stopMusic(){if(songTimer)clearInterval(songTimer);songTimer=null;song=null;curMusicKey=""}
+// jet / whoosh / landing SE
+function jetSE(){
+ if(!SND.on)return;ensureAC();const t=AC.currentTime;
+ const src=AC.createBufferSource();src.buffer=noiseBuf;src.loop=true;
+ const fl=AC.createBiquadFilter();fl.type="bandpass";fl.Q.value=1.1;
+ fl.frequency.setValueAtTime(380,t);
+ fl.frequency.exponentialRampToValueAtTime(2600,t+.55);
+ fl.frequency.exponentialRampToValueAtTime(700,t+1.15);
+ const g=AC.createGain();g.gain.setValueAtTime(0,t);
+ g.gain.linearRampToValueAtTime(.34*SND.vol,t+.4);
+ g.gain.exponentialRampToValueAtTime(.001,t+1.2);
+ src.connect(fl).connect(g).connect(AC.destination);src.start(t);src.stop(t+1.25);
+ tone(196,t,.9,"sawtooth",.012*SND.vol,392);
+}
+function whooshSE(){
+ if(!SND.on)return;ensureAC();const t=AC.currentTime;
+ const src=AC.createBufferSource();src.buffer=noiseBuf;src.loop=true;
+ const fl=AC.createBiquadFilter();fl.type="bandpass";fl.Q.value=2;
+ fl.frequency.setValueAtTime(500,t);
+ fl.frequency.exponentialRampToValueAtTime(1800,t+.22);
+ fl.frequency.exponentialRampToValueAtTime(450,t+.5);
+ const g=AC.createGain();g.gain.setValueAtTime(0,t);
+ g.gain.linearRampToValueAtTime(.12*SND.vol,t+.18);
+ g.gain.exponentialRampToValueAtTime(.001,t+.55);
+ src.connect(fl).connect(g).connect(AC.destination);src.start(t);src.stop(t+.6);
+}
+function landSE(){
+ if(!SND.on)return;ensureAC();const t=AC.currentTime;
+ tone(90,t,.28,"sine",.2*SND.vol,42);
+ noiseHit(t,.22,.05*SND.vol,"lowpass",700,1);
+}
+// sound UI
+function refreshSndUI(){
+ $("#sndBtn").textContent=SND.on?"🔊":"🔇";
+ $("#sndToggle").textContent=SND.on?"ON":"OFF";
+ $("#sndVol").value=Math.round(SND.vol*100);
+}
+$("#sndBtn").onclick=e=>{e.stopPropagation();$("#sndPop").classList.toggle("on");refreshSndUI()};
+document.addEventListener("pointerdown",e=>{
+ if(!e.target.closest("#sndPop")&&!e.target.closest("#sndBtn"))$("#sndPop").classList.remove("on");
+});
+$("#sndToggle").onclick=()=>{
+ SND.on=!SND.on;saveSnd();refreshSndUI();
+ if(SND.on){ensureAC();musGain.gain.value=SND.vol*.42;curMusicKey="";
+   if(cur&&$("#scr-country").classList.contains("on"))playCountryMusic(cur);else playTravelMusic();
+ }else{stopMusic();if(musGain)musGain.gain.value=0}
+};
+$("#sndVol").oninput=e=>{
+ SND.vol=e.target.value/100;saveSnd();
+ if(musGain&&SND.on)musGain.gain.value=SND.vol*.42;
+};
+refreshSndUI();
+// start travel BGM on first tap
+document.addEventListener("pointerdown",function firstTap(){
+ document.removeEventListener("pointerdown",firstTap);
+ if(SND.on){ensureAC();if(!curMusicKey)playTravelMusic()}
+});
+
 renderProg();rubyfyStatic();drawMap();addEventListener("resize",()=>drawMap());
 </script></body></html>

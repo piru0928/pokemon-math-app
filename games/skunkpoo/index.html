@@ -1,23 +1,100 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>それゆけ、スカンプーのぼうけん β0.5.0</title>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>それゆけ、スカンプーのぼうけん β1.0.0</title>
 <link rel="stylesheet" href="./style.css">
-<script defer src="../cloud-hoppers/archipelago/vendor/peerjs-1.5.5.js"></script>
 <script type="module" src="./app.mjs"></script></head>
-<body><main>
-<section id="front"><small>β0.5.0</small><button id="titleMusic">♪ ON</button><a class="credit" href="https://opengameart.org/content/forest-theme">BGM · The Outer Forest / Zydro</a><h2>それゆけ、<br>スカンプーのぼうけん</h2><style>.ver-notes{font-size:11px;opacity:.85;text-align:center;margin:6px auto;max-width:92%}.ver-notes summary{cursor:pointer;font-weight:700}.ver-notes p{margin:4px 0;line-height:1.5}</style><canvas id="titleArt" width="350" height="110" aria-label="スカンプーと仲間たち"></canvas><details class="ver-notes"><summary>β0.5.0 · 12/20 更新</summary><p>画面サイズを安定させ、移動の手触り（土煙・足音・歩行アニメ）と各キャラの特徴・技モーションを強化。川は橋以外わたれなくなり、ボス戦BGMとSEも追加しました。</p></details><button id="solo">ひとりで</button><button id="party">いっしょに</button><button id="stage" hidden>① 落葉樹のささやき森</button></section>
-<section id="play" hidden>
-<header><a href="../../index.html">← ゲーム一覧</a><span>ステージ1 · β0.5.0</span></header>
-<h1>それゆけ、スカンプーのぼうけん</h1>
-<button id="menu" aria-expanded="false">☰ メニュー</button><div class="toolbar" hidden><button id="musicToggle">BGM ON</button><a class="credit" href="https://opengameart.org/content/forest-theme">音楽クレジット</a><button id="gather">みんなのもとへ</button><button id="room">QRで なかまをよぶ</button><button id="book">生態図鑑</button><button id="upgrade">強化</button></div>
-<p id="connection" role="status"></p>
-<div class="game"><canvas id="field" aria-label="落葉樹のささやき森"></canvas><p id="notice" role="status"></p><div id="battleHud" hidden><b>アライグマ</b><label>HP <meter id="bossHp" max="34"></meter></label><label>おちつき <meter id="calm" max="100"></meter></label></div><p id="autoStatus" hidden>みんなで オートバトル</p><p id="hud"></p></div>
-<div id="switches" hidden aria-label="そうさする なかま"></div>
-<div class="controls"><button id="roster" aria-expanded="false">なかま</button>
- <div hidden class="stick" id="stick" role="group" aria-label="方向ボタン">
- <button data-x="0" data-y="-1" aria-label="上">▲</button><button data-x="-1" data-y="0" aria-label="左">◀</button>
- <button data-x="0" data-y="1" aria-label="下">▼</button><button data-x="1" data-y="0" aria-label="右">▶</button></div>
- <div class="actions"><button id="skill">わざ</button><button id="combo">みんなでドッカン！</button></div>
-</div>
-</section><dialog id="modal"><div id="dialog-content"></div><form method="dialog"><button>とじる</button></form></dialog>
-<audio id="music" src="./assets/forest.mp3" preload="none" loop></audio></main></body></html>
+<body>
+<canvas id="game" aria-label="スカンプーのぼうけん ゲーム画面"></canvas>
 
+<section id="title" class="screen">
+  <div class="title-top"><span class="ver-chip">β1.0.0</span>
+    <button id="soundBtn" class="round-btn" aria-label="音の設定">🔊</button></div>
+  <div class="logo" aria-label="それゆけ、スカンプーのぼうけん">
+    <span class="logo-tag">それゆけ、</span>
+    <span class="logo-main">スカンプー</span>
+    <span class="logo-sub">の ぼうけん</span>
+  </div>
+  <div class="title-menu">
+    <button id="startBtn" class="big-btn primary">▶ ぼうけん スタート</button>
+    <button id="continueBtn" class="big-btn" hidden>つづきから</button>
+    <div class="title-row">
+      <button id="bookBtn" class="big-btn half">📖 生態図鑑</button>
+      <button id="upgradeBtn" class="big-btn half">🌰 きょうか</button>
+    </div>
+    <button id="stageBtn" class="big-btn ghost">ステージを えらぶ</button>
+  </div>
+  <details class="ver-notes"><summary>β1.0.0 · 12/20 更新</summary>
+    <p>マリオみたいな2D横スクロールに全面作り直し！走って跳んで、5匹の能力を使い分けて森を進もう。タイトル・キャラ・音楽・ストーリーも一新しました。</p></details>
+  <p class="credit">BGM: The Outer Forest / Zydro（CC BY 3.0）· 写真: Wikimedia Commons</p>
+</section>
+
+<section id="stageSelect" class="screen panel-screen" hidden>
+  <header class="panel-head"><button class="back-btn" data-back="title">‹ もどる</button><h2>ステージ</h2><span></span></header>
+  <div id="stageList" class="scroll-list"></div>
+</section>
+
+<section id="book" class="screen panel-screen" hidden>
+  <header class="panel-head"><button class="back-btn" data-back="title">‹ もどる</button><h2>生態図鑑</h2><span id="noteCount"></span></header>
+  <div id="bookList" class="scroll-list"></div>
+</section>
+
+<section id="upgrade" class="screen panel-screen" hidden>
+  <header class="panel-head"><button class="back-btn" data-back="title">‹ もどる</button><h2>きょうか</h2><span id="pointCount"></span></header>
+  <div id="upgradeList" class="scroll-list"></div>
+</section>
+
+<section id="settings" class="screen panel-screen" hidden>
+  <header class="panel-head"><button class="back-btn" data-back="title">‹ もどる</button><h2>設定</h2><span></span></header>
+  <div class="settings-body">
+    <button id="bgmToggle" class="big-btn">BGM: ON</button>
+    <button id="seToggle" class="big-btn">SE: ON</button>
+    <p class="settings-note">操作：画面をドラッグで移動、上フリック／タップでジャンプ。<br>ボタンでも操作できます。なかまアイコンをタップで交代。</p>
+    <p class="settings-note">BGM「The Outer Forest」Zydro / CC BY 3.0<br>動物写真：Wikimedia Commons（各図鑑に表記）</p>
+  </div>
+</section>
+
+<div id="hud" hidden>
+  <div class="hud-top">
+    <button id="menuBtn" class="round-btn" aria-label="メニュー">‹</button>
+    <div id="charIcons" aria-label="なかまを交代"></div>
+    <div class="hud-stats"><span id="hearts"></span><span id="acornCount"></span></div>
+  </div>
+  <div id="bossHud" hidden>
+    <div class="boss-name">🦝 アライグマ <span id="bossMood"></span></div>
+    <div class="calm-bar"><div id="calmFill"></div><span>おちつき</span></div>
+  </div>
+  <p id="toast" role="status"></p>
+  <div class="controls">
+    <div class="ctl-left">
+      <button id="leftBtn" class="ctl-btn" aria-label="左へ">◀</button>
+      <button id="rightBtn" class="ctl-btn" aria-label="右へ">▶</button>
+    </div>
+    <div class="ctl-right">
+      <button id="comboBtn" class="ctl-btn combo" hidden>ドッカン！</button>
+      <button id="skillBtn" class="ctl-btn skill">わざ</button>
+      <button id="jumpBtn" class="ctl-btn jump">ジャンプ</button>
+    </div>
+  </div>
+</div>
+
+<div id="dialog" hidden>
+  <div class="dialog-card">
+    <div id="dialogFace"></div>
+    <div class="dialog-body"><b id="dialogName"></b><p id="dialogText"></p></div>
+    <button id="dialogNext" class="big-btn primary">つぎへ ▶</button>
+  </div>
+</div>
+
+<section id="clear" class="screen panel-screen clear-screen" hidden>
+  <div class="clear-card">
+    <h2>🎉 ステージクリア！</h2>
+    <p id="clearText"></p>
+    <div id="clearStats"></div>
+    <button id="clearTitle" class="big-btn primary">タイトルへ</button>
+    <button id="clearAgain" class="big-btn">もういちど</button>
+  </div>
+</section>
+
+<audio id="music" src="./assets/forest.mp3" preload="none" loop></audio>
+</body></html>
