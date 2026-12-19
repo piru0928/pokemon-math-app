@@ -3,8 +3,8 @@ import {setupQuickMenu} from './quick-menu.js?v=45'
 import {setupRoomMenu} from './room-menu.js?v=34'
 import {sceneFrame} from './room-scene.js?v=33'
 import {abilities, heroes, regions, stages, secretStages, currentZone} from './world.js?v=33'
-import {createRun, advance, setRemotePlayers, runSave, gatesOpen, courseGoal, canHelp, nearbySkillPost, residentAction, canMouthful, pickupDuration} from './engine.js?v=46'
-import {makeView} from './view.js?v=46'
+import {createRun, advance, setRemotePlayers, runSave, gatesOpen, courseGoal, canHelp, nearbySkillPost, residentAction, canMouthful, pickupDuration} from './engine.js?v=47'
+import {makeView} from './view.js?v=47'
 import {playMusic, pauseMusic, playEffect, soundEnabled, toggleSound, unlockSound, playTitleMusic, playDeparture, playMapMusic, playBossMusic, getVolume, setVolume} from './sound.js?v=34'
 
 const $=id=>document.getElementById(id)

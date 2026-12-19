@@ -111,7 +111,7 @@ function drawMesh(ctx,project,position,yaw,parts){
     }
     trace()
     ctx.strokeStyle=outlineColor(color)
-    ctx.lineWidth=Math.max(1.1,Math.min(4.2,w*.06))
+    ctx.lineWidth=Math.max(.6,Math.min(1.9,w*.028))
     ctx.stroke()
   }
 }
@@ -229,6 +229,103 @@ export function drawHeroModel(ctx,project,p,y,time,index,lessMotion,celebration,
   if(facesCamera(0,-2,20))ellipsoid(face,'#713b5a',0,bodyY-2.5,20,2.8+puff*5.2,1.9+puff*4.6,1.2)
   scaleParts(face)
   drawMesh(ctx,project,position,yaw,face)
+}
+
+// Enemies use the same projected mesh as the hero so their feet, facing and
+// size agree with the terrain instead of reading as flat screen stickers.
+export function drawEnemyModel(ctx,project,enemy,look,time,lessMotion,cameraYaw,cameraPitch){
+  const parts=[]
+  const motion=lessMotion?.25:1
+  const ready=enemy.pose==='ready',strike=enemy.pose==='strike',rest=enemy.pose==='rest'
+  const phase=time*(enemy.style==='drift'?5.2:7.4)+(enemy.index??0)*1.7
+  const hop=ready||strike||rest?0:Math.abs(Math.sin(phase))*5*motion
+  // Anticipation crouch, strike stretch, tired pant: pose reads at a glance.
+  const squash=ready?.82:strike?1.14:rest?1+Math.sin(time*9)*.045*motion:1+Math.sin(phase)*.07*motion
+  const widen=ready?1.14:strike?.9:1
+  const add=(color,x,y,z,rx,ry,rz,roll=0,pitch=0)=>ellipsoid(parts,color,
+    x*widen,(y+hop)*squash,z,rx*widen,ry*squash,rz,roll,pitch)
+  const gem=(points,...args)=>{add(...args);parts.at(-1).points=points}
+  let face={eyeY:26,eyeZ:22,eyeX:8,mouthY:18,mouthZ:23,cheek:'#ffb3a0'}
+  switch(enemy.kind){
+    case 'stone':{
+      gem(rockMesh,'#b08a68',0,25,0,27,24,23)
+      gem(rockMesh,look.accent,-13,40,6,13,10,11,.3)
+      gem(rockMesh,'#8a6248',14,42,-5,12,11,10,-.35)
+      add('#6fae62',-5,46,10,15,6,10,.25)          // moss cap
+      add('#8fd07a',9,43,12,8,4,6,-.4)
+      add('#8fd07a',4,50,10,7,3.5,5,-.3)
+      for(const side of [-1,1]){
+        add('#8a6248',side*27,16,2,8,13,9,side*.5) // stubby arms
+        add('#6e4f3a',side*13,4,8,10,5,12)         // feet
+      }
+      add('#5d4634',0,13,20,12,4,4)                // jaw shadow
+      face={eyeY:31,eyeZ:22,eyeX:9,mouthY:19,mouthZ:23,cheek:'#c99a72',brow:true}
+      break
+    }
+    case 'fire':{
+      add(look.body,0,24,0,22,23,19)
+      add(look.accent,0,42,-2,15,20,13,.12)
+      add('#ff9a4d',-9,50,-3,8,15,7,-.4)
+      add('#ffc95e',8,54,-2,7,17,6,.35)
+      add('#fff0a8',0,30,12,11,14,8)               // bright core
+      add('#fff8cf',0,22,17,6,8,4)
+      for(const side of [-1,1]){
+        add('#d94f30',side*21,20,2,6,10,6,side*.7) // flame arms
+        add('#8a4a35',side*10,3,7,8,4.5,10)        // feet
+      }
+      face={eyeY:30,eyeZ:19,eyeX:8,mouthY:20,mouthZ:20,cheek:'#ffb37a'}
+      break
+    }
+    case 'spark':{
+      add(look.body,0,25,0,24,23,20)
+      add('#8fc7f2',0,16,12,14,11,9)               // pale belly
+      gem(crestMesh,look.accent,0,52,0,9,17,7,.15) // lightning crest
+      gem(crestMesh,'#fff3a0',-13,46,-2,6,11,5,-.5)
+      gem(crestMesh,'#fff3a0',13,46,-2,6,11,5,.5)
+      for(const side of [-1,1]){
+        add('#3d7fc4',side*24,20,2,7,10,7,side*.6) // arms
+        add('#2f5f96',side*11,3,8,9,4.5,11)        // feet
+        add(look.accent,side*17,24,15,5,5,3)       // cheek sparks
+      }
+      face={eyeY:31,eyeZ:20,eyeX:8.5,mouthY:21,mouthZ:21,cheek:'#ffe98a'}
+      break
+    }
+    default:{ // vortex leaf slime
+      add(look.body,0,23,0,25,22,21)
+      add('#8fe0a4',0,14,12,15,11,9)               // pale belly
+      add('#3f9e5f',0,45,0,4,7,4,-.2)              // sprout stem
+      add(look.accent,-8,52,0,11,4.5,6,-.55)       // leaves
+      add('#7ed957',8,54,1,10,4,5.5,.6)
+      for(const side of [-1,1]){
+        add('#45a869',side*24,17,3,6.5,9,6.5,side*.65)
+        add('#2f7d4c',side*11,3,9,9,4.5,11)
+      }
+      face={eyeY:28,eyeZ:21,eyeX:8.5,mouthY:18,mouthZ:22,cheek:'#ffb3c8'}
+    }
+  }
+  if(enemy.style==='guard')add('#cfe8ff',0,26,17,20,24,5) // shield plate reads as guard
+  const yaw=ready||strike?Math.atan2(enemy.aimX||0,enemy.aimZ||1)
+    :cameraYaw+Math.PI+Math.sin(phase*.5)*.35*motion
+  const position={x:enemy.x,z:enemy.z,y:enemy.h}
+  drawMesh(ctx,project,position,yaw,parts)
+  // Face painted only while that surface turns toward the camera.
+  parts.length=0
+  const relativeYaw=yaw-cameraYaw
+  const viewX=Math.sin(relativeYaw),viewZ=-Math.cos(relativeYaw)
+  const sees=(x,y,z)=>viewX*x/576+cameraPitch*(y-24)/529+viewZ*z/441>0
+  for(const side of [-1,1]){
+    const x=side*face.eyeX
+    if(sees(x,face.eyeY,face.eyeZ)){
+      add('#26304a',x,face.eyeY,face.eyeZ,3.4,ready?2.2:5.6,2)
+      if(!ready)add('#fff8e1',x-.8,face.eyeY+2,face.eyeZ+1.4,1.15,1.5,.8)
+      if(face.brow)add('#4c382a',x,face.eyeY+7,face.eyeZ,5.5,2,2,side*(ready?-.5:-.28))
+    }
+    if(sees(side*15,face.mouthY+2,face.eyeZ-4))
+      add(face.cheek,side*15.5,face.mouthY+2,face.eyeZ-5,4.6,3,2.2)
+  }
+  if(sees(0,face.mouthY,face.mouthZ))
+    add(strike?'#a33e4e':'#5d3a4a',0,face.mouthY,face.mouthZ,strike?4.6:3.2,strike?3.6:2,1.4)
+  drawMesh(ctx,project,position,yaw,parts)
 }
 
 export function drawBossModel(ctx,project,b,time,lessMotion,cameraYaw,cameraPitch){
