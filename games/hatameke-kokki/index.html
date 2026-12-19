@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>はためけ！世界のこっき β1.4</title>
+<title>はためけ！世界のこっき β1.5</title>
 <link rel="icon" href="../../favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;900&display=swap" rel="stylesheet">
 <style>
@@ -127,13 +127,42 @@ nav{position:static;flex:none}
  nav button{padding:7px 2px}
 }
 </style>
+<style>
+/* v15: space globe, compact bottom, cloth flags */
+body{background:radial-gradient(120% 70% at 50% -10%,#2a5f9e 0%,#123a6b 45%,#081c3a 100%);color:#27435c}
+.ver-notes{color:#cfe8ff}
+main{padding:2px 8px 6px}
+#mapWrap{border-color:#9fd8ff88;box-shadow:0 10px 34px #0009,0 0 0 1px #7cc4ff55,0 0 42px #3d9be955}
+#map{background:radial-gradient(90% 90% at 50% 42%,#174a7c,#081c3a 78%)}
+#mapHint{font-size:12px;padding:3px 10px;left:8px;bottom:8px}
+#dailyCard{margin:6px 0 0;padding:7px 12px 8px}
+#daily{display:flex;align-items:center;gap:8px}
+#daily .big{font-size:22px}
+#dailyName{font-size:14px;line-height:1.7}
+#dailyBtn{flex:none;white-space:nowrap;font-size:17px;letter-spacing:.06em;padding:9px 18px}
+#colRow{display:flex;align-items:center;gap:8px;margin-top:5px;font-size:12px;font-weight:900}
+#colRow .bar{flex:1;margin:0;height:8px}
+#badges{line-height:1.35;margin-top:4px;text-align:center}
+.badge{padding:1px 6px;margin:1px;font-size:10px}
+#flagWrap{background:radial-gradient(80% 90% at 30% 0%,#dff4ff,#aee3ff 55%,#7cc4f2);box-shadow:inset 0 -18px 30px #2b7bbb33}
+#panel-meaning{justify-content:center}
+#panel-meaning .chips{gap:10px}
+#panel-meaning .chip{font-size:16px;padding:9px 18px}
+#meaning{font-size:17px;padding:16px 14px;line-height:1.9}
+#cname{color:#fff;text-shadow:0 2px 8px #0008}
+#scr-country .note{color:#bfe3ff}
+#flag{height:min(225px,27dvh)}
+.flip{cursor:pointer}
+.face .flipHint{position:absolute;right:12px;bottom:8px;font-size:12px;color:#6b8aa3;font-weight:900}
+@media (max-height:700px){#dailyCard{padding:5px 10px 6px}#daily .big{font-size:19px}}
+</style>
 </head><body>
-<header><a href="../../">← トップ</a><h1><b>はためけ！</b>世界の<i>こっき</i></h1><span id="prog">0/193</span></header><style>.ver-notes{font-size:11px;opacity:.85;text-align:center;margin:6px auto;max-width:92%}.ver-notes summary{cursor:pointer;font-weight:700}.ver-notes p{margin:4px 0;line-height:1.5}</style><details class="ver-notes"><summary>β1.4 · 12/20 更新</summary><p>ふりがなの読み間違いと二重表示を直し、図鑑以外はスクロールなしで一画面に収まるようにしました。国画面は「旗の意味／国カード／その国のくらし」の切り替え式です。</p></details>
+<header><a href="../../">← トップ</a><h1><b>はためけ！</b>世界の<i>こっき</i></h1><span id="prog">0/193</span></header><style>.ver-notes{font-size:11px;opacity:.85;text-align:center;margin:6px auto;max-width:92%}.ver-notes summary{cursor:pointer;font-weight:700}.ver-notes p{margin:4px 0;line-height:1.5}</style><details class="ver-notes"><summary>β1.5 · 12/20 更新</summary><p>不要なボタンを整理し、地球儀を大きく表示。宇宙に浮かぶ地球儀と、布の質感のある国旗にグラフィックを向上しました。</p></details>
 <main>
 <section id="scr-map" class="screen on">
  <div id="mapWrap"><canvas id="map"></canvas><div id="mapHint">👆 まわして旗ピンをタップ！</div><div style="position:absolute;right:10px;bottom:10px;display:flex;gap:6px"><button id="zoomOut" style="width:38px;height:38px;border-radius:50%;background:#ffffffdd;font-size:20px;box-shadow:0 3px #b9d6ea">−</button><button id="zoomIn" style="width:38px;height:38px;border-radius:50%;background:#ffffffdd;font-size:20px;box-shadow:0 3px #b9d6ea">＋</button></div></div>
- <div class="card" id="daily"><span class="big">✈️</span><div style="flex:1"><b>きょうの国</b><div id="dailyName"></div></div><button class="btn" id="dailyBtn">行く！</button></div>
- <div class="card"><b>あつめた国</b> <span id="colCount"></span><div class="bar"><i id="colBar"></i></div><div id="badges"></div></div>
+ <div class="card" id="dailyCard"><div id="daily"><span class="big">✈️</span><div style="flex:1;min-width:0"><b>きょうの国</b><div id="dailyName"></div></div><button class="btn" id="dailyBtn">GO!</button></div>
+ <div id="colRow"><span>あつめた国</span><span id="colCount"></span><div class="bar"><i id="colBar"></i></div></div><div id="badges"></div></div>
 </section>
 <section id="scr-country" class="screen">
  <div id="flagWrap"><canvas id="flag" width="360" height="240"></canvas></div>
@@ -145,8 +174,6 @@ nav{position:static;flex:none}
   <div class="face" id="faceFront"></div><div class="face back" id="faceBack"></div>
  </div></div></div>
  <div id="lifeCard"><h3>🏠 その国のくらし</h3><canvas id="lifeCv" width="680" height="300"></canvas><p id="lifeText"></p><small class="note">絵をタップすると大きくなるよ</small></div>
- <div class="btnrow"><button class="btn blue" id="flipBtn">カードをめくる 🔄</button>
- <button class="btn" id="backBtn">地図へもどる</button></div>
 </section>
 <section id="scr-book" class="screen"><div class="card"><b>こっき図鑑</b><div id="bookBars"></div></div><div id="book"></div></section>
 <section id="scr-quiz" class="screen">
@@ -500,7 +527,12 @@ function drawSpec(c,spec,w,h){
 }
 
 function drawFlag(c,country,w,h){c.clearRect(0,0,w,h);if(FLAG[country[0]])FLAG[country[0]](c,w,h);else if(FSPEC[country[0]])drawSpec(c,FSPEC[country[0]],w,h);else FLAG.jp(c,w,h);
- c.strokeStyle="rgba(0,0,0,.18)";c.lineWidth=1;c.strokeRect(.5,.5,w-1,h-1)}
+ // cloth sheen + weave (subtle, design unchanged)
+ let sheen=c.createLinearGradient(0,0,w,h);sheen.addColorStop(0,"rgba(255,255,255,.14)");sheen.addColorStop(.35,"rgba(255,255,255,0)");sheen.addColorStop(.75,"rgba(0,0,40,.05)");sheen.addColorStop(1,"rgba(0,0,40,.14)");
+ c.fillStyle=sheen;c.fillRect(0,0,w,h);
+ if(w>=180){c.fillStyle="rgba(255,255,255,.028)";for(let x=0;x<w;x+=4)c.fillRect(x,0,1,h);
+  c.fillStyle="rgba(0,0,0,.022)";for(let y=0;y<h;y+=4)c.fillRect(0,y,w,1)}
+ c.strokeStyle="rgba(0,0,0,.22)";c.lineWidth=1;c.strokeRect(.5,.5,w-1,h-1)}
 // state
 let save;try{save=JSON.parse(localStorage.getItem("hatameke-kokki-v1"))||{}}catch(e){save={}}
 save.collected=save.collected||[];save.quiz=save.quiz||0;
@@ -588,14 +620,23 @@ function drawMap(t=0){
   rotLon+=dLon*.08;rotLat+=dLat*.08;
   if(Math.abs(dLon)<.6&&Math.abs(dLat)<.6){rotLon=spinTo.lon;rotLat=spinTo.lat;let cb=spinTo.cb;spinTo=null;if(cb)cb()}}
  else if(!drag&&(Math.abs(velLon)>.01||Math.abs(velLat)>.01)){rotLon+=velLon;rotLat=Math.max(-85,Math.min(85,rotLat+velLat));velLon*=.94;velLat*=.94}
- let g=mx.createLinearGradient(0,0,0,h);g.addColorStop(0,"#a8dcff");g.addColorStop(1,"#e3f5ff");mx.fillStyle=g;mx.fillRect(0,0,w,h);
- const cx=w/2,cy=h/2,R=Math.min(w,h)*.46*zoom;
+ let g=mx.createRadialGradient(w/2,h*.42,10,w/2,h/2,Math.max(w,h)*.75);
+ g.addColorStop(0,"#1d4e86");g.addColorStop(.55,"#0e2f5c");g.addColorStop(1,"#050f26");
+ mx.fillStyle=g;mx.fillRect(0,0,w,h);
+ // stars (fixed pseudo-random field, gentle twinkle)
+ for(let i=0;i<130;i++){let sx=(Math.sin(i*127.1)*43758.5)%1,sy=(Math.sin(i*311.7)*12543.8)%1;
+  sx=(sx<0?sx+1:sx)*w;sy=(sy<0?sy+1:sy)*h;
+  let tw=.35+.65*Math.abs(Math.sin(t/900+i*1.7));
+  mx.globalAlpha=tw*(i%9===0?.95:.55);mx.fillStyle=i%7===0?"#ffe9b8":"#eaf6ff";
+  let sr=i%11===0?1.7:1;mx.beginPath();mx.arc(sx,sy,sr,0,7);mx.fill()}
+ mx.globalAlpha=1;
+ const cx=w/2,cy=h/2,R=Math.min(w,h)*.485*zoom;
  // atmosphere + ocean sphere
  let atm=mx.createRadialGradient(cx,cy,R*.92,cx,cy,R*1.12);
- atm.addColorStop(0,"rgba(90,180,255,0)");atm.addColorStop(.85,"rgba(90,180,255,.35)");atm.addColorStop(1,"rgba(90,180,255,0)");
+ atm.addColorStop(0,"rgba(110,200,255,0)");atm.addColorStop(.82,"rgba(110,200,255,.55)");atm.addColorStop(.96,"rgba(160,225,255,.28)");atm.addColorStop(1,"rgba(110,200,255,0)");
  mx.fillStyle=atm;mx.beginPath();mx.arc(cx,cy,R*1.12,0,7);mx.fill();
- let og=mx.createRadialGradient(cx-R*.45,cy-R*.5,R*.1,cx,cy,R*1.15);
- og.addColorStop(0,"#8fd8ff");og.addColorStop(.55,"#3d9be9");og.addColorStop(1,"#1663b8");
+ let og=mx.createRadialGradient(cx-R*.48,cy-R*.52,R*.05,cx,cy,R*1.18);
+ og.addColorStop(0,"#aee6ff");og.addColorStop(.32,"#4db2f2");og.addColorStop(.68,"#1d74c4");og.addColorStop(1,"#0a3d7d");
  mx.fillStyle=og;mx.beginPath();mx.arc(cx,cy,R,0,7);mx.fill();
  mx.save();mx.beginPath();mx.arc(cx,cy,R,0,7);mx.clip();
  // graticule
@@ -640,15 +681,31 @@ function drawMap(t=0){
     for(let k=1;k<n;k++){let t=a0+d*k/n;mx.lineTo(cx+Math.cos(t)*R,cy+Math.sin(t)*R)}}}
   mx.closePath();
   if(pi===LAND.length-1){mx.fillStyle="#f4fbff"}else{
-   let lg=mx.createLinearGradient(cx-R,cy-R,cx+R,cy+R);lg.addColorStop(0,"#a5dd8a");lg.addColorStop(1,"#5da34e");mx.fillStyle=lg}
-  mx.fill();mx.strokeStyle=pi===LAND.length-1?"#b9d6ea":"#3f7d34";mx.lineWidth=1.4;mx.stroke();
+   let lg=mx.createLinearGradient(cx-R,cy-R,cx+R,cy+R);lg.addColorStop(0,"#b9e79b");lg.addColorStop(.45,"#79c25f");lg.addColorStop(1,"#477f3a");mx.fillStyle=lg}
+  mx.fill();
+  // terrain feel: soft inner shade toward lower-right + bright coast rim
+  mx.save();mx.clip();
+  let tg=mx.createLinearGradient(cx-R,cy-R,cx+R,cy+R);
+  tg.addColorStop(0,"rgba(255,255,220,.20)");tg.addColorStop(.55,"rgba(255,255,255,0)");tg.addColorStop(1,"rgba(20,60,20,.28)");
+  mx.fillStyle=tg;mx.fillRect(cx-R,cy-R,R*2,R*2);mx.restore();
+  mx.strokeStyle=pi===LAND.length-1?"#d6ecfa":"rgba(255,255,235,.75)";mx.lineWidth=1.6;mx.stroke();
+  mx.strokeStyle=pi===LAND.length-1?"#b9d6ea":"#386b2e";mx.lineWidth=.8;mx.stroke();
  });
- // shading for sphere feel
- let sh=mx.createRadialGradient(cx-R*.5,cy-R*.55,R*.2,cx,cy,R*1.05);
- sh.addColorStop(0,"rgba(255,255,255,.28)");sh.addColorStop(.5,"rgba(255,255,255,0)");sh.addColorStop(1,"rgba(0,30,90,.38)");
+ // drifting clouds (fixed lat/lon puffs, projected)
+ for(let i=0;i<46;i++){let clon=((i*137.5)%360)-180+ (t/24000)%360,clat=Math.sin(i*2.39)*58;
+  let[px,py,pz]=projG(((clon+540)%360)-180,clat,cx,cy,R);
+  if(pz<.25)continue;
+  let cw=(16+(i%5)*7)*pz*(R/170),chh=cw*.32;
+  mx.globalAlpha=.16+.3*pz;mx.fillStyle="#ffffff";
+  mx.beginPath();mx.ellipse(px,py,cw,chh,0,0,7);mx.ellipse(px+cw*.45,py+chh*.35,cw*.62,chh*.8,0,0,7);mx.ellipse(px-cw*.5,py+chh*.3,cw*.55,chh*.75,0,0,7);mx.fill()}
+ mx.globalAlpha=1;
+ // shading for sphere feel (sun upper-left, terminator lower-right)
+ let sh=mx.createRadialGradient(cx-R*.55,cy-R*.6,R*.1,cx+R*.25,cy+R*.3,R*1.35);
+ sh.addColorStop(0,"rgba(255,255,255,.34)");sh.addColorStop(.42,"rgba(255,255,255,0)");sh.addColorStop(.78,"rgba(0,20,70,.18)");sh.addColorStop(1,"rgba(0,10,50,.52)");
  mx.fillStyle=sh;mx.fillRect(cx-R,cy-R,R*2,R*2);
  mx.restore();
- mx.strokeStyle="rgba(255,255,255,.8)";mx.lineWidth=2;mx.beginPath();mx.arc(cx,cy,R,0,7);mx.stroke();
+ mx.strokeStyle="rgba(170,228,255,.95)";mx.lineWidth=2.2;mx.shadowColor="#6ec8ff";mx.shadowBlur=14;
+ mx.beginPath();mx.arc(cx,cy,R,0,7);mx.stroke();mx.shadowBlur=0;
  // pins (front side only, sorted by depth)
  let allPins=C.map(c=>{let[x,y,z]=projG(c[4],c[5],cx,cy,R);return{c,x,y,z}}).filter(p=>p.z>0.04).sort((a,b)=>b.z-a.z);
  let pins=[];allPins.forEach(p=>{if(!pins.some(q=>Math.hypot(q.x-p.x,q.y-p.y)<15))pins.push(p)});
@@ -659,7 +716,8 @@ function drawMap(t=0){
   let s=.55+p.z*.6; // nearer = bigger
   mx.globalAlpha=Math.min(1,p.z*2.2);
   mx.beginPath();mx.moveTo(p.x,p.y+bob);mx.lineTo(p.x,p.y-17*s+bob);mx.strokeStyle="#7a4a21";mx.lineWidth=2.4;mx.stroke();
-  mx.save();mx.shadowColor="#0006";mx.shadowBlur=3;
+  mx.save();mx.shadowColor="#000a";mx.shadowBlur=4;
+  mx.fillStyle="#ffffff";mx.fillRect(p.x-1,p.y-17*s+bob,23*s,16*s);
   mx.drawImage(flagImg(p.c),p.x,p.y-16*s+bob,21*s,14*s);mx.restore();
   if(got){mx.font=(11*s+3)+"px sans-serif";mx.fillText("⭐",p.x+17*s,p.y-12*s+bob)}
   mx.globalAlpha=1;
@@ -733,9 +791,9 @@ function openCountry(id,arrived){
  document.querySelectorAll("#meanChips .chip").forEach(ch=>ch.onclick=()=>{
    document.querySelectorAll("#meanChips .chip").forEach(x=>x.classList.remove("on"));ch.classList.add("on");
    $("#meaning").innerHTML="✨ "+rubyfy(cur[11][ch.dataset.i][1]);waveBoost=2.2;beep(880,.12,"triangle",.14)});
- $("#faceFront").innerHTML=`<h3>🏙️ ${rubyfy("首都")}は ${rubyfy(cur[2])}</h3><p>${rubyfy(cur[7])}</p><p>📍 ${CONT[cur[3]]}・${rubyfy(cur[8])}</p><small class="note">タップでめくれるよ</small>`;
+ $("#faceFront").innerHTML=`<h3>🏙️ ${rubyfy("首都")}は ${rubyfy(cur[2])}</h3><p>${rubyfy(cur[7])}</p><p>📍 ${CONT[cur[3]]}・${rubyfy(cur[8])}</p><small class="note flipHint">👆 タップでめくれるよ</small>`;
  drawLife(cur);
- $("#faceBack").innerHTML=`<h3>📜 ${rubyfy("歴史")}の${rubyfy("一言")}</h3><p>${rubyfy(cur[9])}</p><p>${rubyfy("旗の意味")}も${rubyfy("上")}のボタンで${rubyfy("見")}てみよう！</p>`;
+ $("#faceBack").innerHTML=`<h3>📜 ${rubyfy("歴史")}の${rubyfy("一言")}</h3><p>${rubyfy(cur[9])}</p><p>${rubyfy("旗の意味")}も${rubyfy("上")}のボタンで${rubyfy("見")}てみよう！</p><small class="note flipHint">👆 タップでもどるよ</small>`;
  const isNew=!save.collected.includes(id);
  if(isNew){save.collected.push(id)}
  if(id===daily[0])save.daily=today.toDateString();
@@ -745,8 +803,6 @@ function openCountry(id,arrived){
  waveBoost=2.5;
 }
 $("#flip").onclick=()=>{$("#flip").classList.toggle("flipped");beep(700,.09,"triangle",.12)};
-$("#flipBtn").onclick=()=>{beep(660,.07);showPanel("card");$("#flip").classList.toggle("flipped")};
-$("#backBtn").onclick=()=>show("map");
 const flagCv=$("#flag"),fx=flagCv.getContext("2d");
 flagCv.addEventListener("pointerdown",()=>{waveBoost=3.2;beep(990,.15,"triangle",.15);burst(innerWidth/2,200)});
 (function wave(t){
@@ -754,11 +810,16 @@ flagCv.addEventListener("pointerdown",()=>{waveBoost=3.2;beep(990,.15,"triangle"
  if(!cur||!$("#scr-country").classList.contains("on"))return;
  waveBoost*=0.985;const amp=3+waveBoost*7;
  fx.clearRect(0,0,360,240);
- fx.fillStyle="#8a5a2b";fx.fillRect(18,8,7,224);fx.fillStyle="#ffd94d";fx.beginPath();fx.arc(21.5,10,7,0,7);fx.fill();
+  let pole=fx.createLinearGradient(18,0,25,0);pole.addColorStop(0,"#5d3d1a");pole.addColorStop(.45,"#c98d4b");pole.addColorStop(1,"#6e471f");
+  fx.fillStyle=pole;fx.fillRect(18,8,7,224);
+  let fin=fx.createRadialGradient(19,7,1,21.5,10,8);fin.addColorStop(0,"#fff3b0");fin.addColorStop(1,"#e0a81e");
+  fx.fillStyle=fin;fx.beginPath();fx.arc(21.5,10,7,0,7);fx.fill();
+  fx.fillStyle="rgba(0,0,60,.18)";fx.fillRect(25,14,4,214);
  const strips=60,sw=300/strips;
  for(let i=0;i<strips;i++){let ph=i/strips;
    let y=22+Math.sin(t/280-ph*6)*amp*ph;
-   let sh=Math.sin(t/280-ph*6+1.2)*0.16*(0.4+waveBoost*0.3);
+    let fold=Math.sin(t/280-ph*6+1.2);
+    let sh=Math.sign(fold)*Math.pow(Math.abs(fold),1.4)*0.30*(0.45+waveBoost*0.32);
    fx.drawImage(flagOff,i*5,0,5,200,26+i*sw,y,sw+1,190);
    fx.fillStyle=sh>0?`rgba(255,255,255,${sh})`:`rgba(0,0,60,${-sh})`;
    fx.fillRect(26+i*sw,y,sw+1,190);
