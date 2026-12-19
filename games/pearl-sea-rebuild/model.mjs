@@ -12,9 +12,26 @@ export const implantCost = count=>Math.max(1,Math.ceil(count*.06))
 export const expansionCost = count=>70+count*5
 export const labels = { empty: 'あいてる', nursery: '貝が育ち中', implant: '核を入れられる！', grow: '真珠が育ち中', harvest: '真珠がとれる！' }
 
+export const pearlColors = [
+  { name: 'しろ', base: '#fff6e8', mid: '#f3dfc2', edge: '#c9a87c', glow: '#ffe9b8' },
+  { name: 'さくらいろ', base: '#ffe3ec', mid: '#f7b8cc', edge: '#cf7d9b', glow: '#ffd3e2' },
+  { name: 'みずいろ', base: '#e2f4f6', mid: '#a9d3dc', edge: '#6f9aa8', glow: '#c8eef2' },
+  { name: 'きんいろ', base: '#fff0bf', mid: '#eec25e', edge: '#b8862b', glow: '#ffe28a' },
+  { name: 'くろ', base: '#8d93a8', mid: '#3c4157', edge: '#171a26', glow: '#aab4d6' }
+]
+export function rollPearl(grade, rng = Math.random) {
+  const weights = [[62, 22, 10, 5, 1], [48, 26, 13, 10, 3], [34, 27, 15, 16, 8]][grade] ?? [62, 22, 10, 5, 1]
+  let pick = rng() * 100, color = 0
+  while (color < weights.length - 1 && pick >= weights[color]) { pick -= weights[color]; color++ }
+  const size = Math.round((6.2 + grade * .9 + rng() * 2.6) * 10) / 10
+  const luster = ['やわらかい光', 'つやつや', 'ぴかぴか'][grade] ?? 'やわらかい光'
+  const rare = (color >= 3 && size >= 9.4) || size >= 10.3
+  return { grade, color, colorName: pearlColors[color].name, size, luster, rare }
+}
 export function fresh(now = Date.now()) {
   return { day: 1, updated: now, coins: 160, spent: 0, sales: 0, lost: 0,
-    site: 0, beds: [null, null], stock: [0, 0, 0], orders: 0, phase: 0, history: [] }
+    site: 0, beds: [null, null], stock: [0, 0, 0], orders: 0, phase: 0, history: [],
+    collection: { colors: {}, total: 0, best: -1, biggest: 0, rare: 0 }, lastPearl: null }
 }
 
 export function reading(site, day) {
@@ -92,6 +109,17 @@ export function work(farm,index,action,count=100) {
   }
   if(action==='harvest'&&phase==='harvest'){
     const grade=bed.health>=85&&bed.care>=3?2:bed.health>=60&&bed.care>=1?1:0
+    const pearl=rollPearl(grade)
+    if(!farm.collection||typeof farm.collection!=='object')farm.collection={colors:{},total:0,best:-1,biggest:0,rare:0}
+    if(!farm.collection.colors)farm.collection.colors={}
+    pearl.isNewColor=!farm.collection.colors[pearl.colorName]
+    pearl.count=bed.count
+    farm.collection.colors[pearl.colorName]=(farm.collection.colors[pearl.colorName]||0)+1
+    farm.collection.total=(farm.collection.total||0)+1
+    farm.collection.best=Math.max(farm.collection.best??-1,grade)
+    farm.collection.biggest=Math.max(farm.collection.biggest||0,pearl.size)
+    if(pearl.rare)farm.collection.rare=(farm.collection.rare||0)+1
+    farm.lastPearl=pearl
     farm.stock[grade]+=bed.count;farm.beds[index]=null
     return '✨ '+quality[grade]+'が '+bed.count+'粒とれた！ 市場で売ろう。'
   }

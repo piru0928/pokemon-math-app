@@ -64,6 +64,30 @@ export function harvestSound(){
   })
 }
 
+function ready(){return enabled&&context&&context.state==='running'}
+export function splashSound(){
+  if(!ready())return
+  const now=context.currentTime+.02
+  ;[76,72,67].forEach((pitch,i)=>note(master,pitch,now+i*.07,.32,.06,'sine',.02))
+}
+export function implantSound(){
+  if(!ready())return
+  const now=context.currentTime+.02
+  note(master,57,now,.28,.07,'triangle',.06)          // 貝が開く
+  note(master,84,now+.34,.22,.1,'sine',.01)           // 核が入る ぽん
+  note(master,64,now+.58,.34,.08,'triangle',.03)      // 閉じる
+  note(master,88,now+.72,.5,.06,'sine',.02)           // きらり
+}
+export function cleanSound(){
+  if(!ready())return
+  const now=context.currentTime+.02
+  ;[72,76,79,84,88].forEach((pitch,i)=>note(master,pitch,now+i*.06,.24,.055,'sine',.015))
+}
+export function rareSound(){
+  if(!ready())return
+  const now=context.currentTime+.02
+  ;[76,81,85,88,93,97].forEach((pitch,i)=>note(master,pitch,now+i*.09,.8,.1,'sine',.02))
+}
 export function purchaseSound(){
   if(!enabled||context.state!=='running')return
   const now=context.currentTime+.02

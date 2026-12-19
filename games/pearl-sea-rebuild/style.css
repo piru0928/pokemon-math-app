@@ -89,3 +89,72 @@ main:has([data-tab=conditions][aria-pressed=true]){grid-template-rows:auto minma
 .burst span{position:absolute;bottom:18%;font-size:26px;animation:rise 1.5s ease-out forwards}
 @keyframes rise{0%{transform:translateY(0) scale(.6);opacity:0}20%{opacity:1}100%{transform:translateY(-46vh) scale(1.25) rotate(24deg);opacity:0}}
 @media(prefers-reduced-motion:reduce){.cage.ready,.burst span{animation:none}}
+
+/* --- 海の揺れ・手触り --- */
+#seaCanvas{position:absolute;inset:0;width:100%;height:100%;z-index:0;touch-action:manipulation}
+.sea>*{z-index:1}
+.sea>#seaCanvas{z-index:0}
+.sea::after{z-index:0}
+.cage{animation:bob 5.2s ease-in-out var(--d,0s) infinite alternate;transform-origin:50% 0}
+@keyframes bob{from{transform:translateY(-2.5px) rotate(-.7deg)}to{transform:translateY(2.5px) rotate(.7deg)}}
+.cage[aria-pressed=true]{box-shadow:0 0 0 2px #ffe9b8 inset,0 4px 14px #0008}
+.cage .viz{display:flex;align-items:center;gap:3px;height:24px;font-size:15px;line-height:1}
+.cage .viz .shell{display:inline-block;transition:font-size .8s ease;filter:drop-shadow(0 2px 2px #0007)}
+.cage .viz .pearldot{width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff,#ffe9b8 45%,#c9a87c);box-shadow:0 0 7px #ffe9b8;animation:pearlglow 2.2s ease-in-out infinite alternate}
+@keyframes pearlglow{from{transform:scale(.82);opacity:.75}to{transform:scale(1.18);opacity:1}}
+.cage .viz .badge{margin-left:auto;font-size:12px;animation:hintbob 1.6s ease-in-out infinite alternate}
+@keyframes hintbob{from{transform:translateY(-1.5px)}to{transform:translateY(2px)}}
+.cage.dirty{outline:1px dashed #9fd68a}
+button:active{transform:scale(.96)}
+.primary-actions button:active{transform:scale(.94)}
+.collection{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:.72rem;color:#c8e1d8}
+.collection .chip{display:inline-flex;align-items:center;gap:3px;background:#0b252c;border-radius:20px;padding:3px 8px}
+.collection .dot{width:11px;height:11px;border-radius:50%;box-shadow:inset -2px -2px 3px #0005,0 0 4px #fff6}
+
+/* --- 貝が開く演出・出来栄え --- */
+#stage{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:#04181cd9;backdrop-filter:blur(3px);padding:18px}
+#stage[hidden]{display:none}
+.stage-card{width:min(92vw,340px);text-align:center;background:linear-gradient(#123a41,#0b292d);border:1px solid #4b7b7b;border-radius:20px;padding:18px 16px 16px;box-shadow:0 18px 50px #000a;animation:cardin .35s ease-out}
+@keyframes cardin{from{transform:translateY(14px) scale(.96);opacity:0}}
+.bigshell{position:relative;width:210px;height:190px;margin:2px auto 4px}
+.bigshell .rays{position:absolute;inset:-26px;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(255,214,120,.20) 0 9deg,transparent 9deg 22deg);opacity:0;transition:opacity .6s;animation:spin 14s linear infinite}
+.bigshell.rare .rays{opacity:1}
+@keyframes spin{to{transform:rotate(360deg)}}
+.shell-top,.shell-bottom{position:absolute;left:50%;width:198px;height:82px;margin-left:-99px;
+ background:repeating-conic-gradient(from -90deg at 50% 115%,#f6d9c8 0 7deg,#e0aa8d 7deg 10deg,#f9e7d6 10deg 17deg);
+ box-shadow:inset 0 -14px 24px #a96a4d88,inset 0 8px 14px #fff9,0 8px 18px #0007}
+.shell-bottom{bottom:26px;z-index:1;border-radius:16px 16px 99px 99px/12px 12px 76px 76px;
+ background:repeating-conic-gradient(from 90deg at 50% -15%,#eec9ae 0 7deg,#d69c7c 7deg 10deg,#f6dfc6 10deg 17deg)}
+.shell-bottom::before{content:"";position:absolute;left:17%;right:17%;top:-8px;height:20px;border-radius:50%;
+ background:radial-gradient(ellipse at 50% 40%,#ffd9e2,#e8a7b8 70%,#c97f95);box-shadow:inset 0 -5px 9px #a95f7788}
+.shell-top{top:34px;z-index:4;border-radius:99px 99px 16px 16px/76px 76px 12px 12px;transform-origin:50% 100%;
+ transition:transform .55s cubic-bezier(.34,1.4,.5,1)}
+.bigshell.open .shell-top{transform:translateY(-52px) rotate(-17deg)}
+.bigshell.open .shell-bottom{transform:translateY(5px)}
+.shell-bottom{transition:transform .55s ease}
+.bigpearl{position:absolute;z-index:2;left:50%;bottom:76px;width:92px;height:92px;margin-left:-46px;border-radius:50%;
+ background:radial-gradient(circle at 32% 26%,#fff 0 12%,#fff6e8 34%,#f3dfc2 68%,#c9a87c 100%);
+ box-shadow:0 0 34px #ffe9b8aa,inset -10px -12px 22px #0003;transform:scale(0) translateY(16px);opacity:0;
+ transition:transform .7s cubic-bezier(.34,1.56,.5,1),opacity .4s}
+.bigshell.show-pearl .bigpearl{transform:scale(1) translateY(-16px);opacity:1}
+.bigshell.rare .bigpearl{box-shadow:0 0 54px #ffe28add,inset -10px -12px 22px #0003}
+.nucleus{position:absolute;z-index:3;left:50%;top:2px;width:30px;height:30px;margin-left:-15px;border-radius:50%;
+ background:radial-gradient(circle at 34% 28%,#fff,#e8dcc4 55%,#b39a72);box-shadow:0 4px 12px #0008;opacity:0}
+.bigshell.drop-nucleus .nucleus{animation:dropin .75s cubic-bezier(.5,0,.7,1) forwards}
+@keyframes dropin{0%{opacity:0;transform:translateY(-6px) scale(.7)}25%{opacity:1}78%{opacity:1;transform:translateY(96px) scale(1)}100%{opacity:0;transform:translateY(104px) scale(.85)}}
+.stage-sparkles{position:absolute;inset:0;z-index:5;pointer-events:none}
+.stage-sparkles span{position:absolute;font-size:19px;animation:spark 1.15s ease-out infinite;pointer-events:none}
+@keyframes spark{0%{transform:scale(.4) rotate(0);opacity:0}35%{opacity:1}100%{transform:scale(1.25) translateY(-16px) rotate(40deg);opacity:0}}
+#stageText{font-size:1.02rem;font-weight:800;color:#ffe9b8;min-height:1.4em}
+#pearlInfo{margin-top:6px;font-size:.86rem;line-height:1.65;color:#e8f5ee}
+#pearlInfo .grade{font-size:1.25rem;font-weight:900;color:#fff3d6}
+#pearlInfo .rare-tag{display:inline-block;background:linear-gradient(90deg,#eec25e,#ffe9b8);color:#5a3d05;border-radius:20px;padding:1px 10px;font-weight:900;margin-left:5px}
+#pearlInfo .new-tag{display:inline-block;background:#2c6e57;color:#dcf6e7;border-radius:20px;padding:1px 9px;font-weight:800;margin-left:5px;font-size:.75rem}
+.stage-actions{display:flex;gap:7px;justify-content:center;margin-top:12px}
+.stage-actions button{min-height:46px;padding-inline:18px;font-size:.92rem}
+#stageMarket{background:#cae9d2;color:#163a36;border-color:#cae9d2}
+@media(prefers-reduced-motion:reduce){
+ .cage,.cage .viz .pearldot,.cage .viz .badge,.stage-sparkles span,.bigshell .rays,.stage-card{animation:none!important}
+ .shell-top,.shell-bottom,.bigpearl{transition:none}
+ .bigshell.drop-nucleus .nucleus{animation:none;opacity:0}
+}

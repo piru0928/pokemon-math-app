@@ -4,11 +4,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b292d">
 <title>とびだせ しんじゅのうみ · 養殖経営版</title>
-<link rel="stylesheet" href="style.css?v=3">
-<script type="module" src="game.js?v=3"></script>
+<link rel="stylesheet" href="style.css?v=4">
+<script type="module" src="game.js?v=4"></script>
 <main>
   <header><div><small><a href="../../">ゲーム一覧</a> ／ 真珠養殖場</small><h1>とびだせ しんじゅのうみ</h1></div><div class="header-actions"><strong id="coins"></strong><button id="sound" aria-label="サウンド" aria-pressed="false">♪</button></div></header>
   <section class="sea" aria-label="養殖場の海中">
+    <canvas id="seaCanvas" aria-label="海に浮かぶ網。網をタップすると選べます"></canvas>
     <div class="sea-top"><span id="day"></span><span id="alert"></span></div>
     <div class="site"><h2 id="site"></h2><p id="water"></p><p id="clock"></p></div>
     <div id="fleet" aria-label="養殖中の網"></div>
@@ -20,4 +21,22 @@
     <button id="next">翌朝へ →</button>
   </footer>
 </main>
+<div id="stage" hidden role="dialog" aria-modal="true" aria-label="貝のようす">
+  <div class="stage-card">
+    <div class="bigshell" id="bigShell" aria-hidden="true">
+      <div class="rays"></div>
+      <div class="shell-bottom"></div>
+      <div class="bigpearl" id="bigPearl"></div>
+      <div class="nucleus" id="nucleus"></div>
+      <div class="shell-top"></div>
+      <div class="stage-sparkles" id="stageSparkles"></div>
+    </div>
+    <p id="stageText"></p>
+    <div id="pearlInfo" hidden></div>
+    <div class="stage-actions">
+      <button id="stageMarket" hidden>市場で売る</button>
+      <button id="stageClose" hidden>とじる</button>
+    </div>
+  </div>
+</div>
 </html>
