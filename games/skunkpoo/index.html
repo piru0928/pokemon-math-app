@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>それゆけ、スカンプーのぼうけん β 0.1.0</title>
+<link rel="stylesheet" href="./style.css">
+<script defer src="../cloud-hoppers/archipelago/vendor/peerjs-1.5.5.js"></script>
+<script type="module" src="./app.mjs"></script></head>
+<body><main>
+<header><a href="../../index.html">← ゲーム一覧</a><span>ステージ1 · β 0.1.0</span></header>
+<h1>それゆけ、スカンプーのぼうけん</h1>
+<div class="toolbar"><button id="gather">みんなのもとへ</button><button id="room">QRで なかまをよぶ</button><button id="book">生態図鑑</button><button id="upgrade">強化</button></div>
+<p id="connection" role="status"></p>
+<div class="game"><canvas id="field" aria-label="落葉樹のささやき森"></canvas><p id="notice" role="status"></p><p id="hud"></p></div>
+<div id="switches" aria-label="そうさする なかま"></div>
+<div class="controls">
+ <div class="stick" id="stick" role="group" aria-label="方向ボタン">
+ <button data-x="0" data-y="-1" aria-label="上">▲</button><button data-x="-1" data-y="0" aria-label="左">◀</button>
+ <button data-x="0" data-y="1" aria-label="下">▼</button><button data-x="1" data-y="0" aria-label="右">▶</button></div>
+ <div class="actions"><button id="skill">わざ</button><button id="combo">合体技</button></div>
+</div>
+<dialog id="modal"><div id="dialog-content"></div><form method="dialog"><button>とじる</button></form></dialog>
+</main></body></html>
