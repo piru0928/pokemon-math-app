@@ -506,7 +506,7 @@ function startGame({scene,draw,project,portrait}) {
   function playStudy(subject,step,complete){
     const trial=studyTrial(subject,step,state.study[subject])
     const initial=()=>trial.layout?.slice()??(trial.type==='studyDivide'?trial.tokens.map(()=>0):[])
-    let value=initial(),selected=-1,trace=null,running=false,finished=false,hint=false
+    let value=initial(),selected=-1,trace=null,running=false,finished=false,hint=false,answerFeedback=''
     const track=document.createElement('section')
     track.className='study-panel'
     track.dataset.lesson=trial.type
@@ -520,7 +520,16 @@ function startGame({scene,draw,project,portrait}) {
     }
     function check(){
       if(finished)return
-      if(!puzzleSolved(trial,value)){toast('もうすこし。手がかりを たしかめよう。');return}
+      if(!puzzleSolved(trial,value)){
+        if(trial.type==='studyEnglish'&&value.length){
+          const [color,,count]=trial.tokens[value[0]]
+          const [wantedColor,,wantedCount]=trial.tokens[trial.solution[0]]
+          answerFeedback=color!==wantedColor?'旗の 色を もう一度 たしかめよう。':count!==wantedCount?'旗の まい数を もう一度 たしかめよう。':''
+          render()
+          track.querySelector('.flag-feedback')?.focus({preventScroll:true})
+        }
+        toast('もうすこし。手がかりを たしかめよう。');return
+      }
       finished=true
       state.study[subject]=Math.min(9999,state.study[subject]+1)
       const award=subject+':'+trial.level+'.'+step
@@ -589,15 +598,26 @@ function startGame({scene,draw,project,portrait}) {
           group([button('1つ もどす',()=>{value.pop();trace=null;render()},{disabled:running||!value.length}),button('▶ はしらせる',run,{disabled:running||!value.length})]))
       }else if(trial.type==='studyEnglish'){
         const phrase=text(trial.phrase);phrase.className='study-phrase';phrase.setAttribute('lang','en')
-        widgets.push(phrase,button('🔊 きいてみる',()=>{
+        const words=trial.phrase.split(' ')
+        const order=group([[words[0],'まい数'],[words[1],'色'],[words[2].replace(/,$/,''),'旗']].map(([word,label])=>{
+          const chip=document.createElement('div')
+          const english=text(word);english.lang='en'
+          chip.append(text(label),english)
+          return chip
+        }),'flag-clues')
+        order.setAttribute('aria-label','英語の おねがいを 読む 手がかり')
+        const feedback=text(answerFeedback||(value.length?'この 旗で よければ「旗を わたす」を おそう。':'まい数と 色が どちらも 合う 旗を えらぼう。'))
+        feedback.className='flag-feedback'+(answerFeedback?' flag-retry':'')
+        feedback.tabIndex=-1
+        widgets.push(phrase,order,button('🔊 きいてみる',()=>{
           if(!globalThis.speechSynthesis||!globalThis.SpeechSynthesisUtterance){toast('赤い ふだの 英語を よんでみよう');return}
           const voice=new SpeechSynthesisUtterance(trial.phrase);voice.lang='en-US';voice.rate=.8
           voice.onerror=()=>{if(dialog.open&&track.isConnected)toast('英語の ふだを よんでみよう')}
           globalThis.speechSynthesis.cancel();globalThis.speechSynthesis.speak(voice)
         }),group(trial.tokens.map(([color,icon,count],i)=>{
-          const tile=button(color+' '+count+'まい',()=>{value=[i];render()})
+          const tile=button(color+' '+count+'まい',()=>{value=[i];answerFeedback='';render()})
           tile.prepend(ornament(icon.repeat(count)));return markChoice(tile,value[0]===i)
-        })),button('旗を わたす',check,{disabled:!value.length}))
+        })),feedback,button('旗を わたす',check,{disabled:!value.length}))
       }else if(trial.type==='studyDivide'){
         widgets.push(group([1,2].map(side=>{
           const sum=trial.tokens.reduce((total,amount,i)=>total+(value[i]===side?amount:0),0)
@@ -638,7 +658,7 @@ function startGame({scene,draw,project,portrait}) {
       })
       hintButton.setAttribute('aria-expanded',String(hint))
       hintButton.setAttribute('aria-controls','study-hint')
-      widgets.push(group([hintButton,button('はじめから',()=>{value=initial();selected=-1;trace=null;render()},{disabled:running})]))
+      widgets.push(group([hintButton,button('はじめから',()=>{value=initial();selected=-1;trace=null;answerFeedback='';render()},{disabled:running})]))
       if(hint){
         const clue=text(trial.hint)
         clue.className='study-hint';clue.id='study-hint';clue.tabIndex=-1

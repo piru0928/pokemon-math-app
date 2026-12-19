@@ -748,3 +748,9 @@ h1 {-webkit-text-stroke:.4px #f8efb9;paint-order:stroke fill}
 @media(prefers-reduced-motion:reduce) {
   .garden-object.garden-arrival {animation:none}
 }
+.flag-clues {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.flag-clues>div {display:grid;text-align:center;padding:3px 2px;background:#e1eece;border:1px solid #a5bb8c;border-radius:7px;color:#294b3a}
+.flag-clues>div>:first-child {font-size:.72rem}
+.flag-clues [lang=en] {font-weight:750;overflow-wrap:anywhere}
+.flag-feedback {font-size:.8rem;margin:0;padding:5px 8px;border-radius:7px;background:#e7efd6;color:#2a4c39}
+.flag-retry {background:#ffebce;border-left:3px solid #a96638;color:#69391d}
