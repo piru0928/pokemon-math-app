@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>はためけ！世界のこっき β1.6</title>
+<title>はためけ！世界のこっき β1.7</title>
 <link rel="icon" href="../../favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;900&display=swap" rel="stylesheet">
 <style>
@@ -191,8 +191,75 @@ main{padding:2px 8px 6px}
  #quizMsg{min-height:52px}
 }
 </style>
+
+<style>
+/* v17: svh-based flexible sizing — no overlap / no cut-off at any height */
+html,body{height:100dvh;height:100svh}
+header{flex:none;padding-top:10px}
+.ver-notes{flex:none}
+main{flex:1;min-height:0}
+.screen.on{flex:1;min-height:0;height:auto;animation:fadein .2s}
+@keyframes fadein{from{opacity:0}}
+nav{flex:none}
+nav button{line-height:1.8}
+/* map */
+#mapWrap{flex:1;min-height:0}
+#dailyCard{flex:none}
+/* country */
+#flagWrap{flex:none}
+#flag{height:min(215px,26svh);width:auto;max-width:92vw}
+#cname{line-height:1.55}
+.ctabs{flex:none;position:relative;z-index:2;margin:6px 0}
+.ctabs button{line-height:1.85;padding:5px 2px;min-height:42px}
+.cpanel,#lifeCard{flex:1;min-height:0}
+#lifeCard{position:relative;z-index:1}
+#lifeCv{flex:1 1 0;min-height:0;height:0}
+.face{overflow:hidden}
+/* quiz */
+#scr-quiz .card{flex:1;min-height:0;overflow:hidden;padding:10px 14px 12px}
+#quizTitle{flex:none;line-height:1.8}
+#quizFlag{height:min(165px,22svh);width:auto;max-width:86vw}
+#choices{flex:none}
+.choice{line-height:1.75;padding:8px;margin:5px 0}
+#quizMsg{flex:none;min-height:54px;margin:2px 0 4px;line-height:1.75}
+#quizNext{flex:none;line-height:1.85;padding:8px 20px;margin-top:auto;margin-bottom:6px;min-height:46px}
+@media (max-height:760px){
+ header{padding-top:8px}
+ #flag{height:min(148px,20svh)}
+ #cname{font-size:21px}
+ #scr-country .note{display:none}
+ .ctabs{margin:4px 0}
+ .ctabs button{font-size:13px;min-height:40px;padding:4px 2px}
+ .face p,#lifeText{font-size:13.5px;line-height:1.7}
+ #meaning{font-size:15px;padding:10px 12px;line-height:1.75}
+ #panel-meaning .chip{font-size:14px;padding:7px 14px}
+ #quizFlag{height:min(128px,18svh)}
+ .choice{padding:7px;margin:4px 0;font-size:16px}
+ #quizMsg{min-height:48px;font-size:15px}
+ #quizNext{min-height:44px;padding:7px 18px}
+ nav button{padding:7px 2px}
+}
+@media (max-height:640px){
+ header{padding-top:6px}
+ h1{font-size:15px}
+ .ver-notes{font-size:10px;margin:0 auto 1px}
+ #flag{height:min(108px,17svh)}
+ #cname{font-size:19px}
+ .ctabs button{min-height:38px;font-size:12.5px}
+ .face{padding:9px 12px}
+ .face p,#lifeText{font-size:13px;line-height:1.65}
+ #lifeCard h3{font-size:14px;margin-bottom:2px}
+ #meaning{font-size:14px;padding:8px 10px}
+ #quizFlag{height:min(100px,16svh)}
+ .choice{padding:6px;margin:3px 0;font-size:15px}
+ #quizMsg{min-height:42px;font-size:14px}
+ #quizNext{min-height:42px}
+ #dailyCard{padding:5px 10px 6px}
+ nav button{padding:6px 2px;font-size:14px}
+}
+</style>
 </head><body>
-<header><a href="../../">← トップ</a><h1><b>はためけ！</b>世界の<i>こっき</i></h1><span id="prog">0/193</span></header><style>.ver-notes{font-size:11px;opacity:.85;text-align:center;margin:6px auto;max-width:92%}.ver-notes summary{cursor:pointer;font-weight:700}.ver-notes p{margin:4px 0;line-height:1.5}</style><details class="ver-notes"><summary>β1.6 · 12/20 更新</summary><p>大陸バッジを1行に収めて地球儀をさらに大きくし、説明文の見切れとクイズの文字とボタンの重なりを直しました。</p></details>
+<header><a href="../../">← トップ</a><h1><b>はためけ！</b>世界の<i>こっき</i></h1><span id="prog">0/193</span></header><style>.ver-notes{font-size:11px;opacity:.85;text-align:center;margin:6px auto;max-width:92%}.ver-notes summary{cursor:pointer;font-weight:700}.ver-notes p{margin:4px 0;line-height:1.5}</style><details class="ver-notes"><summary>β1.7 · 12/20 更新</summary><p>画面の高さに合わせて旗やカードの大きさが縮むようにし、タブやボタンが他の文字・素材に被ったり画面外に見切れたりしないようにしました。</p></details>
 <main>
 <section id="scr-map" class="screen on">
  <div id="mapWrap"><canvas id="map"></canvas><div style="position:absolute;right:10px;bottom:10px;display:flex;gap:6px"><button id="zoomOut" style="width:38px;height:38px;border-radius:50%;background:#ffffffdd;font-size:20px;box-shadow:0 3px #b9d6ea">−</button><button id="zoomIn" style="width:38px;height:38px;border-radius:50%;background:#ffffffdd;font-size:20px;box-shadow:0 3px #b9d6ea">＋</button></div></div>
