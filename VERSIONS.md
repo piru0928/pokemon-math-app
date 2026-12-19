@@ -10,6 +10,7 @@
 | はためけ！世界のこっき | β1.9 | games/hatameke-kokki/ |
 | でんき設計ラボ | β1.0 | simulator/ |
 | かんじチェック | β1.1 | kanji-check/ |
+| ひらがなチェック | β1.0 | hiragana-check/ |
 | あつまれ！クラフトの森 | β0.1.29 | games/craft/preview/29/ |
 | サイト全体 | Ver 2.5.0 | index.html |
 
