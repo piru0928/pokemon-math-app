@@ -116,17 +116,34 @@ box-shadow:0 24px 60px rgba(0,0,0,.6)}
 border:1px solid #e8c877;color:#fff3d6;padding:10px 18px;border-radius:30px;font-size:13px;z-index:30;
 transition:transform .35s;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
 .toast.show{transform:translateX(-50%) translateY(0)}
-/* guide */
+/* guide: fullscreen pause mode */
+body.guide-mode header,body.guide-mode #hud,body.guide-mode #todo,body.guide-mode nav{display:none}
+body.guide-mode main{padding:0}
+body.guide-mode #panel-guide{padding:calc(8px + env(safe-area-inset-top)) 12px calc(8px + env(safe-area-inset-bottom))}
 #panel-guide{overflow:hidden}
+.guideTop{flex:none;display:flex;align-items:center;gap:8px;padding-bottom:7px}
+.guideTop h2{margin:0;font-size:16.5px;letter-spacing:.03em;flex:1;min-width:0;white-space:nowrap}
+.pauseBadge{flex:none;font-size:11.5px;font-weight:700;color:#ffe9b8;background:rgba(184,124,32,.32);
+border:1px solid #e8c877;border-radius:20px;padding:5px 10px;white-space:nowrap}
+.guideClose{flex:none;padding:8px 13px;border-radius:20px;font-weight:700}
+#photoViewer{position:fixed;inset:0;background:rgba(1,8,13,.96);z-index:40;display:none;
+flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px}
+#photoViewer.open{display:flex}
+#photoViewer img{max-width:100%;max-height:76dvh;object-fit:contain;border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.7)}
+#photoViewer .pvCap{font-size:12px;line-height:1.7;color:#d3e6ee;text-align:center;max-width:440px}
+#photoViewer .pvCap a{color:#7fd4ef}
+#photoViewer button{padding:9px 22px;border-radius:22px;font-weight:700}
 .guideScroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:6px}
 .guideScroll::-webkit-scrollbar{display:none}
-.guideScroll .card{margin-bottom:8px}
-.guideScroll p{font-size:12.5px;line-height:1.75;color:#d3e6ee;margin:6px 0}
-.guideScroll li{font-size:12.5px;line-height:1.7;color:#d3e6ee}
+.guideScroll .card{margin-bottom:10px;padding:14px 15px}
+.guideScroll .card h3{font-size:16.5px;margin-bottom:7px}
+.guideScroll table{font-size:13.5px}
+.guideScroll p{font-size:14px;line-height:1.85;color:#d3e6ee;margin:7px 0}
+.guideScroll li{font-size:14px;line-height:1.8;color:#d3e6ee;margin:3px 0}
 .guideScroll ul{margin:4px 0;padding-left:18px}
 .guideScroll figure{margin:8px 0}
-.guideScroll figure img{width:100%;height:150px;object-fit:cover;border-radius:11px;display:block;background:#0a3d5c}
-.guideScroll figcaption{font-size:10px;color:#93bccb;line-height:1.55;margin-top:4px}
+.guideScroll figure img{width:100%;height:min(34dvh,260px);object-fit:cover;border-radius:13px;display:block;background:#0a3d5c;cursor:zoom-in}
+.guideScroll figcaption{font-size:11px;color:#93bccb;line-height:1.6;margin-top:5px}
 .guideScroll figcaption a{color:#7fd4ef}
 .guideScroll table td,.guideScroll table th{text-align:left;vertical-align:top;line-height:1.55}
 .guideScroll table td:first-child{white-space:nowrap;font-weight:700;color:#f2d894}
@@ -140,7 +157,7 @@ transition:transform .35s;white-space:nowrap;max-width:94vw;overflow:hidden;text
 .flow i{font-style:normal;color:#e8c877}
 .guideNav{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;flex:none;padding-bottom:6px}
 .guideNav::-webkit-scrollbar{display:none}
-.guideNav button{flex:none;padding:6px 10px;font-size:11.5px;border-radius:18px;background:rgba(255,255,255,.07)}
+.guideNav button{flex:none;padding:8px 12px;font-size:12.5px;border-radius:18px;background:rgba(255,255,255,.07)}
 /* graphs */
 .chartWrap{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center}
 .chart{width:100%;height:auto;max-height:46dvh;display:block}
@@ -213,6 +230,7 @@ nav{padding:4px 8px calc(4px + env(safe-area-inset-bottom))}nav button{padding:7
 </nav>
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
+<div id="photoViewer" onclick="closeGuidePhoto()"><img id="pvImg" alt=""><div class="pvCap" id="pvCap"></div><button>閉じる</button></div>
 
 <script>
 "use strict";
@@ -278,7 +296,7 @@ function log(msg){S.log.unshift(`${msg}`);S.log=S.log.slice(0,40)}
 let toastTimer;
 function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2600)}
 /* ui-only state (not saved) */
-let curTab="sea",selLotId=null,buyCount=1000,buySite="bay",recView="graph",graphKind="env";
+let curTab="sea",prevTab="sea",selLotId=null,buyCount=1000,buySite="bay",recView="graph",graphKind="env";
 function activeLots(){return S.lots.filter(l=>!l.harvested)}
 function selLot(){const a=activeLots();return a.find(l=>l.id===selLotId)||a[0]||null}
 
@@ -1186,8 +1204,9 @@ ${graphHTML()}</div>`
 <div><span>最高等級</span><b>${S.bestGrade!==null?GRADES[S.bestGrade].name:"—"}</b></div></div></div>
 <div class="card" id="logCard"><h3>記録</h3>
 <div id="log">${S.log.length?S.log.map(x=>`<div>${x}</div>`).join(""):"<div>まだ記録がない。</div>"}</div></div>
-<details class="ver-notes"><summary>β1.3 · 12/20 更新</summary>
-<p>「解説」タブを追加しました。健康が悪くなる原因と目安値、現在のロットの診断、工程と実写真、実際の養殖との違いをまとめています。</p>
+<details class="ver-notes"><summary>β1.4 · 12/20 更新</summary>
+<p>解説を読んでいる間は時間が止まるポーズモードになり、画面全体で写真と文章を楽しめるようになりました。写真はタップで拡大できます。</p>
+<p>β1.3：「解説」タブを追加しました。健康が悪くなる原因と目安値、現在のロットの診断、工程と実写真、実際の養殖との違いをまとめています。</p>
 <p>β1.2：画面の見切れを修正し、「今やること」の提示とグラフを追加しました。</p>
 <p>β1.1：海・貝・網かご・筏・真珠の質感を写実寄りに描き直し、画面切り替えUIにしました。</p>
 <p>β1.0：リアルCG寄りの真珠養殖・経営シミュレーターとして刷新しました。</p></details>
@@ -1211,8 +1230,8 @@ const GUIDE_PHOTOS={
 "Pearl_Oysters.jpg":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/Pearl_Oysters.jpg/640px-Pearl_Oysters.jpg",
 "Akoya_pearl.jpg":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Akoya_pearl.jpg/640px-Akoya_pearl.jpg"};
 function guidePhoto(file,cap,credit,lic){
-return`<figure><img loading="lazy" alt="${cap}" src="${GUIDE_PHOTOS[file]}">
-<figcaption>${cap}<br>写真：${credit}（${lic}）<a href="https://commons.wikimedia.org/wiki/File:${file}" target="_blank" rel="noopener">Wikimedia Commons</a></figcaption></figure>`;
+return`<figure><img loading="lazy" alt="${cap}" src="${GUIDE_PHOTOS[file]}" onclick="openGuidePhoto(this)" title="タップで拡大">
+<figcaption>${cap}（タップで拡大）<br>写真：${credit}（${lic}）<a href="https://commons.wikimedia.org/wiki/File:${file}" target="_blank" rel="noopener">Wikimedia Commons</a></figcaption></figure>`;
 }
 function renderGuide(){
 const a=activeLots(),t=tempOf(),pl=planktonOf(),m=dateOf(S.day).month;
@@ -1232,17 +1251,49 @@ ${l.fouling>.4?"→ まず網掃除が効きます。":d.net<0?"→ 餌の多い
 :`<div class="card"><h3>現在のロット診断</h3><p>養殖中のロットがありません。稚貝を入れると、ここに健康が上下する理由をロットごとに出します。</p>
 <div class="row"><button class="primary" onclick="switchTab('buy')">稚貝を仕入れる</button></div></div>`;
 $("#panel-guide").innerHTML=`
+<div class="guideTop"><h2>📖 真珠養殖の基本</h2><span class="pauseBadge">⏸ ポーズ中</span><button class="guideClose" onclick="closeGuide()">✕ 閉じる</button></div>
 <div class="guideNav">
-<button onclick="guideJump('g-diag')">今の診断</button>
-<button onclick="guideJump('g-health')">健康が悪くなる原因</button>
+<button onclick="guideJump('g-intro')">はじめに</button>
+<button onclick="guideJump('g-shell')">貝の生態</button>
+<button onclick="guideJump('g-seaenv')">海の環境</button>
 <button onclick="guideJump('g-flow')">工程</button>
-<button onclick="guideJump('g-factors')">要素と目安値</button>
-<button onclick="guideJump('g-real')">実際の養殖</button>
-<button onclick="guideJump('g-money')">お金と相場</button></div>
+<button onclick="guideJump('g-implant')">挿核の技術</button>
+<button onclick="guideJump('g-formation')">真珠のでき方</button>
+<button onclick="guideJump('g-grade')">等級と評価</button>
+<button onclick="guideJump('g-history')">産地と歴史</button>
+<button onclick="guideJump('g-diag')">今の診断</button>
+<button onclick="guideJump('g-health')">ゲームの目安</button></div>
 <div class="guideScroll" id="guideScroll">
-<div id="g-diag">${diag}</div>
+<div class="card" id="g-intro"><h3>真珠は、貝と海が作る宝石</h3>
+<p>真珠は鉱物ではなく、貝の体の中で少しずつ育つ宝石です。人の手で核を入れ、海の餌と水温に任せて何か月も待ち、最後に貝を開けて初めて出来栄えが分かります。養殖とはいえ、仕上がりを決めるのは貝の健康と海の環境です。</p>
+<p>このページでは、実際の真珠養殖の基礎を読み物としてまとめました。ゲームの数値は最後に補助として置いてあります。読んでいる間、ゲームの時間は止まっています。ゆっくりどうぞ。</p>
+${guidePhoto("Akoya_pearl.jpg","あこや真珠。白地にピンクやグリーンの干渉色が浮かぶ、鋭い照りが特徴です。","MASAYUKI KATO","CC BY 3.0")}
+</div>
 
-<div class="card" id="g-health"><h3>健康が悪くなる原因（ゲームの計算式）</h3>
+<div class="card" id="g-shell"><h3>貝の生態 ― アコヤガイという生き物</h3>
+<p>あこや真珠の母貝はアコヤガイ。殻は6〜8cmほどと小さく、岩などに足糸でくっついて暮らす二枚貝です。海水を吸い込み、えらでプランクトンを濾し取って食べます。つまり貝の食事は、海の豊かさそのものです。</p>
+<ul>
+<li><b>真珠層</b>：殻の内側の虹色に光る部分。炭酸カルシウムの結晶（アラゴナイト）の薄い板が、タンパク質の層と交互に何千層も重なってできています。真珠の光沢は、この層構造が光を干渉させることで生まれます。</li>
+<li><b>外套膜</b>：殻を作る組織。真珠を作るのもこの働きで、挿核では別の貝の外套膜の小片（ピース）を核と一緒に入れます。</li>
+<li><b>寿命と成長</b>：母貝は稚貝から2〜3年育てて挿核に使います。若すぎても年を取りすぎても、良い真珠はできません。</li>
+<li><b>弱点</b>：水温の急変、餌不足、付着生物による負担、赤潮や淡水の流入。貝は逃げられないので、環境の悪化をそのまま受けます。</li>
+</ul>
+${guidePhoto("Akoya-gai_from_Ago_Bay.jpg","三重県志摩市で養殖されたアコヤガイ。殻の内側の真珠層が、真珠の光沢の元になります。","Miyuki Meinaka","パブリックドメイン")}
+</div>
+
+<div class="card" id="g-seaenv"><h3>海の環境 ― 水温・餌・流れ</h3>
+<p>養殖場は、波の穏やかな内湾に筏を浮かべ、網かごを海面から約2mに吊るす形が一般的です。深すぎると餌が届かず、浅すぎると水温変化と付着生物の影響を受けます。</p>
+<ul>
+<li><b>水温</b>：貝の活動は水温で大きく変わります。冬に水温が8〜10℃以下になる海域では死亡することがあり、水温の高い場所へ避寒移動します。逆に夏の高水温は、赤潮の発生や病気のリスクを高めます。</li>
+<li><b>プランクトン</b>：貝の餌。植物プランクトンが豊富な海ほど貝はよく育ちますが、多すぎる・種類が悪いと赤潮になって酸素不足や毒素で貝を弱らせます。</li>
+<li><b>付着生物</b>：フジツボ、海藻、ホヤなどが網や殻に付くと、餌の流れを妨げ、貝に負担をかけます。定期的な網掃除は養殖の基本作業です。</li>
+<li><b>台風と淡水</b>：荒天では筏やかごが傷み、川から流れ込む淡水は塩分を下げて貝を弱らせます。場所選びと季節の見極めが経営を左右します。</li>
+</ul>
+${guidePhoto("Pearl_Cultivation_in_Tategami_2016.jpg","三重県志摩市阿児町立神の真珠養殖風景。筏から網かごを吊るして貝を育てます。","Miyuki Meinaka","CC BY-SA 4.0")}
+</div>
+
+
+<div class="card" id="g-health"><h3>補足：ゲームでの健康の目安</h3>
 <p>健康は0〜100%で、毎日次の合計だけ増減します。<b>餌が足りない・汚れ・水温の極端さ</b>が日常の3大要因で、<b>赤潮・台風</b>が単発の大ダメージです。</p>
 <table><tr><th>要因</th><th>目安値と影響（1日あたり）</th><th>見分け方・対策</th></tr>
 <tr><td>餌不足</td><td>プランクトン0.50で±0。0.10なら約−0.56pt、0.85なら約+0.49pt、1.20なら約+0.98pt</td><td>海画面の「プランクトン」表示と記録グラフ。少ない時期は掃除で相殺し、沖合（餌豊富）への移動も有効</td></tr>
@@ -1254,10 +1305,9 @@ $("#panel-guide").innerHTML=`
 <tr><td>挿核ストレス</td><td>挿核直後に健康−12pt。成功率は「55＋健康×40−（核径−6）×4.5」%（35〜97%に制限）</td><td>健康が高いときに、無理のない核径で。健康90%・7mm核なら約87%</td></tr>
 <tr><td>過密</td><td>このゲームでは1ロットの個数による健康ペナルティはありません。制限は筏の数（ロット数）だけ</td><td>個数を増やすほど管理費（1個0.55円/日）と掃除代は比例して増えます</td></tr></table>
 <p>健康が下がると自然減が増えます：1日あたり 0.06%＋（1−健康）×0.4%。健康50%なら約0.26%/日＝月約7%減。挿核45日を過ぎると、健康50%超のロットは真珠の質も少しずつ上がり、50%未満では下がります。</p>
-${guidePhoto("Akoya-gai_from_Ago_Bay.jpg","三重県志摩市で養殖されたアコヤガイ。殻の内側の真珠層が、真珠の光沢の元になります。","Miyuki Meinaka","パブリックドメイン")}
 </div>
 
-<div class="card" id="g-flow"><h3>真珠養殖の工程（ゲームの流れ）</h3>
+<div class="card" id="g-flow"><h3>工程 ― 稚貝から浜揚げまで</h3>
 <div class="flow"><span>稚貝を入れる</span><i>→</i><span>育成 約14日</span><i>→</i><span>挿核</span><i>→</i><span>養生 7日</span><i>→</i><span>沖出し育成</span><i>→</i><span>浜揚げ 45日〜</span><i>→</i><span>選別・販売</span></div>
 <ul>
 <li><b>稚貝育成</b>：成長は「漁場×プランクトン×水温係数」で進みます。表示日数より、餌と水温で前後します。</li>
@@ -1265,11 +1315,50 @@ ${guidePhoto("Akoya-gai_from_Ago_Bay.jpg","三重県志摩市で養殖された�
 <li><b>養生〜沖出し</b>：真珠径はおおよそ「核径＋育成月数×約1.05mm×漁場係数」。長く育てるほど大きく、質も上がりますが、災害と維持費のリスクが続きます。</li>
 <li><b>浜揚げ・選別</b>：質（健康・漁場・育成期間）と大きさで特選〜規格外に分かれます。外海は質に+0.12の上乗せがあり、光沢が出やすい設定です。</li>
 </ul>
-${guidePhoto("Pearl_Cultivation_in_Tategami_2016.jpg","三重県志摩市阿児町立神の真珠養殖風景。筏から網かごを吊るして貝を育てます。","Miyuki Meinaka","CC BY-SA 4.0")}
 ${guidePhoto("Pearl_Oysters.jpg","貝を開けて真珠を取り出す浜揚げの様子。","Keith Pomakis","CC BY-SA 2.5")}
 </div>
 
-<div class="card" id="g-factors"><h3>ゲームで考慮している要素と目安値</h3>
+<div class="card" id="g-implant"><h3>挿核の技術 ― 職人の手仕事</h3>
+<p>挿核は、貝を開けて生殖巣の近くに核とピースを入れる作業です。貝を傷つけすぎると死んでしまい、位置が悪いと核が脱落したり、形の悪い真珠になったりします。短時間で正確に行う職人の技術が、歩留まりを決めます。</p>
+<ul>
+<li><b>核</b>：淡水産の貝殻などを丸く削ったもの。核の大きさが、そのまま真珠の大きさの土台になります。大きな核ほど高値が期待できますが、貝への負担と脱落が増えます。</li>
+<li><b>ピース</b>：別の貝の外套膜の小片。これが増殖して核を包む「真珠袋」になり、真珠層を分泌します。ピースを取る貝の色や質が、真珠の色合いに影響するとされます。</li>
+<li><b>養生</b>：挿核後はしばらく静かな場所で休ませ、傷の回復と真珠袋の形成を待ちます。この時期の管理が脱落率を左右します。</li>
+</ul>
+</div>
+
+<div class="card" id="g-formation"><h3>真珠のでき方 ― 何千層もの積み重ね</h3>
+<p>真珠袋ができると、貝は核の表面に真珠層を少しずつ分泌します。アラゴナイト結晶の薄板とタンパク質が交互に積み重なり、数か月で0.3〜0.5mm程度の「巻き」が付きます。巻きが厚く、層が整っているほど、光沢（照り）と干渉色が美しくなります。</p>
+<ul>
+<li>水温が下がる秋冬は結晶が整いやすく、照りが増すとされます。浜揚げが11月〜翌2月に行われることが多いのはこのためです。</li>
+<li>育成期間は挿核後およそ9〜16か月が一般的とされます。長く育てるほど巻きは厚くなりますが、その分、災害や死亡のリスクも続きます。</li>
+<li>形は真円が理想ですが、楕円やバロック（不定形）も個性として評価されることがあります。表面の傷やくぼみは評価を下げます。</li>
+</ul>
+</div>
+
+<div class="card" id="g-grade"><h3>等級と評価 ― 何で値段が決まるか</h3>
+<p>真珠の評価は主に、大きさ、形、色、光沢（照り）、巻きの厚さ、表面の傷の少なさ、そしてネックレスなどでは粒同士の揃い方で決まります。</p>
+<ul>
+<li><b>大きさ</b>：あこや真珠は6〜8mmが中心。10mmを超えるものは極めて稀で、価格は大きさに対して大きく跳ね上がります。</li>
+<li><b>照り</b>：顔が映るほど鋭い光沢が最上とされます。巻きの厚さと層の整い方が照りを生みます。</li>
+<li><b>色</b>：白地にピンク系の干渉色が好まれることが多く、グリーン系やクリーム系もそれぞれ需要があります。</li>
+<li><b>選別</b>：浜揚げ後は大きさ・色・質で細かく分けられ、連（ネックレス）用に揃えたものが高値になります。同じ浜揚げでも、粒ごとの価格差は非常に大きくなります。</li>
+</ul>
+</div>
+
+<div class="card" id="g-history"><h3>産地と歴史 ― 日本の真珠養殖</h3>
+<p>真珠養殖は日本で発展した産業です。明治期に御木本幸吉らが半円真珠、やがて真円真珠の養殖に成功し、三重県の英虞湾（あごわん）をはじめ、愛媛県の宇和海、長崎県の大村湾などが産地として知られるようになりました。</p>
+<ul>
+<li>英虞湾はリアス海岸の穏やかな内湾で、筏が並ぶ養殖風景が知られています。</li>
+<li>昭和期には輸出産業として大きく伸びましたが、病気や環境変化、海外産（特に中国産淡水真珠）の台頭で、生産は大きく変動してきました。</li>
+<li>現在は、貝の品種改良、養殖場の環境管理、品質重視の生産へと舵が切られています。海の環境を守ることが、そのまま真珠の質を守ることにつながります。</li>
+</ul>
+<p class="meta">実際の数値や時期は産地・年・貝の系統で変わります。ここでは一般に紹介される目安として書いています。</p>
+</div>
+
+<div id="g-diag"><h3 style="margin:4px 2px 8px;font-size:16.5px">あなたの養殖場 ― 今の診断（ゲーム）</h3>${diag}</div>
+
+<div class="card" id="g-factors"><h3>補足：ゲームの要素と目安値</h3>
 <table><tr><th>要素</th><th>ゲームでの目安・影響</th></tr>
 <tr><td>水温</td><td>月ごとに約11〜27℃で推移（8月が最高、1〜2月が最低）。成長が速いのは13〜28℃。28℃超で健康−2pt/日・成長0.6倍、13℃未満で成長0.45倍、12℃未満で健康−0.8pt/日</td></tr>
 <tr><td>プランクトン</td><td>0.10〜1.20で変動し、水温20〜27℃で増えやすい。成長速度にそのまま比例し、0.50を境に健康が増減</td></tr>
@@ -1284,7 +1373,7 @@ ${guidePhoto("Pearl_Oysters.jpg","貝を開けて真珠を取り出す浜揚げ�
 <p class="meta">現在の環境：水温${t.toFixed(1)}℃、プランクトン${pl.toFixed(2)}（${pl>.85?"豊富":pl>.55?"普通":"少ない"}）、${m}月${m>=7&&m<=10?"（台風シーズン）":""}${t>25?"、赤潮注意域":""}。</p>
 </div>
 
-<div class="card" id="g-real"><h3>実際の養殖では（ゲームとの違い）</h3>
+<div class="card" id="g-real"><h3>補足：ゲームと実際の違い</h3>
 <p>ゲームは工程を数十日に圧縮しています。実際のあこや真珠養殖は年単位です。</p>
 <ul>
 <li>母貝は稚貝から<b>2〜3年</b>育てて挿核します。挿核では核と一緒に、別の貝の外套膜の小片（ピース）を入れ、真珠袋が核を包んで真珠層を分泌します。</li>
@@ -1294,11 +1383,10 @@ ${guidePhoto("Pearl_Oysters.jpg","貝を開けて真珠を取り出す浜揚げ�
 <li>冬季に水温が<b>8〜10℃以下</b>になる海域では貝が死亡することがあり、水温の高い場所へ避寒移動します。ゲームの低水温ペナルティはこれを簡略化したものです。</li>
 <li>あこや貝の殻は6〜8cmほどと小さく、真珠は6〜8mmが中心で、10mm超は極めて稀で高価です。ゲームの9.5mm核は上限寄りの挑戦設定です。</li>
 </ul>
-${guidePhoto("Akoya_pearl.jpg","あこや真珠。白地にピンクやグリーンの干渉色が浮かぶ、鋭い照りが特徴です。","MASAYUKI KATO","CC BY 3.0")}
 <p class="meta">実際の数値は産地・年・貝の系統で変わります。ここでは一般に紹介される目安として書いています。</p>
 </div>
 
-<div class="card" id="g-money"><h3>お金と相場の見方</h3>
+<div class="card" id="g-money"><h3>補足：ゲームのお金と相場</h3>
 <ul>
 <li>相場指数は55〜190で日々変動し、11〜12月はギフト需要で上がりやすくなっています。在庫があるときは指数112以上で売り時確認、128以上は好機の目安です。</li>
 <li>注文は相場の125〜170%で買い取ってくれます。期限（25〜60日）までに該当等級の在庫を揃えられれば、市場売却より有利です。</li>
@@ -1332,7 +1420,10 @@ else if(curTab==="record")renderRecord();
 else renderGuide();
 }
 function switchTab(name){
+if(name==="guide"&&curTab!=="guide")prevTab=curTab;
 curTab=name;
+document.body.classList.toggle("guide-mode",name==="guide");
+applyTimer();
 document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.tab===name));
 document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id==="panel-"+name));
 if(name==="sea")fitScene();
@@ -1340,6 +1431,11 @@ render();
 }
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
 window.switchTab=switchTab;
+window.closeGuide=()=>switchTab(prevTab==="guide"?"sea":prevTab);
+window.openGuidePhoto=img=>{const v=$("#photoViewer");$("#pvImg").src=img.src;$("#pvImg").alt=img.alt;
+const cap=img.closest("figure")?.querySelector("figcaption");
+$("#pvCap").innerHTML=cap?cap.innerHTML:img.alt;v.classList.add("open")};
+window.closeGuidePhoto=()=>$("#photoViewer").classList.remove("open");
 window.goTodo=i=>{const t=todos()[i];if(!t)return;if(t.lot)selLotId=t.lot;switchTab(t.tab)};
 window.setRecView=v=>{recView=v;render()};
 window.setGraph=k=>{graphKind=k;render()};window.closeModal=closeModal;window.implantDialog=implantDialog;
@@ -1359,11 +1455,13 @@ window.sellAll=sellAll;window.fillOrder=fillOrder;
 window.resetGame=()=>{if(confirm("最初からやり直しますか？")){S=fresh();selLotId=null;save();switchTab("sea");setSpeed(1)}};
 /* time */
 let timer=null;
-function setSpeed(s){S.speed=s;
+function applyTimer(){
+clearInterval(timer);timer=null;
+const s=S.speed??1;
 $("#btnPause").classList.toggle("on",s===0);$("#btnPlay").classList.toggle("on",s===1);$("#btnFast").classList.toggle("on",s===4);
-clearInterval(timer);
-if(s>0)timer=setInterval(()=>advance(1),s===1?1000:250);
-save();}
+if(s>0&&curTab!=="guide")timer=setInterval(()=>{if(curTab!=="guide")advance(1)},s===1?1000:250);
+}
+function setSpeed(s){S.speed=s;applyTimer();save();}
 $("#btnPause").onclick=()=>setSpeed(0);
 $("#btnPlay").onclick=()=>setSpeed(1);
 $("#btnFast").onclick=()=>setSpeed(4);
