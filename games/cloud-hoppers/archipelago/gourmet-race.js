@@ -1,5 +1,5 @@
 import {gourmetStages} from './gourmet-stages.js?v=49'
-export const raceTitle='きらめき グルメレース'
+export const raceTitle='もぐもぐ グルメレース'
 export const spinCooldown=2000
 const comboWindow=2200
 const recoveryTime=800

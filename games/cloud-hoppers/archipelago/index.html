@@ -8,7 +8,7 @@
 <script type="module" src="app.js?v=51"></script>
 <link rel="stylesheet" href="quick.css?v=51">
 <link rel="stylesheet" href="air-ride.css?v=52">
-<link rel="stylesheet" href="mikawa-rail.css?v=51">
+<link rel="stylesheet" href="mikawa-rail.css?v=53">
 </head>
 <body>
 <main id="shell">
@@ -48,8 +48,8 @@
       </div>
     </div>
     <details class="release-notes">
-      <summary>Ver. 52 · <time datetime="2026-12-20T03:10+09:00">12/20 更新</time></summary>
-      <p>「そよかぜエアライド」を作り直しました。本編と同じ3Dグラフィックで、空島をぐるっと一周する分かりやすいコースを2周レース。ミニマップと進行方向の矢印付きです。</p>
+      <summary>Ver. 53 · <time datetime="2026-12-20">12/20 更新</time></summary>
+      <p>ミニゲームの名前を「しっぷう はやうち」「ぽんぽん ボンバーラリー」「もぐもぐ グルメレース」「きらりん エアライド」「ぽぽっと みかわすごろく」にそろえました。みかわすごろくは、ポポたちが跳ねながら旅して、サイコロ・物件・決算・びんぼうオバケの演出もにぎやかになりました。</p>
     </details>
   </section>
   <section id="quick" class="quick-page" hidden aria-label="ミニゲーム">
@@ -58,27 +58,27 @@
       <h1>ミニゲーム</h1>
       <button id="quick-select" class="quick-choice mini-card" type="button" aria-labelledby="quick-card-title" aria-describedby="quick-card-copy quick-best">
         <span class="mini-icon" aria-hidden="true">⚡</span>
-        <span class="mini-card-copy"><strong id="quick-card-title">しっぷうの はやうち</strong><span id="quick-card-copy">「！」が出たら、だれより早くタップ！</span><small id="quick-best">未プレイ</small></span>
+        <span class="mini-card-copy"><strong id="quick-card-title">しっぷう はやうち</strong><span id="quick-card-copy">「！」が出たら、だれより早くタップ！</span><small id="quick-best">未プレイ</small></span>
         <span class="mini-arrow" aria-hidden="true">›</span>
       </button>
       <button id="bomber-select" class="quick-choice mini-card" type="button" aria-labelledby="bomber-card-title" aria-describedby="bomber-card-copy bomber-best">
         <span class="mini-icon" aria-hidden="true">💣</span>
-        <span class="mini-card-copy"><strong id="bomber-card-title">そよかぜ ボンバーラリー</strong><span id="bomber-card-copy">タイミングよく、ばくだんを打ち返そう！</span><small id="bomber-best">未プレイ</small></span>
+        <span class="mini-card-copy"><strong id="bomber-card-title">ぽんぽん ボンバーラリー</strong><span id="bomber-card-copy">タイミングよく、ばくだんを打ち返そう！</span><small id="bomber-best">未プレイ</small></span>
         <span class="mini-arrow" aria-hidden="true">›</span>
       </button>
       <button id="gourmet-select" class="quick-choice mini-card" type="button" aria-labelledby="gourmet-card-title" aria-describedby="gourmet-card-copy gourmet-best">
         <span class="mini-icon" aria-hidden="true">🍙</span>
-        <span class="mini-card-copy"><strong id="gourmet-card-title">きらめき グルメレース</strong><span id="gourmet-card-copy">速さとたべもので、スコア競争！</span><small id="gourmet-best">未プレイ</small></span>
+        <span class="mini-card-copy"><strong id="gourmet-card-title">もぐもぐ グルメレース</strong><span id="gourmet-card-copy">速さとたべもので、スコア競争！</span><small id="gourmet-best">未プレイ</small></span>
         <span class="mini-arrow" aria-hidden="true">›</span>
       </button>
       <button id="air-select" class="quick-choice mini-card" type="button" aria-labelledby="air-card-title" aria-describedby="air-card-copy air-best">
         <span class="mini-icon" aria-hidden="true">🌟</span>
-        <span class="mini-card-copy"><strong id="air-card-title">そよかぜ エアライド</strong><span id="air-card-copy">浮遊マシンで空島を2周レース！</span><small id="air-best">未プレイ</small></span>
+        <span class="mini-card-copy"><strong id="air-card-title">きらりん エアライド</strong><span id="air-card-copy">浮遊マシンで空島を2周レース！</span><small id="air-best">未プレイ</small></span>
         <span class="mini-arrow" aria-hidden="true">›</span>
       </button>
       <button id="mikawa-select" class="quick-choice mini-card" type="button" aria-labelledby="mikawa-card-title" aria-describedby="mikawa-card-copy mikawa-best">
         <span class="mini-icon" aria-hidden="true">🚃</span>
-        <span class="mini-card-copy"><strong id="mikawa-card-title">みかわ てつどう すごろく</strong><span id="mikawa-card-copy">三河をめぐって物件経営！ 最大4人対戦</span><small id="mikawa-best">NEW!</small></span>
+        <span class="mini-card-copy"><strong id="mikawa-card-title">ぽぽっと みかわすごろく</strong><span id="mikawa-card-copy">三河をめぐって物件経営！ 最大4人対戦</span><small id="mikawa-best">NEW!</small></span>
         <span class="mini-arrow" aria-hidden="true">›</span>
       </button>
       <div class="mini-room">
@@ -88,7 +88,7 @@
       </div>
     </div>
     <dialog id="quick-rules" aria-labelledby="quick-rules-title">
-      <h2 id="quick-rules-title">しっぷうの はやうち</h2>
+      <h2 id="quick-rules-title">しっぷう はやうち</h2>
       <div id="quick-rules-copy" class="quick-rules-copy">
         <p><strong>「！」が 出たら「うつ！」</strong></p>
         <p>合図の前は おてつき。葉っぱは フェイント。勝ち数を きそい、1位が 同点なら 決勝戦！</p>
@@ -121,8 +121,8 @@
       </div>
     </dialog>
     <div id="quick-match" class="quick-match" hidden>
-    <section id="host-race" class="race-panel" aria-label="きらめき グルメレース" hidden>
-      <div class="quick-heading"><strong>きらめき グルメレース</strong></div>
+    <section id="host-race" class="race-panel" aria-label="もぐもぐ グルメレース" hidden>
+      <div class="quick-heading"><strong>もぐもぐ グルメレース</strong></div>
       <p class="race-stage-name"></p>
       <p class="race-hud"></p>
       <div class="race-field">
@@ -138,7 +138,7 @@
       </div>
     </section>
       <div id="quick-duel">
-      <div class="quick-heading"><strong id="quick-heading-title">しっぷうの はやうち</strong><span id="quick-round">1 / 3</span></div>
+      <div class="quick-heading"><strong id="quick-heading-title">しっぷう はやうち</strong><span id="quick-round">1 / 3</span></div>
       <p id="bomber-hud" class="bomber-hud"></p>
     <div class="quick-field">
         <canvas id="quick-canvas" aria-hidden="true"></canvas>
@@ -156,15 +156,15 @@
         </div>
       </section>
     </div>
-    <section id="air-race" aria-label="そよかぜ エアライド" hidden>
-      <div class="air-head"><button id="air-leave" type="button">‹ ミニゲームへ</button><strong>そよかぜ エアライド</strong><button id="air-sound" type="button" aria-label="音のオンオフ">🔊</button></div>
+    <section id="air-race" aria-label="きらりん エアライド" hidden>
+      <div class="air-head"><button id="air-leave" type="button">‹ ミニゲームへ</button><strong>きらりん エアライド</strong><button id="air-sound" type="button" aria-label="音のオンオフ">🔊</button></div>
       <p id="air-hud"></p>
       <div class="air-field"><canvas id="air-canvas" aria-label="レース画面"></canvas><p id="air-notice" aria-live="polite" hidden></p></div>
       <div class="air-controls"><p class="air-help">画面を左右にドラッグでハンドル。カーブで強く曲がるとブーストがたまるよ。★・黄色パネル・ジャンプ台を使い、岩はよけよう！</p><button id="air-boost" type="button">ブースト<br>長押し</button></div>
       <section id="air-result" hidden aria-label="けっか"></section>
     </section>
-    <section id="mikawa-race" aria-label="みかわ てつどう すごろく" hidden>
-      <div class="mk-head"><button id="mk-leave" type="button">‹ ミニゲームへ</button><strong>🚃 みかわ すごろく</strong><button id="mk-sound" type="button" aria-label="音のオンオフ">🔊</button></div>
+    <section id="mikawa-race" aria-label="ぽぽっと みかわすごろく" hidden>
+      <div class="mk-head"><button id="mk-leave" type="button">‹ ミニゲームへ</button><strong>🚃 ぽぽっと みかわすごろく</strong><button id="mk-sound" type="button" aria-label="音のオンオフ">🔊</button></div>
       <div id="mk-setup"></div>
       <div id="mk-game" hidden>
         <div id="mk-status"><span id="mk-when"></span><span id="mk-dest"></span></div>
@@ -197,6 +197,6 @@
   </section>
 </main>
 <script type="module">import{setupAirRide}from'./air-ride.js?v=52';setupAirRide()</script>
-<script type="module">import{setupMikawa}from'./mikawa-rail.js?v=51';setupMikawa()</script>
+<script type="module">import{setupMikawa}from'./mikawa-rail.js?v=53';setupMikawa()</script>
 </body>
 </html>

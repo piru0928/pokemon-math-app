@@ -41,7 +41,7 @@ export function setupQuickMenu({room,showTitle,showGame,openRoom}){
     $('quick-duel').hidden=gourmet
     raceInput.reset()
     game.classList.toggle('bomber',bomber)
-    $('quick-heading-title').textContent=bomber?bomberTitle:'しっぷうの はやうち'
+    $('quick-heading-title').textContent=bomber?bomberTitle:'しっぷう はやうち'
     $('quick-signal').classList.remove('cue')
     if(gourmet){lastFrame=raceFrame(match);renderRace(lastFrame,0)}
     else if(bomber)renderBomber(performance.now())
@@ -86,7 +86,7 @@ export function setupQuickMenu({room,showTitle,showGame,openRoom}){
   }
   function openRules(selected){
     variant=selected
-    $('quick-rules-title').textContent={quick:'しっぷうの はやうち',bomber:bomberTitle,gourmet:raceTitle}[variant]
+    $('quick-rules-title').textContent={quick:'しっぷう はやうち',bomber:bomberTitle,gourmet:raceTitle}[variant]
     for(const option of ['quick','bomber','gourmet'])$(option+'-rules-copy').hidden=variant!==option
     $('gourmet-options').hidden=variant!=='gourmet'
     $('quick-round-setting').hidden=variant!=='quick'

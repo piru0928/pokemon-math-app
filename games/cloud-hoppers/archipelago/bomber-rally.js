@@ -1,4 +1,4 @@
-export const bomberTitle='そよかぜ ボンバーラリー'
+export const bomberTitle='ぽんぽん ボンバーラリー'
 export const returnWindow=300
 export const justWindow=105
 const guestGrace=160
