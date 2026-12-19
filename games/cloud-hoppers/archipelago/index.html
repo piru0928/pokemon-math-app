@@ -4,9 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>そよかぜポポ　風めぐる空の島</title>
-<link rel="stylesheet" href="style.css?v=49">
-<script type="module" src="app.js?v=49"></script>
-<link rel="stylesheet" href="quick.css?v=49">
+<link rel="stylesheet" href="style.css?v=50">
+<script type="module" src="app.js?v=50"></script>
+<link rel="stylesheet" href="quick.css?v=50">
+<link rel="stylesheet" href="air-ride.css?v=50">
 </head>
 <body>
 <main id="shell">
@@ -46,8 +47,8 @@
       </div>
     </div>
     <details class="release-notes">
-      <summary>Ver. 49 · <time datetime="2026-12-20T02:30+09:00">12/20 更新</time></summary>
-      <p>グルメレースの虎柄の床を電気ビリビリ床に変更（触るとしびれて動けません。反対側が安全レーンです）。スタートは3・2・1・GO!のカウントダウンと号砲の音になりました。</p>
+      <summary>Ver. 50 · <time datetime="2026-12-20T02:30+09:00">12/20 更新</time></summary>
+      <p>新ミニゲーム「そよかぜエアライド」を追加しました。浮遊マシンで空島コースを2周レース！ ドラッグでハンドル、長押しでブースト、★とブーストパネル、ジャンプ台と岩に注意。</p>
     </details>
   </section>
   <section id="quick" class="quick-page" hidden aria-label="ミニゲーム">
@@ -67,6 +68,11 @@
       <button id="gourmet-select" class="quick-choice mini-card" type="button" aria-labelledby="gourmet-card-title" aria-describedby="gourmet-card-copy gourmet-best">
         <span class="mini-icon" aria-hidden="true">🍙</span>
         <span class="mini-card-copy"><strong id="gourmet-card-title">きらめき グルメレース</strong><span id="gourmet-card-copy">速さとたべもので、スコア競争！</span><small id="gourmet-best">未プレイ</small></span>
+        <span class="mini-arrow" aria-hidden="true">›</span>
+      </button>
+      <button id="air-select" class="quick-choice mini-card" type="button" aria-labelledby="air-card-title" aria-describedby="air-card-copy air-best">
+        <span class="mini-icon" aria-hidden="true">🌟</span>
+        <span class="mini-card-copy"><strong id="air-card-title">そよかぜ エアライド</strong><span id="air-card-copy">浮遊マシンで空島を2周レース！</span><small id="air-best">未プレイ</small></span>
         <span class="mini-arrow" aria-hidden="true">›</span>
       </button>
       <div class="mini-room">
@@ -144,6 +150,13 @@
         </div>
       </section>
     </div>
+    <section id="air-race" aria-label="そよかぜ エアライド" hidden>
+      <div class="air-head"><button id="air-leave" type="button">‹ ミニゲームへ</button><strong>そよかぜ エアライド</strong><button id="air-sound" type="button" aria-label="音のオンオフ">🔊</button></div>
+      <p id="air-hud"></p>
+      <div class="air-field"><canvas id="air-canvas" aria-label="レース画面"></canvas><p id="air-notice" aria-live="polite" hidden></p></div>
+      <div class="air-controls"><p class="air-help">画面を左右にドラッグでハンドル。カーブで強く曲がるとブーストがたまるよ。★・黄色パネル・ジャンプ台を使い、岩はよけよう！</p><button id="air-boost" type="button">ブースト<br>長押し</button></div>
+      <section id="air-result" hidden aria-label="けっか"></section>
+    </section>
   </section>
   <section id="town" class="town" hidden>
     <header class="town-head">
@@ -166,5 +179,6 @@
     </div>
   </section>
 </main>
+<script type="module">import{setupAirRide}from'./air-ride.js?v=50';setupAirRide()</script>
 </body>
 </html>

@@ -1,0 +1,23 @@
+#air-select{background:linear-gradient(135deg,#8fd8ff,#ffd9ec);color:#27435c}
+#air-race{max-width:680px;margin:auto;color:#fff8df}
+.air-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 2px}
+.air-head strong{font-size:1.05rem}
+.air-head button{background:#ebf9f2;color:#14374a;border:1px solid #bfdae1;border-radius:9px;min-height:38px;padding:5px 10px}
+#air-hud{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:2px 0 6px;padding:6px 10px;background:#17394d;border-radius:9px;font-weight:800;font-size:.92rem}
+#air-hud strong{font-size:1.35rem;color:#ffe565}
+.air-gauge{display:inline-block;width:86px;height:12px;background:#0d2a3d;border-radius:6px;overflow:hidden;vertical-align:middle}
+.air-gauge i{display:block;height:100%;background:linear-gradient(90deg,#59c2ff,#ffe565);transition:width .12s}
+.air-field{position:relative;height:min(58dvh,520px);overflow:hidden;border:1px solid #81bfb4;border-radius:14px;background:#8fd8f2}
+#air-canvas{display:block;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#air-notice{position:absolute;inset:26% 0 auto;text-align:center;font-weight:900;font-size:clamp(1.9rem,10vw,3.4rem);color:#fffce4;text-shadow:0 4px 0 #d96f32,0 0 18px #ffe9a8;pointer-events:none;margin:0}
+.air-controls{display:flex;gap:10px;align-items:stretch;margin-top:8px}
+.air-help{flex:1;margin:0;padding:8px 10px;background:#1e4250;border-radius:10px;font-size:.8rem;line-height:1.5}
+#air-boost{min-width:104px;border-radius:14px;border:2px solid #fff0b3;background:linear-gradient(180deg,#ffd93d,#ff9f43);color:#5a3410;font-weight:900;font-size:1.05rem;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#air-boost:active{filter:brightness(1.12)}
+#air-result{padding:10px;margin-top:8px;background:#1e4250;border-radius:13px}
+#air-result h2{margin:0;font-size:1.25rem;color:#ffeb9a}
+#air-result ol{list-style:none;padding:0;display:grid;gap:4px}
+#air-result li{display:flex;justify-content:space-between;padding:5px 8px;background:#18394a;border-radius:6px}
+#air-result li.you{outline:1px solid #f3d985;color:#fff1b0}
+#air-select .mini-card-copy span,#air-select .mini-card-copy small{color:#3d5a74}
+#air-select .mini-arrow{color:#3d5a74}
