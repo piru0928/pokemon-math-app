@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>はためけ！世界のこっき β</title>
+<link rel="icon" href="../../favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+body{margin:0;font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",system-ui,sans-serif;background:linear-gradient(#bfe8ff,#eaf8ff 55%,#fff6d8);color:#27435c;min-height:100dvh}
+header{padding:10px 14px 4px;display:flex;align-items:center;gap:8px}
+header a{white-space:nowrap;color:#fff;background:#2b7bbb;text-decoration:none;font-weight:900;border-radius:999px;padding:6px 12px;box-shadow:0 3px #1c5a8c}
+h1{font-size:19px;white-space:nowrap;margin:0;color:#fff;text-shadow:2px 0 #1d5f8f,-2px 0 #1d5f8f,0 2px #1d5f8f,0 -2px #1d5f8f,0 4px #174a70;letter-spacing:.02em}
+h1 b{color:#ffe066} h1 i{font-style:normal;color:#ffb3c8}
+#prog{margin-left:auto;background:#fff;border-radius:999px;padding:5px 12px;font-weight:900;box-shadow:0 3px #b9d6ea}
+main{max-width:480px;margin:0 auto;padding:6px 12px 92px}
+.screen{display:none}.screen.on{display:block;animation:pop .25s}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}}
+.card{background:#ffffffdd;border:3px solid #fff;border-radius:24px;box-shadow:0 6px 18px #3a7ca833;padding:14px;margin:10px 0}
+#mapWrap{position:relative;border-radius:24px;overflow:hidden;box-shadow:0 8px 20px #3a7ca844;border:3px solid #fff;touch-action:none}
+#map{display:block;width:100%;height:340px;background:linear-gradient(#8fd3f4,#c9efff)}
+#mapHint{position:absolute;left:10px;bottom:10px;background:#ffffffcc;border-radius:999px;padding:4px 12px;font-weight:900;font-size:13px;pointer-events:none}
+#daily{display:flex;align-items:center;gap:10px}
+#daily .big{font-size:34px}
+button{font-family:inherit;font-weight:900;border:0;cursor:pointer}
+.btn{background:linear-gradient(#ffb84d,#ff8a3d);color:#fff;border-radius:999px;padding:11px 20px;font-size:16px;box-shadow:0 4px #d96a1e;text-shadow:0 1px #c75b12}
+.btn:active{transform:translateY(3px);box-shadow:0 1px #d96a1e}
+.btn.blue{background:linear-gradient(#4db2ff,#2b7bbb);box-shadow:0 4px #1c5a8c}
+nav{position:fixed;left:0;right:0;bottom:0;background:#ffffffee;backdrop-filter:blur(6px);display:flex;justify-content:center;gap:6px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px #3a7ca833;z-index:5}
+nav button{flex:1;max-width:110px;background:#e8f4fc;color:#2b6ea3;border-radius:18px;padding:9px 2px;font-size:15px}
+nav button.on{background:linear-gradient(#4db2ff,#2b7bbb);color:#fff;box-shadow:0 4px #1c5a8c}
+#flagWrap{text-align:center;background:linear-gradient(#aee3ff,#e8f9ff);border-radius:24px;padding:8px 4px 2px;overflow:hidden}
+#flag{width:min(340px,92vw);height:auto;touch-action:manipulation}
+#cname{font-size:30px;margin:2px 0;color:#1d5f8f}
+.chips{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:8px 0}
+.chip{background:#fff;border:3px solid #cfe8f7;border-radius:999px;padding:6px 13px;font-size:14px;color:#27435c;box-shadow:0 3px #cfe8f7}
+.chip.on{border-color:#ffb84d;background:#fff4df;transform:scale(1.06)}
+#meaning{background:#fff8df;border:3px dashed #ffcf6e;border-radius:18px;padding:10px 14px;font-weight:900;min-height:52px;text-align:center}
+.flip{perspective:700px;margin:10px 0}
+.flipInner{position:relative;transition:transform .55s;transform-style:preserve-3d;min-height:118px}
+.flip.flipped .flipInner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:22px;padding:14px;background:linear-gradient(145deg,#fff,#eef8ff);border:3px solid #fff;box-shadow:0 6px 16px #3a7ca82e}
+.face.back{transform:rotateY(180deg);background:linear-gradient(145deg,#fff8df,#ffeec2)}
+.face h3{margin:0 0 6px;font-size:17px}.face p{margin:3px 0;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.cell{background:#fff;border-radius:16px;padding:7px 3px;text-align:center;font-size:11px;font-weight:900;box-shadow:0 3px #d7ecf8;cursor:pointer}
+.cell canvas{width:100%;height:auto;border-radius:5px;box-shadow:0 1px 4px #0003}
+.cell.lock{opacity:.55}.cell.lock .q{font-size:30px;line-height:44px;color:#9db8c9}
+.bar{height:14px;background:#e3f0f8;border-radius:999px;overflow:hidden;margin:4px 0 10px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#ffb84d,#ff7a9e);border-radius:999px;transition:width .6s}
+.badge{display:inline-block;background:#eee;color:#999;border-radius:999px;padding:5px 12px;margin:3px;font-weight:900}
+.badge.got{background:linear-gradient(#ffe066,#ffb84d);color:#7a4a00;box-shadow:0 3px #d96a1e}
+.choice{display:block;width:100%;margin:8px 0;background:#fff;border:3px solid #cfe8f7;border-radius:18px;padding:13px;font-size:18px;color:#27435c;box-shadow:0 4px #cfe8f7}
+.choice.good{background:#d9f7d0;border-color:#7ed37e}.choice.bad{background:#ffe0e0;border-color:#ff9e9e;animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#toast{position:fixed;left:50%;top:18%;transform:translate(-50%,-20px) scale(.8);background:#fff;border-radius:24px;padding:16px 24px;font-size:21px;font-weight:900;box-shadow:0 10px 30px #0004;opacity:0;pointer-events:none;transition:.3s;z-index:9;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0) scale(1)}
+.star{position:fixed;font-size:24px;pointer-events:none;z-index:8;animation:burst 1s forwards}
+@keyframes burst{to{transform:translate(var(--x),var(--y)) rotate(200deg) scale(.4);opacity:0}}
+small.note{color:#6b8aa3;font-weight:700}
+</style></head><body>
+<header><a href="../../">← トップ</a><h1><b>はためけ！</b>世界の<i>こっき</i></h1><span id="prog">0/56</span></header>
+<main>
+<section id="scr-map" class="screen on">
+ <div id="mapWrap"><canvas id="map"></canvas><div id="mapHint">👆 ドラッグで地球をまわそう・旗ピンをタップ！</div></div>
+ <div class="card" id="daily"><span class="big">✈️</span><div style="flex:1"><b>きょうの国</b><div id="dailyName"></div></div><button class="btn" id="dailyBtn">行く！</button></div>
+ <div class="card"><b>あつめた国</b> <span id="colCount"></span><div class="bar"><i id="colBar"></i></div><div id="badges"></div></div>
+</section>
+<section id="scr-country" class="screen">
+ <div id="flagWrap"><canvas id="flag" width="360" height="240"></canvas></div>
+ <div style="text-align:center"><div id="cname"></div><small class="note">旗をタップすると強くはためくよ</small></div>
+ <div class="chips" id="meanChips"></div>
+ <div id="meaning">色や星をタップしてみよう！</div>
+ <div class="flip" id="flip"><div class="flipInner">
+  <div class="face" id="faceFront"></div><div class="face back" id="faceBack"></div>
+ </div></div>
+ <div style="text-align:center"><button class="btn blue" id="flipBtn">カードをめくる 🔄</button>
+ <button class="btn" id="backBtn">地図へもどる</button></div>
+</section>
+<section id="scr-book" class="screen"><div class="card"><b>こっき図鑑</b><div id="bookBars"></div></div><div id="book"></div></section>
+<section id="scr-quiz" class="screen">
+ <div class="card" style="text-align:center"><b id="quizTitle">この旗はどこの国？</b>
+ <div><canvas id="quizFlag" width="300" height="200" style="width:min(300px,86vw)"></canvas></div>
+ <div id="choices"></div><p id="quizMsg" style="font-weight:900;min-height:24px"></p>
+ <button class="btn" id="quizNext">つぎの問題</button></div>
+</section>
+</main>
+<div id="toast"></div>
+<nav>
+ <button data-scr="map" class="on">🌍 ちず</button><button data-scr="book">📖 ずかん</button><button data-scr="quiz">⭐ クイズ</button>
+</nav>
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const CONT={asia:"アジア",europe:"ヨーロッパ",africa:"アフリカ",americas:"アメリカ",oceania:"オセアニア"};
+// flag spec: h/v stripes, nordic, or elements [r,x,y,w,h,c][c,x,y,r,c][p,points,c][s,x,y,r,c star][ring,x,y,r,c,w]
+const C=[
+["jp","日本","とうきょう","asia",138,37,"🍣","すし・さくら・ふじ山","島国。海に囲まれているよ","むかしから日の丸が使われてきたよ",{e:[["r",0,0,60,40,"#fff"],["c",30,20,9,"#bc002d"]]},[["赤い丸","太陽を表しているよ"],["白","正直で清らかな心"]]],
+["kr","韓国","ソウル","asia",128,37,"🍲","キムチ・K-POP","朝鮮半島の南の国","太極の考え方が旗に入っているよ",{e:[["r",0,0,60,40,"#fff"],["c",30,20,9,"#cd2e3a"],["p","21,20 30,11 39,20 30,29","#0047a0"],["c",25.5,20,4.5,"#cd2e3a"],["c",34.5,20,4.5,"#0047a0"]]},[["真ん中の丸","陰と陽のバランス"],["まわりのしるし","空・大地・水・火"]]],
+["cn","中国","ペキン","asia",105,35,"🐼","パンダ・万里の長城","世界で大きな国のひとつ","1949年に今の旗になったよ",{e:[["r",0,0,60,40,"#de2910"],["s",12,10,6,"#ffde00"],["s",22,5,2.4,"#ffde00"],["s",25,11,2.4,"#ffde00"],["s",25,18,2.4,"#ffde00"],["s",22,24,2.4,"#ffde00"]]},[["赤","革命と団結"],["大きな星","共産党、小さな星は人々"]]],
+["th","タイ","バンコク","asia",101,15,"🐘","ゾウ・お寺","東南アジア。暑い国だよ","1917年に今の旗になったよ",{h:[["#a51931",1],["#fff",1],["#2d2a4a",2],["#fff",1],["#a51931",1]]},[["赤","国と人々"],["白","宗教"],["青","王さま"]]],
+["vn","ベトナム","ハノイ","asia",107,15,"🍜","フォー・バイクの多さ","細長い形の国だよ","星は5つの階層の団結",{e:[["r",0,0,60,40,"#da251d"],["s",30,20,10,"#ffff00"]]},[["赤","革命"],["黄色い星","人々の団結"]]],
+["ph","フィリピン","マニラ","asia",122,13,"🏝️","たくさんの島・マンゴー","7千以上の島の国","太陽の光は8つの地方",{e:[["r",0,0,60,20,"#0038a8"],["r",0,20,60,20,"#ce1126"],["p","0,0 24,20 0,40","#fff"],["c",8,20,3.4,"#fcd116"],["s",3,6,2,"#fcd116"],["s",3,34,2,"#fcd116"],["s",19,20,2,"#fcd116"]]},[["青","平和"],["赤","勇気"],["太陽","自由"]]],
+["id","インドネシア","ジャカルタ","asia",107,-6,"🌋","火山の島々・バリ島","島の数が世界一多い国","赤と白は昔の王国の色",{h:[["#e70011",1],["#fff",1]]},[["赤","勇気"],["白","清らかさ"]]],
+["my","マレーシア","クアラルンプール","asia",102,4,"🏙️","ペトロナスツインタワー","半島とボルネオ島の国","縞と星は14の州など",{e:[["r",0,0,60,40,"#fff"]]},[["縞","州の数"],["月と星","イスラム教と団結"]]],
+["sg","シンガポール","シンガポール","asia",104,1,"🦁","マーライオン","小さな島の都市国家","星は5つの理想",{e:[["r",0,0,60,20,"#ef3340"],["r",0,20,60,20,"#fff"],["c",12,10,6,"#fff"],["c",15,10,5,"#ef3340"],["s",22,5,1.8,"#fff"],["s",26,9,1.8,"#fff"],["s",22,14,1.8,"#fff"]]},[["赤","人々の団結"],["三日月","若い国"]]],
+["in","インド","ニューデリー","asia",78,21,"🕌","タージ・マハル・カレー","人口が世界一多い国","真ん中の車輪は法の輪",{e:[["r",0,0,60,13.3,"#ff9932"],["r",0,13.3,60,13.3,"#fff"],["r",0,26.6,60,13.4,"#138808"],["ring",30,20,5,"#000080",1.4]]},[["橙","勇気"],["緑","豊かさ"],["車輪","進み続けること"]]],
+["np","ネパール","カトマンズ","asia",84,28,"🏔️","エベレスト","ヒマラヤ山脈の国","四角くない旗は世界でここだけ",{e:[["p","8,2 42,14 24,14 46,38 8,38","#dc143c"],["c",18,11,4,"#fff"],["s",20,29,5,"#fff"]]},[["青いふち","平和"],["赤","勇気"],["太陽と月","長く続く国"]]],
+["mn","モンゴル","ウランバートル","asia",105,47,"🐎","馬・大草原","広い草原の国","左の模様はソヨンボ",{v:[["#da2032",1],["#0066b3",1],["#da2032",1]]},[["赤","進歩"],["青","空"],["ソヨンボ","自由と独立"]]],
+["kz","カザフスタン","アスタナ","asia",67,48,"🦅","大草原・ワシ","中央アジアで一番広い国","太陽の下にワシが飛ぶよ",{e:[["r",0,0,60,40,"#00afca"],["r",0,0,8,40,"#fec50c"],["c",32,15,7,"#fec50c"],["p","18,30 32,23 46,30 38,33 26,33","#fec50c"]]},[["水色","空と平和"],["太陽","豊かさ"],["ワシ","自由"]]],
+["tr","トルコ","アンカラ","asia",33,39,"🕌","イスタンブール・ケバブ","アジアとヨーロッパにまたがる国","三日月と星の旗だよ",{e:[["r",0,0,60,40,"#e30a17"],["c",24,20,10,"#fff"],["c",27,20,8,"#e30a17"],["s",40,20,6,"#fff"]]},[["三日月と星","イスラム教のしるし"]]],
+["ae","アラブ首長国連邦","アブダビ","asia",54,24,"🏙️","ブルジュ・ハリファ","砂漠と石油の国","7つの首長国の集まり",{e:[["r",0,0,60,13.3,"#00732f"],["r",0,13.3,60,13.3,"#fff"],["r",0,26.6,60,13.4,"#000"],["r",0,0,18,40,"#ff0000"]]},[["緑","豊かさ"],["赤","勇気"]]],
+["mm","ミャンマー","ネピドー","asia",96,21,"🛕","黄金のパゴダ","東南アジアの国","2010年に今の旗になったよ",{e:[["r",0,0,60,13.3,"#fecb00"],["r",0,13.3,60,13.3,"#34b233"],["r",0,26.6,60,13.4,"#ea2839"],["s",30,20,9,"#fff"]]},[["黄","団結"],["緑","平和"],["赤","勇気"]]],
+["pk","パキスタン","イスラマバード","asia",70,30,"🏔️","カラコルム山脈","インドの西の国","白い部分は少数派の人々",{e:[["r",0,0,60,40,"#01411c"],["r",0,0,15,40,"#fff"],["c",38,20,9,"#fff"],["c",41,18,7.5,"#01411c"],["s",47,13,3.4,"#fff"]]},[["緑","イスラム教"],["三日月","進歩"]]],
+["bd","バングラデシュ","ダッカ","asia",90,24,"🐅","ベンガルトラ","川の多い国","赤い丸は少し左にあるよ",{e:[["r",0,0,60,40,"#006a4e"],["c",27,20,11,"#f42a41"]]},[["緑","豊かな大地"],["赤い丸","太陽と犠牲"]]],
+["gb","イギリス","ロンドン","europe",-2,54,"🕰️","ビッグ・ベン・二階建てバス","島国。4つの国が集まっているよ","3つの旗を重ねたデザイン",{e:[["r",0,0,60,40,"#012169"],["p","0,0 60,40 52,40 0,8","#fff"],["p","60,0 60,8 8,40 0,40","#fff"],["r",24,0,12,40,"#fff"],["r",0,14,60,12,"#fff"],["r",27,0,6,40,"#c8102e"],["r",0,17,60,6,"#c8102e"]]},[["十字","聖人の旗を重ねたもの"]]],
+["fr","フランス","パリ","europe",2,47,"🗼","エッフェル塔・パン","ヨーロッパの西の国","革命のときの色だよ",{v:[["#0055a4",1],["#fff",1],["#ef4135",1]]},[["青・白・赤","自由・平等・友愛"]]],
+["de","ドイツ","ベルリン","europe",10,51,"🏰","お城・ソーセージ","ヨーロッパの真ん中の国","黒・赤・金は自由の色",{h:[["#000",1],["#dd0000",1],["#ffce00",1]]},[["黒・赤・金","自由と団結"]]],
+["it","イタリア","ローマ","europe",12,42,"🍕","ピザ・コロッセオ","ブーツの形の国","緑・白・赤の3色旗",{v:[["#009246",1],["#fff",1],["#ce2b37",1]]},[["緑","丘"],["白","雪の山"],["赤","犠牲"]]],
+["es","スペイン","マドリード","europe",-4,40,"💃","フラメンコ・サグラダ・ファミリア","イベリア半島の国","赤と黄色は王家の色",{h:[["#aa151b",1],["#f1bf00",2],["#aa151b",1]]},[["赤と黄","王家の色"]]],
+["pt","ポルトガル","リスボン","europe",-8,39,"⛵","大航海時代の船","大西洋に面した国","船乗りが世界へ出た国",{e:[["r",0,0,24,40,"#046a38"],["r",24,0,36,40,"#da291c"],["c",24,20,8,"#ffe900"],["c",24,20,4.5,"#da291c"]]},[["緑","希望"],["赤","勇気"]]],
+["nl","オランダ","アムステルダム","europe",5,52,"🌷","チューリップ・風車","海より低い土地が多い国","世界で古い3色旗のひとつ",{h:[["#ae1c28",1],["#fff",1],["#21468b",1]]},[["赤・白・青","自由の色"]]],
+["be","ベルギー","ブリュッセル","europe",4,50,"🍫","チョコレート・ワッフル","小さくてにぎやかな国","黒・黄・赤は国章の色",{v:[["#000",1],["#fdda24",1],["#ef3340",1]]},[["黒・黄・赤","国章の色"]]],
+["ch","スイス","ベルン","europe",8,47,"🏔️","アルプス・チョコレート","山の国。正方形の旗だよ","赤十字のマークの元になったよ",{e:[["r",0,0,60,40,"#da291c"],["r",26,8,8,24,"#fff"],["r",18,16,24,8,"#fff"]]},[["白い十字","平和と中立"]]],
+["se","スウェーデン","ストックホルム","europe",15,62,"🌲","森と湖","北ヨーロッパの国","青と黄色の十字",{nordic:["#006aa7","#fecc00"]},[["青","空"],["黄","太陽"]]],
+["no","ノルウェー","オスロ","europe",8,61,"⛰️","フィヨルド","細長い海岸の国","赤・青・白の十字",{nordic:["#ba0c2f","#00205b","#fff"]},[["十字","北欧の仲間のしるし"]]],
+["fi","フィンランド","ヘルシンキ","europe",25,62,"🦌","トナカイ・オーロラ","湖がとても多い国","白は雪、青は湖",{nordic:["#fff","#002f6c"]},[["白","雪"],["青","湖"]]],
+["dk","デンマーク","コペンハーゲン","europe",10,56,"🧜","人魚姫の像","半島と島の国","世界で一番古く使われている旗のひとつ",{nordic:["#c8102e","#fff"]},[["白い十字","キリスト教"]]],
+["gr","ギリシャ","アテネ","europe",22,39,"🏛️","パルテノン神殿","島がたくさんある国","縞は9つあるよ",{e:[["r",0,0,60,40,"#0d5eaf"]]},[["青と白","海と波"],["9本の縞","言葉の音の数"]]],
+["ie","アイルランド","ダブリン","europe",-8,53,"☘️","クローバー","緑の島の国","緑と橙の間の白は平和",{v:[["#169b62",1],["#fff",1],["#ff883e",1]]},[["緑","カトリック"],["橙","プロテスタント"],["白","平和"]]],
+["pl","ポーランド","ワルシャワ","europe",19,52,"🦅","白いワシ","東ヨーロッパの国","白と赤は国章の色",{h:[["#fff",1],["#dc143c",1]]},[["白","平和"],["赤","勇気"]]],
+["ua","ウクライナ","キーウ","europe",32,49,"🌻","ひまわり畑","ヨーロッパで広い国","青い空と黄色い麦畑",{h:[["#005bbb",1],["#ffd500",1]]},[["青","空"],["黄","麦畑"]]],
+["cz","チェコ","プラハ","europe",15,49,"🏰","プラハ城","内陸の国","青い三角が目印",{e:[["r",0,0,60,20,"#fff"],["r",0,20,60,20,"#d7141a"],["p","0,0 26,20 0,40","#11457e"]]},[["青い三角","真実と忠誠"]]],
+["eg","エジプト","カイロ","africa",30,27,"🔺","ピラミッド・ナイル川","砂漠と大きな川の国","古代文明の国だよ",{h:[["#ce1126",1],["#fff",1],["#000",1]]},[["赤","革命"],["白","平和"],["黒","過去の苦しみ"]]],
+["ke","ケニア","ナイロビ","africa",38,1,"🦁","サファリの動物","赤道が通る国","真ん中はマサイの盾と槍",{e:[["r",0,0,60,12,"#000"],["r",0,14,60,12,"#bb0000"],["r",0,28,60,12,"#006600"],["c",30,20,7,"#bb0000"],["c",30,20,3,"#fff"]]},[["黒","人々"],["赤","自由への戦い"],["緑","大地"]]],
+["za","南アフリカ","プレトリア","africa",25,-29,"🦒","サファリ・テーブルマウンテン","アフリカの南の国","Yの形は道が集まる意味",{e:[["r",0,0,60,20,"#e03c31"],["r",0,20,60,20,"#001489"],["p","0,0 26,20 0,40","#007749"],["p","0,6 18,20 0,34","#ffb81c"],["p","0,10 13,20 0,30","#000"]]},[["Yの形","みんなが集まる道"]]],
+["ng","ナイジェリア","アブジャ","africa",8,10,"🛢️","石油・音楽","アフリカで人口が一番多い国","緑は森と農業",{v:[["#008751",1],["#fff",1],["#008751",1]]},[["緑","森と農業"],["白","平和"]]],
+["gh","ガーナ","アクラ","africa",-1,8,"🍫","カカオ","西アフリカの国","黒い星は自由の星",{e:[["r",0,0,60,13.3,"#ce1126"],["r",0,13.3,60,13.3,"#fcd116"],["r",0,26.6,60,13.4,"#006b3f"],["s",30,20,7,"#000"]]},[["赤","犠牲"],["黄","金"],["緑","森"],["黒い星","自由"]]],
+["ma","モロッコ","ラバト","africa",-6,32,"🕌","青い町シャウエン","北アフリカの国","緑の星は5つの柱",{e:[["r",0,0,60,40,"#c1272d"],["s",30,20,8,"#006233"]]},[["赤","勇気"],["緑の星","イスラム教"]]],
+["et","エチオピア","アディスアベバ","africa",40,9,"☕","コーヒーのふるさと","高原の国","緑・黄・赤はアフリカの色の元",{e:[["r",0,0,60,13.3,"#078930"],["r",0,13.3,60,13.3,"#fcdd09"],["r",0,26.6,60,13.4,"#da121a"],["c",30,20,8,"#0f47af"],["s",30,20,5,"#fcdd09"]]},[["緑・黄・赤","希望・富・犠牲"]]],
+["tz","タンザニア","ドドマ","africa",35,-6,"🦁","キリマンジャロ・サファリ","東アフリカの国","斜めの黒い帯が目印",{e:[["p","0,0 60,0 0,40","#1eb53a"],["p","60,0 60,40 0,40","#00a3dd"],["p","0,32 52,0 60,0 8,40 0,40","#000"]]},[["緑","大地"],["青","海と湖"],["黒","人々"]]],
+["us","アメリカ","ワシントンD.C.","americas",-98,39,"🗽","自由の女神","50の州の国","星は50、縞は13",{e:[["r",0,0,60,40,"#fff"]]},[["星","50の州"],["縞","最初の13州"]]],
+["ca","カナダ","オタワ","americas",-106,56,"🍁","メープルシロップ","世界で2番目に広い国","真ん中はカエデの葉",{e:[["r",0,0,60,40,"#fff"],["r",0,0,15,40,"#d80621"],["r",45,0,15,40,"#d80621"],["p","30,8 33,16 40,13 36,20 42,22 34,26 35,33 30,28 25,33 26,26 18,22 24,20 20,13 27,16","#d80621"]]},[["カエデの葉","カナダの自然"],["赤と白","国の色"]]],
+["mx","メキシコ","メキシコシティ","americas",-102,23,"🌵","サボテン・タコス","北アメリカの南の国","真ん中はサボテンの上のワシ",{v:[["#006847",1],["#fff",1],["#ce1126",1]]},[["緑","希望"],["白","団結"],["赤","犠牲"]]],
+["br","ブラジル","ブラジリア","americas",-52,-10,"⚽","サッカー・アマゾン","南アメリカで一番広い国","星の並びは実際の星座",{e:[["r",0,0,60,40,"#009739"],["p","30,4 56,20 30,36 4,20","#fedb00"],["c",30,20,9,"#012169"],["p","21,24 39,16 40,19 22,27","#fff"]]},[["緑","森"],["黄","金"],["青い丸","空と星"]]],
+["ar","アルゼンチン","ブエノスアイレス","americas",-64,-35,"⚽","サッカー・タンゴ","南アメリカの南の国","真ん中は五月の太陽",{e:[["r",0,0,60,13.3,"#74acdf"],["r",0,13.3,60,13.3,"#fff"],["r",0,26.6,60,13.4,"#74acdf"],["c",30,20,5,"#f6b40e"]]},[["水色と白","空と雲"],["太陽","独立"]]],
+["cl","チリ","サンティアゴ","americas",-71,-33,"🏔️","アンデス山脈","細長〜い国","星は進歩のしるし",{e:[["r",0,0,60,20,"#fff"],["r",0,20,60,20,"#d52b1e"],["r",0,0,20,20,"#0039a6"],["s",10,10,5,"#fff"]]},[["青","空"],["白","雪の山"],["赤","犠牲"]]],
+["pe","ペルー","リマ","americas",-75,-9,"🦙","マチュピチュ・アルパカ","アンデスの国","赤・白・赤の縦縞",{v:[["#d91023",1],["#fff",1],["#d91023",1]]},[["赤","犠牲"],["白","平和"]]],
+["co","コロンビア","ボゴタ","americas",-74,4,"☕","コーヒー","南アメリカの北の国","黄色が半分を占めるよ",{h:[["#fcd116",2],["#003893",1],["#ce1126",1]]},[["黄","金と太陽"],["青","海"],["赤","犠牲"]]],
+["au","オーストラリア","キャンベラ","oceania",134,-25,"🦘","カンガルー・コアラ","大陸まるごと一つの国","南十字星が見えるよ",{e:[["r",0,0,60,40,"#00247d"],["r",0,0,30,20,"#012169"],["r",12,0,6,20,"#fff"],["r",0,7,30,6,"#fff"],["r",13.5,0,3,20,"#c8102e"],["r",0,8.5,30,3,"#c8102e"],["s",15,31,5,"#fff"],["s",45,9,3,"#fff"],["s",50,18,3,"#fff"],["s",45,29,3,"#fff"],["s",40,18,2.4,"#fff"]]},[["大きな星","州と領地"],["南十字星","南半球の空"]]],
+["nz","ニュージーランド","ウェリントン","oceania",172,-42,"🥝","キーウィ・羊","2つの大きな島の国","赤い星は南十字星",{e:[["r",0,0,60,40,"#00247d"],["r",0,0,30,20,"#012169"],["r",12,0,6,20,"#fff"],["r",0,7,30,6,"#fff"],["r",13.5,0,3,20,"#c8102e"],["r",0,8.5,30,3,"#c8102e"],["s",45,9,3.4,"#cc142b"],["s",50,18,3.4,"#cc142b"],["s",45,29,3.4,"#cc142b"],["s",40,18,2.6,"#cc142b"]]},[["赤い星","南十字星"]]],
+["fj","フィジー","スバ","oceania",178,-18,"🏝️","南の島・サンゴ礁","太平洋の島国","水色は太平洋",{e:[["r",0,0,60,40,"#68bfe5"],["r",0,0,30,20,"#012169"],["r",12,0,6,20,"#fff"],["r",0,7,30,6,"#fff"],["r",13.5,0,3,20,"#c8102e"],["r",0,8.5,30,3,"#c8102e"],["r",38,8,14,24,"#fff"],["c",45,20,5,"#d21034"]]},[["水色","太平洋"],["盾","島の歴史"]]],
+["pg","パプアニューギニア","ポートモレスビー","oceania",145,-6,"🦜","極楽鳥","島の東半分の国","極楽鳥と南十字星",{e:[["p","0,0 60,0 0,40","#000"],["p","60,0 60,40 0,40","#ce1126"],["s",14,28,3,"#fff"],["s",20,20,3,"#fff"],["s",14,12,3,"#fff"],["p","36,10 48,16 40,20 50,26 34,28 38,18","#fcd116"]]},[["極楽鳥","国の鳥"],["南十字星","南の空"]]],
+];
+// special flag painters for complex flags
+const SPECIAL={
+my(c,w,h){for(let i=0;i<7;i++){c.fillStyle=i%2?"#fff":"#cc0001";c.fillRect(0,h*i/7,w,h/7)}c.fillStyle="#010066";c.fillRect(0,0,w/2,h*4/7);c.fillStyle="#fc0";c.beginPath();c.arc(w*.18,h*.28,h*.16,0,7);c.fill();c.fillStyle="#010066";c.beginPath();c.arc(w*.22,h*.28,h*.14,0,7);c.fill();star(c,w*.36,h*.28,h*.13,"#fc0")},
+gr(c,w,h){for(let i=0;i<9;i++){c.fillStyle=i%2?"#fff":"#0d5eaf";c.fillRect(0,h*i/9,w,h/9)}c.fillStyle="#0d5eaf";c.fillRect(0,0,h*5/9,h*5/9);c.fillStyle="#fff";c.fillRect(h*2/9,0,h/9,h*5/9);c.fillRect(0,h*2/9,h*5/9,h/9)},
+us(c,w,h){for(let i=0;i<13;i++){c.fillStyle=i%2?"#fff":"#b22234";c.fillRect(0,h*i/13,w,h/13)}c.fillStyle="#3c3b6e";c.fillRect(0,0,w*.42,h*7/13);for(let r=0;r<5;r++)for(let q=0;q<6;q++)star(c,w*(.04+q*.07),h*(.07+r*.1),h*.028,"#fff")},
+mn(c,w,h){stripes(c,w,h,["#da2032","#0066b3","#da2032"],1);c.fillStyle="#f9cf02";c.beginPath();c.arc(w/6,h*.3,h*.09,0,7);c.fill();c.fillRect(w/6-2,h*.42,4,h*.2);c.beginPath();c.moveTo(w/6-9,h*.68);c.lineTo(w/6+9,h*.68);c.lineTo(w/6,h*.82);c.fill()}
+};
+function stripes(c,w,h,cols,vert){let n=cols.length;cols.forEach((col,i)=>{c.fillStyle=col;vert?c.fillRect(w*i/n,0,w/n+1,h):c.fillRect(0,h*i/n,w,h/n+1)})}
+function star(c,x,y,r,col){c.fillStyle=col;c.beginPath();for(let i=0;i<10;i++){let a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;c[i?"lineTo":"moveTo"](x+Math.cos(a)*rr,y+Math.sin(a)*rr)}c.closePath();c.fill()}
+function drawFlag(c,country,w,h){
+ const f=country[10];c.clearRect(0,0,w,h);
+ if(SPECIAL[country[0]])return SPECIAL[country[0]](c,w,h);
+ if(f.h){let tot=f.h.reduce((a,b)=>a+b[1],0),y=0;f.h.forEach(([col,n])=>{c.fillStyle=col;c.fillRect(0,y,w,h*n/tot+1);y+=h*n/tot});return}
+ if(f.v){let tot=f.v.reduce((a,b)=>a+b[1],0),x=0;f.v.forEach(([col,n])=>{c.fillStyle=col;c.fillRect(x,0,w*n/tot+1,h);x+=w*n/tot});return}
+ if(f.nordic){let[bg,cross,outline]=f.nordic;c.fillStyle=bg;c.fillRect(0,0,w,h);
+   if(outline){c.fillStyle=outline;c.fillRect(w*.26,0,w*.2,h);c.fillRect(0,h*.38,w,h*.24)}
+   c.fillStyle=cross;c.fillRect(w*.3,0,w*.12,h);c.fillRect(0,h*.42,w,h*.16);return}
+ const sx=w/60,sy=h/40;
+ (f.e||[]).forEach(el=>{let[t]=el;
+  if(t==="r"){c.fillStyle=el[5];c.fillRect(el[1]*sx,el[2]*sy,el[3]*sx,el[4]*sy)}
+  else if(t==="c"){c.fillStyle=el[4];c.beginPath();c.arc(el[1]*sx,el[2]*sy,el[3]*sx,0,7);c.fill()}
+  else if(t==="p"){c.fillStyle=el[2];c.beginPath();el[1].split(" ").forEach((pt,i)=>{let[x,y]=pt.split(",").map(Number);c[i?"lineTo":"moveTo"](x*sx,y*sy)});c.closePath();c.fill()}
+  else if(t==="s")star(c,el[1]*sx,el[2]*sy,el[3]*sx,el[4]);
+  else if(t==="ring"){c.strokeStyle=el[4];c.lineWidth=el[5]*sx;c.beginPath();c.arc(el[1]*sx,el[2]*sy,el[3]*sx,0,7);c.stroke()}
+ });
+}
+// state
+let save;try{save=JSON.parse(localStorage.getItem("hatameke-kokki-v1"))||{}}catch(e){save={}}
+save.collected=save.collected||[];save.quiz=save.quiz||0;
+const persist=()=>localStorage.setItem("hatameke-kokki-v1",JSON.stringify(save));
+const byId=id=>C.find(c=>c[0]===id);
+// sound
+let AC;function beep(f,d=.12,type="sine",v=.15){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();let o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+function chime(){[659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.18,"triangle",.18),i*90))}
+function toast(msg){let t=$("#toast");t.innerHTML=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),1900)}
+function burst(x,y){for(let i=0;i<14;i++){let s=document.createElement("div");s.className="star";s.textContent=["⭐","✨","🎉"][i%3];s.style.left=x+"px";s.style.top=y+"px";s.style.setProperty("--x",(Math.random()*220-110)+"px");s.style.setProperty("--y",(Math.random()*-180-20)+"px");document.body.append(s);setTimeout(()=>s.remove(),1050)}}
+// screens
+function show(name){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on"));$("#scr-"+name).classList.add("on");
+ document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.scr===name||(name==="country"&&b.dataset.scr==="map")));
+ if(name==="book")renderBook();if(name==="map")drawMap();window.scrollTo(0,0)}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{beep(520,.07);show(b.dataset.scr);if(b.dataset.scr==="quiz")newQuiz()});
+// map
+const map=$("#map"),mx=map.getContext("2d");let pan=0,plane=null;
+const LAND=[[[-168,66],[-140,70],[-125,72],[-110,68],[-95,70],[-85,66],[-80,62],[-78,58],[-65,50],[-70,44],[-74,39],[-76,35],[-81,31],[-81,26],[-84,30],[-90,29],[-97,26],[-97,22],[-94,18],[-90,21],[-87,16],[-83,9],[-79,9],[-83,15],[-90,14],[-97,16],[-105,20],[-110,24],[-114,30],[-120,35],[-124,42],[-124,48],[-132,56],[-150,60],[-165,60]],
+[[-79,9],[-72,12],[-64,10],[-52,5],[-44,-3],[-35,-8],[-39,-15],[-40,-22],[-48,-27],[-53,-34],[-58,-39],[-65,-45],[-68,-52],[-71,-54],[-74,-50],[-73,-40],[-72,-30],[-70,-20],[-70,-18],[-76,-14],[-80,-5],[-80,1]],
+[[-17,15],[-10,31],[0,36],[10,37],[20,32],[30,31],[35,28],[40,20],[43,12],[48,11],[51,12],[48,5],[42,-2],[40,-10],[36,-20],[33,-27],[26,-34],[19,-35],[15,-27],[12,-18],[13,-10],[9,-1],[9,4],[0,6],[-8,5],[-13,8]],
+[[-9,43],[-2,49],[0,51],[5,53],[8,55],[8,57],[18,56],[21,60],[25,66],[30,70],[45,68],[60,69],[80,73],[100,77],[120,73],[140,72],[160,70],[178,66],[170,60],[158,52],[142,50],[140,40],[129,33],[122,30],[115,23],[108,12],[104,2],[100,6],[98,12],[92,16],[89,22],[80,13],[77,8],[72,20],[66,25],[57,27],[52,26],[48,30],[44,29],[40,31],[36,36],[30,36],[27,37],[22,37],[19,42],[12,44],[7,44],[3,42],[-2,37],[-9,37]],
+[[113,-22],[114,-32],[118,-35],[129,-32],[135,-35],[140,-38],[147,-38],[150,-37],[153,-27],[153,-20],[146,-19],[142,-11],[136,-12],[132,-11],[126,-14],[122,-17],[117,-20]],
+[[130,31],[133,34],[137,35],[140,36],[141,40],[142,44],[140,42],[139,38],[136,34],[131,33]]];
+function proj(lon,lat,w,h){return[((lon+180+pan)%360+360)%360/360*w,(90-lat)/180*h]}
+function drawMap(t=0){
+ const dpr=devicePixelRatio||1,w=map.clientWidth,h=340;
+ if(map.width!==w*dpr){map.width=w*dpr;map.height=h*dpr}
+ mx.setTransform(dpr,0,0,dpr,0,0);
+ let g=mx.createLinearGradient(0,0,0,h);g.addColorStop(0,"#7cc7f2");g.addColorStop(1,"#c9efff");mx.fillStyle=g;mx.fillRect(0,0,w,h);
+ mx.strokeStyle="#ffffff55";mx.lineWidth=1;
+ for(let i=0;i<12;i++){let x=((i*30+pan)%360)/360*w;mx.beginPath();mx.moveTo(x,0);mx.lineTo(x,h);mx.stroke()}
+ for(let i=1;i<6;i++){mx.beginPath();mx.moveTo(0,h*i/6);mx.lineTo(w,h*i/6);mx.stroke()}
+ LAND.forEach(poly=>{[-360,0,360].forEach(off=>{mx.beginPath();poly.forEach(([lon,lat],i)=>{let[x,y]=proj(lon+off,lat,w,h);i?mx.lineTo(x,y):mx.moveTo(x,y)});mx.closePath();mx.fillStyle="#8fd07a";mx.fill();mx.strokeStyle="#5da34e";mx.lineWidth=2;mx.stroke()})});
+ C.forEach(c=>{let[x,y]=proj(c[4],c[5],w,h);if(x<-20||x>w+20)return;
+  let got=save.collected.includes(c[0]),bob=Math.sin(t/400+c[4])*2;
+  mx.beginPath();mx.moveTo(x,y+bob);mx.lineTo(x,y-16+bob);mx.strokeStyle="#7a4a21";mx.lineWidth=2.5;mx.stroke();
+  let fc=document.createElement("canvas");fc.width=60;fc.height=40;drawFlag(fc.getContext("2d"),c,60,40);
+  mx.save();mx.shadowColor="#0005";mx.shadowBlur=3;mx.drawImage(fc,x,y-15+bob,19,12);mx.restore();
+  if(got){mx.font="11px sans-serif";mx.fillText("⭐",x+14,y-12+bob)}
+ });
+ if(plane){let p=Math.min(1,(performance.now()-plane.t0)/950),e=p*p*(3-2*p);
+  let x=plane.x0+(plane.x1-plane.x0)*e,y=plane.y0+(plane.y1-plane.y0)*e-Math.sin(e*Math.PI)*70;
+  mx.font="30px sans-serif";mx.save();mx.translate(x,y);mx.rotate((plane.x1>plane.x0?0.2:Math.PI-0.2));mx.fillText("✈️",-15,10);mx.restore();
+  if(p>=1){let id=plane.id;plane=null;openCountry(id,true);return}
+ }
+ requestAnimationFrame(drawMap);
+}
+let drag=null;
+map.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY,pan,moved:0};map.setPointerCapture(e.pointerId)});
+map.addEventListener("pointermove",e=>{if(!drag)return;let dx=e.clientX-drag.x;drag.moved=Math.max(drag.moved,Math.abs(dx));pan=drag.pan+dx/map.clientWidth*360});
+map.addEventListener("pointerup",e=>{if(!drag)return;let wasDrag=drag.moved>8;drag=null;if(wasDrag)return;
+ const r=map.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;
+ let best=null,bd=34;C.forEach(c=>{let[x,y]=proj(c[4],c[5],r.width,340);let d=Math.hypot(x-px,y-8-py);if(d<bd){bd=d;best=c}});
+ if(best)flyTo(best);else beep(300,.08,"sine",.06);
+});
+function flyTo(c){const r=map.getBoundingClientRect();let[x,y]=proj(c[4],c[5],r.width,340);
+ plane={x0:r.width/2,y0:320,x1:x,y1:y,t0:performance.now(),id:c[0]};beep(440,.3,"sine",.08);setTimeout(()=>beep(660,.3,"sine",.08),200)}
+// daily
+const today=new Date(),daily=C[(today.getFullYear()*372+today.getMonth()*31+today.getDate())%C.length];
+$("#dailyName").textContent=daily[6]+" "+daily[1]+(save.daily===today.toDateString()?"（スタンプ済み⭐）":"");
+$("#dailyBtn").onclick=()=>flyTo(daily);
+// progress / badges
+function renderProg(){$("#prog").textContent=save.collected.length+"/"+C.length;
+ $("#colCount").textContent=save.collected.length+" / "+C.length+" か国";
+ $("#colBar").style.width=(save.collected.length/C.length*100)+"%";
+ $("#badges").innerHTML=Object.entries(CONT).map(([k,v])=>{let all=C.filter(c=>c[3]===k),got=all.filter(c=>save.collected.includes(c[0])).length;
+  return `<span class="badge ${got===all.length?"got":""}">${got===all.length?"🏆":""} ${v} ${got}/${all.length}</span>`}).join("");
+}
+// country + waving flag
+let cur=null,waveAmp=1,waveBoost=0,flagOff=document.createElement("canvas");flagOff.width=300;flagOff.height=200;
+function openCountry(id,arrived){
+ cur=byId(id);show("country");
+ drawFlag(flagOff.getContext("2d"),cur,300,200);
+ $("#cname").textContent=cur[6]+" "+cur[1];
+ $("#meaning").textContent="色や星をタップしてみよう！";
+ $("#flip").classList.remove("flipped");
+ $("#meanChips").innerHTML=cur[11].map((m,i)=>`<button class="chip" data-i="${i}">${m[0]}</button>`).join("");
+ document.querySelectorAll("#meanChips .chip").forEach(ch=>ch.onclick=()=>{
+   document.querySelectorAll("#meanChips .chip").forEach(x=>x.classList.remove("on"));ch.classList.add("on");
+   $("#meaning").textContent="✨ "+cur[11][ch.dataset.i][1];waveBoost=2.2;beep(880,.12,"triangle",.14)});
+ $("#faceFront").innerHTML=`<h3>🏙️ 首都は ${cur[2]}</h3><p>${cur[7]}</p><p>📍 ${CONT[cur[3]]}・${cur[8]}</p><small class="note">タップでめくれるよ</small>`;
+ $("#faceBack").innerHTML=`<h3>📜 歴史の一言</h3><p>${cur[9]}</p><p>旗の意味も上のボタンで見てみよう！</p>`;
+ const isNew=!save.collected.includes(id);
+ if(isNew){save.collected.push(id)}
+ if(id===daily[0])save.daily=today.toDateString();
+ persist();renderProg();
+ if(arrived){chime();burst(innerWidth/2,220);
+   toast(isNew?`🎉 ${cur[1]}の旗をゲット！<br><small>${save.collected.length}/${C.length} か国</small>`:`✈️ ${cur[1]}に到着！`)}
+ waveBoost=2.5;
+}
+$("#flip").onclick=()=>{$("#flip").classList.toggle("flipped");beep(700,.09,"triangle",.12)};
+$("#flipBtn").onclick=()=>$("#flip").click();
+$("#backBtn").onclick=()=>show("map");
+const flagCv=$("#flag"),fx=flagCv.getContext("2d");
+flagCv.addEventListener("pointerdown",()=>{waveBoost=3.2;beep(990,.15,"triangle",.15);burst(innerWidth/2,200)});
+(function wave(t){
+ requestAnimationFrame(wave);
+ if(!cur||!$("#scr-country").classList.contains("on"))return;
+ waveBoost*=0.985;const amp=3+waveBoost*7;
+ fx.clearRect(0,0,360,240);
+ fx.fillStyle="#8a5a2b";fx.fillRect(18,8,7,224);fx.fillStyle="#ffd94d";fx.beginPath();fx.arc(21.5,10,7,0,7);fx.fill();
+ const strips=60,sw=300/strips;
+ for(let i=0;i<strips;i++){let ph=i/strips;
+   let y=22+Math.sin(t/280-ph*6)*amp*ph;
+   let sh=Math.sin(t/280-ph*6+1.2)*0.16*(0.4+waveBoost*0.3);
+   fx.drawImage(flagOff,i*5,0,5,200,26+i*sw,y,sw+1,190);
+   fx.fillStyle=sh>0?`rgba(255,255,255,${sh})`:`rgba(0,0,60,${-sh})`;
+   fx.fillRect(26+i*sw,y,sw+1,190);
+ }
+})(0);
+// book
+function renderBook(){
+ $("#bookBars").innerHTML=Object.entries(CONT).map(([k,v])=>{let all=C.filter(c=>c[3]===k),got=all.filter(c=>save.collected.includes(c[0])).length;
+  return `<div><b>${v}</b> ${got}/${all.length}${got===all.length?" 🏆制覇！":""}<div class="bar"><i style="width:${got/all.length*100}%"></i></div></div>`}).join("");
+ $("#book").innerHTML=Object.entries(CONT).map(([k,v])=>`<div class="card"><b>${v}</b><div class="grid" style="margin-top:8px">${
+  C.filter(c=>c[3]===k).map(c=>{let got=save.collected.includes(c[0]);
+   return `<div class="cell ${got?"":"lock"}" data-id="${c[0]}">${got?`<canvas width="120" height="80" data-flag="${c[0]}"></canvas>${c[1]}`:`<div class="q">？</div>まだ`}</div>`}).join("")
+ }</div></div>`).join("");
+ document.querySelectorAll("[data-flag]").forEach(cv=>drawFlag(cv.getContext("2d"),byId(cv.dataset.flag),120,80));
+ document.querySelectorAll(".cell").forEach(el=>el.onclick=()=>{let c=byId(el.dataset.id);
+   if(save.collected.includes(c[0]))openCountry(c[0]);else{toast("✈️ 地図から行ってみよう！");beep(300,.1)}});
+}
+// quiz: similar pairs + review
+const PAIRS=[["id","pl"],["nz","au"],["ie","it"],["nl","lu"],["td","ro"],["ro","md"],["sn","ml"],["co","ec"]];
+let quizAns=null,quizLock=false;
+function newQuiz(){
+ quizLock=false;$("#quizMsg").textContent="";
+ let pool,mode=Math.random();
+ const collected=C.filter(c=>save.collected.includes(c[0]));
+ if(mode<0.45){ // similar-looking pair present in data
+   const pairs=[["id","pl"],["nz","au"],["ie","it"],["pe","mx"],["co","es"],["se","no"],["fi","dk"],["gh","et"]];
+   let p=pairs[Math.floor(Math.random()*pairs.length)];
+   quizAns=byId(p[Math.floor(Math.random()*2)]);
+   pool=[byId(p[0]),byId(p[1])];
+   let extra=C[Math.floor(Math.random()*C.length)];if(!pool.includes(extra))pool.push(extra);
+   $("#quizTitle").textContent="にている旗！どこの国？";
+ }else{
+   quizAns=collected.length>=3&&Math.random()<0.7?collected[Math.floor(Math.random()*collected.length)]:C[Math.floor(Math.random()*C.length)];
+   pool=[quizAns];while(pool.length<3){let c=C[Math.floor(Math.random()*C.length)];if(!pool.includes(c))pool.push(c)}
+   $("#quizTitle").textContent="この旗はどこの国？";
+ }
+ pool.sort(()=>Math.random()-.5);
+ drawFlag($("#quizFlag").getContext("2d"),quizAns,300,200);
+ $("#choices").innerHTML=pool.map(c=>`<button class="choice" data-id="${c[0]}">${c[6]} ${c[1]}</button>`).join("");
+ document.querySelectorAll(".choice").forEach(b=>b.onclick=()=>{
+   if(quizLock)return;quizLock=true;
+   if(b.dataset.id===quizAns[0]){b.classList.add("good");save.quiz++;persist();chime();burst(innerWidth/2,300);
+     $("#quizMsg").textContent=`⭕ せいかい！ ${quizAns[1]}の首都は${quizAns[2]}（正解 ${save.quiz}回）`}
+   else{b.classList.add("bad");beep(220,.25,"sawtooth",.08);
+     document.querySelector(`.choice[data-id="${quizAns[0]}"]`).classList.add("good");
+     $("#quizMsg").textContent=`これは ${quizAns[1]} だよ。${quizAns[11][0][1]}`}
+ });
+}
+$("#quizNext").onclick=newQuiz;
+renderProg();drawMap();
+</script></body></html>

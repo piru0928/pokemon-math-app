@@ -130,3 +130,19 @@ a.game-wordmark .skunk-logo span{font-size:inherit;font-weight:900;color:inherit
 a.game-wordmark .skunk-logo .skunk-tag{font-size:.46em;color:#fff8dc}
 a.game-wordmark .skunk-logo .skunk-sub{font-size:.52em;color:#ffe9a8}
 a.game-wordmark .skunk-logo b{font-size:1.18em}
+
+a.kokki-wordmark{--rim:#7ec3e8;--ink:#1d5f8f;--scene:radial-gradient(circle at 88% 16%,#fff8cf 0 8px,transparent 9px),linear-gradient(145deg,#dff4ff,#aee3ff 55%,#8fd3f4)}
+.kokki-logo{position:relative;display:inline-flex;align-items:center;gap:.12em;font:900 clamp(24px,7.2vw,38px)/1.16 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",system-ui,sans-serif;letter-spacing:-.03em;white-space:nowrap;transform:rotate(-2deg)}
+.kokki-logo .kokki-flag{flex:none;width:1.15em;height:.95em;background:linear-gradient(#ff7a9e 0 33%,#fff 33% 66%,#4db2ff 66%);border:.05em solid #1d5f8f;border-radius:.12em .3em .3em .12em;box-shadow:0 .08em .12em #1d5f8f55;transform:rotate(-6deg)}
+.kokki-logo .kokki-name{display:inline-grid;justify-items:start;line-height:1.05}
+.kokki-logo .kokki-lead{color:#ffe066;font-size:.62em;font-weight:900;text-shadow:.04em 0 #b96f12,-.04em 0 #b96f12,0 .04em #b96f12,0 -.04em #b96f12,0 .07em #d96a1e}
+.kokki-logo .kokki-main{color:#ffffff;font-size:1.02em;font-weight:900;text-shadow:.04em 0 #1d5f8f,-.04em 0 #1d5f8f,0 .04em #1d5f8f,0 -.04em #1d5f8f,.03em .03em #1d5f8f,-.03em .03em #1d5f8f,0 .09em #174a70,0 .14em .16em #174a7055}
+a.game-wordmark .kokki-logo{font-size:clamp(28px,8.2vw,40px);font-weight:900}
+a.game-wordmark .kokki-logo span{font-weight:900;white-space:nowrap}
+a.game-wordmark .kokki-logo .kokki-lead{font-size:.62em;color:#ffe066}
+a.game-wordmark .kokki-logo .kokki-main{font-size:1.02em;color:#fff}
+
+a.menu-item.game-wordmark.kokki-wordmark .kokki-logo{font-size:34px}
+a.menu-item.game-wordmark.kokki-wordmark .kokki-logo .kokki-name{font-size:34px}
+a.menu-item.game-wordmark.kokki-wordmark .kokki-logo .kokki-main{font-size:34px;color:#fff}
+a.menu-item.game-wordmark.kokki-wordmark .kokki-logo .kokki-lead{font-size:21px;color:#ffe066}
