@@ -112,6 +112,9 @@ export function setupQuickMenu({room,showTitle,showGame,openRoom}){
     lobby();updateLobby();$('quick-menu').hidden=true;rules.hidden=false
   }
   $('quick-back-list').onclick=lobby
+  const backMenu=$('quick-back-menu')
+  backMenu.addEventListener('pointerdown',event=>event.stopPropagation())
+  backMenu.onclick=()=>{raceInput.reset();lobby()}
   strike.addEventListener('pointerdown',event=>{
     if(event.button===0){event.preventDefault();strikeNow()}
   })

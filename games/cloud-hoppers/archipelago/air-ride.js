@@ -49,12 +49,38 @@ const ITEMS=[]
 for(let i=0;i<14;i++)ITEMS.push({type:'star',s:(i+.5)/14*TRACK_LEN,lat:[-.55,0,.55][i%3],taken:false})
 for(let i=0;i<4;i++)ITEMS.push({type:'boost',s:(i+.22)/4*TRACK_LEN,lat:0,taken:false})
 for(let i=0;i<3;i++)ITEMS.push({type:'ramp',s:(i+.62)/3*TRACK_LEN,lat:[-.4,.4,0][i],taken:false})
-for(let i=0;i<5;i++)ITEMS.push({type:'rock',s:(i+.38)/5*TRACK_LEN,lat:[-.6,.15,.65,-.2,.5][i],taken:false})
+for(let i=0;i<5;i++)ITEMS.push({type:'rock',s:(i+.38)/5*TRACK_LEN,lat:[-.6,.15,.65,-.2,.5][i],baseLat:[-.6,.15,.65,-.2,.5][i],taken:false})
 // 取れるアイテムカプセル（ターボ／バリア／ライバルスロー）
 const CAPSULES=[{kind:'turbo',label:'ターボ！',icon:'⚡',color:'#ffd93d'},
   {kind:'shield',label:'バリア！',icon:'🫧',color:'#8fd8ff'},
   {kind:'slow',label:'ライバル スロー！',icon:'🐌',color:'#c3b2ff'}]
 for(let i=0;i<9;i++)ITEMS.push({type:'capsule',kind:i%3,s:(i+.72)/9*TRACK_LEN,lat:[-.45,.45,0][i%3],taken:false})
+// コピー能力（オリジナル）: 敵キャラに触れるとコピー、短タップで攻撃
+const ABILITIES={
+  fire:{label:'ほのお',icon:'🔥',color:'#ff7a45'},
+  ice:{label:'こおり',icon:'❄️',color:'#8fd8ff'},
+  bolt:{label:'でんき',icon:'⚡',color:'#ffe066'},
+  sword:{label:'けん',icon:'🗡️',color:'#c3f8e0'},
+  bomb:{label:'ボム',icon:'💣',color:'#b8a7e8'},
+}
+const ENEMY_KINDS=Object.keys(ABILITIES)
+const ENEMIES=[]
+for(let i=0;i<10;i++)ENEMIES.push({kind:ENEMY_KINDS[i%5],s:(i+.35)/10*TRACK_LEN,lat:[-.5,.45,0,-.35,.55][i%5],taken:0})
+// マシン（性能差）: top=最高速, accel=加速, handling=曲がりやすさ, glide=滑空性能
+const MACHINES=[
+  {id:'star',name:'ほしマシン',icon:'⭐',color:'#ffd93d',top:1,accel:1,handling:1,glide:1,desc:'バランス型'},
+  {id:'rocket',name:'ロケット号',icon:'🚀',color:'#ff8fa3',top:1.14,accel:.8,handling:.68,glide:.8,desc:'速いが曲がりにくい'},
+  {id:'wing',name:'つばさ号',icon:'🪽',color:'#8fd8ff',top:.94,accel:.95,handling:1.05,glide:1.65,desc:'滑空が得意'},
+  {id:'dash',name:'ダッシュ号',icon:'💨',color:'#7fd08a',top:.97,accel:1.55,handling:1.25,glide:.9,desc:'加速と小回り'},
+]
+// コース上の乗り換えパッド（乗るとそのマシンに変わる）
+const PADS=[]
+for(let i=0;i<4;i++)PADS.push({machine:i,s:(i+.55)/4*TRACK_LEN,lat:[.6,-.6,.55,-.55][i]})
+// 空中リング（滑空でくぐるとブースト）
+const RINGS=[]
+for(let i=0;i<3;i++)RINGS.push({s:(i+.68)/3*TRACK_LEN,lat:[-.3,.3,0][i],y:150})
+// 近道レーン（虹色の橋。外側を走ると速く進めるが細い）
+const SHORTCUT={from:.30,to:.42,lat:.78}
 const DECOR=[]
 for(let i=0;i<46;i++)DECOR.push({s:i/46*TRACK_LEN+40,lat:(i%2?1:-1)*(1.38+(i%3)*.22),kind:i%5===4?'flower':'tree',seed:i*1.7})
 // ---- 音（オリジナル作曲・Web Audio生成） ----
@@ -84,6 +110,15 @@ const AudioFX={
     else if(name==='item'){[1046,1318,1568,2093].forEach((f,i)=>this.tone(f,t+i*.06,.3,.11,'sine'))}
     else if(name==='shield'){this.tone(660,t,.4,.1,'sine',440);this.tone(990,t+.08,.4,.07,'sine',330)}
     else if(name==='slow'){this.tone(880,t,.55,.1,'triangle',-520)}
+    else if(name==='charge'){this.tone(520,t,.3,.07,'sine',380)}
+    else if(name==='copy'){[784,1046,1318,1760].forEach((f,i)=>this.tone(f,t+i*.05,.25,.1,'sine'))}
+    else if(name==='fire'){this.noise(t,.35,.2,700)}
+    else if(name==='ice'){this.tone(1568,t,.3,.1,'sine',-700)}
+    else if(name==='bolt'){this.noise(t,.18,.22,3200,'highpass');this.tone(1175,t,.2,.09,'square',-500)}
+    else if(name==='sword'){this.noise(t,.16,.18,2400,'bandpass')}
+    else if(name==='bomb'){this.noise(t,.45,.32,220,'lowpass');this.tone(90,t,.4,.25,'sine',-40)}
+    else if(name==='swap'){[659,880,1175].forEach((f,i)=>this.tone(f,t+i*.06,.25,.1))}
+    else if(name==='ring'){[1318,1760,2093].forEach((f,i)=>this.tone(f,t+i*.05,.3,.1,'sine'))}
     else if(name==='goal'){[523,659,784,1046,784,1046,1318].forEach((f,i)=>this.tone(f,t+i*.13,.45,.14))}},
   startBgm(){this.ensure();if(!this.ctx||this.bgmTimer)return;this.step=0;this.nextT=this.ctx.currentTime+.06
     const mel=[659,784,880,784,1046,880,784,659,587,659,784,659,880,784,659,0,
@@ -108,37 +143,203 @@ const AudioFX={
   toggleMute(){this.muted=!this.muted;if(this.master)this.master.gain.value=this.muted?0:.9;return this.muted}
 }
 
-const RIVALS=[
-  {name:'ちゃちゃ',color:'#eab17e',wing:'#ffe4b7',mark:'岩',machine:'#ffb347',skill:.895},
-  {name:'うさこ',color:'#f6e8f2',wing:'#ffd9ec',mark:'羽',machine:'#ff8fb5',skill:.935},
-  {name:'たぬきち',color:'#b08a68',wing:'#e8d3ae',mark:'岩',machine:'#7fd08a',skill:.87},
-  {name:'みけ',color:'#91c9fa',wing:'#d9ebff',mark:'波',machine:'#7fc4e8',skill:.885},
-  {name:'かえるん',color:'#72d9bb',wing:'#c3f8e0',mark:'葉',machine:'#ffe066',skill:.885},
+const CHARACTERS=[
+  {name:'ポポ',color:'#f781aa',wing:'#ffb4cc',mark:'羽',skill:.9},
+  {name:'ちゃちゃ',color:'#eab17e',wing:'#ffe4b7',mark:'岩',skill:.895},
+  {name:'うさこ',color:'#f6e8f2',wing:'#ffd9ec',mark:'羽',skill:.935},
+  {name:'たぬきち',color:'#b08a68',wing:'#e8d3ae',mark:'岩',skill:.87},
+  {name:'みけ',color:'#91c9fa',wing:'#d9ebff',mark:'波',skill:.885},
+  {name:'かえるん',color:'#72d9bb',wing:'#c3f8e0',mark:'葉',skill:.885},
 ]
 
 export function setupAirRide(){
   const panel=$('air-race'),canvas=$('air-canvas'),ctx=canvas.getContext('2d')
-  const hud=$('air-hud'),notice=$('air-notice'),result=$('air-result')
-  let raf=0,last=0,state=null,steerDrag=0,dragging=false,boostHeld=false,keys={}
+  const hud=$('air-hud'),notice=$('air-notice'),result=$('air-result'),setup=$('air-setup')
+  let raf=0,last=0,state=null,keys={}
+  let humans=1
+  const chosenMachines=[0,1,2,3] // 人間ごとの選択マシン
+  const pointers=new Map() // pointerId -> {human,startX,startY,t0,moved}
+  const inputs=[0,1,2,3].map(()=>({steer:0,charging:false}))
   const bestKey='soyopopo-air-best'
 
-  function newState(){
-    ITEMS.forEach(it=>it.taken=false)
-    return{phase:'count',count:3.999,pos:0,lat:0,speed:0,lap:1,time:0,boost:.45,boosting:0,
-      air:0,airV:0,spin:0,stars:0,shield:0,slow:0,particles:[],finished:false,finishTime:0,steer:0,camAng:null,
-      rivals:RIVALS.map((r,i)=>({...r,dist:70+i*55,lat:[-.55,.5,-.15,.65,-.7][i],phase:i*1.3,finished:0}))}
+  function makeRacer(i){
+    const ch=CHARACTERS[i],human=i<humans
+    return{...ch,index:i,human:human?i:-1,machineIdx:human?chosenMachines[i]:i%4,
+      pos:-(i%3)*46,lat:[-.5,0,.5,-.25,.25,-.65][i],speed:0,lap:1,boost:.45,charge:0,charging:false,
+      boosting:0,air:0,airV:0,glideTime:0,spin:0,stars:0,shield:0,slow:0,ability:null,abilityCd:0,
+      finished:0,steer:0,camAng:null,phase:i*1.3,padCd:0,ringCd:0}
   }
-  function rankOf(st){return 1+st.rivals.filter(r=>r.finished||r.dist>st.pos).length}
+  function newState(){
+    ITEMS.forEach(it=>it.taken=false);ENEMIES.forEach(e=>e.taken=0)
+    return{phase:'count',count:3.999,time:0,particles:[],projectiles:[],
+      racers:CHARACTERS.map((_,i)=>makeRacer(i))}
+  }
+  function rankOf(st,r){return 1+st.racers.filter(o=>o!==r&&(o.finished||o.pos>r.pos)).length}
   function showNotice(text,ms=1400){notice.textContent=text;notice.hidden=false
     clearTimeout(showNotice.t);showNotice.t=setTimeout(()=>notice.hidden=true,ms)}
+  function burst(x,z,y,color,n=14){for(let k=0;k<n;k++)state.particles.push({x,z,y,
+    vx:(Math.random()-.5)*180,vz:(Math.random()-.5)*180,vy:60+Math.random()*140,
+    life:.55+Math.random()*.3,color})}
+  function openSetup(){
+    $('quick-menu').hidden=true;$('quick-match').hidden=true;panel.hidden=false
+    result.hidden=true;setup.hidden=false;state=null
+    pauseMusic();renderSetup()
+  }
+  function renderSetup(){
+    const row=$('air-humans');row.innerHTML=''
+    for(let n=1;n<=4;n++){const b=document.createElement('button');b.type='button'
+      b.textContent=n+'人';b.className=n===humans?'sel':'';b.onclick=()=>{humans=n;renderSetup()};row.append(b)}
+    const box=$('air-machines');box.innerHTML=''
+    for(let i=0;i<humans;i++){const m=MACHINES[chosenMachines[i]]
+      const b=document.createElement('button');b.type='button';b.className='air-machine-card'
+      b.innerHTML=`<strong>${i+1}P ${CHARACTERS[i].name}</strong><span>${m.icon} ${m.name}</span><small>${m.desc}</small>`
+      b.onclick=()=>{chosenMachines[i]=(chosenMachines[i]+1)%MACHINES.length;renderSetup()}
+      box.append(b)}
+  }
   function start(){
-    $('quick-menu').hidden=true;$('quick-match').hidden=true;panel.hidden=false;result.hidden=true
+    setup.hidden=true;result.hidden=true;panel.hidden=false
+    $('quick-menu').hidden=true;$('quick-match').hidden=true
     state=newState();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame)
     pauseMusic();AudioFX.ensure();AudioFX.startBgm();showNotice('3',800);AudioFX.beep(false)
+    $('air-boost').style.display=humans===1?'':'none'
+    notice.style.fontSize=humans>1?'0.95rem':''
+    hud.style.display=humans===1?'':'none'
   }
-  function leave(){cancelAnimationFrame(raf);state=null;panel.hidden=true
+  function leave(){cancelAnimationFrame(raf);state=null;panel.hidden=true;setup.hidden=true
     $('quick-menu').hidden=false;AudioFX.stopBgm();playMiniMusic('menu')}
 
+  function attack(r){
+    if(!r.ability||r.abilityCd>0||r.spin>0)return
+    r.abilityCd=1.1
+    const kind=r.ability
+    if(r.human===0||humans===1)AudioFX.se(kind)
+    if(kind==='sword'){ // 近くの相手をなぎ払う
+      for(const o of state.racers){if(o!==r&&Math.abs(o.pos-r.pos)<130&&Math.abs(o.lat-r.lat)<.8)hitRacer(o,r)}
+      const c=at(r.pos+40,r.lat,40);burst(c.x,c.z,40,ABILITIES.sword.color,16)
+    }else if(kind==='bomb'){
+      state.projectiles.push({owner:r,kind,pos:r.pos+60,lat:r.lat,speed:r.speed+260,life:1.6,arc:1})
+    }else{
+      state.projectiles.push({owner:r,kind,pos:r.pos+70,lat:r.lat,speed:r.speed+520,life:1.4,arc:0})
+    }
+    if(r.human===0)showNotice(ABILITIES[kind].icon+' '+ABILITIES[kind].label+'こうげき！',700)
+  }
+  function hitRacer(o,by){
+    if(o.finished||o.spin>0)return
+    if(o.shield>0){if(o.human===0)showNotice('バリアで まもった！',800);return}
+    o.spin=1.15;o.speed*=.32;o.ability=null
+    const c=at(o.pos,o.lat,36);burst(c.x,c.z,36,'#ffe9a8',16)
+    if(o.human===0){AudioFX.se('crash');showNotice('いたっ！ 能力を うしなった',900)}
+    else if(by&&by.human===0)showNotice('あたった！',700)
+  }
+  function releaseCharge(r){
+    if(r.charge>.12){r.boosting=Math.max(r.boosting,.35+r.charge*1.25)
+      if(r.human===0)AudioFX.se('boost')}
+    r.charge=0;r.charging=false
+  }
+
+  function updateRacer(st,r,dt){
+    const m=MACHINES[r.machineIdx]
+    r.shield=Math.max(0,r.shield-dt);r.slow=Math.max(0,r.slow-dt)
+    r.abilityCd=Math.max(0,r.abilityCd-dt);r.padCd=Math.max(0,r.padCd-dt);r.ringCd=Math.max(0,r.ringCd-dt)
+    const here=at(r.pos,r.lat)
+    let steer=0,charging=false
+    if(r.human>=0){
+      const inp=inputs[r.human]
+      steer=inp.steer;charging=inp.charging
+      if(r.human===0)steer+=(keys.ArrowLeft?-1:0)+(keys.ArrowRight?1:0)
+      if(r.human===1)steer+=(keys.KeyA?-1:0)+(keys.KeyD?1:0)
+      if(r.human===0&&keys.Space)charging=true
+      if(r.human===1&&keys.KeyS)charging=true
+    }else{
+      // CPU: ライン取り＋たまにチャージ／能力攻撃
+      const targetLat=clamp(Math.sin(r.pos/700+r.phase)*.6,-.75,.75)
+      steer=clamp((targetLat-r.lat)*1.6,-1,1)
+      charging=(Math.sin(st.time*.5+r.phase*3)>.86)
+      if(r.ability&&r.abilityCd<=0&&Math.random()<dt*.25)attack(r)
+    }
+    steer=clamp(steer,-1,1);r.steer=steer
+    const speedRatio=r.speed/MAX_SPEED
+    const airborne=r.air>0
+    r.lat+=steer*dt*1.35*m.handling*Math.max(.3,speedRatio)*(airborne?.8:1)
+    if(!airborne)r.lat-=here.curve*speedRatio*dt*.5
+    r.lat=clamp(r.lat,-1.35,1.35)
+    // チャージブースト：押さえている間は減速して溜める、離すと発射
+    if(charging&&!r.charging&&r.human===0)AudioFX.se('charge')
+    if(charging&&r.spin<=0){r.charging=true;r.charge=clamp(r.charge+dt*.85,0,1)}
+    else if(r.charging)releaseCharge(r)
+    const drifting=Math.abs(steer)>.75&&speedRatio>.55&&!airborne
+    if(drifting)r.boost=clamp(r.boost+dt*.16,0,1)
+    r.boosting=Math.max(0,r.boosting-dt)
+    const lapFrac=(((r.pos%TRACK_LEN)+TRACK_LEN)%TRACK_LEN)/TRACK_LEN
+    const inShortcut=lapFrac>SHORTCUT.from&&lapFrac<SHORTCUT.to&&r.lat>SHORTCUT.lat&&!airborne
+    const offroad=Math.abs(r.lat)>1.02&&!airborne&&!inShortcut
+    let target=MAX_SPEED*m.top*(offroad?.45:1)*(r.boosting>0?1.32:1)*(inShortcut?1.22:1)
+    if(r.human<0){const lead=Math.max(...st.racers.map(o=>o.pos))
+      target*=r.skill*clamp(1-(lead-r.pos)/9000,.93,1.08)*(.97+.05*Math.sin(st.time*.7+r.phase))}
+    if(r.slow>0)target*=.52
+    if(r.charging)target*=.55 // 溜め中は減速
+    if(r.spin>0){r.spin-=dt;target=MAX_SPEED*.18}
+    r.speed+=clamp(target-r.speed,-900*dt,430*m.accel*dt)
+    r.pos+=r.speed*dt
+    // 滑空：ジャンプ台から飛び、ゆっくり落ちながら進む
+    if(r.air>0||r.airV>0){
+      r.glideTime+=dt
+      r.air+=r.airV*dt
+      r.airV-=(r.airV>0?1500:1500/Math.max(.6,m.glide))*dt // 落下は滑空性能で緩やかに
+      if(r.airV<-190*m.glide)r.airV=-190*m.glide // 終端落下速度
+      if(r.air<=0){r.air=0;r.airV=0
+        if(r.glideTime>1.1){r.boosting=Math.max(r.boosting,.7) // 長く滑空して着地でブースト
+          if(r.human===0){AudioFX.se('boost');showNotice('ナイス滑空！ 着地ブースト',800)}}
+        r.glideTime=0}
+    }
+    // アイテム・敵・パッド判定
+    const lapPos=((r.pos%TRACK_LEN)+TRACK_LEN)%TRACK_LEN
+    const near=(s,lat,dsMax,latMax)=>{let ds=Math.abs(lapPos-s);ds=Math.min(ds,TRACK_LEN-ds)
+      return ds<dsMax&&Math.abs(r.lat-lat)<latMax}
+    if(r.air<90)for(const e of ENEMIES){
+      if(e.taken>0||!near(e.s,e.lat,58,.5))continue
+      e.taken=6;r.ability=e.kind
+      const c=at(e.s,e.lat,36);burst(c.x,c.z,36,ABILITIES[e.kind].color,16)
+      if(r.human===0){AudioFX.se('copy');showNotice(ABILITIES[e.kind].icon+' '+ABILITIES[e.kind].label+'を コピー！',1000)}
+    }
+    if(r.air<=26&&r.padCd<=0)for(const pad of PADS){
+      if(!near(pad.s,pad.lat,44,.5)||r.machineIdx===pad.machine)continue
+      r.machineIdx=pad.machine;r.padCd=2
+      if(r.human===0){AudioFX.se('swap');showNotice(MACHINES[pad.machine].icon+' '+MACHINES[pad.machine].name+'に のりかえ！',1000)}
+    }
+    if(r.air>60&&r.ringCd<=0)for(const ring of RINGS){
+      if(!near(ring.s,ring.lat,46,.55)||Math.abs(r.air-ring.y)>95)continue
+      r.ringCd=2;r.boosting=Math.max(r.boosting,1.1)
+      const c=at(ring.s,ring.lat,ring.y);burst(c.x,c.z,ring.y,'#ffe9a8',18)
+      if(r.human===0){AudioFX.se('ring');showNotice('リングを くぐった！ ブースト',900)}
+    }
+    for(const it of ITEMS){if(it.taken||r.air>26)continue
+      if(!near(it.s,it.lat,50,.45))continue
+      if(it.type==='star'){it.taken=true;r.stars++;r.boost=clamp(r.boost+.22,0,1)
+        if(r.human===0){AudioFX.se('star');showNotice('★ ブーストチャージ！',700)}}
+      else if(it.type==='boost'){r.boosting=Math.max(r.boosting,.9)
+        if(r.human===0){AudioFX.se('boost');showNotice('ブースト！',700)}}
+      else if(it.type==='ramp'&&r.air<=0){r.airV=560*m.glide**.5;r.air=1;r.glideTime=0
+        if(r.human===0){AudioFX.se('jump');showNotice('ジャンプ！ 滑空しよう',800)}}
+      else if(it.type==='capsule'){it.taken=true;const cap=CAPSULES[it.kind]
+        if(cap.kind==='turbo'){r.boost=1;r.boosting=Math.max(r.boosting,1.6)}
+        else if(cap.kind==='shield')r.shield=7
+        else for(const o of st.racers)if(o!==r)o.slow=3.2
+        if(r.human===0){AudioFX.se(cap.kind==='turbo'?'item':cap.kind);showNotice(cap.icon+' '+cap.label,1000)}
+        const c=at(it.s,it.lat,30);burst(c.x,c.z,30,cap.color)}
+      else if(it.type==='rock'&&r.spin<=0){
+        if(r.shield>0){if(r.human===0){AudioFX.se('shield');showNotice('バリアで はねかえした！',800)}}
+        else{r.spin=1.1;r.speed*=.35;r.ability=null
+          if(r.human===0){AudioFX.se('crash');showNotice('いたっ！ 岩にぶつかった',900)}}}
+    }
+    const lapNow=Math.floor(r.pos/TRACK_LEN)+1
+    if(lapNow>r.lap&&lapNow<=LAPS){r.lap=lapNow
+      if(r.human===0){AudioFX.se('lap');showNotice('ラストラップ！',1200)
+        ITEMS.forEach(it=>{if(it.type==='star'||it.type==='capsule')it.taken=false})}}
+    if(r.pos>=TRACK_LEN*LAPS&&!r.finished){r.finished=st.time
+      if(r.human===0||st.racers.filter(o=>o.human>=0).every(o=>o.finished)){
+        st.phase='goal';AudioFX.se('goal');showResult()}}
+  }
   function update(dt){
     const st=state;if(!st)return
     if(st.phase==='count'){const prev=Math.ceil(st.count);st.count-=dt;const now=Math.ceil(st.count)
@@ -146,78 +347,49 @@ export function setupAirRide(){
       if(st.count<=0){st.phase='race';showNotice('GO!',900);AudioFX.beep(true)}
       return}
     if(st.phase!=='race')return
-    st.time+=dt;st.shield=Math.max(0,st.shield-dt);st.slow=Math.max(0,st.slow-dt)
+    st.time+=dt
     st.particles=st.particles.filter(pt=>(pt.life-=dt)>0)
-    const here=at(st.pos,st.lat)
-    let steer=steerDrag+(keys.ArrowLeft?-1:0)+(keys.ArrowRight?1:0)
-    steer=clamp(steer,-1,1);st.steer=steer
-    const speedRatio=st.speed/MAX_SPEED
-    st.lat+=steer*dt*1.35*Math.max(.3,speedRatio)
-    st.lat-=here.curve*speedRatio*dt*.5 // カーブの遠心力で外へ
-    st.lat=clamp(st.lat,-1.35,1.35)
-    const drifting=Math.abs(steer)>.75&&speedRatio>.55&&st.air<=0
-    if(drifting)st.boost=clamp(st.boost+dt*.16,0,1)
-    if(boostHeld&&st.boost>0&&st.spin<=0){st.boosting=.25;st.boost=clamp(st.boost-dt*.42,0,1)}
-    else st.boosting=Math.max(0,st.boosting-dt)
-    const offroad=Math.abs(st.lat)>1.02&&st.air<=0
-    let target=MAX_SPEED*(offroad?.45:1)*(st.boosting>0?1.3:1)
-    if(st.spin>0){st.spin-=dt;target=MAX_SPEED*.18}
-    st.speed+=clamp(target-st.speed,-900*dt,430*dt)
-    st.pos+=st.speed*dt
-    if(st.air>0||st.airV>0){st.air+=st.airV*dt;st.airV-=1500*dt;if(st.air<=0){st.air=0;st.airV=0}}
-    // アイテム判定
-    const lapPos=((st.pos%TRACK_LEN)+TRACK_LEN)%TRACK_LEN
-    for(const it of ITEMS){if(it.taken||st.air>26)continue
-      let ds=Math.abs(lapPos-it.s);ds=Math.min(ds,TRACK_LEN-ds)
-      if(ds<34&&Math.abs(st.lat-it.lat)<.42){
-        if(it.type==='star'){it.taken=true;st.stars++;st.boost=clamp(st.boost+.22,0,1);AudioFX.se('star');showNotice('★ ブーストチャージ！',700)}
-        else if(it.type==='boost'){st.boosting=Math.max(st.boosting,.9);AudioFX.se('boost');showNotice('ブースト！',700)}
-        else if(it.type==='ramp'&&st.air<=0){st.airV=430;st.air=1;AudioFX.se('jump');showNotice('ジャンプ！',700)}
-        else if(it.type==='capsule'){it.taken=true;const cap=CAPSULES[it.kind]
-          if(cap.kind==='turbo'){st.boost=1;st.boosting=Math.max(st.boosting,1.6)}
-          else if(cap.kind==='shield')st.shield=7
-          else st.slow=3.2
-          AudioFX.se(cap.kind==='turbo'?'item':cap.kind);showNotice(cap.icon+' '+cap.label,1000)
-          const c=at(it.s,it.lat,30)
-          for(let k=0;k<14;k++)st.particles.push({x:c.x,z:c.z,y:30,vx:(Math.random()-.5)*160,
-            vz:(Math.random()-.5)*160,vy:60+Math.random()*130,life:.55+Math.random()*.3,color:cap.color})}
-        else if(it.type==='rock'&&st.spin<=0){
-          if(st.shield>0){AudioFX.se('shield');showNotice('バリアで はねかえした！',800)}
-          else{st.spin=1.1;st.speed*=.35;AudioFX.se('crash');showNotice('いたっ！ 岩にぶつかった',900)}}
-      }}
-    const lapNow=Math.floor(st.pos/TRACK_LEN)+1
-    if(lapNow>st.lap&&lapNow<=LAPS){st.lap=lapNow;AudioFX.se('lap');showNotice('ラストラップ！',1200)
-      ITEMS.forEach(it=>{if(it.type==='star'||it.type==='capsule')it.taken=false})}
-    for(const r of st.rivals){if(r.finished)continue
-      const gap=r.dist-st.pos
-      const rubber=clamp(1-gap/9000,.93,1.08)
-      r.dist+=MAX_SPEED*r.skill*rubber*(st.slow>0?.52:1)*dt*(0.97+0.05*Math.sin(st.time*.7+r.phase))
-      r.lat=clamp(Math.sin(r.dist/700+r.phase)*.6,-.75,.75)
-      if(r.dist>=TRACK_LEN*LAPS)r.finished=st.time}
-    if(st.pos>=TRACK_LEN*LAPS&&!st.finished){st.finished=true;st.finishTime=st.time;st.phase='goal'
-      AudioFX.se('goal');showResult()}
-    AudioFX.setEngine(clamp(st.speed/MAX_SPEED,0,1.3)/1.3,true)
+    for(const e of ENEMIES)e.taken=Math.max(0,e.taken-dt)
+    // 動く岩ギミック
+    for(const it of ITEMS)if(it.type==='rock')it.lat=it.baseLat+Math.sin(st.time*.9+it.s*.01)*.38
+    for(const r of st.racers)if(!r.finished)updateRacer(st,r,dt)
+    // 能力の弾
+    st.projectiles=st.projectiles.filter(pr=>{
+      pr.life-=dt;pr.pos+=pr.speed*dt
+      if(pr.arc)pr.speed-=60*dt
+      for(const o of st.racers){if(o===pr.owner||o.finished)continue
+        if(Math.abs(o.pos-pr.pos)<42&&Math.abs(o.lat-pr.lat)<.5&&o.air<80){
+          hitRacer(o,pr.owner)
+          if(pr.kind==='bomb'){const c=at(pr.pos,pr.lat,36);burst(c.x,c.z,36,ABILITIES.bomb.color,22)
+            if(pr.owner.human===0)AudioFX.se('bomb')}
+          return false}}
+      return pr.life>0})
+    const p1=st.racers[0]
+    AudioFX.setEngine(clamp(p1.speed/MAX_SPEED,0,1.3)/1.3,true)
   }
 
   function showResult(){
-    const st=state,rank=rankOf(st)
-    const best=Number(localStorage.getItem(bestKey)||0)
-    if(!best||st.finishTime<best)localStorage.setItem(bestKey,String(st.finishTime))
-    const rows=[{name:'ポポ（あなた）',time:st.finishTime,you:true},
-      ...st.rivals.map(r=>({name:r.name,time:r.finished||st.finishTime+Math.max(1,(TRACK_LEN*LAPS-r.dist)/MAX_SPEED)}))]
+    const st=state
+    const p1=st.racers[0],rank=rankOf(st,p1)
+    if(humans===1&&p1.finished){
+      const best=Number(localStorage.getItem(bestKey)||0)
+      if(!best||p1.finished<best)localStorage.setItem(bestKey,String(p1.finished))
+      const card=$('air-best');if(card)card.textContent='ベスト '+Math.min(best||1e9,p1.finished).toFixed(1)+'秒'
+    }
+    const rows=st.racers.map(r=>({name:r.name+(r.human>=0?'（'+(r.human+1)+'P）':''),you:r.human>=0,
+      time:r.finished||st.time+Math.max(1,(TRACK_LEN*LAPS-r.pos)/MAX_SPEED)}))
       .sort((a,b)=>a.time-b.time)
     result.innerHTML=`<h2>${rank===1?'🏆 ゆうしょう！':rank+'位で ゴール！'}</h2>
-      <p>タイム ${st.finishTime.toFixed(1)}秒 · ★${st.stars}こ</p>
+      <p>タイム ${p1.finished?p1.finished.toFixed(1):'-'}秒 · ★${p1.stars}こ</p>
       <ol>${rows.map((r,i)=>`<li class="${r.you?'you':''}">${i+1}位 ${r.name} <span>${r.time.toFixed(1)}秒</span></li>`).join('')}</ol>
       <div class="quick-actions"><button id="air-retry" type="button" class="primary">もういちど</button>
       <button id="air-back2" type="button">ミニゲームえらびへ</button></div>`
     result.hidden=false
-    $('air-retry').onclick=start;$('air-back2').onclick=leave
-    const card=$('air-best');if(card)card.textContent='ベスト '+Math.min(best||1e9,st.finishTime).toFixed(1)+'秒'
+    $('air-retry').onclick=openSetup;$('air-back2').onclick=leave
   }
 
   // ---- 描画：本編 view.js と同じ投影式 ----
-  let W=0,H=0,camX=0,camZ=0,viewCos=1,viewSin=0,projScale=1,camAng=0
+  let W=0,H=0,OX=0,OY=0,camX=0,camZ=0,viewCos=1,viewSin=0,projScale=1,camAng=0
   const PITCH=.46
   function project(x,z,y=0){
     const dx=x-camX,dz=z-camZ
@@ -225,7 +397,7 @@ export function setupAirRide(){
     const horizontal=dx*viewCos-dz*viewSin
     const size=Math.min(1.85,900/Math.max(490,900+depth))
     const unit=projScale*size
-    return{x:W*.5+horizontal*unit,y:H*.70-(depth*PITCH+y)*unit,s:unit,depth}
+    return{x:OX+W*.5+horizontal*unit,y:OY+H*.70-(depth*PITCH+y)*unit,s:unit,depth}
   }
   function poly(pts,color,stroke){
     ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath()
@@ -252,7 +424,7 @@ export function setupAirRide(){
     oval(f.x,f.y,w,w*PITCH,'rgba(16,34,48,'+(.28-spread*.17)+')')
     oval(f.x,f.y,w*.68,w*.68*PITCH,'rgba(22,37,49,'+(.23-spread*.19)+')')
   }
-  function drawMachine(pos,lat,y,hero,machine,name,tilt,bob,boosting,shield,time){
+  function drawMachine(pos,lat,y,hero,machine,name,tilt,bob,boosting,shield,time,ability=null,charge=0){
     const c=at(pos,lat,0)
     const base=project(c.x,c.z,0)
     if(base.depth<-340||base.depth>2800)return
@@ -288,6 +460,14 @@ export function setupAirRide(){
       ctx.fillStyle='rgba(160,225,255,.16)'
       ctx.beginPath();ctx.ellipse(q.x,q.y,44*u,50*u,0,0,TAU);ctx.fill();ctx.stroke()
       oval(q.x-16*u,q.y-26*u,10*u,6*u,'rgba(255,255,255,.55)')}
+    if(charge>0){const q=project(c.x,c.z,cy+52) // チャージゲージ
+      ctx.fillStyle='rgba(16,48,66,.55)';ctx.beginPath();ctx.roundRect(q.x-26*u,q.y,52*u,7*u,4*u);ctx.fill()
+      ctx.fillStyle=charge>=1?'#ffe565':'#59c2ff';ctx.beginPath()
+      ctx.roundRect(q.x-26*u,q.y,52*u*charge,7*u,4*u);ctx.fill()}
+    if(ability){const q=project(c.x,c.z,cy+118) // コピー能力アイコン
+      oval(q.x,q.y,13*u,13*u,'rgba(255,255,255,.92)')
+      ctx.font=Math.max(11,16*u)+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle'
+      ctx.fillText(ABILITIES[ability].icon,q.x,q.y+1);ctx.textBaseline='alphabetic'}
     if(name&&u>.3){ctx.font='800 '+Math.max(10,14*u)+'px system-ui';ctx.textAlign='center'
       ctx.lineJoin='round';ctx.lineWidth=3.4;ctx.strokeStyle='#223e48'
       const ny=project(c.x,c.z,cy+96).y
@@ -297,6 +477,7 @@ export function setupAirRide(){
     const c=at(d.s,d.lat,0),base=project(c.x,c.z,0)
     if(base.depth<-200||base.depth>2600)return
     const u=base.s
+    if(!Number.isFinite(base.x+base.y+u))return
     if(d.kind==='flower'){ // 本編 ground() の花と同じ描き方
       for(let i=0;i<4;i++){const px=base.x+Math.cos(d.seed+i*1.7)*20*u,py=base.y+Math.sin(d.seed+i*1.7)*8*u
         oval(px,py,4*u,4*u*PITCH,'rgba(20,50,40,.22)')
@@ -377,6 +558,42 @@ export function setupAirRide(){
       oval(p.x-rw*.3,y-7*s2,1.8*s2,2.6*s2,'#ffffff')
     }
   }
+  function drawEnemy(e,time){
+    const c=at(e.s,e.lat,0),base=project(c.x,c.z,0)
+    if(base.depth<-160||base.depth>2500)return
+    const u=base.s,ab=ABILITIES[e.kind],bob=Math.abs(Math.sin(time*5+e.s)) *10
+    contactShadow(c.x,c.z,16+bob,14)
+    const p=project(c.x,c.z,26+bob),R=19*u
+    const grad=ctx.createRadialGradient(p.x-R*.35,p.y-R*.4,1,p.x,p.y,R*1.15)
+    grad.addColorStop(0,'#ffffff');grad.addColorStop(.4,ab.color);grad.addColorStop(1,shade(ab.color,.65))
+    ctx.fillStyle=grad;ctx.strokeStyle=shade(ab.color,.5);ctx.lineWidth=Math.max(1,1.8*u)
+    ctx.beginPath();ctx.arc(p.x,p.y,R,0,TAU);ctx.fill();ctx.stroke()
+    // 目と口（まるまる妖精）
+    oval(p.x-6*u,p.y-3*u,2.6*u,3.6*u,'#223e48');oval(p.x+6*u,p.y-3*u,2.6*u,3.6*u,'#223e48')
+    oval(p.x-11*u,p.y+4*u,3.4*u,2.2*u,'rgba(255,150,170,.75)');oval(p.x+11*u,p.y+4*u,3.4*u,2.2*u,'rgba(255,150,170,.75)')
+    ctx.strokeStyle='#223e48';ctx.lineWidth=Math.max(1,1.6*u);ctx.lineCap='round'
+    ctx.beginPath();ctx.arc(p.x,p.y+3*u,4.5*u,.15*Math.PI,.85*Math.PI);ctx.stroke()
+    ctx.font=Math.max(11,16*u)+'px system-ui';ctx.textAlign='center'
+    ctx.fillText(ab.icon,p.x,p.y-R-4*u)
+  }
+  function drawPad(pad,time){
+    const m=MACHINES[pad.machine]
+    groundQuad(pad.s-30,pad.s+30,pad.lat-.42,pad.lat+.42,'rgba(255,255,255,.85)',2.2)
+    groundQuad(pad.s-24,pad.s+24,pad.lat-.34,pad.lat+.34,m.color,2.6)
+    const c=at(pad.s,pad.lat,0),q=project(c.x,c.z,34+Math.sin(time*3.4+pad.s)*4)
+    if(q.depth<-160||q.depth>2500)return
+    ctx.font=Math.max(13,22*q.s)+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle'
+    ctx.fillText(m.icon,q.x,q.y);ctx.textBaseline='alphabetic'
+  }
+  function drawRing(ring,time){
+    const c=at(ring.s,ring.lat,ring.y),q=project(c.x,c.z,ring.y)
+    if(q.depth<-160||q.depth>2600)return
+    const R=52*q.s*(1+Math.sin(time*3+ring.s)*.04)
+    ctx.strokeStyle='rgba(255,217,61,.95)';ctx.lineWidth=Math.max(2,7*q.s)
+    ctx.beginPath();ctx.ellipse(q.x,q.y,R,R*.92,0,0,TAU);ctx.stroke()
+    ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=Math.max(1,2.4*q.s)
+    ctx.beginPath();ctx.ellipse(q.x,q.y,R*.88,R*.8,0,0,TAU);ctx.stroke()
+  }
   function drawArch(){
     // スタート／ゴール：本編の扉アーチ風
     for(const side of[-1.1,1.1]){const c=at(0,side,0)
@@ -391,7 +608,7 @@ export function setupAirRide(){
       ctx.fillStyle='#e85d75';ctx.fillText('GOAL',mp.x,mp.y+8*mp.s)}
   }
   function drawMinimap(st){
-    const mw=Math.min(W*.24,190),mh=mw*.92,x0=W-mw-14,y0=H*.085
+    const mw=humans>1?Math.min(W*.34,120):Math.min(W*.24,190),mh=mw*.92,x0=OX+W-mw-10,y0=OY+(humans>1?112:H*.085)
     ctx.save()
     ctx.fillStyle='rgba(16,48,66,.42)'
     ctx.beginPath();ctx.roundRect(x0-6,y0-6,mw+12,mh+12,12);ctx.fill()
@@ -403,52 +620,51 @@ export function setupAirRide(){
     const dot=(pos,color,r)=>{const c=at(pos,0,0)
       ctx.fillStyle=color;ctx.strokeStyle='#17394d';ctx.lineWidth=1.4
       ctx.beginPath();ctx.arc(x0+(c.x+1150)/2300*mw,y0+(c.z+1250)/2500*mh,r,0,TAU);ctx.fill();ctx.stroke()}
-    st.rivals.forEach(r=>dot(r.dist,r.machine,3.4))
-    dot(st.pos,'#ffffff',5)
+    st.racers.forEach(r=>dot(r.pos,r.human>=0?'#ffffff':MACHINES[r.machineIdx].color,r.human>=0?5:3.4))
     ctx.restore()
   }
-  function draw(){
-    const st=state;if(!st)return
-    W=canvas.width;H=canvas.height;if(!W)return
+  function drawView(st,viewer,vp){
+    OX=vp.x;OY=vp.y;W=vp.w;H=vp.h
+    ctx.save();ctx.beginPath();ctx.rect(OX,OY,W,H);ctx.clip()
     const time=performance.now()/1000
     // カメラ：プレイヤーの少し先を見て、進行方向を向く（向きはなめらかに追従）
-    const me=at(st.pos,st.lat*.42,0)
+    const me=at(viewer.pos,viewer.lat*.42,0)
     const targetAng=Math.atan2(me.tx,me.tz)
-    if(st.camAng===null)st.camAng=targetAng
-    let da=targetAng-st.camAng;while(da>Math.PI)da-=TAU;while(da<-Math.PI)da+=TAU
-    st.camAng+=da*.09;camAng=st.camAng
-    const fx=Math.sin(st.camAng),fz=Math.cos(st.camAng)
+    if(viewer.camAng===null)viewer.camAng=targetAng
+    let da=targetAng-viewer.camAng;while(da>Math.PI)da-=TAU;while(da<-Math.PI)da+=TAU
+    viewer.camAng+=da*.09;camAng=viewer.camAng
+    const fx=Math.sin(viewer.camAng),fz=Math.cos(viewer.camAng)
     camX=me.x+fx*175;camZ=me.z+fz*175
     viewSin=fx;viewCos=fz
     projScale=Math.min(W/560,H/440)
     // 空・雲・遠くの空島（本編 view.js scenery と同じ色調・描き方）
     const sky=ctx.createLinearGradient(0,0,0,H)
     sky.addColorStop(0,THEME.sky[0]);sky.addColorStop(.73,THEME.sky[1]);sky.addColorStop(1,'#d5ede0')
-    ctx.fillStyle=sky;ctx.fillRect(0,0,W,H)
-    oval(W*.76,H*.16,H*.042,H*.042,'#fff0c3be')
+    ctx.fillStyle=sky;ctx.fillRect(OX,OY,W,H)
+    oval(OX+W*.76,OY+H*.16,H*.042,H*.042,'#fff0c3be')
     for(let i=0;i<9;i++){
-      const x=((i*W*.23+time*(3+i%3)-st.pos*.02)%(W*1.6)+W*1.6)%(W*1.6)-W*.2
-      const y=H*(.1+(i%5)*.07),w=W*(.07+(i%3)*.018)
+      const x=OX+((i*W*.23+time*(3+i%3)-viewer.pos*.02)%(W*1.6)+W*1.6)%(W*1.6)-W*.2
+      const y=OY+H*(.1+(i%5)*.07),w=W*(.07+(i%3)*.018)
       oval(x,y,w,w*.3,'#f8fff37a');oval(x-w*.42,y+w*.07,w*.55,w*.22,'#f8fff366')
       oval(x+w*.4,y+w*.06,w*.6,w*.24,'#fffdea7a');oval(x-w*.08,y-w*.14,w*.52,w*.3,'#ffffff8c')}
     for(const layer of[0,1,2]){
       const depth=(layer+1)/3
       ctx.save();ctx.globalAlpha=.035+depth*.11
       for(let i=0;i<7;i++){
-        const x=((i*W*.247-st.pos*(.008+depth*.02))%(W*1.7)+W*1.7)%(W*1.7)-W*.23
-        const y=H*(.3+depth*.2+(i%3)*.035),span=W*(.055+depth*.09)*(i%2?.83:1),rock=H*(.016+depth*.05)
+        const x=OX+((i*W*.247-viewer.pos*(.008+depth*.02))%(W*1.7)+W*1.7)%(W*1.7)-W*.23
+        const y=OY+H*(.3+depth*.2+(i%3)*.035),span=W*(.055+depth*.09)*(i%2?.83:1),rock=H*(.016+depth*.05)
         poly([{x:x-span,y},{x:x+span,y},{x:x+span*.34,y:y+rock*.78},{x,y:y+rock},{x:x-span*.38,y:y+rock*.74}],THEME.side)
         oval(x,y,span,span*.17,THEME.land)
         oval(x-span*.18,y-span*.035,span*.62,span*.11,'#ffffff2e')
         if(i%3===1)oval(x-span*.2,y+rock*.42,span*.72,span*.09,'#f1fcf099')}
       ctx.restore()}
-    const haze=ctx.createLinearGradient(0,H*.36,0,H)
+    const haze=ctx.createLinearGradient(0,OY+H*.36,0,OY+H)
     haze.addColorStop(0,'#eaf4e600');haze.addColorStop(.55,'#e8f6ec55');haze.addColorStop(1,'#eefbf5d9')
-    ctx.fillStyle=haze;ctx.fillRect(0,H*.36,W,H*.64)
+    ctx.fillStyle=haze;ctx.fillRect(OX,OY+H*.36,W,H*.64)
     // 地面（島・崖・コース）を奥から描く
-    const step=TRACK_LEN/220
+    const SEG=humans>1?120:220,step=TRACK_LEN/SEG
     const segs=[]
-    for(let i=0;i<220;i++){const s=i*step,c=at(s+step/2,0,0)
+    for(let i=0;i<SEG;i++){const s=i*step,c=at(s+step/2,0,0)
       const p=project(c.x,c.z,0)
       if(p.depth>-420&&p.depth<2700)segs.push({s,depth:p.depth,i})}
     segs.sort((a,b)=>b.depth-a.depth)
@@ -489,6 +705,11 @@ export function setupAirRide(){
       groundQuad(s,s+step,-1,1,nearStart?'#f7f7f7':(alt?'#ecdcb2':'#e6d3a2'),1.5)
       if(nearStart){for(let k=0;k<6;k++)if((k+(s>step?1:0))%2===0)
         groundQuad(s,s+step,-1+k/3,-1+(k+1)/3,'#33424f',2)}
+      // 近道レーン（虹色の橋）
+      const frac=s/TRACK_LEN
+      if(frac>SHORTCUT.from&&frac<SHORTCUT.to){
+        groundQuad(s,s+step,SHORTCUT.lat,1.38,['#ff8fa3','#ffd93d','#7fd08a','#8fd8ff'][i%4],2.1)
+        groundQuad(s,s+step,1.38,1.44,'#fff5f5',2.2)}
       // 中央の破線と進行方向の矢印
       if(i%4===0)groundQuad(s+step*.15,s+step*.6,-.045,.045,'rgba(255,255,255,.85)',2)
       if(i%22===10){const m=at(s+step*.9,0,2),l=at(s,0,2)
@@ -501,54 +722,130 @@ export function setupAirRide(){
     ITEMS.forEach(it=>{if(it.taken)return;const c=at(it.s,it.lat,0)
       ents.push({depth:project(c.x,c.z,0).depth,fn:()=>drawItem(it,time)})})
     ents.push({depth:project(at(0,0,0).x,at(0,0,0).z,0).depth,fn:drawArch})
-    st.rivals.forEach((r,i)=>{const c=at(r.dist,r.lat,0)
+    ENEMIES.forEach(e=>{if(e.taken>0)return;const c=at(e.s,e.lat,0)
+      ents.push({depth:project(c.x,c.z,0).depth,fn:()=>drawEnemy(e,time)})})
+    PADS.forEach(pad=>{const c=at(pad.s,pad.lat,0)
+      ents.push({depth:project(c.x,c.z,0).depth,fn:()=>drawPad(pad,time)})})
+    RINGS.forEach(ring=>{const c=at(ring.s,ring.lat,ring.y)
+      ents.push({depth:project(c.x,c.z,ring.y).depth,fn:()=>drawRing(ring,time)})})
+    st.projectiles.forEach(pr=>{const c=at(pr.pos,pr.lat,36)
+      ents.push({depth:project(c.x,c.z,36).depth,fn:()=>{
+        const q=project(c.x,c.z,36+Math.sin(time*10)*4)
+        oval(q.x,q.y,15*q.s,15*q.s,ABILITIES[pr.kind].color)
+        ctx.font=Math.max(12,19*q.s)+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle'
+        ctx.fillText(ABILITIES[pr.kind].icon,q.x,q.y);ctx.textBaseline='alphabetic'}})})
+    st.racers.forEach(r=>{const c=at(r.pos,r.lat,0)
       ents.push({depth:project(c.x,c.z,0).depth,
-        fn:()=>drawMachine(r.dist,r.lat,0,{...r,index:i+1},r.machine,r.name,
-          Math.sin(st.time*2+r.phase)*.07,Math.sin(time*7+r.phase)*3,false,false,time)})})
-    ents.push({depth:project(me.x,me.z,0).depth,
-      fn:()=>drawMachine(st.pos,st.lat,st.air,
-        {color:'#f781aa',wing:'#ffb4cc',mark:'羽',index:0},'#ffd93d',null,
-        st.steer*.3+(st.spin>0?Math.sin(time*16)*.5:0),Math.sin(time*8)*3,st.boosting>0,st.shield>0,time)})
+        fn:()=>drawMachine(r.pos,r.lat,r.air,r,MACHINES[r.machineIdx].color,
+          r===viewer?null:r.name+(r.human>=0?' '+(r.human+1)+'P':''),
+          r.steer*.3+(r.spin>0?Math.sin(time*16)*.5:0),Math.sin(time*8+r.phase)*3,
+          r.boosting>0,r.shield>0,time,r.ability,r.charging?r.charge:0)})})
     ents.sort((a,b)=>b.depth-a.depth).forEach(e=>e.fn())
-    if(st.boosting>0){ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=3;ctx.lineCap='round'
-      for(let i=0;i<8;i++){const y=Math.random()*H,x0=Math.random()<.5?Math.random()*W*.18:W-Math.random()*W*.18
+    if(viewer.boosting>0){ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=3;ctx.lineCap='round'
+      for(let i=0;i<8;i++){const y=OY+Math.random()*H,x0=OX+(Math.random()<.5?Math.random()*W*.18:W-Math.random()*W*.18)
         ctx.beginPath();ctx.moveTo(x0,y);ctx.lineTo(x0,y+36+Math.random()*44);ctx.stroke()}}
     for(const pt of st.particles){pt.x+=pt.vx*.016;pt.z+=pt.vz*.016;pt.y+=pt.vy*.016;pt.vy-=320*.016
       const q=project(pt.x,pt.z,Math.max(4,pt.y))
       oval(q.x,q.y,Math.max(1.5,4*q.s),Math.max(1.5,4*q.s),pt.color)}
-    drawMinimap(st)
-    const rank=rankOf(st)
-    hud.innerHTML=`<strong>${rank}位</strong><span>${Math.min(st.lap,LAPS)}/${LAPS}周</span>`+
-      `<span>${st.time.toFixed(1)}秒</span><span>${Math.round(st.speed/MAX_SPEED*138)}km/h</span>`+
-      `<span class="air-gauge"><i style="width:${Math.round(st.boost*100)}%"></i></span>`+
-      (st.shield>0?'<span>🫧</span>':'')+(st.slow>0?'<span>🐌</span>':'')
+    if(viewer.human===0)drawMinimap(st)
+    const rank=rankOf(st,viewer)
+    if(humans===1){
+      hud.innerHTML=`<strong>${rank}位</strong><span>${Math.min(viewer.lap,LAPS)}/${LAPS}周</span>`+
+        `<span>${st.time.toFixed(1)}秒</span><span>${Math.round(viewer.speed/MAX_SPEED*138)}km/h</span>`+
+        `<span class="air-gauge"><i style="width:${Math.round((viewer.charging?viewer.charge:viewer.boost)*100)}%"></i></span>`+
+        (viewer.ability?`<span>${ABILITIES[viewer.ability].icon}${ABILITIES[viewer.ability].label}</span>`:'')+
+        (viewer.shield>0?'<span>🫧</span>':'')
+      $('air-boost').textContent=viewer.ability?ABILITIES[viewer.ability].icon+' こうげき':'こうげき'
+      $('air-boost').style.opacity=viewer.ability?1:.45
+    }else{
+      // 分割画面用HUD（キャンバス描画）
+      const hudY=OY+((humans===2&&viewer.human===0)||(humans>2&&viewer.human<2)?76:8)
+      ctx.fillStyle='rgba(23,57,77,.82)';ctx.beginPath()
+      ctx.roundRect(OX+6,hudY,Math.min(W-12,230),30,15);ctx.fill()
+      ctx.fillStyle='#fff8df';ctx.font='800 14px system-ui';ctx.textAlign='left';ctx.textBaseline='middle'
+      ctx.fillText(`${viewer.human+1}P ${rank}位 ${Math.min(viewer.lap,LAPS)}/${LAPS}周 ${Math.round(viewer.speed/MAX_SPEED*138)}km/h`+
+        (viewer.ability?' '+ABILITIES[viewer.ability].icon:''),OX+14,hudY+16)
+      ctx.textBaseline='alphabetic'
+      if(viewer.charging){ctx.fillStyle='rgba(16,48,66,.6)';ctx.beginPath()
+        ctx.roundRect(OX+8,OY+H-18,W-16,9,5);ctx.fill()
+        ctx.fillStyle=viewer.charge>=1?'#ffe565':'#59c2ff';ctx.beginPath()
+        ctx.roundRect(OX+8,OY+H-18,(W-16)*viewer.charge,9,5);ctx.fill()}
+    }
+    ctx.restore()
   }
+  function viewports(cw,ch){
+    if(humans===1)return[{x:0,y:0,w:cw,h:ch}]
+    if(humans===2)return[{x:0,y:0,w:cw,h:ch/2},{x:0,y:ch/2,w:cw,h:ch/2}]
+    return[{x:0,y:0,w:cw/2,h:ch/2},{x:cw/2,y:0,w:cw/2,h:ch/2},
+      {x:0,y:ch/2,w:cw/2,h:ch/2},{x:cw/2,y:ch/2,w:cw/2,h:ch/2}]
+  }
+  function draw(){
+    const st=state;if(!st)return
+    const cw=canvas.width,ch=canvas.height;if(!cw)return
+    const vps=viewports(cw,ch)
+    for(let i=0;i<humans;i++)drawView(st,st.racers[i],vps[i])
+    if(humans>1){ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=3
+      ctx.beginPath();ctx.moveTo(0,ch/2);ctx.lineTo(cw,ch/2)
+      if(humans>2){ctx.moveTo(cw/2,0);ctx.lineTo(cw/2,ch)}
+      ctx.stroke()}
+  }
+
   function frame(now){
     if(!state)return
-    const dt=clamp((now-last)/1000,0,.05);last=now
+    const dt=clamp((now-last)/1000,0,.1);last=now
     const r=canvas.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1)
     if(canvas.width!==Math.round(r.width*dpr)){canvas.width=r.width*dpr;canvas.height=r.height*dpr}
     update(dt);draw()
     raf=requestAnimationFrame(frame)
   }
 
-  // 操作
-  let startX=0
-  canvas.addEventListener('pointerdown',e=>{e.preventDefault();if(dragging){boostHeld=true;return}dragging=true;startX=e.clientX;steerDrag=0
-    canvas.setPointerCapture(e.pointerId)})
-  canvas.addEventListener('pointermove',e=>{if(dragging)steerDrag=clamp((e.clientX-startX)/70,-1,1)})
-  const endDrag=()=>{if(boostHeld){boostHeld=false;return}dragging=false;steerDrag=0}
-  canvas.addEventListener('pointerup',endDrag);canvas.addEventListener('pointercancel',endDrag)
+  // 操作：自分の画面を押さえてチャージ（減速）、ドラッグでハンドル、離すとブースト。
+  // 短くタップ（ドラッグなし）でコピー能力こうげき。
+  function humanAt(e){
+    const r=canvas.getBoundingClientRect()
+    const x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height
+    if(humans===1)return 0
+    if(humans===2)return y<.5?0:1
+    return (y<.5?0:2)+(x<.5?0:1)
+  }
+  canvas.addEventListener('pointerdown',e=>{
+    e.preventDefault();if(!state||state.phase!=='race')return
+    const human=humanAt(e)
+    if(human>=humans)return
+    pointers.set(e.pointerId,{human,startX:e.clientX,t0:performance.now(),moved:0})
+    inputs[human].charging=true;inputs[human].steer=0
+    canvas.setPointerCapture(e.pointerId)
+  })
+  canvas.addEventListener('pointermove',e=>{
+    const pt=pointers.get(e.pointerId);if(!pt)return
+    const dx=e.clientX-pt.startX
+    pt.moved=Math.max(pt.moved,Math.abs(dx))
+    inputs[pt.human].steer=clamp(dx/60,-1,1)
+  })
+  const endPointer=e=>{
+    const pt=pointers.get(e.pointerId);if(!pt)return
+    pointers.delete(e.pointerId)
+    const inp=inputs[pt.human];inp.charging=false;inp.steer=0
+    // 短タップ＝能力こうげき（チャージブーストは発動しない）
+    if(state&&performance.now()-pt.t0<240&&pt.moved<12){
+      const r=state.racers[pt.human]
+      if(r.ability){r.charge=0;r.charging=false;attack(r)}
+    }
+  }
+  canvas.addEventListener('pointerup',endPointer)
+  canvas.addEventListener('pointercancel',endPointer)
   const boostBtn=$('air-boost')
-  boostBtn.addEventListener('pointerdown',e=>{e.preventDefault();boostHeld=true})
-  for(const ev of['pointerup','pointerleave','pointercancel'])boostBtn.addEventListener(ev,()=>boostHeld=false)
-  document.addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Space'&&state)boostHeld=true})
-  document.addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='Space')boostHeld=false})
-  $('air-select').onclick=()=>{AudioFX.ensure();start()}
+  boostBtn.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation()
+    if(state)attack(state.racers[0])})
+  document.addEventListener('keydown',e=>{keys[e.code]=true
+    if(e.code==='KeyX'&&state)attack(state.racers[0])
+    if(e.code==='KeyF'&&state&&humans>1)attack(state.racers[1])})
+  document.addEventListener('keyup',e=>{keys[e.code]=false})
+  $('air-select').onclick=()=>{AudioFX.ensure();openSetup()}
+  $('air-start').onclick=start
   $('air-leave').onclick=leave
   $('air-sound').onclick=e=>{e.target.textContent=AudioFX.toggleMute()?'🔇':'🔊'}
   const best=Number(localStorage.getItem(bestKey)||0)
   if(best)$('air-best').textContent='ベスト '+best.toFixed(1)+'秒'
-  // テスト用フック（自動検証で状態を読むため）
-  window.__airRide={get state(){return state},start,TRACK_LEN}
+  window.__airRide={get state(){return state},start,openSetup,TRACK_LEN,setHumans(n){humans=n},attack,enemies:ENEMIES}
 }

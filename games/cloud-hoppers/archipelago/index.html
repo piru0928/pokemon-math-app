@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>そよかぜポポ　風めぐる空の島</title>
 <link rel="stylesheet" href="style.css?v=51">
-<script type="module" src="app.js?v=51"></script>
-<link rel="stylesheet" href="quick.css?v=55">
-<link rel="stylesheet" href="air-ride.css?v=54">
+<script type="module" src="app.js?v=56"></script>
+<link rel="stylesheet" href="quick.css?v=56">
+<link rel="stylesheet" href="air-ride.css?v=56">
 <link rel="stylesheet" href="mikawa-rail.css?v=55">
 </head>
 <body>
@@ -48,8 +48,8 @@
       </div>
     </div>
     <details class="release-notes">
-      <summary>Ver. 55 · <time datetime="2026-12-20">12/20 更新</time></summary>
-      <p>ミニゲームでBGMが2曲かさなって聴こえる問題を直しました。「ぽぽっと みかわすごろく」は三河の本物の駅119駅・10路線がマスになりました（主要駅が物件駅、全体／拡大表示つき）。ミニゲームは画面いっぱい表示で、どこでもタップ・ドラッグ・フリックで操作でき、参加人数はポップアップではなく画面内で選べます。</p>
+      <summary>Ver. 56 · <time datetime="2026-12-20">12/20 更新</time></summary>
+      <p>ミニゲーム上3つ（はやうち／ボンバーラリー／グルメレース）のプレイ中に「‹ メニュー」ボタンを付けました。エアライドは滑空、チャージブースト、コピー能力、マシン乗り換え、近道・ギミックを追加し、画面分割で4人まで同時プレイできるようになりました。</p>
     </details>
   </section>
   <section id="quick" class="quick-page" hidden aria-label="ミニゲーム">
@@ -120,6 +120,7 @@
       </div>
     </section>
     <div id="quick-match" class="quick-match" hidden>
+      <button id="quick-back-menu" type="button">‹ メニュー</button>
     <section id="host-race" class="race-panel" aria-label="もぐもぐ グルメレース" hidden>
       <div class="quick-heading"><strong>もぐもぐ グルメレース</strong></div>
       <p class="race-stage-name"></p>
@@ -159,8 +160,17 @@
       <div class="air-field"><canvas id="air-canvas" aria-label="レース画面"></canvas>
         <div class="air-head"><button id="air-leave" type="button">‹ もどる</button><strong>きらりん エアライド</strong><button id="air-sound" type="button" aria-label="音のオンオフ">🔊</button></div>
         <p id="air-hud"></p><p id="air-notice" aria-live="polite" hidden></p>
-        <button id="air-boost" type="button">ブースト<br>長押し</button>
+        <button id="air-boost" type="button">こうげき</button>
         <section id="air-result" hidden aria-label="けっか"></section>
+        <section id="air-setup" hidden aria-label="エアライド設定">
+          <h2>きらりん エアライド</h2>
+          <p class="air-setup-label">なんにんで あそぶ？</p>
+          <div id="air-humans" class="air-choice-row"></div>
+          <p class="air-setup-label">マシンを えらぼう（タップで きりかえ）</p>
+          <div id="air-machines"></div>
+          <p class="air-setup-note">おさえて ためて、はなすと ブースト！ 空では すべって 飛べるよ。てきに さわると 能力コピー、短くタップで こうげき。</p>
+          <button id="air-start" type="button" class="primary">スタート！</button>
+        </section>
       </div>
     </section>
     <section id="mikawa-race" aria-label="ぽぽっと みかわすごろく" hidden>
@@ -196,7 +206,7 @@
     </div>
   </section>
 </main>
-<script type="module">import{setupAirRide}from'./air-ride.js?v=55';setupAirRide()</script>
+<script type="module">import{setupAirRide}from'./air-ride.js?v=56';setupAirRide()</script>
 <script type="module">import{setupMikawa}from'./mikawa-rail.js?v=55';setupMikawa()</script>
 </body>
 </html>
