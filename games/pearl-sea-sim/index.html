@@ -12,11 +12,11 @@ body{background:#04121d;color:#e8f2f5;font-family:"Hiragino Kaku Gothic ProN","N
 user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;
 max-width:520px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;
 background:linear-gradient(#07283c,#04121d 55%)}
-header{flex:none;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 12px 3px;min-width:0}
-h1{font-size:clamp(13px,4.3vw,16px);margin:0;letter-spacing:.04em;font-weight:700;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
+header{flex:none;display:flex;justify-content:space-between;align-items:center;gap:6px;padding:7px 10px 3px;min-width:0}
+h1{flex:1;min-width:0;font-size:clamp(12px,3.6vw,15px);margin:0;letter-spacing:0;font-weight:700;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
 h1 small{display:block;font-size:8px;color:#9fc6d4;letter-spacing:.13em;margin-top:1px;font-weight:400;overflow:hidden;text-overflow:ellipsis}
-#clock{flex:none;text-align:right;font-size:11px;color:#cfe6ee;line-height:1.35;white-space:nowrap}
-#clock b{font-size:13px;color:#fff}
+#clock{flex:none;text-align:right;font-size:10px;color:#cfe6ee;line-height:1.35;white-space:nowrap}
+#clock b{font-size:11.5px;color:#fff}
 #hud{flex:none;display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:6px;padding:3px 12px}
 .hud{background:rgba(10,44,62,.72);border:1px solid rgba(140,200,220,.22);border-radius:10px;padding:4px 9px 5px}
 .hud span{display:block;font-size:9.5px;color:#93bccb;letter-spacing:.12em}
@@ -121,11 +121,11 @@ body.guide-mode header,body.guide-mode #hud,body.guide-mode #todo,body.guide-mod
 body.guide-mode main{padding:0}
 body.guide-mode #panel-guide{padding:calc(8px + env(safe-area-inset-top)) 12px calc(8px + env(safe-area-inset-bottom))}
 #panel-guide{overflow:hidden}
-.guideTop{flex:none;display:flex;align-items:center;gap:8px;padding-bottom:7px}
-.guideTop h2{margin:0;font-size:16.5px;letter-spacing:.03em;flex:1;min-width:0;white-space:nowrap}
-.pauseBadge{flex:none;font-size:11.5px;font-weight:700;color:#ffe9b8;background:rgba(184,124,32,.32);
-border:1px solid #e8c877;border-radius:20px;padding:5px 10px;white-space:nowrap}
-.guideClose{flex:none;padding:8px 13px;border-radius:20px;font-weight:700}
+.guideTop{flex:none;display:flex;align-items:center;gap:6px;padding-bottom:7px}
+.guideTop h2{margin:0;font-size:12px;letter-spacing:.02em;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pauseBadge{flex:none;font-size:10.5px;font-weight:700;color:#ffe9b8;background:rgba(184,124,32,.32);
+border:1px solid #e8c877;border-radius:20px;padding:5px 7px;white-space:nowrap}
+.guideClose{flex:none;padding:8px 10px;border-radius:20px;font-weight:700}
 #photoViewer{position:fixed;inset:0;background:rgba(1,8,13,.96);z-index:40;display:none;
 flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px}
 #photoViewer.open{display:flex}
@@ -195,8 +195,13 @@ nav{padding:4px 8px calc(4px + env(safe-area-inset-bottom))}nav button{padding:7
 .big{font-size:19px}
 }
 
-#sndBtn{flex:none;padding:6px 10px;border-radius:20px;font-size:15px;line-height:1}
-.guideSnd{flex:none;padding:7px 10px;border-radius:20px;font-size:14px;line-height:1}
+#sndBtn{flex:none;padding:6px 8px;border-radius:20px;font-size:15px;line-height:1}
+.topBack{flex:none;display:inline-flex;align-items:center;padding:7px 9px;border-radius:20px;
+background:rgba(29,111,142,.75);border:1px solid #7fd4ef;color:#fff;font-size:12.5px;font-weight:700;
+text-decoration:none;line-height:1;white-space:nowrap}
+.topBack:active{transform:translateY(1px)}
+.guideTop .topBack{padding:8px 8px}
+.guideSnd{flex:none;padding:7px 8px;border-radius:20px;font-size:14px;line-height:1}
 #sndPanel{position:fixed;top:52px;right:10px;z-index:50;width:220px;background:rgba(6,32,47,.97);
 border:1px solid rgba(150,210,230,.45);border-radius:14px;padding:12px 14px;display:none;
 box-shadow:0 18px 44px rgba(0,0,0,.6)}
@@ -209,6 +214,7 @@ box-shadow:0 18px 44px rgba(0,0,0,.6)}
 </head>
 <body>
 <header>
+<a class="topBack" href="../../" aria-label="トップへもどる">← トップ</a>
 <h1>とびだせ しんじゅのうみ<small>PEARL FARMING SIMULATOR β</small></h1>
 <button id="sndBtn" aria-label="音の設定" title="音の設定">🔊</button>
 <div id="clock"><b id="dateTxt">1年目 4月1日</b><br><span id="seasonTxt">春</span></div>
@@ -1274,7 +1280,9 @@ ${graphHTML()}</div>`
 <div><span>最高等級</span><b>${S.bestGrade!==null?GRADES[S.bestGrade].name:"—"}</b></div></div></div>
 <div class="card" id="logCard"><h3>記録</h3>
 <div id="log">${S.log.length?S.log.map(x=>`<div>${x}</div>`).join(""):"<div>まだ記録がない。</div>"}</div></div>
-<details class="ver-notes"><summary>β1.7 · 12/20 更新</summary>
+<details class="ver-notes"><summary>β1.8 · 12/20 更新</summary>
+<p>画面左上に「← トップ」ボタンを追加し、ゲーム一覧へ戻れるようにしました。解説の全画面表示中も左上から戻れます。</p>
+<p>β1.7：幻想的で深海のようなBGMと海のSEを追加しました。</p>
 <p>幻想的で深海のようなBGM（パッド、きらめくアルペジオ、遠くのクジラの声）と海のSEを追加しました。解説では静かに、浜揚げでは高揚し、台風・赤潮では不穏に変化します。画面右上の🔊からON/OFFと音量を調整できます。</p>
 <p>β1.6：解説に良い真珠の見分け方、真珠経営のリアル、業者の暮らしを追加し、評価軸・入札会・共済・借入・職人育成・暮らしの出来事をゲームに反映しました。</p>
 <p>解説「真珠養殖の基本」に、良い真珠の見分け方、真珠経営のリアル、業者の暮らしの3章を追加しました。ゲームにも評価軸（照り・巻き・色・形・傷）、入札会、養殖共済、借入、挿核職人の育成、暮らしの出来事を反映しています。</p>
@@ -1326,7 +1334,7 @@ ${l.fouling>.4?"→ まず網掃除が効きます。":d.net<0?"→ 餌の多い
 :`<div class="card"><h3>現在のロット診断</h3><p>養殖中のロットがありません。稚貝を入れると、ここに健康が上下する理由をロットごとに出します。</p>
 <div class="row"><button class="primary" onclick="switchTab('buy')">稚貝を仕入れる</button></div></div>`;
 $("#panel-guide").innerHTML=`
-<div class="guideTop"><h2>📖 真珠養殖の基本</h2><span class="pauseBadge">⏸ ポーズ中</span><button class="guideSnd" aria-label="音の設定" onclick="toggleSndPanel(event)">🔊</button><button class="guideClose" onclick="closeGuide()">✕ 閉じる</button></div>
+<div class="guideTop"><a class="topBack" href="../../" aria-label="トップへもどる">← トップ</a><h2>真珠養殖の基本</h2><span class="pauseBadge">⏸ ポーズ中</span><button class="guideSnd" aria-label="音の設定" onclick="toggleSndPanel(event)">🔊</button><button class="guideClose" onclick="closeGuide()">✕ 閉じる</button></div>
 <div class="guideNav">
 <button onclick="guideJump('g-intro')">はじめに</button>
 <button onclick="guideJump('g-shell')">貝の生態</button>
