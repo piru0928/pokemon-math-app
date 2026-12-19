@@ -1,5 +1,5 @@
-import {dayLength,maxNets,sites,quality,cages,labels,fresh,reading,stage,tick,advance,work,prices,sell,record,implantCost,expansionCost} from './model.mjs?v=2'
-import {setSound,harvestSound,purchaseSound} from './sound.js?v=2'
+import {dayLength,maxNets,sites,quality,cages,labels,fresh,reading,stage,tick,advance,work,prices,sell,record,implantCost,expansionCost} from './model.mjs?v=3'
+import {setSound,harvestSound,purchaseSound} from './sound.js?v=3'
 
 const saveKey='pearl-sea-rebuild-v1'
 const get=id=>document.getElementById(id)
@@ -39,9 +39,9 @@ const button=(label,action,disabled=false)=>'<button data-action="'+action+'"'+(
 const total=items=>items.reduce((sum,item)=>sum+item,0)
 const metrics=[
   {name:'水温',key:'temp',unit:'℃',max:35,color:'#ffbd83'},
-  {name:'クロロフィル',key:'food',unit:'µg/L',max:5,color:'#82d6a2'},
+  {name:'えさ（プランクトン）',key:'food',unit:'',max:5,color:'#82d6a2'},
   {name:'溶存酸素',key:'oxygen',unit:'mg/L',max:10,color:'#87d8ee'},
-  {name:'成長倍率',key:'rate',unit:'倍',max:1.6,color:'#e1c3fe'}
+  {name:'育つ速さ',key:'rate',unit:'倍',max:1.6,color:'#e1c3fe'}
 ]
 function conditions(){
   const sea=reading(farm.site,farm.day)
@@ -57,7 +57,7 @@ function conditions(){
     '<details><summary>数値と漁場の記録</summary><ol class="history-values">'+farm.history.map(point=>{
       const water=reading(point.site,point.day)
       return '<li>'+point.day+'日目 · '+water.name+' · '+Number(water[metrics[metric].key].toFixed(2))+' '+metrics[metric].unit+'</li>'
-    }).join('')+'</ol></details><p>水温・植物プランクトン・酸素はゲーム内の推定値です。90秒で1日、留守中は1回につき最大5日ぶん進みます。</p>'
+    }).join('')+'</ol></details><details><summary>くわしい説明</summary><p>水温・えさ・酸素はゲーム内の推定値です。45秒で1日、留守中は1回につき最大5日ぶん進みます。</p></details>'
 }
 function drawHistory(){
   const chart=get('history')
@@ -88,44 +88,50 @@ function desk(){
     return '<h3>漁場を選ぶ</h3>'+sites.map((place,index)=>{
       const info=reading(index,farm.day)
       const fee=index===farm.site?0:4
-      return '<div class="line"><span><b>'+place.name+'</b> · '+place.km+'km<br>'+info.temp+'℃ · 葉緑素 '+info.food+' µg/L · '+(info.red?'赤潮':info.debris?'漂着ごみ':'平常')+' · 成長 ×'+info.rate.toFixed(2)+'</span>'+
-        button(index===farm.site?'停泊中':'移す · 4枚','site'+index,index===farm.site||farm.coins<fee)+'</div>'
+      return '<div class="line"><span><b>'+place.name+'</b><br>'+info.temp+'℃ · '+(info.red?'⚠ 赤潮':info.debris?'ごみ注意':'平常')+' · 育つ速さ '+(info.rate>=.95?'速い':info.rate>=.75?'ふつう':'ゆっくり')+'</span>'+
+        button(index===farm.site?'ここにいる':'移す · 4コイン','site'+index,index===farm.site||farm.coins<fee)+'</div>'
     }).join('')
   }
   if(tab==='market'){
     const quote=prices(farm.day)
-    return '<h3>市場 · 在庫 '+total(farm.stock)+'粒</h3><p>'+quality.map((label,index)=>label+' '+farm.stock[index]+'粒（単価 '+quote[index]+'枚／100粒）').join(' ／ ')+'</p>'+
-      '<div class="actions">'+button('市場で売る','sell',!total(farm.stock))+button('工房へ上珠以上を300粒納品','order',farm.stock[1]+farm.stock[2]<300)+'</div>'+
-      '<p>売上 '+farm.sales+' ／ 支出 '+farm.spent+' ／ 差引 '+(farm.sales-farm.spent)+'枚 · 納品 '+farm.orders+'回</p>'
+    const expected=farm.stock.reduce((sum,count,index)=>sum+(count?Math.ceil(count*quote[index]/100):0),0)
+    const good=farm.stock[1]+farm.stock[2]
+    return '<h3>市場 · 真珠 '+total(farm.stock)+'粒</h3><div class="stock">'+quality.map((label,index)=>'<span>'+label+'<b>'+farm.stock[index]+'粒</b><small>100粒で'+quote[index]+'コイン</small></span>').join('')+'</div>'+
+      '<div class="actions">'+button(total(farm.stock)?'全部売る ＋'+expected+'コイン':'売る真珠がない','sell',!total(farm.stock))+
+      (good>=300?button('工房へ300粒納品','order'):'')+'</div>'+
+      (good<300?'<p>工房の注文まで、上珠以上あと'+(300-good)+'粒</p>':'')+
+      '<details><summary>これまでの記録</summary><p>売上 '+farm.sales+' ／ 支出 '+farm.spent+' ／ 差引 '+(farm.sales-farm.spent)+'コイン · 納品 '+farm.orders+'回</p></details>'
   }
   const bed=farm.beds[selected],phase=stage(bed)
   const actions={
-    empty:()=>button('100個体 · 無料','seed100')+button('500個体 · 15枚','seed500',farm.coins<15)+button('1,000個体 · 30枚','seed1000',farm.coins<30),
-    nursery:()=>'',implant:()=>button('挿核する · '+implantCost(bed.count)+'枚','implant',farm.coins<implantCost(bed.count)),
-    grow:()=>'',harvest:()=>button('浜揚げする','harvest')
+    empty:()=>button('🐚 100こ · 無料','seed100')+button('🐚 500こ · 15コイン','seed500',farm.coins<15)+button('🐚 1,000こ · 30コイン','seed1000',farm.coins<30),
+    nursery:()=>'',implant:()=>button('核を入れる · '+implantCost(bed.count)+'コイン','implant',farm.coins<implantCost(bed.count)),
+    grow:()=>'',harvest:()=>button('✨ 真珠をとる！','harvest')
   }
-  const hint={
-    empty:'1枚の網に入れる稚貝の数を選びます。',nursery:'育った母貝には挿核できます。',
-    implant:'核と外とう膜の小片を入れ、真珠を育てます。',
-    grow:'掃除で潮通しを保ちます。赤潮のときは海図から網を移せます。',
-    harvest:'浜揚げした真珠は、状態に応じて選別されます。'
-  }
-  return '<h3>'+cages[selected]+' · '+labels[phase]+'</h3><p>'+
-    (bed?'貝 '+bed.count.toLocaleString()+'個体 · 元気 '+Math.round(bed.health)+'% · 付着物 '+bed.fouling.toFixed(1)+'/3'+(bed.debris?' · ごみあり':'')+'。 ':'')+hint[phase]+'</p>'+
-    '<div class="actions">'+actions[phase]()+button('網を掃除','clean',!bed||!bed.fouling&&!bed.debris)+
-    (farm.beds.length<maxNets?button('網を増設 · '+expansionCost(farm.beds.length)+'枚','expand',farm.coins<expansionCost(farm.beds.length)):'')+'</div>'
+  const ready=farm.beds.findIndex(b=>stage(b)==='harvest')
+  const implantReady=farm.beds.findIndex(b=>stage(b)==='implant')
+  const mission=ready>=0?'✨ '+(ready+1)+'番の網で真珠がとれるよ！'
+    :implantReady>=0?'🐚 '+(implantReady+1)+'番の網に核を入れられるよ'
+    :farm.beds.every(b=>!b)?(total(farm.stock)?'💰 市場で真珠を売ろう':'🐚 まずは小さい貝を入れよう')
+    :'🌊 貝が育つのを待とう。よごれたら掃除してね'
+  const pct=bed?Math.round(bed.progress*100):0
+  return '<p class="mission">'+mission+'</p><h3>'+cages[selected]+' · '+labels[phase]+'</h3>'+
+    (bed?'<div class="bedbar"><span style="width:'+pct+'%"></span></div><p>貝 '+bed.count.toLocaleString()+'こ · 元気 '+Math.round(bed.health)+'%'+(bed.fouling>=1?' · よごれあり':'')+(bed.debris?' · ごみあり':'')+' · 育ち具合 '+pct+'%</p>':'')+
+    '<div class="actions primary-actions">'+actions[phase]()+
+    (bed&&(bed.fouling>=.5||bed.debris)?button('🧹 網を掃除','clean'):'')+
+    (farm.sales>0&&farm.beds.length<maxNets?button('網を増やす · '+expansionCost(farm.beds.length)+'コイン','expand',farm.coins<expansionCost(farm.beds.length)):'')+'</div>'
 }
 function render(){
   const sea=reading(farm.site,farm.day)
   get('coins').textContent=farm.coins.toLocaleString()+' コイン'
-  get('clock').textContent='養殖中 '+farm.beds.reduce((sum,bed)=>sum+(bed?.count??0),0).toLocaleString()+' 個体 ／ 翌朝まで '+Math.ceil((1-farm.phase)*dayLength/1000)+'秒'
+  get('clock').textContent='貝 '+farm.beds.reduce((sum,bed)=>sum+(bed?.count??0),0).toLocaleString()+'こ ／ 翌朝まで '+Math.ceil((1-farm.phase)*dayLength/1000)+'秒'
   get('day').textContent='操業 '+farm.day+'日目'
   get('alert').textContent=sea.red?'赤潮警報':sea.debris?'漂着ごみ注意':'海況 平常'
   document.querySelector('.sea').dataset.red=sea.red
   get('site').textContent=sea.name
-  get('water').textContent=sea.temp+'℃ · クロロフィル '+sea.food+' µg/L · 岸から '+sea.km+' km'+(farm.lost?' · 損失 '+farm.lost+'つ':'')
+  get('water').textContent=sea.temp+'℃ · えさ '+(sea.food>=2.8?'多い':sea.food>=1.8?'ふつう':'少ない')+' · 育つ速さ '+(sea.rate>=.95?'速い':sea.rate>=.75?'ふつう':'ゆっくり')
   const fleet=farm.beds.map((bed,index)=>
-    '<button class="cage" data-index="'+index+'" aria-pressed="'+(tab==='work'&&selected===index)+'"><b>'+cages[index]+'</b><span>'+labels[stage(bed)]+(bed?' · '+bed.count.toLocaleString()+'個体':'')+'</span>'+
+    '<button class="cage'+(stage(bed)==='harvest'||stage(bed)==='implant'?' ready':'')+'" data-index="'+index+'" aria-pressed="'+(tab==='work'&&selected===index)+'"><b>'+cages[index]+'</b><span>'+labels[stage(bed)]+(bed?' · '+bed.count.toLocaleString()+'こ':'')+'</span>'+
     '<progress max="1" value="'+(bed?.progress??0)+'" aria-label="育成の進み具合"></progress></button>').join('')
   if(get('fleet').children.length!==farm.beds.length||get('fleet').dataset.selection!==tab+selected){
     get('fleet').innerHTML=fleet
@@ -133,7 +139,7 @@ function render(){
   }else{
     farm.beds.forEach((bed,index)=>{
       const control=get('fleet').children[index]
-      control.querySelector('span').textContent=labels[stage(bed)]+(bed?' · '+bed.count.toLocaleString()+'個体':'')
+      control.querySelector('span').textContent=labels[stage(bed)]+(bed?' · '+bed.count.toLocaleString()+'こ':'')
       control.querySelector('progress').value=bed?.progress??0
     })
   }
@@ -184,14 +190,26 @@ get('desk').onclick=event=>{
   if(message){
     get('note').textContent=message
     get('note').animate([{opacity:.45},{opacity:1}],{duration:300})
+    if(action==='harvest'||action==='sell'||action==='order')celebrate(action==='harvest'?'✨':'🪙')
   }
   save();render()
+}
+function celebrate(icon){
+  const layer=document.createElement('div');layer.className='burst';layer.setAttribute('aria-hidden','true')
+  for(let i=0;i<14;i++){const s=document.createElement('span');s.textContent=icon;
+    s.style.left=(8+Math.random()*84)+'%';s.style.animationDelay=(Math.random()*.35)+'s';layer.append(s)}
+  document.body.append(layer);setTimeout(()=>layer.remove(),1800)
 }
 get('next').onclick=()=>{
   reconcile()
   const prior=farm.lost
   tick(farm);farm.updated=Date.now()
-  get('note').textContent=farm.lost>prior?'貝が '+(farm.lost-prior)+'つ失われました。':'朝の見回りです。網と海況を確認しましょう。'
+  const readyNow=farm.beds.findIndex(b=>stage(b)==='harvest')
+  const implantNow=farm.beds.findIndex(b=>stage(b)==='implant')
+  get('note').textContent=farm.lost>prior?'貝が '+(farm.lost-prior)+'こ失われました…'
+    :readyNow>=0?'✨ '+(readyNow+1)+'番の網で真珠がとれるようになった！'
+    :implantNow>=0?'🐚 '+(implantNow+1)+'番の網に核を入れられるようになった！'
+    :['朝の見回り。海は穏やかです。','貝たちが少し大きくなりました。','潮の流れが気持ちいい朝です。'][farm.day%3]
   save();render()
 }
 for(const event of ['contextmenu','selectstart','dblclick']){

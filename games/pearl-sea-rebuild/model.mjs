@@ -1,4 +1,4 @@
-export const dayLength = 90_000
+export const dayLength = 45_000
 export const sites = [
   { name: '潮待ち湾', km: '0.4', temp: 25, food: 3.1, flow: .74 },
   { name: '白波の沖', km: '2.1', temp: 24, food: 2.4, flow: 1.02 },
@@ -10,7 +10,7 @@ export const cages = Array.from({length:maxNets},(_,i)=>'養殖網 '+(i+1))
 export const sizes = [100,500,1000]
 export const implantCost = count=>Math.max(1,Math.ceil(count*.06))
 export const expansionCost = count=>70+count*5
-export const labels = { empty: '空き', nursery: '稚貝を育成', implant: '挿核待ち', grow: '真珠層を形成', harvest: '浜揚げ待ち' }
+export const labels = { empty: 'あいてる', nursery: '貝が育ち中', implant: '核を入れられる！', grow: '真珠が育ち中', harvest: '真珠がとれる！' }
 
 export function fresh(now = Date.now()) {
   return { day: 1, updated: now, coins: 160, spent: 0, sales: 0, lost: 0,
@@ -51,7 +51,7 @@ function exposure(farm,fraction) {
     bed.health=Math.max(0,Math.min(100,bed.health+(stress?-stress:5)*fraction))
     if(!bed.health){farm.lost+=bed.count;return null}
     const rate=sea.rate*(1-bed.fouling*.105)*(bed.debris?.72:1)*(sea.red?.42:1)
-    bed.progress=Math.min(1,bed.progress+fraction*rate/(bed.implanted?3:1.4))
+    bed.progress=Math.min(1,bed.progress+fraction*rate/(bed.implanted?1.9:0.95))
     return bed
   })
 }
@@ -79,21 +79,21 @@ export function work(farm,index,action,count=100) {
     if(farm.coins<fee)return ''
     farm.coins-=fee;farm.spent+=fee
     farm.beds[index]={count,progress:0,health:100,fouling:0,debris:false,care:0,implanted:false}
-    return '稚貝 '+count+' 個体を 網に 入れました。'
+    return '小さい貝を '+count+'こ 入れました。育つのを待とう！'
   }
   if(action==='implant'&&phase==='implant'&&farm.coins>=implantCost(bed.count)){
     const cost=implantCost(bed.count)
     farm.coins-=cost;farm.spent+=cost;bed.implanted=true;bed.progress=0
-    return bed.count+' 個体の 母貝に 挿核しました。'
+    return '核を入れました。真珠が育ちはじめます！'
   }
   if(action==='clean'&&bed&&(bed.fouling||bed.debris)){
     bed.debris=false;bed.fouling=0;bed.care++;bed.health=Math.min(100,bed.health+8)
-    return '網のごみと付着物を取り除きました。'
+    return '網をきれいにしました。貝が元気になった！'
   }
   if(action==='harvest'&&phase==='harvest'){
     const grade=bed.health>=85&&bed.care>=3?2:bed.health>=60&&bed.care>=1?1:0
     farm.stock[grade]+=bed.count;farm.beds[index]=null
-    return quality[grade]+'を '+bed.count+'粒、浜揚げしました。市場で販売できます。'
+    return '✨ '+quality[grade]+'が '+bed.count+'粒とれた！ 市場で売ろう。'
   }
   return ''
 }
