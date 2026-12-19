@@ -6,8 +6,8 @@
 <title>そよかぜポポ　風めぐる空の島</title>
 <link rel="stylesheet" href="style.css?v=51">
 <script type="module" src="app.js?v=51"></script>
-<link rel="stylesheet" href="quick.css?v=51">
-<link rel="stylesheet" href="air-ride.css?v=52">
+<link rel="stylesheet" href="quick.css?v=54">
+<link rel="stylesheet" href="air-ride.css?v=54">
 <link rel="stylesheet" href="mikawa-rail.css?v=53">
 </head>
 <body>
@@ -48,8 +48,8 @@
       </div>
     </div>
     <details class="release-notes">
-      <summary>Ver. 53 · <time datetime="2026-12-20">12/20 更新</time></summary>
-      <p>ミニゲームの名前を「しっぷう はやうち」「ぽんぽん ボンバーラリー」「もぐもぐ グルメレース」「きらりん エアライド」「ぽぽっと みかわすごろく」にそろえました。みかわすごろくは、ポポたちが跳ねながら旅して、サイコロ・物件・決算・びんぼうオバケの演出もにぎやかになりました。</p>
+      <summary>Ver. 54 · <time datetime="2026-12-20">12/20 更新</time></summary>
+      <p>「きらりん エアライド」のグラフィックを本編・グルメレースと同じ質感にそろえ、コースを広くしてアイテムカプセル（ターボ／バリア／ライバルスロー）を追加しました。ミニゲームは全部、説明を減らして画面いっぱいに表示されます。</p>
     </details>
   </section>
   <section id="quick" class="quick-page" hidden aria-label="ミニゲーム">
@@ -91,16 +91,15 @@
       <h2 id="quick-rules-title">しっぷう はやうち</h2>
       <div id="quick-rules-copy" class="quick-rules-copy">
         <p><strong>「！」が 出たら「うつ！」</strong></p>
-        <p>合図の前は おてつき。葉っぱは フェイント。勝ち数を きそい、1位が 同点なら 決勝戦！</p>
+        <p>合図の前は おてつき。葉っぱは フェイント！</p>
       </div>
       <div id="bomber-rules-copy" class="quick-rules-copy" hidden>
         <p><strong>ばくだんが 近づいたら「うちかえす！」</strong></p>
-        <p>外の輪で うちかえしOK。内側の光る輪に ばくだんが 重なったら ジャスト！ 早すぎたり、当たったりすると だつらく。さいごまで のこれば 優勝！</p>
+        <p>内側の光る輪で ジャスト！ 当たると だつらく。</p>
       </div>
       <div id="gourmet-rules-copy" class="quick-rules-copy" hidden>
         <p><strong>はやく走って、たべものも集めよう！</strong></p>
-        <p>丸で移動。すきまや段差は「ふわっ」を長く押してこえよう。水色の風で高く飛び、矢印の床を踏むとダッシュ！ 丸太や岩は飛びこえよう。「くるっ」で加速しながら、たべものを吸いこんで、近くの相手をスピンさせよう。？バルーンで次の「くるっ」がスーパー竜巻に！</p>
-        <p>おにぎり・りんごは10pt、空中のケーキは30pt。連続で取るとコンボ！ ゴール順の50／30／15／0ptを足して順位を決めるよ。制限時間は55秒。</p>
+        <p>丸で移動、「ふわっ」でジャンプ、「くるっ」で加速＆吸いこみ。ケーキは30pt、制限時間55秒。</p>
       </div>
       <div id="gourmet-options" hidden>
         <label>レース数 <select id="gourmet-format"><option value="single">1ステージだけ（単発）</option><option value="gp">全3ステージ（グランプリ）</option></select></label>
@@ -157,11 +156,12 @@
       </section>
     </div>
     <section id="air-race" aria-label="きらりん エアライド" hidden>
-      <div class="air-head"><button id="air-leave" type="button">‹ ミニゲームへ</button><strong>きらりん エアライド</strong><button id="air-sound" type="button" aria-label="音のオンオフ">🔊</button></div>
-      <p id="air-hud"></p>
-      <div class="air-field"><canvas id="air-canvas" aria-label="レース画面"></canvas><p id="air-notice" aria-live="polite" hidden></p></div>
-      <div class="air-controls"><p class="air-help">画面を左右にドラッグでハンドル。カーブで強く曲がるとブーストがたまるよ。★・黄色パネル・ジャンプ台を使い、岩はよけよう！</p><button id="air-boost" type="button">ブースト<br>長押し</button></div>
-      <section id="air-result" hidden aria-label="けっか"></section>
+      <div class="air-field"><canvas id="air-canvas" aria-label="レース画面"></canvas>
+        <div class="air-head"><button id="air-leave" type="button">‹ もどる</button><strong>きらりん エアライド</strong><button id="air-sound" type="button" aria-label="音のオンオフ">🔊</button></div>
+        <p id="air-hud"></p><p id="air-notice" aria-live="polite" hidden></p>
+        <button id="air-boost" type="button">ブースト<br>長押し</button>
+        <section id="air-result" hidden aria-label="けっか"></section>
+      </div>
     </section>
     <section id="mikawa-race" aria-label="ぽぽっと みかわすごろく" hidden>
       <div class="mk-head"><button id="mk-leave" type="button">‹ ミニゲームへ</button><strong>🚃 ぽぽっと みかわすごろく</strong><button id="mk-sound" type="button" aria-label="音のオンオフ">🔊</button></div>
@@ -196,7 +196,7 @@
     </div>
   </section>
 </main>
-<script type="module">import{setupAirRide}from'./air-ride.js?v=52';setupAirRide()</script>
+<script type="module">import{setupAirRide}from'./air-ride.js?v=54';setupAirRide()</script>
 <script type="module">import{setupMikawa}from'./mikawa-rail.js?v=53';setupMikawa()</script>
 </body>
 </html>
