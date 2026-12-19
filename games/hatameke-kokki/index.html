@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>はためけ！世界のこっき β1.8</title>
+<title>はためけ！世界のこっき β1.9</title>
 <link rel="icon" href="../../favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;900&display=swap" rel="stylesheet">
 <style>
@@ -283,8 +283,38 @@ nav button{line-height:1.8}
 #photoZoomHint{color:#fff;background:#ffffff33;border-radius:999px;padding:5px 14px;font-weight:900;font-size:13px}
 header{gap:5px}header a{font-size:13px;padding:5px 8px}h1{font-size:clamp(13px,4vw,17px)}#prog{font-size:13px;padding:4px 8px}#lifeCap{line-height:2;padding:1px 10px 3px}
 </style>
+
+<style>
+/* v19 history panel */
+.ctabs button{font-size:13px;padding:7px 1px}
+#histCard{margin:0;flex:1;min-height:0;display:none;flex-direction:column;overflow:hidden;padding:8px 10px}
+#histCard.on{display:flex}
+#histCard h3{flex:none;margin:0 0 4px;font-size:16px;color:#1d5f8f;line-height:1.7}
+#histProgWrap{flex:none;display:flex;align-items:center;gap:8px;margin:0 0 6px}
+#histProgBar{flex:1;height:10px;background:#dceef8;border-radius:999px;overflow:hidden}
+#histProgFill{height:100%;width:0;background:linear-gradient(90deg,#ffb84d,#ff8a3d);border-radius:999px;transition:width .15s}
+#histProgTxt{flex:none;font-size:11.5px;font-weight:900;color:#2b6ea3;min-width:52px;text-align:right}
+#histScroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#ffb84d #dceef8;padding-right:4px}
+#histScroll::-webkit-scrollbar{width:8px}
+#histScroll::-webkit-scrollbar-track{background:#dceef8;border-radius:999px}
+#histScroll::-webkit-scrollbar-thumb{background:#ffb84d;border-radius:999px}
+#histPhotoWrap{position:relative;border-radius:14px;overflow:hidden;cursor:pointer;background:#dceef8}
+#histPhoto{display:block;width:100%;height:auto;aspect-ratio:400/240;object-fit:cover}
+#histCap{position:absolute;left:8px;top:8px;background:#00000088;color:#fff;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:900;max-width:92%}
+#histCredit{position:absolute;right:6px;bottom:5px;background:#00000077;color:#fff;border-radius:8px;padding:2px 7px;font-size:9px;font-weight:700;max-width:94%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#histBody p{font-size:15px;line-height:1.9;font-weight:700;margin:10px 2px;word-break:keep-all}
+#histBody h4{margin:12px 2px 6px;font-size:15px;color:#1d5f8f;line-height:1.7}
+.histTl{list-style:none;margin:0 2px 8px;padding:0}
+.histTl li{display:flex;gap:10px;align-items:flex-start;margin:6px 0;font-weight:800;font-size:14px;line-height:1.7}
+.histTl .yr{flex:none;background:linear-gradient(#ffb84d,#ff8a3d);color:#fff;border-radius:999px;padding:2px 10px;font-size:12.5px;min-width:86px;text-align:center}
+#histNote{font-size:11.5px;color:#6b8aa5;font-weight:700;margin:6px 2px 10px;line-height:1.7}
+#scr-country.hist-mode #flag{height:min(96px,13svh)}
+#scr-country.hist-mode .note{display:none}
+@media (max-height:700px){#histBody p{font-size:14px;line-height:1.8}.ctabs button{font-size:12.5px}}
+@media (max-height:640px){#histBody p{font-size:13.5px;line-height:1.72}#histCard h3{font-size:14px}.histTl li{font-size:13px}}
+</style>
 </head><body>
-<header><a href="../../">← トップ</a><h1><b>はためけ！</b>世界の<i>こっき</i></h1><button id="sndBtn" aria-label="おと">🔊</button><span id="prog">0/193</span></header><div id="sndPop"><div class="row"><span>🎵 おと</span><button id="sndToggle">ON</button></div><div class="row"><span>🔈</span><input id="sndVol" type="range" min="0" max="100" value="70"><span>🔊</span></div></div><style>.ver-notes{font-size:11px;opacity:.85;text-align:center;margin:6px auto;max-width:92%}.ver-notes summary{cursor:pointer;font-weight:700}.ver-notes p{margin:4px 0;line-height:1.5}</style><details class="ver-notes"><summary>β1.8 · 12/20 更新</summary><p>「その国のくらし」が本物の写真になりました（首都の風景・Wikimedia Commons）。タップで大きく見られます。旅行気分のBGMとジェット機の音、国ごとの地域らしい音楽、音のON/OFFと音量調整も追加しました。</p></details>
+<header><a href="../../">← トップ</a><h1><b>はためけ！</b>世界の<i>こっき</i></h1><button id="sndBtn" aria-label="おと">🔊</button><span id="prog">0/193</span></header><div id="sndPop"><div class="row"><span>🎵 おと</span><button id="sndToggle">ON</button></div><div class="row"><span>🔈</span><input id="sndVol" type="range" min="0" max="100" value="70"><span>🔊</span></div></div><style>.ver-notes{font-size:11px;opacity:.85;text-align:center;margin:6px auto;max-width:92%}.ver-notes summary{cursor:pointer;font-weight:700}.ver-notes p{margin:4px 0;line-height:1.5}</style><details class="ver-notes"><summary>β1.9 · 12/20 更新</summary><p>国画面に「その国のれきし」ができました。全193か国の主な歴史と成り立ちを、むかしの写真や絵と年表付きで読めます。スクロールすると読書の進み具合も分かります。</p></details>
 <main>
 <section id="scr-map" class="screen on">
  <div id="mapWrap"><canvas id="map"></canvas><div style="position:absolute;right:10px;bottom:10px;display:flex;gap:6px"><button id="zoomOut" style="width:38px;height:38px;border-radius:50%;background:#ffffffdd;font-size:20px;box-shadow:0 3px #b9d6ea">−</button><button id="zoomIn" style="width:38px;height:38px;border-radius:50%;background:#ffffffdd;font-size:20px;box-shadow:0 3px #b9d6ea">＋</button></div></div>
@@ -294,13 +324,17 @@ header{gap:5px}header a{font-size:13px;padding:5px 8px}h1{font-size:clamp(13px,4
 <section id="scr-country" class="screen">
  <div id="flagWrap"><canvas id="flag" width="360" height="240"></canvas></div>
  <div style="text-align:center"><div id="cname"></div><small class="note">旗をタップすると強くはためくよ</small></div>
- <div class="ctabs"><button data-p="meaning" class="on">旗の意味</button><button data-p="card">国カード</button><button data-p="life">その国のくらし</button></div>
+ <div class="ctabs"><button data-p="meaning" class="on">旗の意味</button><button data-p="card">国カード</button><button data-p="life">くらし</button><button data-p="history">れきし</button></div>
  <div class="cpanel on" id="panel-meaning"><div class="chips" id="meanChips"></div>
  <div id="meaning">色や星をタップしてみよう！</div></div>
  <div class="cpanel" id="panel-card"><div class="flip" id="flip"><div class="flipInner">
   <div class="face" id="faceFront"></div><div class="face back" id="faceBack"></div>
  </div></div></div>
  <div id="lifeCard"><h3>🏠 その国のくらし</h3><div id="lifePhotoWrap"><canvas id="lifeCv" width="680" height="300"></canvas><img id="lifePhoto" alt=""><span id="lifeCap"></span><span id="lifeCredit"></span></div><p id="lifeText"></p><small class="note">しゃしんをタップすると大きくなるよ</small></div>
+ <div class="card" id="histCard"><h3>📜 その国のれきし</h3>
+ <div id="histProgWrap"><div id="histProgBar"><div id="histProgFill"></div></div><span id="histProgTxt">よんだ 0%</span></div>
+ <div id="histScroll"><div id="histPhotoWrap"><img id="histPhoto" alt=""><span id="histCap">📷 むかしのようす</span><span id="histCredit"></span></div>
+ <div id="histBody"></div></div></div>
 </section>
 <section id="scr-book" class="screen"><div class="card"><b>こっき図鑑</b><div id="bookBars"></div></div><div id="book"></div></section>
 <section id="scr-quiz" class="screen">
@@ -700,7 +734,10 @@ function rubyfyStatic(){
 function showPanel(p){document.querySelectorAll(".ctabs button").forEach(b=>b.classList.toggle("on",b.dataset.p===p));
  $("#panel-meaning").classList.toggle("on",p==="meaning");
  $("#panel-card").classList.toggle("on",p==="card");
- $("#lifeCard").classList.toggle("on",p==="life");}
+ $("#lifeCard").classList.toggle("on",p==="life");
+ $("#histCard").classList.toggle("on",p==="history");
+ $("#scr-country").classList.toggle("hist-mode",p==="history");
+ if(p==="history")renderHistory();}
 document.querySelectorAll(".ctabs button").forEach(b=>b.onclick=()=>{beep(560,.06);showPanel(b.dataset.p)});
 // screens
 function show(name){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on"));$("#scr-"+name).classList.add("on");
@@ -909,7 +946,7 @@ function renderProg(){$("#prog").textContent=save.collected.length+"/"+C.length;
 // country + waving flag
 let cur=null,waveAmp=1,waveBoost=0,flagOff=document.createElement("canvas");flagOff.width=300;flagOff.height=200;
 function openCountry(id,arrived){
- cur=byId(id);show("country");showPanel("meaning");playCountryMusic(cur);loadLifePhoto(cur);
+ cur=byId(id);show("country");showPanel("meaning");playCountryMusic(cur);loadLifePhoto(cur);loadHistory(cur);
  drawFlag(flagOff.getContext("2d"),cur,300,200);
  $("#cname").innerHTML=cur[6]+" "+rubyfy(cur[1]);
  $("#meaning").innerHTML=rubyfy("色や星をタップしてみよう！");
@@ -1311,6 +1348,70 @@ document.addEventListener("pointerdown",function firstTap(){
  document.removeEventListener("pointerdown",firstTap);
  if(SND.on){ensureAC();if(!curMusicKey)playTravelMusic()}
 });
+
+// ===== v19: history panel (text + historic image per country, lazy per continent) =====
+const histLoaded={};
+function loadHistory(c){
+ if((window.HISTORY||{})[c[0]])return Promise.resolve();
+ if(histLoaded[c[3]])return histLoaded[c[3]];
+ histLoaded[c[3]]=new Promise(res=>{
+  const sc=document.createElement("script");
+  sc.src="hist-"+c[3]+".js?v=19";sc.onload=()=>res();sc.onerror=()=>res();
+  document.head.appendChild(sc);
+ });
+ return histLoaded[c[3]];
+}
+function histRuby(text){
+ // phrase-boundary chunks so lines never break mid-word
+ const parts=String(text).split(/(?<=[、。])/).filter(Boolean);
+ let out="";
+ for(const part of parts){
+  if(part.length<=16){out+='<i class="bs">'+rubyfy(part)+'</i>';continue}
+  let rest=part;
+  while(rest.length>16){
+   let cut=-1;
+   for(let i=6;i<=16&&i<rest.length;i++){if("はがをにのへとでもからまでより".includes(rest[i-1]))cut=i}
+   if(cut<0)cut=12;
+   out+='<i class="bs">'+rubyfy(rest.slice(0,cut))+'</i>';rest=rest.slice(cut);
+  }
+  if(rest)out+='<i class="bs">'+rubyfy(rest)+'</i>';
+ }
+ return out;
+}
+function histProg(){
+ const el=$("#histScroll"),max=el.scrollHeight-el.clientHeight;
+ const pct=max>0?Math.round(el.scrollTop/max*100):100;
+ $("#histProgFill").style.width=pct+"%";
+ $("#histProgTxt").textContent="よんだ "+pct+"%";
+}
+async function renderHistory(){
+ if(!cur)return;
+ const c=cur;
+ $("#histBody").innerHTML="<p>"+histRuby("よみこみ中…")+"</p>";
+ await loadHistory(c);
+ if(!cur||cur[0]!==c[0])return;
+ const h=(window.HISTORY||{})[c[0]];
+ const img=$("#histPhoto");
+ if(h&&h.img){img.src=h.img;img.alt=c[1];$("#histCredit").textContent=h.credit||""}
+ else{img.removeAttribute("src");$("#histCredit").textContent=""}
+ $("#histCap").innerHTML="📷 "+histRuby("むかしのようす");
+ if(!h){$("#histBody").innerHTML="<p>"+histRuby("この国のれきしは、じゅんび中だよ。")+"</p>";histProg();return}
+ let html=h.p.map(p=>"<p>"+histRuby(p)+"</p>").join("");
+ html+="<h4>🗓️ "+histRuby("年表")+"</h4><ul class='histTl'>"+
+  h.t.map(e=>"<li><span class='yr'>"+histRuby(e[0])+"</span><span>"+histRuby(e[1])+"</span></li>").join("")+"</ul>";
+ html+="<p id='histNote'>"+histRuby("しゃしんは Wikimedia Commons の自由に使える画像だよ。タップすると大きく見られるよ。")+"</p>";
+ $("#histBody").innerHTML=html;
+ $("#histScroll").scrollTop=0;
+ requestAnimationFrame(histProg);
+}
+$("#histScroll").addEventListener("scroll",histProg,{passive:true});
+$("#histPhotoWrap").onclick=()=>{
+ const img=$("#histPhoto");
+ if(img.src){$("#photoZoomImg").src=img.src;
+  $("#photoZoomCap").innerHTML=cur?cur[6]+" "+rubyfy(cur[1])+"・"+histRuby("むかしのようす"):"";
+  $("#photoZoomCredit").textContent=$("#histCredit").textContent;
+  $("#photoZoom").classList.add("on");beep(760,.08,"triangle",.1)}
+};
 
 renderProg();rubyfyStatic();drawMap();addEventListener("resize",()=>drawMap());
 </script></body></html>
