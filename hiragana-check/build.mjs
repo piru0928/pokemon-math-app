@@ -42,7 +42,7 @@ ${css ? `    <link rel="stylesheet" href="./assets/${css}" />` : ""}
     <style>#root{padding-top:36px;box-sizing:border-box}@media print{#ver-badge{display:none}#root{padding-top:0}}</style><div id="root"></div>
     <noscript>このアプリを使うにはJavaScriptを有効にしてください。</noscript>
     <script src="./assets/${js}" type="module"></script>
-    <div id="ver-badge" style="position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:9999;font-size:11px;line-height:1.3;background:rgba(255,255,255,.94);border-radius:999px;padding:4px 10px;color:#444;box-shadow:0 1px 4px rgba(0,0,0,.18);max-width:170px"><details><summary style="cursor:pointer;font-weight:700;white-space:nowrap;line-height:1.3;min-height:0">β1.1 · 12/20 更新</summary><p style="margin:4px 0 2px;max-width:150px;line-height:1.5">シート分けを①あ・か・さ行②た・な・は行③ま・や・ら・わ行④濁音・半濁音の4シートにしました。診断・チェック・きょうのれんしゅう・印刷・ぬりえもシート対応です。</p></details></div>
+    <div id="ver-badge" style="position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:9999;font-size:11px;line-height:1.3;background:rgba(255,255,255,.94);border-radius:999px;padding:4px 10px;color:#444;box-shadow:0 1px 4px rgba(0,0,0,.18);max-width:170px"><details><summary style="cursor:pointer;font-weight:700;white-space:nowrap;line-height:1.3;min-height:0">β1.2 · 12/20 更新</summary><p style="margin:4px 0 2px;max-width:150px;line-height:1.5">未判定の字からランダムに出題してA/B/Cに振り分ける「ランダムしんだん」を追加。問題の○の下線をなくし、ぬりえをうさぎのみみ・ねこのまるにしました。</p></details></div>
   </body>
 </html>
 `;

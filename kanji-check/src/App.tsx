@@ -120,6 +120,65 @@ function makeRepeatedQuestions(
   return doShuffle ? shuffle(all) : all;
 }
 
+/* ---------- ランダム診断 ----------
+   未診断からランダムに10問。未診断が足りなければB/C、次にA・復習まだ、
+   最後にA・復習ずみの順に補って、セッションが途切れないようにする。
+   判定は診断シートと同じ setGrade で保存する（nextDue/streak/reviewedAtも同じ）。 */
+type RandomTier = "undiagnosed" | "bc" | "a-todo" | "a";
+interface RandomQuestion extends Question {
+  tier: RandomTier;
+}
+const RANDOM_SESSION_SIZE = 10;
+
+function randomPools(rowsByKanji: Map<string, Row>, gradeFilter: GradeFilter) {
+  const pools: Record<RandomTier, string[]> = {
+    undiagnosed: [],
+    bc: [],
+    "a-todo": [],
+    a: [],
+  };
+  for (const k of kanjiListFor(gradeFilter)) {
+    const row = rowsByKanji.get(k.kanji);
+    if (!row) pools.undiagnosed.push(k.kanji);
+    else if (row.grade === "B" || row.grade === "C") pools.bc.push(k.kanji);
+    else if (!row.reviewedAt) pools["a-todo"].push(k.kanji);
+    else pools.a.push(k.kanji);
+  }
+  return pools;
+}
+
+function buildRandomQuestions(
+  rowsByKanji: Map<string, Row>,
+  gradeFilter: GradeFilter,
+): RandomQuestion[] {
+  const pools = randomPools(rowsByKanji, gradeFilter);
+  const picked: { kanji: string; tier: RandomTier }[] = [];
+  for (const tier of ["undiagnosed", "bc", "a-todo", "a"] as RandomTier[]) {
+    for (const kanji of shuffle(pools[tier])) {
+      if (picked.length >= RANDOM_SESSION_SIZE) break;
+      picked.push({ kanji, tier });
+    }
+    if (picked.length >= RANDOM_SESSION_SIZE) break;
+  }
+  const questions = makeQuestions(picked.map((p) => p.kanji));
+  return questions.map((q, i) => ({ ...q, tier: picked[i]!.tier }));
+}
+
+/** 入口ボタンに出す小さな状態表示（保護者向け） */
+function randomPoolStatus(
+  rowsByKanji: Map<string, Row>,
+  gradeFilter: GradeFilter,
+): string {
+  const pools = randomPools(rowsByKanji, gradeFilter);
+  if (pools.undiagnosed.length > 0)
+    return `未診断 あと${pools.undiagnosed.length}字から出題`;
+  if (pools.bc.length > 0)
+    return `未診断はおわり・B/C ${pools.bc.length}字から出題`;
+  if (pools["a-todo"].length > 0)
+    return `B/Cはおわり・A復習まだ ${pools["a-todo"].length}字から出題`;
+  return "Aの復習から出題";
+}
+
 /* ---------- 書き順SVG ---------- */
 function StrokeSvg({
   kanji,
@@ -1223,6 +1282,7 @@ function KidHome({
   onPrintPractice,
   onGoColoring,
   onGoDiagnosis,
+  onStartRandom,
 }: {
   rowsByKanji: Map<string, Row>;
   today: string;
@@ -1231,6 +1291,7 @@ function KidHome({
   onPrintPractice: (kanjis: string[]) => void;
   onGoColoring: (grade: 1 | 2) => void;
   onGoDiagnosis: () => void;
+  onStartRandom: () => void;
 }) {
   const practice = useMemo(
     () => buildTodayPractice(rowsByKanji, today, gradeFilter),
@@ -1240,6 +1301,15 @@ function KidHome({
     (k) => !rowsByKanji.has(k.kanji),
   ).length;
   const needsDiagnosis = undiagnosed >= 20;
+  const pools = randomPools(rowsByKanji, gradeFilter);
+  const randomSub =
+    pools.undiagnosed.length > 0
+      ? `まだの字 あと${pools.undiagnosed.length}字・${RANDOM_SESSION_SIZE}問`
+      : pools.bc.length > 0
+        ? `B/Cの字から ${RANDOM_SESSION_SIZE}問`
+        : pools["a-todo"].length > 0
+          ? `Aの ふくしゅう ${RANDOM_SESSION_SIZE}問`
+          : `Aの字から ${RANDOM_SESSION_SIZE}問`;
 
   return (
     <div className="space-y-4">
@@ -1305,6 +1375,15 @@ function KidHome({
           あたらしい字も しらべる（おうちの人）
         </button>
       )}
+
+      <button
+        type="button"
+        onClick={onStartRandom}
+        className="font-round w-full rounded-full border-2 border-[var(--accent)] bg-[var(--surface)] px-6 py-3.5 text-xl font-bold text-[var(--accent)]"
+      >
+        🎲 ランダムで しらべよう
+        <span className="block text-sm font-bold opacity-80">{randomSub}</span>
+      </button>
 
       <div className="grid grid-cols-2 gap-3">
         <MiniColoring
@@ -1467,6 +1546,7 @@ function CheckTab({
   onSelectedKanjiChange,
   onPrintCustom,
   onStartCustom,
+  onStartRandom,
 }: {
   rowsByKanji: Map<string, Row>;
   today: string;
@@ -1485,6 +1565,7 @@ function CheckTab({
   onSelectedKanjiChange: (next: Set<string>) => void;
   onPrintCustom: (job: PrintJob) => void;
   onStartCustom: (questions: Question[]) => void;
+  onStartRandom: () => void;
 }) {
   const [mode, setMode] = useState<"grid" | "sheet">(initialMode);
   const [filter, setFilter] = useState<Grade | "all" | "a-todo" | "a-done">("all");
@@ -1621,6 +1702,16 @@ function CheckTab({
   return (
     <div className="space-y-2.5">
       <GradeSwitcher value={gradeFilter} onChange={onGradeFilter} />
+      <button
+        type="button"
+        onClick={onStartRandom}
+        className="font-round w-full rounded-full bg-[var(--accent)] px-4 py-3 text-lg font-bold text-[var(--on-accent)] shadow-sm"
+      >
+        🎲 ランダム診断（{RANDOM_SESSION_SIZE}問）
+        <span className="block text-[13px] font-bold opacity-90">
+          {randomPoolStatus(rowsByKanji, gradeFilter)}
+        </span>
+      </button>
       <div className="flex items-center gap-2">
         <div className="grid flex-1 grid-cols-2 gap-1 rounded-full bg-[var(--surface-alt)] p-1" role="tablist" aria-label="チェックの表示方法">
           {(
@@ -2034,6 +2125,8 @@ interface SessionResult {
   nextDue: string | null;
   reviewedAt: string | null;
   wasA: boolean;
+  /** ランダム診断で振り分けた判定（通常の再テストでは未設定） */
+  gradePicked?: "A" | "B" | "C";
 }
 
 function RetestTab({
@@ -2043,7 +2136,9 @@ function RetestTab({
   onGradeFilter,
   autoStart,
   customStart,
+  randomStart,
   onRecord,
+  onRandomGrade,
   recording,
   onPrint,
   onOpenDetail,
@@ -2053,6 +2148,7 @@ function RetestTab({
   onGoColoring,
   onAutoStartConsumed,
   onCustomStartConsumed,
+  onRandomStartConsumed,
 }: {
   rowsByKanji: Map<string, Row>;
   today: string;
@@ -2060,10 +2156,18 @@ function RetestTab({
   onGradeFilter: (v: GradeFilter) => void;
   autoStart: { source: "due" | "bc"; nonce: number } | null;
   customStart: { questions: Question[]; nonce: number } | null;
+  randomStart: { nonce: number } | null;
   onSessionChange: (active: boolean) => void;
   onRecord: (
     kanji: string,
     result: Result,
+    done: (row: Row) => void,
+  ) => void;
+  /** ランダム診断のA/B/C振り分け保存（診断シートと同じ setGrade 経由） */
+  onRandomGrade: (
+    kanji: string,
+    grade: "A" | "B" | "C",
+    wasATodo: boolean,
     done: (row: Row) => void,
   ) => void;
   recording: boolean;
@@ -2076,11 +2180,14 @@ function RetestTab({
   /** 開始指示を消費したら親側で消す（タブ再表示で同じ出題が再開しないように） */
   onAutoStartConsumed?: () => void;
   onCustomStartConsumed?: () => void;
+  onRandomStartConsumed?: () => void;
 }) {
   const [source, setSource] = useState<"due" | "bc">("bc");
   const [count, setCount] = useState<5 | 10 | 999>(10);
   const [includeA, setIncludeA] = useState(false);
   const [questions, setQuestions] = useState<Question[] | null>(null);
+  // ランダム診断のときだけ、各問がどのプールから出たかを持つ（null＝通常の再テスト）
+  const [randomTiers, setRandomTiers] = useState<RandomTier[] | null>(null);
   const [idx, setIdx] = useState(0);
   const [phase, setPhase] = useState<"ask" | "revealed" | "trace">("ask");
   const [showOverlay, setShowOverlay] = useState(true);
@@ -2140,16 +2247,28 @@ function RetestTab({
     return makeQuestions(picked);
   };
 
-  const start = (src: "due" | "bc") => {
-    const qs = generate(src);
-    if (qs.length === 0) return;
+  const beginSession = (qs: Question[], tiers: RandomTier[] | null) => {
     setQuestions(qs);
+    setRandomTiers(tiers);
     setIdx(0);
     setPhase("ask");
     setResults([]);
     setChildStrokes([]);
     setReviewExpanded(false);
     setFeedbackReady(false);
+  };
+
+  const start = (src: "due" | "bc") => {
+    const qs = generate(src);
+    if (qs.length === 0) return;
+    beginSession(qs, null);
+  };
+
+  // ランダム診断: 未診断→B/C→A復習まだ→A の順に補って10問
+  const startRandom = () => {
+    const qs = buildRandomQuestions(rowsByKanji, gradeFilter);
+    if (qs.length === 0) return;
+    beginSession(qs, qs.map((q) => q.tier));
   };
 
   useEffect(() => {
@@ -2164,17 +2283,20 @@ function RetestTab({
   // チェックタブで選んだ漢字だけの追加テストを画面で解く
   useEffect(() => {
     if (customStart && customStart.questions.length > 0) {
-      setQuestions(customStart.questions);
-      setIdx(0);
-      setPhase("ask");
-      setResults([]);
-      setChildStrokes([]);
-      setReviewExpanded(false);
-      setFeedbackReady(false);
-        onCustomStartConsumed?.();
+      beginSession(customStart.questions, null);
+      onCustomStartConsumed?.();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [customStart?.nonce]);
+
+  // 子どもホーム／保護者チェックの「ランダム」入口から開始
+  useEffect(() => {
+    if (randomStart) {
+      startRandom();
+      onRandomStartConsumed?.();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [randomStart?.nonce]);
 
   const current = questions?.[idx];
   const finished = questions !== null && idx >= questions.length;
@@ -2238,8 +2360,36 @@ function RetestTab({
     });
   };
 
+  // ランダム診断: 答えを見てA/B/Cに振り分ける（保存は診断シートと同じ経路）。
+  // Cのときは通常の再テストと同じく、書き順なぞりをしてから次へ。
+  const recordRandom = (grade: "A" | "B" | "C") => {
+    if (!current) return;
+    const kanji = current.kanji;
+    const row = rowsByKanji.get(kanji);
+    const wasA = row?.grade === "A";
+    const wasATodo = wasA && !row?.reviewedAt;
+    const result: Result = grade === "A" ? "good" : grade === "B" ? "shaky" : "bad";
+    onRandomGrade(kanji, grade, wasATodo, (saved) => {
+      setResults((rs) => [
+        ...rs,
+        {
+          kanji,
+          result,
+          gradeAfter: saved.grade,
+          nextDue: saved.nextDue,
+          reviewedAt: saved.reviewedAt,
+          wasA,
+          gradePicked: grade,
+        },
+      ]);
+      if (grade === "C") setPhase("trace");
+      else advance();
+    });
+  };
+
   const exitSession = (cb?: () => void) => {
     setQuestions(null);
+    setRandomTiers(null);
     setResults([]);
     setIdx(0);
     setPhase("ask");
@@ -2248,6 +2398,7 @@ function RetestTab({
 
   if (questions && finished) {
     const good = results.filter((r) => r.result === "good").length;
+    const isRandom = randomTiers !== null;
     if (kidMode) {
       return (
         <div className="space-y-4">
@@ -2261,10 +2412,26 @@ function RetestTab({
               </p>
             </div>
           </div>
+          {isRandom && (
+            <button
+              type="button"
+              onClick={startRandom}
+              className="font-round w-full rounded-full bg-[var(--accent)] py-4 text-xl font-bold text-[var(--on-accent)] shadow-md"
+            >
+              🎲 もう{RANDOM_SESSION_SIZE}問
+              <span className="block text-sm font-bold opacity-90">
+                {randomPoolStatus(rowsByKanji, gradeFilter)}
+              </span>
+            </button>
+          )}
           <button
             type="button"
             onClick={() => exitSession(onGoColoring)}
-            className="font-round w-full rounded-full bg-[var(--accent)] py-4 text-xl font-bold text-[var(--on-accent)] shadow-md"
+            className={`font-round w-full rounded-full py-4 text-xl font-bold shadow-md ${
+              isRandom
+                ? "border-2 border-[var(--accent)] bg-[var(--surface)] text-[var(--accent)]"
+                : "bg-[var(--accent)] text-[var(--on-accent)]"
+            }`}
           >
             🎨 ぬりえを みる
           </button>
@@ -2288,7 +2455,7 @@ function RetestTab({
               {results.length}字中 {good}字「書けた」でした。書けなかった字は明日、また会いましょう。
               {results.some((r) => r.wasA && r.result === "good" && r.reviewedAt) && (
                 <span className="mt-1 block font-bold text-[var(--accent)]">
-                  🎨 <FuriganaText text="復習" />ができた字は
+                  🎨 Aの<FuriganaText text="復習" />ができた字は
                   <FuriganaText text="復習ずみ" />マークが付いて、
                   <FuriganaText text="ぬりえ" />が<FuriganaText text="塗" />れます！
                 </span>
@@ -2302,13 +2469,17 @@ function RetestTab({
               <button type="button" onClick={() => onOpenDetail(r.kanji)} className="font-round text-3xl font-bold" aria-label={`${r.kanji}の詳細`}>
                 {r.kanji}
               </button>
-              <span>{RESULT_LABEL[r.result]}</span>
-              <span
-                className="rounded-full px-2 py-0.5 text-xs font-bold text-white"
-                style={{ backgroundColor: GRADE_COLOR[r.gradeAfter as Grade] ?? "var(--grade-none)" }}
-              >
-                {r.gradeAfter}
+              <span>
+                {r.gradePicked ? GRADE_LABEL[r.gradePicked] : RESULT_LABEL[r.result]}
               </span>
+              {!r.gradePicked && (
+                <span
+                  className="rounded-full px-2 py-0.5 text-xs font-bold text-white"
+                  style={{ backgroundColor: GRADE_COLOR[r.gradeAfter as Grade] ?? "var(--grade-none)" }}
+                >
+                  {r.gradeAfter}
+                </span>
+              )}
               {r.wasA && r.result === "good" && r.reviewedAt && (
                 <span className="rounded-full bg-[var(--accent)] px-2 py-0.5 text-xs font-bold text-[var(--on-accent)]">
                   🎨 <FuriganaText text="復習" />できた！
@@ -2323,24 +2494,67 @@ function RetestTab({
             </li>
           ))}
         </ul>
-        <button
-          type="button"
-          onClick={() => setQuestions(null)}
-          className="w-full rounded-full bg-[var(--accent)] py-3.5 font-bold text-[var(--on-accent)]"
-        >
-          再テストの設定に戻る
-        </button>
+        {isRandom ? (
+          <>
+            <button
+              type="button"
+              onClick={startRandom}
+              className="w-full rounded-full bg-[var(--accent)] py-3.5 font-bold text-[var(--on-accent)]"
+            >
+              🎲 もう{RANDOM_SESSION_SIZE}問つづける
+              <span className="block text-[13px] font-bold opacity-90">
+                {randomPoolStatus(rowsByKanji, gradeFilter)}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => exitSession(onExitHome)}
+              className="w-full rounded-full border-2 border-[var(--accent)] bg-[var(--surface)] py-3 font-bold text-[var(--accent)]"
+            >
+              チェックにもどる
+            </button>
+          </>
+        ) : (
+          <button
+            type="button"
+            onClick={() => exitSession()}
+            className="w-full rounded-full bg-[var(--accent)] py-3.5 font-bold text-[var(--on-accent)]"
+          >
+            再テストの設定に戻る
+          </button>
+        )}
       </div>
     );
   }
 
   if (questions && current) {
+    const isRandom = randomTiers !== null;
+    const tier = randomTiers?.[idx];
+    const pools = isRandom ? randomPools(rowsByKanji, gradeFilter) : null;
+    const tierLabel = !tier
+      ? ""
+      : tier === "undiagnosed"
+        ? kidMode
+          ? `🎲 ランダム ・ まだの字 あと${pools!.undiagnosed.length}字`
+          : `🎲 ランダム診断 ・ 未診断から出題中（未診断 あと${pools!.undiagnosed.length}字）`
+        : tier === "bc"
+          ? kidMode
+            ? "🎲 ランダム ・ B/Cの字から出題中"
+            : "🎲 未診断はおわり！ B/Cから出題中"
+          : tier === "a-todo"
+            ? kidMode
+              ? "🎲 ランダム ・ Aの ふくしゅう"
+              : `🎲 B/Cはおわり！ A・復習まだから出題中（あと${pools!["a-todo"].length}字）`
+            : kidMode
+              ? "🎲 ランダム ・ Aの字から出題中"
+              : "🎲 Aの復習から出題中";
     // スクロールなしの1画面: 進捗ヘッダー / 問題文＋キャンバス（残りの高さで縮む）/ 下部固定の操作ボタン
     return (
       <OneScreen maxWidth="48rem" className="touch-write-area gap-1.5 px-2 pt-1.5 pb-2">
         <div className="flex shrink-0 items-center gap-3 text-sm text-[var(--dim)]">
           <span className="shrink-0 font-bold">
             {idx + 1} / {questions.length} 問目
+            {isRandom && `・あと${questions.length - idx}問`}
           </span>
           <div className="h-2.5 min-w-0 flex-1 overflow-hidden rounded-full bg-[var(--surface-alt)]">
             <div
@@ -2350,12 +2564,19 @@ function RetestTab({
           </div>
           <button
             type="button"
-            onClick={() => (kidMode ? exitSession(onExitHome) : setQuestions(null))}
+            onClick={() =>
+              kidMode || isRandom ? exitSession(onExitHome) : exitSession()
+            }
             className="shrink-0 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 font-bold"
           >
             {kidMode ? "やめる" : "中断する"}
           </button>
         </div>
+        {isRandom && (
+          <p className="shrink-0 text-center text-[13px] font-bold text-[var(--dim)]">
+            {tierLabel}
+          </p>
+        )}
 
         <OneScreen.Fill className="flex min-h-0 flex-col">
           {phase === "trace" ? (
@@ -2550,29 +2771,50 @@ function RetestTab({
                 <button
                   type="button"
                   disabled={recording}
-                  onClick={() => record("good")}
+                  aria-label={isRandom ? "A すぐ書けるに振り分ける" : undefined}
+                  onClick={() => (isRandom ? recordRandom("A") : record("good"))}
                   className="rounded-2xl px-0.5 text-[15px] leading-tight font-bold text-white disabled:opacity-50"
                   style={{ backgroundColor: "var(--grade-a)" }}
                 >
-                  {kidMode ? "◎ 書けた！" : "書けた"}
+                  {isRandom
+                    ? kidMode
+                      ? "A 書けた！"
+                      : "A すぐ書ける"
+                    : kidMode
+                      ? "◎ 書けた！"
+                      : "書けた"}
                 </button>
                 <button
                   type="button"
                   disabled={recording}
-                  onClick={() => record("shaky")}
+                  aria-label={isRandom ? "B あやしいに振り分ける" : undefined}
+                  onClick={() => (isRandom ? recordRandom("B") : record("shaky"))}
                   className="rounded-2xl px-0.5 text-[15px] leading-tight font-bold text-white disabled:opacity-50"
                   style={{ backgroundColor: "var(--grade-b)" }}
                 >
-                  {kidMode ? "△ ちょっと あやしい" : "あやしい"}
+                  {isRandom
+                    ? kidMode
+                      ? "B ちょっと あやしい"
+                      : "B あやしい"
+                    : kidMode
+                      ? "△ ちょっと あやしい"
+                      : "あやしい"}
                 </button>
                 <button
                   type="button"
                   disabled={recording}
-                  onClick={() => record("bad")}
+                  aria-label={isRandom ? "C 思い出せないに振り分ける" : undefined}
+                  onClick={() => (isRandom ? recordRandom("C") : record("bad"))}
                   className="rounded-2xl px-0.5 text-[15px] leading-tight font-bold text-white disabled:opacity-50"
                   style={{ backgroundColor: "var(--grade-c)" }}
                 >
-                  {kidMode ? "✕ 思い出せなかった" : "書けなかった"}
+                  {isRandom
+                    ? kidMode
+                      ? "C 思い出せなかった"
+                      : "C 思い出せない"
+                    : kidMode
+                      ? "✕ 思い出せなかった"
+                      : "書けなかった"}
                 </button>
               </div>
             </div>
@@ -3724,6 +3966,7 @@ export function App() {
     nonce: 0,
   });
   const [autoStart, setAutoStart] = useState<{ source: "due" | "bc"; nonce: number } | null>(null);
+  const [randomStart, setRandomStart] = useState<{ nonce: number } | null>(null);
   const [retestActive, setRetestActive] = useState(false);
 
   const state = useQuery({ queryKey: ["state"], queryFn: () => api.getState({}) });
@@ -3753,6 +3996,33 @@ export function App() {
   const recordResult = useMutation({
     mutationFn: (args: { kanji: string; result: Result }) =>
       api.recordResult({ ...args, today }),
+    onError,
+    onSettled: invalidate,
+  });
+  // ランダム診断の判定保存: 診断シートと同じ setGrade を使う。
+  // A・復習まだの字をAに振り分けたときだけ、復習できたものとして
+  // 復習ずみマークも付ける（ぬりえが塗れるようになる）。
+  const randomGrade = useMutation({
+    mutationFn: async (args: {
+      kanji: string;
+      grade: "A" | "B" | "C";
+      wasATodo: boolean;
+    }) => {
+      const { row } = await api.setGrade({
+        kanji: args.kanji,
+        grade: args.grade,
+        today,
+      });
+      if (args.wasATodo && args.grade === "A" && row) {
+        const reviewed = await api.setReviewed({
+          kanji: args.kanji,
+          reviewed: true,
+          today,
+        });
+        return reviewed.row ?? row;
+      }
+      return row;
+    },
     onError,
     onSettled: invalidate,
   });
@@ -3801,6 +4071,26 @@ export function App() {
     setCheckMode((c) => ({ mode: "sheet", nonce: c.nonce + 1 }));
     setTab("check");
   };
+
+  // ランダム診断は子ども／保護者どちらからでも同じ出題画面（retestタブ）で開く
+  const startRandomSession = () => {
+    setRandomStart((c) => ({ nonce: (c?.nonce ?? 0) + 1 }));
+    setTab("retest");
+  };
+  const handleRandomGrade = (
+    kanji: string,
+    grade: "A" | "B" | "C",
+    wasATodo: boolean,
+    done: (row: Row) => void,
+  ) =>
+    randomGrade.mutate(
+      { kanji, grade, wasATodo },
+      {
+        onSuccess: (row) => {
+          if (row) done(row);
+        },
+      },
+    );
 
   const tabs: { id: Tab; label: string; icon: string }[] =
     mode === "child"
@@ -3933,6 +4223,7 @@ export function App() {
               setTab("coloring");
             }}
             onGoDiagnosis={() => openParentConfirm("sheet")}
+            onStartRandom={startRandomSession}
           />
         ) : tab === "check" ? (
           <CheckTab
@@ -3956,6 +4247,7 @@ export function App() {
               setCustomStart((c) => ({ questions, nonce: (c?.nonce ?? 0) + 1 }));
               setTab("print");
             }}
+            onStartRandom={startRandomSession}
           />
         ) : tab === "learn" ? (
           <LearnTab
@@ -4011,7 +4303,9 @@ export function App() {
                 onGradeFilter={setGradeFilter}
                 autoStart={autoStart}
                 customStart={customStart}
-                recording={recordResult.isPending}
+                randomStart={randomStart}
+                onRandomGrade={handleRandomGrade}
+                recording={recordResult.isPending || randomGrade.isPending}
                 onRecord={(kanji, result, done) =>
                   recordResult.mutate(
                     { kanji, result },
@@ -4026,6 +4320,7 @@ export function App() {
                 onGoColoring={() => setTab("check")}
                 onAutoStartConsumed={() => setAutoStart(null)}
                 onCustomStartConsumed={() => setCustomStart(null)}
+                onRandomStartConsumed={() => setRandomStart(null)}
               />
             </PrintTab>
           ) : (
@@ -4036,7 +4331,9 @@ export function App() {
             onGradeFilter={setGradeFilter}
             autoStart={autoStart}
             customStart={customStart}
-            recording={recordResult.isPending}
+            randomStart={randomStart}
+            onRandomGrade={handleRandomGrade}
+            recording={recordResult.isPending || randomGrade.isPending}
             onRecord={(kanji, result, done) =>
               recordResult.mutate(
                 { kanji, result },
@@ -4047,10 +4344,13 @@ export function App() {
             onOpenDetail={setDetailKanji}
             onSessionChange={setRetestActive}
             kidMode={mode === "child"}
-            onExitHome={() => setTab("home")}
-            onGoColoring={() => setTab("coloring")}
+            onExitHome={() => setTab(mode === "parent" ? "check" : "home")}
+            onGoColoring={() =>
+              setTab(mode === "parent" ? "check" : "coloring")
+            }
             onAutoStartConsumed={() => setAutoStart(null)}
             onCustomStartConsumed={() => setCustomStart(null)}
+            onRandomStartConsumed={() => setRandomStart(null)}
           />
           )
         ) : (
