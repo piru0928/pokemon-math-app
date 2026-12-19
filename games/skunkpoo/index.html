@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>それゆけ、スカンプーのぼうけん β0.3.1</title>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>それゆけ、スカンプーのぼうけん β0.4.0</title>
 <link rel="stylesheet" href="./style.css">
 <script defer src="../cloud-hoppers/archipelago/vendor/peerjs-1.5.5.js"></script>
 <script type="module" src="./app.mjs"></script></head>
 <body><main>
-<section id="front"><small>β0.3.1</small><button id="titleMusic">♪ ON</button><a class="credit" href="https://opengameart.org/content/forest-theme">BGM · The Outer Forest / Zydro</a><h2>それゆけ、<br>スカンプーのぼうけん</h2><style>.ver-notes{font-size:11px;opacity:.85;text-align:center;margin:6px auto;max-width:92%}.ver-notes summary{cursor:pointer;font-weight:700}.ver-notes p{margin:4px 0;line-height:1.5}</style><details class="ver-notes"><summary>β0.3.1 · 12/20 更新</summary><p>縦画面レイアウトを直し、自動戦闘のバランスと役割表示を調整しました。</p></details><button id="solo">ひとりで</button><button id="party">いっしょに</button><button id="stage" hidden>① 落葉樹のささやき森</button></section>
+<section id="front"><small>β0.4.0</small><button id="titleMusic">♪ ON</button><a class="credit" href="https://opengameart.org/content/forest-theme">BGM · The Outer Forest / Zydro</a><h2>それゆけ、<br>スカンプーのぼうけん</h2><style>.ver-notes{font-size:11px;opacity:.85;text-align:center;margin:6px auto;max-width:92%}.ver-notes summary{cursor:pointer;font-weight:700}.ver-notes p{margin:4px 0;line-height:1.5}</style><canvas id="titleArt" width="350" height="110" aria-label="スカンプーと仲間たち"></canvas><details class="ver-notes"><summary>β0.4.0 · 12/20 更新</summary><p>みんな可愛くデフォルメ！斜め移動と仲間の散らばり、必殺技っぽい技名、写真とフリガナ付きの生態図鑑を追加しました。</p></details><button id="solo">ひとりで</button><button id="party">いっしょに</button><button id="stage" hidden>① 落葉樹のささやき森</button></section>
 <section id="play" hidden>
-<header><a href="../../index.html">← ゲーム一覧</a><span>ステージ1 · β0.3.1</span></header>
+<header><a href="../../index.html">← ゲーム一覧</a><span>ステージ1 · β0.4.0</span></header>
 <h1>それゆけ、スカンプーのぼうけん</h1>
 <button id="menu" aria-expanded="false">☰ メニュー</button><div class="toolbar" hidden><button id="musicToggle">BGM ON</button><a class="credit" href="https://opengameart.org/content/forest-theme">音楽クレジット</a><button id="gather">みんなのもとへ</button><button id="room">QRで なかまをよぶ</button><button id="book">生態図鑑</button><button id="upgrade">強化</button></div>
 <p id="connection" role="status"></p>
@@ -16,7 +16,7 @@
  <div hidden class="stick" id="stick" role="group" aria-label="方向ボタン">
  <button data-x="0" data-y="-1" aria-label="上">▲</button><button data-x="-1" data-y="0" aria-label="左">◀</button>
  <button data-x="0" data-y="1" aria-label="下">▼</button><button data-x="1" data-y="0" aria-label="右">▶</button></div>
- <div class="actions"><button id="skill">わざ</button><button id="combo">合体技</button></div>
+ <div class="actions"><button id="skill">わざ</button><button id="combo">みんなでドッカン！</button></div>
 </div>
 </section><dialog id="modal"><div id="dialog-content"></div><form method="dialog"><button>とじる</button></form></dialog>
 <audio id="music" src="./assets/forest.mp3" preload="none" loop></audio></main></body></html>

@@ -47,3 +47,6 @@ h1{flex:none;font-size:clamp(1rem,4.2vw,1.7rem);white-space:nowrap;margin:.15em 
   #menu{top:4px;min-height:34px}
   main{padding-top:4px}
 }
+
+#titleArt{width:min(92vw,350px);height:auto;justify-self:center}
+.book{text-align:left}.bookCard{margin:14px 0;padding:10px;border:1px solid #b9c9a8;border-radius:12px;background:#fffdf4}.bookPhoto{width:100%!important;height:170px!important;object-fit:cover;border-radius:10px;image-rendering:auto!important}.bookCard h3{margin:8px 0 2px}.bookCard p{line-height:1.75}.bookCredit{font-size:.72rem}.book ruby rt{font-size:.55em}

@@ -44,11 +44,11 @@ export function skill(world,id){
     }
   }
   if(id===0&&distance(p,boss)<165&&boss.calm<100){
-    boss.smoke=t+3;boss.attack=0;stunBoss(world,1.2);notice(world,'ニオイ煙幕で アライグマの 足がとまった！');soothe(world,0,1.5)
+    boss.smoke=t+3;boss.attack=0;stunBoss(world,1.2);notice(world,'くさくさスモーク！ アライグマの 足がとまった！');soothe(world,0,1.5)
   }
-  if(id===1){p.guard=t+1.5;world.wall=t+5;if(world.autoBattle)notice(world,'トゲトゲ鉄壁で まもる！')}
+  if(id===1){p.guard=t+1.5;world.wall=t+5;if(world.autoBattle)notice(world,'トゲトゲまんまるシールド！')}
   if(id===2&&distance(p,map.bridge)<155){
-    world.bridge=true;world.waterEnemy=t+4;notice(world,'枝をつないで 渡れる橋を作った！')
+    world.bridge=true;world.waterEnemy=t+4;notice(world,'じゃぶじゃぶダムビルド！ 渡れる橋が できた！')
   }
   if(id===2){
     let helped=false
@@ -57,20 +57,20 @@ export function skill(world,id){
       if(ally.down){revive(ally);helped=true}
       else if(ally.hp<4+ally.level){ally.hp++;helped=true}
     }
-    if(helped&&world.autoBattle)notice(world,'水はねで なかまを 回復！')
+    if(helped&&world.autoBattle)notice(world,'じゃぶじゃぶダムビルド！ なかまを 回復！')
   }
   if(id===3){
     p.dash=t+.42
     if(distance(p,map.rock)<105&&world.rock){
       world.rock=false;notice(world,'ひび割れ岩が くずれた！')
     }
-    if(distance(p,boss)<110&&boss.calm<100){notice(world,'甲羅タックル！');soothe(world,boss.stun>t?2:1,boss.marked>t||boss.smoke>t?2.2:1.2)}
+    if(distance(p,boss)<110&&boss.calm<100){notice(world,'ぐるぐる甲羅アタック！');soothe(world,boss.stun>t?2:1,boss.marked>t||boss.smoke>t?2.2:1.2)}
   }
   if(id===4){
     world.reveal=t+8
     if(distance(p,boss)<245&&boss.calm<100){
-      boss.marked=t+5;notice(world,'超音波で じゃくてんが みえた！');soothe(world,1,1.5)
-    }else notice(world,'超音波で 隠れた足あととメモが見える！')
+      boss.marked=t+5;notice(world,'ピピッとエコーソナー！ じゃくてんが みえた！');soothe(world,1,1.5)
+    }else notice(world,'ピピッとエコーソナー！ 隠れた足あととメモが見える！')
   }
 }
 function combo(world,seat,solo){
@@ -81,7 +81,7 @@ function combo(world,seat,solo){
   world.teamReady=t+15;world.combo=t+.75
   if(world.boss.calm<100&&distance(p,world.boss)<175){
     stunBoss(world,2);world.boss.attack=0
-    notice(world,'ごうたい！ みんなの わざが つながった！')
+    notice(world,'みんなでドッカン！なかよしスペシャル！')
     if(solo){
       for(const ally of world.players){
         if(ally!==p&&!ally.down&&distance(p,ally)<135)skill(world,ally.id)
@@ -89,7 +89,7 @@ function combo(world,seat,solo){
     }
     soothe(world,2,7)
   }
-  else notice(world,'みんなの 合体技！')
+  else notice(world,'みんなでドッカン！なかよしスペシャル！')
 }
 function move(p,x,y,world){
   const nextX=clamp(x,25,map.width-25),nextY=clamp(y,75,map.height-30)
@@ -110,9 +110,13 @@ function battleInput(world,p){
   const range=distance(p,target)
   const side=p.y<boss.y?-1:1
   const retreat=target===boss&&d<radius-36&&p.id!==1&&p.id!==3
-  let x=range>radius+12?target.x-p.x:retreat?p.x-boss.x:0
-  if(x<0&&p.x<=855)x=0
-  const y=range>radius+12?target.y-p.y:retreat?(p.y-boss.y||side*20):0
+  // 仲間ごとにボスのまわりの持ち場を分けて、固まらないようにする
+  const slotAngle=Math.PI+(p.id-2)*.62
+  const slot=target===boss?{x:boss.x+Math.cos(slotAngle)*radius,y:boss.y+Math.sin(slotAngle)*radius*.82}:target
+  const slotDist=distance(p,slot)
+  let x=slotDist>16?slot.x-p.x:retreat?p.x-boss.x:0
+  if(x<0&&p.x<=855&&slotDist<=16)x=0
+  const y=slotDist>16?slot.y-p.y:retreat?(p.y-boss.y||side*20):0
   const skill=[
     d<160&&(boss.attack||boss.hp===0||boss.marked>t),
     d<95&&Boolean(boss.attack)&&boss.attack-t<.48,
@@ -148,8 +152,13 @@ export function tick(world,inputs,leader,solo){
     if(input?.skill&&t>=p.ready){skill(world,p.id);if(!solo||world.autoBattle)combo(world,p.id,false)}
     if(input?.combo&&solo)combo(world,p.id,true)
     let x=input?.x??0,y=input?.y??0
-    if(!input&&p!==lead&&distance(p,lead)>57){
-      x=lead.x-p.x;y=lead.y-p.y
+    if(!input&&p!==lead){
+      // 個体ごとの隊形スロット（リーダーの向きに合わせて回転）へ向かう
+      const slots=[[-62,-46],[-78,8],[-62,52],[-118,-24],[-118,34]]
+      const [ox,oy]=slots[p.id]
+      const fx=lead.dx||1,fy=lead.dy||0
+      const tx=lead.x+ox*fx-oy*fy,ty=lead.y+ox*fy+oy*fx
+      if(distance(p,{x:tx,y:ty})>20){x=tx-p.x;y=ty-p.y}
       if(world.bridge&&(p.x<430&&lead.x>570||p.x>570&&lead.x<430)&&Math.abs(p.y-310)>27){x=0;y=310-p.y}
     }
     const length=Math.hypot(x,y)
@@ -162,6 +171,18 @@ export function tick(world,inputs,leader,solo){
       world.notes.push(note.id);notice(world,'生態メモ「'+note.title+'」を発見！')
     }
     if(world.boss.calm>=100&&distance(p,map.exit)<41)world.clear=true
+  }
+  // 分離：近すぎる仲間同士を押し合って重なりを防ぐ
+  for(let i=0;i<world.players.length;i++)for(let j=i+1;j<world.players.length;j++){
+    const a=world.players[i],b=world.players[j]
+    if(a.down||b.down)continue
+    const d=distance(a,b)
+    if(d<46){
+      const ux=d>0?(a.x-b.x)/d:1,uy=d>0?(a.y-b.y)/d:0,push=Math.min(1.6,(46-d)*.06)
+      const wa=a.id===leader?.25:1,wb=b.id===leader?.25:1
+      move(a,a.x+ux*push*wa,a.y+uy*push*wa,world)
+      move(b,b.x-ux*push*wb,b.y-uy*push*wb,world)
+    }
   }
   const boss=world.boss
   if(!boss.hp||boss.calm>=100||boss.stun>t)return
@@ -177,7 +198,7 @@ export function tick(world,inputs,leader,solo){
     }
     if(!boss.hit&&d<54){
       boss.hit=true
-      if(target.guard>t){stunBoss(world,1.5);boss.attack=0;boss.next=t+2;notice(world,'トゲで はねかえした！');soothe(world,1,3)}else damage(target,world)
+      if(target.guard>t){stunBoss(world,1.5);boss.attack=0;boss.next=t+2;notice(world,'トゲトゲまんまるシールドで はねかえした！');soothe(world,1,3)}else damage(target,world)
     }
     if(boss.attack&&t>boss.attack+.45){boss.attack=0;boss.next=t+1.25}
   }

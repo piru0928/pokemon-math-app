@@ -3,9 +3,12 @@ import {animals,stages} from './stages.mjs'
 import {createWorld,tick,dt,distance} from './engine.mjs'
 import {load,persist} from './save.mjs'
 import {connectRoom,validRoom} from './network.mjs'
-import {makeView} from './view.mjs'
+import {makeView,drawChibi} from './view.mjs'
+import {bookAnimals} from './book.mjs'
 
 const $=id=>document.getElementById(id)
+// タイトル画面のデフォルメ5匹
+{const tc=$('titleArt');if(tc){const g=tc.getContext('2d');const draw=t=>{g.clearRect(0,0,tc.width,tc.height);for(let i=0;i<5;i++)drawChibi(g,i,42+i*66,72,i===4?62:58,1,t/1000,true);if(!$('front').hidden)requestAnimationFrame(draw)};requestAnimationFrame(draw)}}
 const saved=load(),canvas=$('field'),view=makeView(canvas)
 const invited=new URLSearchParams(location.search).get('room')
 const guest=validRoom(invited)
@@ -122,9 +125,13 @@ canvas.onpointerdown=event=>{
 canvas.onpointermove=event=>{
   if(swipe?.id!==event.pointerId)return
   const dx=event.clientX-swipe.x,dy=event.clientY-swipe.y
-  if(swipe.moved||Math.hypot(dx,dy)<20)return
+  if(Math.hypot(dx,dy)<10)return
   swipe.moved=true
-  held.set(event.pointerId,{dataset:{x:Math.abs(dx)>=Math.abs(dy)?Math.sign(dx):0,y:Math.abs(dx)>=Math.abs(dy)?0:Math.sign(dy)}})
+  // 8方向（斜め含む）に判定し、指を離さなくても方向転換できる
+  const sector=Math.round(Math.atan2(dy,dx)/(Math.PI/4))
+  const dirs=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]]
+  const [mx,my]=dirs[((sector%8)+8)%8]
+  held.set(event.pointerId,{dataset:{x:mx,y:my}})
   moveInput()
 }
 function endGesture(event,tap=false){
@@ -132,7 +139,7 @@ function endGesture(event,tap=false){
   const gesture=swipe
   swipe=null;held.delete(event.pointerId);moveInput()
   if(!tap||gesture.moved||performance.now()-gesture.start>350||
-    Math.hypot(event.clientX-gesture.x,event.clientY-gesture.y)>12||world.autoBattle)return
+    Math.hypot(event.clientX-gesture.x,event.clientY-gesture.y)>10||world.autoBattle)return
   const point=view.point(event),own=world.players[seat]
   const fallen=world.players.find(p=>p.down&&distance(p,point)<55&&distance(own,p)<95)
   if(fallen)input.revive=fallen.id
@@ -149,10 +156,25 @@ for(const type of ['contextmenu','selectstart','dragstart','gesturestart','gestu
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)resetInput()})
 $('book').onclick=()=>{
-  const first=stages[0].map.notes
-  const list=first.map(note=>text('p',saved.notes.includes(note.id)?note.title+'　'+note.body:'？　森を たんけんして 見つけよう。'))
-  showDialog(text('h2','北米ネイチャー図鑑'),text('p',saved.notes.length+' / 30 枚'),
-    ...list,text('p',saved.notes.length===30?'EX「太古の氷河洞窟」解放':'30枚で EX「太古の氷河洞窟」解放'))
+  const wrap=document.createElement('div');wrap.className='book'
+  const head=text('h2','北米ネイチャー図鑑');wrap.append(head)
+  wrap.append(text('p','生態メモ '+saved.notes.length+' / 30 枚'+(saved.notes.length===30?'・EX「太古の氷河洞窟」解放':'・30枚で EX「太古の氷河洞窟」解放')))
+  for(const a of bookAnimals){
+    const card=document.createElement('article');card.className='bookCard'
+    const img=document.createElement('img');img.src=a.img;img.alt=a.name+'の写真';img.loading='lazy';img.className='bookPhoto'
+    const title=document.createElement('h3');title.textContent=a.char+'（'+a.name+'）'
+    const skill=text('p','必殺技：'+a.skill)
+    const body=document.createElement('p');body.innerHTML=a.body
+    const credit=document.createElement('p');credit.className='bookCredit'
+    const link=document.createElement('a');link.href=a.src;link.target='_blank';link.rel='noopener';link.textContent='写真：'+a.credit+'（Wikimedia Commons）'
+    credit.append(link)
+    card.append(img,title,skill,body,credit);wrap.append(card)
+  }
+  const notesTitle=text('h3','生態メモ');wrap.append(notesTitle)
+  for(const note of stages[0].map.notes){
+    wrap.append(text('p',saved.notes.includes(note.id)?note.title+'　'+note.body:'？　森を たんけんして 見つけよう。'))
+  }
+  showDialog(wrap)
 }
 function upgrades(){
   const rows=animals.map(([name],id)=>{
