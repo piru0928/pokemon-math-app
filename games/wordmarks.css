@@ -146,3 +146,11 @@ a.menu-item.game-wordmark.kokki-wordmark .kokki-logo{font-size:34px}
 a.menu-item.game-wordmark.kokki-wordmark .kokki-logo .kokki-name{font-size:34px}
 a.menu-item.game-wordmark.kokki-wordmark .kokki-logo .kokki-main{font-size:34px;color:#fff}
 a.menu-item.game-wordmark.kokki-wordmark .kokki-logo .kokki-lead{font-size:21px;color:#ffe066}
+
+/* しんじゅのうみ 経営シミュレーター（リアル寄り） */
+a.pearlsim-wordmark{--rim:#2e6f8e;--ink:#d7edf4;--scene:radial-gradient(circle at 82% 22%,rgba(255,255,255,.95) 0 9px,rgba(240,225,235,.55) 14px,transparent 22px),radial-gradient(circle at 14% 78%,rgba(127,224,195,.28),transparent 34%),linear-gradient(160deg,#1d6f8e,#0a3d5c 58%,#052238)}
+.pearlsim-logo{position:relative;display:inline-grid;justify-items:center;gap:.05em;font:900 clamp(23px,7vw,36px)/1.18 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",system-ui,sans-serif;letter-spacing:.01em;white-space:nowrap}
+.pearlsim-logo .pearlsim-tag{font-size:.44em;font-weight:900;letter-spacing:.22em;color:#f2d894;transform:translateX(-1.1em) rotate(-3deg)}
+.pearlsim-logo .pearlsim-name{color:#fdfaff;text-shadow:.03em 0 #14425e,-.03em 0 #14425e,0 .03em #14425e,0 -.03em #14425e,0 .07em #0a2c42,0 .12em .16em rgba(0,10,20,.55)}
+.pearlsim-logo .pearlsim-name i{font-style:normal;color:#bfe6f2}
+a.pearlsim-wordmark small{color:#bcdcea}
