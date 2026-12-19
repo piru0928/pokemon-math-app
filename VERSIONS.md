@@ -7,7 +7,7 @@
 | そよかぜポポ | Ver.48 | games/cloud-hoppers/archipelago/ |
 | それゆけ、スカンプーのぼうけん | β0.3.1 | games/skunkpoo/ |
 | とびだせ しんじゅのうみ | β1.0 | games/pearl-sea-sim/ |
-| はためけ！世界のこっき | β1.1 | games/hatameke-kokki/ |
+| はためけ！世界のこっき | β1.3 | games/hatameke-kokki/ |
 | でんき設計ラボ | β1.0 | simulator/ |
 | かんじチェック | β1.0 | kanji-check/ |
 | あつまれ！クラフトの森 | β0.1.29 | games/craft/preview/29/ |
