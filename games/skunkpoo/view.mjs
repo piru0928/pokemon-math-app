@@ -25,7 +25,7 @@ function legs(c,t,run,air,color,xs,y,len=11){
 export function drawAnimal(c,type,x,y,a={}){
   const t=a.t||0,run=a.run||0,dir=a.dir||1,s=a.scale||1;
   const bob=a.air?0:Math.abs(Math.sin(t*16))*3.2*run+Math.sin(t*3)*1.2;
-  c.save();c.translate(x,y-bob);c.scale(dir*s,s);
+  const sq=a.squash||0;c.save();c.translate(x,y-bob);c.scale(dir*s*(1+sq),s*(1-sq));
   if(a.hurt&&Math.floor(t*18)%2===0)c.globalAlpha=.45;
   const hurt=a.hurt,happy=a.happy;
   if(type===0){ // スカンク：黒い体・白い背の縞・大きな縞しっぽ

@@ -1,14 +1,14 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>それゆけ、スカンプーのぼうけん β1.1.0</title>
+<title>それゆけ、スカンプーのぼうけん β1.2.0</title>
 <link rel="stylesheet" href="./style.css">
 <script type="module" src="./app.mjs"></script></head>
 <body>
 <canvas id="game" aria-label="スカンプーのぼうけん ゲーム画面"></canvas>
 
 <section id="title" class="screen">
-  <div class="title-top"><span class="ver-chip">β1.1.0</span>
+  <div class="title-top"><span class="ver-chip">β1.2.0</span>
     <button id="soundBtn" class="round-btn" aria-label="音の設定">🔊</button></div>
   <div class="logo" aria-label="それゆけ、スカンプーのぼうけん">
     <span class="logo-tag">それゆけ、</span>
@@ -19,14 +19,16 @@
     <button id="startBtn" class="big-btn primary">▶ ぼうけん スタート</button>
     <button id="continueBtn" class="big-btn" hidden>つづきから</button>
     <div class="title-row">
-      <button id="bookBtn" class="big-btn half">📖 生態図鑑</button>
+      <button id="bookBtn" class="big-btn half">📖 <ruby>生態図鑑<rt>せいたいずかん</rt></ruby></button>
       <button id="upgradeBtn" class="big-btn half">🌰 きょうか</button>
     </div>
-    <button id="coopBtn" class="big-btn coop-btn">👥 いっしょにあそぶ（QR協力）</button>
-    <button id="stageBtn" class="big-btn ghost">ステージを えらぶ</button>
+    <div class="title-row">
+      <button id="coopBtn" class="big-btn half coop-btn">👥 いっしょにあそぶ</button>
+      <button id="stageBtn" class="big-btn half ghost">ステージを えらぶ</button>
+    </div>
   </div>
-  <details class="ver-notes"><summary>β1.1.0 · 12/20 更新</summary>
-    <p>QR協力プレイ復活！空いている動物を選んで担当、1Pは空きの動物だけ交代できます。ステージ1を大幅延長、幻想的なオリジナルBGMに一新、スカンプーの煙幕はお尻から後方へ噴射するよう直しました。</p></details>
+  <details class="ver-notes"><summary>β1.2.0 · 12/20 更新</summary>
+    <p>タイトルで動物たちが大きく見えるように。ステージにモグラ・カエル・フクロウ、回復アイテム、バネきのこ、動く足場、風の通り道、丸太トンネルを追加。コウモリの音でも攻撃できるようになり、図鑑に達成度％と進み具合バーが付きました。</p></details>
   <p class="credit">BGM・SE: オリジナル（Web Audio生成）· 写真: Wikimedia Commons</p>
 </section>
 
@@ -36,7 +38,7 @@
 </section>
 
 <section id="book" class="screen panel-screen" hidden>
-  <header class="panel-head"><button class="back-btn" data-back="title">‹ もどる</button><h2>生態図鑑</h2><span id="noteCount"></span></header>
+  <header class="panel-head"><button class="back-btn" data-back="title">‹ もどる</button><h2><ruby>生態図鑑<rt>せいたいずかん</rt></ruby></h2><span id="noteCount"></span></header>
   <div id="bookList" class="scroll-list"></div>
 </section>
 
@@ -46,11 +48,11 @@
 </section>
 
 <section id="settings" class="screen panel-screen" hidden>
-  <header class="panel-head"><button class="back-btn" data-back="title">‹ もどる</button><h2>設定</h2><span></span></header>
+  <header class="panel-head"><button class="back-btn" data-back="title">‹ もどる</button><h2><ruby>設定<rt>せってい</rt></ruby></h2><span></span></header>
   <div class="settings-body">
     <button id="bgmToggle" class="big-btn">BGM: ON</button>
     <button id="seToggle" class="big-btn">SE: ON</button>
-    <p class="settings-note">操作：画面をドラッグで移動、上フリック／タップでジャンプ。<br>ボタンでも操作できます。なかまアイコンをタップで交代。</p>
+    <p class="settings-note"><ruby>操作<rt>そうさ</rt></ruby>：<ruby>画面<rt>がめん</rt></ruby>をドラッグで<ruby>移動<rt>いどう</rt></ruby>、<ruby>上<rt>うえ</rt></ruby>フリック／タップでジャンプ。<br>ボタンでも<ruby>操作<rt>そうさ</rt></ruby>できます。なかまアイコンをタップで<ruby>交代<rt>こうたい</rt></ruby>。</p>
     <p class="settings-note">BGM・SEはWeb Audio生成のオリジナル曲です。<br>動物写真：Wikimedia Commons（各図鑑に表記）</p>
   </div>
 </section>
@@ -66,6 +68,7 @@
     <div class="boss-name">🦝 アライグマ <span id="bossMood"></span></div>
     <div class="calm-bar"><div id="calmFill"></div><span>おちつき</span></div>
   </div>
+  <div id="comboWrap" aria-label="なかよしゲージ"><span>なかよし</span><div class="combo-bar"><div id="comboFill"></div></div></div>
   <p id="toast" role="status"></p>
   <div id="coopHud" hidden></div>
   <div class="controls">
@@ -117,7 +120,7 @@
 </div>
 
 <section id="join" class="screen panel-screen" hidden>
-  <header class="panel-head"><span></span><h2>👥 協力プレイ参加</h2><span></span></header>
+  <header class="panel-head"><span></span><h2>👥 <ruby>協力<rt>きょうりょく</rt></ruby>プレイ<ruby>参加<rt>さんか</rt></ruby></h2><span></span></header>
   <div class="join-body">
     <p id="joinStatus" role="status">へやに つないでいます…</p>
     <div id="joinAnimals"></div>
