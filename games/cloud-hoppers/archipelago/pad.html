@@ -4,8 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>そよかぜポポ · なかまパッド</title>
-<link rel="stylesheet" href="pad.css?v=34">
-<script type="module" src="pad.js?v=45"></script>
+<link rel="stylesheet" href="pad.css?v=59">
+<script type="module" src="pad.js?v=59"></script>
+<link rel="stylesheet" href="air-ride.css?v=59">
+<link rel="stylesheet" href="mikawa-rail.css?v=59">
 <link rel="stylesheet" href="quick.css?v=45">
 </head>
 <body>
@@ -51,6 +53,29 @@
       <p>1Pの そうさを まっています。</p>
     </section>
   </section>
+  <section id="guest-mikawa" aria-label="ぽぽっと みかわすごろく" hidden>
+    <div class="mk-head"><strong>🚃 ぽぽっと みかわすごろく</strong><button id="guest-mikawa-sound" type="button" aria-label="音のオンオフ">🔊</button></div>
+    <div id="guest-mikawa-status"><span id="guest-mikawa-when"></span><span id="guest-mikawa-dest"></span></div>
+    <div id="guest-mikawa-players"></div>
+    <div class="mk-field"><canvas id="guest-mikawa-canvas" aria-label="三河地方の鉄道路線図"></canvas><button id="guest-mikawa-zoom" type="button">🗺 全体</button></div>
+    <div id="guest-mikawa-log" aria-live="polite"></div>
+    <div id="guest-mikawa-action"></div>
+  </section>
+  <section id="air-race" aria-label="きらりん エアライド" hidden>
+    <div class="air-field"><canvas id="air-canvas" aria-label="レース画面"></canvas>
+      <div class="air-head"><span></span><strong>きらりん エアライド</strong><button id="air-sound" type="button" aria-label="音のオンオフ">🔊</button></div>
+      <p id="air-hud"></p><p id="air-notice" aria-live="polite" hidden></p>
+      <button id="air-boost" type="button">こうげき</button>
+      <section id="air-result" hidden aria-label="けっか"></section>
+      <section id="air-setup" hidden aria-label="エアライド設定">
+        <div id="air-humans"></div><div id="air-machines"></div>
+        <button id="air-connect" type="button" hidden></button><p id="air-attendance" hidden></p>
+        <button id="air-start" type="button" hidden></button>
+      </section>
+    </div>
+  </section>
+  <div hidden><button id="air-select" type="button"></button><span id="air-best"></span>
+  <button id="air-leave" type="button"></button><div id="quick-menu"></div><div id="quick-match"></div></div>
   <div id="controls" hidden>
     <button id="stick" type="button" aria-label="うごく">
       <span aria-hidden="true" id="thumb"></span><small>うごく</small>

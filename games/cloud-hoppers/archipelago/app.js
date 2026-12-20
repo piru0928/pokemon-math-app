@@ -1,6 +1,8 @@
 import {paintTitlePopo} from './title-popo.js?v=43'
 import {setupQuickMenu} from './quick-menu.js?v=56'
-import {setupRoomMenu} from './room-menu.js?v=34'
+import {setupRoomMenu} from './room-menu.js?v=59'
+import {setupAirRide} from './air-ride.js?v=59'
+import {setupMikawa} from './mikawa-rail.js?v=59'
 import {sceneFrame} from './room-scene.js?v=33'
 import {abilities, heroes, regions, stages, secretStages, currentZone} from './world.js?v=33'
 import {createRun, advance, setRemotePlayers, runSave, gatesOpen, courseGoal, canHelp, nearbySkillPost, residentAction, canMouthful, pickupDuration} from './engine.js?v=47'
@@ -127,6 +129,8 @@ const quick=setupQuickMenu({
   showTitle:()=>{show('title');playTitleMusic()},
   openRoom:()=>$('room-menu').showModal()
 })
+const airRide=setupAirRide({room:onlineRoom,openRoom:()=>$('room-menu').showModal()})
+const mikawa=setupMikawa({room:onlineRoom,openRoom:()=>$('room-menu').showModal()})
 $('begin').onclick=()=>{renderSlots();$('saves').showModal()}
 $('close-saves').onclick=()=>$('saves').close()
 $('to-title').onclick=()=>{show('title');playTitleMusic()}
@@ -648,7 +652,7 @@ function tick(now){
   }
   quick.tick(now)
   if(roomSeats.length&&now>=nextScene){
-    onlineRoom.publish(quick.active()?quick.frame():sceneFrame(run))
+    onlineRoom.publish(airRide.active()?airRide.frame():mikawa.active()?mikawa.frame():quick.active()?quick.frame():sceneFrame(run))
     nextScene=now+66
   }
   requestAnimationFrame(tick)

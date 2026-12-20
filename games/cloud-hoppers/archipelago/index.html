@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>そよかぜポポ　風めぐる空の島</title>
 <link rel="stylesheet" href="style.css?v=51">
-<script type="module" src="app.js?v=56"></script>
+<script type="module" src="app.js?v=59"></script>
 <link rel="stylesheet" href="quick.css?v=56">
-<link rel="stylesheet" href="air-ride.css?v=56">
-<link rel="stylesheet" href="mikawa-rail.css?v=58">
+<link rel="stylesheet" href="air-ride.css?v=59">
+<link rel="stylesheet" href="mikawa-rail.css?v=59">
 </head>
 <body>
 <main id="shell">
@@ -30,7 +30,7 @@
       </div>
     </dialog>
   <section id="title" class="title">
-    <div class="title-nav"><a href="../../../">‹ ゲームいちらん</a><div class="title-nav-right"><a href="../?v=lantern">旧版であそぶ</a><button id="title-sound" type="button" aria-label="タイトルのきょく" title="タイトルのきょく">♪</button></div></div>
+    <div class="title-nav"><a href="../../../">‹ ゲームいちらん</a><div class="title-nav-right"><button id="title-sound" type="button" aria-label="タイトルのきょく" title="タイトルのきょく">♪</button></div></div>
     <dialog id="saves" aria-labelledby="save-heading">
       <h2 id="save-heading">どの データで あそぶ？</h2>
       <div id="save-slots"></div>
@@ -48,8 +48,8 @@
       </div>
     </div>
     <details class="release-notes">
-      <summary>Ver. 58 · <time datetime="2026-12-20">12/20 更新</time></summary>
-      <p>「ぽぽっと みかわすごろく」の地図に、岡崎城・八丁味噌・西尾抹茶・蒲郡みかん・豊橋カレーうどん・田原キャベツなど名産・名所の絵を並べ、線路は枕木と2本のレールでリアルに。ポポたちは電車に乗って進みます。カメラはさらに拡大し、分岐では色の点線と番号でこの先の進路をプレビュー。駅名や金額のラベルが重ならないよう配置も整理しました。目的地発表のルーレット演出、ゴール時にみんなが駅でお迎えする演出、3月決算シーン、カード使用演出、季節で変わるマップの色、ライバルの位置マーカーも追加しました。</p>
+      <summary>Ver. 59 · <time datetime="2026-12-20">12/20 更新</time></summary>
+      <p>「ぽぽっと みかわすごろく」の地図を、情報が密集しないよう大きく作り直しました。一画面に表示される駅は4駅くらいまで拡大し、斜め上から見下ろす3D俯瞰の見た目に。駅舎は屋根と側面のある立体、プラスマス・マイナスマスは厚みのある円柱、名産・名所は台座の上に浮かぶ絵になり、木や家並み、田畑が並ぶジオラマのような景色になりました。金額や名所の名前は近くのものだけ表示し、駅名ラベルも重ならないよう整理。分岐プレビューは進路が見える範囲までだけカメラを引くようにしました。「きらりん エアライド」と「ぽぽっと みかわすごろく」も、上の3つのミニゲームと同じくQRでなかまを呼んで、参加者が自分の端末で操作できるようになりました。タイトル画面の旧版への入口はなくなりました。</p>
     </details>
   </section>
   <section id="quick" class="quick-page" hidden aria-label="ミニゲーム">
@@ -169,6 +169,8 @@
           <p class="air-setup-label">マシンを えらぼう（タップで きりかえ）</p>
           <div id="air-machines"></div>
           <p class="air-setup-note">おさえて ためて、はなすと ブースト！ 空では すべって 飛べるよ。てきに さわると 能力コピー、短くタップで こうげき。</p>
+          <button id="air-connect" type="button">📷 QRで なかまを呼ぶ</button>
+          <p id="air-attendance" class="air-setup-note">QRを読み取った なかまは、自分の端末で操作できるよ（2P〜4P）</p>
           <button id="air-start" type="button" class="primary">スタート！</button>
         </section>
       </div>
@@ -206,7 +208,5 @@
     </div>
   </section>
 </main>
-<script type="module">import{setupAirRide}from'./air-ride.js?v=56';setupAirRide()</script>
-<script type="module">import{setupMikawa}from'./mikawa-rail.js?v=58';setupMikawa()</script>
 </body>
 </html>

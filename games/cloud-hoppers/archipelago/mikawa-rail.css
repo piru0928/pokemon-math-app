@@ -120,3 +120,12 @@
 .mk-distances{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:6px 0}
 .mk-distances span{background:#17394d;border:2px solid var(--c);border-radius:999px;padding:3px 9px;font-size:.74rem;font-weight:800}
 @media(max-height:700px){.mk-chip small{display:block;font-size:.52rem}.mk-roulette{font-size:1.35rem}}
+
+/* Ver.59: 大きな拡大＋3D俯瞰マップ（分岐ボタンは短くして地図を広く） */
+.mk-choices .mk-route{min-height:40px}
+.mk-choices .mk-route small{font-size:.7rem}
+
+/* Ver.59: QRマルチプレイ（相手の番はホスト側ボタンを止め、ゲストは自分の番を光らせる） */
+#mk-action.mk-remote-wait button{pointer-events:none;opacity:.72}
+#guest-mikawa-action.mk-my-turn{outline:3px solid #ffcf3d;outline-offset:2px;border-radius:13px}
+#guest-mikawa-action button:disabled{opacity:.55}

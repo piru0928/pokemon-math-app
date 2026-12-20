@@ -1,4 +1,4 @@
-import {hostRoom} from './room.js?v=34'
+import {hostRoom} from './room.js?v=59'
 
 async function drawInvite(canvas,url){
   const {default:qrcode}=await import('./vendor/qrcode-generator-2.0.4.mjs')

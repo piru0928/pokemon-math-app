@@ -3,7 +3,9 @@ import {makeQuickStage,quickPlayerName,quickRoundLabel,quickScores,quickSignal,q
 import {bomberTitle} from './bomber-rally.js?v=38'
 import {bomberButton,bomberCounter,bomberHud,bomberResult,bomberSound,bomberStatus} from './bomber-view.js?v=38'
 import {playEffect,soundEnabled,toggleSound,unlockSound} from './sound.js?v=34'
-import {joinRoom,validRoom} from './room.js?v=34'
+import {joinRoom,validRoom} from './room.js?v=59'
+import {setupAirRide} from './air-ride.js?v=59'
+import {setupMikawaGuest} from './mikawa-rail.js?v=59'
 import {readScene} from './room-scene.js?v=33'
 import {makeView} from './view.js?v=33'
 import {currentZone} from './world.js?v=33'
@@ -18,6 +20,15 @@ const raceInput=raceControls(raceUI,input=>{
   transmit()
   input.jump=input.tap=false
 })
+const airState={steer:0,charging:false,attack:false}
+let mkChoice=null
+const airGuest=setupAirRide({guest:true,sendInput:input=>{
+  Object.assign(airState,input);transmit()}})
+const mikawaGuest=setupMikawaGuest({
+  panel:$('guest-mikawa'),canvas:$('guest-mikawa-canvas'),when:$('guest-mikawa-when'),
+  dest:$('guest-mikawa-dest'),players:$('guest-mikawa-players'),log:$('guest-mikawa-log'),
+  action:$('guest-mikawa-action'),zoom:$('guest-mikawa-zoom'),sound:$('guest-mikawa-sound')
+},choice=>{mkChoice=choice;transmit()})
 const room=new URL(location.href).searchParams.get('room')
 const state={x:0,z:0,holdJump:false,jump:false,tap:false}
 let link,stickId,jumpId,attackId,seat,scene,view,lastScene=0,lastDraw=0,goal=''
@@ -43,8 +54,10 @@ const text={
 function transmit(){
   const vector=mode==='race'?{x:state.x,z:state.z}:mode==='playing'&&view?view.worldVector(state.x,state.z):{x:0,z:0}
   const input=mode==='playing'||mode==='race'?{...state,...vector}:{...vector,holdJump:false,jump:false,tap:false}
+  if(mode==='air')input.air={...airState}
+  if(mkChoice)input.mk=mkChoice
   if(link?.send(mode==='quick'&&miniPress?{...input,mini:miniPress}:input)){
-    state.jump=false;state.tap=false;miniPress=null
+    state.jump=false;state.tap=false;miniPress=null;mkChoice=null;airState.attack=false
   }
 }
 function neutral(){
@@ -56,7 +69,11 @@ function neutral(){
 }
 function setMode(next,message){
   if(mode===next&&$('status').textContent===message)return
+  const prev=mode
   mode=next
+  if(prev==='air'&&next!=='air')airGuest.stopGuest()
+  if(prev==='mikawa'&&next!=='mikawa')mikawaGuest.stop()
+  $('guest-mikawa').hidden=next!=='mikawa'
   if(next!=='playing')neutral()
   if(next!=='race'){race.hidden=true;raceUI.hidden=true;raceInput.reset()}
   $('guest-quick').hidden=next!=='quick'
@@ -145,6 +162,26 @@ $('guest-quick-strike').onclick=event=>{if(event.detail===0)strikeQuick()}
 
 function receive(frame){
   lastScene=performance.now()
+  if(frame?.mode==='air'){
+    scene=null;positions.clear();miniFrame=null
+    if(frame.phase==='setup'){
+      setMode('waiting','きらりん エアライドの 準備中。1Pが スタートするまで 待ってね。')
+      return
+    }
+    setMode('air','')
+    airGuest.applyGuest(frame,seat)
+    return
+  }
+  if(frame?.mode==='mikawa'){
+    scene=null;positions.clear();miniFrame=null
+    if(frame.phase==='setup'){
+      setMode('waiting','ぽぽっと みかわすごろくの 準備中。1Pが スタートするまで 待ってね。')
+      return
+    }
+    setMode('mikawa','')
+    mikawaGuest.apply(frame,seat)
+    return
+  }
   if(frame?.mode==='quick'&&frame.variant==='gourmet'){
     scene=null;positions.clear()
     const changed=miniFrame?.token!==frame.token

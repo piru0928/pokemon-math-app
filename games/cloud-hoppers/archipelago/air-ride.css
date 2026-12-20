@@ -33,3 +33,7 @@
 .air-machine-card small{margin-left:auto;opacity:.75;font-weight:700}
 .air-setup-note{margin:2px 0;max-width:420px;text-align:center;font-size:.85rem;font-weight:700;opacity:.85}
 #air-start{min-width:220px;min-height:56px;border-radius:16px;border:0;background:linear-gradient(180deg,#ffd93d,#ff9f43);color:#5a3410;font-weight:900;font-size:1.15rem;box-shadow:0 5px 14px #17394d55}
+
+/* Ver.59: QRマルチプレイ */
+#air-connect{min-height:46px;padding:8px 18px;border-radius:14px;border:2px solid #9fc6d4;background:#ffffffd9;color:#17394d;font-weight:900;font-size:.95rem}
+#air-attendance{margin:0}

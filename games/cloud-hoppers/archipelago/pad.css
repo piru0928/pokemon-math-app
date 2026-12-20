@@ -35,3 +35,17 @@ main.playing .actions button{min-height:clamp(44px,13dvh,66px);font-size:.83rem;
 #guest-talk{position:relative;z-index:1;align-self:center;margin:6px 0;padding:6px 9px;border-radius:10px;background:#193845ed;font-size:.78rem}
 
 #guest-quick-sound{margin:8px auto;min-height:44px}
+
+/* Ver.59: すごろくのゲスト画面（ホストと同じ見た目） */
+#guest-mikawa{flex:1;min-height:0;display:flex;flex-direction:column;color:#fff8df;max-width:560px;width:100%;margin:auto}
+#guest-mikawa[hidden]{display:none}
+#guest-mikawa-status{display:flex;gap:6px;align-items:center;margin:3px 0}
+#guest-mikawa-when{background:#17394d;border-radius:8px;padding:4px 8px;font-weight:800;font-size:.82rem;white-space:nowrap}
+#guest-mikawa-dest{background:#7a2e2e;border:1px solid #ffb3b3;border-radius:8px;padding:4px 8px;font-weight:800;font-size:.82rem;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#guest-mikawa-dest b{color:#ffe565;font-size:1.05em}
+#guest-mikawa-players{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:2px 0}
+#guest-mikawa .mk-field{flex:1;min-height:150px;position:relative}
+#guest-mikawa-canvas{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#guest-mikawa-zoom{position:absolute;right:8px;bottom:8px;z-index:2;background:rgba(255,253,242,.94);color:#274435;border:1px solid #9fc6a4;border-radius:999px;padding:6px 12px;font-weight:800;font-size:.8rem;box-shadow:0 2px 6px rgba(20,55,74,.25);touch-action:manipulation}
+#guest-mikawa-log{margin:4px 0;padding:4px 8px;background:#122f42;border-radius:9px;font-size:.72rem;line-height:1.35;min-height:2.7em;max-height:2.7em;overflow:hidden}
+#guest-mikawa-action{min-height:0}

@@ -83,6 +83,17 @@ export async function hostRoom(change){
       input.holdJump=message.holdJump===true
       input.jump ||= message.jump===true
       input.tap ||= message.tap===true
+      // Ver.59: エアライド（ハンドル・チャージ・こうげき）とすごろく（選択）の入力
+      const air=message.air
+      if(air&&typeof air==='object'){
+        entry.air={steer:axis(air.steer),charging:air.charging===true,
+          attack:(entry.air?.attack===true)||air.attack===true}
+      }
+      const mk=message.mk
+      if(mk&&typeof mk==='object'&&Number.isInteger(mk.id)&&mk.id>=0&&
+        typeof mk.value==='string'&&mk.value.length<=40){
+        entry.mk={id:mk.id,value:mk.value}
+      }
       const mini=message.mini
       if(mini&&typeof mini.token==='string'&&mini.token.length<=60&&
         (mini.reaction===null||(Number.isFinite(mini.reaction)&&mini.reaction>=0&&mini.reaction<=1700))){
@@ -107,9 +118,15 @@ export async function hostRoom(change){
     input(seat){
       const entry=players.get(seat)
       if(!entry)return idle()
-      if(performance.now()-entry.latest>380){entry.held=idle();return entry.held}
-      const input={...entry.held}
+      if(performance.now()-entry.latest>380){
+        entry.held=idle();entry.air=null
+        const mk=entry.mk??null;entry.mk=null
+        return {...entry.held,mk}
+      }
+      const input={...entry.held,air:entry.air??null,mk:entry.mk??null}
       entry.held.jump=false;entry.held.tap=false
+      if(entry.air)entry.air.attack=false
+      entry.mk=null
       return input
     },
     close(){

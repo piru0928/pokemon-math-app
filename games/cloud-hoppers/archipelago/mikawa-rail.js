@@ -237,6 +237,33 @@ const LANDMARKS=[
  {x:48,y:74,icon:'⛵',label:'三河湾'},
  {x:57,y:53,icon:'🍊',label:'国府みかん'},
 ]
+// ---- Ver.59 ジオラマの景色（木・家並み・田畑。駅や線路の近くは避けて配置） ----
+const LAND_POLY=[[4,6],[30,2],[58,2],[92,6],[97,26],[90,52],[86,72],[76,96],[62,97],[58,80],[40,78],[22,82],[6,76],[2,52],[3,28]]
+const DECOR=[],FIELD_PATCHES=[]
+{
+  let seed=1234567
+  const rand=()=>{seed=(seed*16807)%2147483647;return seed/2147483647}
+  const inLand=(px,py)=>{let inside=false
+    for(let i=0,j=LAND_POLY.length-1;i<LAND_POLY.length;j=i++){
+      const [xi,yi]=LAND_POLY[i],[xj,yj]=LAND_POLY[j]
+      if((yi>py)!==(yj>py)&&px<(xj-xi)*(py-yi)/(yj-yi)+xi)inside=!inside}
+    return inside}
+  const inBay=(px,py)=>((px-55)/13.5)**2+((py-80)/6)**2<1
+  const clearOf=(px,py,rad)=>STATIONS.every(s=>Math.hypot(s.x-px,(s.y-py)*1.25)>rad)
+    &&LANDMARKS.every(l=>Math.hypot(l.x-px,(l.y-py)*1.25)>rad+.2)
+  for(let gx=3;gx<98;gx+=2.7)for(let gy=3;gy<98;gy+=2.7){
+    const px=gx+(rand()-.5)*2.3,py=gy+(rand()-.5)*2.3
+    if(!inLand(px,py)||inBay(px,py)||!clearOf(px,py,2.55))continue
+    const rr=rand()
+    DECOR.push({x:px,y:py,kind:rr<.52?'pine':rr<.8?'tree':rr<.92?'house':'flower',v:rand()})
+  }
+  const patchCols=['#f7e7a8','#cdeeb0','#f9d7e0','#e6f3b8','#f2dfae']
+  for(let i=0;i<130&&FIELD_PATCHES.length<52;i++){
+    const px=5+rand()*90,py=5+rand()*90
+    if(!inLand(px,py)||inBay(px,py)||!clearOf(px,py,3.1))continue
+    FIELD_PATCHES.push({x:px,y:py,rx:1.9+rand()*1.7,rot:rand()*3,color:patchCols[i%patchCols.length]})
+  }
+}
 const CARDS={
  express:{name:'急行カード',icon:'🚃',desc:'サイコロ2個で進む'},
  limited:{name:'特急カード',icon:'🚄',desc:'サイコロ3個で進む'},
@@ -296,8 +323,17 @@ const Snd={ctx:null,master:null,muted:false,timer:null,step:0,nextT:0,
 
 // ---- ゲーム状態 ----
 let G=null,runToken=0,choiceResolve=null
-function newGame(humans,years){
-  const players=CHARS.map((c,i)=>({i,name:c.name,color:c.color,dark:c.dark,human:i<humans,
+let mkRoom=null,mkOpenRoom=null,choiceSeq=0,currentChoice=null
+const remoteConnected=p=>!!mkRoom&&mkRoom.seats().includes(p.i)
+const humanActive=p=>p.human&&(!p.remote||remoteConnected(p))
+function choiceValue(b){
+  if(b.dataset.card)return b.dataset.card
+  if(b.dataset.go)return b.dataset.go
+  if(b.dataset.buy!==undefined&&b.dataset.buy!=='')return b.dataset.buy
+  return b.dataset.act
+}
+function newGame(humans,years,remoteSeats=[]){
+  const players=CHARS.map((c,i)=>({i,name:c.name,color:c.color,dark:c.dark,human:i<humans,remote:remoteSeats.includes(i),
     pos:'okazaki',prev:null,money:1000,props:[],cards:[pick(CARD_KEYS),pick(CARD_KEYS)],barrier:false,mood:null,moodUntil:0,anim:null,faceX:1}))
   G={players,years,year:1,month:4,turn:0,dest:null,poverty:-1,log:[],over:false,
      owners:{}} // owners: "stationId:index" -> player i
@@ -329,24 +365,31 @@ function floater(stId,text,color='#fff3a6',dy=0){floaters.push({x:ST[stId].x,y:S
 function setMood(p,mood,ms=1800){p.mood=mood;p.moodUntil=performance.now()+ms}
 function celebrate(p,stId=p.pos){setMood(p,'happy',2200);burst(stId,['#ff7fa5','#ffd93d','#7fe0c3','#8fd8ff','#c9b8f5'],42,1.25)}
 
-// ---- 描画 ----
+// ---- 描画（Ver.59: 一画面に約4駅の大きな拡大＋斜め上から見下ろす3D俯瞰） ----
 let cv,ctx2,rafId=null
 let mkView={x:50,y:50,s:1,overview:false}
-function drawTrain(x,cx,cy,p,i,time,dpr,moving=false,angle=0){
+let mkVisibleStations=0,mkLastDraw=0
+const MK_TILT=.72 // 地面の奥行きを圧縮して、斜め上から見下ろす感じにする
+const MK_ZOOM=9.4 // 通常カメラ倍率（一画面に表示される駅は4駅くらい）
+function drawTrain(x,cx,cy,p,i,time,dpr,moving=false,angle=0,sc=1){
   const flip=Math.cos(angle)<0?-1:1
-  const bob=moving&&!reduced?Math.sin(time/55+i)*1.1*dpr:0
-  x.save();x.translate(cx,cy+13*dpr+bob);x.scale(flip*dpr,dpr)
+  const bob=moving&&!reduced?Math.sin(time/55+i)*1.1*dpr*sc:0
+  x.save();x.translate(cx,cy+13*dpr*sc+bob);x.scale(flip*dpr*sc,dpr*sc)
   // 車体の影と台車・車輪
-  x.beginPath();x.ellipse(0,15,27,4.5,0,0,7);x.fillStyle='rgba(39,68,53,.30)';x.fill()
+  x.beginPath();x.ellipse(2,16,27,4.5,0,0,7);x.fillStyle='rgba(39,68,53,.30)';x.fill()
   x.fillStyle='#33424e';x.beginPath();x.roundRect(-20,8,15,6,2);x.fill();x.beginPath();x.roundRect(7,8,15,6,2);x.fill()
   for(const wx of[-16,-8,11,19]){x.beginPath();x.arc(wx,14.5,3.4,0,7);x.fillStyle='#202b33';x.fill();
     x.beginPath();x.arc(wx,14.5,1.25,0,7);x.fillStyle='#cfd8dc';x.fill();
     if(moving&&!reduced){x.strokeStyle='#90a4ae';x.lineWidth=1;x.beginPath();
       x.moveTo(wx,14.5);x.lineTo(wx+Math.cos(time/45+wx)*3,14.5+Math.sin(time/45+wx)*3);x.stroke()}}
-  // 車体（路線らしい帯・窓・ドア・前照灯）
+  // 車体（屋根の面を見せて立体に。路線らしい帯・窓・ドア・前照灯）
   const body=x.createLinearGradient(0,-14,0,12);body.addColorStop(0,'#ffffff');body.addColorStop(.55,'#eef7fa');body.addColorStop(1,'#c7dde8')
   x.beginPath();x.roundRect(-27,-13,54,24,7);x.fillStyle=body;x.fill()
   x.strokeStyle='rgba(38,70,88,.55)';x.lineWidth=1.4;x.stroke()
+  x.beginPath();x.roundRect(-27,-16.5,54,7,3.5) // 屋根（俯瞰で見える上面）
+  const roof=x.createLinearGradient(0,-17,0,-9);roof.addColorStop(0,'#ffffff');roof.addColorStop(1,'#d7e6ee')
+  x.fillStyle=roof;x.fill();x.strokeStyle='rgba(38,70,88,.4)';x.lineWidth=1;x.stroke()
+  x.fillStyle='rgba(120,150,165,.5)';x.fillRect(-18,-15.4,13,3.4);x.fillRect(4,-15.4,13,3.4) // 屋根の機器
   x.fillStyle=p.color;x.fillRect(-27,2.5,54,5.2)
   x.fillStyle=p.dark;x.fillRect(-27,7.7,54,1.5)
   x.fillStyle='#bfe9f7';x.strokeStyle='rgba(38,70,88,.45)';x.lineWidth=1
@@ -357,24 +400,24 @@ function drawTrain(x,cx,cy,p,i,time,dpr,moving=false,angle=0){
   x.beginPath();x.roundRect(21,-12,7,22,4);x.fillStyle=p.color;x.fill()
   x.beginPath();x.arc(26.5,-5,2.3,0,7);x.fillStyle='#fff6a3';x.fill();x.strokeStyle='#d9a441';x.stroke()
   x.strokeStyle='#455a64';x.lineWidth=1.5;x.lineCap='round'
-  x.beginPath();x.moveTo(-8,-13);x.lineTo(-3,-19);x.lineTo(3,-19);x.lineTo(7,-13);x.stroke()
-  x.beginPath();x.moveTo(-5,-20.5);x.lineTo(6,-20.5);x.stroke()
+  x.beginPath();x.moveTo(-8,-16);x.lineTo(-3,-22);x.lineTo(3,-22);x.lineTo(7,-16);x.stroke()
+  x.beginPath();x.moveTo(-5,-23.5);x.lineTo(6,-23.5);x.stroke()
   if(moving&&!reduced){x.strokeStyle='rgba(255,255,255,.75)';x.lineWidth=1.6
     for(let k=0;k<3;k++){const yy=-8+k*7,xx=-31-((time/18+k*9)%14)
       x.beginPath();x.moveTo(xx,yy);x.lineTo(xx-8,yy);x.stroke()}}
   x.restore()
 }
-function drawChar(x,cx,cy,p,i,time,dpr,moving=false,angle=0){
+function drawChar(x,cx,cy,p,i,time,dpr,moving=false,angle=0,sc=1){
   const mood=performance.now()<p.moodUntil?p.mood:null
   const t=time/1000
-  const hop=moving?0:Math.abs(Math.sin(t*3.1+i*1.7))*(reduced?0:2.2)*dpr
-  const shake=mood==='scared'&&!reduced?Math.sin(time/28)*1.6*dpr:0
-  const jump=mood==='happy'&&!reduced?Math.abs(Math.sin(t*7+i))*7*dpr:0
-  drawTrain(x,cx,cy,p,i,time,dpr,moving,angle)
-  cx+=shake;cy-=hop+jump+13*dpr
+  const hop=moving?0:Math.abs(Math.sin(t*3.1+i*1.7))*(reduced?0:2.2)*dpr*sc
+  const shake=mood==='scared'&&!reduced?Math.sin(time/28)*1.6*dpr*sc:0
+  const jump=mood==='happy'&&!reduced?Math.abs(Math.sin(t*7+i))*7*dpr*sc:0
+  drawTrain(x,cx,cy,p,i,time,dpr,moving,angle,sc)
+  cx+=shake;cy-=hop+jump+13*dpr*sc
   const kind=CHARS[i].kind
   // 耳・しっぽ（本編メッシュの後ろに付ける個性）
-  x.save();x.translate(cx,cy);x.scale(dpr,dpr)
+  x.save();x.translate(cx,cy);x.scale(dpr*sc,dpr*sc)
   const ear=(ex,ey,rx,ry,rot,color)=>{x.beginPath();x.ellipse(ex,ey,rx,ry,rot,0,7);x.fillStyle=color;x.fill();
     x.strokeStyle='rgba(70,45,60,.35)';x.lineWidth=1;x.stroke()}
   if(kind==='rabbit'){ear(-7,-31,4.4,13,-.22,'#c9b8f5');ear(7,-31,4.4,13,.22,'#c9b8f5');
@@ -385,28 +428,28 @@ function drawChar(x,cx,cy,p,i,time,dpr,moving=false,angle=0){
     x.beginPath();x.ellipse(16,-8,4.6,3.4,-.7,0,7);x.fillStyle='#e8d3ae';x.fill()}
   x.restore()
   // 本編と同じ投影メッシュで描く（丸い体・羽・足・顔）
-  const scale=.41*dpr
+  const scale=.41*dpr*sc
   const project=(wx,wz,wy)=>({x:cx+wx*scale,y:cy-wy*scale+wz*scale*.16,s:scale,depth:wz})
   const fake={hero:{color:CHARS[i].color,wing:CHARS[i].wing,mark:CHARS[i].mark},
     x:0,z:0,dx:(p.faceX||1)*.38,dz:-1,running:moving,grounded:true,moveSpeed:moving?240:0,
     reaction:null,flash:0,charge:0,floating:false,power:'breeze',form:null}
   drawHeroModel(x,project,fake,0,t,i,reduced,mood==='happy'?{progress:(t*.9+i*.2)%1}:null,0,.45,0)
   // 表情の上乗せ
-  x.save();x.translate(cx,cy);x.scale(dpr,dpr);x.textAlign='center'
+  x.save();x.translate(cx,cy);x.scale(dpr*sc,dpr*sc);x.textAlign='center'
   if(mood==='happy'){x.font='11px system-ui';x.fillText('♪',13,-30+Math.sin(t*6)*2);x.fillText('✦',-14,-24)}
   else if(mood==='scared'){x.font='11px system-ui';x.fillText('💦',14,-27);x.fillText('💦',-15,-21)}
   else if(mood==='sad'){x.strokeStyle='#5b8fd6';x.lineWidth=1.8;x.lineCap='round'
     for(const sx of[-9,9]){x.beginPath();x.moveTo(sx,-24);x.lineTo(sx-2,-17);x.stroke()}}
   x.restore()
   if(G&&G.turn===i&&!G.over){ // いまの番の子の名前
-    x.font=`900 ${10*dpr}px system-ui`;const w=x.measureText(p.name).width+12*dpr
-    x.beginPath();x.roundRect(cx-w/2,cy-58*dpr,w,15*dpr,7*dpr);x.fillStyle='rgba(23,57,77,.88)';x.fill()
-    x.strokeStyle='#ffcf3d';x.lineWidth=1.6*dpr;x.stroke()
-    x.fillStyle='#fff8df';x.textAlign='center';x.fillText(p.name,cx,cy-47*dpr);x.textAlign='left'}
+    x.font=`900 ${10*dpr*sc}px system-ui`;const w=x.measureText(p.name).width+12*dpr*sc
+    x.beginPath();x.roundRect(cx-w/2,cy-58*dpr*sc,w,15*dpr*sc,7*dpr*sc);x.fillStyle='rgba(23,57,77,.88)';x.fill()
+    x.strokeStyle='#ffcf3d';x.lineWidth=1.6*dpr*sc;x.stroke()
+    x.fillStyle='#fff8df';x.textAlign='center';x.fillText(p.name,cx,cy-47*dpr*sc);x.textAlign='left'}
 }
-function drawGhost(x,cx,cy,time,dpr){
-  const bob=reduced?0:Math.sin(time/260)*3.5*dpr;cy+=bob
-  x.save();x.translate(cx,cy);x.scale(dpr,dpr)
+function drawGhost(x,cx,cy,time,dpr,sc=1){
+  const bob=reduced?0:Math.sin(time/260)*3.5*dpr*sc;cy+=bob
+  x.save();x.translate(cx,cy);x.scale(dpr*sc,dpr*sc)
   x.beginPath();x.moveTo(-11,10)
   x.bezierCurveTo(-13,-8,-7,-17,0,-17);x.bezierCurveTo(7,-17,13,-8,11,10)
   x.lineTo(7,6);x.lineTo(3.5,10);x.lineTo(0,6);x.lineTo(-3.5,10);x.lineTo(-7,6);x.closePath()
@@ -423,7 +466,7 @@ function drawGhost(x,cx,cy,time,dpr){
 }
 function drawDiceFx(x,W,H,time,dpr){
   if(!diceFx)return
-  const age=time-diceFx.start;if(age>1350){diceFx=null;return}
+  const age=Math.max(0,time-diceFx.start);if(age>1350){diceFx=null;return}
   const rolling=age<820
   const pop=age<140?age/140:1,scale=(0.6+0.4*pop)*dpr
   const vals=rolling?diceFx.values.map(()=>1+Math.floor(age/70+Math.random()*6)%6):diceFx.values
@@ -435,7 +478,7 @@ function drawDiceFx(x,W,H,time,dpr){
     x.fillStyle='#fffdf2';x.fill();x.strokeStyle='#c94f78';x.lineWidth=2.4*scale;x.stroke()
     const pips={1:[[0,0]],2:[[-1,-1],[1,1]],3:[[-1,-1],[0,0],[1,1]],4:[[-1,-1],[1,-1],[-1,1],[1,1]],
       5:[[-1,-1],[1,-1],[0,0],[-1,1],[1,1]],6:[[-1,-1],[1,-1],[-1,0],[1,0],[-1,1],[1,1]]}[v]
-    for(const [px,py] of pips){x.beginPath();x.arc(cx+size/2+px*size*.26,cy+py*size*.26,size*.085,0,7)
+    for(const [px,py] of pips||[[0,0]]){x.beginPath();x.arc(cx+size/2+px*size*.26,cy+py*size*.26,size*.085,0,7)
       x.fillStyle=v===1?'#e33':'#333a4d';x.fill()}
     cx+=size+gap}
   x.restore()
@@ -443,32 +486,45 @@ function drawDiceFx(x,W,H,time,dpr){
     x.lineWidth=4*dpr;x.strokeStyle='#17394d';const label=diceFx.values.reduce((a,b)=>a+b,0)+' マス！'
     x.strokeText(label,W/2,cy+size*.85);x.fillStyle='#ffe565';x.fillText(label,W/2,cy+size*.85);x.textAlign='left'}
 }
+function shade(hex,f){const n=parseInt(hex.slice(1),16)
+  const r=Math.min(255,Math.max(0,Math.round((n>>16)*f))),g=Math.min(255,Math.max(0,Math.round((n>>8&255)*f))),b=Math.min(255,Math.max(0,Math.round((n&255)*f)))
+  return `rgb(${r},${g},${b})`}
 function drawMap(highlight,time=performance.now()){
   if(!cv)return
   if(highlight)mkHighlight=highlight
   const r=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1)
   if(cv.width!==Math.round(r.width*dpr)||cv.height!==Math.round(r.height*dpr)){cv.width=r.width*dpr;cv.height=r.height*dpr}
   const W=cv.width,H=cv.height,x=ctx2
-  // カメラ: 今の番の子を追って拡大（全体表示も切替可）
+  if(W<10||H<10)return
+  // カメラ: 今の番の子を大きく拡大して追う（一画面に約4駅。全体表示も切替可）
   let tx=50,ty=50,ts=1
   if(G&&!mkView.overview){const cur=G.players[G.turn]
     if(cur?.anim){const a=ST[cur.anim.from],b=ST[cur.anim.to],k=Math.min(1,(time-cur.anim.start)/cur.anim.dur)
       tx=a.x+(b.x-a.x)*k;ty=a.y+(b.y-a.y)*k}
     else if(cur){tx=ST[cur.pos].x;ty=ST[cur.pos].y}
-    ts=4.35
+    ts=MK_ZOOM
     if(mkCameraFocus){tx=mkCameraFocus.x;ty=mkCameraFocus.y;ts=mkCameraFocus.s}
-    else if(mkPreview&&cur&&!cur.anim){ // 分岐の先まで入るよう、少し引いて進路全体を見せる
+    else if(mkPreview&&cur&&!cur.anim){ // 分岐の先が見える範囲までだけ引く（密集しすぎない下限つき）
       const pts=[ST[cur.pos],...mkPreview.paths.flatMap(o=>o.path.map(id=>ST[id]))]
       const xs=pts.map(q=>q.x),ys=pts.map(q=>q.y)
       const spanX=Math.max(...xs)-Math.min(...xs),spanY=Math.max(...ys)-Math.min(...ys)
-      ts=Math.max(2.75,Math.min(4.35,78/(spanX+9),78/(spanY+9)))
-      tx=tx*.38+(Math.min(...xs)+Math.max(...xs))/2*.62
-      ty=ty*.38+(Math.min(...ys)+Math.max(...ys))/2*.62
+      ts=Math.max(4.8,Math.min(MK_ZOOM,92/(spanX+7),92/(MK_TILT*(spanY+7))))
+      tx=tx*.35+(Math.min(...xs)+Math.max(...xs))/2*.65
+      ty=ty*.35+(Math.min(...ys)+Math.max(...ys))/2*.65
     }}
-  const ease=reduced?1:.11
+  const dtF=mkLastDraw?Math.max(0,Math.min(.12,(time-mkLastDraw)/1000)):.016;mkLastDraw=time
+  const ease=reduced?1:1-Math.exp(-dtF*6.5)
   mkView.x+=(tx-mkView.x)*ease;mkView.y+=(ty-mkView.y)*ease;mkView.s+=(ts-mkView.s)*ease
-  const px=s=>W/2+(s.x-mkView.x)/100*W*mkView.s, py=s=>H/2+(s.y-mkView.y)/100*H*mkView.s
-  const X=lx=>W/2+(lx-mkView.x)/100*W*mkView.s, Y=ly=>H/2+(ly-mkView.y)/100*H*mkView.s
+  mkView.x=Math.max(-25,Math.min(125,mkView.x));mkView.y=Math.max(-25,Math.min(125,mkView.y))
+  mkView.s=Math.max(.8,Math.min(10.4,mkView.s))
+  // 斜め俯瞰の投影: 奥（上）ほど小さく、手前（下）ほど大きく
+  const proj=(lx,ly)=>{
+    const sy=H*.56+(ly-mkView.y)/100*H*mkView.s*MK_TILT
+    const mul=Math.max(.7,Math.min(1.24,.76+.43*(sy/H)))
+    return {x:W/2+(lx-mkView.x)/100*W*mkView.s*mul,y:sy,mul}}
+  const px=s=>proj(s.x,s.y).x, py=s=>proj(s.x,s.y).y
+  const zk=Math.max(.6,Math.min(1.18,.6+mkView.s*.07)) // ズームに応じた物の大きさ
+  const uCss=r.width*mkView.s/100 // 地図1単位の画面px（CSS）
   const month=G?G.month:4
   const season=month>=3&&month<=5?'spring':month>=6&&month<=8?'summer':month>=9&&month<=11?'autumn':'winter'
   const sea=x.createLinearGradient(0,0,0,H)
@@ -478,200 +534,320 @@ function drawMap(highlight,time=performance.now()){
   x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=1.4*dpr;x.lineCap='round'
   for(let i=0;i<14;i++){const wx=((i*67+time*.008*(1+i%3))%(W+40))-20,wy=H*(.06+(i*37%88)/100)
     x.beginPath();x.arc(wx,wy,7*dpr,Math.PI*1.08,Math.PI*1.72);x.stroke()}
-  const land=[[4,6],[30,2],[58,2],[92,6],[97,26],[90,52],[86,72],[76,96],[62,97],[58,80],[40,78],[22,82],[6,76],[2,52],[3,28]]
-  x.beginPath();land.forEach(([lx,ly],i)=>i?x.lineTo(X(lx),Y(ly)):x.moveTo(X(lx),Y(ly)));x.closePath()
+  // 陸地（ジオラマの台のように、影と縁の厚みつき）
+  const landPath=()=>{x.beginPath();LAND_POLY.forEach(([lx,ly],i)=>{const q=proj(lx,ly);i?x.lineTo(q.x,q.y):x.moveTo(q.x,q.y)});x.closePath()}
   const lg=x.createLinearGradient(0,0,0,H)
   const landCols={spring:['#e2f7c4','#a9dd8d'],summer:['#c9f2a8','#79c96f'],autumn:['#f2dfae','#c9b96f'],winter:['#eef7ee','#b9d8c9']}[season]
   lg.addColorStop(0,landCols[0]);lg.addColorStop(1,landCols[1])
-  x.save();x.translate(0,7*dpr);x.fillStyle='rgba(47,94,72,.35)';x.fill();x.restore()
-  x.fillStyle=lg;x.fill();x.strokeStyle='#7fbd68';x.lineWidth=2.4*dpr;x.stroke()
-  // ラベル配置キュー（駅名・金額・名所が重ならないよう最後にまとめて置く）
-  const labelJobs=[],labelObstacles=[]
-  const queueLabel=(job)=>labelJobs.push(job)
-  // 森・田畑・山の地模様
-  x.globalAlpha=.34;x.font=`${12*dpr}px system-ui`
-  for(const [tx,ty,e] of [[34,26,'🌲'],[56,22,'⛰️'],[66,38,'🌲'],[24,62,'🌷'],[60,60,'🌲'],[86,44,'🌲'],[15,28,'🌲'],[52,34,'🌾'],[38,66,'🌾']])
-    x.fillText(e,X(tx),Y(ty))
-  x.globalAlpha=1
+  x.save();x.translate(0,9*dpr);landPath();x.fillStyle='rgba(47,94,72,.4)';x.fill();x.restore()
+  landPath();x.fillStyle=lg;x.fill();x.strokeStyle='#7fbd68';x.lineWidth=2.4*dpr;x.stroke()
+  // 田畑のパッチ（地面の模様。文字なしでジオラマらしく）
+  if(mkView.s>1.4){x.globalAlpha=.4*Math.min(1,(mkView.s-1.4)/1.4)
+    for(const f of FIELD_PATCHES){if(Math.abs(f.x-mkView.x)>64/mkView.s+8||Math.abs(f.y-mkView.y)>74/(mkView.s*MK_TILT)+8)continue
+      const q=proj(f.x,f.y)
+      if(q.x<-90*dpr||q.x>W+90*dpr||q.y<-60*dpr||q.y>H+60*dpr)continue
+      x.beginPath();x.ellipse(q.x,q.y,f.rx/100*W*mkView.s*q.mul,f.rx/100*W*mkView.s*q.mul*MK_TILT*.8,f.rot,0,7)
+      x.fillStyle=f.color;x.fill()}
+    x.globalAlpha=1}
+  const bay=proj(55,80)
+  x.beginPath();x.ellipse(bay.x,bay.y,.13*W*mkView.s*bay.mul,.055*H*mkView.s*MK_TILT*bay.mul,-.25,0,7)
+  x.fillStyle='#4fa8d4';x.fill()
+  if(mkView.s<1.6){ // 地名は全体表示のときだけ（拡大時は情報を絞る）
+    x.fillStyle='rgba(36,96,128,.75)';x.font=`700 ${10*dpr}px system-ui`
+    const b1=proj(50.5,81.5),b2=proj(80,94);x.fillText('三河湾',b1.x,b1.y);x.fillText('遠州灘',b2.x,b2.y)
+    x.fillStyle='rgba(70,120,60,.55)';x.font=`800 ${11*dpr}px system-ui`
+    const a1=proj(7.5,20),a2=proj(68.5,18.5);x.fillText('西三河',a1.x,a1.y);x.fillText('東三河',a2.x,a2.y)}
   if(!reduced){const icons={spring:'🌸',summer:'✦',autumn:'🍂',winter:'❄️'}[season]
-    x.font=`${11*dpr}px system-ui`;x.globalAlpha=.55
-    for(let i=0;i<12;i++){const sx=((i*83+time*.018*(1+i%3))%(W+30))-15
+    x.font=`${11*dpr}px system-ui`;x.globalAlpha=.45
+    for(let i=0;i<8;i++){const sx=((i*83+time*.018*(1+i%3))%(W+30))-15
       const sy=((i*61+time*.012*(1+i%4))%(H+30))-15
       x.fillText(icons,sx,sy)}
     x.globalAlpha=1}
-  x.beginPath();x.ellipse(X(55),Y(80),.13*W*mkView.s,.055*H*mkView.s,-.25,0,7);x.fillStyle='#4fa8d4';x.fill()
-  x.fillStyle='rgba(36,96,128,.75)';x.font=`700 ${10*dpr}px system-ui`
-  x.fillText('三河湾',X(50.5),Y(81.5));x.fillText('遠州灘',X(80),Y(94))
-  x.fillStyle='rgba(70,120,60,.55)';x.font=`800 ${11*dpr}px system-ui`
-  x.fillText('西三河',X(7.5),Y(20));x.fillText('東三河',X(68.5),Y(18.5))
-  // Ver.58 リアルな線路: 砕石の路盤＋枕木＋2本のレール＋路線色の帯
+  // 線路: 影＋砕石の路盤＋枕木＋路線色の帯＋2本のレール（盛り土の上に敷いた感じ）
   x.lineCap='round';x.lineJoin='round'
-  const zoomedRail=mkView.s>1.35
-  const segVisible=(a,b)=>Math.max(px(a),px(b))>-50*dpr&&Math.min(px(a),px(b))<W+50*dpr&&Math.max(py(a),py(b))>-50*dpr&&Math.min(py(a),py(b))<H+50*dpr
+  const bedW=Math.max(4.5,Math.min(12,uCss*.36))*dpr
+  const segVisible=(a,b)=>Math.max(a.x,b.x)>-60*dpr&&Math.min(a.x,b.x)<W+60*dpr&&Math.max(a.y,b.y)>-60*dpr&&Math.min(a.y,b.y)<H+60*dpr
   for(const line of LINES){
-    const pts=line.stations.map(id=>ST[id])
-    // 路盤
-    x.beginPath();pts.forEach((q,i)=>i?x.lineTo(px(q),py(q)):x.moveTo(px(q),py(q)))
-    x.strokeStyle='rgba(196,178,148,.96)';x.lineWidth=(zoomedRail?11:6.5)*dpr;x.stroke()
-    x.strokeStyle='rgba(255,253,242,.75)';x.lineWidth=(zoomedRail?12.4:7.6)*dpr;x.globalAlpha=.28;x.stroke();x.globalAlpha=1
+    const pts=line.stations.map(id=>proj(ST[id].x,ST[id].y))
+    const visSegs=[]
+    for(let i=0;i+1<pts.length;i++)if(segVisible(pts[i],pts[i+1]))visSegs.push(i)
+    if(!visSegs.length)continue
+    const bedPath=dy=>{x.beginPath();for(const i of visSegs){x.moveTo(pts[i].x,pts[i].y+dy);x.lineTo(pts[i+1].x,pts[i+1].y+dy)}}
+    bedPath(3.5*dpr);x.strokeStyle='rgba(60,85,60,.28)';x.lineWidth=bedW;x.stroke()
+    bedPath(0);x.strokeStyle='rgba(198,180,150,.97)';x.lineWidth=bedW;x.stroke()
+    bedPath(0);x.strokeStyle='rgba(255,253,242,.5)';x.lineWidth=bedW*.55;x.stroke()
     for(let i=0;i+1<pts.length;i++){
       const a=pts[i],b=pts[i+1];if(!segVisible(a,b))continue
-      const ax=px(a),ay=py(a),bx=px(b),by=py(b),dx=bx-ax,dy=by-ay,len=Math.hypot(dx,dy)||1
+      const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1
       const ux=dx/len,uy=dy/len,nx=-uy,ny=ux
-      // 枕木
-      const gap=(zoomedRail?10.5:7)*dpr,half=(zoomedRail?5.2:3.4)*dpr
-      x.strokeStyle='#7a5a3d';x.lineWidth=(zoomedRail?2.5:1.6)*dpr;x.beginPath()
-      for(let d=gap*.45;d<len;d+=gap){const cx=ax+ux*d,cy=ay+uy*d
+      const gap=Math.max(6,uCss*.34)*dpr,half=bedW*.46
+      x.strokeStyle='#7a5a3d';x.lineWidth=Math.max(1.4,bedW*.2);x.beginPath()
+      for(let d=gap*.45;d<len;d+=gap){const cx=a.x+ux*d,cy=a.y+uy*d
         x.moveTo(cx-nx*half,cy-ny*half);x.lineTo(cx+nx*half,cy+ny*half)}
       x.stroke()
-      // 路線色の帯（真ん中）
-      x.beginPath();x.moveTo(ax,ay);x.lineTo(bx,by)
-      x.strokeStyle=line.color;x.lineWidth=(zoomedRail?2.1:1.5)*dpr;x.globalAlpha=.92;x.stroke();x.globalAlpha=1
-      // 2本のレール（鋼の色＋光）
-      for(const off of[-2.7,2.7]){
-        x.beginPath();x.moveTo(ax+nx*off*dpr,ay+ny*off*dpr);x.lineTo(bx+nx*off*dpr,by+ny*off*dpr)
-        x.strokeStyle='#4d5a63';x.lineWidth=(zoomedRail?1.55:1.05)*dpr;x.stroke()
-        x.beginPath();x.moveTo(ax+nx*(off-.45)*dpr,ay+ny*(off-.45)*dpr);x.lineTo(bx+nx*(off-.45)*dpr,by+ny*(off-.45)*dpr)
-        x.strokeStyle='rgba(255,255,255,.8)';x.lineWidth=.65*dpr;x.stroke()
+      x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y)
+      x.strokeStyle=line.color;x.lineWidth=Math.max(1.3,bedW*.18);x.globalAlpha=.92;x.stroke();x.globalAlpha=1
+      const off=bedW*.24
+      for(const o of[-off,off]){
+        x.beginPath();x.moveTo(a.x+nx*o,a.y+ny*o);x.lineTo(b.x+nx*o,b.y+ny*o)
+        x.strokeStyle='#4d5a63';x.lineWidth=Math.max(1,bedW*.13);x.stroke()
+        x.beginPath();x.moveTo(a.x+nx*(o-bedW*.04),a.y+ny*(o-bedW*.04));x.lineTo(b.x+nx*(o-bedW*.04),b.y+ny*(o-bedW*.04))
+        x.strokeStyle='rgba(255,255,255,.8)';x.lineWidth=Math.max(.6,bedW*.05);x.stroke()
       }
     }
   }
   // 乗換連絡（点線）
   x.strokeStyle='rgba(90,90,90,.65)';x.lineWidth=1.6*dpr;x.setLineDash([3*dpr,3.4*dpr])
-  TRANSFERS.forEach(([a,b])=>{x.beginPath();x.moveTo(px(ST[a]),py(ST[a]));x.lineTo(px(ST[b]),py(ST[b]));x.stroke()})
+  TRANSFERS.forEach(([a,b])=>{const A=proj(ST[a].x,ST[a].y),B=proj(ST[b].x,ST[b].y)
+    x.beginPath();x.moveTo(A.x,A.y);x.lineTo(B.x,B.y);x.stroke()})
   x.setLineDash([])
-  // 名産・名所の絵（バッジ＋名前。名前は衝突回避して後で描く）
-  for(const lm of LANDMARKS){
-    const cx=X(lm.x),cy=Y(lm.y)
-    if(cx<-45*dpr||cx>W+45*dpr||cy<-45*dpr||cy>H+45*dpr)continue
-    if(!lm.major&&mkView.s<1.7)continue
-    const r=(mkView.s>1.35?15:10.5)*dpr
-    x.beginPath();x.ellipse(cx,cy+r*.72,r*.95,r*.28,0,0,7);x.fillStyle='rgba(70,120,60,.28)';x.fill()
-    x.beginPath();x.arc(cx,cy,r,0,7)
-    const lg2=x.createLinearGradient(cx,cy-r,cx,cy+r);lg2.addColorStop(0,'#fffdf2');lg2.addColorStop(1,'#ffe9b8')
-    x.fillStyle=lg2;x.fill();x.strokeStyle='rgba(150,105,35,.75)';x.lineWidth=1.6*dpr;x.stroke()
-    x.font=`${(mkView.s>1.35?17:12)*dpr}px system-ui`;x.textAlign='center'
-    x.fillText(lm.icon,cx,cy+r*.42);x.textAlign='left'
-    labelObstacles.push({x:cx-r,y:cy-r,w:r*2,h:r*2})
-    if(mkView.s>1.35||lm.major)queueLabel({text:lm.label,cx,cy,priority:lm.major?42:30,
-      font:700,size:9.5,fg:'#5a4315',bg:'rgba(255,248,220,.94)',border:'rgba(180,135,55,.65)',gap:r+3*dpr,prefer:'below'})
-  }
   // 移動中の子の通った道を光らせる
   if(G)for(const p of G.players)if(p.anim){
-    const a=ST[p.anim.from],b=ST[p.anim.to],k=Math.min(1,(time-p.anim.start)/p.anim.dur)
-    x.beginPath();x.moveTo(px(a),py(a));x.lineTo(px(a)+(px(b)-px(a))*k,py(a)+(py(b)-py(a))*k)
-    x.strokeStyle=p.color;x.lineWidth=4*dpr;x.globalAlpha=.75;x.stroke();x.globalAlpha=1}
+    const a=proj(ST[p.anim.from].x,ST[p.anim.from].y),b=proj(ST[p.anim.to].x,ST[p.anim.to].y)
+    const k=Math.min(1,(time-p.anim.start)/p.anim.dur)
+    x.beginPath();x.moveTo(a.x,a.y);x.lineTo(a.x+(b.x-a.x)*k,a.y+(b.y-a.y)*k)
+    x.strokeStyle=p.color;x.lineWidth=4*zk*dpr;x.globalAlpha=.75;x.stroke();x.globalAlpha=1}
   // 目的地までの道のり（今の番の子から点線で案内）
   if(G&&!G.over){const cur=G.players[G.turn]
     if(cur&&!cur.anim){const path=pathTo(cur.pos,G.dest)
-      x.beginPath();path.forEach((id,i)=>i?x.lineTo(px(ST[id]),py(ST[id])):x.moveTo(px(ST[id]),py(ST[id])))
-      x.strokeStyle='rgba(255,80,80,.85)';x.lineWidth=4*dpr;x.setLineDash([1*dpr,8*dpr]);x.lineCap='round';x.stroke();x.setLineDash([])
-      // 目的地が画面外なら、端に方向と残りマス数を出す
-      const dx=px(ST[G.dest]),dy=py(ST[G.dest])
-      if(!mkPreview&&!mkScene&&(dx<24*dpr||dx>W-24*dpr||dy<24*dpr||dy>H-24*dpr)){
-        const ang=Math.atan2(dy-H/2,dx-W/2)
-        const ex0=W/2+Math.cos(ang)*(W/2-52*dpr)
-        const ey=Math.max(30*dpr,Math.min(H-58*dpr,H/2+Math.sin(ang)*(H/2-30*dpr)))
-        const label='🚩 '+ST[G.dest].name+' あと'+dist(cur.pos,G.dest)+'マス'
-        x.font=`900 ${12*dpr}px system-ui`;const lw=x.measureText(label).width+34*dpr
-        const ex=Math.max(lw/2+4*dpr,Math.min(W-lw/2-4*dpr,ex0))
-        x.beginPath();x.roundRect(ex-lw/2,ey-15*dpr,lw,30*dpr,15*dpr)
-        x.fillStyle='rgba(122,46,46,.94)';x.fill();x.strokeStyle='#ffb3b3';x.lineWidth=1.8*dpr;x.stroke()
-        x.save();x.translate(ex-lw/2+16*dpr,ey);x.rotate(ang);x.fillStyle='#ffe565'
-        x.beginPath();x.moveTo(8*dpr,0);x.lineTo(-5*dpr,-6*dpr);x.lineTo(-5*dpr,6*dpr);x.closePath();x.fill();x.restore()
-        x.fillStyle='#fff8df';x.textAlign='center';x.fillText(label,ex+9*dpr,ey+4.5*dpr);x.textAlign='left'}}}
-  // Ver.58 分岐プレビュー: 選んだ先にどう進むか、色と番号で先まで見せる
+      x.beginPath();path.forEach((id,i)=>{const q=proj(ST[id].x,ST[id].y);i?x.lineTo(q.x,q.y):x.moveTo(q.x,q.y)})
+      x.strokeStyle='rgba(255,80,80,.85)';x.lineWidth=4*zk*dpr;x.setLineDash([1*dpr,8*dpr]);x.lineCap='round';x.stroke();x.setLineDash([])}}
+  // 分岐プレビューの進路（地面に色の点線。番号は物の上に後で描く）
+  const previewColors=['#ffcf3d','#4dd0e1','#ff8fb3','#a5d66d']
   if(mkPreview&&G&&!mkView.overview){
-    const colors=['#ffcf3d','#4dd0e1','#ff8fb3','#a5d66d']
     mkPreview.paths.forEach((o,oi)=>{
       const focused=!mkPreviewFocus||mkPreviewFocus===o.option
-      x.globalAlpha=focused?1:.22
-      x.beginPath();o.path.forEach((id,i)=>i?x.lineTo(px(ST[id]),py(ST[id])):x.moveTo(px(ST[id]),py(ST[id])))
-      x.strokeStyle='rgba(255,253,242,.95)';x.lineWidth=8.5*dpr;x.setLineDash([]);x.stroke()
-      x.strokeStyle=colors[oi%colors.length];x.lineWidth=5*dpr;x.setLineDash([1*dpr,9*dpr]);x.stroke();x.setLineDash([])
-      o.path.slice(1).forEach((id,i)=>{
-        const cx=px(ST[id]),cy=py(ST[id])
-        x.beginPath();x.arc(cx,cy,9.5*dpr,0,7);x.fillStyle=colors[oi%colors.length];x.fill()
-        x.strokeStyle='#17394d';x.lineWidth=1.6*dpr;x.stroke()
-        x.fillStyle='#17394d';x.font=`900 ${10*dpr}px system-ui`;x.textAlign='center'
-        x.fillText(String(i+1),cx,cy+3.5*dpr);x.textAlign='left'
-      })
-      const endId=o.path[o.path.length-1],ex=px(ST[endId]),ey=py(ST[endId])
-      x.beginPath();x.arc(ex,ey,15*dpr+(reduced?0:Math.sin(time/180+oi)*1.6*dpr),0,7)
-      x.strokeStyle=colors[oi%colors.length];x.lineWidth=3.2*dpr;x.stroke()
-      if(focused)queueLabel({text:'🏁 '+previewSummary(o.path).endName,cx:ex,cy:ey,priority:96,
-        font:900,size:10,fg:'#17394d',bg:'rgba(255,248,220,.97)',border:colors[oi%colors.length],gap:18*dpr,prefer:'above'})
+      x.globalAlpha=focused?1:.2
+      x.beginPath();o.path.forEach((id,i)=>{const q=proj(ST[id].x,ST[id].y);i?x.lineTo(q.x,q.y):x.moveTo(q.x,q.y)})
+      x.strokeStyle='rgba(255,253,242,.95)';x.lineWidth=8.5*zk*dpr;x.stroke()
+      x.strokeStyle=previewColors[oi%previewColors.length];x.lineWidth=5*zk*dpr;x.setLineDash([1*dpr,9*dpr]);x.stroke();x.setLineDash([])
       x.globalAlpha=1
     })
   }
-  // 駅と間のマス
-  for(const s of STATIONS){
-    const cx=px(s),cy=py(s),isDest=G&&G.dest===s.id,hi=mkHighlight.includes(s.id)
-    if(isDest){const pulse=reduced?0:Math.sin(time/240)*2.4*dpr
-      x.beginPath();x.arc(cx,cy,16*dpr+pulse,0,7);x.fillStyle='rgba(255,90,90,.30)';x.fill()
-      x.beginPath();x.arc(cx,cy,20*dpr+pulse*1.6,0,7);x.strokeStyle='rgba(255,90,90,.5)';x.lineWidth=2*dpr;x.stroke()
-      x.font=`${16*dpr}px system-ui`;x.fillText('🚩',cx+3*dpr,cy-14*dpr+(reduced?0:Math.sin(time/300)*1.6*dpr))}
-    if(hi){x.beginPath();x.arc(cx,cy,15*dpr+(reduced?0:Math.sin(time/160)*2*dpr),0,7)
-      x.fillStyle='rgba(255,214,64,.55)';x.fill();x.strokeStyle='#f5a623';x.lineWidth=2.6*dpr;x.stroke()}
-    const major=s.type==='prop'&&!s.minor
-    if(s.mid){
-      // 間のマスは大きく、色と記号と金額でプラス／マイナスが一目で分かる
-      const zoomed=mkView.s>1.35
-      const rad=(zoomed?13:6)*dpr
-      const col=s.type==='plus'?'#1d9e75':s.type==='minus'?'#e05252':s.type==='card'?'#f5b921':'#9b6dd6'
-      x.beginPath();x.arc(cx,cy+2*dpr,rad,0,7);x.fillStyle='rgba(39,68,53,.25)';x.fill()
-      x.beginPath();x.arc(cx,cy,rad,0,7);x.fillStyle=col;x.fill()
-      x.strokeStyle='#fffdf2';x.lineWidth=(zoomed?3:1.8)*dpr;x.stroke()
-      x.fillStyle='#fff';x.font=`900 ${(zoomed?(s.type==='card'||s.type==='event'?14:17):8)*dpr}px system-ui`;x.textAlign='center'
-      x.fillText(midIcon(s),cx,cy+(zoomed?6:3)*dpr);x.textAlign='left'
-      const onScr=cx>-40*dpr&&cx<W+40*dpr&&cy>-30*dpr&&cy<H+30*dpr
-      if(onScr)labelObstacles.push({x:cx-rad,y:cy-rad,w:rad*2,h:rad*2})
-      if(zoomed&&onScr&&(s.amt||hi)&&Math.hypot(s.x-mkView.x,(s.y-mkView.y)*1.3)<16){
-        const label=s.amt?(s.type==='plus'?'＋':'−')+s.amt+'万円':(s.type==='card'?'カード':'イベント')
-        queueLabel({text:label,cx,cy,priority:hi?92:58,font:900,size:10.5,fg:'#fff',
-          bg:s.type==='minus'?'rgba(160,40,40,.95)':s.type==='plus'?'rgba(16,110,80,.95)':'rgba(122,84,10,.95)',
-          border:'rgba(255,253,242,.92)',gap:rad+3*dpr,prefer:'below'})
+  // ---- 立体物（奥のものから手前へ描く） ----
+  const labelJobs=[],labelObstacles=[]
+  const queueLabel=job=>labelJobs.push(job)
+  const drawables=[]
+  const nearCenter=(lx,ly,rad)=>Math.hypot(lx-mkView.x,(ly-mkView.y)*1.25)<rad
+  const cullX=64/mkView.s+5,cullY=74/(mkView.s*MK_TILT)+5
+  const culled=(lx,ly)=>Math.abs(lx-mkView.x)>cullX||Math.abs(ly-mkView.y)>cullY
+  // 木・家並み（ジオラマの景色。拡大時だけ）
+  if(mkView.s>1.8)for(const d of DECOR){
+    if(culled(d.x,d.y))continue
+    const q=proj(d.x,d.y)
+    if(q.x<-40*dpr||q.x>W+40*dpr||q.y<-50*dpr||q.y>H+30*dpr)continue
+    drawables.push({y:d.y,fn:()=>{
+      const k=zk*q.mul*dpr*(.75+d.v*.55)
+      x.globalAlpha=Math.min(1,(mkView.s-1.8)/1.4)
+      x.beginPath();x.ellipse(q.x+3*k,q.y+2*k,9*k,3.2*k,0,0,7);x.fillStyle='rgba(60,95,60,.3)';x.fill()
+      if(d.kind==='pine'){
+        x.fillStyle='#7a5a3d';x.fillRect(q.x-1.6*k,q.y-7*k,3.2*k,7*k)
+        const greens=season==='autumn'?['#c97b3d','#b8642e','#a85424']:season==='winter'?['#7fae94','#6d9c82','#5d8a70']:['#4e9e57','#3f8a4a','#31753c']
+        greens.forEach((c,li)=>{const w=(13-li*3.4)*k,top=q.y-(13+li*8)*k
+          x.beginPath();x.moveTo(q.x-w/2,top+11*k);x.lineTo(q.x,top);x.lineTo(q.x+w/2,top+11*k);x.closePath()
+          x.fillStyle=c;x.fill()})
+      }else if(d.kind==='tree'){
+        x.fillStyle='#7a5a3d';x.fillRect(q.x-1.8*k,q.y-9*k,3.6*k,9*k)
+        const cols=season==='spring'?['#f6b8d0','#f28bb4','#e56fa0']:season==='autumn'?['#e8a34d','#d9822e','#c96a1e']:season==='winter'?['#cfe3d4','#b9d4c2','#a4c4ae']:['#69b96a','#52a455','#3f8f45']
+        ;[[-6,-13,7.5],[6,-13,7.5],[0,-19,9]].forEach(([ox,oy,rr],ci)=>{
+          x.beginPath();x.arc(q.x+ox*k,q.y+oy*k,rr*k,0,7);x.fillStyle=cols[ci];x.fill()})
+      }else if(d.kind==='house'){
+        const bw=15*k,bh=9*k,bx=q.x-bw/2,by=q.y-bh
+        x.fillStyle=['#fff3e0','#ffe9ec','#e8f4ff','#fff8d6'][Math.floor(d.v*4)%4];x.fillRect(bx,by,bw,bh)
+        x.fillStyle='rgba(0,0,0,.14)';x.fillRect(bx+bw,by-3*k,4*k,bh) // 側面
+        x.beginPath();x.moveTo(bx-2*k,by);x.lineTo(q.x,by-7*k);x.lineTo(bx+bw+2*k,by);x.closePath()
+        x.fillStyle=['#b85450','#5b7fa6','#7d9b57','#c97b3d'][Math.floor(d.v*7)%4];x.fill()
+        x.fillStyle='#9fd8ef';x.fillRect(bx+3*k,by+3*k,4*k,4*k);x.fillRect(bx+bw-7*k,by+3*k,4*k,4*k)
+      }else{ // 花畑の点々
+        const cols=['#ff8fb3','#ffd93d','#ffffff','#c9b8f5']
+        for(let fi=0;fi<7;fi++){const a=fi*2.4+d.v*7
+          x.beginPath();x.arc(q.x+Math.cos(a)*7*k,q.y+Math.sin(a)*2.6*k,1.9*k,0,7)
+          x.fillStyle=cols[fi%4];x.fill()}
       }
-      continue
-    }
-    if(mkView.s>1.35&&cx>-50*dpr&&cx<W+50*dpr&&cy>-50*dpr&&cy<H+50*dpr){
-      // 駅舎とホーム（立体感のある影つき）
-      const bw=(major?30:20)*dpr,bh=(major?17:12)*dpr,bx=cx-bw/2,by=cy-bh-7*dpr
-      x.beginPath();x.ellipse(cx,cy+7*dpr,bw*.62,4*dpr,0,0,7);x.fillStyle='rgba(39,68,53,.25)';x.fill()
-      x.fillStyle='#d8c7a5';x.fillRect(bx-3*dpr,cy+3*dpr,bw+6*dpr,4.5*dpr) // ホーム
-      x.fillStyle='#fff6e3';x.fillRect(bx,by,bw,bh)
-      x.strokeStyle='rgba(90,70,45,.55)';x.lineWidth=1*dpr;x.strokeRect(bx,by,bw,bh)
-      x.beginPath();x.moveTo(bx-3*dpr,by);x.lineTo(cx,by-(major?9:6)*dpr);x.lineTo(bx+bw+3*dpr,by);x.closePath()
-      x.fillStyle=major?'#b85450':'#7d9b8a';x.fill();x.stroke()
-      x.fillStyle='#9fd8ef'
-      const wins=major?3:2
-      for(let wi=0;wi<wins;wi++)x.fillRect(bx+(4+wi*(bw-8)/wins)*dpr/dpr,by+4*dpr,(bw/wins-6*dpr/dpr),bh-8*dpr)
-      if(major){x.fillStyle='#274435';x.font=`900 ${6.5*dpr}px system-ui`;x.textAlign='center'
-        x.fillText('駅',cx,by-2*dpr);x.textAlign='left'}
-    }
-    x.beginPath();x.arc(cx,cy,(major?9.5:7)*dpr,0,7)
-    x.fillStyle='#ffffff';x.fill()
-    x.strokeStyle=isDest?'#e33':'#2e7d5b';x.lineWidth=(major?2.6:2)*dpr;x.stroke()
-    x.fillStyle='#b8860b';x.font=`900 ${(major?10.5:8.5)*dpr}px system-ui`;x.textAlign='center'
-    x.fillText('¥',cx,cy+3.5*dpr);x.textAlign='left'
-    // 駅名ラベル: 主要駅は常時、その他は拡大表示のときだけ（読み仮名つき）。配置は後で衝突回避
-    const onScreen=cx>-30*dpr&&cx<W+30*dpr&&cy>-20*dpr&&cy<H+20*dpr
-    if(onScreen)labelObstacles.push({x:cx-10*dpr,y:cy-10*dpr,w:20*dpr,h:20*dpr})
-    if(onScreen&&(major||hi||isDest||(mkView.s>1.35&&Math.hypot(s.x-mkView.x,(s.y-mkView.y)*1.3)<15.5))){
-      queueLabel({text:s.name,sub:(major||hi||isDest)?s.yomi:'',cx,cy,
-        priority:isDest?100:hi?94:major?72:46,font:800,size:major?11.5:10,
-        fg:'#274435',subFg:'#6d8a76',bg:'rgba(255,253,242,.95)',border:'rgba(90,130,90,.5)',
-        gap:(major?12:10)*dpr,prefer:'above'})
-    }
+      x.globalAlpha=1
+    }})
   }
-  // ラベルを重ならない場所へ置く（優先度の高いものから、上下左右・斜めを試す）
+  // 名産・名所（台座の上に浮かぶ絵。名前は主要なもの・近くのものだけ）
+  for(const lm of LANDMARKS){
+    if(culled(lm.x,lm.y))continue
+    const q=proj(lm.x,lm.y)
+    if(q.x<-50*dpr||q.x>W+50*dpr||q.y<-60*dpr||q.y>H+50*dpr)continue
+    if(!lm.major&&mkView.s<1.7)continue
+    drawables.push({y:lm.y,fn:()=>{
+      const k=zk*q.mul*dpr
+      const rx=15*k,ry=6*k,ph=7*k
+      x.beginPath();x.ellipse(q.x+3*k,q.y+ph+2*k,rx*.95,ry*.8,0,0,7);x.fillStyle='rgba(70,120,60,.3)';x.fill()
+      x.fillStyle='#d8c7a5';x.fillRect(q.x-rx,q.y,rx*2,ph) // 台座の側面
+      x.beginPath();x.ellipse(q.x,q.y+ph,rx,ry,0,0,Math.PI);x.fillStyle='#c9b48c';x.fill()
+      x.beginPath();x.ellipse(q.x,q.y,rx,ry,0,0,7)
+      const tg=x.createLinearGradient(q.x,q.y-ry,q.x,q.y+ry);tg.addColorStop(0,'#fffdf2');tg.addColorStop(1,'#ffe9b8')
+      x.fillStyle=tg;x.fill();x.strokeStyle='rgba(150,105,35,.75)';x.lineWidth=1.6*k;x.stroke()
+      const bob=reduced?0:Math.sin(time/520+lm.x)*1.6*k
+      x.font=`${24*k}px system-ui`;x.textAlign='center'
+      x.fillText(lm.icon,q.x,q.y-8*k+bob);x.textAlign='left'
+      labelObstacles.push({x:q.x-rx,y:q.y-30*k,w:rx*2,h:30*k+ph})
+      if(!mkPreview&&(lm.major||nearCenter(lm.x,lm.y,7))&&(mkView.s>1.35||lm.major))
+        queueLabel({text:lm.label,cx:q.x,cy:q.y+ph,priority:lm.major?50:34,
+          font:700,size:9.5,fg:'#5a4315',bg:'rgba(255,248,220,.94)',border:'rgba(180,135,55,.65)',gap:ry+3*dpr,prefer:'below'})
+    }})
+  }
+  // 駅と間のマス
+  mkVisibleStations=0
+  for(const s of STATIONS){
+    if(culled(s.x,s.y))continue
+    const q=proj(s.x,s.y),cx=q.x,cy=q.y
+    const onScr=cx>-60*dpr&&cx<W+60*dpr&&cy>-70*dpr&&cy<H+60*dpr
+    if(!onScr)continue
+    if(!s.mid&&cx>0&&cx<W&&cy>0&&cy<H)mkVisibleStations++
+    const isDest=G&&G.dest===s.id,hi=mkHighlight.includes(s.id),major=s.type==='prop'&&!s.minor
+    drawables.push({y:s.y,fn:()=>{
+      const k=zk*q.mul*dpr
+      if(isDest){const pulse=reduced?0:Math.sin(time/240)*2.4*k
+        x.beginPath();x.ellipse(cx,cy+6*k,24*k+pulse,(24*k+pulse)*.42,0,0,7);x.fillStyle='rgba(255,90,90,.3)';x.fill()
+        x.beginPath();x.ellipse(cx,cy+6*k,30*k+pulse*1.6,(30*k+pulse*1.6)*.42,0,0,7)
+        x.strokeStyle='rgba(255,90,90,.55)';x.lineWidth=2*k;x.stroke()
+        x.font=`${18*k}px system-ui`;x.fillText('🚩',cx+8*k,cy-34*k+(reduced?0:Math.sin(time/300)*1.6*k))}
+      if(hi){x.beginPath();x.ellipse(cx,cy+5*k,21*k+(reduced?0:Math.sin(time/160)*2*k),(21*k)*.45,0,0,7)
+        x.fillStyle='rgba(255,214,64,.5)';x.fill();x.strokeStyle='#f5a623';x.lineWidth=2.6*k;x.stroke()}
+      if(s.mid){
+        // 間のマスは厚みのある円柱。色と記号でプラス／マイナスが一目で分かる
+        const rx=16*k,ry=11*k,th=6*k
+        const col=s.type==='plus'?'#1d9e75':s.type==='minus'?'#e05252':s.type==='card'?'#f5b921':'#9b6dd6'
+        x.beginPath();x.ellipse(cx+3*k,cy+th+3*k,rx*.95,ry*.55,0,0,7);x.fillStyle='rgba(39,68,53,.3)';x.fill()
+        x.fillStyle=shade(col,.62);x.fillRect(cx-rx,cy,rx*2,th)
+        x.beginPath();x.ellipse(cx,cy+th,rx,ry,0,0,Math.PI);x.fillStyle=shade(col,.62);x.fill()
+        x.beginPath();x.ellipse(cx,cy,rx,ry,0,0,7)
+        const tg=x.createLinearGradient(cx,cy-ry,cx,cy+ry);tg.addColorStop(0,shade(col,1.18));tg.addColorStop(1,col)
+        x.fillStyle=tg;x.fill();x.strokeStyle='#fffdf2';x.lineWidth=2.6*k;x.stroke()
+        x.save();x.translate(cx,cy);x.scale(1,.84)
+        x.fillStyle='#fff';x.font=`900 ${(s.type==='card'||s.type==='event'?15:19)*k}px system-ui`;x.textAlign='center'
+        x.fillText(midIcon(s),0,6*k);x.restore();x.textAlign='left'
+        labelObstacles.push({x:cx-rx,y:cy-ry,w:rx*2,h:ry*2+th})
+        // 金額ラベルは近くのマス・候補マスだけ（密集を避ける）
+        if(!mkPreview&&s.amt&&(hi||nearCenter(s.x,s.y,6.4))&&mkView.s>3){
+          queueLabel({text:(s.type==='plus'?'＋':'−')+s.amt+'万円',cx,cy:cy+th,priority:hi?92:70,
+            font:900,size:10.5,fg:'#fff',
+            bg:s.type==='minus'?'rgba(160,40,40,.95)':'rgba(16,110,80,.95)',
+            border:'rgba(255,253,242,.92)',gap:ry+3*dpr,prefer:'below'})
+        }
+        return
+      }
+      // 駅舎（正面＋側面＋屋根の立体）とホーム
+      const bw=(major?40:28)*k,bh=(major?21:15)*k
+      const bx=cx-bw/2,by=cy-(bh+9*k),dx=9*k,dy=-6*k
+      x.beginPath();x.ellipse(cx+5*k,cy+10*k,bw*.66,5*k,0,0,7);x.fillStyle='rgba(39,68,53,.28)';x.fill()
+      // ホーム（厚みつき）
+      x.beginPath();x.ellipse(cx,cy+9*k,bw*.64,7.5*k,0,0,7);x.fillStyle='#b8a888';x.fill()
+      x.beginPath();x.ellipse(cx,cy+6*k,bw*.64,7.5*k,0,0,7);x.fillStyle='#e6dcc4';x.fill()
+      x.strokeStyle='rgba(120,100,70,.5)';x.lineWidth=1*k;x.stroke()
+      // 側面
+      x.beginPath();x.moveTo(bx+bw,by);x.lineTo(bx+bw+dx,by+dy);x.lineTo(bx+bw+dx,by+dy+bh);x.lineTo(bx+bw,by+bh);x.closePath()
+      x.fillStyle='#e3d3b4';x.fill();x.strokeStyle='rgba(90,70,45,.45)';x.stroke()
+      // 正面
+      const wg=x.createLinearGradient(0,by,0,by+bh);wg.addColorStop(0,'#fffaf0');wg.addColorStop(1,'#f3e5c8')
+      x.fillStyle=wg;x.fillRect(bx,by,bw,bh)
+      x.strokeStyle='rgba(90,70,45,.55)';x.lineWidth=1*k;x.strokeRect(bx,by,bw,bh)
+      // 屋根（左右の面＋妻面）
+      const roofCol=major?'#b85450':'#7d9b8a',peak=11*k
+      x.beginPath();x.moveTo(bx-3*k,by);x.lineTo(cx,by-peak);x.lineTo(cx+dx,by-peak+dy);x.lineTo(bx-3*k+dx,by+dy);x.closePath()
+      x.fillStyle=shade(roofCol,1.12);x.fill()
+      x.beginPath();x.moveTo(cx,by-peak);x.lineTo(bx+bw+3*k,by);x.lineTo(bx+bw+3*k+dx,by+dy);x.lineTo(cx+dx,by-peak+dy);x.closePath()
+      x.fillStyle=shade(roofCol,.82);x.fill()
+      x.beginPath();x.moveTo(bx,by);x.lineTo(cx,by-peak);x.lineTo(bx+bw,by);x.closePath()
+      x.fillStyle='#f7ecd4';x.fill();x.strokeStyle='rgba(90,70,45,.4)';x.stroke()
+      // 窓・ドア・¥の看板（物件駅の印）
+      x.fillStyle='#9fd8ef';x.strokeStyle='rgba(70,110,130,.5)';x.lineWidth=.8*k
+      const wins=major?3:2
+      for(let wi=0;wi<wins;wi++){const wx=bx+(5+wi*(bw-10*k)/wins)
+        x.beginPath();x.roundRect(wx,by+bh*.42,(bw-10*k)/wins-4*k,bh*.4,1.5*k);x.fill();x.stroke()}
+      x.beginPath();x.roundRect(cx-7.5*k,by+2*k,15*k,9*k,2.5*k)
+      x.fillStyle='#274435';x.fill();x.strokeStyle='#ffcf3d';x.lineWidth=1.1*k;x.stroke()
+      x.fillStyle='#ffd93d';x.font=`900 ${8*k}px system-ui`;x.textAlign='center'
+      x.fillText('¥',cx,by+9*k);x.textAlign='left'
+      // 停車位置の点
+      x.beginPath();x.arc(cx,cy+5*k,3.6*k,0,7);x.fillStyle='#fff';x.fill()
+      x.strokeStyle=isDest?'#e33':'#2e7d5b';x.lineWidth=1.8*k;x.stroke()
+      labelObstacles.push({x:bx,y:by-peak,w:bw+dx,h:bh+peak+16*k})
+      const labelOn=cx>6*dpr&&cx<W-6*dpr&&cy>-10*dpr&&cy<H+10*dpr
+      if(labelOn&&(major||hi||isDest||mkView.s>2)){
+        queueLabel({text:s.name,sub:(major||hi||isDest)?s.yomi:'',cx,cy,
+          priority:isDest?100:hi?94:major?80:60,font:800,size:major?12.5:11,
+          fg:'#274435',subFg:'#6d8a76',bg:'rgba(255,253,242,.95)',border:'rgba(90,130,90,.5)',
+          gap:(bh+peak+13*k),prefer:'above'})
+      }
+    }})
+  }
+  // キャラクター（電車に乗って。奥行き順に混ぜて描く）
+  let charOrder=[]
+  if(G){
+    charOrder=G.players.map((p,i)=>{
+      let cx,cy,moving=false,mapY,mul=1
+      let angle=(p.faceX||1)<0?Math.PI:0
+      if(p.anim){const a=ST[p.anim.from],b=ST[p.anim.to]
+        const k=Math.min(1,(time-p.anim.start)/p.anim.dur),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2
+        const lx=a.x+(b.x-a.x)*e,ly=a.y+(b.y-a.y)*e,q=proj(lx,ly)
+        cx=q.x;cy=q.y-(reduced?0:Math.sin(k*Math.PI)*2.5*dpr);moving=true;mapY=ly;mul=q.mul
+        angle=Math.atan2(py(b)-py(a),px(b)-px(a))}
+      else if(mkScene?.type==='goal'){
+        const s=ST[G.dest],q=proj(s.x,s.y),offsets=[0,-66,66,-128,128]
+        const slot=p.i===mkScene.winner?0:1+G.players.filter(qq=>qq.i!==mkScene.winner&&qq.i<p.i).length
+        const os=Math.min(1,zk)*dpr
+        cx=q.x+offsets[slot]*os;cy=q.y+(slot===0?20:9)*os;mapY=s.y+(slot===0?.4:0);mul=q.mul
+        angle=slot===0?0:(offsets[slot]<0?0:Math.PI)
+      }
+      else{const s=ST[p.pos],q=proj(s.x,s.y),same=G.players.filter(qq=>qq.pos===p.pos&&!qq.anim),kk=same.indexOf(p)
+        cx=q.x+(kk-(same.length-1)/2)*44*zk*dpr;cy=q.y+(10+(kk%2?6:-3))*zk*dpr;mapY=s.y;mul=q.mul}
+      return{p,i,cx,cy,moving,angle,mapY,sc:zk*mul}})
+    for(const o of charOrder)drawables.push({y:o.mapY+.01,fn:()=>drawChar(x,o.cx,o.cy,o.p,o.i,time,dpr,o.moving,o.angle,o.sc)})
+    const ghostOwner=charOrder.find(o=>G.poverty===o.i)
+    if(ghostOwner)drawables.push({y:ghostOwner.mapY+.02,fn:()=>{
+      const orbit=reduced?0:time/420,gs=zk*ghostOwner.sc/zk
+      const gx=ghostOwner.cx+Math.cos(orbit)*30*dpr*gs,gy=ghostOwner.cy-46*dpr*gs+Math.sin(orbit*1.7)*6*dpr*gs
+      if(!ghostPos)ghostPos={x:gx,y:gy}
+      ghostPos.x+=(gx-ghostPos.x)*.045;ghostPos.y+=(gy-ghostPos.y)*.045
+      x.strokeStyle='rgba(150,120,220,.45)';x.lineWidth=2*dpr;x.setLineDash([2*dpr,5*dpr])
+      x.beginPath();x.moveTo(ghostPos.x,ghostPos.y+8*dpr)
+      x.quadraticCurveTo(ghostOwner.cx,ghostOwner.cy-62*dpr*gs,ghostOwner.cx,ghostOwner.cy-30*dpr*gs);x.stroke();x.setLineDash([])
+      drawGhost(x,ghostPos.x,ghostPos.y,time,dpr,gs)
+    }})
+    else ghostPos=null
+  }
+  drawables.sort((a,b)=>a.y-b.y).forEach(d=>d.fn())
+  // 遠くの霞（俯瞰の空気感）と画面端の陰影
+  const haze=x.createLinearGradient(0,0,0,H*.34)
+  haze.addColorStop(0,'rgba(190,228,248,.5)');haze.addColorStop(1,'rgba(190,228,248,0)')
+  x.fillStyle=haze;x.fillRect(0,0,W,H*.34)
+  const vig=x.createRadialGradient(W/2,H*.52,Math.min(W,H)*.42,W/2,H*.52,Math.max(W,H)*.78)
+  vig.addColorStop(0,'rgba(20,50,60,0)');vig.addColorStop(1,'rgba(20,50,60,.18)')
+  x.fillStyle=vig;x.fillRect(0,0,W,H)
+  // 分岐プレビューの番号と終点（物の上に描いて読みやすく）
+  if(mkPreview&&G&&!mkView.overview){
+    mkPreview.paths.forEach((o,oi)=>{
+      const focused=!mkPreviewFocus||mkPreviewFocus===o.option
+      x.globalAlpha=focused?.96:.18
+      o.path.slice(1).forEach((id,i)=>{
+        const q=proj(ST[id].x,ST[id].y),rr=10*zk*dpr
+        x.beginPath();x.arc(q.x,q.y-4*zk*dpr,rr,0,7);x.fillStyle=previewColors[oi%previewColors.length];x.fill()
+        x.strokeStyle='#17394d';x.lineWidth=1.5*dpr;x.stroke()
+        x.fillStyle='#17394d';x.font=`900 ${11*zk*dpr}px system-ui`;x.textAlign='center'
+        x.fillText(String(i+1),q.x,q.y-4*zk*dpr+3.8*zk*dpr);x.textAlign='left'})
+      const endId=o.path[o.path.length-1],eq=proj(ST[endId].x,ST[endId].y)
+      x.beginPath();x.ellipse(eq.x,eq.y+5*zk*dpr,17*zk*dpr+(reduced?0:Math.sin(time/180+oi)*1.6*dpr),8*zk*dpr,0,0,7)
+      x.strokeStyle=previewColors[oi%previewColors.length];x.lineWidth=3.2*dpr;x.stroke()
+      if(focused&&eq.x>-20*dpr&&eq.x<W+20*dpr&&eq.y>-20*dpr&&eq.y<H+20*dpr)
+        queueLabel({text:'🏁 '+previewSummary(o.path).endName,cx:eq.x,cy:eq.y,priority:96,
+          font:900,size:10.5,fg:'#17394d',bg:'rgba(255,248,220,.97)',border:previewColors[oi%previewColors.length],gap:20*zk*dpr,prefer:'above'})
+      x.globalAlpha=1
+    })
+  }
+  // ラベルを重ならない場所へ置く（優先度の高いものから。重なる低優先は出さない）
   {
     const placed=[...labelObstacles]
     const overlap=(a,b)=>a.x<b.x+b.w+2*dpr&&a.x+a.w+2*dpr>b.x&&a.y<b.y+b.h+2*dpr&&a.y+a.h+2*dpr>b.y
     const jobs=labelJobs.map(j=>{
       x.font=`${j.font} ${j.size*dpr}px system-ui`;const w1=x.measureText(j.text).width
       x.font=`600 ${7.5*dpr}px system-ui`;const w2=j.sub?x.measureText(j.sub).width:0
-      return {...j,pw:Math.max(w1,w2)+12*dpr,ph:(j.sub?25:17)*dpr}
+      return {...j,pw:Math.max(w1,w2)+12*dpr,ph:(j.sub?26:18)*dpr}
     }).sort((a,b)=>b.priority-a.priority)
     for(const j of jobs){
       const gap=j.gap||12*dpr
@@ -695,95 +871,61 @@ function drawMap(highlight,time=performance.now()){
         if(hits===0)break
       }
       if(!best)continue
-      if(bestScore>=100&&j.priority<70)continue // 低優先ラベルは重なるくらいなら出さない
+      if(bestScore>=100&&j.priority<78)continue // 低優先ラベルは重なるくらいなら出さない
       placed.push(best)
       x.beginPath();x.roundRect(best.x,best.y,j.pw,j.ph,7*dpr);x.fillStyle=j.bg;x.fill()
       x.strokeStyle=j.border;x.lineWidth=1.1*dpr;x.stroke()
       x.fillStyle=j.fg;x.font=`${j.font} ${j.size*dpr}px system-ui`;x.textAlign='center'
-      x.fillText(j.text,best.x+j.pw/2,best.y+(j.sub?12:12.5)*dpr)
+      x.fillText(j.text,best.x+j.pw/2,best.y+(j.sub?12.5:13)*dpr)
       if(j.sub){x.fillStyle=j.subFg||j.fg;x.font=`600 ${7.5*dpr}px system-ui`
-        x.fillText(j.sub,best.x+j.pw/2,best.y+21.5*dpr)}
+        x.fillText(j.sub,best.x+j.pw/2,best.y+22*dpr)}
       x.textAlign='left'
     }
   }
-  // 分岐プレビューをマスの上にもう一度描いて、番号と進路を読みやすくする
-  if(mkPreview&&G&&!mkView.overview){
-    const colors=['#ffcf3d','#4dd0e1','#ff8fb3','#a5d66d']
-    mkPreview.paths.forEach((o,oi)=>{
-      const focused=!mkPreviewFocus||mkPreviewFocus===o.option
-      x.globalAlpha=focused?.96:.18
-      x.beginPath();o.path.forEach((id,i)=>i?x.lineTo(px(ST[id]),py(ST[id])):x.moveTo(px(ST[id]),py(ST[id])))
-      x.strokeStyle=colors[oi%colors.length];x.lineWidth=4.2*dpr;x.setLineDash([1*dpr,9*dpr]);x.stroke();x.setLineDash([])
-      o.path.slice(1).forEach((id,i)=>{
-        const cx=px(ST[id]),cy=py(ST[id])
-        x.beginPath();x.arc(cx,cy,9*dpr,0,7);x.fillStyle=colors[oi%colors.length];x.fill()
-        x.strokeStyle='#17394d';x.lineWidth=1.5*dpr;x.stroke()
-        x.fillStyle='#17394d';x.font=`900 ${10*dpr}px system-ui`;x.textAlign='center'
-        x.fillText(String(i+1),cx,cy+3.5*dpr);x.textAlign='left'})
-      x.globalAlpha=1
-    })
-  }
-  // キャラクター（奥の子から描く）
-  if(G){
-    const order=G.players.map((p,i)=>{
-      let cx,cy,moving=false
-      let angle=(p.faceX||1)<0?Math.PI:0
-      if(p.anim){const a=ST[p.anim.from],b=ST[p.anim.to]
-        const k=Math.min(1,(time-p.anim.start)/p.anim.dur),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2
-        cx=px(a)+(px(b)-px(a))*e;cy=py(a)+(py(b)-py(a))*e-(reduced?0:Math.sin(k*Math.PI)*2.5*dpr);moving=true
-        angle=Math.atan2(py(b)-py(a),px(b)-px(a))}
-      else if(mkScene?.type==='goal'){
-        const s=ST[G.dest],offsets=[0,-58,58,-112,112]
-        const rank=[p.i,...G.players.filter(q=>q.i!==p.i).map(q=>q.i)].indexOf(p.i)
-        // 勝者は中央、みんなは駅前でお迎え
-        const slot=p.i===mkScene.winner?0:1+G.players.filter(q=>q.i!==mkScene.winner&&q.i<p.i).length
-        cx=px(s)+offsets[slot]*dpr;cy=py(s)+(slot===0?18:8)*dpr
-        angle=slot===0?0:(offsets[slot]<0?0:Math.PI)
-      }
-      else{const s=ST[p.pos],same=G.players.filter(q=>q.pos===p.pos&&!q.anim),k=same.indexOf(p)
-        cx=px(s)+(k-(same.length-1)/2)*38*dpr;cy=py(s)+10*dpr+(k%2?5:-3)*dpr}
-      return{p,i,cx,cy,moving,angle}}).sort((a,b)=>a.cy-b.cy)
-    for(const o of order)drawChar(x,o.cx,o.cy,o.p,o.i,time,dpr,o.moving,o.angle)
-    const ghostOwner=order.find(o=>G.poverty===o.i)
-    if(ghostOwner){
-      const orbit=reduced?0:time/420
-      const gx=ghostOwner.cx+Math.cos(orbit)*27*dpr,gy=ghostOwner.cy-42*dpr+Math.sin(orbit*1.7)*6*dpr
-      if(!ghostPos)ghostPos={x:gx,y:gy}
-      ghostPos.x+=(gx-ghostPos.x)*.045;ghostPos.y+=(gy-ghostPos.y)*.045
-      x.strokeStyle='rgba(150,120,220,.45)';x.lineWidth=2*dpr;x.setLineDash([2*dpr,5*dpr])
-      x.beginPath();x.moveTo(ghostPos.x,ghostPos.y+8*dpr)
-      x.quadraticCurveTo(ghostOwner.cx,ghostOwner.cy-58*dpr,ghostOwner.cx,ghostOwner.cy-28*dpr);x.stroke();x.setLineDash([])
-      drawGhost(x,ghostPos.x,ghostPos.y,time,dpr)
-    }else ghostPos=null
-    // ライバルが画面外でも、端のマーカーで位置が分かる
-    if(!mkView.overview)for(const o of order){
-      if(o.i===G.turn)continue
-      if(o.cx>18*dpr&&o.cx<W-18*dpr&&o.cy>18*dpr&&o.cy<H-18*dpr)continue
-      const ex=Math.max(34*dpr,Math.min(W-34*dpr,o.cx)),ey=Math.max(24*dpr,Math.min(H-24*dpr,o.cy))
-      const ang=Math.atan2(o.cy-H/2,o.cx-W/2)
-      x.beginPath();x.roundRect(ex-31*dpr,ey-13*dpr,62*dpr,26*dpr,13*dpr)
-      x.fillStyle='rgba(23,57,77,.9)';x.fill();x.strokeStyle=o.p.color;x.lineWidth=2.2*dpr;x.stroke()
-      x.save();x.translate(ex-19*dpr,ey);x.rotate(ang);x.fillStyle=o.p.color
-      x.beginPath();x.moveTo(7*dpr,0);x.lineTo(-5*dpr,-5*dpr);x.lineTo(-5*dpr,5*dpr);x.closePath();x.fill();x.restore()
-      x.fillStyle='#fff8df';x.font=`900 ${10*dpr}px system-ui`;x.textAlign='center'
-      x.fillText(o.p.name,ex+8*dpr,ey+3.5*dpr);x.textAlign='left'
-    }
+  // 目的地が画面外なら、端に方向と残りマス数を出す
+  if(G&&!G.over&&!mkPreview&&!mkScene){const cur=G.players[G.turn]
+    if(cur&&!cur.anim){const dq=proj(ST[G.dest].x,ST[G.dest].y)
+      if(dq.x<24*dpr||dq.x>W-24*dpr||dq.y<24*dpr||dq.y>H-24*dpr){
+        const ang=Math.atan2(dq.y-H/2,dq.x-W/2)
+        const ex0=W/2+Math.cos(ang)*(W/2-52*dpr)
+        const ey=Math.max(30*dpr,Math.min(H-58*dpr,H/2+Math.sin(ang)*(H/2-30*dpr)))
+        const label='🚩 '+ST[G.dest].name+' あと'+dist(cur.pos,G.dest)+'マス'
+        x.font=`900 ${12*dpr}px system-ui`;const lw=x.measureText(label).width+34*dpr
+        const ex=Math.max(lw/2+4*dpr,Math.min(W-lw/2-4*dpr,ex0))
+        x.beginPath();x.roundRect(ex-lw/2,ey-15*dpr,lw,30*dpr,15*dpr)
+        x.fillStyle='rgba(122,46,46,.94)';x.fill();x.strokeStyle='#ffb3b3';x.lineWidth=1.8*dpr;x.stroke()
+        x.save();x.translate(ex-lw/2+16*dpr,ey);x.rotate(ang);x.fillStyle='#ffe565'
+        x.beginPath();x.moveTo(8*dpr,0);x.lineTo(-5*dpr,-6*dpr);x.lineTo(-5*dpr,6*dpr);x.closePath();x.fill();x.restore()
+        x.fillStyle='#fff8df';x.textAlign='center';x.fillText(label,ex+9*dpr,ey+4.5*dpr);x.textAlign='left'}}}
+  // ライバルが画面外でも、端のマーカーで位置が分かる
+  if(G&&!mkView.overview)for(const o of charOrder){
+    if(o.i===G.turn)continue
+    if(o.cx>18*dpr&&o.cx<W-18*dpr&&o.cy>18*dpr&&o.cy<H-18*dpr)continue
+    const ex=Math.max(34*dpr,Math.min(W-34*dpr,o.cx)),ey=Math.max(24*dpr,Math.min(H-24*dpr,o.cy))
+    const ang=Math.atan2(o.cy-H/2,o.cx-W/2)
+    x.beginPath();x.roundRect(ex-31*dpr,ey-13*dpr,62*dpr,26*dpr,13*dpr)
+    x.fillStyle='rgba(23,57,77,.9)';x.fill();x.strokeStyle=o.p.color;x.lineWidth=2.2*dpr;x.stroke()
+    x.save();x.translate(ex-19*dpr,ey);x.rotate(ang);x.fillStyle=o.p.color
+    x.beginPath();x.moveTo(7*dpr,0);x.lineTo(-5*dpr,-5*dpr);x.lineTo(-5*dpr,5*dpr);x.closePath();x.fill();x.restore()
+    x.fillStyle='#fff8df';x.font=`900 ${10*dpr}px system-ui`;x.textAlign='center'
+    x.fillText(o.p.name,ex+8*dpr,ey+3.5*dpr);x.textAlign='left'
   }
   // 粒子
   particles=particles.filter(pt=>time-pt.born<pt.life)
   for(const pt of particles){const age=(time-pt.born)/1000,k=(time-pt.born)/pt.life
-    const cx=X(pt.x+pt.vx*age),cy=Y(pt.y+pt.vy*age+16*age*age)
-    x.save();x.translate(cx,cy);x.rotate(pt.rot+age*5);x.globalAlpha=1-k;x.fillStyle=pt.color
-    if(pt.shape===0){x.beginPath();x.arc(0,0,pt.size*dpr,0,7);x.fill()}
-    else if(pt.shape===1)x.fillRect(-pt.size*dpr,-pt.size*.55*dpr,pt.size*2*dpr,pt.size*1.1*dpr)
-    else{x.font=`${pt.size*3.4*dpr}px system-ui`;x.textAlign='center';x.fillText('✦',0,pt.size*dpr)}
+    const q=proj(pt.x+pt.vx*age,pt.y+pt.vy*age+16*age*age)
+    x.save();x.translate(q.x,q.y);x.rotate(pt.rot+age*5);x.globalAlpha=1-k;x.fillStyle=pt.color
+    const ps=pt.size*zk*dpr
+    if(pt.shape===0){x.beginPath();x.arc(0,0,ps,0,7);x.fill()}
+    else if(pt.shape===1)x.fillRect(-ps,-ps*.55,ps*2,ps*1.1)
+    else{x.font=`${ps*3.4}px system-ui`;x.textAlign='center';x.fillText('✦',0,ps)}
     x.restore()}
   x.globalAlpha=1
   // 浮き文字
   floaters=floaters.filter(f=>time-f.born<1500)
   for(const f of floaters){const k=(time-f.born)/1500
-    x.globalAlpha=1-k*k;x.font=`900 ${13*dpr}px system-ui`;x.textAlign='center'
-    const cx=X(f.x),cy=Y(f.y)-(26+k*30)*dpr+f.dy*dpr
+    x.globalAlpha=1-k*k;x.font=`900 ${14*zk*dpr}px system-ui`;x.textAlign='center'
+    const q=proj(f.x,f.y),cx=q.x,cy=q.y-(30+k*32)*zk*dpr+f.dy*dpr
     x.lineWidth=3.6*dpr;x.strokeStyle='#17394d';x.strokeText(f.text,cx,cy)
     x.fillStyle=f.color;x.fillText(f.text,cx,cy);x.textAlign='left'}
   x.globalAlpha=1
@@ -826,7 +968,7 @@ async function destinationReveal(token,first=false){
   const dest=ST[G.dest]
   const candidates=STATIONS.filter(q=>q.type==='prop'&&!q.minor)
   mkScene={type:'dest',start:performance.now(),candidate:dest.name,final:false,first}
-  mkCameraFocus={x:dest.x,y:dest.y,s:3.15}
+  mkCameraFocus={x:dest.x,y:dest.y,s:6.6}
   Snd.se('whistle')
   const cycles=reduced?1:14
   for(let i=0;i<cycles;i++){
@@ -872,6 +1014,30 @@ function renderStatus(){
 }
 function setAction(html){$('mk-action').innerHTML=html}
 function waitChoice(){return new Promise(res=>{choiceResolve=res})}
+// QR参加者の番は、相手の端末からの選択を待つ（切断したら自動で進める）
+function waitChoiceFor(p){
+  const id=++choiceSeq;currentChoice={id,seat:p.i}
+  const token=runToken
+  if(!p.remote)return waitChoice().then(v=>{if(currentChoice?.id===id)currentChoice=null;return v})
+  const actionEl=$('mk-action');actionEl?.classList.add('mk-remote-wait')
+  return new Promise(res=>{
+    let done=false
+    const finish=v=>{if(done)return;done=true;clearInterval(timer)
+      actionEl?.classList.remove('mk-remote-wait')
+      if(currentChoice?.id===id)currentChoice=null;res(v)}
+    choiceResolve=v=>finish(v)
+    const timer=setInterval(()=>{
+      if(token!==runToken){finish(null);return}
+      const inp=mkRoom?.input(p.i)
+      if(inp?.mk&&inp.mk.id===id){finish(inp.mk.value);return}
+      if(!remoteConnected(p)){
+        const btns=[...document.querySelectorAll('#mk-action button:not(:disabled)')]
+        const btn=btns.find(b=>b.dataset.act==='ok')||btns.find(b=>b.dataset.act==='dice')||btns[0]
+        finish(btn?choiceValue(btn):'ok')
+      }
+    },130)
+  })
+}
 function choose(v){if(choiceResolve){const r=choiceResolve;choiceResolve=null;r(v)}}
 
 // ---- ターン進行 ----
@@ -925,13 +1091,13 @@ async function takeTurn(p,token){
   if(token!==runToken)return
   let diceCount=1,forced=null
   // カード使用（サイコロの前）
-  if(p.human){
+  if(humanActive(p)){
     while(true){
       const usable=p.cards.filter(c=>c!=='barrier')
       setAction(`<div class="mk-turn"><b style="color:${p.dark}">● ${p.name}の番</b><span>${ST[p.pos].mid?ST[p.pos].name:ST[p.pos].name+'駅'}・${fmt(p.money)}・🚩あと${dist(p.pos,G.dest)}マス</span></div>
         ${usable.length?`<div class="mk-cards">${usable.map((c,i)=>`<button class="mk-cardbtn" data-card="${c}">${CARDS[c].icon} ${CARDS[c].name}<small>${CARDS[c].desc}</small></button>`).join('')}</div>`:''}
         <button class="mk-btn primary big" data-act="dice">🎲 サイコロをふる</button>`)
-      const v=await waitChoice();if(token!==runToken)return
+      const v=await waitChoiceFor(p);if(token!==runToken)return
       if(v==='dice')break
       const used=await useCard(p,v,token)
       if(used==='dice2')diceCount=2
@@ -992,18 +1158,18 @@ async function moveSteps(p,steps,token){
     if(token!==runToken)return
     const opts=ADJ[p.pos].filter(n=>n!==p.prev||ADJ[p.pos].length===1)
     let next
-    if(p.human&&opts.length>1){
+    if(humanActive(p)&&opts.length>1){
       mkPreview={from:p.pos,steps:s,paths:opts.map(o=>({option:o,path:previewPath(p.pos,o,s)}))}
       mkPreviewFocus=null
       drawMap(opts)
       setAction(`<div class="mk-turn"><b>あと ${s} マス進む</b><span>🚩目的地まであと${dist(p.pos,G.dest)}マス。色の点線が進路だよ</span></div>
         <div class="mk-choices">${mkPreview.paths.map(({option:o,path})=>{const sm=previewSummary(path)
-          return `<button class="mk-btn mk-route" data-go="${o}"><b>${nodeLabel(o,p.pos)}</b><small>この先 ${sm.route}</small><small>🏁 ${sm.endName}・🚩あと${sm.destDist}マス</small></button>`}).join('')}</div>`)
-      next=await waitChoice();mkHighlight=[];mkPreview=null;mkPreviewFocus=null;if(token!==runToken)return
+          return `<button class="mk-btn mk-route" data-go="${o}"><b>${nodeLabel(o,p.pos)}</b><small>🏁 ${sm.endName}・🚩あと${sm.destDist}マス</small></button>`}).join('')}</div>`)
+      next=await waitChoiceFor(p);mkHighlight=[];mkPreview=null;mkPreviewFocus=null;if(token!==runToken)return
     }else{
       next=opts.includes(G.dest)?G.dest:nextToward(p.pos,G.dest,p.prev)
       if(!opts.includes(next))next=opts[0]
-      await sleep(p.human?260:380)
+      await sleep(humanActive(p)?260:380)
     }
     p.faceX=ST[next].x>=ST[p.pos].x?1:-1
     p.anim={from:p.pos,to:next,start:performance.now(),dur:reduced?120:(p.human?520:560)}
@@ -1019,7 +1185,7 @@ async function arriveDest(p,token){
   const reward=600+rnd(5)*100
   p.money+=reward;Snd.se('arrive');Snd.se('whistle');celebrate(p);floater(p.pos,'賞金 +'+fmt(reward),'#ffe565')
   mkScene={type:'goal',start:performance.now(),winner:p.i}
-  mkCameraFocus={x:ST[p.pos].x,y:ST[p.pos].y,s:3.6}
+  mkCameraFocus={x:ST[p.pos].x,y:ST[p.pos].y,s:7.0}
   G.players.forEach(q=>setMood(q,'happy',3200))
   G.players.forEach((q,i)=>setTimeout(()=>burst(p.pos,['#ff7fa5','#ffd93d','#7fe0c3','#8fd8ff'],30,1.15),i*180))
   log(`🚩 ${p.name}が目的地 ${ST[p.pos].name} に到着！ 賞金 ${fmt(reward)}！`)
@@ -1027,7 +1193,7 @@ async function arriveDest(p,token){
     <button class="mk-btn primary" data-act="ok">やったー！</button></div>`)
   renderStatus()
   drawMap()
-  if(p.human)await waitChoice();else await sleep(1400)
+  if(humanActive(p))await waitChoiceFor(p);else await sleep(1400)
   mkScene=null;mkCameraFocus=null
   if(token!==runToken)return
   setDest(false)
@@ -1058,8 +1224,8 @@ async function povertyMischief(p,token){
   else{const amt=Math.min(p.money,30+rnd(8)*10);p.money-=amt;msg=`👻 すっからが ${p.name} のおやつ代 ${fmt(amt)} を使った…`}
   log(msg);setMood(p,'sad',2000);renderStatus()
   setAction(`<div class="mk-card ghost"><h3>👻 びんぼうオバケ「すっから」</h3><p>${msg}</p>
-    ${p.human?'<button class="mk-btn primary" data-act="ok">しかたない…</button>':''}</div>`)
-  if(p.human)await waitChoice();else await sleep(900)
+    ${humanActive(p)?'<button class="mk-btn primary" data-act="ok">しかたない…</button>':''}</div>`)
+  if(humanActive(p))await waitChoiceFor(p);else await sleep(900)
 }
 async function arrive(p,token,fromDest=false){
   if(token!==runToken)return
@@ -1076,15 +1242,15 @@ async function arrive(p,token,fromDest=false){
     const msg=plus?`💰 プラスマス！ ${p.name}は ${fmt(amt)} もらった！`:`💸 マイナスマス… ${p.name}は ${fmt(amt)} はらった…`
     log(msg);renderStatus()
     setAction(`<div class="mk-card"><h3>${plus?'💰 プラス マス':'💸 マイナス マス'}</h3><p>${msg}</p>
-      ${p.human?'<button class="mk-btn primary" data-act="ok">OK</button>':''}</div>`)
-    if(p.human)await waitChoice();else await sleep(750)
+      ${humanActive(p)?'<button class="mk-btn primary" data-act="ok">OK</button>':''}</div>`)
+    if(humanActive(p))await waitChoiceFor(p);else await sleep(750)
     return}
   if(s.type==='card'){
     const c=pick(CARD_KEYS);p.cards.push(c);Snd.se('card');Snd.se('sparkle');burst(p.pos,['#fff3a6','#ffd93d'],22,.9);floater(p.pos,CARDS[c].icon+' '+CARDS[c].name);setMood(p,'happy',1500)
     log(`🃏 ${p.name}は ${CARDS[c].name} をもらった！`)
     setAction(`<div class="mk-card"><h3>🃏 カード マス</h3><p>${CARDS[c].icon} <b>${CARDS[c].name}</b> をもらった！<br><small>${CARDS[c].desc}</small></p>
-      ${p.human?'<button class="mk-btn primary" data-act="ok">OK</button>':''}</div>`)
-    if(p.human)await waitChoice();else await sleep(700)
+      ${humanActive(p)?'<button class="mk-btn primary" data-act="ok">OK</button>':''}</div>`)
+    if(humanActive(p))await waitChoiceFor(p);else await sleep(700)
     return}
   if(s.type==='event'){
     const evs=[
@@ -1095,21 +1261,21 @@ async function arrive(p,token,fromDest=false){
     ]
     const msg=pick(evs)();log(msg);const bad=msg.includes('なくした');Snd.se(bad?'bad':'card');if(bad)setMood(p,'sad',1800);else{burst(p.pos,['#ffd93d','#7fe0c3','#ffb7d5'],24,1);setMood(p,'happy',1500)}renderStatus()
     setAction(`<div class="mk-card"><h3>✨ イベント マス</h3><p>${msg}</p>
-      ${p.human?'<button class="mk-btn primary" data-act="ok">OK</button>':''}</div>`)
-    if(p.human)await waitChoice();else await sleep(700)
+      ${humanActive(p)?'<button class="mk-btn primary" data-act="ok">OK</button>':''}</div>`)
+    if(humanActive(p))await waitChoiceFor(p);else await sleep(700)
     return}
   if(s.type==='pass'){
     log(`🚃 ${p.name}は ${s.name}駅（${s.yomi}）に着いた`)
     setAction(`<div class="mk-turn"><b>🚃 ${s.name}駅</b><span>${(LINE_OF[s.id]||[]).join('・')}</span></div>`)
-    await sleep(p.human?650:350)
+    await sleep(humanActive(p)?650:350)
     return}
   // 物件駅
   const list=s.props.map((pr,idx)=>({name:pr[0],price:pr[1],rate:pr[2],idx,owner:G.owners[s.id+':'+idx]}))
-  if(p.human&&!list.some(pr=>pr.owner===undefined&&p.money>=pr.price)){
+  if(humanActive(p)&&!list.some(pr=>pr.owner===undefined&&p.money>=pr.price)){
     log(`🚃 ${p.name}は ${s.name}駅（${s.yomi}）に着いた`)
     setAction(`<div class="mk-turn"><b>🚃 ${s.name}駅</b><span>${(LINE_OF[s.id]||[]).join('・')}・🚩あと${dist(p.pos,G.dest)}マス</span></div>`)
     await sleep(600);return}
-  if(p.human){
+  if(humanActive(p)){
     while(true){
       const cur=s.props.map((pr,idx)=>({name:pr[0],price:pr[1],rate:pr[2],idx,owner:G.owners[s.id+':'+idx]}))
       setAction(`<div class="mk-card"><h3>🏠 ${s.name}（${s.yomi||''}）の物件</h3>
@@ -1118,7 +1284,7 @@ async function arrive(p,token,fromDest=false){
           ${pr.owner!==undefined?`<span style="color:${G.players[pr.owner].dark}">● ${G.players[pr.owner].name}のもの</span>`
             :`<button class="mk-btn small" data-buy="${pr.idx}" ${p.money<pr.price?'disabled':''}>${fmt(pr.price)}で買う</button>`}</div>`).join('')}
         <button class="mk-btn primary" data-act="ok">買わないで進む</button></div>`)
-      const v=await waitChoice();if(token!==runToken)return
+      const v=await waitChoiceFor(p);if(token!==runToken)return
       if(v==='ok')break
       const pr=cur[Number(v)]
       if(pr&&pr.owner===undefined&&p.money>=pr.price){
@@ -1140,7 +1306,8 @@ async function arrive(p,token,fromDest=false){
 }
 
 // ---- 画面セットアップ ----
-export function setupMikawa(){
+export function setupMikawa(opts={}){
+  mkRoom=opts.room??null;mkOpenRoom=opts.openRoom??null
   const panel=$('mikawa-race');if(!panel)return
   cv=$('mk-canvas');ctx2=cv.getContext('2d')
   const setupEl=$('mk-setup'),gameEl=$('mk-game')
@@ -1150,16 +1317,18 @@ export function setupMikawa(){
     setupEl.innerHTML=`<div class="mk-card setup">
       <h3>🚃 ぽぽっと みかわすごろく</h3>
       <div class="mk-cast">${CHARS.map(c=>`<span style="--c:${c.color}"><i></i>${c.name}</span>`).join('')}</div>
-      <p>ポポたちが三河地方の実際の電車の駅をマスにして旅するすごろく（全119駅・10路線）。電車に乗ってサイコロの目だけ進んで目的地を目指そう。駅マス（¥）では物件を買えて決算で収益がもらえるよ。駅と駅の間のマスは、緑の＋がお金をもらえるプラスマス、赤の−が払うマイナスマス、🃏はカード、✨はイベント。地図は名産・名所の絵とリアルな線路つきで、ポポたちは電車に乗って進むよ。今の番の子を大きく拡大して追いかけ、分岐では色の点線でこの先の進路も見えるよ。ボタンで全体も見られるよ。びんぼうオバケ「すっから」に取り憑かれると悪さをされるよ！</p>
+      <p>ポポたちが三河地方の実際の電車の駅をマスにして旅するすごろく（全119駅・10路線）。電車に乗ってサイコロの目だけ進んで目的地を目指そう。駅マス（¥）では物件を買えて決算で収益がもらえるよ。駅と駅の間のマスは、緑の＋がお金をもらえるプラスマス、赤の−が払うマイナスマス、🃏はカード、✨はイベント。地図は斜め上から見下ろす3D風で、名産・名所の絵や木や家並みが並ぶジオラマみたいな景色だよ。ポポたちは電車に乗って進み、一画面に4駅くらいが入る大きさで今の番の子を追いかけるよ。分岐では色の点線と番号でこの先の進路も見えるよ。ボタンで全体も見られるよ。びんぼうオバケ「すっから」に取り憑かれると悪さをされるよ！</p>
       <div class="mk-opt"><span>人間の人数</span><div>${[1,2,3,4].map(n=>`<button class="mk-btn small${humans===n?' sel':''}" data-humans="${n}">${n}人${n>1?'（交代）':''}</button>`).join('')}</div>
       <small>残りはCOMが担当。最大4人対戦</small></div>
+      <div class="mk-opt"><button class="mk-btn" data-act="qr">📷 QRで なかまを呼ぶ</button>
+      <small id="mk-attendance">QRを読み取った なかまは、自分の端末で操作できるよ（2P〜4P）</small></div>
       <div class="mk-opt"><span>対戦年数</span><div>${[1,2,3].map(n=>`<button class="mk-btn small${years===n?' sel':''}" data-years="${n}">${n}年</button>`).join('')}</div>
       <small>1年＝4月〜3月の12か月。毎年3月のあと決算</small></div>
       <button class="mk-btn primary big" data-act="start">しゅっぱつ！</button></div>`
   }
   function start(){
     pauseMusic();Snd.ensure();Snd.startBgm()
-    newGame(humans,years)
+    newGame(humans,years,mkRoom?mkRoom.seats():[])
     setupEl.hidden=true;gameEl.hidden=false;mkHighlight=[];mkPreview=null;mkPreviewFocus=null;diceFx=null;particles=[];floaters=[]
     log('みんな岡崎（おかざき）からスタート。所持金は1000万円')
     renderStatus()
@@ -1171,6 +1340,7 @@ export function setupMikawa(){
     Snd.ensure()
     if(b.dataset.humans){humans=Number(b.dataset.humans);Snd.se('click');showSetup();return}
     if(b.dataset.years){years=Number(b.dataset.years);Snd.se('click');showSetup();return}
+    if(b.dataset.act==='qr'){mkOpenRoom?.();return}
     if(b.dataset.act==='start'){start();return}
     if(b.dataset.act==='again'){showSetup();return}
     if(b.dataset.act==='menu'){$('mk-leave').click();return}
@@ -1188,17 +1358,28 @@ export function setupMikawa(){
   cv.addEventListener('pointerdown',e=>{
     if(!G||!choiceResolve||!document.querySelector('#mk-action [data-go]'))return
     const r=cv.getBoundingClientRect()
-    const mx=mkView.x+((e.clientX-r.left)/r.width-.5)*100/mkView.s
-    const my=mkView.y+((e.clientY-r.top)/r.height-.5)*100/mkView.s
-    let best=null,bd=11/mkView.s
+    const sx=e.clientX-r.left,sy=e.clientY-r.top
+    const mul=Math.max(.7,Math.min(1.24,.76+.43*(sy/r.height)))
+    const mx=mkView.x+(sx/r.width-.5)*100/(mkView.s*mul)
+    const my=mkView.y+(sy/r.height-.56)*100/(mkView.s*MK_TILT)
+    let best=null,bd=14/mkView.s
     for(const id of mkHighlight){const s=ST[id];const d=Math.hypot(s.x-mx,(s.y-my)*1.4);if(d<bd){bd=d;best=s}}
     if(best)choose(best.id)
   })
-  const loop=time=>{if(panel.hidden){rafId=null;return}drawMap(null,time);rafId=requestAnimationFrame(loop)}
+  const loop=time=>{if(panel.hidden){rafId=null;return}
+    if(!setupEl.hidden){const el=$('mk-attendance')
+      if(el){const seats=mkRoom?mkRoom.seats():[]
+        const text=seats.length?seats.map(seat=>seat+1+'P接続完了').join(' · ')+'（自分の端末で操作）'
+          :'QRを読み取った なかまは、自分の端末で操作できるよ（2P〜4P）'
+        if(el.textContent!==text){el.textContent=text
+          if(seats.length&&humans<seats.length+1){humans=Math.min(4,seats.length+1);showSetup()}}}}
+    drawMap(null,time);rafId=requestAnimationFrame(loop)}
   $('mikawa-select').onclick=()=>{
     $('quick-menu').hidden=true;$('quick-match').hidden=true
     const air=$('air-race');if(air)air.hidden=true
-    panel.hidden=false;showSetup();pauseMusic();Snd.ensure()
+    panel.hidden=false
+    if(mkRoom)humans=Math.max(humans,Math.min(4,mkRoom.seats().length+1))
+    showSetup();pauseMusic();Snd.ensure()
     if(!rafId)rafId=requestAnimationFrame(loop)
   }
   $('mk-leave').onclick=()=>{
@@ -1221,11 +1402,92 @@ export function setupMikawa(){
     debugCelebrate(){if(G)celebrate(G.players[0])},
     mids:MIDS,stationCount:STATION_COUNT,dist,pathTo,
     debugArrive(type){if(G){const m=MIDS.find(m=>m.type===type);if(m){G.players[0].pos=m.id;G.turn=0;renderStatus();arrive(G.players[0],runToken)}}},
-    debugZoom(){mkView.s=4.35;mkView.overview=false;drawMap()},
+    debugZoom(){mkView.s=MK_ZOOM;mkView.overview=false;drawMap()},
+    get visibleStations(){return mkVisibleStations},decor:DECOR,
     landmarks:LANDMARKS,get preview(){return mkPreview},previewPath,
     debugMove(n){if(G){G.turn=0;moveSteps(G.players[0],n,runToken)}},
     debugDestReveal(){if(G)destinationReveal(runToken,true)},
     debugGoal(){if(G){G.players[0].pos=G.dest;G.turn=0;renderStatus();arriveDest(G.players[0],runToken)}},
     debugSettleScene(){if(G)settlement(runToken)},
-    get scene(){return mkScene} }
+    get scene(){return mkScene},
+    setRoom(r){mkRoom=r},frame:()=>mikawaFrame(),get choice(){return currentChoice} }
+  function mikawaFrame(){
+    if(panel.hidden)return null
+    if(!G||!setupEl.hidden)return {mode:'mikawa',phase:'setup',seats:mkRoom?mkRoom.seats():[]}
+    const now=performance.now()
+    return {mode:'mikawa',phase:G.over?'over':'play',year:G.year,month:G.month,turn:G.turn,
+      dest:G.dest,poverty:G.poverty,over:G.over,
+      players:G.players.map(p=>({i:p.i,name:p.name,color:p.color,dark:p.dark,human:p.human,
+        remote:!!p.remote,pos:p.pos,prev:p.prev,money:p.money,faceX:p.faceX,
+        props:p.props.map(pr=>({price:pr.price})),cards:p.cards.length,
+        mood:p.mood,moodLeft:Math.max(0,p.moodUntil-now),
+        anim:p.anim?{from:p.anim.from,to:p.anim.to,k:Math.min(1,(now-p.anim.start)/p.anim.dur),dur:p.anim.dur}:null})),
+      scene:mkScene?{type:mkScene.type,candidate:mkScene.candidate,final:mkScene.final,
+        cardName:mkScene.cardName,cardIcon:mkScene.cardIcon,cardDesc:mkScene.cardDesc,
+        winner:mkScene.winner,age:now-mkScene.start}:null,
+      preview:mkPreview?{paths:mkPreview.paths,focus:mkPreviewFocus}:null,
+      highlight:mkHighlight,cameraFocus:mkCameraFocus,
+      dice:diceFx?{values:diceFx.values,age:now-diceFx.start}:null,
+      choice:currentChoice,
+      when:$('mk-when').textContent,destHtml:$('mk-dest').innerHTML,
+      playersHtml:$('mk-players').innerHTML,logHtml:$('mk-log').innerHTML,
+      actionHtml:$('mk-action').innerHTML}
+  }
+  return {active:()=>!panel.hidden,frame:mikawaFrame,setRoom(r){mkRoom=r}}
+}
+
+// ---- QR参加者（ゲスト）の画面: ホストのフレームを描き、自分の番の選択を送る ----
+export function setupMikawaGuest(els,sendChoice){
+  cv=els.canvas;ctx2=cv.getContext('2d')
+  let seat=null,frame=null,raf=null,lastActionKey='',lastStatusKey='',lastTurn=-1
+  const loop=time=>{if(els.panel.hidden){raf=null;return}drawMap(null,time);raf=requestAnimationFrame(loop)}
+  function apply(next,mySeat){
+    seat=mySeat;frame=next
+    const now=performance.now()
+    G={players:next.players.map(p=>({...p,props:p.props||[],cards:new Array(p.cards||0),
+        moodUntil:now+(p.moodLeft||0),
+        anim:p.anim?{from:p.anim.from,to:p.anim.to,start:now-p.anim.k*p.anim.dur,dur:p.anim.dur}:null})),
+      years:2,year:next.year,month:next.month,turn:next.turn,dest:next.dest,
+      poverty:next.poverty,log:[],over:next.over,owners:{}}
+    if(next.turn!==lastTurn&&!mkView.overview){lastTurn=next.turn;const cur=G.players[G.turn]
+      if(cur&&ST[cur.pos]){mkView.x=ST[cur.pos].x;mkView.y=ST[cur.pos].y;mkView.s=MK_ZOOM}}
+    mkScene=next.scene?{...next.scene,start:now-next.scene.age}:null
+    mkPreview=next.preview;mkPreviewFocus=next.preview?.focus??null
+    mkHighlight=next.highlight||[];mkCameraFocus=next.cameraFocus||null
+    diceFx=next.dice&&next.dice.age<1350?{values:next.dice.values,start:now-next.dice.age}:null
+    const statusKey=[next.when,next.destHtml,next.playersHtml,next.logHtml].join('|')
+    if(statusKey!==lastStatusKey){lastStatusKey=statusKey
+      els.when.textContent=next.when;els.dest.innerHTML=next.destHtml
+      els.players.innerHTML=next.playersHtml;els.log.innerHTML=next.logHtml}
+    const myTurn=!!next.choice&&next.choice.seat===seat
+    const actionKey=(next.choice?.id??'-')+'|'+myTurn+'|'+next.actionHtml
+    if(actionKey!==lastActionKey){lastActionKey=actionKey
+      els.action.innerHTML=next.actionHtml
+      els.action.querySelectorAll('button').forEach(b=>{b.disabled=!myTurn})
+      els.action.classList.toggle('mk-my-turn',myTurn)}
+    if(!raf)raf=requestAnimationFrame(loop)
+  }
+  els.action.addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b||b.disabled||!frame?.choice||frame.choice.seat!==seat)return
+    Snd.ensure();sendChoice({id:frame.choice.id,value:choiceValue(b)})
+    els.action.querySelectorAll('button').forEach(x=>{x.disabled=true})
+  })
+  els.canvas.addEventListener('pointerdown',e=>{
+    Snd.ensure();Snd.startBgm()
+    if(!frame?.choice||frame.choice.seat!==seat||!mkHighlight.length)return
+    const r=els.canvas.getBoundingClientRect()
+    const sx=e.clientX-r.left,sy=e.clientY-r.top
+    const mul=Math.max(.7,Math.min(1.24,.76+.43*(sy/r.height)))
+    const mx=mkView.x+(sx/r.width-.5)*100/(mkView.s*mul)
+    const my=mkView.y+(sy/r.height-.56)*100/(mkView.s*MK_TILT)
+    let best=null,bd=14/mkView.s
+    for(const id of mkHighlight){const s=ST[id];const d=Math.hypot(s.x-mx,(s.y-my)*1.4);if(d<bd){bd=d;best=s}}
+    if(best)sendChoice({id:frame.choice.id,value:best.id})
+  })
+  if(els.zoom)els.zoom.onclick=()=>{mkView.overview=!mkView.overview
+    els.zoom.textContent=mkView.overview?'🔍 拡大':'🗺 全体'}
+  if(els.sound)els.sound.onclick=()=>{Snd.muted=!Snd.muted
+    if(Snd.master)Snd.master.gain.value=Snd.muted?0:.9
+    els.sound.textContent=Snd.muted?'🔇':'🔊'}
+  return {apply,stop(){Snd.stopBgm();if(raf)cancelAnimationFrame(raf);raf=null}}
 }

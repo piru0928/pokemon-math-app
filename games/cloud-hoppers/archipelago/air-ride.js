@@ -152,11 +152,14 @@ const CHARACTERS=[
   {name:'かえるん',color:'#72d9bb',wing:'#c3f8e0',mark:'葉',skill:.885},
 ]
 
-export function setupAirRide(){
+export function setupAirRide(opts={}){
+  let room=opts.room??null,openRoom=opts.openRoom??null
+  const guestMode=!!opts.guest,sendGuestInput=opts.sendInput??null
+  let guestSeat=null,guestFrameAt=0,lastResultRows=null
   const panel=$('air-race'),canvas=$('air-canvas'),ctx=canvas.getContext('2d')
   const hud=$('air-hud'),notice=$('air-notice'),result=$('air-result'),setup=$('air-setup')
   let raf=0,last=0,state=null,keys={}
-  let humans=1
+  let humans=1,localSlots=[0]
   const chosenMachines=[0,1,2,3] // 人間ごとの選択マシン
   const pointers=new Map() // pointerId -> {human,startX,startY,t0,moved}
   const inputs=[0,1,2,3].map(()=>({steer:0,charging:false}))
@@ -164,7 +167,7 @@ export function setupAirRide(){
 
   function makeRacer(i){
     const ch=CHARACTERS[i],human=i<humans
-    return{...ch,index:i,human:human?i:-1,machineIdx:human?chosenMachines[i]:i%4,
+    return{...ch,index:i,human:human?i:-1,remote:human&&!!room&&room.seats().includes(i),machineIdx:human?chosenMachines[i]:i%4,
       pos:-(i%3)*46,lat:[-.5,0,.5,-.25,.25,-.65][i],speed:0,lap:1,boost:.45,charge:0,charging:false,
       boosting:0,air:0,airV:0,glideTime:0,spin:0,stars:0,shield:0,slow:0,ability:null,abilityCd:0,
       finished:0,steer:0,camAng:null,phase:i*1.3,padCd:0,ringCd:0}
@@ -183,27 +186,38 @@ export function setupAirRide(){
   function openSetup(){
     $('quick-menu').hidden=true;$('quick-match').hidden=true;panel.hidden=false
     result.hidden=true;setup.hidden=false;state=null
+    const seats=room?room.seats():[]
+    if(seats.length)humans=Math.max(humans,Math.min(4,Math.max(...seats)+1))
     pauseMusic();renderSetup()
   }
   function renderSetup(){
     const row=$('air-humans');row.innerHTML=''
     for(let n=1;n<=4;n++){const b=document.createElement('button');b.type='button'
       b.textContent=n+'人';b.className=n===humans?'sel':'';b.onclick=()=>{humans=n;renderSetup()};row.append(b)}
+    const att=$('air-attendance')
+    if(att){const seats=room?room.seats():[]
+      att.textContent=seats.length?seats.map(seat=>seat+1+'P接続完了').join(' · ')+'（自分の端末で操作）'
+        :'QRを読み取った なかまは、自分の端末で操作できるよ（2P〜4P）'}
     const box=$('air-machines');box.innerHTML=''
     for(let i=0;i<humans;i++){const m=MACHINES[chosenMachines[i]]
       const b=document.createElement('button');b.type='button';b.className='air-machine-card'
-      b.innerHTML=`<strong>${i+1}P ${CHARACTERS[i].name}</strong><span>${m.icon} ${m.name}</span><small>${m.desc}</small>`
+      b.innerHTML=`<strong>${i+1}P ${CHARACTERS[i].name}${room&&room.seats().includes(i)?' 📷':''}</strong><span>${m.icon} ${m.name}</span><small>${m.desc}</small>`
       b.onclick=()=>{chosenMachines[i]=(chosenMachines[i]+1)%MACHINES.length;renderSetup()}
       box.append(b)}
   }
   function start(){
+    const seats=room?room.seats():[]
+    if(seats.length)humans=Math.max(humans,Math.min(4,Math.max(...seats)+1))
+    localSlots=[...Array(humans).keys()].filter(i=>!seats.includes(i))
+    if(!localSlots.length)localSlots=[0]
     setup.hidden=true;result.hidden=true;panel.hidden=false
     $('quick-menu').hidden=true;$('quick-match').hidden=true
     state=newState();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame)
     pauseMusic();AudioFX.ensure();AudioFX.startBgm();showNotice('3',800);AudioFX.beep(false)
-    $('air-boost').style.display=humans===1?'':'none'
-    notice.style.fontSize=humans>1?'0.95rem':''
-    hud.style.display=humans===1?'':'none'
+    $('air-boost').style.display=localSlots.length===1?'':'none'
+    notice.style.fontSize=localSlots.length>1?'0.95rem':''
+    hud.style.display=localSlots.length===1?'':'none'
+    lastResultRows=null
   }
   function leave(){cancelAnimationFrame(raf);state=null;panel.hidden=true;setup.hidden=true
     $('quick-menu').hidden=false;AudioFX.stopBgm();playMiniMusic('menu')}
@@ -246,10 +260,10 @@ export function setupAirRide(){
     if(r.human>=0){
       const inp=inputs[r.human]
       steer=inp.steer;charging=inp.charging
-      if(r.human===0)steer+=(keys.ArrowLeft?-1:0)+(keys.ArrowRight?1:0)
-      if(r.human===1)steer+=(keys.KeyA?-1:0)+(keys.KeyD?1:0)
-      if(r.human===0&&keys.Space)charging=true
-      if(r.human===1&&keys.KeyS)charging=true
+      if(r.human===0&&localSlots.includes(0))steer+=(keys.ArrowLeft?-1:0)+(keys.ArrowRight?1:0)
+      if(r.human===1&&localSlots.includes(1))steer+=(keys.KeyA?-1:0)+(keys.KeyD?1:0)
+      if(r.human===0&&localSlots.includes(0)&&keys.Space)charging=true
+      if(r.human===1&&localSlots.includes(1)&&keys.KeyS)charging=true
     }else{
       // CPU: ライン取り＋たまにチャージ／能力攻撃
       const targetLat=clamp(Math.sin(r.pos/700+r.phase)*.6,-.75,.75)
@@ -376,9 +390,10 @@ export function setupAirRide(){
       if(!best||p1.finished<best)localStorage.setItem(bestKey,String(p1.finished))
       const card=$('air-best');if(card)card.textContent='ベスト '+Math.min(best||1e9,p1.finished).toFixed(1)+'秒'
     }
-    const rows=st.racers.map(r=>({name:r.name+(r.human>=0?'（'+(r.human+1)+'P）':''),you:r.human>=0,
+    const rows=st.racers.map(r=>({i:r.index,name:r.name+(r.human>=0?'（'+(r.human+1)+'P）':''),you:r.human>=0,
       time:r.finished||st.time+Math.max(1,(TRACK_LEN*LAPS-r.pos)/MAX_SPEED)}))
       .sort((a,b)=>a.time-b.time)
+    lastResultRows=rows
     result.innerHTML=`<h2>${rank===1?'🏆 ゆうしょう！':rank+'位で ゴール！'}</h2>
       <p>タイム ${p1.finished?p1.finished.toFixed(1):'-'}秒 · ★${p1.stars}こ</p>
       <ol>${rows.map((r,i)=>`<li class="${r.you?'you':''}">${i+1}位 ${r.name} <span>${r.time.toFixed(1)}秒</span></li>`).join('')}</ol>
@@ -608,7 +623,7 @@ export function setupAirRide(){
       ctx.fillStyle='#e85d75';ctx.fillText('GOAL',mp.x,mp.y+8*mp.s)}
   }
   function drawMinimap(st){
-    const mw=humans>1?Math.min(W*.34,120):Math.min(W*.24,190),mh=mw*.92,x0=OX+W-mw-10,y0=OY+(humans>1?112:H*.085)
+    const mw=localSlots.length>1?Math.min(W*.34,120):Math.min(W*.24,190),mh=mw*.92,x0=OX+W-mw-10,y0=OY+(localSlots.length>1?112:H*.085)
     ctx.save()
     ctx.fillStyle='rgba(16,48,66,.42)'
     ctx.beginPath();ctx.roundRect(x0-6,y0-6,mw+12,mh+12,12);ctx.fill()
@@ -662,7 +677,7 @@ export function setupAirRide(){
     haze.addColorStop(0,'#eaf4e600');haze.addColorStop(.55,'#e8f6ec55');haze.addColorStop(1,'#eefbf5d9')
     ctx.fillStyle=haze;ctx.fillRect(OX,OY+H*.36,W,H*.64)
     // 地面（島・崖・コース）を奥から描く
-    const SEG=humans>1?120:220,step=TRACK_LEN/SEG
+    const SEG=localSlots.length>1?120:220,step=TRACK_LEN/SEG
     const segs=[]
     for(let i=0;i<SEG;i++){const s=i*step,c=at(s+step/2,0,0)
       const p=project(c.x,c.z,0)
@@ -747,9 +762,9 @@ export function setupAirRide(){
     for(const pt of st.particles){pt.x+=pt.vx*.016;pt.z+=pt.vz*.016;pt.y+=pt.vy*.016;pt.vy-=320*.016
       const q=project(pt.x,pt.z,Math.max(4,pt.y))
       oval(q.x,q.y,Math.max(1.5,4*q.s),Math.max(1.5,4*q.s),pt.color)}
-    if(viewer.human===0)drawMinimap(st)
+    if(localSlots.includes(viewer.index))drawMinimap(st)
     const rank=rankOf(st,viewer)
-    if(humans===1){
+    if(localSlots.length===1){
       hud.innerHTML=`<strong>${rank}位</strong><span>${Math.min(viewer.lap,LAPS)}/${LAPS}周</span>`+
         `<span>${st.time.toFixed(1)}秒</span><span>${Math.round(viewer.speed/MAX_SPEED*138)}km/h</span>`+
         `<span class="air-gauge"><i style="width:${Math.round((viewer.charging?viewer.charge:viewer.boost)*100)}%"></i></span>`+
@@ -774,25 +789,37 @@ export function setupAirRide(){
     ctx.restore()
   }
   function viewports(cw,ch){
-    if(humans===1)return[{x:0,y:0,w:cw,h:ch}]
-    if(humans===2)return[{x:0,y:0,w:cw,h:ch/2},{x:0,y:ch/2,w:cw,h:ch/2}]
+    const n=localSlots.length
+    if(n===1)return[{x:0,y:0,w:cw,h:ch}]
+    if(n===2)return[{x:0,y:0,w:cw,h:ch/2},{x:0,y:ch/2,w:cw,h:ch/2}]
     return[{x:0,y:0,w:cw/2,h:ch/2},{x:cw/2,y:0,w:cw/2,h:ch/2},
       {x:0,y:ch/2,w:cw/2,h:ch/2},{x:cw/2,y:ch/2,w:cw/2,h:ch/2}]
   }
   function draw(){
     const st=state;if(!st)return
     const cw=canvas.width,ch=canvas.height;if(!cw)return
+    if(guestMode&&st.phase==='race'){ // 配信の合間は速度で少し先読みして滑らかに
+      const age=Math.min(.14,(performance.now()-guestFrameAt)/1000)
+      for(const r of st.racers)if(r.basePos!==undefined)r.pos=r.basePos+r.speed*age
+    }
     const vps=viewports(cw,ch)
-    for(let i=0;i<humans;i++)drawView(st,st.racers[i],vps[i])
-    if(humans>1){ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=3
+    localSlots.forEach((slot,i)=>drawView(st,st.racers[slot],vps[i]))
+    if(localSlots.length>1){ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=3
       ctx.beginPath();ctx.moveTo(0,ch/2);ctx.lineTo(cw,ch/2)
-      if(humans>2){ctx.moveTo(cw/2,0);ctx.lineTo(cw/2,ch)}
+      if(localSlots.length>2){ctx.moveTo(cw/2,0);ctx.lineTo(cw/2,ch)}
       ctx.stroke()}
   }
 
   function frame(now){
     if(!state)return
     const dt=clamp((now-last)/1000,0,.1);last=now
+    if(room&&!guestMode)for(const seat of room.seats()){
+      const inp=room.input(seat)
+      if(inp?.air){inputs[seat].steer=clamp(inp.air.steer,-1,1);inputs[seat].charging=inp.air.charging
+        if(inp.air.attack&&state.phase==='race'){const r=state.racers[seat]
+          if(r&&r.ability){r.charge=0;r.charging=false;attack(r)}}}
+      else inputs[seat]={steer:0,charging:false}
+    }
     const r=canvas.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1)
     if(canvas.width!==Math.round(r.width*dpr)){canvas.width=r.width*dpr;canvas.height=r.height*dpr}
     update(dt);draw()
@@ -804,48 +831,120 @@ export function setupAirRide(){
   function humanAt(e){
     const r=canvas.getBoundingClientRect()
     const x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height
-    if(humans===1)return 0
-    if(humans===2)return y<.5?0:1
-    return (y<.5?0:2)+(x<.5?0:1)
+    if(localSlots.length===1)return localSlots[0]
+    if(localSlots.length===2)return localSlots[y<.5?0:1]
+    return localSlots[(y<.5?0:2)+(x<.5?0:1)]
   }
+  const guestSend=(attack=false)=>{
+    if(guestMode&&sendGuestInput&&guestSeat!==null){
+      const inp=inputs[guestSeat]
+      sendGuestInput({steer:inp.steer,charging:inp.charging,attack})}}
   canvas.addEventListener('pointerdown',e=>{
     e.preventDefault();if(!state||state.phase!=='race')return
+    if(guestMode){AudioFX.ensure();AudioFX.startBgm()}
     const human=humanAt(e)
-    if(human>=humans)return
+    if(human===undefined||human>=humans)return
     pointers.set(e.pointerId,{human,startX:e.clientX,t0:performance.now(),moved:0})
-    inputs[human].charging=true;inputs[human].steer=0
+    inputs[human].charging=true;inputs[human].steer=0;guestSend()
     canvas.setPointerCapture(e.pointerId)
   })
   canvas.addEventListener('pointermove',e=>{
     const pt=pointers.get(e.pointerId);if(!pt)return
     const dx=e.clientX-pt.startX
     pt.moved=Math.max(pt.moved,Math.abs(dx))
-    inputs[pt.human].steer=clamp(dx/60,-1,1)
+    inputs[pt.human].steer=clamp(dx/60,-1,1);guestSend()
   })
   const endPointer=e=>{
     const pt=pointers.get(e.pointerId);if(!pt)return
     pointers.delete(e.pointerId)
-    const inp=inputs[pt.human];inp.charging=false;inp.steer=0
+    const inp=inputs[pt.human];inp.charging=false;inp.steer=0;guestSend()
     // 短タップ＝能力こうげき（チャージブーストは発動しない）
     if(state&&performance.now()-pt.t0<240&&pt.moved<12){
       const r=state.racers[pt.human]
-      if(r.ability){r.charge=0;r.charging=false;attack(r)}
+      if(r.ability){r.charge=0;r.charging=false
+        if(guestMode)guestSend(true);else attack(r)}
     }
   }
   canvas.addEventListener('pointerup',endPointer)
   canvas.addEventListener('pointercancel',endPointer)
   const boostBtn=$('air-boost')
   boostBtn.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation()
-    if(state)attack(state.racers[0])})
+    if(guestMode){AudioFX.ensure();AudioFX.startBgm();guestSend(true);return}
+    if(state)attack(state.racers[localSlots[0]])})
   document.addEventListener('keydown',e=>{keys[e.code]=true
     if(e.code==='KeyX'&&state)attack(state.racers[0])
     if(e.code==='KeyF'&&state&&humans>1)attack(state.racers[1])})
   document.addEventListener('keyup',e=>{keys[e.code]=false})
   $('air-select').onclick=()=>{AudioFX.ensure();openSetup()}
+  const connectBtn=$('air-connect')
+  if(connectBtn)connectBtn.onclick=()=>openRoom?.()
+  if(!guestMode)setInterval(()=>{
+    if(panel.hidden||setup.hidden)return
+    const seats=room?room.seats():[]
+    const need=seats.length?Math.min(4,Math.max(...seats)+1):1
+    const att=$('air-attendance')
+    const text=seats.length?seats.map(seat=>seat+1+'P接続完了').join(' · ')+'（自分の端末で操作）'
+      :'QRを読み取った なかまは、自分の端末で操作できるよ（2P〜4P）'
+    if(humans<need){humans=need;renderSetup()}
+    else if(att&&att.textContent!==text)renderSetup()
+  },900)
   $('air-start').onclick=start
   $('air-leave').onclick=leave
   $('air-sound').onclick=e=>{e.target.textContent=AudioFX.toggleMute()?'🔇':'🔊'}
   const best=Number(localStorage.getItem(bestKey)||0)
   if(best)$('air-best').textContent='ベスト '+best.toFixed(1)+'秒'
-  window.__airRide={get state(){return state},start,openSetup,TRACK_LEN,setHumans(n){humans=n},attack,enemies:ENEMIES}
+  function airFrame(){
+    if(panel.hidden)return null
+    if(!state||!setup.hidden)return {mode:'air',phase:'setup',seats:room?room.seats():[]}
+    const st=state
+    return {mode:'air',phase:st.phase,count:st.count,time:st.time,totalHumans:humans,
+      notice:notice.hidden?'':notice.textContent,
+      racers:st.racers.map(r=>({pos:Math.round(r.pos),lat:+r.lat.toFixed(3),speed:Math.round(r.speed),
+        lap:r.lap,air:Math.round(r.air),spin:+r.spin.toFixed(2),shield:+r.shield.toFixed(1),
+        ability:r.ability,charge:+r.charge.toFixed(2),charging:r.charging,
+        boosting:+r.boosting.toFixed(2),boost:+r.boost.toFixed(2),stars:r.stars,
+        finished:r.finished,steer:+r.steer.toFixed(2),machineIdx:r.machineIdx,human:r.human,phase:r.phase})),
+      items:ITEMS.map((it,i)=>it.taken?i:-1).filter(i=>i>=0),
+      rocks:Object.fromEntries(ITEMS.map((it,i)=>it.type==='rock'?[i,+it.lat.toFixed(3)]:null).filter(Boolean)),
+      enemies:ENEMIES.map(e=>e.taken>0?1:0),
+      projectiles:st.projectiles.map(pr=>({pos:Math.round(pr.pos),lat:+pr.lat.toFixed(3),kind:pr.kind})),
+      result:lastResultRows}
+  }
+  function guestLoop(){
+    if(panel.hidden){raf=0;return}
+    const r=canvas.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1)
+    if(canvas.width!==Math.round(r.width*dpr)){canvas.width=r.width*dpr;canvas.height=r.height*dpr}
+    draw()
+    raf=requestAnimationFrame(guestLoop)
+  }
+  function applyGuest(frame,seat){
+    guestSeat=seat;localSlots=[seat];humans=frame.totalHumans||humans
+    guestFrameAt=performance.now()
+    const prevCam=state?.racers.map(r=>r.camAng)
+    state={phase:frame.phase,count:frame.count,time:frame.time,
+      particles:state?.particles||[],
+      projectiles:(frame.projectiles||[]).map(pr=>({...pr,owner:null,speed:0,life:1,arc:0})),
+      racers:frame.racers.map((r,i)=>({...CHARACTERS[i],index:i,...r,basePos:r.pos,
+        camAng:prevCam?.[i]??null,padCd:0,ringCd:0,abilityCd:0,glideTime:0}))}
+    ITEMS.forEach((it,i)=>{it.taken=(frame.items||[]).includes(i)
+      if(it.type==='rock'&&frame.rocks?.[i]!==undefined)it.lat=frame.rocks[i]})
+    ENEMIES.forEach((e,i)=>{e.taken=frame.enemies?.[i]?6:0})
+    notice.textContent=frame.notice||'';notice.hidden=!frame.notice
+    hud.style.display='';$('air-boost').style.display=''
+    if(frame.phase==='goal'&&frame.result){
+      const rank=frame.result.findIndex(row=>row.i===seat)+1
+      result.innerHTML=`<h2>${rank===1?'🏆 ゆうしょう！':rank+'位で ゴール！'}</h2>
+        <ol>${frame.result.map((row,i)=>`<li class="${row.i===seat?'you':''}">${i+1}位 ${row.name} <span>${row.time.toFixed(1)}秒</span></li>`).join('')}</ol>
+        <p>1Pの そうさを まっています。</p>`
+      result.hidden=false
+    }else result.hidden=true
+    panel.hidden=false;setup.hidden=true
+    if(!raf)raf=requestAnimationFrame(guestLoop)
+  }
+  function stopGuest(){
+    cancelAnimationFrame(raf);raf=0;state=null;panel.hidden=true;AudioFX.stopBgm()
+  }
+  window.__airRide={get state(){return state},start,openSetup,TRACK_LEN,setHumans(n){humans=n},attack,enemies:ENEMIES,
+    frame:airFrame,applyGuest,get localSlots(){return localSlots},setRoom(r){room=r}}
+  return {active:()=>!panel.hidden,frame:airFrame,applyGuest,stopGuest,setRoom(r){room=r}}
 }
