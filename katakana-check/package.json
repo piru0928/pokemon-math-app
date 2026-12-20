@@ -1,0 +1,24 @@
+{
+  "name": "katakana-check",
+  "private": true,
+  "type": "module",
+  "description": "カタカナチェック＆再テスト（清音46字＋濁音・半濁音25字）静的サイト。公開時はビルド不要で index.html + assets/ をそのまま置く。",
+  "scripts": {
+    "build": "bun ./build.mjs",
+    "serve": "python3 -m http.server 8000"
+  },
+  "dependencies": {
+    "@tanstack/react-query": "5.100.10",
+    "qrcode": "1.5.4",
+    "react": "19.2.5",
+    "react-dom": "19.2.5"
+  },
+  "devDependencies": {
+    "@types/qrcode": "1.5.6",
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.3",
+    "bun-plugin-tailwind": "0.0.15",
+    "tailwindcss": "4.1.13",
+    "typescript": "5.6.3"
+  }
+}
