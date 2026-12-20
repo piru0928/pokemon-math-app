@@ -75,6 +75,37 @@ const RESULT_LABEL: Record<Result, string> = {
   bad: "書けなかった",
 };
 
+
+// うまく書けたときのSE（Web Audio生成。音声ファイルは使わない）。
+// ◎はピンポン（2音）、△はやさしいポン（1音）。
+let markAudioCtx: AudioContext | null = null;
+function playMarkSound(mark: string) {
+  try {
+    const AC = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AC) return;
+    if (!markAudioCtx) markAudioCtx = new AC();
+    const ctx = markAudioCtx;
+    void ctx.resume();
+    const notes = mark === "◎" ? [987.77, 1318.51] : [659.25];
+    notes.forEach((freq, i) => {
+      const t0 = ctx.currentTime + i * 0.16;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, t0);
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.exponentialRampToValueAtTime(mark === "◎" ? 0.22 : 0.14, t0 + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.42);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(t0);
+      osc.stop(t0 + 0.45);
+    });
+    if (mark === "◎") navigator.vibrate?.(40);
+  } catch {
+    // 音が出なくてもマル表示だけで伝わるので、失敗は無視する
+  }
+}
+
 function todayStr(): string {
   const d = new Date();
   const p = (n: number) => String(n).padStart(2, "0");
@@ -2215,6 +2246,9 @@ function RetestTab({
   const [practiceFresh, setPracticeFresh] = useState(false);
   const [practiceDone, setPracticeDone] = useState(false);
   const [reviewExpanded, setReviewExpanded] = useState(false);
+  // うまく書けたときの大きなマル表示（◎=大きな赤マル＋ピンポン、△=小さめのマル＋ポン）
+  const [markCelebration, setMarkCelebration] = useState<{ mark: string; key: number } | null>(null);
+  const celebratedSigRef = useRef("");
   const [randomSession, setRandomSession] = useState<RandomDiagnosisStart | null>(
     null,
   );
@@ -2284,6 +2318,8 @@ function RetestTab({
     setKidGateMsg("");
     setPracticeFresh(false);
     setPracticeDone(false);
+    setMarkCelebration(null);
+    celebratedSigRef.current = "";
   };
 
   const startRandom = (exclude: Set<string> = new Set()) => {
@@ -2302,6 +2338,8 @@ function RetestTab({
     setKidGateMsg("");
     setPracticeFresh(false);
     setPracticeDone(false);
+    setMarkCelebration(null);
+    celebratedSigRef.current = "";
   };
 
   useEffect(() => {
@@ -2354,6 +2392,20 @@ function RetestTab({
   }, [childStrokes, current, totalStrokes]);
   // 答え表示後も、描いている最中は指摘を隠す
   const feedbackVisible = !!feedback && feedbackReady && !isDrawing;
+  // 判定補助が◎（または△）になった瞬間に1回だけ、マル表示＋SEで知らせる。
+  // 同じ字のままでは繰り返さず、書き直して再び◎/△になったらもう一度出す。
+  useEffect(() => {
+    if (!feedbackVisible || !feedback || !current) return;
+    if (feedback.mark !== "◎" && feedback.mark !== "△") return;
+    const sig = `${idx}-${current.kanji}-${JSON.stringify(childStrokes)}`;
+    if (celebratedSigRef.current === sig) return;
+    celebratedSigRef.current = sig;
+    setMarkCelebration({ mark: feedback.mark, key: Date.now() });
+    playMarkSound(feedback.mark);
+    const t = setTimeout(() => setMarkCelebration(null), feedback.mark === "◎" ? 1500 : 1100);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [feedbackVisible, feedback?.mark, idx]);
   // 答え表示直後（800ms以内）に届いたストローク通知は、表示前に書いた分として
   // 控えを更新する（指を離してすぐ「こたえを見る」を押した場合の取りこぼし防止）
   useEffect(() => {
@@ -2447,6 +2499,8 @@ function RetestTab({
     setKidGateMsg("");
     setPracticeFresh(false);
     setPracticeDone(false);
+    setMarkCelebration(null);
+    celebratedSigRef.current = "";
   };
   const record = (result: Result) => {
     if (!current) return;
@@ -2747,7 +2801,26 @@ function RetestTab({
                   書き順と判定補助は下部の確保済み領域に出し、キャンバスに重ねない。
                   書き順を大きくしたときだけ、右隣に並べて見ながら書ける（重なりゼロ） */}
               <div className="flex min-h-0 min-w-0 flex-1 gap-2">
-              <div className="min-h-0 min-w-0 flex-1">
+              <div className="relative min-h-0 min-w-0 flex-1">
+                {markCelebration && (
+                  <div
+                    key={markCelebration.key}
+                    data-mark-celebration={markCelebration.mark}
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center"
+                  >
+                    <div
+                      className={
+                        markCelebration.mark === "◎"
+                          ? "mark-celebration mark-celebration-big"
+                          : "mark-celebration mark-celebration-small"
+                      }
+                    />
+                    <p className="mark-celebration-text font-round">
+                      {markCelebration.mark === "◎" ? "よく書けたね！" : "もうすこし！"}
+                    </p>
+                  </div>
+                )}
                 <FingerCanvas
                   key={`${idx}-${current.kanji}`}
                   ariaLabel="指でひらがなを書く欄"
