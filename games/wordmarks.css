@@ -154,3 +154,14 @@ a.pearlsim-wordmark{--rim:#2e6f8e;--ink:#d7edf4;--scene:radial-gradient(circle a
 .pearlsim-logo .pearlsim-name{color:#fdfaff;text-shadow:.03em 0 #14425e,-.03em 0 #14425e,0 .03em #14425e,0 -.03em #14425e,0 .07em #0a2c42,0 .12em .16em rgba(0,10,20,.55)}
 .pearlsim-logo .pearlsim-name i{font-style:normal;color:#bfe6f2}
 a.pearlsim-wordmark small{color:#bcdcea}
+
+/* はばたけ！しゅうきゅーぶ サッカー育成 */
+a.shukyubu-wordmark{--rim:#57cc6a;--ink:#14602e;--scene:radial-gradient(circle at 88% 14%,#fff8cf 0 9px,transparent 10px),linear-gradient(180deg,#aee3ff 0 42%,#7ed957 42% 100%)}
+.shukyubu-logo{position:relative;display:inline-grid;justify-items:center;line-height:1.08;font:900 clamp(26px,7.6vw,40px)/1.12 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",system-ui,sans-serif;white-space:nowrap;transform:rotate(-2deg)}
+.shukyubu-logo .shukyubu-lead{font-size:.58em;color:#ffe066;letter-spacing:.1em;text-shadow:.05em 0 #1c7a3d,-.05em 0 #1c7a3d,0 .05em #1c7a3d,0 -.05em #1c7a3d,0 .09em #14602e}
+.shukyubu-logo .shukyubu-main{color:#ffffff;text-shadow:.045em 0 #1c7ed6,-.045em 0 #1c7ed6,0 .045em #1c7ed6,0 -.045em #1c7ed6,.04em .04em #1c7ed6,-.04em .04em #1c7ed6,0 .1em #155a96}
+.shukyubu-logo .shukyubu-ball{display:inline-block;width:.62em;height:.62em;border-radius:50%;background:radial-gradient(circle at 50% 50%,#263238 0 18%,transparent 19%),radial-gradient(circle at 18% 22%,#263238 0 12%,transparent 13%),radial-gradient(circle at 82% 22%,#263238 0 12%,transparent 13%),radial-gradient(circle at 24% 82%,#263238 0 12%,transparent 13%),radial-gradient(circle at 78% 82%,#263238 0 12%,transparent 13%),#fff;border:.045em solid #9db8a4;vertical-align:-.08em;margin-right:.08em}
+a.shukyubu-wordmark small{color:#14602e}
+a.menu-item.game-wordmark.shukyubu-wordmark .shukyubu-logo{font-size:36px}
+a.menu-item.game-wordmark.shukyubu-wordmark .shukyubu-main{font-size:36px;color:#fff}
+a.menu-item.game-wordmark.shukyubu-wordmark .shukyubu-lead{font-size:21px;color:#ffe066}

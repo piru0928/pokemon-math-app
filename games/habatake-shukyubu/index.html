@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>はばたけ！しゅうきゅーぶ β1.0</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overscroll-behavior:none}
+body{font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",system-ui,sans-serif;background:linear-gradient(#7ec8f7 0 34%,#bdeeb0 34% 100%);color:#17451f;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;overflow:hidden}
+input{user-select:text;-webkit-user-select:text}
+ruby rt{font-size:.48em;font-weight:700}
+.ver,.ver-notes,.logo .sub,.menu-btn,.coach-line,.stage-node,#home-name,.detail p,.rule p,.msg,.prac small,.opp small{line-height:1.85}
+.menu-btn small{line-height:1.7}
+#app{height:100svh;max-width:520px;margin:0 auto;display:flex;flex-direction:column;position:relative}
+.screen{display:none;flex:1;min-height:0;flex-direction:column;padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
+.screen.on{display:flex}
+.topbar{display:flex;align-items:center;gap:6px;min-height:38px}
+.topbar .ttl{font-weight:900;font-size:19px;color:#fff;text-shadow:.06em 0 #1c7a3d,-.06em 0 #1c7a3d,0 .06em #1c7a3d,0 -.06em #1c7a3d,0 .12em #14602e;flex:1;text-align:center;white-space:nowrap}
+.btn{border:0;border-radius:999px;padding:10px 16px;font:900 16px inherit;background:#fff;color:#14602e;box-shadow:0 4px 0 #9fd8ae;cursor:pointer}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #9fd8ae}
+.btn.big{font-size:21px;padding:14px 26px;background:linear-gradient(#ffd94d,#ffb52e);color:#7a3d00;box-shadow:0 5px 0 #d97b16}
+.btn.blue{background:linear-gradient(#4db2ff,#1c7ed6);color:#fff;box-shadow:0 4px 0 #155a96}
+.btn.pink{background:linear-gradient(#ff9ec4,#ff6fa5);color:#fff;box-shadow:0 4px 0 #c94a7c}
+.btn.small{font-size:13px;padding:7px 12px}
+.btn:disabled{opacity:.45}
+.card{background:rgba(255,255,255,.94);border-radius:20px;padding:10px 12px;box-shadow:0 4px 14px rgba(20,96,46,.18)}
+/* title */
+#scr-title{align-items:center;justify-content:flex-start;text-align:center}
+.logo{margin-top:2svh;line-height:1.05;transform:rotate(-2deg)}
+.logo .lead{display:block;font-size:clamp(26px,8vw,40px);font-weight:900;color:#ffe066;letter-spacing:.06em;text-shadow:.05em 0 #1c7a3d,-.05em 0 #1c7a3d,0 .05em #1c7a3d,0 -.05em #1c7a3d,0 .1em #14602e}
+.logo .main{display:block;font-size:clamp(40px,12.5vw,64px);font-weight:900;color:#fff;letter-spacing:.01em;text-shadow:.045em 0 #1c7ed6,-.045em 0 #1c7ed6,0 .045em #1c7ed6,0 -.045em #1c7ed6,.04em .04em #1c7ed6,-.04em .04em #1c7ed6,0 .1em #155a96}
+.logo .sub{display:block;margin-top:4px;font-size:14px;font-weight:900;color:#14602e;background:rgba(255,255,255,.85);border-radius:999px;padding:3px 12px}
+#title-canvas{width:100%;max-width:460px;aspect-ratio:460/300;max-height:34svh}
+.ver{font-size:12px;font-weight:800;color:#14602e;background:rgba(255,255,255,.8);border-radius:999px;padding:3px 10px;margin:4px 0}
+.ver-notes{font-size:11px;color:#2c6b3c;background:rgba(255,255,255,.75);border-radius:12px;padding:5px 10px;max-width:92%}
+.title-btns{display:flex;flex-direction:column;gap:9px;align-items:center;margin-top:8px}
+.soundrow{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:#14602e;background:rgba(255,255,255,.8);border-radius:999px;padding:4px 12px}
+.soundrow input{width:90px}
+/* create */
+.swatches{display:flex;gap:8px;flex-wrap:wrap}
+.sw{width:42px;height:42px;border-radius:50%;border:4px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.2);cursor:pointer}
+.sw.sel{border-color:#ffb52e;transform:scale(1.15)}
+.chips{display:flex;gap:7px;flex-wrap:wrap}
+.chip{border:0;border-radius:999px;padding:8px 14px;font:900 15px inherit;background:#e8f7ec;color:#14602e;cursor:pointer}
+.chip.sel{background:#ffb52e;color:#fff}
+label.lab{font-weight:900;font-size:15px;display:block;margin:8px 0 5px}
+#name-input{font:900 20px inherit;padding:9px 14px;border-radius:14px;border:3px solid #9fd8ae;width:100%;text-align:center;color:#17451f}
+#create-canvas{width:190px;height:190px;margin:0 auto;display:block}
+/* home */
+.home-head{display:flex;gap:10px;align-items:center}
+#home-canvas{width:118px;height:118px;flex:none}
+.stats{flex:1;min-width:0}
+.stat{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:900;margin:2.5px 0}
+.stat .nm{width:64px;flex:none}
+.stat .bar{flex:1;height:11px;background:#e2f2e5;border-radius:999px;overflow:hidden}
+.stat .fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#57cc6a,#1c9e4b);transition:width .6s}
+.stat .val{width:26px;text-align:right}
+.menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:9px}
+.menu-btn{border:0;border-radius:20px;padding:13px 6px;font:900 18px inherit;color:#fff;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.menu-btn small{display:block;font-size:11.5px;font-weight:800;opacity:.95;margin-top:2px}
+.menu-btn:active{transform:translateY(3px)}
+.stage-map{display:flex;align-items:center;justify-content:space-between;margin-top:9px;padding:8px 10px}
+.stage-node{text-align:center;font-size:11px;font-weight:900;color:#7aa884;flex:1}
+.stage-node .dot{width:34px;height:34px;margin:0 auto 2px;border-radius:50%;background:#dcefe0;display:flex;align-items:center;justify-content:center;font-size:18px;border:3px solid #b7dec0}
+.stage-node.now{color:#14602e}.stage-node.now .dot{background:#ffd94d;border-color:#ffb52e;animation:bob 1s infinite alternate}
+.stage-node.done{color:#1c9e4b}.stage-node.done .dot{background:#57cc6a;border-color:#1c9e4b}
+@keyframes bob{from{transform:translateY(0)}to{transform:translateY(-4px)}}
+.coach-line{margin-top:9px;display:flex;gap:8px;align-items:flex-start;font-size:14.5px;font-weight:800;line-height:1.5}
+.coach-line .face{font-size:30px;flex:none}
+/* lists */
+.scroll{overflow-y:auto;min-height:0;flex:1;padding-bottom:6px;scrollbar-width:thin}
+.prac{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;cursor:pointer;margin-bottom:8px;font:inherit}
+.prac .ic{font-size:34px;flex:none;width:54px;height:54px;border-radius:16px;display:flex;align-items:center;justify-content:center}
+.prac b{font-size:16.5px}.prac small{display:block;font-size:12px;color:#4a7a56;font-weight:800;line-height:1.45}
+.prac .lv{margin-left:auto;flex:none;font-size:12px;font-weight:900;color:#d97b16;background:#fff3d6;border-radius:999px;padding:3px 9px}
+.detail h3{margin:2px 0 6px;font-size:19px}
+.detail p{margin:5px 0;font-size:14.5px;line-height:1.65;font-weight:700}
+.detail .tag{display:inline-block;background:#e8f7ec;color:#14602e;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:900;margin-right:5px}
+#demo-canvas{width:100%;height:190px;background:linear-gradient(#aee3ff 0 55%,#7ed957 55%);border-radius:16px}
+.gauge-wrap{margin:10px 0 4px}
+.gauge{position:relative;height:30px;border-radius:999px;background:linear-gradient(90deg,#ff8a8a,#ffd94d 35%,#57cc6a 50%,#ffd94d 65%,#ff8a8a);overflow:hidden;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.gauge .needle{position:absolute;top:0;bottom:0;width:6px;background:#17451f;border-radius:3px;left:0}
+.msg{font-size:16px;font-weight:900;text-align:center;min-height:26px;line-height:1.5}
+/* match */
+#match-canvas{width:100%;aspect-ratio:480/420;flex:none;max-height:52svh;object-fit:cover;background:linear-gradient(#8fd3f4 0 30%,#69c24a 30%);border-radius:18px}
+.score{display:flex;justify-content:center;gap:14px;font-size:19px;font-weight:900;color:#fff;text-shadow:.06em 0 #14602e,-.06em 0 #14602e,0 .06em #14602e,0 -.06em #14602e;padding:2px 0}
+.act-row{display:flex;gap:8px;justify-content:center;margin-top:8px;flex-wrap:wrap}
+.act-row .btn{flex:1;max-width:150px}
+.act-row .btn.big{max-width:340px;white-space:nowrap}
+/* zukan */
+.rule{margin-bottom:8px}
+.rule b{font-size:16.5px}
+.rule p{margin:4px 0 0;font-size:14px;line-height:1.65;font-weight:700}
+.rule .read{color:#1c9e4b;font-size:12px;font-weight:900}
+.caution{background:#fff7e0;border:2px dashed #ffb52e}
+.opp{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;cursor:pointer;margin-bottom:8px;font:inherit}
+.opp .ic{font-size:36px;flex:none}.opp b{font-size:16.5px}.opp small{display:block;font-size:12px;color:#4a7a56;font-weight:800}
+.opp.locked{opacity:.55}
+@media (max-height:700px){
+ .logo .main{font-size:44px}.logo .lead{font-size:26px}
+ #title-canvas{height:26svh;min-height:130px}
+ #home-canvas{width:92px;height:92px}
+ .menu-btn{padding:10px 6px;font-size:16px}
+ #demo-canvas{height:150px}
+ .coach-line{font-size:13px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- TITLE -->
+<section class="screen on" id="scr-title">
+  <div class="logo"><span class="lead">はばたけ！</span><span class="main">しゅうきゅーぶ</span>
+  <span class="sub">⚽ <ruby>蹴球<rt>しゅうきゅう</rt></ruby>＝サッカー！ <ruby>幼稚園<rt>ようちえん</rt></ruby>から<ruby>世界一<rt>せかいいち</rt></ruby>へ</span></div>
+  <canvas id="title-canvas" width="460" height="300"></canvas>
+  <div class="ver">β1.0 · 12/20 <ruby>更新<rt>こうしん</rt></ruby></div>
+  <div class="ver-notes">β1.0：<ruby>育成<rt>いくせい</rt></ruby>・<ruby>練習<rt>れんしゅう</rt></ruby>8<ruby>種類<rt>しゅるい</rt></ruby>・<ruby>試合<rt>しあい</rt></ruby>・ルール<ruby>図鑑<rt>ずかん</rt></ruby>・<ruby>幼稚園<rt>ようちえん</rt></ruby>から<ruby>世界一<rt>せかいいち</rt></ruby>までのストーリー</div>
+  <div class="title-btns">
+    <button class="btn big" id="btn-start">▶ あそぶ</button>
+    <div class="soundrow"><button class="btn small" id="btn-sound">🔊 おと ON</button><span>おと</span><input type="range" id="vol" min="0" max="100" value="70"></div>
+    <a href="../../" style="font-weight:900;color:#14602e;background:rgba(255,255,255,.85);border-radius:999px;padding:6px 16px;text-decoration:none">← トップへ</a>
+  </div>
+</section>
+
+<!-- CREATE -->
+<section class="screen" id="scr-create">
+  <div class="topbar"><button class="btn small" data-back="title">← もどる</button><div class="ttl">せんしゅを つくろう</div><span style="width:74px"></span></div>
+  <div class="scroll"><div class="card">
+    <canvas id="create-canvas" width="300" height="300"></canvas>
+    <label class="lab">なまえ</label>
+    <input id="name-input" maxlength="8" value="そら">
+    <label class="lab">かみの いろ</label><div class="swatches" id="hair-sw"></div>
+    <label class="lab">ユニフォームの いろ</label><div class="swatches" id="uni-sw"></div>
+    <label class="lab">とくいな ポジション</label><div class="chips" id="pos-chips"></div>
+    <p style="font-size:13px;font-weight:800;color:#4a7a56;line-height:1.6">ポジションは「<ruby>試合<rt>しあい</rt></ruby>の どこで がんばるか」の ことだよ。あとから かえられるから、すきなのを えらんでね。</p>
+    <button class="btn big" id="btn-create" style="width:100%">⚽ この せんしゅで はじめる！</button>
+  </div></div>
+</section>
+
+<!-- HOME -->
+<section class="screen" id="scr-home">
+  <div class="topbar"><a href="../../" class="btn small" style="text-decoration:none">← トップ</a><div class="ttl">はばたけ！しゅうきゅーぶ</div><button class="btn small" id="btn-sound2">🔊</button></div>
+  <div class="card home-head">
+    <canvas id="home-canvas" width="260" height="260"></canvas>
+    <div class="stats"><div id="home-name" style="font-weight:900;font-size:18px"></div><div id="stats"></div></div>
+  </div>
+  <div class="card stage-map" id="stage-map"></div>
+  <div class="menu-grid">
+    <button class="menu-btn" style="background:linear-gradient(#57cc6a,#1c9e4b)" data-go="practice">🏃 <ruby>練習<rt>れんしゅう</rt></ruby><small>うまくなる ひみつが いっぱい</small></button>
+    <button class="menu-btn" style="background:linear-gradient(#ff9a3d,#f2762e)" data-go="match-menu">⚽ <ruby>試合<rt>しあい</rt></ruby><small>チームで ゴールを めざそう</small></button>
+    <button class="menu-btn" style="background:linear-gradient(#4db2ff,#1c7ed6)" data-go="zukan">📖 ルール<ruby>図鑑<rt>ずかん</rt></ruby><small>サッカーの きまりを おぼえよう</small></button>
+    <button class="menu-btn" style="background:linear-gradient(#c39bff,#8b5cf6)" data-go="story">🌍 ストーリー<small><ruby>幼稚園<rt>ようちえん</rt></ruby>から<ruby>世界一<rt>せかいいち</rt></ruby>への みち</small></button>
+  </div>
+  <div class="card coach-line"><span class="face">🧢</span><span id="coach-line"></span></div>
+</section>
+
+<!-- PRACTICE LIST -->
+<section class="screen" id="scr-practice">
+  <div class="topbar"><button class="btn small" data-back="home">← もどる</button><div class="ttl"><ruby>練習<rt>れんしゅう</rt></ruby>メニュー</div><span style="width:74px"></span></div>
+  <div class="scroll" id="practice-list"></div>
+</section>
+
+<!-- PRACTICE DETAIL / PLAY -->
+<section class="screen" id="scr-prac-detail">
+  <div class="topbar"><button class="btn small" data-back="practice">← もどる</button><div class="ttl" id="pd-title"></div><span style="width:74px"></span></div>
+  <div class="scroll"><div class="card detail" id="pd-body"></div></div>
+  <div class="gauge-wrap" id="pd-gauge-wrap" style="display:none"><div class="gauge"><div class="needle" id="pd-needle"></div></div></div>
+  <div class="msg" id="pd-msg"></div>
+  <div class="act-row"><button class="btn big" id="pd-action">▶ れんしゅう スタート</button></div>
+</section>
+
+<!-- MATCH MENU / STORY -->
+<section class="screen" id="scr-match-menu">
+  <div class="topbar"><button class="btn small" data-back="home">← もどる</button><div class="ttl" id="mm-title"><ruby>試合<rt>しあい</rt></ruby>を えらぼう</div><span style="width:74px"></span></div>
+  <div class="scroll" id="opp-list"></div>
+</section>
+
+<!-- MATCH -->
+<section class="screen" id="scr-match">
+  <div class="topbar"><button class="btn small" id="match-quit">← やめる</button><div class="ttl" id="match-title"></div><span style="width:74px"></span></div>
+  <div class="score" id="score"></div>
+  <canvas id="match-canvas" width="480" height="420"></canvas>
+  <div class="gauge-wrap" id="m-gauge-wrap" style="display:none"><div class="gauge"><div class="needle" id="m-needle"></div></div></div>
+  <div class="msg" id="match-msg"></div>
+  <div class="act-row" id="match-actions"></div>
+</section>
+
+<!-- ZUKAN -->
+<section class="screen" id="scr-zukan">
+  <div class="topbar"><button class="btn small" data-back="home">← もどる</button><div class="ttl">ルール<ruby>図鑑<rt>ずかん</rt></ruby></div><span style="width:74px"></span></div>
+  <div class="scroll" id="zukan-list"></div>
+</section>
+
+</div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const SAVE_KEY="shukyubu_save_v1";
+let save=null;
+try{save=JSON.parse(localStorage.getItem(SAVE_KEY))}catch(e){}
+function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save))}catch(e){}}
+function newSave(name,hair,uni,pos){return{name,hair,uni,pos,stats:{speed:20,dribble:20,pass:20,shoot:20,stamina:20,heart:20},prac:{},cleared:0,wins:0,goals:0,read:{},sound:true,vol:.7}}
+if(save&&save.stats){/* keep */}
+const STAT_NM={speed:"はやさ",dribble:"ドリブル",pass:"パス",shoot:"シュート",stamina:"スタミナ",heart:"こころ"};
+/* ---------- audio (original Web Audio) ---------- */
+let AC=null,master=null,bgmTimer=null,bgmStep=0;
+function audio(){if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.connect(AC.destination)}if(AC.state==="suspended")AC.resume();master.gain.value=(save?save.vol:.7)*.5;return AC}
+function tone(f,t0,d,type,g){if(save&&!save.sound)return;const a=audio(),o=a.createOscillator(),gn=a.createGain();o.type=type||"triangle";o.frequency.value=f;gn.gain.setValueAtTime(g||.16,a.currentTime+t0);gn.gain.exponentialRampToValueAtTime(.001,a.currentTime+t0+d);o.connect(gn);gn.connect(master);o.start(a.currentTime+t0);o.stop(a.currentTime+t0+d+.02)}
+function se(name){if(save&&!save.sound)return;
+ if(name==="tap")tone(660,0,.09,"triangle",.12);
+ if(name==="kick"){tone(150,0,.14,"sine",.3);tone(90,0,.18,"sine",.25)}
+ if(name==="good")[523,659,784].forEach((f,i)=>tone(f,i*.09,.22,"triangle",.16));
+ if(name==="goal")[523,659,784,1046,784,1046].forEach((f,i)=>tone(f,i*.11,.3,"square",.09));
+ if(name==="whistle"){tone(2200,0,.18,"square",.05);tone(2200,.22,.3,"square",.05)}
+ if(name==="miss")tone(220,0,.25,"sawtooth",.05);
+}
+const BGM_NOTES=[523,587,659,784,659,587,523,587,659,659,587,523,440,523,587,0,523,587,659,784,880,784,659,587,659,587,523,587,523,0,0,0];
+const BGM_BASS=[262,0,196,0,220,0,196,0,262,0,196,0,175,0,196,0,262,0,196,0,220,0,247,0,262,0,196,0,262,0,0,0];
+function bgmStart(){if(bgmTimer||(save&&!save.sound))return;bgmTimer=setInterval(()=>{if(save&&!save.sound)return;const i=bgmStep++%32;if(BGM_NOTES[i])tone(BGM_NOTES[i],0,.24,"triangle",.07);if(BGM_BASS[i])tone(BGM_BASS[i],0,.3,"sine",.09)},215)}
+function bgmStop(){if(bgmTimer){clearInterval(bgmTimer);bgmTimer=null}}
+/* ---------- character drawing ---------- */
+function drawKid(c,x,y,s,o){ // o:{hair,uni,run(phase),kick(0..1),arm,face,skin}
+ o=o||{};const hair=o.hair||"#5b3a1e",uni=o.uni||"#1c7ed6",run=o.run||0,kick=o.kick||0;
+ c.save();c.translate(x,y);c.scale(s,s);
+ const bob=Math.abs(Math.sin(run))*3;
+ c.translate(0,-bob);
+ // legs
+ const l1=Math.sin(run)*16,l2=Math.sin(run+Math.PI)*16;
+ c.lineCap="round";
+ c.strokeStyle="#f7c08a";c.lineWidth=10;
+ c.beginPath();c.moveTo(-6,-34);c.lineTo(-6+l1,-14);c.lineTo(-6+l1*1.25,-2);c.stroke();
+ c.beginPath();c.moveTo(6,-34);const kx=6+l2*(1-kick)+kick*30,ky=-14*(1-kick)-kick*20;c.lineTo(kx,ky);c.lineTo(kx+kick*14,ky+ (1-kick)*12 - kick*4);c.stroke();
+ // shoes
+ c.fillStyle="#ff4757";c.beginPath();c.ellipse(-6+l1*1.25+3,-2,9,5,0,0,7);c.fill();
+ c.beginPath();c.ellipse(kx+kick*14+3,ky+(1-kick)*12-kick*4,9,5,0,0,7);c.fill();
+ // shorts + shirt
+ c.fillStyle="#fff";c.beginPath();c.roundRect(-16,-52,32,20,7);c.fill();
+ c.fillStyle=uni;c.beginPath();c.roundRect(-19,-86,38,38,13);c.fill();
+ c.fillStyle="rgba(255,255,255,.9)";c.font="900 19px sans-serif";c.textAlign="center";c.fillText(o.num||"10",0,-58);
+ // arms
+ const a1=Math.sin(run+Math.PI)*13,a2=Math.sin(run)*13;
+ c.strokeStyle="#f7c08a";c.lineWidth=9;
+ c.beginPath();c.moveTo(-17,-78);c.lineTo(-26,-58+a1*.5);c.stroke();
+ c.beginPath();c.moveTo(17,-78);c.lineTo(26,-58+a2*.5);c.stroke();
+ c.strokeStyle=uni;c.lineWidth=12;
+ c.beginPath();c.moveTo(-17,-80);c.lineTo(-23,-68);c.stroke();
+ c.beginPath();c.moveTo(17,-80);c.lineTo(23,-68);c.stroke();
+ // head
+ c.fillStyle="#ffe0bd";c.beginPath();c.arc(0,-108,27,0,7);c.fill();
+ c.fillStyle="#ffb3a0";c.beginPath();c.arc(-17,-99,6,0,7);c.arc(17,-99,6,0,7);c.fill();
+ // hair
+ c.fillStyle=hair;c.beginPath();c.arc(0,-114,28,Math.PI*.95,Math.PI*2.05);c.quadraticCurveTo(14,-128,6,-118);c.quadraticCurveTo(0,-130,-8,-118);c.quadraticCurveTo(-18,-128,-27,-112);c.closePath();c.fill();
+ c.beginPath();c.ellipse(10,-136,10,7,-.5,0,7);c.fill();
+ // eyes & mouth
+ c.fillStyle="#263238";
+ if(o.face==="joy"){c.lineWidth=3;c.strokeStyle="#263238";c.beginPath();c.arc(-10,-106,5,Math.PI*1.1,Math.PI*1.9);c.stroke();c.beginPath();c.arc(10,-106,5,Math.PI*1.1,Math.PI*1.9);c.stroke()}
+ else{c.beginPath();c.arc(-10,-107,3.4,0,7);c.arc(10,-107,3.4,0,7);c.fill();c.fillStyle="#fff";c.beginPath();c.arc(-9,-108,1.3,0,7);c.arc(11,-108,1.3,0,7);c.fill()}
+ c.strokeStyle="#c2503a";c.lineWidth=3;c.beginPath();
+ if(o.face==="joy"||o.face==="wow")c.arc(0,-96,6,.15*Math.PI,.85*Math.PI);else c.arc(0,-98,5,.2*Math.PI,.8*Math.PI);
+ c.stroke();
+ c.restore();
+}
+function drawBall(c,x,y,r,rot){c.save();c.translate(x,y);c.rotate(rot||0);
+ c.fillStyle="#fff";c.beginPath();c.arc(0,0,r,0,7);c.fill();c.strokeStyle="#b9c6bd";c.lineWidth=1.5;c.stroke();
+ c.fillStyle="#263238";c.beginPath();for(let i=0;i<5;i++){const a=-Math.PI/2+i*2*Math.PI/5;const px=Math.cos(a)*r*.42,py=Math.sin(a)*r*.42;i?c.lineTo(px,py):c.moveTo(px,py)}c.closePath();c.fill();
+ for(let i=0;i<5;i++){const a=-Math.PI/2+i*2*Math.PI/5;c.strokeStyle="#263238";c.lineWidth=2;c.beginPath();c.moveTo(Math.cos(a)*r*.42,Math.sin(a)*r*.42);c.lineTo(Math.cos(a)*r*.95,Math.sin(a)*r*.95);c.stroke();
+  c.fillStyle="#263238";c.beginPath();c.arc(Math.cos(a+.63)*r*.82,Math.sin(a+.63)*r*.82,r*.2,0,7);c.fill()}
+ c.restore()}
+function drawPitch(c,W,H,horizon){const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,"#8fd3f4");g.addColorStop(horizon/H,"#cdeffd");g.addColorStop(horizon/H,"#69c24a");g.addColorStop(1,"#3f9e35");c.fillStyle=g;c.fillRect(0,0,W,H);
+ c.fillStyle="#fff";[[60,42,26],[150,30,18],[330,48,30],[420,28,17]].forEach(([x,y,r])=>{c.beginPath();c.arc(x,y,r,0,7);c.arc(x+r*.8,y+4,r*.7,0,7);c.arc(x-r*.8,y+5,r*.65,0,7);c.fill()});
+ c.strokeStyle="rgba(255,255,255,.85)";c.lineWidth=4;c.beginPath();c.moveTo(0,H-14);c.lineTo(W,H-14);c.stroke();
+ c.beginPath();c.ellipse(W/2,H-14,80,16,0,Math.PI,0);c.stroke();
+ for(let i=0;i<7;i++){c.fillStyle=i%2?"rgba(255,255,255,.07)":"rgba(0,0,0,.05)";c.fillRect(W/7*i,horizon,W/7,H-horizon)}}
+/* ---------- data ---------- */
+const R=(k,r)=>`<ruby>${k}<rt>${r}</rt></ruby>`;
+const PRACTICES=[
+{id:"dribble-in",ic:"🦶",bg:"#e3f6e8",name:"インサイド・ドリブル",stat:"dribble",purpose:`${R("足","あし")}の うちがわ（インサイド）で ボールを ちょんちょん ${R("運","はこ")}ぶ ${R("練習","れんしゅう")}。ボールが ${R("遠","とお")}くへ いかないので、${R("相手","あいて")}に とられにくいよ。`,
+ steps:["ボールを 足の うちがわで かるく タッチ","いっぽ あるいて、もう いっぽの 足でも タッチ","コーンを ジグザグに よけながら すすむ"],
+ points:`タッチは「つよく」より「こまかく」。${R("顔","かお")}を あげて まわりを ${R("見","み")}る ${R("時間","じかん")}を つくろう。コーンの ${R("間","あいだ")}は、はじめは ひろく（2mくらい）、なれたら せまく（1m）して むずかしくするよ。`,
+ demo:"dribble"},
+{id:"dribble-out",ic:"🌀",bg:"#e3f0ff",name:"アウトサイド・ドリブル",stat:"dribble",purpose:`${R("足","あし")}の そとがわ（アウトサイド）で ボールを ${R("運","はこ")}ぶ ${R("練習","れんしゅう")}。インサイドと ${R("使","つか")}いわけると、${R("方向","ほうこう")}を すばやく かえられて ${R("相手","あいて")}を ぬきやすいよ。`,
+ steps:["足の そとがわで ボールを おしだす","スピードを おとさずに まっすぐ すすむ","インサイド→アウトサイドと つなげて ジグザグ"],
+ points:`アウトサイドは はやく ${R("運","はこ")}べるけど、ボールが ${R("遠","とお")}くへ いきやすい。${R("広","ひろ")}い ところでは アウトサイド、せまい ところでは インサイド、と ${R("使","つか")}いわけよう。`,
+ demo:"dribble"},
+{id:"sole",ic:"👟",bg:"#fff3d6",name:`${R("足裏","あしうら")}タッチ`,stat:"dribble",purpose:`${R("足","あし")}の うらで ボールを ころころ ころがす ${R("練習","れんしゅう")}。ボールを ${R("止","と")}めたり、ひきよせたり できるので、せまい ところで ${R("相手","あいて")}を かわす ${R("武器","ぶき")}に なるよ。`,
+ steps:["足うらで ボールを てまえに ひく","ひいた ボールを インサイドで よこへ","ひく→よこ→すすむ、を リズムよく"],
+ points:`ボールに ${R("乗","の")}りすぎると ころんじゃう。かるく ${R("乗","の")}せる くらいが ちょうどいいよ。`,
+ demo:"sole"},
+{id:"pass",ic:"🤝",bg:"#ffe9f3",name:"インサイド・パス",stat:"pass",purpose:`${R("味方","みかた")}に ボールを わたす ${R("練習","れんしゅう")}。インサイドパスは まっすぐ ころがるので、いちばん ${R("正確","せいかく")}な パスだよ。サッカーは パスで チームが つながる スポーツなんだ。`,
+ steps:["ボールの よこに じく足を おく","ける足の インサイドを まっすぐ むける","味方の 足もとへ、ころがして わたす"],
+ points:`つよすぎると ${R("味方","みかた")}が ${R("止","と")}められない。${R("弱","よわ")}すぎると ${R("相手","あいて")}に とられる。「${R("味方","みかた")}が うけとりやすい つよさ」を ${R("考","かんが")}えよう。`,
+ demo:"pass"},
+{id:"trap",ic:"🛑",bg:"#e8f7ec",name:"トラップ（ボールを止める）",stat:"pass",purpose:`きた ボールを じぶんの ものに する ${R("練習","れんしゅう")}。トラップが うまいと、つぎの パスや シュートが はやく できるよ。`,
+ steps:["ボールの くる ほうを むいて まつ","足の うちがわで、やわらかく うける","止めた ボールを すぐ つぎへ うごかす"],
+ points:`ボールが きたら、足を すこし うしろへ ひいて「クッション」に するのが コツ。かたく あてると はねかえっちゃうよ。`,
+ demo:"trap"},
+{id:"shoot",ic:"🎯",bg:"#ffe3e3",name:"シュート",stat:"shoot",purpose:`ゴールを ${R("決","き")}める ${R("練習","れんしゅう")}。はじめは インサイドで ねらって ける ことから。${R("正確","せいかく")}さが ついたら、${R("足","あし")}の こう（インステップ）で つよい シュートに ${R("挑戦","ちょうせん")}しよう。`,
+ steps:["ボールの よこに じく足を おく","ゴールの すみを よく 見る","足を ふりぬいて、ボールの まん中を ける"],
+ points:`つよく けるより、まず「ねらった ところへ」。キーパーの いない すみを ねらうと ${R("入","はい")}りやすいよ。`,
+ demo:"shoot"},
+{id:"juggle",ic:"🤹",bg:"#f0e9ff",name:"リフティング",stat:"heart",purpose:`ボールを おとさずに けつづける ${R("練習","れんしゅう")}。ボールと ${R("仲良","なかよ")}く なる ${R("一番","いちばん")}の ${R("方法","ほうほう")}で、トラップや シュートの うまさに つながるよ。`,
+ steps:["ボールを 手で もって、かるく おとす","足の こうで、ひざの たかさまで ける","1かい、2かい…と かぞえて チャレンジ"],
+ points:`たかく けあげすぎないこと。ひざより ${R("低","ひく")}く、やわらかく。おとしても ${R("笑","わら")}って もういちど！`,
+ demo:"juggle"},
+{id:"run",ic:"💨",bg:"#e0f7ff",name:"ダッシュ＆ターン",stat:"speed",purpose:`はやく ${R("走","はし")}って、すばやく ${R("方向","ほうこう")}を かえる ${R("練習","れんしゅう")}。サッカーは まっすぐ だけじゃなく、とまる・まがるが ${R("多","おお")}い スポーツだよ。`,
+ steps:["コーンまで ダッシュ！","コーンの まえで ちいさく きざんで とまる","むきを かえて、もどってくる"],
+ points:`とまる ときは ${R("体","からだ")}を ${R("低","ひく")}く すると バランスが とれるよ。ながく ${R("走","はし")}りつづけるより、みじかい ダッシュを ${R("何回","なんかい")}も するのが 子どもには あっているんだ。`,
+ demo:"run"},
+];
+const CAUTIONS=[
+{name:"おもい・大人用ボール",body:`${R("大人","おとな")}用の 5${R("号","ごう")}ボールは おもくて ${R("大","おお")}きいよ。${R("小","ちい")}さい 子どもは 3${R("号","ごう")}や 4${R("号","ごう")}の かるい ボールが あんぜん。おもい ボールを けつづけると ${R("足","あし")}を いためちゃうんだ。`},
+{name:"ヘディングの しすぎ",body:`${R("頭","あたま")}で ボールを うつ ヘディングは、${R("小","ちい")}さい うちは れんしゅうで ${R("何回","なんかい")}も しない ほうが いいよ。${R("国","くに")}によっては 子どもの ヘディングを ${R("禁止","きんし")}して いる ところも あるんだ。`},
+{name:"ながい 走りこみ・筋トレ",body:`${R("大人","おとな")}みたいな ながい ランニングや、${R("重","おも")}い ものをつかった ${R("筋","きん")}トレは、${R("成長","せいちょう")}ちゅうの ${R("体","からだ")}には まだ はやいよ。みじかい ダッシュと ボールあそびが ${R("一番","いちばん")}の トレーニング！`},
+{name:"勝ち負けだけの 練習",body:`「${R("勝","か")}たなきゃ ダメ」と おもいすぎると、サッカーが つまらなく なっちゃう。${R("失敗","しっぱい")}しても チャレンジする ことが、うまくなる ${R("近道","ちかみち")}だよ。`},
+{name:"水を のまない・休まない",body:`あつい ${R("日","ひ")}は とくに、こまめに ${R("水","みず")}を のんで ${R("休","やす")}もう。つかれたら ${R("休","やす")}むのも ${R("練習","れんしゅう")}の うちだよ。`},
+];
+const RULES=[
+{name:"ゴール",body:`ボールを ${R("相手","あいて")}の ゴールに ${R("入","い")}れたら 1${R("点","てん")}。${R("試合","しあい")}が おわった とき、${R("点","てん")}が ${R("多","おお")}い チームの ${R("勝","か")}ちだよ。`},
+{name:"ハンド",body:`キーパーいがいは、${R("手","て")}や ${R("腕","うで")}で ボールに さわっちゃ ダメ。さわると ${R("相手","あいて")}の フリーキックに なるよ。`},
+{name:"オフサイド",body:`パスを うける とき、${R("相手","あいて")}の キーパーいがいの ${R("選手","せんしゅ")}が ${R("前","まえ")}に ひとりも いないと オフサイド。ゴールまえで まちぶせ しないための ルールだよ。`},
+{name:"スローイン",body:`ボールが よこの ${R("線","せん")}（タッチライン）から ${R("出","で")}たら、${R("相手","あいて")}チームが ${R("両手","りょうて")}で ${R("頭","あたま")}の うしろから なげて はじめるよ。`},
+{name:"コーナーキック",body:`${R("守","まも")}る チームが さいごに さわって ゴールラインから ${R("出","で")}たら、${R("攻","せ")}める チームが すみ（コーナー）から キックするよ。`},
+{name:"ゴールキック",body:`${R("攻","せ")}める チームが さいごに さわって ゴールラインから ${R("出","で")}たら、${R("守","まも")}る チームが ゴールまえから キックして はじめるよ。`},
+{name:"ファウル",body:`${R("相手","あいて")}を おしたり、${R("足","あし")}を ひっかけたり する あぶない プレーは ファウル。${R("相手","あいて")}の フリーキックに なるよ。`},
+{name:"ペナルティキック（PK）",body:`ゴールまえの ${R("大","おお")}きな ${R("四角","しかく")}（ペナルティエリア）の ${R("中","なか")}で ファウルを すると、PKに なるよ。キーパーと 1たい1で シュート！`},
+{name:"フリーキック",body:`ファウルの あと、ボールは ${R("止","と")}まった ところから キックして はじめるよ。${R("相手","あいて")}は 9.15m はなれて まつんだ。`},
+{name:"キーパー",body:`ゴールまえの ${R("四角","しかく")}の ${R("中","なか")}だけ、キーパーは ${R("手","て")}で ボールを キャッチ できるよ。ゴールを ${R("守","まも")}る たいせつな ポジションだね。`},
+{name:"ポジション",body:`FW（フォワード）は ゴールを ねらう、MF（ミッドフィルダー）は まん中で パスを つなぐ、DF（ディフェンダー）は ゴールを ${R("守","まも")}る、GK（キーパー）は さいごの とりでだよ。`},
+{name:"試合の 時間",body:`${R("大人","おとな")}は 45${R("分","ふん")}×2の 90${R("分","ふん")}。子どもは ${R("年齢","ねんれい")}に あわせて みじかく するよ。${R("休","やす")}む ${R("時間","じかん")}を ハーフタイムと いうんだ。`},
+];
+const CHAPTERS=[
+{name:`${R("幼稚園","ようちえん")}`,icon:"🌱",opps:[
+ {name:"ひよこチーム",icon:"🐣",diff:1,desc:"はじめての しあい！ボールに なれよう"},
+ {name:"うさぎチーム",icon:"🐰",diff:2,desc:"はやく はしる うさぎさんたち"},
+ {name:"くまさんチーム",icon:"🐻",diff:3,desc:"ようちえん さいごの てき。つよいよ！"}]},
+{name:`${R("小学校","しょうがっこう")}・${R("全区大会","ぜんくたいかい")}`,icon:"🏫",opps:[
+ {name:"さくら小学校",icon:"🌸",diff:4,desc:"パスが うまい チーム"},
+ {name:"うみかぜ小学校",icon:"🌊",diff:5,desc:"スピードで せめてくる"},
+ {name:"ほしぞら小学校",icon:"⭐",diff:6,desc:"ぜんく ゆうしょうを かけた けっしょう！"}]},
+{name:`${R("海外","かいがい")}ジュニア`,icon:"✈️",opps:[
+ {name:"ブラジル・ジュニア",icon:"🇧🇷",diff:7,desc:"ドリブルの まほうつかいたち"},
+ {name:"スペイン・ジュニア",icon:"🇪🇸",diff:8,desc:"パスが くるくる まわる"},
+ {name:"ドイツ・ジュニア",icon:"🇩🇪",diff:9,desc:"ちからづよくて かたい まもり"}]},
+{name:`${R("世界一","せかいいち")}への ${R("道","みち")}`,icon:"🏆",opps:[
+ {name:"せかい ジュニア選抜",icon:"🌍",diff:10,desc:"せかいじゅうの すごい こどもたち"},
+ {name:"ドリームチーム",icon:"👑",diff:11,desc:"さいごの しあい。せかいいちを めざせ！"}]},
+];
+const FLAT_OPPS=[];CHAPTERS.forEach((c,ci)=>c.opps.forEach(o=>FLAT_OPPS.push({...o,chapter:ci})));
+const COACH_LINES=[
+`ボールと ${R("仲良","なかよ")}く なるのが ${R("一番","いちばん")}の ${R("近道","ちかみち")}だよ。`,
+`${R("練習","れんしゅう")}は みじかく、${R("楽","たの")}しく、${R("何回","なんかい")}も！`,
+`${R("顔","かお")}を あげて まわりを ${R("見","み")}ると、パスする ${R("相手","あいて")}が ${R("見","み")}つかるよ。`,
+`${R("失敗","しっぱい")}は うまくなる サイン。チャレンジ しよう！`,
+`${R("水","みず")}を のんで、よく ${R("休","やす")}んで、また あした がんばろう。`,
+];
+/* ---------- navigation ---------- */
+let curScreen="title";
+function show(name){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on"));$("scr-"+name).classList.add("on");curScreen=name;window.scrollTo(0,0)}
+document.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>{se("tap");show(b.dataset.back);if(b.dataset.back==="home")renderHome()});
+document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{se("tap");const g=b.dataset.go;
+ if(g==="practice")renderPracticeList();
+ if(g==="match-menu")renderOpps(false);
+ if(g==="story")renderOpps(true);
+ if(g==="zukan")renderZukan();
+ show(g==="story"?"match-menu":g)});
+/* sound buttons */
+function syncSoundBtns(){$("btn-sound").textContent=(save&&save.sound===false)?"🔇 おと OFF":"🔊 おと ON";$("btn-sound2").textContent=(save&&save.sound===false)?"🔇":"🔊";if(save)$("vol").value=save.vol*100}
+function toggleSound(){if(!save)save=newSave("そら","#5b3a1e","#1c7ed6","FW");save.sound=!save.sound;persist();syncSoundBtns();if(save.sound){audio();bgmStart()}else bgmStop()}
+$("btn-sound").onclick=toggleSound;$("btn-sound2").onclick=toggleSound;
+$("vol").oninput=e=>{if(!save)save=newSave("そら","#5b3a1e","#1c7ed6","FW");save.vol=e.target.value/100;persist();if(master)master.gain.value=save.vol*.5};
+document.addEventListener("gesturestart",e=>e.preventDefault());
+document.addEventListener("contextmenu",e=>{if(e.target.tagName!=="INPUT")e.preventDefault()});
+document.addEventListener("pointerdown",()=>{audio();bgmStart()},{once:true});
+/* ---------- title animation ---------- */
+let t0=performance.now();
+function titleLoop(now){requestAnimationFrame(titleLoop);if(curScreen!=="title")return;
+ const c=$("title-canvas").getContext("2d"),W=460,H=300,t=(now-t0)/1000;
+ drawPitch(c,W,H,150);
+ // flags
+ for(let i=0;i<6;i++){const x=40+i*76,y=118+Math.sin(t*2+i)*4;c.strokeStyle="#8a6d3b";c.lineWidth=3;c.beginPath();c.moveTo(x,y+34);c.lineTo(x,y);c.stroke();
+  c.fillStyle=["#ff6fa5","#4db2ff","#ffd94d","#57cc6a","#c39bff","#ff9a3d"][i];c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+16,y+4+Math.sin(t*6+i)*3,x+30,y+8);c.quadraticCurveTo(x+16,y+13,x,y+16);c.closePath();c.fill()}
+ const run=(t*90)%560-60, ph=t*11;
+ const hair=save?save.hair:"#5b3a1e",uni=save?save.uni:"#1c7ed6";
+ drawKid(c,run,262,1.05,{hair,uni,run:ph,face:"joy"});
+ drawBall(c,run+52+Math.sin(ph)*8,252-Math.abs(Math.sin(ph*1.4))*16,17,ph);
+ drawKid(c,run-95,272,.8,{hair:"#222",uni:"#ff4757",run:ph+2,num:"7"});
+ drawKid(c,run+150,278,.75,{hair:"#b5651d",uni:"#ffb52e",run:ph+4,num:"9"});
+}
+requestAnimationFrame(titleLoop);
+/* ---------- create ---------- */
+const HAIRS=["#5b3a1e","#222222","#b5651d","#e8c15a","#ff6fa5","#4db2ff"];
+const UNIS=["#1c7ed6","#ff4757","#1c9e4b","#ffb52e","#8b5cf6","#ff6fa5"];
+const POS=[["FW","FW ゴールをねらう"],["MF","MF パスをつなぐ"],["DF","DF まもる"],["GK","GK キーパー"]];
+let selHair=HAIRS[0],selUni=UNIS[0],selPos="FW";
+function swatches(el,colors,sel,cb){el.innerHTML="";colors.forEach(col=>{const d=document.createElement("button");d.className="sw"+(col===sel?" sel":"");d.style.background=col;d.setAttribute("aria-label",col);d.onclick=()=>{se("tap");cb(col)};el.appendChild(d)})}
+function renderCreate(){swatches($("hair-sw"),HAIRS,selHair,c=>{selHair=c;renderCreate()});
+ swatches($("uni-sw"),UNIS,selUni,c=>{selUni=c;renderCreate()});
+ const pc=$("pos-chips");pc.innerHTML="";POS.forEach(([v,l])=>{const b=document.createElement("button");b.className="chip"+(v===selPos?" sel":"");b.textContent=l;b.onclick=()=>{se("tap");selPos=v;renderCreate()};pc.appendChild(b)});
+ const c=$("create-canvas").getContext("2d");c.clearRect(0,0,300,300);
+ c.fillStyle="#bdeeb0";c.beginPath();c.ellipse(150,262,120,26,0,0,7);c.fill();
+ drawKid(c,140,258,1.25,{hair:selHair,uni:selUni,run:0,face:"joy"});
+ drawBall(c,205,240,22,.6);}
+$("btn-start").onclick=()=>{se("tap");audio();bgmStart();
+ if(save&&save.name&&save.stats){show("home");renderHome()}
+ else{renderCreate();show("create")}};
+$("btn-create").onclick=()=>{const nm=($("name-input").value||"そら").trim()||"そら";
+ const keep=save?{sound:save.sound,vol:save.vol}:{};
+ save=newSave(nm,selHair,selUni,selPos);Object.assign(save,keep);persist();se("goal");show("home");renderHome()};
+/* ---------- home ---------- */
+let homeAnim=null;
+function renderHome(){if(!save)return;
+ $("home-name").innerHTML=`${save.name} <span style="font-size:13px;color:#d97b16">${save.pos} · ${R("勝","か")}ち ${save.wins} · ゴール ${save.goals}</span>`;
+ $("stats").innerHTML=Object.keys(STAT_NM).map(k=>`<div class="stat"><span class="nm">${STAT_NM[k]}</span><span class="bar"><span class="fill" style="display:block;width:${Math.min(100,save.stats[k])}%"></span></span><span class="val">${save.stats[k]}</span></div>`).join("");
+ const curChap=save.cleared>=FLAT_OPPS.length?3:FLAT_OPPS[save.cleared].chapter;
+ $("stage-map").innerHTML=CHAPTERS.map((c,i)=>`<div class="stage-node ${i<curChap||save.cleared>=FLAT_OPPS.length?"done":i===curChap?"now":""}"><div class="dot">${save.cleared>=FLAT_OPPS.length||i<curChap?"✓":c.icon}</div>${c.name}</div>`).join("");
+ $("coach-line").innerHTML=save.cleared>=FLAT_OPPS.length?`すごい！${R("世界一","せかいいち")}に なったね！これからも サッカーを ${R("楽","たの")}しもう！`:COACH_LINES[save.wins%COACH_LINES.length];
+ syncSoundBtns();
+ if(homeAnim)cancelAnimationFrame(homeAnim);
+ const loop=now=>{if(curScreen!=="home")return;homeAnim=requestAnimationFrame(loop);
+  const c=$("home-canvas").getContext("2d");c.clearRect(0,0,260,260);
+  c.fillStyle="#bdeeb0";c.beginPath();c.ellipse(130,232,105,22,0,0,7);c.fill();
+  const t=now/1000;drawKid(c,118,228,1.12,{hair:save.hair,uni:save.uni,run:t*7,face:"joy"});
+  drawBall(c,178+Math.sin(t*7)*7,214-Math.abs(Math.sin(t*9))*13,18,t*7)};
+ homeAnim=requestAnimationFrame(loop);
+}
+/* ---------- practice ---------- */
+function renderPracticeList(){const el=$("practice-list");el.innerHTML="";
+ PRACTICES.forEach(p=>{const lv=Math.min(3,Math.floor((save.prac[p.id]||0)/2)+1);
+  const b=document.createElement("button");b.className="card prac";
+  b.innerHTML=`<span class="ic" style="background:${p.bg}">${p.ic}</span><span><b>${p.name}</b><small>${STAT_NM[p.stat]}が あがる · ${p.purpose.replace(/<[^>]+>/g,"").slice(0,34)}…</small></span><span class="lv">Lv.${lv}</span>`;
+  b.onclick=()=>{se("tap");openPractice(p)};el.appendChild(b)});
+ const h=document.createElement("div");h.innerHTML=`<h3 style="margin:12px 4px 8px">🧢 コーチの おしえ（${R("小","ちい")}さいうちは ${R("気","き")}をつけよう）</h3>`;el.appendChild(h);
+ CAUTIONS.forEach(cn=>{const d=document.createElement("div");d.className="card rule caution";
+  d.innerHTML=`<b>⚠️ ${cn.name}</b><p>${cn.body}</p>`;el.appendChild(d)});
+}
+let curPrac=null,pracRound=0,pracScore=0,gaugeAnim=null,gaugePos=0,gaugeDir=1,demoAnim=null;
+function openPractice(p){curPrac=p;pracRound=0;pracScore=0;
+ $("pd-title").innerHTML=p.name;
+ $("pd-body").innerHTML=`<h3>${p.ic} ${p.name}</h3>
+  <span class="tag">${STAT_NM[p.stat]} UP</span><span class="tag">${R("目的","もくてき")}を ${R("知","し")}ろう</span>
+  <p><b>なんのため？</b> ${p.purpose}</p>
+  <p><b>やりかた</b><br>${p.steps.map((s,i)=>`${i+1}. ${s}`).join("<br>")}</p>
+  <p><b>コツ</b> ${p.points}</p>
+  <canvas id="demo-canvas" width="480" height="220"></canvas>
+  <p style="text-align:center;font-size:12.5px;color:#4a7a56">▲ ${R("動","うご")}きを よく ${R("見","み")}てね。スタートしたら ゲージの まん中（みどり）で タップ！</p>`;
+ $("pd-msg").textContent="";$("pd-gauge-wrap").style.display="none";
+ const btn=$("pd-action");btn.disabled=false;btn.textContent="▶ れんしゅう スタート";
+ btn.onclick=startPracRound;
+ show("prac-detail");startDemo(p.demo);
+}
+function startDemo(kind){if(demoAnim)cancelAnimationFrame(demoAnim);
+ const loop=now=>{if(curScreen!=="prac-detail")return;demoAnim=requestAnimationFrame(loop);
+  const cv=$("demo-canvas");if(!cv)return;const c=cv.getContext("2d"),W=480,H=220,t=now/1000;
+  drawPitch(c,W,H,110);
+  // cones
+  for(let i=0;i<4;i++){const x=110+i*85;c.fillStyle="#ff7b2e";c.beginPath();c.moveTo(x,196);c.lineTo(x+13,164);c.lineTo(x+26,196);c.closePath();c.fill();c.fillStyle="#fff";c.fillRect(x+6,178,14,6)}
+  const ph=t*8;let kx=150+((t*55)%220),ky=205,bx=kx+42,by=192;
+  if(kind==="dribble"){bx=kx+34+Math.sin(ph)*16;by=196}
+  if(kind==="sole"){bx=kx+30+Math.sin(t*3.2)*24;by=198}
+  if(kind==="pass"||kind==="trap"){kx=140;bx=170+((t*130)%240);by=196;
+    drawKid(c,430,205,.85,{hair:"#222",uni:"#ff4757",run:0,num:"7"})}
+  if(kind==="shoot"){kx=150;const k=(t%1.6)/1.6;bx=190+k*230;by=196-Math.sin(k*Math.PI)*70;
+    c.strokeStyle="#fff";c.lineWidth=5;c.strokeRect(428,110,44,88);c.strokeStyle="rgba(255,255,255,.5)";c.lineWidth=1;
+    for(let i=0;i<5;i++){c.beginPath();c.moveTo(428+i*11,110);c.lineTo(428+i*11,198);c.stroke()}}
+  if(kind==="juggle"){kx=240;bx=282;by=150-Math.abs(Math.sin(t*4.4))*55}
+  if(kind==="run"){kx=90+Math.abs(((t*130)%520)-260);bx=-60}
+  drawKid(c,kx,ky,.95,{hair:save?save.hair:"#5b3a1e",uni:save?save.uni:"#1c7ed6",run:kind==="juggle"?0:ph,kick:kind==="shoot"?Math.max(0,Math.sin(t*3.9))*.9:0,face:"joy"});
+  if(bx>0)drawBall(c,bx,by,16,t*6);
+ };
+ demoAnim=requestAnimationFrame(loop);
+}
+function runGauge(needleEl,onStop){gaugePos=0;gaugeDir=1;let last=performance.now();
+ const step=now=>{const dt=(now-last)/1000;last=now;gaugePos+=gaugeDir*dt*1.35;
+  if(gaugePos>1){gaugePos=1;gaugeDir=-1}if(gaugePos<0){gaugePos=0;gaugeDir=1}
+  needleEl.style.left=`calc(${gaugePos*100}% - 3px)`;gaugeAnim=requestAnimationFrame(step)};
+ gaugeAnim=requestAnimationFrame(step);
+ return()=>{cancelAnimationFrame(gaugeAnim);onStop(gaugePos)};
+}
+let stopGauge=null;
+function startPracRound(){const btn=$("pd-action");
+ if(pracRound>=3){finishPractice();return}
+ pracRound++;$("pd-gauge-wrap").style.display="block";
+ $("pd-msg").textContent=`${pracRound}かいめ！ みどりの まん中で タップ！`;
+ btn.textContent="👆 タップ！";
+ stopGauge=runGauge($("pd-needle"),pos=>{const d=Math.abs(pos-.5);
+   let pts,txt;if(d<.07){pts=3;txt="🌟 かんぺき！すごい！";se("good")}else if(d<.17){pts=2;txt="👍 いいね！その ちょうし！";se("kick")}else if(d<.3){pts=1;txt="🙂 できた！つぎは もっと まん中を ねらおう";se("tap")}else{pts=0;txt="💪 だいじょうぶ、チャレンジが たいせつ！";se("miss")}
+   pracScore+=pts;$("pd-msg").textContent=txt;
+   btn.textContent=pracRound>=3?"🎉 けっかを見る":"▶ つぎへ";
+   btn.onclick=startPracRound;});
+ btn.onclick=()=>{if(stopGauge)stopGauge()};
+}
+function finishPractice(){const p=curPrac;const gain=1+Math.round(pracScore/3);
+ save.stats[p.stat]=Math.min(99,save.stats[p.stat]+gain);
+ save.stats.heart=Math.min(99,save.stats.heart+1);
+ save.prac[p.id]=(save.prac[p.id]||0)+1;persist();se("goal");
+ $("pd-gauge-wrap").style.display="none";
+ $("pd-msg").innerHTML=`🎉 ${p.name} クリア！ ${STAT_NM[p.stat]} +${gain}、こころ +1`;
+ const btn=$("pd-action");btn.textContent="🏠 ホームへ もどる";
+ btn.onclick=()=>{show("home");renderHome()};
+}
+/* ---------- zukan ---------- */
+function renderZukan(){const el=$("zukan-list");el.innerHTML="";
+ RULES.forEach((r,i)=>{const d=document.createElement("div");d.className="card rule";
+  d.innerHTML=`<b>📖 ${r.name}</b> <span class="read">${save.read[i]?"✓ よんだ":""}</span><p>${r.body}</p>`;
+  d.onclick=()=>{save.read[i]=1;persist();se("tap");renderZukan()};el.appendChild(d)});
+ const done=Object.keys(save.read).length;
+ const h=document.createElement("div");h.className="card";h.style.textAlign="center";
+ h.innerHTML=`<b>${R("図鑑","ずかん")} コンプリート ${done}/${RULES.length}</b>${done===RULES.length?" 🌟 ぜんぶ おぼえたね、すごい！":""}`;
+ el.prepend(h);
+}
+/* ---------- opponents / story ---------- */
+function renderOpps(story){$("mm-title").innerHTML=story?"🌍 ストーリー":`${R("試合","しあい")}を えらぼう`;
+ const el=$("opp-list");el.innerHTML="";
+ CHAPTERS.forEach((ch,ci)=>{const h=document.createElement("h3");h.style.margin="10px 4px 7px";
+  h.innerHTML=`${ch.icon} ${ch.name}`;el.appendChild(h);
+  ch.opps.forEach(o=>{const idx=FLAT_OPPS.findIndex(f=>f.name===o.name);
+   const locked=idx>save.cleared,done=idx<save.cleared;
+   const b=document.createElement("button");b.className="card opp"+(locked?" locked":"");
+   b.innerHTML=`<span class="ic">${locked?"🔒":o.icon}</span><span><b>${o.name}</b><small>${locked?`${R("前","まえ")}の ${R("試合","しあい")}に ${R("勝","か")}つと あそべるよ`:o.desc} · つよさ ${"⭐".repeat(Math.min(5,Math.ceil(o.diff/2.4)))}</small></span><span style="margin-left:auto;font-weight:900;color:#1c9e4b">${done?"✓ クリア":""}</span>`;
+   b.onclick=()=>{if(locked){se("miss");return}se("whistle");startMatch(idx)};
+   el.appendChild(b)})});
+ if(save.cleared>=FLAT_OPPS.length){const d=document.createElement("div");d.className="card";d.style.textAlign="center";
+  d.innerHTML=`🏆 <b>${R("世界一","せかいいち")} おめでとう！</b><br>すきな ${R("相手","あいて")}と ${R("何回","なんかい")}でも ${R("試合","しあい")}できるよ。`;el.appendChild(d)}
+}
+
+
+/* ---------- match ---------- */
+let M=null,matchAnim=null;
+function startMatch(idx){const opp=FLAT_OPPS[idx];
+ M={idx,opp,turn:0,my:0,op:0,phase:"choose",ballX:120,ballY:0,anim:null,msg:""};
+ $("match-title").innerHTML=`vs ${opp.name}`;
+ show("match");updateScore();
+ setMatchMsg(`キックオフ！ ${R("攻","せ")}める チャンスが 5かい あるよ。どうする？`);
+ renderActions();startMatchAnim();
+}
+function updateScore(){$("score").innerHTML=`<span>${save.name} ${M.my}</span><span>-</span><span>${M.op} ${M.opp.icon} ${M.opp.name}</span><span style="font-size:13px">チャンス ${Math.min(5,M.turn+1)}/5</span>`}
+function setMatchMsg(h){$("match-msg").innerHTML=h}
+function renderActions(){const el=$("match-actions");el.innerHTML="";
+ if(M.phase==="choose"){
+  [["🏃 ドリブル","dribble"],["🤝 パス","pass"],["🎯 シュート","shoot"]].forEach(([l,a])=>{
+   const b=document.createElement("button");b.className="btn "+(a==="shoot"?"pink":a==="pass"?"blue":"");
+   b.innerHTML=l;b.onclick=()=>chooseAction(a);el.appendChild(b)});
+ }else if(M.phase==="timing"){
+  const b=document.createElement("button");b.className="btn big";b.textContent="👆 いま！タップ！";
+  b.onclick=()=>{if(stopGauge)stopGauge()};el.appendChild(b);
+ }else if(M.phase==="done"){
+  const b=document.createElement("button");b.className="btn big";b.textContent="🏠 ホームへ";
+  b.onclick=()=>{show("home");renderHome()};el.appendChild(b);
+  const b2=document.createElement("button");b2.className="btn blue";b2.textContent="⚽ つぎの しあい";
+  b2.onclick=()=>{renderOpps(false);show("match-menu")};el.appendChild(b2);
+ }
+}
+function chooseAction(a){M.action=a;M.phase="timing";se("tap");
+ $("m-gauge-wrap").style.display="block";
+ setMatchMsg(a==="shoot"?"ねらって… いま！":a==="pass"?"味方へ… いま！":"ぬきさって… いま！");
+ renderActions();
+ stopGauge=runGauge($("m-needle"),pos=>resolveAction(pos));
+}
+function resolveAction(pos){$("m-gauge-wrap").style.display="none";
+ const timing=1-Math.abs(pos-.5)*2; // 0..1
+ const st=save.stats,diff=M.opp.diff;
+ let p;
+ if(M.action==="dribble")p=.35+st.dribble/160+timing*.35-diff*.028;
+ if(M.action==="pass")p=.45+st.pass/160+timing*.3-diff*.024;
+ if(M.action==="shoot")p=.22+st.shoot/170+timing*.42-diff*.026;
+ p=Math.max(.06,Math.min(.95,p));
+ const ok=Math.random()<p;
+ M.phase="anim";renderActions();
+ const fromX=M.ballX;
+ let toX,txt;
+ if(M.action==="dribble"){toX=ok?Math.min(360,fromX+110):fromX+30;
+   txt=ok?`💨 ぬいた！ ${R("前","まえ")}へ すすんだ！`:`😖 とめられた… でも ${R("次","つぎ")}が ある！`}
+ if(M.action==="pass"){toX=ok?Math.min(370,fromX+90):fromX+20;
+   txt=ok?`🤝 ナイスパス！ チームで ${R("攻","せ")}めよう！`:`😖 パスが ずれた… ${R("味方","みかた")}が フォロー！`}
+ if(M.action==="shoot"){toX=ok?452:420;
+   txt=ok?`⚽ ゴーーール！！ ${save.name}の シュートが ${R("決","き")}まった！`:`🧤 キーパーに とめられた！ おしい！`}
+ if(M.action==="shoot")se("kick");else se(ok?"good":"miss");
+ if(ok&&M.action==="shoot"){M.my++;save.goals++;setTimeout(()=>se("goal"),450)}
+ M.anim={fromX,toX,t:0,shoot:M.action==="shoot",ok};
+ setMatchMsg(txt);updateScore();
+ setTimeout(()=>{M.ballX=M.action==="shoot"?120:toX;M.anim=null;nextTurn()},1500);
+}
+function nextTurn(){M.turn++;
+ // opponent chance every turn
+ const opP=.16+M.opp.diff*.035-save.stats.stamina/600;
+ if(M.turn<=5&&Math.random()<opP){M.op++;setMatchMsg(`😱 ${M.opp.name}に ゴールを ${R("決","き")}められた…！`);updateScore();
+   setTimeout(afterOpp,1100);return}
+ afterOpp();
+}
+function afterOpp(){if(M.turn>=5){finishMatch();return}
+ M.phase="choose";updateScore();
+ setMatchMsg(`つぎの チャンス！ どう ${R("攻","せ")}める？`);renderActions();
+}
+function finishMatch(){M.phase="done";se("whistle");renderActions();updateScore();
+ const win=M.my>M.op,draw=M.my===M.op;
+ if(win){save.wins++;if(M.idx===save.cleared)save.cleared=Math.min(FLAT_OPPS.length,save.cleared+1);
+  save.stats.heart=Math.min(99,save.stats.heart+2);persist();se("goal");
+  if(save.cleared>=FLAT_OPPS.length&&M.idx===FLAT_OPPS.length-1)
+   setMatchMsg(`🏆 ${R("世界一","せかいいち")}！！ ${save.name}、${R("幼稚園","ようちえん")}から はじまった ${R("夢","ゆめ")}が かなったね！`);
+  else setMatchMsg(`🎉 ${R("勝","か")}った！ ${M.opp.name}に ${R("勝利","しょうり")}！ こころ +2`);
+ }else if(draw){save.stats.heart=Math.min(99,save.stats.heart+1);persist();
+  setMatchMsg(`🤝 ひきわけ！ よく がんばったね。${R("練習","れんしゅう")}して また ${R("挑戦","ちょうせん")}しよう！`);
+ }else{save.stats.heart=Math.min(99,save.stats.heart+1);persist();
+  setMatchMsg(`💪 まけちゃった… でも ${R("悔","くや")}しさは ${R("強","つよ")}くなる ${R("力","ちから")}だよ。${R("練習","れんしゅう")}しよう！`);
+ }
+}
+$("match-quit").onclick=()=>{se("tap");show("home");renderHome()};
+function startMatchAnim(){if(matchAnim)cancelAnimationFrame(matchAnim);
+ const loop=now=>{if(curScreen!=="match")return;matchAnim=requestAnimationFrame(loop);
+  const cv=$("match-canvas"),c=cv.getContext("2d"),W=480,H=420,t=now/1000;
+  drawPitch(c,W,H,120);
+  // goal
+  c.strokeStyle="#fff";c.lineWidth=6;c.strokeRect(436,215,40,150);
+  c.strokeStyle="rgba(255,255,255,.55)";c.lineWidth=1.5;
+  for(let i=0;i<5;i++){c.beginPath();c.moveTo(436+i*10,215);c.lineTo(436+i*10,365);c.stroke();
+   c.beginPath();c.moveTo(436,215+i*30);c.lineTo(476,215+i*30);c.stroke()}
+  c.strokeStyle="rgba(255,255,255,.8)";c.lineWidth=3;c.strokeRect(330,190,106,175);
+  // keeper
+  drawKid(c,428,368,.82,{hair:"#333",uni:"#ffd94d",run:0,num:"1",face:"wow"});
+  // opponents
+  drawKid(c,300+Math.sin(t*2)*14,372,.9,{hair:"#6b4226",uni:"#ff4757",run:t*6,num:"4"});
+  drawKid(c,215+Math.cos(t*1.7)*12,382,.85,{hair:"#222",uni:"#ff4757",run:t*6+3,num:"5"});
+  // teammate
+  drawKid(c,Math.min(390,M.ballX+95),386,.88,{hair:"#b5651d",uni:save.uni,run:t*7+1,num:"9",face:"joy"});
+  // ball + player
+  let bx=M.ballX,by=352;
+  if(M.anim){M.anim.t=Math.min(1,M.anim.t+.028);const e=M.anim.t;
+   bx=M.anim.fromX+(M.anim.toX-M.anim.fromX)*e;
+   by=352-(M.anim.shoot?Math.sin(e*Math.PI)*85:Math.abs(Math.sin(e*9))*10);}
+  drawKid(c,bx-38,378,1.02,{hair:save.hair,uni:save.uni,run:t*9,kick:M.anim&&M.anim.shoot?Math.sin(Math.min(1,M.anim.t*2)*Math.PI)*.9:0,face:"joy"});
+  drawBall(c,bx,by,16,t*7);
+ };
+ matchAnim=requestAnimationFrame(loop);
+}
+/* init */
+syncSoundBtns();
+if(save&&save.name)$("btn-start").textContent="▶ つづきから あそぶ";
+</script>
+</body>
+</html>
