@@ -107,3 +107,16 @@
 #mk-dest{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mk-chip small{font-size:.56rem}
 .mk-choices .mk-btn{flex:1 1 44%;min-height:44px}
+
+/* Ver.58: 名産マップ＋電車＋分岐プレビュー */
+.mk-choices .mk-route{text-align:left;line-height:1.25;padding:7px 10px}
+.mk-choices .mk-route b{display:block;font-size:.92rem}
+.mk-choices .mk-route small{display:block;font-weight:700;color:#52707d;font-size:.66rem;margin-top:2px;white-space:normal}
+.mk-choices .mk-route:hover,.mk-choices .mk-route:focus-visible{outline:3px solid #ffcf3d;outline-offset:1px;background:#fff8df}
+.mk-scene-card{text-align:center;border-color:#ffcf3d;box-shadow:0 4px 18px rgba(0,0,0,.28)}
+.mk-roulette{font-size:1.65rem;font-weight:900;color:#ffe565;line-height:1.15;margin:4px 0;text-shadow:0 2px 0 #7a2e2e}
+.mk-roulette small{display:block;font-size:.78rem;color:#bcd8e2;text-shadow:none}
+.mk-roulette.final{animation:mk-pop .5s cubic-bezier(.2,1.8,.4,1)}
+.mk-distances{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:6px 0}
+.mk-distances span{background:#17394d;border:2px solid var(--c);border-radius:999px;padding:3px 9px;font-size:.74rem;font-weight:800}
+@media(max-height:700px){.mk-chip small{display:block;font-size:.52rem}.mk-roulette{font-size:1.35rem}}
