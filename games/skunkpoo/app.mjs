@@ -782,7 +782,9 @@ function stepActor(A,inp,dt){
     respawn(A);return;
   }
   const thornImmune=A.isBuddy||[1,3,4].includes(A.char)||A.dashT>0||A.shieldT>0;
-  if(A.onGround&&!thornImmune&&G.level.thorns.some(t=>A.x>t.x&&A.x<t.x+t.w))hurt(A,A.x+A.dir*40);
+  // トゲは地面の高さで踏んだ時だけ。丸太・動く足場・橋の上（地面より上）では当たらない。
+  const onThornGround=A.onGround&&A.y>WORLD.groundY-24&&(!A.stand||A.stand.kind==='ground');
+  if(onThornGround&&!thornImmune&&G.level.thorns.some(t=>A.x>t.x+6&&A.x<t.x+t.w-6))hurt(A,A.x+A.dir*40);
   if(A.onGround&&Math.abs(A.vx)>150){
     A.stepT-=dt;
     if(A.stepT<=0){A.stepT=.24;if(A===G)SE.step();dust(A.x-A.dir*14,A.y,2)}
@@ -1368,7 +1370,12 @@ function drawEnemy(e,sx,sy,t){
     ctx.scale(dir,1);
     ctx.save();ctx.rotate(-flap*.5);ctx.fillStyle='#3a3f52';
     ctx.beginPath();ctx.ellipse(-8,-8,22,8,-.5,0,7);ctx.fill();ctx.restore();
-    ctx.fillStyle='#4a5068';ctx.beginPath();ctx.ellipse(0,0,21,14,0,0,7);ctx.fill();
+    ctx.fillStyle='#2e3348';ctx.beginPath();ctx.moveTo(-16,-2);ctx.lineTo(-38,4);ctx.lineTo(-36,10);ctx.lineTo(-15,7);ctx.closePath();ctx.fill();
+    const cg=ctx.createLinearGradient(0,-14,0,14);cg.addColorStop(0,'#5a6484');cg.addColorStop(.55,'#3d435c');cg.addColorStop(1,'#262b3e');
+    ctx.fillStyle=cg;ctx.beginPath();ctx.ellipse(0,0,21,14,0,0,7);ctx.fill();
+    ctx.strokeStyle='rgba(150,180,230,.5)';ctx.lineWidth=1.6;
+    for(let fi=0;fi<4;fi++){ctx.beginPath();ctx.arc(-8+fi*6,2+fi*2,8-fi,Math.PI*.15,Math.PI*.85);ctx.stroke()}
+    ctx.fillStyle='rgba(120,90,200,.28)';ctx.beginPath();ctx.ellipse(-2,-8,14,5,-.25,0,7);ctx.fill();
     ctx.fillStyle='#6a7290';ctx.beginPath();ctx.ellipse(4,5,13,8,0,0,7);ctx.fill();
     ctx.beginPath();ctx.arc(17,-9,10,0,7);ctx.fillStyle='#4a5068';ctx.fill();
     ctx.fillStyle='#ffb84d';ctx.beginPath();ctx.moveTo(25,-11);ctx.lineTo(38,-7);ctx.lineTo(25,-4);ctx.closePath();ctx.fill();
@@ -1381,7 +1388,11 @@ function drawEnemy(e,sx,sy,t){
     ctx.fillStyle='#6d4a33';ctx.beginPath();ctx.ellipse(0,2,34,11,0,0,7);ctx.fill();
     ctx.fillStyle='#8a6248';ctx.beginPath();ctx.ellipse(0,-2,27,9,0,0,7);ctx.fill();
     ctx.save();ctx.translate(0,(1-up)*44);
-    ctx.fillStyle='#7a6a72';ctx.beginPath();ctx.ellipse(0,-24,21,24,0,0,7);ctx.fill();
+    const mg2=ctx.createLinearGradient(0,-48,0,0);mg2.addColorStop(0,'#96848e');mg2.addColorStop(1,'#5d4f58');
+    ctx.fillStyle=mg2;ctx.beginPath();ctx.ellipse(0,-24,21,24,0,0,7);ctx.fill();
+    ctx.strokeStyle='rgba(220,205,215,.45)';ctx.lineWidth=1.4;
+    for(let fi=0;fi<16;fi++){const fx=-16+(fi*37)%32,fy=-42+(fi*23)%30;
+      ctx.beginPath();ctx.moveTo(fx,fy);ctx.lineTo(fx+3,fy+5);ctx.stroke()}
     ctx.fillStyle='#a89aa2';ctx.beginPath();ctx.ellipse(0,-12,13,14,0,0,7);ctx.fill();
     ctx.fillStyle='#ffb7c5';ctx.beginPath();ctx.ellipse(0,-42,8,6,0,0,7);ctx.fill();
     ctx.fillStyle='#e88aa0';ctx.beginPath();ctx.arc(-3,-44,1.8,0,7);ctx.arc(3,-44,1.8,0,7);ctx.fill();
@@ -1400,7 +1411,11 @@ function drawEnemy(e,sx,sy,t){
     ctx.fillStyle='#4e9a3a';
     ctx.beginPath();ctx.ellipse(-14,-8,13,8,-.5,0,7);ctx.fill();
     ctx.beginPath();ctx.ellipse(14,-8,13,8,.5,0,7);ctx.fill();
-    ctx.fillStyle='#6db84f';ctx.beginPath();ctx.ellipse(0,-20,24,18,0,0,7);ctx.fill();
+    const fg=ctx.createLinearGradient(0,-38,0,-2);fg.addColorStop(0,'#8fd45f');fg.addColorStop(1,'#4e9a3a');
+    ctx.fillStyle=fg;ctx.beginPath();ctx.ellipse(0,-20,24,18,0,0,7);ctx.fill();
+    ctx.fillStyle='rgba(44,90,32,.55)';
+    [[-14,-28],[-4,-33],[8,-30],[16,-22],[-18,-18]].forEach(([fx,fy])=>{ctx.beginPath();ctx.ellipse(fx,fy,3.6,2.6,.4,0,7);ctx.fill()});
+    ctx.fillStyle='rgba(255,255,240,.4)';ctx.beginPath();ctx.ellipse(-8,-31,9,3.6,-.35,0,7);ctx.fill();
     ctx.fillStyle='#d8f0b8';ctx.beginPath();ctx.ellipse(3,-12,15,10,0,0,7);ctx.fill();
     ctx.fillStyle='#6db84f';
     ctx.beginPath();ctx.arc(-9,-38,8,0,7);ctx.arc(11,-38,8,0,7);ctx.fill();
@@ -1420,8 +1435,13 @@ function drawEnemy(e,sx,sy,t){
     ctx.save();ctx.rotate(-.35-flap*.6);ctx.fillStyle='#7a5236';
     ctx.beginPath();ctx.ellipse(-16,-8,27,10,-.45,0,7);ctx.fill();
     ctx.fillStyle='#96683f';ctx.beginPath();ctx.ellipse(-18,-10,19,7,-.45,0,7);ctx.fill();ctx.restore();
-    ctx.fillStyle='#a87c58';ctx.beginPath();ctx.ellipse(0,0,22,19,0,0,7);ctx.fill();
+    const og=ctx.createLinearGradient(0,-19,0,19);og.addColorStop(0,'#c49a6e');og.addColorStop(1,'#7a5236');
+    ctx.fillStyle=og;ctx.beginPath();ctx.ellipse(0,0,22,19,0,0,7);ctx.fill();
     ctx.fillStyle='#e5c49a';ctx.beginPath();ctx.ellipse(4,6,13,11,0,0,7);ctx.fill();
+    ctx.strokeStyle='rgba(122,82,54,.75)';ctx.lineWidth=1.7;
+    for(let fi=0;fi<4;fi++){ctx.beginPath();ctx.arc(4,fi*6-4,9-fi,Math.PI*.2,Math.PI*.8);ctx.stroke()}
+    ctx.strokeStyle='rgba(90,55,25,.6)';
+    for(let fi=0;fi<3;fi++){ctx.beginPath();ctx.arc(-12,-6+fi*8,8,Math.PI*.1,Math.PI*.9);ctx.stroke()}
     ctx.fillStyle='#8a5f3d';ctx.beginPath();ctx.arc(15,-13,14,0,7);ctx.fill();
     ctx.beginPath();ctx.moveTo(5,-24);ctx.lineTo(8,-36);ctx.lineTo(14,-26);ctx.closePath();ctx.fill();
     ctx.beginPath();ctx.moveTo(19,-26);ctx.lineTo(26,-36);ctx.lineTo(27,-24);ctx.closePath();ctx.fill();
@@ -1438,7 +1458,12 @@ function drawEnemy(e,sx,sy,t){
     ctx.fillStyle='rgba(220,240,255,.85)';
     ctx.save();ctx.rotate(-.5-flap);ctx.beginPath();ctx.ellipse(-4,-16,15,7,-.6,0,7);ctx.fill();ctx.restore();
     ctx.save();ctx.rotate(.3+flap);ctx.beginPath();ctx.ellipse(8,-16,13,6,.5,0,7);ctx.fill();ctx.restore();
-    ctx.fillStyle='#ffcf3d';ctx.beginPath();ctx.ellipse(0,0,19,14,0,0,7);ctx.fill();
+    const bg2=ctx.createLinearGradient(0,-14,0,14);bg2.addColorStop(0,'#ffe27a');bg2.addColorStop(1,'#e8a81e');
+    ctx.fillStyle=bg2;ctx.beginPath();ctx.ellipse(0,0,19,14,0,0,7);ctx.fill();
+    ctx.strokeStyle='rgba(255,240,180,.8)';ctx.lineWidth=1.5;
+    for(let fi=0;fi<18;fi++){const fa=fi/18*Math.PI*2;
+      ctx.beginPath();ctx.moveTo(Math.cos(fa)*17,Math.sin(fa)*12.5);
+      ctx.lineTo(Math.cos(fa)*21.5,Math.sin(fa)*15.5);ctx.stroke()}
     ctx.fillStyle='#3a3325';
     [-9,1,11].forEach(bx=>{ctx.beginPath();ctx.ellipse(bx,0,4,13,0,0,7);ctx.fill()});
     ctx.beginPath();ctx.moveTo(-18,0);ctx.lineTo(-27,3);ctx.lineTo(-18,7);ctx.closePath();ctx.fill();
@@ -1611,10 +1636,11 @@ function drawTitleScene(t){
   });
   // 名前ラベル（誰が誰か分かる）
   ctx.font='900 12px sans-serif';ctx.textAlign='center';
-  [0,1,2,3,4].forEach(i=>{
+  // ラベル位置は動物の並び（右からスカンプー・ビーバー・ヤマアラシ・ハコガメ・コウモリ）に合わせる
+  [0,2,1,3,4].forEach((type,i)=>{
     const x=viewW*.5+150-i*75+Math.sin(t*2+i)*4;
     const y=baseY+30;
-    const label=animals[i][0],w=ctx.measureText(label).width+14;
+    const label=animals[type][0],w=ctx.measureText(label).width+14;
     ctx.fillStyle='rgba(255,251,233,.92)';rr(x-w/2,y-11,w,21,10);ctx.fill();
     ctx.fillStyle='#5b3d22';ctx.fillText(label,x,y+4);
   });
