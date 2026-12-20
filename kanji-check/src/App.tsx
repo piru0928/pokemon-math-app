@@ -29,6 +29,15 @@ import { ColoringTab } from "./coloring";
 import { COLORING_PIECES, COLORING_VIEWBOX, PIECE_COLORS, type ColoringPiece } from "./coloring-data";
 import { COLORING2_PIECES, COLORING2_VIEWBOX } from "./coloring-data2";
 import campImage from "./assets/camp-image";
+import {
+  decodeSync,
+  encodeSync,
+  mergeSync,
+  qrDataUrl,
+  type DecodedSync,
+  type MergeStats,
+  type SyncData,
+} from "./sync";
 
 const PIECE_BY_KANJI = new Map(
   [...COLORING_PIECES, ...COLORING2_PIECES].map((p) => [p.kanji, p]),
@@ -273,6 +282,7 @@ function SquareFit({ children }: { children: React.ReactNode }) {
 
 /* ---------- 指で書くキャンバス ---------- */
 const GENTLENESS_KEY = "kanji-check:v1:gentleness";
+const SYNC_APP = "kanji" as const;
 function loadGentleness(): Gentleness {
   try {
     const v = localStorage.getItem(GENTLENESS_KEY);
@@ -3663,6 +3673,8 @@ function SettingsTab({
   importing,
   onReset,
   resetting,
+  initialSyncCode,
+  onSyncConsumed,
 }: {
   rowsByKanji: Map<string, Row>;
   exportData: ExportData;
@@ -3670,11 +3682,166 @@ function SettingsTab({
   importing: boolean;
   onReset: () => void;
   resetting: boolean;
+  initialSyncCode?: string | null;
+  onSyncConsumed?: () => void;
 }) {
   const [confirming, setConfirming] = useState(false);
   const [gentleness, setGentleness] = useState<Gentleness>(loadGentleness);
   const [pendingImport, setPendingImport] = useState<ExportData | null>(null);
   const [importError, setImportError] = useState("");
+
+  /* ---------- 同期コード ---------- */
+  const [syncCode, setSyncCode] = useState("");
+  const [syncQr, setSyncQr] = useState<string | null>(null);
+  const [syncBusy, setSyncBusy] = useState(false);
+  const [syncMsg, setSyncMsg] = useState("");
+  const [syncError, setSyncError] = useState("");
+  const [pasteCode, setPasteCode] = useState("");
+  const [pendingSync, setPendingSync] = useState<{
+    decoded: DecodedSync;
+    merged: SyncData;
+    stats: MergeStats;
+  } | null>(null);
+  const [scanning, setScanning] = useState(false);
+  const scanVideoRef = useRef<HTMLVideoElement | null>(null);
+  const scanStreamRef = useRef<MediaStream | null>(null);
+  const scanTimerRef = useRef<number | null>(null);
+
+  const stopScan = () => {
+    if (scanTimerRef.current !== null) window.clearInterval(scanTimerRef.current);
+    scanTimerRef.current = null;
+    scanStreamRef.current?.getTracks().forEach((t) => t.stop());
+    scanStreamRef.current = null;
+    setScanning(false);
+  };
+  useEffect(() => stopScan, []);
+
+  const issueSync = async () => {
+    setSyncBusy(true);
+    setSyncError("");
+    setSyncMsg("");
+    try {
+      const code = await encodeSync(SYNC_APP, exportData, gentleness);
+      setSyncCode(code);
+      const url =
+        location.protocol.startsWith("http")
+          ? `${location.origin}${location.pathname}#sync=${encodeURIComponent(code)}`
+          : code;
+      setSyncQr(await qrDataUrl(url));
+    } catch {
+      setSyncError("同期コードを作れませんでした。");
+    } finally {
+      setSyncBusy(false);
+    }
+  };
+  const copySync = async () => {
+    try {
+      await navigator.clipboard.writeText(syncCode);
+      setSyncMsg("同期コードをコピーしました。");
+    } catch {
+      setSyncError("コピーできませんでした。コードを長押しして選んでください。");
+    }
+  };
+  const shareSync = async () => {
+    const url = location.protocol.startsWith("http")
+      ? `${location.origin}${location.pathname}#sync=${encodeURIComponent(syncCode)}`
+      : syncCode;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: "同期コード", text: url });
+      } else {
+        await navigator.clipboard.writeText(url);
+        setSyncMsg("引き継ぎ用リンクをコピーしました。");
+      }
+    } catch {
+      /* 共有をキャンセルした場合など */
+    }
+  };
+  const prepareSync = async (input: string) => {
+    setSyncBusy(true);
+    setSyncError("");
+    setSyncMsg("");
+    setPendingSync(null);
+    try {
+      const decoded = await decodeSync(input, SYNC_APP);
+      const { data, stats } = mergeSync(exportData, decoded.data);
+      setPendingSync({ decoded, merged: data, stats });
+    } catch (e) {
+      setSyncError(e instanceof Error ? e.message : "同期コードを読み取れませんでした。");
+    } finally {
+      setSyncBusy(false);
+    }
+  };
+  const applySync = () => {
+    if (!pendingSync) return;
+    onImport({ version: 1, ...pendingSync.merged });
+    const g = pendingSync.decoded.gentleness;
+    if (g === "gentle" || g === "normal" || g === "strict") {
+      setGentleness(g);
+      saveGentleness(g);
+    }
+    setPendingSync(null);
+    setPasteCode("");
+    setSyncMsg("取り込みました。判定が合わさっています。");
+  };
+  const startScan = async () => {
+    setSyncError("");
+    setSyncMsg("");
+    const Detector = (
+      window as unknown as {
+        BarcodeDetector?: new (o: { formats: string[] }) => {
+          detect: (s: CanvasImageSource) => Promise<{ rawValue: string }[]>;
+        };
+      }
+    ).BarcodeDetector;
+    if (!Detector || !navigator.mediaDevices?.getUserMedia) {
+      setSyncError(
+        "このブラウザではアプリ内QR読み取りが使えません。スマホのカメラでQRを読むか、コードを貼り付けてください。",
+      );
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: "environment" },
+      });
+      scanStreamRef.current = stream;
+      setScanning(true);
+      // video要素が描画されてから映像をつなぐ
+      window.setTimeout(() => {
+        if (scanVideoRef.current) {
+          scanVideoRef.current.srcObject = stream;
+          void scanVideoRef.current.play().catch(() => undefined);
+        }
+      }, 50);
+      const detector = new Detector({ formats: ["qr_code"] });
+      scanTimerRef.current = window.setInterval(() => {
+        const video = scanVideoRef.current;
+        if (!video || video.readyState < 2) return;
+        void detector
+          .detect(video)
+          .then((codes) => {
+            if (codes.length > 0) {
+              stopScan();
+              void prepareSync(codes[0].rawValue);
+            }
+          })
+          .catch(() => undefined);
+      }, 300);
+    } catch {
+      setSyncError("カメラを使えませんでした。コードを貼り付けてください。");
+      stopScan();
+    }
+  };
+
+  // QR／リンクで開かれた同期コード（#sync=...）を自動で確認表示する
+  const initialSyncHandled = useRef(false);
+  useEffect(() => {
+    if (!initialSyncCode || initialSyncHandled.current) return;
+    initialSyncHandled.current = true;
+    void prepareSync(initialSyncCode);
+    onSyncConsumed?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialSyncCode]);
 
   const doExport = () => {
     const blob = new Blob([JSON.stringify(exportData, null, 2)], {
@@ -3710,6 +3877,152 @@ function SettingsTab({
   return (
     <div className="space-y-4">
       <ProgressSummary rowsByKanji={rowsByKanji} />
+
+      <section aria-label="同期コード" className="rounded-3xl bg-[var(--surface)] p-4">
+        <h2 className="font-round text-lg font-bold">📱 同期コード（別のスマホへ引き継ぎ）</h2>
+        <p className="mt-1 text-sm text-[var(--dim)]">
+          判定・復習ずみ・履歴・設定をコードにして、別のスマホへ渡せます。サーバーは使いません。
+          取り込むときは字ごとに新しい判定を優先して合わせるので、今の判定が消えることはありません。
+        </p>
+        <button
+          type="button"
+          disabled={syncBusy}
+          onClick={() => void issueSync()}
+          className="mt-3 w-full rounded-2xl bg-[var(--accent)] py-3 font-bold text-[var(--on-accent)] disabled:opacity-50"
+        >
+          {syncBusy ? "作っています…" : "同期コードを発行する"}
+          <span className="block text-xs font-normal opacity-85">
+            判定{exportData.rows.length}件・まなんだ{exportData.learned.length}件
+          </span>
+        </button>
+        {syncCode && (
+          <div className="mt-3 space-y-2">
+            {syncQr ? (
+              <img
+                src={syncQr}
+                alt="同期コードのQRコード"
+                className="mx-auto block w-full max-w-[280px] rounded-2xl border border-[var(--border)] bg-white p-2"
+              />
+            ) : (
+              <p className="text-sm font-bold">
+                データが多くてQRに収まりませんでした。下のコードをコピーして渡してください。
+              </p>
+            )}
+            <p className="text-center text-xs text-[var(--dim)]">
+              別のスマホのカメラでQRを読むか、下のコードを貼り付けてください
+            </p>
+            <textarea
+              readOnly
+              value={syncCode}
+              aria-label="同期コード"
+              rows={3}
+              onFocus={(e) => e.target.select()}
+              className="w-full rounded-2xl border border-[var(--border)] bg-[var(--surface-alt)] p-2 font-mono text-[11px] break-all"
+            />
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => void copySync()}
+                className="rounded-2xl border-2 border-[var(--accent)] py-2.5 font-bold text-[var(--accent)]"
+              >
+                📋 コピー
+              </button>
+              <button
+                type="button"
+                onClick={() => void shareSync()}
+                className="rounded-2xl border-2 border-[var(--accent)] py-2.5 font-bold text-[var(--accent)]"
+              >
+                ↗️ 共有
+              </button>
+            </div>
+          </div>
+        )}
+
+        <div className="mt-4 border-t border-[var(--border)] pt-3">
+          <label className="block text-sm font-bold" htmlFor="sync-paste">
+            別のスマホのコードを取り込む
+          </label>
+          <textarea
+            id="sync-paste"
+            value={pasteCode}
+            onChange={(e) => setPasteCode(e.target.value)}
+            placeholder="ここに同期コードを貼り付け"
+            rows={3}
+            className="mt-1 w-full rounded-2xl border border-[var(--border)] bg-[var(--surface-alt)] p-2 font-mono text-[11px] break-all"
+          />
+          <div className="mt-2 grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              disabled={syncBusy || !pasteCode.trim()}
+              onClick={() => void prepareSync(pasteCode)}
+              className="rounded-2xl border-2 border-[var(--accent)] py-2.5 font-bold text-[var(--accent)] disabled:opacity-50"
+            >
+              内容を確認する
+            </button>
+            <button
+              type="button"
+              onClick={() => (scanning ? stopScan() : void startScan())}
+              className="rounded-2xl border-2 border-[var(--accent)] py-2.5 font-bold text-[var(--accent)]"
+            >
+              {scanning ? "読み取りをやめる" : "📷 QRを読み取る"}
+            </button>
+          </div>
+          {scanning && (
+            <video
+              ref={scanVideoRef}
+              playsInline
+              muted
+              aria-label="QR読み取りカメラ"
+              className="mt-2 aspect-square w-full rounded-2xl bg-black object-cover"
+            />
+          )}
+        </div>
+
+        {syncError && (
+          <p role="alert" className="mt-2 text-sm font-bold text-[var(--grade-c)]">
+            {syncError}
+          </p>
+        )}
+        {syncMsg && (
+          <p role="status" className="mt-2 text-sm font-bold text-[var(--accent)]">
+            {syncMsg}
+          </p>
+        )}
+        {pendingSync && (
+          <div className="mt-3 rounded-2xl bg-[var(--surface-alt)] p-3">
+            <p className="text-sm font-bold">
+              {pendingSync.decoded.at
+                ? `${new Date(pendingSync.decoded.at).toLocaleString("ja-JP")} 発行のコードです。`
+                : ""}
+              判定{pendingSync.decoded.data.rows.length}件・まなんだ
+              {pendingSync.decoded.data.learned.length}件・履歴
+              {pendingSync.decoded.data.attempts.length}件を取り込みます。
+            </p>
+            <p className="mt-1 text-sm">
+              合わせ方：新しい字{pendingSync.stats.added}件を追加、判定日が新しい
+              {pendingSync.stats.updated}件を更新、今の方が新しい{pendingSync.stats.kept}
+              件はそのまま。取り込み後は判定{pendingSync.stats.totalRows}件になります。
+            </p>
+            <div className="mt-2 flex gap-2">
+              <button
+                type="button"
+                disabled={importing}
+                onClick={applySync}
+                className="flex-1 rounded-full bg-[var(--accent)] py-2.5 font-bold text-[var(--on-accent)] disabled:opacity-50"
+              >
+                取り込む
+              </button>
+              <button
+                type="button"
+                onClick={() => setPendingSync(null)}
+                className="flex-1 rounded-full border border-[var(--border)] bg-[var(--surface)] py-2.5 font-bold"
+              >
+                やめる
+              </button>
+            </div>
+          </div>
+        )}
+      </section>
 
       <section aria-label="判定補助の優しさ" className="rounded-3xl bg-[var(--surface)] p-4">
         <h2 className="font-round text-lg font-bold">判定補助の優しさ</h2>
@@ -3943,6 +4256,19 @@ export function App() {
   const [tab, setTab] = useState<Tab>("home");
   // 子どもモード（ホーム＋ぬりえ）／保護者モード（全タブ）。起動時は毎回子どもモードから
   const [mode, setMode] = useState<"child" | "parent">("child");
+  const [initialSyncCode, setInitialSyncCode] = useState<string | null>(null);
+  useEffect(() => {
+    const m = location.hash.match(/[#?&]sync=([^&]+)/);
+    if (m) {
+      try {
+        setInitialSyncCode(decodeURIComponent(m[1]));
+      } catch {
+        setInitialSyncCode(m[1]);
+      }
+      setMode("parent");
+      setTab("settings");
+    }
+  }, []);
   const [parentConfirm, setParentConfirm] = useState<null | "sheet">(null);
   const [showParentConfirm, setShowParentConfirm] = useState(false);
   const [coloringGrade, setColoringGrade] = useState<1 | 2>(1);
@@ -4371,6 +4697,11 @@ export function App() {
             importing={importData.isPending}
             onReset={() => resetAll.mutate()}
             resetting={resetAll.isPending}
+            initialSyncCode={initialSyncCode}
+            onSyncConsumed={() => {
+              setInitialSyncCode(null);
+              history.replaceState(null, "", location.pathname + location.search);
+            }}
           />
         )}
       </main>
