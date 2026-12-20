@@ -9,9 +9,9 @@
 | とびだせ しんじゅのうみ | β1.9 | games/pearl-sea-sim/ |
 | はためけ！世界のこっき | β1.13 | games/hatameke-kokki/ |
 | でんき設計ラボ | β1.0 | simulator/ |
-| かんじチェック | β1.5 | kanji-check/ |
-| ひらがなチェック | β1.5 | hiragana-check/ |
-| カタカナチェック | β1.0 | katakana-check/ |
+| かんじチェック | β1.6 | kanji-check/ |
+| ひらがなチェック | β1.6 | hiragana-check/ |
+| カタカナチェック | β1.1 | katakana-check/ |
 | はばたけ！しゅうきゅーぶ | β1.2 | games/habatake-shukyubu/ |
 | あつまれ！クラフトの森 | β0.1.29 | games/craft/preview/29/ |
 | つめろ！わくわく将棋 | β1.0 | games/tsumero-shogi/ |

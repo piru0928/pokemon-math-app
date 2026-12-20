@@ -2209,6 +2209,11 @@ function RetestTab({
   const [revealStrokes, setRevealStrokes] = useState<string | null>(null);
   const revealAtRef = useRef(0);
   const [kidGateMsg, setKidGateMsg] = useState("");
+  // 子どもモードでは、答えを見たあと正しくなぞる練習が終わるまでB/Cを選べない。
+  // なぞりは「けす」で真っ白にしてから書き直した分だけ数える
+  // （答えを見る前に◎で書けていた場合は、そのままB/Cも選べる）。
+  const [practiceFresh, setPracticeFresh] = useState(false);
+  const [practiceDone, setPracticeDone] = useState(false);
   const [reviewExpanded, setReviewExpanded] = useState(false);
   const [randomSession, setRandomSession] = useState<RandomDiagnosisStart | null>(
     null,
@@ -2277,6 +2282,8 @@ function RetestTab({
     setAutoMark(null);
     setRevealStrokes(null);
     setKidGateMsg("");
+    setPracticeFresh(false);
+    setPracticeDone(false);
   };
 
   const startRandom = (exclude: Set<string> = new Set()) => {
@@ -2293,6 +2300,8 @@ function RetestTab({
     setAutoMark(null);
     setRevealStrokes(null);
     setKidGateMsg("");
+    setPracticeFresh(false);
+    setPracticeDone(false);
   };
 
   useEffect(() => {
@@ -2366,6 +2375,59 @@ function RetestTab({
       ? (feedback?.mark ?? autoMark)
       : autoMark;
 
+  // 答え表示後に「けす」で真っ白にしたら、そこからなぞり練習として数える
+  useEffect(() => {
+    if (phase === "revealed" && childStrokes.length === 0) {
+      setPracticeFresh(true);
+    }
+  }, [phase, childStrokes.length]);
+  // なぞり練習の完了: 真っ白から全画書いて、判定補助が◎か△
+  // （画数の過不足があるときはまだ終わりにしない）。一度終わったら保持する。
+  useEffect(() => {
+    if (!kidMode || phase !== "revealed" || practiceDone) return;
+    if (totalStrokes === 0) {
+      setPracticeDone(true);
+      setKidGateMsg("");
+      return;
+    }
+    if (
+      practiceFresh &&
+      !isDrawing &&
+      childStrokes.length >= totalStrokes &&
+      feedback &&
+      feedback.mark !== "×" &&
+      !feedback.advices.some((a) => a.startsWith("線が"))
+    ) {
+      setPracticeDone(true);
+      setKidGateMsg("");
+    }
+  }, [
+    kidMode,
+    phase,
+    practiceDone,
+    practiceFresh,
+    isDrawing,
+    childStrokes.length,
+    totalStrokes,
+    feedback,
+  ]);
+  // B/Cのロック（子どもモードのみ。保護者モードはいつでも入力できる）
+  const kidBcLocked =
+    kidMode && phase === "revealed" && effectiveMark !== "◎" && !practiceDone;
+  const practiceGuide = !kidMode
+    ? ""
+    : effectiveMark === "◎"
+      ? ""
+      : practiceDone
+        ? "なぞれたね！ BかCを えらぼう"
+        : !practiceFresh
+          ? "✏️ まず「けす」で なぞってね"
+          : childStrokes.length < totalStrokes
+            ? `✏️ なぞってね（あと${totalStrokes - childStrokes.length}画）`
+            : feedback?.mark === "×"
+              ? "もういちど なぞってみよう"
+              : "ちょっと まってね…";
+
   // 出題中は下タブを隠して1画面固定にする（App側でレイアウトを切り替える）
   const sessionActive = questions !== null && !finished;
   useEffect(() => {
@@ -2383,6 +2445,8 @@ function RetestTab({
     setAutoMark(null);
     setRevealStrokes(null);
     setKidGateMsg("");
+    setPracticeFresh(false);
+    setPracticeDone(false);
   };
   const record = (result: Result) => {
     if (!current) return;
@@ -2400,7 +2464,7 @@ function RetestTab({
           wasA,
         },
       ]);
-      if (result === "bad") setPhase("trace");
+      if (result === "bad" && !(kidMode && practiceDone)) setPhase("trace");
       else advance();
     });
   };
@@ -2421,7 +2485,7 @@ function RetestTab({
           wasA,
         },
       ]);
-      if (grade === "C") setPhase("trace");
+      if (grade === "C" && !(kidMode && practiceDone)) setPhase("trace");
       else advance();
     });
   };
@@ -2430,7 +2494,15 @@ function RetestTab({
   // 答えを見る前の判定補助◎、または保護者モードの判定入力でだけ「できた」になる。
   const tryKidGood = (fn: () => void) => {
     if (kidMode && effectiveMark !== "◎") {
-      setKidGateMsg("◎が ついたときだけ「書けた！」に なるよ。おうちの人に 見てもらったら、おうちの人が 入力してくれるよ。BかCを えらぼう。");
+      setKidGateMsg("◎が ついたときだけ「書けた！」に なるよ。おうちの人に 見てもらったら、おうちの人が 入力してくれるよ。まず なぞる れんしゅうを しよう。");
+      return;
+    }
+    fn();
+  };
+  // B/Cは、なぞる練習が終わるまで選べない（ボタンも無効化する）
+  const tryKidBc = (fn: () => void) => {
+    if (kidBcLocked) {
+      setKidGateMsg("まず なぞる れんしゅうを してね。なぞれたら BかCが えらべるよ。");
       return;
     }
     fn();
@@ -2755,7 +2827,7 @@ function RetestTab({
               ) : (
                 <div className="session-feedback flex items-center justify-center rounded-2xl border-2 border-dashed border-[var(--border)] px-3 text-center text-sm text-[var(--dim)]">
                   {kidMode
-                    ? "書けたら こたえを 見よう。◎が ついたら「書けた！」に なるよ"
+                    ? "書けたら こたえを 見よう。◎なら「書けた！」、ちがったら なぞってから B・Cだよ"
                     : "書けたら答えを見よう。判定補助と書き順がここに出ます"}
                 </div>
               )}
@@ -2766,6 +2838,8 @@ function RetestTab({
                   setRevealStrokes(JSON.stringify(childStrokes));
                   revealAtRef.current = Date.now();
                   setKidGateMsg("");
+                  setPracticeFresh(childStrokes.length === 0);
+                  setPracticeDone(false);
                   setPhase("revealed");
                   setFeedbackReady(true);
                 }}
@@ -2824,6 +2898,9 @@ function RetestTab({
                       }}
                       aria-live="polite"
                     >
+                      {practiceGuide && (
+                        <p className="font-round" role="status">{practiceGuide}</p>
+                      )}
                       <span className="font-round text-sm">
                         {feedback.mark} {feedback.headline}
                       </span>
@@ -2841,6 +2918,9 @@ function RetestTab({
                     </div>
                   ) : (
                     <div className="min-h-0 flex-1 overflow-y-auto rounded-2xl border-2 border-dashed border-[var(--border)] px-2.5 py-1.5 text-[13px] leading-[18px] font-bold">
+                      {practiceGuide && (
+                        <p className="font-round" role="status">{practiceGuide}</p>
+                      )}
                       {kidGateMsg && <p className="font-round">{kidGateMsg}</p>}
                     </div>
                   )}
@@ -2877,12 +2957,14 @@ function RetestTab({
                 </button>
                 <button
                   type="button"
-                  disabled={recording}
+                  disabled={recording || kidBcLocked}
                   onClick={() =>
-                    randomSession ? recordDiagnosis("B") : record("shaky")
+                    tryKidBc(() =>
+                      randomSession ? recordDiagnosis("B") : record("shaky"),
+                    )
                   }
                   className="rounded-2xl px-0.5 text-[15px] leading-tight font-bold text-white disabled:opacity-50"
-                  style={{ backgroundColor: "var(--grade-b)" }}
+                  style={{ backgroundColor: kidBcLocked ? "var(--grade-none)" : "var(--grade-b)" }}
                 >
                   {randomSession
                     ? "B あやしい"
@@ -2892,12 +2974,14 @@ function RetestTab({
                 </button>
                 <button
                   type="button"
-                  disabled={recording}
+                  disabled={recording || kidBcLocked}
                   onClick={() =>
-                    randomSession ? recordDiagnosis("C") : record("bad")
+                    tryKidBc(() =>
+                      randomSession ? recordDiagnosis("C") : record("bad"),
+                    )
                   }
                   className="rounded-2xl px-0.5 text-[15px] leading-tight font-bold text-white disabled:opacity-50"
-                  style={{ backgroundColor: "var(--grade-c)" }}
+                  style={{ backgroundColor: kidBcLocked ? "var(--grade-none)" : "var(--grade-c)" }}
                 >
                   {randomSession
                     ? "C 思い出せない"
@@ -4349,7 +4433,7 @@ function SettingsTab({
         <h2 className="font-round text-xl font-bold">使い方</h2>
         <ol className="mt-2 list-decimal space-y-2 pl-5">
           <li>
-            <b>子どもモードと保護者モード</b>：アプリを開くと子どもモード（ホームとぬりえだけ）から始まります。ホームの大きな「きょうの れんしゅう」ボタンで、その日にやる分（期限が来たB/C＋A・復習まだ、最大12字）が自動で出ます。保護者モードのタブは「チェック／まなぶ／印刷／設定」の4つで、画面右上の「おうちの人」ボタン（かけ算チェックあり）から入ります。子どもモードの「書けた！」は、答えを見る前に判定補助で◎が付いたときだけ記録され、保護者モードの判定入力はいつでも記録できます。日ごとの学習量は設定タブの学習グラフで見られます。保護者モードからも右上のボタンで子どもモードに戻れます。
+            <b>子どもモードと保護者モード</b>：アプリを開くと子どもモード（ホームとぬりえだけ）から始まります。ホームの大きな「きょうの れんしゅう」ボタンで、その日にやる分（期限が来たB/C＋A・復習まだ、最大12字）が自動で出ます。保護者モードのタブは「チェック／まなぶ／印刷／設定」の4つで、画面右上の「おうちの人」ボタン（かけ算チェックあり）から入ります。子どもモードの「書けた！」は、答えを見る前に判定補助で◎が付いたときだけ記録されます。B/Cは、答えを見たあと「けす」で消して正しくなぞる練習（判定補助◎か△）が終わるまで選べません。保護者モードの判定入力はいつでも記録できます。日ごとの学習量は設定タブの学習グラフで見られます。保護者モードからも右上のボタンで子どもモードに戻れます。
           </li>
           <li>
             <b>シートを切り替える</b>：カタカナは①ア行・カ行・サ行（15字）②タ行・ナ行・ハ行（15字）③マ行・ヤ行・ラ行・ワ行（16字）④濁音・半濁音（25字）の4シートに分かれています。子どもホーム・チェック・まなぶ・印刷（再テスト）の各画面上部でシートを切り替えられます。進み具合は設定タブに出ます。<br /><b>診断を記録する</b>：子どもホーム・チェックタブ・印刷タブの「🎲 ランダム診断」で、未診断の字からランダムに10問出ます。答えを見てA（すぐ書ける）/B（あやしい）/C（思い出せない）を押すと、そのまま判定に反映されます。未診断がなくなると、B/Cの字からランダムに出ます。チェックタブの「診断シート」で、シートごとの結果をまとめて入力することもできます。

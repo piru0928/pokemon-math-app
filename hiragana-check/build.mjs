@@ -42,7 +42,7 @@ ${css ? `    <link rel="stylesheet" href="./assets/${css}" />` : ""}
     <style>@media print{#ver-badge{display:none}}</style><div id="root"></div>
     <noscript>このアプリを使うにはJavaScriptを有効にしてください。</noscript>
     <script src="./assets/${js}" type="module"></script>
-    <div id="ver-badge" style="position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:9999;font-size:11px;line-height:1.3;background:rgba(255,255,255,.94);border-radius:999px;padding:4px 10px;color:#444;box-shadow:0 1px 4px rgba(0,0,0,.18);max-width:170px"><details><summary style="cursor:pointer;font-weight:700;white-space:nowrap;line-height:1.3;min-height:0">β1.5 · 12/20 更新</summary><p style="margin:4px 0 2px;max-width:150px;line-height:1.5">画面の下が見切れる不具合を直しました。出題画面はスクロールなしで1画面に収まり、「こたえを見る」や判定ボタンが常に見えます。正しい字を見ずに書けて判定補助◎だったときは「書けた！」を押せるようになりました。</p></details></div>
+    <div id="ver-badge" style="position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:9999;font-size:11px;line-height:1.3;background:rgba(255,255,255,.94);border-radius:999px;padding:4px 10px;color:#444;box-shadow:0 1px 4px rgba(0,0,0,.18);max-width:170px"><details><summary style="cursor:pointer;font-weight:700;white-space:nowrap;line-height:1.3;min-height:0">β1.6 · 12/20 更新</summary><p style="margin:4px 0 2px;max-width:150px;line-height:1.5">子どもモードでは、答えを見たあと正しくなぞる練習が終わるまでB/Cを選べなくしました。「けす」で消してなぞり直し、判定補助◎か△になったら選べます。</p></details></div>
   </body>
 </html>
 `;
