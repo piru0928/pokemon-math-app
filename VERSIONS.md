@@ -12,7 +12,7 @@
 | かんじチェック | β1.6 | kanji-check/ |
 | ひらがなチェック | β1.6 | hiragana-check/ |
 | カタカナチェック | β1.2 | katakana-check/ |
-| はばたけ！しゅうきゅーぶ | β2.0 | games/habatake-shukyubu/ |
+| はばたけ！しゅうきゅーぶ | β2.1 | games/habatake-shukyubu/ |
 | あつまれ！クラフトの森 | β0.1.29 | games/craft/preview/29/ |
 | つめろ！わくわく将棋 | β1.0 | games/tsumero-shogi/ |
 | サイト全体 | Ver 2.5.1 | index.html |
