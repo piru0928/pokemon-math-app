@@ -29,7 +29,7 @@ function audio(){
   if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();
     seGain=AC.createGain();seGain.gain.value=.5;seGain.connect(AC.destination);
     // 再開できたらBGMの予約を現在時刻に合わせ直す
-    AC.onstatechange=()=>{if(AC.state==='running')ensureBgm();};}
+    AC.onstatechange=()=>{if(AC.state==='running')ensureBgm();updateSoundHint();};}
   // iOSでは 'suspended' だけでなく 'interrupted' になることがある
   if(AC.state!=='running')resumeAudio();
   return AC;
@@ -43,6 +43,12 @@ function unlockAudio(){
   try{const b=AC.createBuffer(1,1,AC.sampleRate),s=AC.createBufferSource();
     s.buffer=b;s.connect(AC.destination);s.start(0);}catch{}
 }
+/* 自動再生がブラウザに止められた時だけ、タイトルに小さな案内を出す。
+   最初のタップ（どこでも）で resumeAudio() が走り、BGMが始まる。 */
+function updateSoundHint(){
+  const el=$('soundHint');if(!el)return;
+  el.hidden=!(screen==='title'&&settings.bgm&&(!AC||AC.state!=='running'));
+}
 function ensureBgm(){
   if(!settings.bgm||bgmMode==='none')return;
   if(!bgmTimer){const m=bgmMode;bgmMode='none';setBgm(m);}
@@ -50,12 +56,14 @@ function ensureBgm(){
 }
 function resumeAudio(){
   if(!AC)return Promise.resolve(false);
-  if(AC.state==='running'){ensureBgm();return Promise.resolve(true);}
-  if(audioResumePromise)return audioResumePromise;
+  if(AC.state==='running'){ensureBgm();updateSoundHint();return Promise.resolve(true);}
+  // 自動再生制限で止められた resume() は未完了のまま残ることがある。
+  // その約束を再利用すると最初のタップでも再試行されなくなるため、毎回呼ぶ。
   audioResumePromise=(async()=>{
     try{await AC.resume();}catch{}
     unlockAudio();
     if(AC.state==='running')ensureBgm();
+    updateSoundHint();
     return AC.state==='running';
   })().finally(()=>{audioResumePromise=null;});
   return audioResumePromise;
@@ -227,6 +235,7 @@ function show(name){
 function refreshTitle(){
   $('continueBtn').hidden=!(save.cleared.length||save.notes.length||save.points>0);
   $('soundBtn').textContent=settings.bgm||settings.se?'🔊':'🔇';
+  updateSoundHint();
 }
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{SE.click();show(b.dataset.back)});
 $('soundBtn').onclick=()=>{audio();SE.click();show('settings');refreshSettings()};
@@ -1629,8 +1638,12 @@ function frame(now){
 }
 requestAnimationFrame(frame);
 refreshTitle();
+setBgm('title'); // 開いた時からタイトルBGMを試みる（自動再生制限時は最初のタップで開始）
+updateSoundHint();
 document.addEventListener('pointerdown',()=>{audio();
-  if(settings.bgm&&bgmMode!=='none'&&!bgmTimer){const m=bgmMode;bgmMode='none';setBgm(m)}
+  if(settings.bgm&&screen==='title'&&bgmMode==='none')setBgm('title');
+  else if(settings.bgm&&bgmMode!=='none'&&!bgmTimer){const m=bgmMode;bgmMode='none';setBgm(m)}
+  updateSoundHint();
 },{once:false});
 
 /* ---------- QR協力プレイ ---------- */
@@ -1971,4 +1984,5 @@ window.__skunk={
   suspendAudio:()=>AC?AC.suspend():Promise.resolve(),
   resumeAudio:()=>resumeAudio(),
   get bgmMode(){return bgmMode},get bgmPlaying(){return !!bgmTimer},
+  get soundHintVisible(){const el=$('soundHint');return !!el&&!el.hidden},
 };

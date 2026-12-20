@@ -212,3 +212,10 @@
 - 原因：Web AudioのAudioContextがバックグラウンド／割り込みで `suspended`（iOSでは `interrupted`）になり、復帰時に再開していなかった。BGMスケジューラも止まったまま予約を積む状態だった。
 - 修正：`resumeAudio()` を追加し、`visibilitychange`（表示復帰）／`pageshow`／`focus` と、復帰後の最初のタップ・キー入力でAudioContextを再開する。`suspended` と `interrupted` の両方に対応し、iOS向けに無音バッファで音声セッションを起こす。BGMタイマーが止まっていれば再開し、予約時刻を現在時刻に再整列して追いつき再生を防ぐ。音量設定（`skunkpoo_settings_v1`・seGain）は維持。セーブ互換・QR協力維持。
 - 検証：Playwright 390×844／390×660で、AudioContextをsuspend→visibilitychange発火→running復帰とBGMタイマー継続を確認。実機iOSの割り込み復帰は未確認。
+
+## 2026-12-20 β1.3.2（タイトルBGM開始修正）
+
+- ユーザー指摘：音声復帰は治ったが、タイトル画面を開いた時にBGMが流れず、音量設定を開いて戻ると流れる。はじめから流してほしい。
+- 原因：初期表示では `refreshTitle()` だけで `setBgm('title')` を呼んでおらず、`bgmMode` が `'none'` のままだった。音量設定から戻る時に `show('title')` 経由で初めて開始していた。最初のタップ用ハンドラも `bgmMode!=='none'` が条件で、タイトルでは何も起きなかった。
+- 修正：起動時に `setBgm('title')` で自動再生を試みる。ブラウザの自動再生制限で AudioContext が止められた場合はタイトルに「♪ タップで おとが でるよ」を表示し、どこでも最初のタップ／キー入力で即BGM開始して案内を消す。BGM OFF設定は尊重し、案内も出さない。セーブ互換・QR協力維持。
+- 検証：Playwright 390×844／390×660（自動再生制限あり）で、起動時にタイトルBGM開始を試行し案内表示、背景タップで running・BGM再生・案内消去、BGM OFFでは案内なし・無音、13項目パス、コンソールエラーなし。実機iOSの自動再生挙動は未確認。
