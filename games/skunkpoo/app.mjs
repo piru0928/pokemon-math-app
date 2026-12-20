@@ -27,9 +27,38 @@ document.addEventListener('dblclick',e=>e.preventDefault());
 let AC=null,seGain=null,bossTimer=null,bossStep=0;
 function audio(){
   if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();
-    seGain=AC.createGain();seGain.gain.value=.5;seGain.connect(AC.destination);}
-  if(AC.state==='suspended')AC.resume();
+    seGain=AC.createGain();seGain.gain.value=.5;seGain.connect(AC.destination);
+    // 再開できたらBGMの予約を現在時刻に合わせ直す
+    AC.onstatechange=()=>{if(AC.state==='running')ensureBgm();};}
+  // iOSでは 'suspended' だけでなく 'interrupted' になることがある
+  if(AC.state!=='running')resumeAudio();
   return AC;
+}
+/* バックグラウンドで止まったAudioContextを再開し、BGMを鳴らし直す。
+   音量設定（seGain・settings）はそのまま維持する。 */
+let audioResumePromise=null;
+function unlockAudio(){
+  // iOS向け：無音バッファを1回流して音声セッションを起こす
+  if(!AC||AC.state!=='running')return;
+  try{const b=AC.createBuffer(1,1,AC.sampleRate),s=AC.createBufferSource();
+    s.buffer=b;s.connect(AC.destination);s.start(0);}catch{}
+}
+function ensureBgm(){
+  if(!settings.bgm||bgmMode==='none')return;
+  if(!bgmTimer){const m=bgmMode;bgmMode='none';setBgm(m);}
+  else if(AC&&bgmNextT<AC.currentTime){bgmNextT=AC.currentTime+.06;bgmSchedule();}
+}
+function resumeAudio(){
+  if(!AC)return Promise.resolve(false);
+  if(AC.state==='running'){ensureBgm();return Promise.resolve(true);}
+  if(audioResumePromise)return audioResumePromise;
+  audioResumePromise=(async()=>{
+    try{await AC.resume();}catch{}
+    unlockAudio();
+    if(AC.state==='running')ensureBgm();
+    return AC.state==='running';
+  })().finally(()=>{audioResumePromise=null;});
+  return audioResumePromise;
 }
 function tone(f,dur=.15,type='sine',vol=.5,slide=0,delay=0){
   if(!settings.se)return;const ac=audio(),t=ac.currentTime+delay;
@@ -129,6 +158,8 @@ const BOSS_BASS=[73.42,73.42,73.42,87.31,73.42,73.42,98,92.5];
 const BOSS_LEAD=[587.33,0,554.37,587.33,0,698.46,0,587.33,523.25,0,466.16,523.25,0,440,0,0];
 function bgmSchedule(){
   if(!AC||bgmMode==='none'||!settings.bgm)return;
+  if(AC.state!=='running')return; // 止まっている間は予約を積まない（復帰時に再開）
+  if(bgmNextT<AC.currentTime-.5)bgmNextT=AC.currentTime+.06; // 復帰直後の追いつき再生を防ぐ
   const stepDur=bgmMode==='boss'?.19:bgmMode==='title'?.34:.27;
   while(bgmNextT<AC.currentTime+.35){
     const t=Math.max(bgmNextT,AC.currentTime+.02),step=bgmStep;
@@ -171,6 +202,17 @@ function setBgm(mode){
   bgmSchedule();
   bgmTimer=setInterval(bgmSchedule,110);
 }
+/* 通知・別アプリから画面に戻ったら音を復帰させる。
+   iOSでは復帰イベントだけでは再開できない場合があるため、
+   戻った後の最初のタップ／キー入力でも再開を試みる。 */
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)resumeAudio();});
+addEventListener('pageshow',()=>resumeAudio());
+addEventListener('focus',()=>resumeAudio());
+for(const ev of['pointerdown','touchend','click','keydown'])
+  document.addEventListener(ev,()=>{
+    if(AC&&AC.state!=='running')resumeAudio();
+    else if(AC)ensureBgm();
+  },{capture:true,passive:true});
 
 /* ---------- 画面遷移 ---------- */
 let screen='title';
@@ -1925,4 +1967,8 @@ window.__skunk={
   setAxis:v=>{input.dragAxis=v},
   down:()=>pressDown(),switchNext:()=>switchNext(1),
   get buddy(){return G?G.buddy:null},
+  audioState:()=>AC?AC.state:'none',
+  suspendAudio:()=>AC?AC.suspend():Promise.resolve(),
+  resumeAudio:()=>resumeAudio(),
+  get bgmMode(){return bgmMode},get bgmPlaying(){return !!bgmTimer},
 };
