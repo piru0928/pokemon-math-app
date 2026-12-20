@@ -1,14 +1,14 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>それゆけ、スカンプーのぼうけん β1.2.0</title>
+<title>それゆけ、スカンプーのぼうけん β1.3.0</title>
 <link rel="stylesheet" href="./style.css">
 <script type="module" src="./app.mjs"></script></head>
 <body>
 <canvas id="game" aria-label="スカンプーのぼうけん ゲーム画面"></canvas>
 
 <section id="title" class="screen">
-  <div class="title-top"><span class="ver-chip">β1.2.0</span>
+  <div class="title-top"><span class="ver-chip">β1.3.0</span>
     <button id="soundBtn" class="round-btn" aria-label="音の設定">🔊</button></div>
   <div class="logo" aria-label="それゆけ、スカンプーのぼうけん">
     <span class="logo-tag">それゆけ、</span>
@@ -27,8 +27,8 @@
       <button id="stageBtn" class="big-btn half ghost">ステージを えらぶ</button>
     </div>
   </div>
-  <details class="ver-notes"><summary>β1.2.0 · 12/20 更新</summary>
-    <p>タイトルで動物たちが大きく見えるように。ステージにモグラ・カエル・フクロウ、回復アイテム、バネきのこ、動く足場、風の通り道、丸太トンネルを追加。コウモリの音でも攻撃できるようになり、図鑑に達成度％と進み具合バーが付きました。</p></details>
+  <details class="ver-notes"><summary>β1.3.0 · 12/20 更新</summary>
+    <p>大きな「こうたい」ボタンと2本指タップで仲間変更がしやすく。▼ボタンで足場から降りたり急降下できます。空いている動物1匹が「なかまAI」として自動でついてきて、わざも使います。離れすぎたらワープで戻ってきます。</p></details>
   <p class="credit">BGM・SE: オリジナル（Web Audio生成）· 写真: Wikimedia Commons</p>
 </section>
 
@@ -52,7 +52,7 @@
   <div class="settings-body">
     <button id="bgmToggle" class="big-btn">BGM: ON</button>
     <button id="seToggle" class="big-btn">SE: ON</button>
-    <p class="settings-note"><ruby>操作<rt>そうさ</rt></ruby>：<ruby>画面<rt>がめん</rt></ruby>をドラッグで<ruby>移動<rt>いどう</rt></ruby>、<ruby>上<rt>うえ</rt></ruby>フリック／タップでジャンプ。<br>ボタンでも<ruby>操作<rt>そうさ</rt></ruby>できます。なかまアイコンをタップで<ruby>交代<rt>こうたい</rt></ruby>。</p>
+    <p class="settings-note"><ruby>操作<rt>そうさ</rt></ruby>：<ruby>画面<rt>がめん</rt></ruby>をドラッグで<ruby>移動<rt>いどう</rt></ruby>、<ruby>上<rt>うえ</rt></ruby>フリック／タップでジャンプ、<ruby>下<rt>した</rt></ruby>フリック／▼で<ruby>足場<rt>あしば</rt></ruby>から<ruby>降<rt>お</rt></ruby>りる。<br>「こうたい」ボタン・2<ruby>本指<rt>ほんゆび</rt></ruby>タップ・なかまアイコンで<ruby>交代<rt>こうたい</rt></ruby>。なかまAIが<ruby>自動<rt>じどう</rt></ruby>でついてきます。</p>
     <p class="settings-note">BGM・SEはWeb Audio生成のオリジナル曲です。<br>動物写真：Wikimedia Commons（各図鑑に表記）</p>
   </div>
 </section>
@@ -73,8 +73,14 @@
   <div id="coopHud" hidden></div>
   <div class="controls">
     <div class="ctl-left">
-      <button id="leftBtn" class="ctl-btn" aria-label="左へ">◀</button>
-      <button id="rightBtn" class="ctl-btn" aria-label="右へ">▶</button>
+      <div class="ctl-row">
+        <button id="leftBtn" class="ctl-btn" aria-label="左へ">◀</button>
+        <button id="rightBtn" class="ctl-btn" aria-label="右へ">▶</button>
+      </div>
+      <div class="ctl-row">
+        <button id="downBtn" class="ctl-btn down" aria-label="下へ降りる">▼</button>
+        <button id="switchBtn" class="ctl-btn switch" aria-label="なかまを交代">こうたい</button>
+      </div>
     </div>
     <div class="ctl-right">
       <button id="comboBtn" class="ctl-btn combo" hidden>ドッカン！</button>

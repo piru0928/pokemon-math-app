@@ -5,7 +5,7 @@
 | ゲーム | バージョン | 場所 |
 |---|---|---|
 | そよかぜポポ | Ver.56 | games/cloud-hoppers/archipelago/ |
-| それゆけ、スカンプーのぼうけん | β1.2.0 | games/skunkpoo/ |
+| それゆけ、スカンプーのぼうけん | β1.3.0 | games/skunkpoo/ |
 | とびだせ しんじゅのうみ | β1.9 | games/pearl-sea-sim/ |
 | はためけ！世界のこっき | β1.11 | games/hatameke-kokki/ |
 | でんき設計ラボ | β1.0 | simulator/ |

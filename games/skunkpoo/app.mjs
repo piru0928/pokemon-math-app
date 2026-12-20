@@ -295,7 +295,7 @@ function toast(msg,ms=2200){
 // 1Pは誰も担当していない動物の間だけ交代できる。
 let coop={mode:'solo',room:null,net:null,mySeat:0,myChar:null,taken:{},
   hostChar:0,started:false,lastSnap:0,lastInput:0,pendingSkill:false,pendingCombo:false,
-  jumpQueued:false,ended:false};
+  jumpQueued:false,downQueued:false,ended:false,buddyChar:null};
 const takenChars=()=>Object.values(coop.taken);
 const seatOfChar=c=>{const e=Object.entries(coop.taken).find(([,v])=>v===c);return e?+e[0]:null};
 function coopEvent(ev){if(coop.mode==='host'&&G)G.events.push(ev)}
@@ -314,12 +314,12 @@ function newGame(){
     bridge:false,bridgeAnim:0,rockBroken:false,hiddenShown:false,
     checkpoint:{x:180,y:WORLD.groundY},
     bossActive:false,bossCalm:false,boss:{x:lv.bossX,y:WORLD.groundY,vx:0,vy:0,dir:-1,calm:0,state:'idle',timer:1.6,hurtT:0,happyT:0},
-    calmCd:{},introDone:false,bossIntroDone:false,cleared:false,stepT:0,signShown:new Set(),guests:{},events:[],
+    calmCd:{},introDone:false,bossIntroDone:false,cleared:false,stepT:0,signShown:new Set(),guests:{},events:[],buddy:null,
   };
 }
 function startGame(withStory){
   if(coop.mode==='guest')return;
-  audio();G=newGame();show('play');updateHud(true);setBgm('forest');
+  audio();G=newGame();ensureBuddy();show('play');updateHud(true);setBgm('forest');
   if(coop.mode==='host'){
     coop.started=true;
     coop.net.broadcast({type:'started',hostChar:G.char,taken:coop.taken});
@@ -342,7 +342,8 @@ function leaveToTitle(){
 function makeActor(char,x,y){
   return {char,x,y,vx:0,vy:0,dir:1,onGround:true,coyote:0,jumpBuf:0,
     invuln:0,hurtT:0,happyT:0,skillT:0,skillCd:0,dashT:0,shieldT:0,stepT:0,landT:0,windT:0,
-    remote:{axis:0,jumpHeld:false}};
+    remote:{axis:0,jumpHeld:false},dropT:0,dropY:null,stand:null,isBuddy:false,
+    aiSkillCd:2,stuckT:0,warpCd:0};
 }
 function spawnGuestsAtHost(){
   if(!G)return;
@@ -352,7 +353,98 @@ function spawnGuestsAtHost(){
 }
 function actors(){
   if(!G)return[];
-  return [G,...Object.values(G.guests)];
+  return [G,...(G.buddy?[G.buddy]:[]),...Object.values(G.guests)];
+}
+/* ---------- なかまAI（2P担当の自動動物） ---------- */
+// 空いている動物のうち1匹がAIとして1Pについてくる。離れすぎたらワープで戻る。
+function freeChars(){
+  if(!G)return[];
+  const taken=takenChars();
+  return [0,1,2,3,4].filter(c=>c!==G.char&&!taken.includes(c));
+}
+function ensureBuddy(){
+  if(!G||coop.mode==='guest')return;
+  const free=freeChars();
+  if(!free.length){G.buddy=null;return}
+  if(G.buddy&&free.includes(G.buddy.char))return;
+  const char=G.order.find(c=>free.includes(c))??free[0];
+  if(!G.buddy){
+    G.buddy=makeActor(char,G.x-64,G.y);G.buddy.isBuddy=true;
+  }else{
+    G.buddy.char=char;burst(G.buddy.x,G.buddy.y-30,'#ffe45e',10,150);
+  }
+}
+function warpBuddy(reason){
+  const B=G.buddy;if(!B)return;
+  burst(B.x,B.y-30,'#aee9ff',14,200);
+  B.x=G.x-G.dir*92;B.y=G.y;B.vx=G.vx*.5;B.vy=0;B.stuckT=0;B.warpCd=1;
+  burst(B.x,B.y-30,'#ffe45e',16,220);
+  floater(B.x,B.y-96,'ワープ！','#35b6d9');SE.switch();
+}
+function buddyInput(dt){
+  const B=G.buddy;
+  B.aiSkillCd=Math.max(0,B.aiSkillCd-dt);B.warpCd=Math.max(0,B.warpCd-dt);
+  const dx=G.x-G.dir*92-B.x, dy=G.y-B.y;
+  // 離れすぎ・落ちた・詰まったらワープ（カービィの仲間方式）
+  if(B.warpCd<=0&&(Math.abs(G.x-B.x)>560||B.y>G.y+300))warpBuddy();
+  let axis=0;
+  if(Math.abs(dx)>26)axis=Math.max(-1,Math.min(1,dx/70));
+  if(B.onGround&&axis!==0&&Math.abs(B.vx)<24)B.stuckT+=dt;else B.stuckT=0;
+  if(B.stuckT>1.4&&B.warpCd<=0)warpBuddy();
+  // ジャンプ判断：1Pが跳んだ／段差・トゲ・谷・上の足場
+  let jump=false;
+  const aheadX=B.x+(axis!==0?Math.sign(axis):B.dir)*46;
+  const groundAhead=solids().some(sd=>!(sd.kind==='rock'&&sd.broken)&&
+    aheadX>sd.x-6&&aheadX<sd.x+sd.w&&sd.y>=B.y-8&&sd.y<B.y+150);
+  const thornAhead=G.level.thorns.some(t=>aheadX>t.x-10&&aheadX<t.x+t.w+10)&&B.y>WORLD.groundY-90;
+  const wallAhead=solids().some(sd=>(sd.kind==='rock'&&!sd.broken||sd.kind==='ground')&&
+    aheadX>sd.x-8&&aheadX<sd.x+sd.w+8&&B.y>sd.y+20&&B.y-46<sd.y+sd.h);
+  if(B.onGround&&axis!==0&&(!groundAhead||thornAhead||wallAhead))jump=true;
+  if(B.onGround&&dy<-84&&Math.abs(dx)<300)jump=true; // 1Pが上の足場
+  if(B.onGround&&!G.onGround&&G.vy<-200&&Math.abs(dx)<300)jump=true; // 1Pに合わせて跳ぶ
+  if(jump)B.jumpBuf=.14;
+  // 1Pが下の段にいたら、すり抜け床から降りる
+  if(B.onGround&&dy>96&&B.stand&&(B.stand.kind==='log'||B.stand.kind==='moving'))applyDown(B);
+  // コウモリは羽ばたいて高さを合わせる
+  const jumpHeld=B.char===4?(dy<-30||!B.onGround&&B.y>G.y-40):jump;
+  // 自動わざ：敵・ボスが近づいたら
+  if(B.aiSkillCd<=0&&B.skillCd<=0&&!G.cleared){
+    const foe=G.level.enemies.filter(e=>e.alive)
+      .sort((a,b)=>Math.abs(a.x-B.x)-Math.abs(b.x-B.x))[0];
+    const bossNear=G.bossActive&&!G.bossCalm&&Math.abs(G.boss.x-B.x)<360;
+    const riverNear=B.char===2&&!G.bridge&&B.x>G.level.river.x-300&&B.x<G.level.river.x+G.level.river.w+120;
+    if(riverNear){useSkill(B,true);B.aiSkillCd=3}
+    else if(bossNear||(foe&&Math.abs(foe.x-B.x)<250&&Math.abs(foe.y-(B.y-30))<190)){
+      const tx=bossNear?G.boss.x:foe.x;
+      // スカンプーは後方噴射なので敵に背を向ける
+      B.dir=B.char===0?(tx<B.x?1:-1):(tx<B.x?-1:1);
+      useSkill(B,true);B.aiSkillCd=2.6;
+    }
+  }
+  return {axis,jumpHeld};
+}
+function applyDown(A){
+  if(!G||G.cleared)return;
+  if(A.onGround&&A.stand&&(A.stand.kind==='log'||A.stand.kind==='moving'||A.stand.kind==='bridge')){
+    A.dropT=.32;A.dropY=A.stand.y;A.onGround=false;A.y+=4;A.vy=60;
+    if(A===G)SE.step();
+  }else if(!A.onGround){
+    A.vy=Math.max(A.vy,940); // 急降下
+  }else{
+    A.landT=.25; // しゃがむ
+  }
+}
+function pressDown(){
+  if(coop.mode==='guest'){coop.downQueued=true;return}
+  if(G)applyDown(G);
+}
+function switchNext(dir=1){
+  if(!G||screen!=='play')return;
+  if(coop.mode==='guest'){toast('自分の動物を操作中だよ',1300);return}
+  const free=freeChars();
+  if(!free.length){toast('交代できる動物がいないよ',1500);return}
+  const order=G.order.filter(c=>free.includes(c));
+  switchChar(dir>0?order[0]:order[order.length-1]);
 }
 
 /* なかまアイコン */
@@ -365,7 +457,17 @@ function switchChar(i){
   if(coop.mode==='guest'){toast('自分の動物を操作中だよ',1300);return}
   const seat=seatOfChar(i);
   if(seat){toast(`${animals[i][0]}は ${seat+1}Pが担当中！`,1600);SE.click();return}
+  const prev=G.char;
+  if(G.buddy&&G.buddy.char===i){
+    // なかまAIと場所ごと入れ替わる（動物はその場に残る）
+    const B=G.buddy;
+    [G.x,B.x]=[B.x,G.x];[G.y,B.y]=[B.y,G.y];
+    [G.vx,B.vx]=[B.vx,G.vx];[G.vy,B.vy]=[B.vy,G.vy];
+    [G.dir,B.dir]=[B.dir,G.dir];G.trail=[];
+    B.char=prev;B.stuckT=0;
+  }
   G.char=i;G.order=[i,...G.order.filter(c=>c!==i)];
+  ensureBuddy();
   SE.switch();burst(G.x,G.y-30,'#ffe45e',10,140);
   toast(`${animals[i][0]}！ ${animals[i][4]}`,1400);updateHud(true);
   if(coop.mode==='host')coop.net.broadcast({type:'lobby',hostChar:G.char,taken:coop.taken,started:coop.started});
@@ -381,7 +483,7 @@ function updateHud(force){
     const isHostChar=coop.mode==='guest'&&i===coop.hostChar;
     el.classList.toggle('taken',!!seat||isHostChar);
     const badge=el.querySelector('.badge');
-    if(badge)badge.textContent=seat?`${seat+1}P`:isHostChar?'1P':'';
+    if(badge)badge.textContent=seat?`${seat+1}P`:isHostChar?'1P':(G.buddy&&G.buddy.char===i)||coop.buddyChar===i?'AI':'';
   });
   $('skillBtn').textContent='わざ！';
   const cf=$('comboFill');if(cf){cf.style.width=G.combo+'%';
@@ -406,11 +508,13 @@ function updateHud(force){
 
 /* ---------- 入力 ---------- */
 const input={axis:0,left:false,right:false,jumpHeld:false,dragAxis:0};
-let pointer=null;
+let pointer=null;const activePointers=new Set();
 canvas.addEventListener('pointerdown',e=>{
   audio();
   if(screen!=='play')return;
-  pointer={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),moved:false,jumped:false};
+  activePointers.add(e.pointerId);
+  if(activePointers.size===2){switchNext(1);pointer=null;input.dragAxis=0;return}
+  pointer={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),moved:false,jumped:false,down:false};
   canvas.setPointerCapture(e.pointerId);
 });
 canvas.addEventListener('pointermove',e=>{
@@ -419,8 +523,10 @@ canvas.addEventListener('pointermove',e=>{
   if(Math.abs(dx)>14||Math.abs(dy)>14)pointer.moved=true;
   input.dragAxis=Math.max(-1,Math.min(1,dx/55));
   if(dy<-42&&!pointer.jumped){pointer.jumped=true;pressJump()}
+  if(dy>52&&!pointer.down){pointer.down=true;pressDown()}
 });
 function pointerEnd(e){
+  activePointers.delete(e.pointerId);
   if(!pointer||e.pointerId!==pointer.id)return;
   const dt=performance.now()-pointer.t;
   if(screen==='play'&&!pointer.moved&&dt<280&&!pointer.jumped)pressJump();
@@ -435,6 +541,8 @@ function bindHold(el,on,off){
 bindHold($('leftBtn'),()=>input.left=true,()=>input.left=false);
 bindHold($('rightBtn'),()=>input.right=true,()=>input.right=false);
 bindHold($('jumpBtn'),()=>pressJump(),()=>{input.jumpHeld=false});
+$('downBtn').addEventListener('pointerdown',e=>{e.preventDefault();audio();pressDown()});
+$('switchBtn').addEventListener('pointerdown',e=>{e.preventDefault();audio();switchNext(1)});
 $('skillBtn').addEventListener('pointerdown',e=>{e.preventDefault();audio();useSkill()});
 $('comboBtn').addEventListener('pointerdown',e=>{e.preventDefault();audio();useCombo()});
 const keys={};
@@ -442,6 +550,8 @@ addEventListener('keydown',e=>{
   if(e.repeat)return;keys[e.code]=true;audio();
   if(screen!=='play')return;
   if(e.code==='Space'||e.code==='ArrowUp')pressJump();
+  if(e.code==='ArrowDown'||e.code==='KeyS')pressDown();
+  if(e.code==='Tab'){e.preventDefault();switchNext(e.shiftKey?-1:1)}
   if(e.code==='KeyX')useSkill();
   if(e.code==='KeyC')switchChar(G.order[1]);
   if(e.code==='KeyV')useCombo();
@@ -465,14 +575,14 @@ function heartsFx(x,y,n=6){for(let i=0;i<n;i++)
   G.floaters.push({x:x+(Math.random()-.5)*60,y:y-Math.random()*30,text:'💗',color:'#fff',life:1.2,small:true});}
 
 /* ---------- わざ ---------- */
-function useSkill(A=G){
+function useSkill(A=G,quiet=false){
   if(!G||screen!=='play'||!$('dialog').hidden||A.skillCd>0||G.cleared)return;
   if(coop.mode==='guest'){coop.pendingSkill=true;return}
   const lv=save.levels[A.char];
   A.skillT=.55;A.skillCd=.55;
   const bx=A.x+A.dir*34,by=A.y-34;
   if(A.char===0){ // くさくさスモーク：お尻（尻尾の付け根）から後方へ噴射
-    SE.smoke();toast('くさくさスモーク！',1100);
+    SE.smoke();if(!quiet)toast('くさくさスモーク！',1100);
     const rx=A.x-A.dir*30,ry=A.y-26;
     G.projectiles.push({kind:'smoke',x:rx,y:ry,vx:-A.dir*340,vy:-24,life:1.1,r:26+lv*6});
     for(let i=0;i<18;i++)G.particles.push({x:rx,y:ry,
@@ -481,7 +591,7 @@ function useSkill(A=G){
     // 「くさ〜い！」は煙幕が当たった時だけ（敵・ボス側で表示）
   }else if(A.char===1){ // まんまるシールド
     SE.shield();A.shieldT=1.6+lv*.4;A.invuln=Math.max(A.invuln,A.shieldT);
-    toast('トゲトゲまんまるシールド！',1100);burst(A.x,A.y-30,'#e8dcc8',12,160);
+    if(!quiet)toast('トゲトゲまんまるシールド！',1100);burst(A.x,A.y-30,'#e8dcc8',12,160);
   }else if(A.char===2){ // ダムビルド / 水しぶき
     const r=G.level.river;
     if(!G.bridge&&A.x>r.x-260&&A.x<r.x+r.w+160){
@@ -490,15 +600,15 @@ function useSkill(A=G){
       for(let i=0;i<8;i++)setTimeout(()=>{if(G)dust(r.x+40+i*48,556,4)},i*110);
       G.combo=Math.min(100,G.combo+15);
     }else{
-      SE.splash();toast('じゃぶじゃぶダムビルド！',1100);
+      SE.splash();if(!quiet)toast('じゃぶじゃぶダムビルド！',1100);
       G.projectiles.push({kind:'splash',x:bx,y:by,vx:A.dir*400,vy:-260,life:1,r:18+lv*4,grav:900});
       burst(bx,by,'#7fd4ff',14,220);
     }
   }else if(A.char===3){ // 甲羅アタック
     SE.spin();A.dashT=.62;A.vx=A.dir*(520+lv*60);A.invuln=Math.max(A.invuln,.7);
-    toast('ぐるぐる甲羅アタック！',1100);dust(A.x,A.y,10);
+    if(!quiet)toast('ぐるぐる甲羅アタック！',1100);dust(A.x,A.y,10);
   }else{ // エコーソナー：音の波で攻撃＋かくれメモ発見
-    SE.sonar();toast('ピピッとエコーソナー！<ruby>音<rt>おと</rt></ruby>で<ruby>攻撃<rt>こうげき</rt></ruby>！',1300);
+    SE.sonar();if(!quiet)toast('ピピッとエコーソナー！<ruby>音<rt>おと</rt></ruby>で<ruby>攻撃<rt>こうげき</rt></ruby>！',1300);
     G.projectiles.push({kind:'sonar',x:A.x+A.dir*16,y:A.y-40,vx:A.dir*(230+lv*40),vy:0,life:.95,r:18,maxR:170+lv*45,dir:A.dir});
     for(let i=0;i<10;i++)G.particles.push({x:A.x+A.dir*24,y:A.y-40+(Math.random()-.5)*36,
       vx:A.dir*(220+Math.random()*220),vy:(Math.random()-.5)*90,
@@ -542,6 +652,8 @@ function addCalm(amount,method){
 }
 function hurt(A,fromX){
   if(A.invuln>0||A.shieldT>0||G.cleared)return;
+  if(A.isBuddy){A.invuln=1.3;A.hurtT=.6;A.vx=(A.x<fromX?-1:1)*300;A.vy=-420;
+    burst(A.x,A.y-34,'#ffd28a',10,200);return}
   G.hearts--;A.invuln=1.3;A.hurtT=.6;A.vx=(A.x<fromX?-1:1)*300;A.vy=-380;G.shake=.35;
   SE.hurt();coopEvent({kind:'se',name:'hurt'});
   burst(A.x,A.y-34,'#ff8a8a',12,220);updateHud();
@@ -588,17 +700,19 @@ function stepActor(A,inp,dt){
       G.particles.push({x:A.x-90,y:A.y-30-Math.random()*70,vx:420,vy:-14,
         life:.55,max:.55,color:'rgba(255,255,255,.85)',size:4});}
   }
+  A.dropT=Math.max(0,(A.dropT||0)-dt);
   const prevY=A.y,prevX=A.x;
   A.x+=A.vx*dt;A.y+=A.vy*dt;
   A.x=Math.max(40,Math.min(WORLD.w-40,A.x));
   if(G.bossActive&&!G.bossCalm)A.x=Math.max(G.level.arenaX+30,Math.min(G.level.goalX-80,A.x));
-  const wasGround=A.onGround;A.onGround=false;
+  const wasGround=A.onGround;A.onGround=false;A.stand=null;
   for(const sd of solids()){
     if(sd.kind==='rock'&&sd.broken)continue;
+    if(A.dropT>0&&sd.y===A.dropY&&(sd.kind==='log'||sd.kind==='moving'||sd.kind==='bridge'))continue;
     if(!(A.x+17>sd.x&&A.x-17<sd.x+sd.w))continue;
     if(A.vy>=0&&prevY<=sd.y+14&&A.y>=sd.y){
       if(!wasGround&&A.vy>520){dust(A.x,sd.y,9);G.shake=Math.max(G.shake,.12);A.landT=.22}
-      A.y=sd.y;A.vy=0;A.onGround=true;
+      A.y=sd.y;A.vy=0;A.onGround=true;A.stand=sd;
     }else if(sd.kind==='rock'||sd.kind==='ground'){
       if(A.y>sd.y+16&&A.y-46<sd.y+sd.h){
         if(sd.kind==='rock'&&A.char===3&&A.dashT>0){breakRock(sd)}
@@ -610,12 +724,13 @@ function stepActor(A,inp,dt){
   const river=G.level.river;
   const inRiver=A.x>river.x&&A.x<river.x+river.w&&!G.bridge;
   if(A.y>(inRiver?river.y+26:WORLD.h+40)){
+    if(A.isBuddy){warpBuddy();return}
     SE.splash();G.hearts--;updateHud();
     toast(inRiver?'<ruby>川<rt>かわ</rt></ruby>に<ruby>落<rt>お</rt></ruby>ちちゃった！ビーバーで<ruby>橋<rt>はし</rt></ruby>をかけよう':'<ruby>落<rt>お</rt></ruby>ちちゃった！',2000);
     if(G.hearts<=0)G.hearts=5;
     respawn(A);return;
   }
-  const thornImmune=[1,3,4].includes(A.char)||A.dashT>0||A.shieldT>0;
+  const thornImmune=A.isBuddy||[1,3,4].includes(A.char)||A.dashT>0||A.shieldT>0;
   if(A.onGround&&!thornImmune&&G.level.thorns.some(t=>A.x>t.x&&A.x<t.x+t.w))hurt(A,A.x+A.dir*40);
   if(A.onGround&&Math.abs(A.vx)>150){
     A.stepT-=dt;
@@ -644,6 +759,7 @@ function update(dt){
   updateMovers(dt,true);
   const axis=(input.right||keys.ArrowRight?1:0)-(input.left||keys.ArrowLeft?1:0)+input.dragAxis;
   stepActor(G,{axis,jumpHeld:input.jumpHeld},dt);
+  if(G.buddy)stepActor(G.buddy,buddyInput(dt),dt);
   for(const A of Object.values(G.guests))stepActor(A,A.remote,dt);
   G.shake=Math.max(0,G.shake-dt);
   if(G.bridge)G.bridgeAnim=Math.min(1,G.bridgeAnim+dt*1.4);
@@ -683,7 +799,7 @@ function update(dt){
   }
   for(const n of G.level.notes){
     if(n.got||(n.hidden&&!n.shown))continue;
-    const finder=actors().find(A=>Math.abs(n.x-A.x)<40&&Math.abs(n.y-(A.y-34))<64);
+    const finder=actors().find(A=>!A.isBuddy&&Math.abs(n.x-A.x)<40&&Math.abs(n.y-(A.y-34))<64);
     if(finder){
       n.got=true;SE.note();burst(n.x,n.y,'#ffe45e',22,260);
       if(!save.notes.includes(n.id)){save.notes.push(n.id);save.points+=1;persist(save)}
@@ -1308,7 +1424,8 @@ function drawGame(t){
     if(G.bossCalm)sign(bx,by-150,'ありがとう！');
   }
   // 仲間（後ろから。担当中の動物は実体で描くので除く）
-  const followers=G.order.slice(1).filter(c=>!G.guests[c]);
+  const followers=coop.mode==='guest'?[]:
+    G.order.slice(1).filter(c=>!G.guests[c]&&(!G.buddy||G.buddy.char!==c));
   [...followers].reverse().forEach((type,ri)=>{
     const i=followers.length-ri;
     const p=G.trail[Math.min(G.trail.length-1,i*15)]||{x:G.x-i*44,y:G.y,dir:G.dir,air:false};
@@ -1329,7 +1446,21 @@ function drawGame(t){
       run:Math.min(1,Math.abs(A.vx)/280),air:!A.onGround,
       hurt:A.hurtT>0,happy:A.happyT>0,skill:A.skillT>0,squash:(A.landT||0)*.55});
     const seat=coop.mode==='guest'?(A.char===coop.hostChar?0:seatOfChar(A.char)):seatOfChar(A.char);
-    sign(gx,gy-104,`${animals[A.char][0]}${seat!=null?' '+(seat+1)+'P':''}`);
+    sign(gx,gy-104,`${animals[A.char][0]}${A.char===coop.buddyChar?' AI':seat!=null?' '+(seat+1)+'P':''}`);
+  }
+  // なかまAI（実体）
+  if(G.buddy&&coop.mode!=='guest'){
+    const B=G.buddy,bx2=sx(B.x),by2=sy(B.y);
+    ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.ellipse(bx2,by2+4,26,7,0,0,7);ctx.fill();
+    if(B.shieldT>0){
+      ctx.strokeStyle='rgba(160,220,255,.9)';ctx.lineWidth=4;
+      ctx.fillStyle='rgba(160,220,255,.22)';
+      ctx.beginPath();ctx.arc(bx2,by2-32,48+Math.sin(t*10)*3,0,7);ctx.fill();ctx.stroke();
+    }
+    drawAnimal(ctx,B.char,bx2,by2,{t,dir:B.dir,scale:1.02,
+      run:Math.min(1,Math.abs(B.vx)/280),air:!B.onGround,
+      hurt:B.hurtT>0,happy:B.happyT>0,skill:B.skillT>0,squash:(B.landT||0)*.55});
+    sign(bx2,by2-132,animals[B.char][0]+' AI');
   }
   // 主人公
   const px=sx(G.x),py=sy(G.y);
@@ -1529,6 +1660,7 @@ function hostCreateRoom(){
       const char=coop.taken[seat];
       delete coop.taken[seat];
       if(G&&char!=null)delete G.guests[char];
+      ensureBuddy();
       coop.net.broadcast({type:'lobby',hostChar:G?G.char:0,taken:coop.taken,started:coop.started});
       renderCoopPanel();updateHud(true);
       if(char!=null)toast(`${seat+1}Pが抜けた。${animals[char][0]}は空きに戻ったよ`,2200);
@@ -1552,6 +1684,7 @@ function hostOnMessage(seat,msg){
     if(G&&coop.started){
       G.guests[char]=makeActor(char,G.x-40-seat*36,G.y);
     }
+    ensureBuddy();
     coop.net.send(seat,{type:'picked',char,hostChar,taken:coop.taken,started:coop.started});
     coop.net.broadcast({type:'lobby',hostChar,taken:coop.taken,started:coop.started});
     renderCoopPanel();updateHud(true);
@@ -1562,6 +1695,7 @@ function hostOnMessage(seat,msg){
     A.remote.axis=Math.max(-1,Math.min(1,+msg.axis||0));
     A.remote.jumpHeld=!!msg.jumpHeld;
     if(msg.jump)A.jumpBuf=.14;
+    if(msg.down)applyDown(A);
     if(msg.skill)useSkill(A);
     if(msg.combo)useCombo(A);
   }
@@ -1570,8 +1704,9 @@ function snapshot(){
   const players={};
   const put=A=>{players[A.char]=[Math.round(A.x),Math.round(A.y),Math.round(A.vx),Math.round(A.vy),
     A.dir,A.onGround?1:0,+A.skillT.toFixed(2),+A.shieldT.toFixed(2),+A.dashT.toFixed(2),+A.hurtT.toFixed(2)]};
-  put(G);Object.values(G.guests).forEach(put);
+  put(G);if(G.buddy)put(G.buddy);Object.values(G.guests).forEach(put);
   return {type:'snap',t:+G.t.toFixed(2),hostChar:G.char,taken:coop.taken,players,
+    buddyChar:G.buddy?G.buddy.char:null,
     hearts:G.hearts,combo:Math.round(G.combo),acorns:G.acorns,
     bridge:G.bridge?1:0,hidden:G.hiddenShown?1:0,
     acornGot:G.level.acorns.map(a=>a.got?1:0).join(''),
@@ -1668,7 +1803,7 @@ function guestEnterGame(){
 function applySnapshot(m){
   if(coop.myChar==null)return;
   if(!G||screen!=='play')guestEnterGame();
-  coop.hostChar=m.hostChar;coop.taken=m.taken||{};
+  coop.hostChar=m.hostChar;coop.taken=m.taken||{};coop.buddyChar=m.buddyChar??null;
   G.t=m.t;G.hearts=m.hearts;G.combo=m.combo;G.acorns=m.acorns;
   G.bridge=!!m.bridge;if(G.bridge&&!G.level.solids.some(sd=>sd.kind==='bridge')){
     const r=G.level.river;
@@ -1751,9 +1886,9 @@ function guestTick(dt,now){
     coop.lastInput=now;
     const axis=(input.right||keys.ArrowRight?1:0)-(input.left||keys.ArrowLeft?1:0)+input.dragAxis;
     coop.net.send({type:'input',axis:Math.max(-1,Math.min(1,axis)),
-      jumpHeld:input.jumpHeld,jump:coop.jumpQueued,
+      jumpHeld:input.jumpHeld,jump:coop.jumpQueued,down:coop.downQueued,
       skill:coop.pendingSkill,combo:coop.pendingCombo});
-    coop.jumpQueued=false;coop.pendingSkill=false;coop.pendingCombo=false;
+    coop.jumpQueued=false;coop.downQueued=false;coop.pendingSkill=false;coop.pendingCombo=false;
   }
 }
 /* 協力UIボタン */
@@ -1788,4 +1923,6 @@ window.__skunk={
   calm:v=>{if(G.bossActive)addCalm(v,'combo')},
   get coop(){return coop},host:()=>hostCreateRoom(),
   setAxis:v=>{input.dragAxis=v},
+  down:()=>pressDown(),switchNext:()=>switchNext(1),
+  get buddy(){return G?G.buddy:null},
 };
