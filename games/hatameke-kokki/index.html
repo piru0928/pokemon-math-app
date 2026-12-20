@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>はためけ！世界のこっき β1.9</title>
+<title>はためけ！世界のこっき β1.10</title>
 <link rel="icon" href="../../favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;900&display=swap" rel="stylesheet">
 <style>
@@ -307,6 +307,11 @@ header{gap:5px}header a{font-size:13px;padding:5px 8px}h1{font-size:clamp(13px,4
 .histTl{list-style:none;margin:0 2px 8px;padding:0}
 .histTl li{display:flex;gap:10px;align-items:flex-start;margin:6px 0;font-weight:800;font-size:14px;line-height:1.7}
 .histTl .yr{flex:none;background:linear-gradient(#ffb84d,#ff8a3d);color:#fff;border-radius:999px;padding:2px 10px;font-size:12.5px;min-width:86px;text-align:center}
+.glossTerm{border-bottom:2px dotted #7fc48f}
+.gloss{font-size:.8em;color:#2b7a4b;font-weight:800}
+.histGlossList{list-style:none;margin:0 2px 8px;padding:8px 10px;background:#eef8f0;border-radius:12px}
+.histGlossList li{margin:5px 0;font-size:13.5px;line-height:1.75;font-weight:800}
+.histGlossList .gt{color:#1d5f8f}
 #histNote{font-size:11.5px;color:#6b8aa5;font-weight:700;margin:6px 2px 10px;line-height:1.7}
 #scr-country.hist-mode #flag{height:min(96px,13svh)}
 #scr-country.hist-mode .note{display:none}
@@ -314,7 +319,7 @@ header{gap:5px}header a{font-size:13px;padding:5px 8px}h1{font-size:clamp(13px,4
 @media (max-height:640px){#histBody p{font-size:13.5px;line-height:1.72}#histCard h3{font-size:14px}.histTl li{font-size:13px}}
 </style>
 </head><body>
-<header><a href="../../">← トップ</a><h1><b>はためけ！</b>世界の<i>こっき</i></h1><button id="sndBtn" aria-label="おと">🔊</button><span id="prog">0/193</span></header><div id="sndPop"><div class="row"><span>🎵 おと</span><button id="sndToggle">ON</button></div><div class="row"><span>🔈</span><input id="sndVol" type="range" min="0" max="100" value="70"><span>🔊</span></div></div><style>.ver-notes{font-size:11px;opacity:.85;text-align:center;margin:6px auto;max-width:92%}.ver-notes summary{cursor:pointer;font-weight:700}.ver-notes p{margin:4px 0;line-height:1.5}</style><details class="ver-notes"><summary>β1.9 · 12/20 更新</summary><p>国画面に「その国のれきし」ができました。全193か国の主な歴史と成り立ちを、むかしの写真や絵と年表付きで読めます。スクロールすると読書の進み具合も分かります。</p></details>
+<header><a href="../../">← トップ</a><h1><b>はためけ！</b>世界の<i>こっき</i></h1><button id="sndBtn" aria-label="おと">🔊</button><span id="prog">0/193</span></header><div id="sndPop"><div class="row"><span>🎵 おと</span><button id="sndToggle">ON</button></div><div class="row"><span>🔈</span><input id="sndVol" type="range" min="0" max="100" value="70"><span>🔊</span></div></div><style>.ver-notes{font-size:11px;opacity:.85;text-align:center;margin:6px auto;max-width:92%}.ver-notes summary{cursor:pointer;font-weight:700}.ver-notes p{margin:4px 0;line-height:1.5}</style><details class="ver-notes"><summary>β1.10 · 12/20 更新</summary><p>「その国のれきし」の難しい言葉に、やさしい説明が付きました。言葉はそのまま残してあるので、図鑑で見たときにも分かります。最後に「ことばのせつめい」一覧もあります。</p></details>
 <main>
 <section id="scr-map" class="screen on">
  <div id="mapWrap"><canvas id="map"></canvas><div style="position:absolute;right:10px;bottom:10px;display:flex;gap:6px"><button id="zoomOut" style="width:38px;height:38px;border-radius:50%;background:#ffffffdd;font-size:20px;box-shadow:0 3px #b9d6ea">−</button><button id="zoomIn" style="width:38px;height:38px;border-radius:50%;background:#ffffffdd;font-size:20px;box-shadow:0 3px #b9d6ea">＋</button></div></div>
@@ -1378,6 +1383,85 @@ function histRuby(text){
  }
  return out;
 }
+
+// ===== v1.10: glossary explanations for hard words in history =====
+const HIST_GLOSS=[
+["第二次世界大戦","1939年から1945年まで、世界じゅうの国が戦った大きな戦争"],
+["第一次世界大戦","1914年から1918年まで、世界じゅうの国が戦った大きな戦争"],
+["独立宣言","ほかの国から自由になると、みんなに知らせること"],
+["国際連合","世界の国が集まって、平和を守るための集まり"],
+["植民地","ほかの国に治められている土地"],
+["自治領","ほかの国の一部だけど、自分たちで治められる土地"],
+["先住民","もともとその土地に住んでいた人たち"],
+["民主主義","みんなで話し合って決める仕組み"],
+["ヒンドゥー教","インドで生まれた宗教"],
+["キリスト教","イエス・キリストを信じる宗教"],
+["イスラム教","アッラーを信じる宗教"],
+["独立","ほかの国から自由になって、自分の国になること"],
+["王国","王様が治める国"],
+["帝国","強い王様が、広い土地を治める国"],
+["共和国","王様がいなくて、みんなで選んだ人が治める国"],
+["連邦","いくつかの州が集まってできた国"],
+["公国","公爵という位の人が治める小さな国"],
+["王朝","同じ家の王様が続く時代"],
+["君主","国を治める一番えらい人"],
+["皇帝","帝国を治める王様"],
+["女王","女の王様"],
+["王子","王様の男の子ども"],
+["首都","国の中心になる町"],
+["支配","力で治めること"],
+["文明","人が集まって、文字や建物や決まりを作ったくらし"],
+["遺跡","むかしの建物や町のあと"],
+["憲法","国の一番大切な決まり"],
+["議会","国の決まりを話し合う集まり"],
+["自治","自分たちで自分たちのことを決めること"],
+["統一","分かれていたものが一つになること"],
+["建国","新しい国を作ること"],
+["革命","国を治める仕組みを大きく変えること"],
+["戦争","国と国が戦うこと"],
+["条約","国と国で決めた約束"],
+["同盟","国と国が仲間になる約束"],
+["国境","国と国の境目"],
+["民族","言葉や文化が同じ人々の集まり"],
+["部族","同じ祖先を持つ人々の集まり"],
+["奴隷","自由がなく、無理やり働かされる人"],
+["貿易","国と国で品物を売り買いすること"],
+["文化","その土地の人々が大切にしてきた、歌や絵や決まりなど"],
+["由来","もとになったわけ"],
+["世紀","100年のこと"],
+["紀元前","西暦の始まりより前の時代"],
+["仏教","お釈迦さまの教えを信じる宗教"],
+["教会","キリスト教の人たちが集まる建物"],
+["神殿","神さまをまつる建物"],
+["司教","キリスト教のえらい先生"],
+["半島","海に突き出た土地"],
+["大陸","海に囲まれた大きな土地"],
+["山脈","山が長く続いたところ"],
+["砂漠","雨が少なく、砂が多い土地"],
+["草原","草が広がる土地"],
+["赤道","地球の真ん中を通る線"],
+["探検","知らない土地を調べに行くこと"],
+["商人","品物を売り買いする人"],
+["鉱山","金や銀などを掘る山"],
+["石油","地面の中から出る、燃える黒い油"],
+["選挙","みんなで選ぶこと"],
+["大統領","共和国で一番えらい人"],
+["ソ連","むかしロシアを中心にあった大きな国"],
+];
+function histGloss(text,seen,used){
+ const t=String(text);let out="",buf="",i=0;
+ const flush=()=>{if(buf){out+=histRuby(buf);buf=""}};
+ while(i<t.length){
+  let hit=null;
+  for(const g of HIST_GLOSS){if(!seen.has(g[0])&&t.startsWith(g[0],i)){hit=g;break}}
+  if(hit){
+   flush();seen.add(hit[0]);used.push(hit);
+   out+='<span class="glossTerm">'+rubyfy(hit[0])+'</span><span class="gloss">（'+histRuby(hit[1])+'）</span>';
+   i+=hit[0].length;
+  }else{buf+=t[i];i++}
+ }
+ flush();return out;
+}
 function histProg(){
  const el=$("#histScroll"),max=el.scrollHeight-el.clientHeight;
  const pct=max>0?Math.round(el.scrollTop/max*100):100;
@@ -1396,9 +1480,14 @@ async function renderHistory(){
  else{img.removeAttribute("src");$("#histCredit").textContent=""}
  $("#histCap").innerHTML="📷 "+histRuby("むかしのようす");
  if(!h){$("#histBody").innerHTML="<p>"+histRuby("この国のれきしは、じゅんび中だよ。")+"</p>";histProg();return}
- let html=h.p.map(p=>"<p>"+histRuby(p)+"</p>").join("");
+ const seen=new Set(),used=[];
+ let html=h.p.map(p=>"<p>"+histGloss(p,seen,used)+"</p>").join("");
  html+="<h4>🗓️ "+histRuby("年表")+"</h4><ul class='histTl'>"+
-  h.t.map(e=>"<li><span class='yr'>"+histRuby(e[0])+"</span><span>"+histRuby(e[1])+"</span></li>").join("")+"</ul>";
+  h.t.map(e=>"<li><span class='yr'>"+histRuby(e[0])+"</span><span>"+histGloss(e[1],seen,used)+"</span></li>").join("")+"</ul>";
+ if(used.length){
+  html+="<h4>📖 "+histRuby("ことばのせつめい")+"</h4><ul class='histGlossList'>"+
+   used.map(g=>"<li><span class='gt'>"+rubyfy(g[0])+"</span>："+histRuby(g[1])+"</li>").join("")+"</ul>";
+ }
  html+="<p id='histNote'>"+histRuby("しゃしんは Wikimedia Commons の自由に使える画像だよ。タップすると大きく見られるよ。")+"</p>";
  $("#histBody").innerHTML=html;
  $("#histScroll").scrollTop=0;
