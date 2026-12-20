@@ -10,7 +10,7 @@
 html,body{margin:0;padding:0;height:100%;overflow:hidden;overscroll-behavior:none}
 body{background:#04121d;color:#e8f2f5;font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
 user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;
-max-width:520px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;
+max-width:520px;margin:0 auto;height:100svh;display:flex;flex-direction:column;
 background:linear-gradient(#07283c,#04121d 55%)}
 header{flex:none;display:flex;justify-content:space-between;align-items:center;gap:6px;padding:7px 10px 3px;min-width:0}
 h1{flex:1;min-width:0;font-size:clamp(12px,3.6vw,15px);margin:0;letter-spacing:0;font-weight:700;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
@@ -50,10 +50,34 @@ background:linear-gradient(transparent,rgba(2,14,22,.85));color:#d7edf4;pointer-
 #envRisk{color:#ffd98a}
 #timeCtl{flex:none;display:flex;gap:6px;padding-top:7px}
 #timeCtl button{flex:1;padding:8px 2px;font-size:12px}
-#lotChips{flex:none;display:flex;gap:6px;padding-top:7px;overflow-x:auto;scrollbar-width:none}
-#lotChips::-webkit-scrollbar{display:none}
-#lotChips button{flex:none;padding:6px 9px;font-size:11.5px;border-radius:20px;background:rgba(255,255,255,.06)}
-#lotChips button.on{background:#1d6f8e;border-color:#7fd4ef}
+#raftAlert{flex:none;display:none;margin-top:7px;padding:7px 10px;border-radius:11px;font-size:12px;font-weight:700;
+line-height:1.45;text-align:left;width:100%}
+#raftAlert.show{display:block}
+#raftAlert.danger{background:rgba(184,58,46,.4);border:1px solid #e87a5a;color:#ffe2d6;animation:alertPulse 1.6s infinite}
+#raftAlert.warn{background:rgba(196,123,46,.32);border:1px solid #e8c877;color:#fff3d6}
+#raftAlert.ready{background:rgba(29,111,142,.55);border:1px solid #7fd4ef;color:#eaf6fa}
+@keyframes alertPulse{0%,100%{box-shadow:0 0 0 0 rgba(232,122,90,.0)}50%{box-shadow:0 0 0 4px rgba(232,122,90,.35)}}
+#lotChips{flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding-top:7px;
+max-height:172px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#3f8fb5 rgba(255,255,255,.08)}
+#lotChips::-webkit-scrollbar{width:6px}#lotChips::-webkit-scrollbar-thumb{background:#3f8fb5;border-radius:3px}
+.raftCard{padding:6px 8px 7px;border-radius:11px;background:rgba(255,255,255,.06);text-align:left;
+border:1.5px solid rgba(150,210,230,.25);min-width:0;line-height:1.35}
+.raftCard.on{background:rgba(29,111,142,.8);border-color:#7fd4ef}
+.raftCard.danger{border-color:#e87a5a;background:rgba(184,58,46,.32)}
+.raftCard.warn{border-color:#e8c877;background:rgba(196,123,46,.24)}
+.raftCard.ready{border-color:#f2d894;background:rgba(232,200,119,.2)}
+.raftCard .rcTop{display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.raftCard .rcBadge{flex:none;font-size:9.5px;padding:1px 6px;border-radius:12px;background:rgba(127,224,195,.2);color:#9fe8d2}
+.raftCard.danger .rcBadge{background:#b83a2e;color:#fff}
+.raftCard.warn .rcBadge{background:#c47b2e;color:#fff}
+.raftCard.ready .rcBadge{background:#c39a45;color:#fff8e6}
+.raftCard .rcStage{display:block;font-size:10px;color:#cfe6ee;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.raftCard .rcBar{display:block;height:4px;background:rgba(255,255,255,.14);border-radius:2px;overflow:hidden;margin-top:3px}
+.raftCard .rcBar i{display:block;height:100%;background:#7fe0c3}
+.raftCard .rcBar.foul i{background:#e8c877}
+.raftCard .rcNums{display:block;font-size:9.5px;color:#a9cbd8;white-space:nowrap}
+#autoLine{flex:none;margin-top:6px;width:100%;padding:6px 10px;font-size:11.5px;border-radius:11px;
+background:rgba(255,255,255,.06);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #lotDetail{flex:none;margin-top:7px}
 .card{background:rgba(9,38,55,.78);border:1px solid rgba(140,200,220,.2);border-radius:14px;padding:11px 12px}
 .card+.card{margin-top:8px}
@@ -99,13 +123,17 @@ nav button.on{color:#fff;background:rgba(29,111,142,.55);font-weight:700}
 .modal{position:fixed;inset:0;background:rgba(2,10,16,.8);display:none;align-items:center;justify-content:center;z-index:20;padding:10px}
 .modal.open{display:flex}
 .sheet{background:linear-gradient(#0b3249,#06202f);border:1px solid rgba(150,210,230,.4);border-radius:18px;
-padding:13px 14px;width:min(430px,100%);max-height:calc(100dvh - 20px);overflow:hidden;
+padding:13px 14px;width:min(430px,100%);max-height:calc(100svh - 20px);overflow-y:auto;
+scrollbar-width:thin;scrollbar-color:#3f8fb5 rgba(255,255,255,.08);
 display:flex;flex-direction:column;
 box-shadow:0 24px 60px rgba(0,0,0,.6)}
 .sheet::-webkit-scrollbar{display:none}
 .sheet h2{margin:0 0 8px;font-size:17px}
-.sheet canvas{display:block;margin:2px auto;border-radius:12px;max-width:100%;width:auto;height:auto;max-height:34dvh;flex:none}
-.sheet .row{flex:none}
+.sheet canvas{display:block;margin:2px auto;border-radius:12px;max-width:100%;width:auto;height:auto;max-height:26svh;flex:none}
+.sheet .row{flex:none;position:sticky;bottom:-13px;background:linear-gradient(transparent,#07283c 32%);
+padding:10px 0 2px;margin-top:6px}
+.sheet td,.sheet th{padding:3px 4px}
+.sheet .meta{line-height:1.55}
 .sheet table{flex:none}
 .sheet p,.sheet label{flex:none}
 .big{font-size:22px;font-weight:700;color:#f2d894}
@@ -113,7 +141,7 @@ box-shadow:0 24px 60px rgba(0,0,0,.6)}
 .ver-notes summary{cursor:pointer;font-weight:700}
 .ver-notes p{margin:4px 0;line-height:1.5}
 .toast{position:fixed;top:14px;left:50%;transform:translateX(-50%) translateY(-80px);background:rgba(6,32,47,.95);
-border:1px solid #e8c877;color:#fff3d6;padding:10px 18px;border-radius:30px;font-size:13px;z-index:30;
+border:1px solid #e8c877;color:#fff3d6;padding:10px 18px;border-radius:30px;font-size:13px;z-index:15;
 transition:transform .35s;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
 .toast.show{transform:translateX(-50%) translateY(0)}
 /* guide: fullscreen pause mode */
@@ -129,14 +157,16 @@ border:1px solid #e8c877;border-radius:20px;padding:5px 7px;white-space:nowrap}
 #photoViewer{position:fixed;inset:0;background:rgba(1,8,13,.96);z-index:40;display:none;
 flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px}
 #photoViewer.open{display:flex}
-#photoViewer img{max-width:100%;max-height:76dvh;object-fit:contain;border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.7)}
+#photoViewer img{max-width:100%;max-height:72svh;object-fit:contain;border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.7)}
 #photoViewer .pvCap{font-size:12px;line-height:1.7;color:#d3e6ee;text-align:center;max-width:440px}
 #photoViewer .pvCap a{color:#7fd4ef}
 #photoViewer button{padding:9px 22px;border-radius:22px;font-weight:700}
 .guideScroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#3f8fb5 rgba(255,255,255,.08);padding:0 8px 6px 0}
 .guideScroll::-webkit-scrollbar{width:8px}.guideScroll::-webkit-scrollbar-track{background:rgba(255,255,255,.08);border-radius:4px}.guideScroll::-webkit-scrollbar-thumb{background:#3f8fb5;border-radius:4px;min-height:44px}
 .guideProgress{flex:none;display:flex;align-items:center;gap:8px;padding:0 0 7px}.guideProgressTrack{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}#guideProgressBar{height:100%;width:0;background:linear-gradient(90deg,#57c7e8,#f2d894);border-radius:3px;transition:width .15s}#guideProgressPct{flex:none;font-size:11.5px;color:#a9cede;min-width:64px;text-align:right}
-#panel-buy,#panel-market{overflow-y:auto;scrollbar-width:none}#panel-buy::-webkit-scrollbar,#panel-market::-webkit-scrollbar{display:none}#panel-buy .card{padding:9px 11px}#panel-buy .row button{padding:8px 3px;font-size:12px}
+#panel-buy,#panel-market,#panel-record{overflow-y:auto;scrollbar-width:thin;scrollbar-color:#3f8fb5 rgba(255,255,255,.08)}
+#panel-buy::-webkit-scrollbar,#panel-market::-webkit-scrollbar,#panel-record::-webkit-scrollbar{width:6px}
+#panel-buy::-webkit-scrollbar-thumb,#panel-market::-webkit-scrollbar-thumb,#panel-record::-webkit-scrollbar-thumb{background:#3f8fb5;border-radius:3px}#panel-buy .card{padding:9px 11px}#panel-buy .row button{padding:8px 3px;font-size:12px}
 @media (max-height:720px){#panel-buy .card{padding:7px 10px}#panel-buy .card+.card{margin-top:6px}#panel-buy h3{margin-bottom:2px;font-size:13px}#panel-buy label{margin-top:3px}#panel-buy .seg{margin:3px 0}#panel-buy .seg button{padding:4px 2px}#panel-buy .sitePick{margin:3px 0}#panel-buy .sitePick button{padding:4px 3px}#panel-buy .row{margin-top:5px}#panel-buy .row button{padding:6px 3px}#panel-buy .statGrid{margin-top:3px}#panel-buy .statGrid div{padding:4px 7px}#panel-buy .meta{line-height:1.45;margin:3px 0}}
 .axes{margin:6px 0}.axisRow{display:grid;grid-template-columns:64px 1fr 30px;align-items:center;gap:7px;font-size:11.5px;color:#c4dde7;margin:2px 0}.axisRow .bar{margin:0}.axisRow b{text-align:right;color:#f2d894}
 .guideScroll .card{margin-bottom:10px;padding:14px 15px}
@@ -146,7 +176,7 @@ flex-direction:column;align-items:center;justify-content:center;gap:10px;padding
 .guideScroll li{font-size:14px;line-height:1.8;color:#d3e6ee;margin:3px 0}
 .guideScroll ul{margin:4px 0;padding-left:18px}
 .guideScroll figure{margin:8px 0}
-.guideScroll figure img{width:100%;height:min(34dvh,260px);object-fit:cover;border-radius:13px;display:block;background:#0a3d5c;cursor:zoom-in}
+.guideScroll figure img{width:100%;height:min(34svh,260px);object-fit:cover;border-radius:13px;display:block;background:#0a3d5c;cursor:zoom-in}
 .guideScroll figcaption{font-size:11px;color:#93bccb;line-height:1.6;margin-top:5px}
 .guideScroll figcaption a{color:#7fd4ef}
 .guideScroll table td,.guideScroll table th{text-align:left;vertical-align:top;line-height:1.55}
@@ -164,13 +194,13 @@ flex-direction:column;align-items:center;justify-content:center;gap:10px;padding
 .guideNav button{flex:none;padding:8px 12px;font-size:12.5px;border-radius:18px;background:rgba(255,255,255,.07)}
 /* graphs */
 .chartWrap{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center}
-.chart{width:100%;height:auto;max-height:46dvh;display:block}
+.chart{width:100%;height:auto;max-height:46svh;display:block}
 .legend{display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:#c4dde7;margin-top:4px}
 .legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:4px}
 .cmpRow{display:grid;grid-template-columns:52px 1fr 74px;gap:7px;align-items:center;font-size:11.5px;margin-top:7px}
 .cmpRow .bar{margin:0}
 .seg.small button{padding:6px 2px;font-size:11.5px}
-.chartWrap+.chartWrap .chart,.chartWrap .chart{max-height:34dvh}
+.chartWrap+.chartWrap .chart,.chartWrap .chart{max-height:34svh}
 /* short screens (browser chrome visible) */
 @media (max-height:740px){
 header{padding:4px 12px 1px}h1 small{display:none}
@@ -191,7 +221,7 @@ td,th{padding:3.5px 4px}
 nav{padding:4px 8px calc(4px + env(safe-area-inset-bottom))}nav button{padding:7px 2px}
 .hideShort{display:none}
 .sheet h2{font-size:15.5px;margin-bottom:4px}
-.sheet canvas{max-height:27dvh}
+.sheet canvas{max-height:21svh}
 .big{font-size:19px}
 }
 
@@ -210,6 +240,27 @@ box-shadow:0 18px 44px rgba(0,0,0,.6)}
 #sndPanel .row{margin-top:4px}
 #sndPanel input[type=range]{margin:2px 0}
 #sndPanel label{margin-top:8px}
+.staffRow{display:flex;align-items:center;gap:6px;padding:7px 0;border-bottom:1px dashed rgba(255,255,255,.1)}
+.staffRow .stMain{flex:1;min-width:0}
+.staffRow .stName{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.staffRow .stSub{font-size:10.5px;color:#a9cbd8;line-height:1.5}
+.staffRow button{flex:none;padding:7px 9px;font-size:11.5px}
+.autoGrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:6px 0}
+.autoGrid button{padding:8px 3px;font-size:12px;background:rgba(255,255,255,.06);line-height:1.4}
+.autoGrid button.on{background:#1d6f8e;border-color:#7fd4ef;color:#fff;font-weight:700}
+.autoGrid button small{display:block;font-size:9.5px;color:#cfe6ee;font-weight:400}
+.hud{min-width:0}.hud b{white-space:nowrap}
+#envBar{flex-wrap:wrap;gap:4px 10px}
+@media (max-height:680px){
+#sceneWrap{min-height:84px}
+#lotChips{max-height:148px}
+#sceneWrap{min-height:64px}
+.raftCard{padding:5px 7px}
+#raftAlert{padding:5px 9px;font-size:11.5px}
+#autoLine{padding:5px 9px}
+.sheet canvas{max-height:18svh}
+.axisRow{margin:1px 0;font-size:11px}
+}
 </style>
 </head>
 <body>
@@ -235,7 +286,9 @@ box-shadow:0 18px 44px rgba(0,0,0,.6)}
 <button id="btnFast">⏩ 4倍速</button>
 <button id="btnWeek">翌週へ +7日</button>
 </div>
+<button id="raftAlert" onclick="goAlert()"></button>
 <div id="lotChips"></div>
+<button id="autoLine" onclick="switchTab('buy')"></button>
 <div id="lotDetail"></div>
 </section>
 <section class="panel" id="panel-buy"></section>
@@ -282,7 +335,8 @@ const GRADES=[
 ];
 let S;
 function fresh(){
-return {v:1,money:800000,day:0,speed:1,capacity:3,workers:1,
+return {v:1,money:800000,day:0,speed:1,capacity:3,workers:1,staff:null,
+auto:{clean:true,implant:true,harvest:true,cleanAt:55,implantMm:7,harvestAt:60},autoLog:[],
 price:100,priceHist:[100],moneyHist:[800000],
 lots:[],inventory:[],orders:[],log:[],nextId:1,soldTotal:0,harvests:0,bestGrade:null,hist:[],
 insurance:false,craft:1,family:0,auctionDay:0,lifeDay:0,loan:0};
@@ -296,6 +350,18 @@ if(S.family===undefined)S.family=0;
 if(S.auctionDay===undefined)S.auctionDay=0;
 if(S.lifeDay===undefined)S.lifeDay=0;
 if(S.loan===undefined)S.loan=0;
+const STAFF_NAMES=["海翔","凪","潮音","湊","汐里","波平","珊瑚","大海","真珠","渚","航","凛"];
+const ROLES={clean:"🧹 掃除担当",implant:"🐚 挿核担当",harvest:"✨ 浜揚げ担当",all:"🌊 なんでも"};
+function wageOf(st){return 700+st.skill*200}
+function staffList(){return S.staff||[]}
+function syncWorkers(){S.workers=staffList().length}
+function payroll(){return staffList().reduce((x,st)=>x+wageOf(st),0)}
+if(!Array.isArray(S.staff)){const n=Math.max(0,S.workers||1);S.staff=[];
+for(let i=0;i<n;i++)S.staff.push({id:i+1,name:STAFF_NAMES[i%STAFF_NAMES.length],
+role:i===0?"all":["clean","implant","harvest"][i%3],skill:1,exp:0,done:0});}
+if(!S.auto)S.auto={clean:true,implant:true,harvest:true,cleanAt:55,implantMm:7,harvestAt:60};
+if(!Array.isArray(S.autoLog))S.autoLog=[];
+syncWorkers();
 function save(){try{localStorage.setItem("pearl-sea-sim-v1",JSON.stringify(S))}catch(e){}}
 function dateOf(day){const m=[31,30,31,30,31,31,30,31,30,31,31,28];let d=day%365,mo=3;
 while(d>=m[mo]){d-=m[mo];mo=(mo+1)%12}return{year:Math.floor(day/365)+1,month:mo+1,date:d+1}}
@@ -345,6 +411,64 @@ function advance(days){
 for(let i=0;i<days;i++)advanceDay();
 save();render();
 }
+function lotRisk(l){
+const st=lotStage(l),reasons=[];let level=0;
+if(l.health<.55){level=2;reasons.push(`健康${Math.round(l.health*100)}%`)}
+else if(l.health<.75){level=Math.max(level,1);reasons.push(`健康${Math.round(l.health*100)}%`)}
+if(l.fouling>.75){level=2;reasons.push(`汚れ${Math.round(l.fouling*100)}%`)}
+else if(l.fouling>.55){level=Math.max(level,1);reasons.push(`汚れ${Math.round(l.fouling*100)}%`)}
+const m=dateOf(S.day).month;
+if(m>=7&&m<=10&&l.site==="off"){level=Math.max(level,1);reasons.push("台風期の沖合")}
+if(tempOf()>25.5){level=Math.max(level,1);reasons.push("高水温・赤潮注意")}
+if(l.implanted&&l.postAge>90){level=Math.max(level,1);reasons.push(`長期育成${Math.floor(l.postAge)}日`)}
+const ready=st==="浜揚げ可"||st==="挿核可";
+return{level,ready,reasons,st,
+cls:level===2?"danger":level===1?"warn":ready?"ready":"",
+badge:level===2?"🔴 要対応":level===1?"🟡 注意":st==="浜揚げ可"?"✨ 浜揚げ可":st==="挿核可"?"🐚 挿核可":"🟢 順調"};
+}
+function autoCovers(kind){
+if(!S.auto||!S.auto[kind])return false;
+return staffList().some(st=>st.role===kind||st.role==="all");
+}
+function gainExp(st,what){
+st.exp++;st.done++;
+if(st.skill<5&&st.exp>=st.skill*10){st.exp=0;st.skill++;
+log(`⭐ ${st.name}の腕が上がった（熟練度${st.skill}・給与${yen(wageOf(st))}/日）。`);
+toast(`${st.name} 熟練度${st.skill}にアップ`);se("good");}
+}
+function autoNote(msg){S.autoLog.unshift(`${dateOf(S.day).month}/${dateOf(S.day).date} ${msg}`);
+S.autoLog=S.autoLog.slice(0,12);log("🤖 "+msg)}
+function runAutomation(){
+if(!staffList().length)return;
+const used=new Set();
+const pick=kind=>staffList().find(st=>!used.has(st.id)&&(st.role===kind||st.role==="all"));
+/* 1) auto clean: dirtiest / unhealthiest first */
+if(S.auto.clean){
+const targets=activeLots().filter(l=>l.fouling*100>S.auto.cleanAt)
+.sort((a,b)=>(b.fouling-a.fouling)||(a.health-b.health));
+for(const l of targets){const st=pick("clean");if(!st)break;
+const cost=Math.floor(l.count*14*(1-st.skill*.05));
+if(S.money<cost){autoNote(`${st.name}：${l.name}の掃除は資金不足で見送り`);used.add(st.id);continue}
+used.add(st.id);S.money-=cost;l.fouling=0;
+l.health=clamp(l.health+.03+st.skill*.01,0,1);gainExp(st,"clean");
+autoNote(`${st.name}が${l.name}の網を掃除した（${yen(cost)}）`);}}
+/* 2) auto implant */
+if(S.auto.implant){
+const targets=activeLots().filter(l=>lotStage(l)==="挿核可")
+.sort((a,b)=>b.health-a.health);
+for(const l of targets){const st=pick("implant");if(!st)break;
+const mm=S.auto.implantMm,cost=l.count*(38+mm*9);
+if(S.money<cost){autoNote(`${st.name}：${l.name}の挿核は資金不足で見送り`);used.add(st.id);continue}
+used.add(st.id);implant(l,mm,{auto:true,staff:st});gainExp(st,"implant");
+autoNote(`${st.name}が${l.name}に${mm}mm核を挿核した`);}}
+/* 3) auto harvest */
+if(S.auto.harvest){
+const targets=activeLots().filter(l=>l.implanted&&l.postAge>=S.auto.harvestAt)
+.sort((a,b)=>b.postAge-a.postAge);
+for(const l of targets){const st=pick("harvest");if(!st)break;
+used.add(st.id);harvest(l,{auto:true,staff:st});gainExp(st,"harvest");
+autoNote(`${st.name}が${l.name}を引き上げて浜揚げした`);}}
+}
 function advanceDay(){
 S.day++;
 const t=tempOf(),pl=planktonOf(),m=dateOf(S.day).month;
@@ -362,7 +486,7 @@ let event=null;
 if(Math.random()<stormP)event="storm";else if(Math.random()<redP)event="red";
 if(event==="storm"){log("台風接近。沖合の筏が大きく揺れている。");toast("台風接近 — 沖合漁場に被害リスク");se("storm");setMood("crisis",18)}
 if(event==="red"){log("赤潮が発生。水質が悪化している。");toast("赤潮発生 — 貝の健康に注意");se("bad");setMood("crisis",14)}
-let cost=600+S.workers*900+(S.insurance?350+activeLots().length*180:0)+(S.loan>0?S.loan*.0008:0);
+let cost=600+payroll()+(S.insurance?350+activeLots().length*180:0)+(S.loan>0?S.loan*.0008:0);
 for(const l of S.lots){
 if(l.harvested)continue;
 cost+=l.count*.55;
@@ -383,6 +507,13 @@ const mort=l.count*(.0006+(1-l.health)*.004);
 l.count=Math.max(0,Math.floor(l.count-mort));
 if(l.implanted&&l.postAge>45)l.quality=clamp((l.quality||.6)+growth*.004*(l.health-.5),.1,1.15);
 }
+runAutomation();
+/* danger crossing alert (once per episode) */
+for(const l of activeLots()){const r=lotRisk(l);
+if(r.level===2&&!l.alerted){l.alerted=true;
+log(`🚨 ${l.name}が要対応（${r.reasons.join("・")}）。`);
+toast(`🚨 ${l.name}が要対応：${r.reasons.join("・")}`);se("bad");}
+else if(r.level<2)l.alerted=false;}
 // 生活・経営イベント（季節と暮らし）
 if(S.day-S.lifeDay>=28&&Math.random()<.5){S.lifeDay=S.day;
 const lifeEv=[
@@ -418,16 +549,16 @@ S.lots.push(l);selLotId=l.id;
 log(`${SITES[site].name}に稚貝${count}個を入れた（${yen(cost)}）。`);
 save();render();toast("稚貝を海に入れた");se("splash");return true;
 }
-function implant(l,nucleusMm){
+function implant(l,nucleusMm,opt){opt=opt||{};
 const cost=l.count*(38+nucleusMm*9);
 if(S.money<cost)return toast("資金が足りない");
 S.money-=cost;l.implanted=true;l.nucleus=nucleusMm;l.postAge=0;
-const success=clamp(.55+l.health*.4-(nucleusMm-6)*.045+(S.craft-1)*.03,.35,.97);
+const success=clamp(.55+l.health*.4-(nucleusMm-6)*.045+(S.craft-1)*.03+((opt.staff?opt.staff.skill-1:0)*.015),.35,.97);
 const lost=Math.floor(l.count*(1-success)*rand(.5,.9));
 l.count-=lost;l.health=clamp(l.health-.12,.1,1);
 l.quality=clamp(.45+l.health*.35+(l.site==="deep"?.12:0)+(S.craft-1)*.04,.1,1.15);
 log(`${l.name}に${nucleusMm}mm核を挿核。術後${lost}個が脱落した。`);
-save();showImplant(l,nucleusMm,lost);render();se("implant");
+save();if(!opt.auto){showImplant(l,nucleusMm,lost);render();se("implant")}
 }
 function clean(l){
 const cost=Math.floor(l.count*14);
@@ -435,7 +566,7 @@ if(S.money<cost)return toast("資金が足りない");
 S.money-=cost;l.fouling=0;l.health=clamp(l.health+.04,0,1);
 log(`${l.name}の網を掃除した（${yen(cost)}）。`);save();render();toast("網がきれいになった");se("clean");
 }
-function harvest(l){
+function harvest(l,opt){opt=opt||{};
 l.harvested=true;S.harvests++;
 const growMonths=l.postAge/30;
 const sizeBase=l.nucleus+growMonths*rand(.9,1.25)*SITES[l.site].growth;
@@ -452,7 +583,7 @@ const baseAxes={
 luster:clamp(.35+l.quality*.55+(l.site==="deep"?.12:0)+winter-l.fouling*.25,0,1.2),
 nacre:clamp(.25+growMonths*.28,0,1.2),
 color:clamp(.45+l.quality*.45+rand(-.06,.06),0,1.2),
-shape:clamp(.75-(l.nucleus-7)*.07+(S.craft-1)*.05+rand(-.05,.05),0,1.2),
+shape:clamp(.75-(l.nucleus-7)*.07+(S.craft-1)*.05+((opt.staff?opt.staff.skill-1:0)*.02)+rand(-.05,.05),0,1.2),
 surface:clamp(.35+l.health*.55-l.fouling*.3,0,1.2)};
 dist.forEach((qty,g)=>{
 if(!qty)return;
@@ -469,7 +600,8 @@ l.lastAxes=baseAxes;
 const best=dist.findIndex(q=>q>0);
 if(S.bestGrade===null||best<S.bestGrade)S.bestGrade=best;
 log(`${l.name}を浜揚げ。真珠${totalQty}粒（特選${dist[0]}・上級${dist[1]}・中級${dist[2]}）。`);
-save();showHarvest(l,dist,sizeBase,l.lastAxes);render();se("shell");setTimeout(()=>se("sparkle"),350);setMood("harvest",16);
+save();if(opt.auto){toast(`✨ ${l.name}を浜揚げ（真珠${totalQty}粒）`);se("shell")}
+else{showHarvest(l,dist,sizeBase,l.lastAxes);render();se("shell");setTimeout(()=>se("sparkle"),350);setMood("harvest",16)}
 }
 const AXES=[["luster","照り"],["nacre","巻き"],["color","色"],["shape","形"],["surface","傷の少なさ"]];
 function axisFactor(p){if(!p.axes)return 1;const a=p.axes;
@@ -883,6 +1015,10 @@ drawRope(c,cx-rw*.34,surfY+bob+4,cx-cageW*.4,cageTop+4,Math.sin(t*.7+i)*7,i+3);
 drawRope(c,cx+rw*.34,surfY+bob+4,cx+cageW*.4,cageTop+4,Math.sin(t*.7+i+2)*7,i+8);
 drawCage(c,cx+Math.sin(t*.6+i*2)*5,cageTop,cageW,cageH,l,t,i*29+5,.88);
 drawRaft(c,cx,surfY+bob,rw,t,i*7+2,.94);
+const br=lotRisk(l);
+if(br.level>0||br.ready){const by=surfY+bob-26-Math.abs(Math.sin(t*3+i))*4;
+c.font="15px sans-serif";c.textAlign="center";
+c.fillText(br.level===2?"🚨":br.level===1?"⚠️":"✨",cx,by);}
 });
 /* main raft + cage */
 const mainCx=W*.5,bob=Math.sin(t*1.2)*(stormSeason?7:4),tilt=Math.sin(t*.85)*(stormSeason?.05:.026);
@@ -895,10 +1031,11 @@ drawCage(c,cageCx,cageTop,cageW,cageH,sel,t,101,1);
 c.save();c.translate(mainCx,surfY+bob);c.rotate(tilt);c.translate(-mainCx,-(surfY+bob));
 drawRaft(c,mainCx,surfY+bob,rw,t,3,1);c.restore();
 /* label */
-const label=sel?sel.name+"・"+lotStage(sel):"空き筏";
+const selRisk=sel?lotRisk(sel):null;
+const label=sel?sel.name+"・"+lotStage(sel)+(selRisk.level===2?" 🚨要対応":selRisk.level===1?" ⚠️注意":""):"空き筏";
 c.font="600 12px sans-serif";const tw=c.measureText(label).width+18;
 c.fillStyle="rgba(3,22,34,.62)";rr(c,mainCx-tw/2,surfY-46+bob*.7,tw,21,10);c.fill();
-c.strokeStyle="rgba(160,215,235,.4)";c.lineWidth=1;c.stroke();
+c.strokeStyle=selRisk&&selRisk.level===2?"#e87a5a":selRisk&&selRisk.level===1?"#e8c877":"rgba(160,215,235,.4)";c.lineWidth=selRisk&&selRisk.level?2:1;c.stroke();
 c.fillStyle="#eaf6fa";c.textAlign="center";c.fillText(label,mainCx,surfY-31.5+bob*.7);
 /* surface crest + glitter + foam */
 c.strokeStyle="rgba(255,255,255,.8)";c.lineWidth=2;c.beginPath();
@@ -1091,7 +1228,7 @@ openModal(`<h2>漁場を移す — ${l.name}</h2>
 function todos(){
 const a=activeLots(),out=[];
 const invQty=S.inventory.reduce((x,p)=>x+p.qty,0);
-const daily=600+S.workers*900+a.reduce((x,l)=>x+l.count*.55,0);
+const daily=600+payroll()+a.reduce((x,l)=>x+l.count*.55,0);
 if(S.money<daily*10)out.push({p:1,cls:"urgent",txt:invQty?"⚠ 資金が心もとない。在庫を売ろう":"⚠ 資金が心もとない",
 tab:invQty?"market":"record"});
 for(const o of S.orders){const dl=o.deadline-S.day;const p=S.inventory.find(x=>x.grade===o.grade);
@@ -1099,10 +1236,10 @@ if(p&&p.qty>=o.qty)out.push({p:dl<=10?1:3,cls:dl<=10?"urgent":"good",
 txt:`📦 ${GRADES[o.grade].name}の注文を納品できる（期限${dl}日）`,tab:"market"});
 else if(dl<=7)out.push({p:2,cls:"urgent",txt:`📦 注文期限まで${dl}日（${GRADES[o.grade].name}${o.qty}粒）`,tab:"market"});}
 for(const l of a){const st=lotStage(l);
-if(st==="浜揚げ可")out.push({p:2,cls:"good",txt:`✨ ${l.name}は浜揚げできる`,tab:"sea",lot:l.id});
-if(st==="挿核可")out.push({p:2,cls:"good",txt:`🐚 ${l.name}に挿核できる`,tab:"sea",lot:l.id});
+if(st==="浜揚げ可")out.push({p:2,cls:"good",txt:`✨ ${l.name}は浜揚げできる${autoCovers("harvest")&&l.postAge>=S.auto.harvestAt?"（🤖自動予定）":""}`,tab:"sea",lot:l.id});
+if(st==="挿核可")out.push({p:2,cls:"good",txt:`🐚 ${l.name}に挿核できる${autoCovers("implant")?"（🤖自動予定）":""}`,tab:"sea",lot:l.id});
 if(l.fouling>.55)out.push({p:l.fouling>.75?1:3,cls:l.fouling>.75?"urgent":"",
-txt:`🧹 ${l.name}の網掃除（汚れ${Math.round(l.fouling*100)}%）`,tab:"sea",lot:l.id});
+txt:`🧹 ${l.name}の網掃除（汚れ${Math.round(l.fouling*100)}%）${autoCovers("clean")?"（🤖自動予定）":""}`,tab:"sea",lot:l.id});
 if(l.health<.55)out.push({p:2,cls:"urgent",txt:`💧 ${l.name}の健康が低い（${Math.round(l.health*100)}%）`,tab:"sea",lot:l.id});
 if(l.implanted&&l.postAge>80)out.push({p:4,txt:`⏳ ${l.name}は長期育成中。災害リスクと相談`,tab:"sea",lot:l.id});}
 if(invQty&&S.price>=128)out.push({p:3,cls:"good",txt:`💰 相場が高い（${Math.round(S.price)}）。売却検討`,tab:"market"});
@@ -1191,9 +1328,31 @@ return`<div class="cmpRow"><span>${v.name.replace("漁場","")}</span>
 }
 function renderSea(){
 const active=activeLots(),sel=selLot();
-$("#lotChips").innerHTML=active.length?active.map(l=>
-`<button class="${sel&&l.id===sel.id?"on":""}" onclick="pickLot(${l.id})">${l.name}・${lotStage(l)}${l.fouling>.55?" ⚠":""}</button>`).join("")
-:`<button class="on">ロットなし</button>`;
+const risks=active.map(l=>({l,r:lotRisk(l)}));
+const danger=risks.filter(x=>x.r.level===2),warn=risks.filter(x=>x.r.level===1),
+ready=risks.filter(x=>x.r.level===0&&x.r.ready);
+const alertEl=$("#raftAlert");
+const worst=danger[0]||warn[0]||ready[0];
+if(worst){
+alertEl.className="show "+(danger.length?"danger":warn.length?"warn":"ready");
+alertEl.dataset.lot=worst.l.id;
+alertEl.textContent=danger.length
+?`🚨 要対応の筏 ${danger.length}基：${danger.map(x=>`${x.l.name}（${x.r.reasons.join("・")}）`).join("、")} — タップで確認`
+:warn.length?`🟡 注意の筏 ${warn.length}基：${warn.map(x=>`${x.l.name}（${x.r.reasons.join("・")}）`).join("、")} — タップで確認`
+:`✨ ${ready.map(x=>x.l.name+"は"+x.r.st).join("、")} — タップで確認`;
+}else{alertEl.className="";alertEl.textContent=""}
+$("#autoLine").textContent=staffList().length
+?`🤖 自動：掃除${S.auto.clean?"ON":"OFF"}・挿核${S.auto.implant?"ON":"OFF"}・浜揚げ${S.auto.harvest?"ON":"OFF"}（${staffList().length}人・${yen(payroll())}/日）›`
+:`🤖 従業員がいません。雇うと掃除・挿核・浜揚げを自動化できます ›`;
+$("#lotChips").innerHTML=active.length?risks.map(({l,r})=>
+`<button class="raftCard ${r.cls} ${sel&&l.id===sel.id?"on":""}" onclick="pickLot(${l.id})"
+aria-label="${l.name} ${r.badge} 健康${Math.round(l.health*100)}% 汚れ${Math.round(l.fouling*100)}%">
+<span class="rcTop"><span>${l.name}</span><span class="rcBadge">${r.badge}</span></span>
+<span class="rcStage">${r.st}・${SITES[l.site].name.replace("漁場","")}</span>
+<span class="rcBar"><i style="width:${Math.round(l.health*100)}%"></i></span>
+<span class="rcBar foul"><i style="width:${Math.round(l.fouling*100)}%"></i></span>
+<span class="rcNums">健康${Math.round(l.health*100)}% 汚れ${Math.round(l.fouling*100)}%</span></button>`).join("")
+:`<button class="raftCard on">ロットなし</button>`;
 if(!sel){
 $("#lotDetail").innerHTML=`<div class="card"><div class="empty">養殖中のロットがない。</div>
 <div class="row"><button class="primary" onclick="switchTab('buy')">稚貝を仕入れる</button></div></div>`;
@@ -1204,7 +1363,9 @@ const prog=l.implanted?clamp(l.postAge/45,0,1):clamp(l.age/14,0,1);
 $("#lotDetail").innerHTML=`<div class="card">
 <h3 style="display:inline">${l.name}</h3>
 <span class="tag ${st==="浜揚げ可"||st==="挿核可"?"gold":""}">${st}</span>
-<span class="tag">${SITES[l.site].name}</span>${l.fouling>.55?'<span class="tag red">要掃除</span>':""}
+<span class="tag">${SITES[l.site].name}</span>${(()=>{const r=lotRisk(l);
+return r.level===2?`<span class="tag red">🔴 要対応：${r.reasons.join("・")}</span>`
+:r.level===1?`<span class="tag gold">🟡 注意：${r.reasons.join("・")}</span>`:""})()}
 <div class="meta">${l.count.toLocaleString()}個 ・ 健康${Math.round(l.health*100)}% ・ 汚れ${Math.round(l.fouling*100)}%
 ${l.implanted?`・ 核${l.nucleus}mm ・ 沖出し${Math.floor(l.postAge)}日`:`・ 育成${Math.floor(l.age)}日`}</div>
 <div class="bar ${l.health<.55?"bad":l.health<.75?"warn":""}"><i style="width:${prog*100}%"></i></div>
@@ -1227,13 +1388,32 @@ $("#panel-buy").innerHTML=`
 `<button class="${buySite===k?"on":""}" onclick="setBuySite('${k}')">${v.name.replace("漁場","")}<small>${v.desc}</small></button>`).join("")}</div>
 <div class="row"><button class="primary" onclick="doBuy()">稚貝を入れる ${yen(buyCount*120)}</button></div>
 <p class="meta">挿核できるまで約2〜3週間。筏の空き ${S.capacity-active.length} / ${S.capacity}</p></div>
-<div class="card"><h3>設備・人手</h3>
+<div class="card"><h3>設備</h3>
 <div class="statGrid">
 <div><span>筏</span><b>${S.capacity}基</b></div>
-<div><span>作業員</span><b>${S.workers}人</b></div>
-<div><span>維持費/日</span><b>${yen(600+S.workers*900)}</b></div></div>
-<div class="row"><button onclick="expandRaft()">筏を増設 ¥180,000</button>
-<button onclick="hire()">作業員を雇う</button></div>
+<div><span>従業員</span><b>${staffList().length}人</b></div>
+<div><span>維持費/日</span><b>${yen(600+payroll())}</b></div></div>
+<div class="row"><button onclick="expandRaft()">筏を増設 ¥180,000</button></div></div>
+<div class="card"><h3>🤖 従業員と自動作業</h3>
+<p class="meta">担当を決めると、条件を満たした作業を毎日自動でやってくれます（1人1日1作業）。作業するほど熟練度が上がり、掃除は安く、挿核は成功しやすく、浜揚げの形が良くなります。給与は熟練度で上がります。</p>
+<div class="autoGrid">
+<button class="${S.auto.clean?"on":""}" onclick="toggleAuto('clean')">🧹 自動掃除 ${S.auto.clean?"ON":"OFF"}<small>汚れ${S.auto.cleanAt}%超で掃除</small></button>
+<button class="${S.auto.implant?"on":""}" onclick="toggleAuto('implant')">🐚 自動挿核 ${S.auto.implant?"ON":"OFF"}<small>核${S.auto.implantMm}mmで挿核</small></button>
+<button class="${S.auto.harvest?"on":""}" onclick="toggleAuto('harvest')">✨ 自動浜揚げ ${S.auto.harvest?"ON":"OFF"}<small>沖出し${S.auto.harvestAt}日〜で引き上げ</small></button></div>
+<div class="seg small">
+<button onclick="cycleAuto('cleanAt',[40,55,70])">掃除の目安 ${S.auto.cleanAt}%</button>
+<button onclick="cycleAuto('implantMm',[6,7,8])">核 ${S.auto.implantMm}mm</button>
+<button onclick="cycleAuto('harvestAt',[45,60,75,90])">浜揚げ ${S.auto.harvestAt}日〜</button></div>
+${staffList().length?staffList().map(st=>`<div class="staffRow">
+<div class="stMain"><div class="stName">${st.name} ${"★".repeat(st.skill)}${"☆".repeat(5-st.skill)}</div>
+<div class="stSub">${ROLES[st.role]}・給与${yen(wageOf(st))}/日・作業${st.done}回${st.skill<5?`・次の熟練度まであと${st.skill*10-st.exp}回`:"・熟練度MAX"}</div></div>
+<button onclick="cycleRole(${st.id})">担当を変える</button>
+<button class="ghost" onclick="fire(${st.id})">解雇</button></div>`).join("")
+:`<p class="meta">従業員がいません。雇うと自動作業が始まります。</p>`}
+<div class="row"><button class="primary" onclick="hire()">従業員を雇う（採用費 ¥30,000）</button></div>
+${S.autoLog.length?`<p class="meta" style="margin-top:7px">直近の自動作業：<br>${S.autoLog.slice(0,4).join("<br>")}</p>`:""}
+</div>
+<div class="card"><h3>経営の手当て</h3>
 <div class="row"><button onclick="toggleInsurance()">${S.insurance?"🛡 共済加入中（解約）":"🛡 養殖共済に入る"}</button>
 <button onclick="trainCraft()">🔧 挿核職人を育てる ${yen(60000*S.craft)}</button></div>
 <div class="row"><button onclick="borrow()">🏦 運転資金を借りる ¥300,000</button>
@@ -1280,7 +1460,9 @@ ${graphHTML()}</div>`
 <div><span>最高等級</span><b>${S.bestGrade!==null?GRADES[S.bestGrade].name:"—"}</b></div></div></div>
 <div class="card" id="logCard"><h3>記録</h3>
 <div id="log">${S.log.length?S.log.map(x=>`<div>${x}</div>`).join(""):"<div>まだ記録がない。</div>"}</div></div>
-<details class="ver-notes"><summary>β1.8 · 12/20 更新</summary>
+<details class="ver-notes"><summary>β1.9 · 12/20 更新</summary>
+<p>従業員を雇うと掃除・挿核・浜揚げを自動化できるようにしました。担当・熟練度・給与があり、「仕入・設備」タブで自動作業のON/OFFと目安（汚れ％・核の大きさ・浜揚げ日数）を変えられます。筏は横スクロールではなく一覧ダッシュボードで、要対応🔴／注意🟡／順調🟢／浜揚げ・挿核可✨が色とバッジで一目で分かります。危険な筏は警告バナーと通知でも知らせます。浜揚げ結果などの画面の見切れ・重なりも直しました。</p>
+<p>β1.8：画面左上に「← トップ」ボタンを追加しました。</p>
 <p>画面左上に「← トップ」ボタンを追加し、ゲーム一覧へ戻れるようにしました。解説の全画面表示中も左上から戻れます。</p>
 <p>β1.7：幻想的で深海のようなBGMと海のSEを追加しました。</p>
 <p>幻想的で深海のようなBGM（パッド、きらめくアルペジオ、遠くのクジラの声）と海のSEを追加しました。解説では静かに、浜揚げでは高揚し、台風・赤潮では不穏に変化します。画面右上の🔊からON/OFFと音量を調整できます。</p>
@@ -1498,8 +1680,8 @@ ${guidePhoto("Strand-of-akoya-pearls.jpg","あこや真珠の連。粒の大き�
 <tr><td>挿核の時期</td><td>季節そのものの補正はなく、水温・餌・災害シーズン経由で効きます。高水温期と台風期の挿核は、直後の健康低下と重なって不利です</td></tr>
 <tr><td>育成期間</td><td>浜揚げは挿核後45日から。真珠径は月約1mm強ずつ増え、45日超は健康次第で質も変動。長期化は災害・維持費とのトレードオフ</td></tr>
 <tr><td>等級と価格</td><td>単価は等級倍率（特選6.5／上級3.4／中級1.7／並級0.8／規格外0.22）×径の2.2乗×相場で決まります</td></tr>
-<tr><td>作業員</td><td>現行仕様では維持費（1人900円/日）が増えるだけで、作業速度や健康への効果はまだありません。雇いすぎに注意</td></tr>
-<tr><td>維持費</td><td>基本600円/日＋作業員900円/人/日＋貝1個0.55円/日。稚貝1個120円、筏増設180,000円</td></tr></table>
+<tr><td>従業員・自動作業</td><td>採用費30,000円、給与は熟練度1で900円/日（熟練度が上がるほど+200円/日）。掃除・挿核・浜揚げ・なんでも、の担当を決めると、汚れの目安超え／挿核可／沖出し日数到達で毎日自動実行（1人1日1作業、危険な筏から優先）。熟練度が上がると掃除代が安く、挿核成功率と真珠の形が良くなります。「仕入・設備」タブでON/OFFと目安を変更できます</td></tr>
+<tr><td>維持費</td><td>基本600円/日＋従業員給与（熟練度で700+200×熟練度 円/人/日）＋貝1個0.55円/日。稚貝1個120円、筏増設180,000円</td></tr></table>
 <p class="meta">現在の環境：水温${t.toFixed(1)}℃、プランクトン${pl.toFixed(2)}（${pl>.85?"豊富":pl>.55?"普通":"少ない"}）、${m}月${m>=7&&m<=10?"（台風シーズン）":""}${t>25?"、赤潮注意域":""}。</p>
 </div>
 
@@ -1581,7 +1763,27 @@ l.site=k;log(`${l.name}を${SITES[k].name}へ移した。`);save();closeModal();
 window.doBuy=()=>{if(buyLot(buyCount,buySite))switchTab("sea")};
 window.expandRaft=()=>{if(S.money<180000)return toast("資金が足りない");
 S.money-=180000;S.capacity++;log("筏を増設した。");save();render();se("coin")};
-window.hire=()=>{S.workers++;log("作業員を雇った。維持費が増える。");save();render();se("event")};
+window.hire=()=>{if(S.money<30000)return toast("採用費が足りない");
+S.money-=30000;const id=(staffList().reduce((x,st)=>Math.max(x,st.id),0)||0)+1;
+const used=staffList().map(st=>st.name);
+const name=STAFF_NAMES.find(n=>!used.includes(n))||("従業員"+id);
+const roles=["clean","implant","harvest","all"];
+S.staff.push({id,name,role:roles[staffList().length%4],skill:1,exp:0,done:0});
+syncWorkers();log(`従業員「${name}」を雇った（${ROLES[S.staff[S.staff.length-1].role]}・給与${yen(900)}/日）。`);
+save();render();toast(`${name}を雇った`);se("event")};
+window.fire=id=>{const st=staffList().find(x=>x.id===id);if(!st)return;
+if(!confirm(`${st.name}を解雇しますか？（給与${yen(wageOf(st))}/日が止まります）`))return;
+S.staff=staffList().filter(x=>x.id!==id);syncWorkers();
+log(`従業員「${st.name}」を解雇した。`);save();render();se("tap")};
+window.cycleRole=id=>{const st=staffList().find(x=>x.id===id);if(!st)return;
+const order=["clean","implant","harvest","all"];
+st.role=order[(order.indexOf(st.role)+1)%4];
+log(`${st.name}の担当を${ROLES[st.role]}にした。`);save();render();se("tap")};
+window.toggleAuto=k=>{S.auto[k]=!S.auto[k];save();render();se("tap")};
+window.cycleAuto=(k,vals)=>{const i=vals.indexOf(S.auto[k]);
+S.auto[k]=vals[(i+1)%vals.length];save();render();se("tap")};
+window.goAlert=()=>{const id=+($("#raftAlert").dataset.lot||0);
+if(id)selLotId=id;switchTab("sea");se("tap")};
 window.sellAll=sellAll;window.fillOrder=fillOrder;
 window.toggleInsurance=()=>{S.insurance=!S.insurance;log(S.insurance?"養殖共済に加入した。":"養殖共済を解約した。");save();render();toast(S.insurance?"共済に加入":"共済を解約");se("event")};
 window.trainCraft=()=>{const c=60000*S.craft;if(S.craft>=5)return toast("職人は最高レベル");if(S.money<c)return toast("資金が足りない");S.money-=c;S.craft++;log(`挿核職人を育成した（レベル${S.craft}）。`);save();render();toast("職人レベル"+S.craft);se("good")};
