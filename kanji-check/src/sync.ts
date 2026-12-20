@@ -12,6 +12,8 @@ export interface SyncData {
     result: "good" | "shaky" | "bad" | "manual";
     gradeAfter: "A" | "B" | "C" | null;
     date: string;
+    reviewed?: boolean;
+    reviewedOnly?: boolean;
   }[];
 }
 export interface DecodedSync {
@@ -95,7 +97,7 @@ export async function encodeSync(
     ]),
     learned: data.learned.map((l) => [l.kanji, l.learnedAt]),
     // 履歴は新しい順で最大100件まで（コードをQRに収めるため）
-    attempts: data.attempts.slice(0, 100).map((a) => [a.kanji, a.result, a.gradeAfter, a.date]),
+    attempts: data.attempts.slice(0, 100).map((a) => [a.kanji, a.result, a.gradeAfter, a.date, (a.reviewed ? 1 : 0) + (a.reviewedOnly ? 2 : 0)]),
   };
   const raw = new TextEncoder().encode(JSON.stringify(payload));
   const gz = await gzip(raw);
@@ -178,7 +180,8 @@ export async function decodeSync(input: string, expected: SyncApp): Promise<Deco
         ? (a[1] as SyncData["attempts"][number]["result"])
         : "manual";
       const gradeAfter = a[2] === "A" || a[2] === "B" || a[2] === "C" ? a[2] : null;
-      attempts.push({ kanji: a[0].slice(0, 4), result, gradeAfter, date: (a[3] as string).slice(0, 10) });
+      const flags = typeof a[4] === "number" ? a[4] : 0;
+      attempts.push({ kanji: a[0].slice(0, 4), result, gradeAfter, date: (a[3] as string).slice(0, 10), reviewed: !!(flags & 1), reviewedOnly: !!(flags & 2) });
       if (attempts.length >= 500) break;
     }
   }
@@ -230,7 +233,7 @@ export function mergeSync(local: SyncData, incoming: SyncData): { data: SyncData
     }
   }
   const attemptKey = (a: SyncData["attempts"][number]) =>
-    `${a.kanji}|${a.result}|${a.gradeAfter ?? ""}|${a.date}`;
+    `${a.kanji}|${a.result}|${a.gradeAfter ?? ""}|${a.date}|${a.reviewed ? 1 : 0}${a.reviewedOnly ? 1 : 0}`;
   const attempts = new Map(local.attempts.map((a) => [attemptKey(a), a]));
   let attemptsAdded = 0;
   for (const a of incoming.attempts) {

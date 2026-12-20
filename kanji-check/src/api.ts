@@ -18,6 +18,10 @@ export interface Attempt {
   result: "good" | "shaky" | "bad" | "manual";
   gradeAfter: "A" | "B" | "C" | null;
   date: string;
+  /** この記録で復習ずみが新しく付いた（学習グラフ用。旧データには無い） */
+  reviewed?: boolean;
+  /** 復習マークだけの記録（判定した字数には数えない） */
+  reviewedOnly?: boolean;
 }
 interface ColoringState {
   seen: { kanji: string; stage: number }[];
@@ -70,7 +74,7 @@ export const api = {
     return {
       rows: Object.values(s.rows),
       learned: Object.entries(s.learned).map(([kanji, learnedAt]) => ({ kanji, learnedAt })),
-      attempts: [...s.attempts].sort((a,b)=>b.id-a.id).slice(0,200),
+      attempts: [...s.attempts].sort((a,b)=>b.id-a.id).slice(0,1000),
     };
   },
   async setGrade(args: { kanji: string; grade: GradeArg; today: string }) {
@@ -101,7 +105,7 @@ export const api = {
       memo: ex?.memo ?? "",
     };
     s.rows[args.kanji]=row;
-    s.attempts.unshift({ id: s.nextAttemptId++, kanji: args.kanji, result: args.result, gradeAfter: grade, date: args.today });
+    s.attempts.unshift({ id: s.nextAttemptId++, kanji: args.kanji, result: args.result, gradeAfter: grade, date: args.today, reviewed: !!row.reviewedAt && !ex?.reviewedAt });
     save(s); return { row };
   },
   async setLearned(args: { kanji: string; learned: boolean; today: string }) {
@@ -113,7 +117,10 @@ export const api = {
   async setReviewed(args: { kanji: string; reviewed: boolean; today: string }) {
     const s = load(); const ex = s.rows[args.kanji];
     if (!ex || ex.grade!=="A") return { row: ex ?? null };
-    ex.reviewedAt = args.reviewed ? args.today : null; save(s); return { row: { ...ex } };
+    const newly = args.reviewed && !ex.reviewedAt;
+    ex.reviewedAt = args.reviewed ? args.today : null;
+    if (newly) s.attempts.unshift({ id: s.nextAttemptId++, kanji: args.kanji, result: "manual", gradeAfter: "A", date: args.today, reviewed: true, reviewedOnly: true });
+    save(s); return { row: { ...ex } };
   },
   async getColoringState(args: { grade?: 1|2 } = {}) {
     const s = load(); const c = s.coloring[String(args.grade ?? 1)];
@@ -127,7 +134,7 @@ export const api = {
     confirm: true;
     rows: Row[];
     learned: { kanji: string; learnedAt: string }[];
-    attempts: { kanji: string; result: Attempt["result"]; gradeAfter: Attempt["gradeAfter"]; date: string }[];
+    attempts: { kanji: string; result: Attempt["result"]; gradeAfter: Attempt["gradeAfter"]; date: string; reviewed?: boolean; reviewedOnly?: boolean }[];
   }) {
     const s = load();
     s.rows = Object.fromEntries(args.rows.map((r) => [r.kanji, { ...r }]));

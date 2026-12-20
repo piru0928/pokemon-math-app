@@ -1038,7 +1038,7 @@ function DetailSheet({
   const [section, setSection] = useState<StrokeMode | "memo">("anim");
   const history = attempts.filter((a) => a.kanji === kanji).slice(0, 6);
   const resultText = (a: Attempt) =>
-    a.result === "manual" ? `手動チェック ${a.gradeAfter ?? ""}` : RESULT_LABEL[a.result];
+    a.reviewedOnly ? "復習ずみにした" : a.result === "manual" ? `手動チェック ${a.gradeAfter ?? ""}` : RESULT_LABEL[a.result];
 
   return (
     <div
@@ -2200,6 +2200,10 @@ function RetestTab({
   const [gentleness] = useState<Gentleness>(loadGentleness);
   const [isDrawing, setIsDrawing] = useState(false);
   const [feedbackReady, setFeedbackReady] = useState(false);
+  // 子どもモードの「書けた！」は、答えを見る前の判定補助が◎のときだけ記録する。
+  // 答えを見たあとに書いても◎にはならないよう、表示した瞬間の判定を控える。
+  const [autoMark, setAutoMark] = useState<string | null>(null);
+  const [kidGateMsg, setKidGateMsg] = useState("");
   const [reviewExpanded, setReviewExpanded] = useState(false);
   const [randomSession, setRandomSession] = useState<RandomDiagnosisStart | null>(
     null,
@@ -2265,6 +2269,8 @@ function RetestTab({
     setChildStrokes([]);
     setReviewExpanded(false);
     setFeedbackReady(false);
+    setAutoMark(null);
+    setKidGateMsg("");
   };
 
   const startRandom = (exclude: Set<string> = new Set()) => {
@@ -2278,6 +2284,8 @@ function RetestTab({
     setChildStrokes([]);
     setReviewExpanded(false);
     setFeedbackReady(false);
+    setAutoMark(null);
+    setKidGateMsg("");
   };
 
   useEffect(() => {
@@ -2345,6 +2353,8 @@ function RetestTab({
     setChildStrokes([]);
     setReviewExpanded(false);
     setFeedbackReady(false);
+    setAutoMark(null);
+    setKidGateMsg("");
   };
   const record = (result: Result) => {
     if (!current) return;
@@ -2386,6 +2396,16 @@ function RetestTab({
       if (grade === "C") setPhase("trace");
       else advance();
     });
+  };
+
+  // 子どもが自分で「書けた！」を押すだけではAにならない。
+  // 答えを見る前の判定補助◎、または保護者モードの判定入力でだけ「できた」になる。
+  const tryKidGood = (fn: () => void) => {
+    if (kidMode && autoMark !== "◎") {
+      setKidGateMsg("◎が ついたときだけ「書けた！」に なるよ。おうちの人に 見てもらったら、おうちの人が 入力してくれるよ。BかCを えらぼう。");
+      return;
+    }
+    fn();
   };
 
   const exitSession = (cb?: () => void) => {
@@ -2692,6 +2712,10 @@ function RetestTab({
                   <span className="font-round text-sm">
                     {feedback.mark} {feedback.headline}
                   </span>
+                  {kidMode && autoMark === "◎" && (
+                    <p className="font-round">◎ こたえを 見る前に 書けたね！「書けた！」を おしてね</p>
+                  )}
+                  {kidGateMsg && <p className="font-round">{kidGateMsg}</p>}
                   {feedback.advices.length > 0 && (
                     <ul className="font-normal">
                       {feedback.advices.map((a) => (
@@ -2703,13 +2727,15 @@ function RetestTab({
               ) : (
                 <div className="flex h-[136px] items-center justify-center rounded-2xl border-2 border-dashed border-[var(--border)] px-3 text-center text-sm text-[var(--dim)] landscape:h-[104px]">
                   {kidMode
-                    ? "書けたら こたえを 見よう。アドバイスと かきじゅんが ここに 出るよ"
+                    ? "書けたら こたえを 見よう。◎が ついたら「書けた！」に なるよ"
                     : "書けたら答えを見よう。判定補助と書き順がここに出ます"}
                 </div>
               )}
               <button
                 type="button"
                 onClick={() => {
+                  setAutoMark(feedback?.mark ?? null);
+                  setKidGateMsg("");
                   setPhase("revealed");
                   setFeedbackReady(true);
                 }}
@@ -2771,6 +2797,10 @@ function RetestTab({
                       <span className="font-round text-sm">
                         {feedback.mark} {feedback.headline}
                       </span>
+                      {kidMode && autoMark === "◎" && (
+                        <p className="font-round">◎ こたえを 見る前に 書けたね！「書けた！」を おしてね</p>
+                      )}
+                      {kidGateMsg && <p className="font-round">{kidGateMsg}</p>}
                       {feedback.advices.length > 0 && (
                         <ul className="font-normal">
                           {feedback.advices.map((a) => (
@@ -2780,7 +2810,9 @@ function RetestTab({
                       )}
                     </div>
                   ) : (
-                    <div className="min-h-0 flex-1 rounded-2xl border-2 border-dashed border-[var(--border)]" />
+                    <div className="min-h-0 flex-1 overflow-y-auto rounded-2xl border-2 border-dashed border-[var(--border)] px-2.5 py-1.5 text-[13px] leading-[18px] font-bold">
+                      {kidGateMsg && <p className="font-round">{kidGateMsg}</p>}
+                    </div>
                   )}
                 </div>
                 {!reviewExpanded && (
@@ -2800,10 +2832,12 @@ function RetestTab({
                   type="button"
                   disabled={recording}
                   onClick={() =>
-                    randomSession ? recordDiagnosis("A") : record("good")
+                    tryKidGood(() =>
+                      randomSession ? recordDiagnosis("A") : record("good"),
+                    )
                   }
                   className="rounded-2xl px-0.5 text-[15px] leading-tight font-bold text-white disabled:opacity-50"
-                  style={{ backgroundColor: "var(--grade-a)" }}
+                  style={{ backgroundColor: kidMode && autoMark !== "◎" ? "var(--grade-none)" : "var(--grade-a)" }}
                 >
                   {randomSession
                     ? "A すぐ書ける"
@@ -3695,8 +3729,135 @@ type ExportData = {
     result: "good" | "shaky" | "bad" | "manual";
     gradeAfter: "A" | "B" | "C" | null;
     date: string;
+    reviewed?: boolean;
+    reviewedOnly?: boolean;
   }[];
 };
+
+
+/* ---------- 学習グラフ（保護者：設定タブ） ----------
+   履歴（attempts）から日ごとに集計する。
+   ・判定した字数: その日に判定した字（同じ字は1字と数える。復習マークだけの記録は除く）
+   ・Aが増えた字数: その日にAへ上がった字（履歴上の前回判定がAでなかった字）
+   ・復習ずみが増えた字数: その日に復習ずみが新しく付いた字
+     （旧データは「Aの字を書けた」記録から推定する） */
+type GraphAttempt = {
+  kanji: string;
+  result: "good" | "shaky" | "bad" | "manual";
+  gradeAfter: "A" | "B" | "C" | null;
+  date: string;
+  reviewed?: boolean;
+  reviewedOnly?: boolean;
+};
+
+function LearningGraph({ attempts }: { attempts: GraphAttempt[] }) {
+  const [range, setRange] = useState<14 | 30>(14);
+  const days = useMemo(() => {
+    const perDay = new Map<string, { judged: Set<string>; aUp: Set<string>; reviewed: Set<string> }>();
+    const prevGrade = new Map<string, string | null>();
+    // attempts は新しい順。古い順にたどって「Aへ上がったか」を判定する
+    for (const a of [...attempts].reverse()) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(a.date)) continue;
+      let d = perDay.get(a.date);
+      if (!d) { d = { judged: new Set(), aUp: new Set(), reviewed: new Set() }; perDay.set(a.date, d); }
+      const prev = prevGrade.get(a.kanji) ?? null;
+      if (!a.reviewedOnly) d.judged.add(a.kanji);
+      if (a.gradeAfter === "A" && prev !== "A") d.aUp.add(a.kanji);
+      if (a.reviewed || (a.reviewed === undefined && a.result === "good" && prev === "A"))
+        d.reviewed.add(a.kanji);
+      if (a.gradeAfter) prevGrade.set(a.kanji, a.gradeAfter);
+    }
+    const today = todayStr();
+    const latest = [...perDay.keys()].sort().at(-1) ?? today;
+    const end = latest > today ? latest : today;
+    const out: { date: string; judged: number; aUp: number; reviewed: number }[] = [];
+    for (let i = range - 1; i >= 0; i--) {
+      const dt = new Date(`${end}T00:00:00`);
+      dt.setDate(dt.getDate() - i);
+      const p = (n: number) => String(n).padStart(2, "0");
+      const key = `${dt.getFullYear()}-${p(dt.getMonth() + 1)}-${p(dt.getDate())}`;
+      const d = perDay.get(key);
+      out.push({ date: key, judged: d?.judged.size ?? 0, aUp: d?.aUp.size ?? 0, reviewed: d?.reviewed.size ?? 0 });
+    }
+    return out;
+  }, [attempts, range]);
+  const maxVal = Math.max(1, ...days.map((d) => Math.max(d.judged, d.aUp, d.reviewed)));
+  const totals = days.reduce(
+    (t, d) => ({ judged: t.judged + d.judged, aUp: t.aUp + d.aUp, reviewed: t.reviewed + d.reviewed }),
+    { judged: 0, aUp: 0, reviewed: 0 },
+  );
+  const W = 340, H = 176, L = 26, R = 334, T = 16, B = 146;
+  const slot = (R - L) / days.length;
+  const x = (i: number) => L + slot * (i + 0.5);
+  const y = (v: number) => B - (v / maxVal) * (B - T);
+  const line = (key: "aUp" | "reviewed") => days.map((d, i) => `${x(i)},${y(d[key])}`).join(" ");
+  const labelEvery = range === 14 ? 2 : 5;
+  return (
+    <section aria-label="学習グラフ" className="rounded-3xl bg-[var(--surface)] p-4">
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="font-round text-lg font-bold">📈 学習グラフ</h2>
+        <div className="flex gap-1" role="group" aria-label="グラフの期間">
+          {([14, 30] as const).map((r) => (
+            <button key={r} type="button" aria-pressed={range === r} onClick={() => setRange(r)}
+              className={`rounded-full px-3 py-1 text-sm font-bold ${range === r ? "bg-[var(--accent)] text-[var(--on-accent)]" : "border border-[var(--border)] text-[var(--dim)]"}`}>
+              {r}日
+            </button>
+          ))}
+        </div>
+      </div>
+      <p className="mt-1 text-sm text-[var(--dim)]">
+        直近{range}日で 判定{totals.judged}字・Aが+{totals.aUp}字・復習ずみが+{totals.reviewed}字
+      </p>
+      {attempts.length === 0 ? (
+        <p className="py-8 text-center text-sm text-[var(--dim)]">まだ学習の記録がありません。判定するとここにグラフが出ます。</p>
+      ) : (
+        <>
+          <svg viewBox={`0 0 ${W} ${H}`} className="mt-2 w-full" role="img"
+            aria-label={`直近${range}日の学習グラフ。判定${totals.judged}字、Aが${totals.aUp}字増え、復習ずみが${totals.reviewed}字増えました`}>
+            {[0, Math.ceil(maxVal / 2), maxVal].map((v) => (
+              <g key={v}>
+                <line x1={L} x2={R} y1={y(v)} y2={y(v)} stroke="var(--border)" strokeWidth="1" />
+                <text x={L - 4} y={y(v) + 3} textAnchor="end" fontSize="9" fill="var(--dim)">{v}</text>
+              </g>
+            ))}
+            {days.map((d, i) => (
+              <g key={d.date}>
+                <rect x={x(i) - slot * 0.32} y={y(d.judged)} width={slot * 0.64}
+                  height={Math.max(0, B - y(d.judged))} rx="2" fill="var(--accent)" opacity="0.45" />
+                {d.judged > 0 && (
+                  <text x={x(i)} y={y(d.judged) - 3} textAnchor="middle" fontSize="9" fontWeight="bold" fill="var(--dim)">{d.judged}</text>
+                )}
+                {(i % labelEvery === 0 || i === days.length - 1) && (
+                  <text x={x(i)} y={B + 14} textAnchor="middle" fontSize="9" fill="var(--dim)">
+                    {Number(d.date.slice(5, 7))}/{Number(d.date.slice(8, 10))}
+                  </text>
+                )}
+              </g>
+            ))}
+            <polyline points={line("aUp")} fill="none" stroke="var(--grade-a)" strokeWidth="2.5" strokeLinejoin="round" />
+            <polyline points={line("reviewed")} fill="none" stroke="#e08a00" strokeWidth="2.5" strokeLinejoin="round" />
+            {days.map((d, i) => (
+              <g key={`p-${d.date}`}>
+                {d.aUp > 0 && <circle cx={x(i)} cy={y(d.aUp)} r="3" fill="var(--grade-a)" />}
+                {d.reviewed > 0 && <circle cx={x(i)} cy={y(d.reviewed)} r="3" fill="#e08a00" />}
+              </g>
+            ))}
+          </svg>
+          <ul className="flex flex-wrap gap-x-4 gap-y-1 text-[13px] font-bold">
+            <li><span aria-hidden className="mr-1 inline-block h-2.5 w-2.5 rounded-sm align-middle" style={{ backgroundColor: "var(--accent)", opacity: 0.45 }} />判定した字数</li>
+            <li><span aria-hidden className="mr-1 inline-block h-2.5 w-2.5 rounded-full align-middle" style={{ backgroundColor: "var(--grade-a)" }} />Aが増えた字数</li>
+            <li><span aria-hidden className="mr-1 inline-block h-2.5 w-2.5 rounded-full align-middle" style={{ backgroundColor: "#e08a00" }} />復習ずみが増えた字数</li>
+          </ul>
+          <ul className="mt-2 space-y-0.5 text-[13px] text-[var(--dim)]">
+            {[...days].reverse().filter((d) => d.judged + d.aUp + d.reviewed > 0).slice(0, 5).map((d) => (
+              <li key={d.date}>{fmtDate(d.date)}：判定{d.judged}字・A +{d.aUp}字・復習ずみ +{d.reviewed}字</li>
+            ))}
+          </ul>
+        </>
+      )}
+    </section>
+  );
+}
 
 function SettingsTab({
   rowsByKanji,
@@ -3909,6 +4070,7 @@ function SettingsTab({
   return (
     <div className="space-y-4">
       <ProgressSummary rowsByKanji={rowsByKanji} />
+      <LearningGraph attempts={exportData.attempts} />
 
       <section aria-label="同期コード" className="rounded-3xl bg-[var(--surface)] p-4">
         <h2 className="font-round text-lg font-bold">📱 同期コード（別のスマホへ引き継ぎ）</h2>
@@ -4157,7 +4319,7 @@ function SettingsTab({
         <h2 className="font-round text-xl font-bold">使い方</h2>
         <ol className="mt-2 list-decimal space-y-2 pl-5">
           <li>
-            <b>子どもモードと保護者モード</b>：アプリを開くと子どもモード（ホームとぬりえだけ）から始まります。ホームの大きな「きょうの れんしゅう」ボタンで、その日にやる分（期限が来たB/C＋A・復習まだ、最大12字）が自動で出ます。保護者モードのタブは「チェック／まなぶ／印刷／設定」の4つで、画面右上の「おうちの人」ボタン（確認あり）から入ります。保護者モードからも右上のボタンで子どもモードに戻れます。
+            <b>子どもモードと保護者モード</b>：アプリを開くと子どもモード（ホームとぬりえだけ）から始まります。ホームの大きな「きょうの れんしゅう」ボタンで、その日にやる分（期限が来たB/C＋A・復習まだ、最大12字）が自動で出ます。保護者モードのタブは「チェック／まなぶ／印刷／設定」の4つで、画面右上の「おうちの人」ボタン（かけ算チェックあり）から入ります。子どもモードの「書けた！」は、答えを見る前に判定補助で◎が付いたときだけ記録され、保護者モードの判定入力はいつでも記録できます。日ごとの学習量は設定タブの学習グラフで見られます。保護者モードからも右上のボタンで子どもモードに戻れます。
           </li>
           <li>
             <b>シートを切り替える</b>：ひらがなは①あ行・か行・さ行（15字）②た行・な行・は行（15字）③ま行・や行・ら行・わ行（16字）④濁音・半濁音（25字）の4シートに分かれています。子どもホーム・チェック・まなぶ・印刷（再テスト）の各画面上部でシートを切り替えられます。進み具合は設定タブに出ます。<br /><b>診断を記録する</b>：子どもホーム・チェックタブ・印刷タブの「🎲 ランダム診断」で、未診断の字からランダムに10問出ます。答えを見てA（すぐ書ける）/B（あやしい）/C（思い出せない）を押すと、そのまま判定に反映されます。未診断がなくなると、B/Cの字からランダムに出ます。チェックタブの「診断シート」で、シートごとの結果をまとめて入力することもできます。
@@ -4302,6 +4464,10 @@ export function App() {
   }, []);
   const [parentConfirm, setParentConfirm] = useState<null | "sheet">(null);
   const [showParentConfirm, setShowParentConfirm] = useState(false);
+  // 保護者モードの簡単なロック（かけ算チェック）。子どもが誤って開かないため。
+  const [parentGate, setParentGate] = useState({ a: 7, b: 8 });
+  const [parentAnswer, setParentAnswer] = useState("");
+  const [parentGateError, setParentGateError] = useState("");
   const [coloringGrade, setColoringGrade] = useState<1 | 2>(1);
   // シート切り替えはタブをまたいで保持する（既定はシート①）
   const [gradeFilter, setGradeFilter] = useState<GradeFilter>(1);
@@ -4420,9 +4586,16 @@ export function App() {
 
   const openParentConfirm = (action: null | "sheet") => {
     setParentConfirm(action);
+    setParentGate({ a: 6 + Math.floor(Math.random() * 4), b: 6 + Math.floor(Math.random() * 4) });
+    setParentAnswer("");
+    setParentGateError("");
     setShowParentConfirm(true);
   };
   const enterParentMode = () => {
+    if (Number(parentAnswer) !== parentGate.a * parentGate.b) {
+      setParentGateError("ちがうよ。おうちの人に きいてね。");
+      return;
+    }
     setShowParentConfirm(false);
     setMode("parent");
     if (parentConfirm === "sheet") goSheet();
@@ -4699,11 +4872,13 @@ export function App() {
               version: 1,
               rows: state.data?.rows ?? [],
               learned: state.data?.learned ?? [],
-              attempts: attempts.map(({ kanji, result, gradeAfter, date }) => ({
+              attempts: attempts.map(({ kanji, result, gradeAfter, date, reviewed, reviewedOnly }) => ({
                 kanji,
                 result,
                 gradeAfter,
                 date,
+                reviewed,
+                reviewedOnly,
               })),
             }}
             onImport={(data) => importData.mutate(data)}
@@ -4768,6 +4943,20 @@ export function App() {
                 ? "あたらしい字の診断シート入力は、保護者モードで開きます。"
                 : "チェック・まなぶ・印刷・データ管理は、保護者モードにあります。"}
             </p>
+            <label className="mt-4 block text-sm font-bold" htmlFor="parent-gate-answer">
+              おうちの人チェック：{parentGate.a} × {parentGate.b} ＝ ?
+            </label>
+            <input
+              id="parent-gate-answer"
+              value={parentAnswer}
+              onChange={(e) => { setParentAnswer(e.target.value.replace(/[^0-9]/g, "")); setParentGateError(""); }}
+              onKeyDown={(e) => { if (e.key === "Enter") enterParentMode(); }}
+              inputMode="numeric"
+              autoComplete="off"
+              aria-label="かけ算チェックの答え"
+              className="mt-1.5 w-full rounded-2xl border border-[var(--border)] bg-[var(--surface-alt)] px-3 py-2.5 text-lg font-bold"
+            />
+            {parentGateError && <p className="mt-1.5 text-sm font-bold text-[var(--grade-c)]" role="alert">{parentGateError}</p>}
             <button
               type="button"
               onClick={enterParentMode}
