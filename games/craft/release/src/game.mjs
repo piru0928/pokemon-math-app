@@ -315,8 +315,9 @@ function startGame({scene,draw,project,portrait}) {
       let round=0
       const spots=[[-5,4],[1,-3],[6,-9]]
       for(const [id,[x,z]] of spots.entries())marker('そざいの なぞ '+(id+1),x,z,()=>{
-        const subject=(id+round++)%5
-        playStudy(subject,round%3,()=>{
+        const subject=(id+round)%5
+        playStudy(subject,(round+1)%3,()=>{
+          round++
           close()
           const material=(id*2+round)%materials.length, count=32+Math.floor(Math.random()*21)
           const x=heroAt().x,z=heroAt().z
@@ -328,7 +329,7 @@ function startGame({scene,draw,project,portrait}) {
             audio.play('find');toast(materials[material]+' ×'+count+' ひろったよ');persist()
           }}
           markers.push(bonus)
-          toast('そざいの 山が できたよ！')
+          return materials[material]+' ×'+count+' が でたよ！ 近くで「ひろう」を おそう。'
         })
       },'看板')
       return
@@ -537,10 +538,10 @@ function startGame({scene,draw,project,portrait}) {
       if(earns){state.studyAwards.push(award);gainXP(state,24+trial.level*12+subject*8)}
       const levelUp=studyLevel(state.study[subject])>trial.level
       if(globalThis.speechSynthesis)globalThis.speechSynthesis.cancel()
-      complete()
+      const followUp=complete()
       trialCleared()
       persist();audio.play('find')
-      toast(studySettings[subject][3]+(levelUp?' '+studyNames[subject]+' Lv.'+studyLevel(state.study[subject])+'！':earns?'　けいけんち +'+(24+trial.level*12+subject*8):''))
+      toast(typeof followUp==='string'?followUp:studySettings[subject][3]+(levelUp?' '+studyNames[subject]+' Lv.'+studyLevel(state.study[subject])+'！':earns?'　けいけんち +'+(24+trial.level*12+subject*8):''))
       if(mode==='island'&&subject===2)waterFlow()
       if(mode==='island')burst(heroAt(),subject===2?0x78ddef:0xffdc91,'star',12)
     }
