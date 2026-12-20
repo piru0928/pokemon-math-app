@@ -3,6 +3,7 @@ import {buildLevel,WORLD,STORY_INTRO,STORY_BOSS,STORY_CLEAR} from './engine.mjs'
 import {animals,stages} from './stages.mjs';
 import {load,persist} from './save.mjs';
 import {bookAnimals} from './book.mjs';
+import {createHost,createGuest,validRoom,newRoom} from './network.mjs';
 
 const $=id=>document.getElementById(id);
 const canvas=$('game'),ctx=canvas.getContext('2d');
@@ -70,38 +71,111 @@ const SE={
   step:()=>noise(.05,.07,500),
   checkpoint:()=>[659,880].forEach((f,i)=>tone(f,.2,'triangle',.35,0,i*.1)),
 };
-const music=$('music');music.volume=.45;
-let bgmMode='none';
+/* BGMはWeb Audio生成のオリジナル曲（<audio>要素を使わないので
+   Brave等のメディア検出ダイアログが出ない） */
+let bgmMode='none',bgmTimer=null,bgmStep=0,bgmNextT=0;
+function toneAt(f,t,dur,type='sine',vol=.3,slide=0){
+  const ac=AC;if(!ac)return;
+  const o=ac.createOscillator(),g=ac.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);
+  if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+dur);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.03);
+  g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  o.connect(g);g.connect(seGain);o.start(t);o.stop(t+dur+.05);
+}
+function padAt(freqs,t,dur,vol){
+  const ac=AC;if(!ac)return;
+  for(const f of freqs)for(const det of[-4,4]){
+    const o=ac.createOscillator(),g=ac.createGain(),fl=ac.createBiquadFilter();
+    o.type='triangle';o.frequency.value=f;o.detune.value=det;
+    fl.type='lowpass';fl.frequency.value=1400;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+dur*.35);
+    g.gain.linearRampToValueAtTime(0,t+dur);
+    o.connect(fl);fl.connect(g);g.connect(seGain);o.start(t);o.stop(t+dur+.05);
+  }
+}
+function noiseAt(t,dur,vol,freq){
+  const ac=AC;if(!ac)return;
+  const len=Math.floor(ac.sampleRate*dur),buf=ac.createBuffer(1,len,ac.sampleRate),d=buf.getChannelData(0);
+  for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+  const src=ac.createBufferSource();src.buffer=buf;
+  const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=freq;
+  const g=ac.createGain();g.gain.value=vol;
+  src.connect(f);f.connect(g);g.connect(seGain);src.start(t);
+}
+function kickAt(t,vol=.5){
+  const ac=AC;if(!ac)return;
+  const o=ac.createOscillator(),g=ac.createGain();
+  o.type='sine';o.frequency.setValueAtTime(150,t);
+  o.frequency.exponentialRampToValueAtTime(45,t+.16);
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);
+  o.connect(g);g.connect(seGain);o.start(t);o.stop(t+.22);
+}
+// 幻想的な森の曲：Am7 - Fmaj7 - Cmaj7 - G6、きらめくアルペジオと笛の旋律
+const FOREST_CHORDS=[
+  {root:110,tones:[220,261.63,329.63,392]},
+  {root:87.31,tones:[174.61,220,261.63,329.63]},
+  {root:130.81,tones:[261.63,329.63,392,493.88]},
+  {root:98,tones:[196,246.94,293.66,329.63]},
+];
+const FOREST_LEAD=[440,0,523.25,659.25,0,587.33,523.25,0,440,0,349.23,440,523.25,0,0,0,
+  523.25,0,659.25,783.99,0,659.25,587.33,0,493.88,0,587.33,493.88,440,0,0,0];
+// ボス曲：Dマイナーの疾走感＋不穏な旋律
+const BOSS_BASS=[73.42,73.42,73.42,87.31,73.42,73.42,98,92.5];
+const BOSS_LEAD=[587.33,0,554.37,587.33,0,698.46,0,587.33,523.25,0,466.16,523.25,0,440,0,0];
+function bgmSchedule(){
+  if(!AC||bgmMode==='none'||!settings.bgm)return;
+  const stepDur=bgmMode==='boss'?.19:bgmMode==='title'?.34:.27;
+  while(bgmNextT<AC.currentTime+.35){
+    const t=Math.max(bgmNextT,AC.currentTime+.02),step=bgmStep;
+    if(bgmMode==='boss'){
+      const bar=Math.floor(step/16)%2;
+      if(step%4===0)kickAt(t,.55);
+      if(step%4===2)noiseAt(t,.06,.16,6000);
+      if(step%2===0)toneAt(BOSS_BASS[(step/2)%8]*(bar?1.189:1),t,.2,'sawtooth',.16);
+      const l=BOSS_LEAD[step%16];
+      if(l)toneAt(l,t,.17,'square',.075);
+      if(step%16===0)padAt([146.83,174.61,220],t,stepDur*16,.05);
+    }else{
+      const chord=FOREST_CHORDS[Math.floor(step/16)%4];
+      const inBar=step%16;
+      if(inBar===0){
+        padAt(chord.tones,t,stepDur*16,bgmMode==='title'?.045:.06);
+        toneAt(chord.root,t,stepDur*8,'sine',.22);
+        toneAt(chord.root*1.5,t+stepDur*8,stepDur*8,'sine',.14);
+      }
+      // きらめくアルペジオ（上行）
+      const arp=chord.tones[[0,1,2,3,2,1][step%6]]*2;
+      toneAt(arp,t,stepDur*1.8,'sine',bgmMode==='title'?.05:.075);
+      if(step%8===4)toneAt(arp*1.5,t,stepDur*2.4,'sine',.035);
+      // 笛の旋律
+      const l=FOREST_LEAD[step%32];
+      if(l&&bgmMode!=='title')toneAt(l,t,stepDur*2.6,'triangle',.11);
+      if(l&&bgmMode==='title'&&step%2===0)toneAt(l,t,stepDur*3.4,'sine',.07);
+      // 葉擦れのシェイカー
+      if(bgmMode==='forest'&&step%2===1)noiseAt(t,.05,.028,5200);
+    }
+    bgmStep++;bgmNextT=t+stepDur;
+  }
+}
 function setBgm(mode){
-  if(bgmMode===mode)return;bgmMode=mode;
-  stopBossBgm();
-  if(!settings.bgm||mode==='none'){music.pause();return}
-  if(mode==='boss'){music.pause();startBossBgm();return}
-  music.play().catch(()=>{});
+  if(bgmMode===mode&&bgmTimer)return;
+  bgmMode=mode;
+  if(bgmTimer){clearInterval(bgmTimer);bgmTimer=null}
+  if(!settings.bgm||mode==='none')return;
+  audio();bgmStep=0;bgmNextT=AC.currentTime+.06;
+  bgmSchedule();
+  bgmTimer=setInterval(bgmSchedule,110);
 }
-function startBossBgm(){
-  if(!settings.bgm)return;audio();bossStep=0;
-  const bass=[110,110,130.8,98,110,110,164.8,146.8];
-  const lead=[440,0,523,0,659,523,440,0,392,0,494,0,587,494,440,0];
-  const tick=()=>{
-    if(bgmMode!=='boss'||!settings.bgm)return;
-    const s=bossStep++;
-    if(s%2===0)tone(bass[(s/2)%8],.24,'triangle',.5);
-    const l=lead[s%16];if(l)tone(l,.18,'square',.12);
-    if(s%4===2)noise(.05,.12,3000);
-    bossTimer=setTimeout(tick,215);
-  };tick();
-}
-function stopBossBgm(){if(bossTimer){clearTimeout(bossTimer);bossTimer=null}}
 
 /* ---------- 画面遷移 ---------- */
 let screen='title';
-const screens=['title','stageSelect','book','upgrade','settings','clear'];
+const screens=['title','stageSelect','book','upgrade','settings','clear','join'];
 function show(name){
   screen=name;
   screens.forEach(s=>$(s).hidden=s!==name);
   $('hud').hidden=name!=='play';
-  if(name==='title'){setBgm('forest');refreshTitle()}
+  if(name==='title'){setBgm('title');refreshTitle()}
   if(name==='play')setBgm(G.bossActive&&!G.bossCalm?'boss':'forest');
 }
 function refreshTitle(){
@@ -115,7 +189,7 @@ function refreshSettings(){
   $('seToggle').textContent=`SE: ${settings.se?'ON':'OFF'}`;
 }
 $('bgmToggle').onclick=()=>{settings.bgm=!settings.bgm;saveSettings();refreshSettings();
-  const m=bgmMode;bgmMode='none';setBgm(settings.bgm?'forest':'none');if(!settings.bgm)bgmMode=m;};
+  const m=bgmMode;bgmMode='none';if(settings.bgm)setBgm(m==='none'?'title':m);else setBgm('none');};
 $('seToggle').onclick=()=>{settings.se=!settings.se;saveSettings();refreshSettings();SE.click()};
 
 /* ステージ選択 */
@@ -172,12 +246,14 @@ $('upgradeBtn').onclick=()=>{audio();SE.click();renderUpgrade();show('upgrade')}
 /* ダイアログ */
 let dialogQueue=[],dialogDone=null;
 function dialog(lines,done){
+  coopEvent({kind:'dialog',lines});
   dialogQueue=[...lines];dialogDone=done||null;
   $('dialog').hidden=false;nextDialog(true);
 }
 function nextDialog(first){
   const line=dialogQueue.shift();
-  if(!line){$('dialog').hidden=true;const d=dialogDone;dialogDone=null;d&&d();return}
+  if(!line){$('dialog').hidden=true;coopEvent({kind:'dialogClose'});
+    const d=dialogDone;dialogDone=null;d&&d();return}
   $('dialogFace').textContent=CHAR_FACE[line.face];
   $('dialogName').textContent=line.name;
   $('dialogText').textContent=line.text;
@@ -189,9 +265,20 @@ $('dialogNext').onclick=()=>{audio();nextDialog()};
 /* トースト */
 let toastTimer=null;
 function toast(msg,ms=2200){
+  coopEvent({kind:'toast',msg,ms});
   const el=$('toast');el.textContent=msg;el.classList.add('show');
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),ms);
 }
+
+/* ---------- 協力プレイ状態 ---------- */
+// mode: 'solo' | 'host' | 'guest'。taken: seat(1-4) -> 担当動物index。
+// 1Pは誰も担当していない動物の間だけ交代できる。
+let coop={mode:'solo',room:null,net:null,mySeat:0,myChar:null,taken:{},
+  hostChar:0,started:false,lastSnap:0,lastInput:0,pendingSkill:false,pendingCombo:false,
+  jumpQueued:false,ended:false};
+const takenChars=()=>Object.values(coop.taken);
+const seatOfChar=c=>{const e=Object.entries(coop.taken).find(([,v])=>v===c);return e?+e[0]:null};
+function coopEvent(ev){if(coop.mode==='host'&&G)G.events.push(ev)}
 
 /* ---------- ゲーム状態 ---------- */
 const SPEED=[305,275,295,245,320];
@@ -207,42 +294,91 @@ function newGame(){
     bridge:false,bridgeAnim:0,rockBroken:false,hiddenShown:false,
     checkpoint:{x:180,y:WORLD.groundY},
     bossActive:false,bossCalm:false,boss:{x:lv.bossX,y:WORLD.groundY,vx:0,vy:0,dir:-1,calm:0,state:'idle',timer:1.6,hurtT:0,happyT:0},
-    calmCd:{},introDone:false,bossIntroDone:false,cleared:false,stepT:0,signShown:new Set(),
+    calmCd:{},introDone:false,bossIntroDone:false,cleared:false,stepT:0,signShown:new Set(),guests:{},events:[],
   };
 }
 function startGame(withStory){
+  if(coop.mode==='guest')return;
   audio();G=newGame();show('play');updateHud(true);setBgm('forest');
+  if(coop.mode==='host'){
+    coop.started=true;
+    coop.net.broadcast({type:'started',hostChar:G.char,taken:coop.taken});
+    spawnGuestsAtHost();
+    publishSnapshot(true);
+  }
   if(withStory)dialog(STORY_INTRO,()=>{G.introDone=true;toast('→ すすもう！')});
   else G.introDone=true;
 }
 $('startBtn').onclick=()=>{SE.click();startGame(true)};
 $('continueBtn').onclick=()=>{SE.click();startGame(false)};
-$('menuBtn').onclick=()=>{SE.click();setBgm('forest');show('title')};
-$('clearTitle').onclick=()=>{SE.click();show('title')};
-$('clearAgain').onclick=()=>{SE.click();startGame(false)};
+$('menuBtn').onclick=()=>{SE.click();leaveToTitle()};
+$('clearTitle').onclick=()=>{SE.click();leaveToTitle()};
+$('clearAgain').onclick=()=>{SE.click();if(coop.mode!=='guest')startGame(false)};
+function leaveToTitle(){
+  if(coop.mode==='host'){coop.net?.close();coop={...coop,mode:'solo',net:null,taken:{},started:false}}
+  else if(coop.mode==='guest'){coop.net?.close();coop={...coop,mode:'solo',net:null,myChar:null,taken:{},started:false}}
+  setBgm('title');show('title');
+}
+function makeActor(char,x,y){
+  return {char,x,y,vx:0,vy:0,dir:1,onGround:true,coyote:0,jumpBuf:0,
+    invuln:0,hurtT:0,happyT:0,skillT:0,skillCd:0,dashT:0,shieldT:0,stepT:0,
+    remote:{axis:0,jumpHeld:false}};
+}
+function spawnGuestsAtHost(){
+  if(!G)return;
+  for(const [seat,char] of Object.entries(coop.taken)){
+    if(!G.guests[char])G.guests[char]=makeActor(char,G.x-40-seat*36,G.y);
+  }
+}
+function actors(){
+  if(!G)return[];
+  return [G,...Object.values(G.guests)];
+}
 
 /* なかまアイコン */
 const iconsEl=$('charIcons');
 iconsEl.innerHTML=animals.map((a,i)=>
-  `<button class="char-icon" data-char="${i}" style="background:${CHAR_COLOR[i]}" aria-label="${a[0]}に交代">${CHAR_FACE[i]}</button>`).join('');
+  `<button class="char-icon" data-char="${i}" style="background:${CHAR_COLOR[i]}" aria-label="${a[0]}に交代">${CHAR_FACE[i]}<span class="badge"></span></button>`).join('');
 iconsEl.querySelectorAll('[data-char]').forEach(b=>b.onclick=()=>switchChar(+b.dataset.char));
 function switchChar(i){
   if(!G||screen!=='play'||G.char===i)return;
+  if(coop.mode==='guest'){toast('自分の動物を操作中だよ',1300);return}
+  const seat=seatOfChar(i);
+  if(seat){toast(`${animals[i][0]}は ${seat+1}Pが担当中！`,1600);SE.click();return}
   G.char=i;G.order=[i,...G.order.filter(c=>c!==i)];
   SE.switch();burst(G.x,G.y-30,'#ffe45e',10,140);
   toast(`${animals[i][0]}！ ${animals[i][4]}`,1400);updateHud(true);
+  if(coop.mode==='host')coop.net.broadcast({type:'lobby',hostChar:G.char,taken:coop.taken,started:coop.started});
 }
 function updateHud(force){
   if(!G)return;
   $('hearts').textContent='❤️'.repeat(Math.max(0,G.hearts))+'🖤'.repeat(Math.max(0,5-G.hearts));
-  $('acornCount').textContent=`🌰 ${G.acorns}　📝 ${save.notes.length}/3`;
-  iconsEl.querySelectorAll('.char-icon').forEach((el,i)=>el.classList.toggle('active',i===G.char));
+  const stageNotes=G.level.notes.filter(n=>n.got).length;
+  $('acornCount').textContent=`🌰 ${G.acorns}　📝 ${stageNotes}/${G.level.notes.length}`;
+  iconsEl.querySelectorAll('.char-icon').forEach((el,i)=>{
+    el.classList.toggle('active',i===G.char);
+    const seat=seatOfChar(i);
+    const isHostChar=coop.mode==='guest'&&i===coop.hostChar;
+    el.classList.toggle('taken',!!seat||isHostChar);
+    const badge=el.querySelector('.badge');
+    if(badge)badge.textContent=seat?`${seat+1}P`:isHostChar?'1P':'';
+  });
   $('skillBtn').textContent='わざ！';
   $('comboBtn').hidden=G.combo<100;
   $('bossHud').hidden=!G.bossActive;
   if(G.bossActive){
     $('calmFill').style.width=G.boss.calm+'%';
     $('bossMood').textContent=G.bossCalm?'😊 なかよし':G.boss.calm>66?'🥺 だいぶ落ち着いた':G.boss.calm>33?'😟 すこし落ち着いた':'😡 おびえてる';
+  }
+  const coopHud=$('coopHud');
+  if(coopHud){
+    if(coop.mode==='solo'){coopHud.hidden=true}
+    else{
+      coopHud.hidden=false;
+      const n=1+Object.keys(coop.taken).length;
+      const mine=coop.mode==='host'?'1P':`${coop.mySeat+1}P`;
+      coopHud.textContent=`👥 ${n}人 · あなたは${mine}${coop.mode==='host'?'（ホスト）':''}`;
+    }
   }
 }
 
@@ -290,7 +426,9 @@ addEventListener('keydown',e=>{
 });
 addEventListener('keyup',e=>{keys[e.code]=false;
   if(e.code==='Space'||e.code==='ArrowUp')input.jumpHeld=false});
-function pressJump(){input.jumpHeld=true;if(G)G.jumpBuf=.14}
+function pressJump(){input.jumpHeld=true;
+  if(coop.mode==='guest'){coop.jumpQueued=true;return}
+  if(G)G.jumpBuf=.14}
 
 /* ---------- エフェクト ---------- */
 function burst(x,y,color,n=12,spd=200,life=.6,size=5){
@@ -305,53 +443,62 @@ function heartsFx(x,y,n=6){for(let i=0;i<n;i++)
   G.floaters.push({x:x+(Math.random()-.5)*60,y:y-Math.random()*30,text:'💗',color:'#fff',life:1.2,small:true});}
 
 /* ---------- わざ ---------- */
-function useSkill(){
-  if(!G||screen!=='play'||!$('dialog').hidden||G.skillCd>0||G.cleared)return;
-  const lv=save.levels[G.char];
-  G.skillT=.55;G.skillCd=.55;
-  const bx=G.x+G.dir*34,by=G.y-34;
-  if(G.char===0){ // くさくさスモーク
+function useSkill(A=G){
+  if(!G||screen!=='play'||!$('dialog').hidden||A.skillCd>0||G.cleared)return;
+  if(coop.mode==='guest'){coop.pendingSkill=true;return}
+  const lv=save.levels[A.char];
+  A.skillT=.55;A.skillCd=.55;
+  const bx=A.x+A.dir*34,by=A.y-34;
+  if(A.char===0){ // くさくさスモーク：お尻（尻尾の付け根）から後方へ噴射
     SE.smoke();toast('くさくさスモーク！',1100);
-    G.projectiles.push({kind:'smoke',x:bx,y:by,vx:G.dir*330,vy:-30,life:1.1,r:26+lv*6});
-    for(let i=0;i<16;i++)G.particles.push({x:bx,y:by,vx:G.dir*(120+Math.random()*220),vy:(Math.random()-.5)*140,
-      life:.8,max:.8,color:i%2?'rgba(150,220,120,.85)':'rgba(90,160,80,.85)',size:12+Math.random()*14});
-  }else if(G.char===1){ // まんまるシールド
-    SE.shield();G.shieldT=1.6+lv*.4;G.invuln=Math.max(G.invuln,G.shieldT);
-    toast('トゲトゲまんまるシールド！',1100);burst(G.x,G.y-30,'#e8dcc8',12,160);
-  }else if(G.char===2){ // ダムビルド / 水しぶき
+    const rx=A.x-A.dir*30,ry=A.y-26;
+    G.projectiles.push({kind:'smoke',x:rx,y:ry,vx:-A.dir*340,vy:-24,life:1.1,r:26+lv*6});
+    for(let i=0;i<18;i++)G.particles.push({x:rx,y:ry,
+      vx:-A.dir*(150+Math.random()*260),vy:-30+(Math.random()-.5)*110,
+      life:.85,max:.85,color:i%2?'rgba(150,220,120,.85)':'rgba(90,160,80,.85)',size:12+Math.random()*14});
+    floater(rx-A.dir*30,ry-36,'くさ〜い！','#a8e063');
+  }else if(A.char===1){ // まんまるシールド
+    SE.shield();A.shieldT=1.6+lv*.4;A.invuln=Math.max(A.invuln,A.shieldT);
+    toast('トゲトゲまんまるシールド！',1100);burst(A.x,A.y-30,'#e8dcc8',12,160);
+  }else if(A.char===2){ // ダムビルド / 水しぶき
     const r=G.level.river;
-    if(!G.bridge&&G.x>r.x-260&&G.x<r.x+r.w+160){
+    if(!G.bridge&&A.x>r.x-260&&A.x<r.x+r.w+160){
       G.bridge=true;SE.bridge();toast('じゃぶじゃぶダムビルド！ 橋ができた！',2000);
       G.level.solids.push({x:r.x-10,y:552,w:r.w+20,h:26,kind:'bridge'});
       for(let i=0;i<8;i++)setTimeout(()=>{if(G)dust(r.x+40+i*48,556,4)},i*110);
       G.combo=Math.min(100,G.combo+15);
     }else{
       SE.splash();toast('じゃぶじゃぶダムビルド！',1100);
-      G.projectiles.push({kind:'splash',x:bx,y:by,vx:G.dir*400,vy:-260,life:1,r:18+lv*4,grav:900});
+      G.projectiles.push({kind:'splash',x:bx,y:by,vx:A.dir*400,vy:-260,life:1,r:18+lv*4,grav:900});
       burst(bx,by,'#7fd4ff',14,220);
     }
-  }else if(G.char===3){ // 甲羅アタック
-    SE.spin();G.dashT=.62;G.vx=G.dir*(520+lv*60);G.invuln=Math.max(G.invuln,.7);
-    toast('ぐるぐる甲羅アタック！',1100);dust(G.x,G.y,10);
+  }else if(A.char===3){ // 甲羅アタック
+    SE.spin();A.dashT=.62;A.vx=A.dir*(520+lv*60);A.invuln=Math.max(A.invuln,.7);
+    toast('ぐるぐる甲羅アタック！',1100);dust(A.x,A.y,10);
   }else{ // エコーソナー
     SE.sonar();toast('ピピッとエコーソナー！',1100);
-    G.projectiles.push({kind:'sonar',x:G.x,y:G.y-40,vx:0,vy:0,life:.8,r:20,maxR:300+lv*70});
-    const note=G.level.notes.find(n=>n.hidden&&!n.got);
-    if(note&&Math.abs(note.x-G.x)<560&&!G.hiddenShown){
-      G.hiddenShown=true;SE.note();toast('✨ かくれた生態メモを発見！',2200);
-      burst(note.x,note.y,'#ffe45e',20,200);
+    G.projectiles.push({kind:'sonar',x:A.x,y:A.y-40,vx:0,vy:0,life:.8,r:20,maxR:300+lv*70});
+    for(const note of G.level.notes){
+      if(note.hidden&&!note.got&&Math.abs(note.x-A.x)<560&&!note.shown){
+        note.shown=true;G.hiddenShown=true;SE.note();toast('✨ かくれた生態メモを発見！',2200);
+        burst(note.x,note.y,'#ffe45e',20,200);
+      }
     }
   }
+  coopEvent({kind:'se',name:['smoke','shield','splash','spin','sonar'][A.char]});
   updateHud();
 }
-function useCombo(){
+function useCombo(A=G){
   if(!G||G.combo<100||screen!=='play')return;
+  if(coop.mode==='guest'){coop.pendingCombo=true;return}
   G.combo=0;SE.combo();G.shake=.5;G.hitStop=.12;
   toast('みんなでドッカン！なかよしスペシャル！',2000);
-  ['#ffe45e','#ff9ecb','#7fd4ff','#a8e063'].forEach((col,i)=>burst(G.x,G.y-60,col,22,380,1,7));
-  G.level.enemies.forEach(e=>{if(e.alive&&Math.abs(e.x-G.x)<520){e.alive=false;burst(e.x,e.y,'#fff',16,260)}});
+  for(const P of actors())
+    ['#ffe45e','#ff9ecb','#7fd4ff','#a8e063'].forEach(col=>burst(P.x,P.y-60,col,12,380,1,7));
+  G.level.enemies.forEach(e=>{if(e.alive&&actors().some(P=>Math.abs(e.x-P.x)<520)){e.alive=false;burst(e.x,e.y,'#fff',16,260)}});
   if(G.bossActive&&!G.bossCalm)addCalm(25,'combo');
-  G.hearts=Math.min(5,G.hearts+1);heartsFx(G.x,G.y-70,8);updateHud();
+  G.hearts=Math.min(5,G.hearts+1);heartsFx(A.x,A.y-70,8);updateHud();
+  coopEvent({kind:'se',name:'combo'});
 }
 function addCalm(amount,method){
   const b=G.boss;if(G.bossCalm)return;
@@ -368,143 +515,136 @@ function addCalm(amount,method){
   }
   updateHud();
 }
-function hurt(fromX){
-  if(G.invuln>0||G.shieldT>0||G.cleared)return;
-  G.hearts--;G.invuln=1.3;G.hurtT=.6;G.vx=(G.x<fromX?-1:1)*300;G.vy=-380;G.shake=.35;
-  SE.hurt();burst(G.x,G.y-34,'#ff8a8a',12,220);updateHud();
+function hurt(A,fromX){
+  if(A.invuln>0||A.shieldT>0||G.cleared)return;
+  G.hearts--;A.invuln=1.3;A.hurtT=.6;A.vx=(A.x<fromX?-1:1)*300;A.vy=-380;G.shake=.35;
+  SE.hurt();coopEvent({kind:'se',name:'hurt'});
+  burst(A.x,A.y-34,'#ff8a8a',12,220);updateHud();
   if(G.hearts<=0){
     toast('つかれちゃった… チェックポイントから再開！',2400);
-    G.hearts=5;respawn();
+    G.hearts=5;actors().forEach(P=>respawn(P));
   }
 }
-function respawn(){
-  G.x=G.checkpoint.x;G.y=G.checkpoint.y;G.vx=0;G.vy=0;G.trail=[];
-  burst(G.x,G.y-30,'#fff',16,200);
+function respawn(A){
+  A.x=G.checkpoint.x+(A===G?0:(A.char-2)*36);A.y=G.checkpoint.y;A.vx=0;A.vy=0;
+  if(A===G)G.trail=[];
+  burst(A.x,A.y-30,'#fff',16,200);
 }
 
 /* ---------- 更新 ---------- */
 function solids(){return G.level.solids}
-function update(dt){
-  if(screen!=='play'||!G||!$('dialog').hidden)return;
-  if(G.hitStop>0){G.hitStop-=dt;return}
-  G.t+=dt;
-  const axis=(input.right||keys.ArrowRight?1:0)-(input.left||keys.ArrowLeft?1:0)+input.dragAxis;
-  const ax=Math.max(-1,Math.min(1,axis));
-  const maxSp=SPEED[G.char]*(G.dashT>0?1.9:1);
-  if(G.dashT<=0){
-    if(ax!==0){G.vx+=ax*2600*dt;G.dir=ax>0?1:-1}
-    else G.vx*=Math.pow(G.onGround?0.0001:0.12,dt);
-    G.vx=Math.max(-maxSp,Math.min(maxSp,G.vx));
+function stepActor(A,inp,dt){
+  const ax=Math.max(-1,Math.min(1,inp.axis));
+  const maxSp=SPEED[A.char]*(A.dashT>0?1.9:1);
+  if(A.dashT<=0){
+    if(ax!==0){A.vx+=ax*2600*dt;A.dir=ax>0?1:-1}
+    else A.vx*=Math.pow(A.onGround?0.0001:0.12,dt);
+    A.vx=Math.max(-maxSp,Math.min(maxSp,A.vx));
   }
-  // ジャンプ
-  G.coyote=G.onGround?.12:Math.max(0,G.coyote-dt);
-  G.jumpBuf=Math.max(0,G.jumpBuf-dt);
-  const bat=G.char===4;
-  if(G.jumpBuf>0&&(G.coyote>0||bat)){
-    if(bat&&!G.onGround){G.vy=-430;SE.jump();dust(G.x,G.y,3)}
-    else{G.vy=-(960+save.levels[G.char]*25);SE.jump();dust(G.x,G.y,7);
-      G.vx+=ax*60;}
-    G.jumpBuf=0;G.coyote=0;G.onGround=false;
+  A.coyote=A.onGround?.12:Math.max(0,A.coyote-dt);
+  A.jumpBuf=Math.max(0,A.jumpBuf-dt);
+  const bat=A.char===4;
+  if(A.jumpBuf>0&&(A.coyote>0||bat)){
+    if(bat&&!A.onGround){A.vy=-430;SE.jump();dust(A.x,A.y,3)}
+    else{A.vy=-(960+save.levels[A.char]*25);SE.jump();dust(A.x,A.y,7);A.vx+=ax*60}
+    A.jumpBuf=0;A.coyote=0;A.onGround=false;
   }
-  const grav=bat&&input.jumpHeld&&G.vy>0?900:2250;
-  G.vy+=grav*dt;
-  if(!input.jumpHeld&&G.vy<-420&&!bat)G.vy+=2600*dt; // ジャンプカット
-  G.vy=Math.min(G.vy,bat?420:1150);
-  const prevY=G.y,prevX=G.x;
-  G.x+=G.vx*dt;G.y+=G.vy*dt;
-  G.x=Math.max(40,Math.min(WORLD.w-40,G.x));
-  if(G.bossActive&&!G.bossCalm)G.x=Math.max(G.level.arenaX+30,Math.min(5480,G.x));
-  // 当たり判定
-  const wasGround=G.onGround;G.onGround=false;
-  for(const s of solids()){
-    if(s.kind==='rock'&&G.rockBroken)continue;
-    const overlapX=G.x+17>s.x&&G.x-17<s.x+s.w;
-    if(!overlapX)continue;
-    if(G.vy>=0&&prevY<=s.y+14&&G.y>=s.y){
-      if(!wasGround&&G.vy>520){dust(G.x,s.y,9);G.shake=Math.max(G.shake,.12)}
-      G.y=s.y;G.vy=0;G.onGround=true;
-    }else if(s.kind==='rock'||s.kind==='ground'){
-      // 横からぶつかる（岩・段差）
-      if(G.y>s.y+16&&G.y-46<s.y+s.h){
-        if(s.kind==='rock'&&G.char===3&&G.dashT>0){breakRock(s)}
-        else if(prevX+17<=s.x+4){G.x=s.x-17;if(G.dashT>0)G.vx=0}
-        else if(prevX-17>=s.x+s.w-4){G.x=s.x+s.w+17;if(G.dashT>0)G.vx=0}
+  const grav=bat&&inp.jumpHeld&&A.vy>0?900:2250;
+  A.vy+=grav*dt;
+  if(!inp.jumpHeld&&A.vy<-420&&!bat)A.vy+=2600*dt;
+  A.vy=Math.min(A.vy,bat?420:1150);
+  const prevY=A.y,prevX=A.x;
+  A.x+=A.vx*dt;A.y+=A.vy*dt;
+  A.x=Math.max(40,Math.min(WORLD.w-40,A.x));
+  if(G.bossActive&&!G.bossCalm)A.x=Math.max(G.level.arenaX+30,Math.min(G.level.goalX-80,A.x));
+  const wasGround=A.onGround;A.onGround=false;
+  for(const sd of solids()){
+    if(sd.kind==='rock'&&sd.broken)continue;
+    if(!(A.x+17>sd.x&&A.x-17<sd.x+sd.w))continue;
+    if(A.vy>=0&&prevY<=sd.y+14&&A.y>=sd.y){
+      if(!wasGround&&A.vy>520){dust(A.x,sd.y,9);G.shake=Math.max(G.shake,.12)}
+      A.y=sd.y;A.vy=0;A.onGround=true;
+    }else if(sd.kind==='rock'||sd.kind==='ground'){
+      if(A.y>sd.y+16&&A.y-46<sd.y+sd.h){
+        if(sd.kind==='rock'&&A.char===3&&A.dashT>0){breakRock(sd)}
+        else if(prevX+17<=sd.x+4){A.x=sd.x-17;if(A.dashT>0)A.vx=0}
+        else if(prevX-17>=sd.x+sd.w-4){A.x=sd.x+sd.w+17;if(A.dashT>0)A.vx=0}
       }
     }
   }
-  // 落下（谷・川）
   const river=G.level.river;
-  const inRiver=G.x>river.x&&G.x<river.x+river.w&&!G.bridge;
-  if(G.y>(inRiver?river.y+26:WORLD.h+40)){
+  const inRiver=A.x>river.x&&A.x<river.x+river.w&&!G.bridge;
+  if(A.y>(inRiver?river.y+26:WORLD.h+40)){
     SE.splash();G.hearts--;updateHud();
     toast(inRiver?'川に落ちちゃった！ビーバーで橋をかけよう':'落ちちゃった！',2000);
     if(G.hearts<=0)G.hearts=5;
-    respawn();return;
+    respawn(A);return;
   }
-  // トゲ
-  const thornImmune=[1,3,4].includes(G.char)||G.dashT>0||G.shieldT>0;
-  if(G.onGround&&!thornImmune&&G.level.thorns.some(t=>G.x>t.x&&G.x<t.x+t.w))hurt(G.x+G.dir*40);
-  // 足音・土煙
-  if(G.onGround&&Math.abs(G.vx)>150){
-    G.stepT-=dt;
-    if(G.stepT<=0){G.stepT=.24;SE.step();dust(G.x-G.dir*14,G.y,2)}
+  const thornImmune=[1,3,4].includes(A.char)||A.dashT>0||A.shieldT>0;
+  if(A.onGround&&!thornImmune&&G.level.thorns.some(t=>A.x>t.x&&A.x<t.x+t.w))hurt(A,A.x+A.dir*40);
+  if(A.onGround&&Math.abs(A.vx)>150){
+    A.stepT-=dt;
+    if(A.stepT<=0){A.stepT=.24;if(A===G)SE.step();dust(A.x-A.dir*14,A.y,2)}
   }
-  // タイマー類
-  G.invuln=Math.max(0,G.invuln-dt);G.hurtT=Math.max(0,G.hurtT-dt);
-  G.happyT=Math.max(0,G.happyT-dt);G.skillT=Math.max(0,G.skillT-dt);
-  G.skillCd=Math.max(0,G.skillCd-dt);G.dashT=Math.max(0,G.dashT-dt);
-  G.shieldT=Math.max(0,G.shieldT-dt);G.shake=Math.max(0,G.shake-dt);
+  A.invuln=Math.max(0,A.invuln-dt);A.hurtT=Math.max(0,A.hurtT-dt);
+  A.happyT=Math.max(0,A.happyT-dt);A.skillT=Math.max(0,A.skillT-dt);
+  A.skillCd=Math.max(0,A.skillCd-dt);A.dashT=Math.max(0,A.dashT-dt);
+  A.shieldT=Math.max(0,A.shieldT-dt);
+}
+function update(dt){
+  if(screen!=='play'||!G||!$('dialog').hidden)return;
+  if(coop.mode==='guest')return; // ゲストはスナップショットで動く
+  if(G.hitStop>0){G.hitStop-=dt;return}
+  G.t+=dt;
+  const axis=(input.right||keys.ArrowRight?1:0)-(input.left||keys.ArrowLeft?1:0)+input.dragAxis;
+  stepActor(G,{axis,jumpHeld:input.jumpHeld},dt);
+  for(const A of Object.values(G.guests))stepActor(A,A.remote,dt);
+  G.shake=Math.max(0,G.shake-dt);
   if(G.bridge)G.bridgeAnim=Math.min(1,G.bridgeAnim+dt*1.4);
-  // 仲間の追従トレイル
   G.trail.unshift({x:G.x,y:G.y,dir:G.dir,air:!G.onGround});
   if(G.trail.length>90)G.trail.pop();
-  // 看板
   for(const s of G.level.signs){
     if(Math.abs(G.x-s.x)<60&&!G.signShown.has(s.x)){G.signShown.add(s.x);toast(s.text,2800)}
   }
-  // チェックポイント
   for(const cp of G.level.checkpoints){
-    if(!cp.hit&&G.x>cp.x){cp.hit=true;G.checkpoint={x:cp.x,y:WORLD.groundY};
-      SE.checkpoint();toast('🚩 チェックポイント！',1500);burst(cp.x,WORLD.groundY-70,'#ffe45e',14,220)}
+    if(!cp.hit&&actors().some(A=>A.x>cp.x)){cp.hit=true;G.checkpoint={x:cp.x,y:WORLD.groundY};
+      SE.checkpoint();coopEvent({kind:'se',name:'checkpoint'});
+      toast('🚩 チェックポイント！',1500);burst(cp.x,WORLD.groundY-70,'#ffe45e',14,220)}
   }
-  // どんぐり
   for(const a of G.level.acorns){
-    if(!a.got&&Math.abs(a.x-G.x)<34&&Math.abs(a.y-(G.y-30))<52){
+    if(!a.got&&actors().some(A=>Math.abs(a.x-A.x)<34&&Math.abs(a.y-(A.y-30))<52)){
       a.got=true;G.acorns++;G.combo=Math.min(100,G.combo+8);SE.acorn();
       burst(a.x,a.y,'#ffcf6e',8,150);updateHud();
     }
   }
-  // 生態メモ
   for(const n of G.level.notes){
-    if(n.got||(n.hidden&&!G.hiddenShown))continue;
-    if(Math.abs(n.x-G.x)<40&&Math.abs(n.y-(G.y-34))<64){
+    if(n.got||(n.hidden&&!n.shown))continue;
+    const finder=actors().find(A=>Math.abs(n.x-A.x)<40&&Math.abs(n.y-(A.y-34))<64);
+    if(finder){
       n.got=true;SE.note();burst(n.x,n.y,'#ffe45e',22,260);
       if(!save.notes.includes(n.id)){save.notes.push(n.id);save.points+=1;persist(save)}
-      dialog([{face:G.char,name:`📝 生態メモ「${n.title}」`,text:n.body}],()=>updateHud());
+      dialog([{face:finder.char,name:`📝 生態メモ「${n.title}」`,text:n.body}],()=>updateHud());
       updateHud();
     }
   }
   updateEnemies(dt);updateProjectiles(dt);updateBoss(dt);
-  // パーティクル
   for(const p of G.particles){p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=380*dt}
   G.particles=G.particles.filter(p=>p.life>0);
   for(const f of G.floaters){f.life-=dt;f.y-=42*dt}
   G.floaters=G.floaters.filter(f=>f.life>0);
-  // ボス開始
-  if(!G.bossActive&&G.x>G.level.arenaX){
+  if(!G.bossActive&&actors().some(A=>A.x>G.level.arenaX)){
     G.bossActive=true;setBgm('boss');G.shake=.5;SE.bossHit();
     dialog(STORY_BOSS,()=>toast('技で「おちつき」を100%に！',2600));
     updateHud();
   }
-  // ゴール
-  if(G.bossCalm&&!G.cleared&&G.x>G.level.goalX)clearStage();
-  // カメラ
+  if(G.bossCalm&&!G.cleared&&actors().some(A=>A.x>G.level.goalX))clearStage();
   const targetX=Math.max(0,Math.min(WORLD.w-viewW,G.x-viewW*.38));
   G.camX+=(targetX-G.camX)*Math.min(1,dt*7);
 }
-function breakRock(s){
-  G.rockBroken=true;G.shake=.6;G.hitStop=.1;SE.rock();
-  burst(s.x+32,s.y+80,'#b8a888',30,360,1,9);
+function breakRock(sd){
+  sd.broken=true;if(sd.id==='rock1')G.rockBroken=true;
+  G.shake=.6;G.hitStop=.1;SE.rock();coopEvent({kind:'se',name:'rock'});
+  burst(sd.x+32,sd.y+80,'#b8a888',30,360,1,9);
   toast('岩がくずれた！道が開いた！',2000);G.combo=Math.min(100,G.combo+15);updateHud();
 }
 function updateEnemies(dt){
@@ -513,15 +653,19 @@ function updateEnemies(dt){
     e.t+=dt;
     e.x=e.baseX+Math.sin(e.t*.9)*e.range;
     e.y=(e.kind==='crow'?470:430)+Math.sin(e.t*3.2)*26;
-    const dx=G.x-e.x,dy=(G.y-30)-e.y;
-    if(Math.abs(dx)<40&&Math.abs(dy)<44){
-      if(G.vy>140&&G.y-46<e.y){ // 踏みつけ
-        e.alive=false;G.vy=input.jumpHeld?-980:-640;SE.stomp();G.hitStop=.05;
-        burst(e.x,e.y,'#fff',16,260);floater(e.x,e.y-30,'ぽよん！','#ffe45e');
-        G.combo=Math.min(100,G.combo+10);updateHud();
-      }else if(G.dashT>0||G.shieldT>0){
-        e.alive=false;SE.stomp();burst(e.x,e.y,'#fff',16,260);
-      }else hurt(e.x);
+    for(const A of actors()){
+      if(!e.alive)break;
+      const dx=A.x-e.x,dy=(A.y-30)-e.y;
+      if(Math.abs(dx)<40&&Math.abs(dy)<44){
+        const held=A===G?input.jumpHeld:A.remote.jumpHeld;
+        if(A.vy>140&&A.y-46<e.y){
+          e.alive=false;A.vy=held?-980:-640;SE.stomp();G.hitStop=.05;
+          burst(e.x,e.y,'#fff',16,260);floater(e.x,e.y-30,'ぽよん！','#ffe45e');
+          G.combo=Math.min(100,G.combo+10);updateHud();
+        }else if(A.dashT>0||A.shieldT>0){
+          e.alive=false;SE.stomp();burst(e.x,e.y,'#fff',16,260);
+        }else hurt(A,e.x);
+      }
     }
   }
 }
@@ -530,14 +674,12 @@ function updateProjectiles(dt){
     p.life-=dt;
     if(p.kind==='sonar'){p.r+=(p.maxR-p.r)*dt*7}
     else{p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.grav)p.vy+=p.grav*dt}
-    // 敵に当たる
     for(const e of G.level.enemies){
-      if(e.alive&&p.kind!=='sonar'&&Math.hypot(e.x-p.x,e.y-p.y)<p.r+22){
+      if(e.alive&&p.kind!=='sonar'&&p.kind!=='bossAcorn'&&Math.hypot(e.x-p.x,e.y-p.y)<p.r+22){
         e.alive=false;p.life=0;SE.stomp();burst(e.x,e.y,'#c8f0b0',16,260);
         floater(e.x,e.y-30,'くさ〜い！','#a8e063');
       }
     }
-    // ボスに当たる
     const b=G.boss;
     if(G.bossActive&&!G.bossCalm&&p.kind!=='bossAcorn'){
       const d=Math.hypot(b.x-p.x,(b.y-55)-p.y);
@@ -547,7 +689,9 @@ function updateProjectiles(dt){
     }
     if(p.kind==='bossAcorn'){
       p.vy+=1500*dt;
-      if(Math.abs(p.x-G.x)<30&&Math.abs(p.y-(G.y-30))<46){p.life=0;hurt(p.x)}
+      for(const A of actors()){
+        if(Math.abs(p.x-A.x)<30&&Math.abs(p.y-(A.y-30))<46){p.life=0;hurt(A,p.x);break}
+      }
       if(p.y>WORLD.groundY){p.life=0;dust(p.x,WORLD.groundY,4)}
     }
   }
@@ -557,19 +701,20 @@ function updateBoss(dt){
   const b=G.boss;
   if(!G.bossActive)return;
   b.hurtT=Math.max(0,b.hurtT-dt);b.happyT=Math.max(0,b.happyT-dt);
-  b.dir=G.x<b.x?-1:1;
+  const near=actors().reduce((m,A)=>Math.abs(A.x-b.x)<Math.abs(m.x-b.x)?A:m,G);
+  b.dir=near.x<b.x?-1:1;
   if(G.bossCalm){b.x+=(G.level.goalX-120-b.x)*dt*.8;return}
   b.timer-=dt;
   if(b.state==='idle'){
     b.x+=Math.sin(G.t*1.4)*22*dt;
     if(b.timer<=0){
-      const dist=Math.abs(G.x-b.x);
+      const dist=Math.abs(near.x-b.x);
       if(dist<330&&Math.random()<.55){b.state='telegraph';b.timer=.65;SE.throw()}
       else{b.state='throw';b.timer=.5}
     }
   }else if(b.state==='throw'){
     if(b.timer<=0){
-      const dx=G.x-b.x;
+      const dx=near.x-b.x;
       G.projectiles.push({kind:'bossAcorn',x:b.x+b.dir*40,y:b.y-96,vx:dx*.85,vy:-560,life:2.4,r:13});
       SE.throw();b.state='idle';b.timer=1.5-Math.min(.6,b.calm/160);
     }
@@ -577,25 +722,31 @@ function updateBoss(dt){
     if(b.timer<=0){b.state='charge';b.timer=.85;b.vx=b.dir*560;SE.bossHit()}
   }else if(b.state==='charge'){
     b.x+=b.vx*dt;dust(b.x,b.y,2);
-    if(Math.abs(b.x-G.x)<58&&Math.abs((G.y)-(b.y))<70){
-      if(G.shieldT>0){addCalm(20,'shield');b.vx*=-.4;b.state='stunned';b.timer=1.1;G.shake=.4}
-      else if(G.dashT>0){addCalm(15,'spin');b.state='stunned';b.timer=1.1}
-      else{hurt(b.x);b.state='idle';b.timer=1.2}
+    for(const A of actors()){
+      if(Math.abs(b.x-A.x)<58&&Math.abs(A.y-b.y)<70){
+        if(A.shieldT>0){addCalm(20,'shield');b.vx*=-.4;b.state='stunned';b.timer=1.1;G.shake=.4}
+        else if(A.dashT>0){addCalm(15,'spin');b.state='stunned';b.timer=1.1}
+        else{hurt(A,b.x);b.state='idle';b.timer=1.2}
+        break;
+      }
     }
-    if(b.timer<=0){b.state='idle';b.timer=1.3}
+    if(b.state==='charge'&&b.timer<=0){b.state='idle';b.timer=1.3}
   }else if(b.state==='stunned'){
     if(b.timer<=0){b.state='idle';b.timer=1.1}
   }
-  b.x=Math.max(G.level.arenaX+90,Math.min(5450,b.x));
-  // 踏みつけ・甲羅で落ち着かせる
-  if(Math.abs(b.x-G.x)<62&&G.vy>160&&G.y-50<b.y-70){
-    G.vy=input.jumpHeld?-980:-660;SE.stomp();addCalm(10,'stomp');
-  }else if(G.dashT>0&&Math.abs(b.x-G.x)<66&&Math.abs(G.y-b.y)<76){
-    addCalm(15,'spin');
+  b.x=Math.max(G.level.arenaX+90,Math.min(G.level.goalX-110,b.x));
+  for(const A of actors()){
+    const held=A===G?input.jumpHeld:A.remote.jumpHeld;
+    if(Math.abs(b.x-A.x)<62&&A.vy>160&&A.y-50<b.y-70){
+      A.vy=held?-980:-660;SE.stomp();addCalm(10,'stomp');
+    }else if(A.dashT>0&&Math.abs(b.x-A.x)<66&&Math.abs(A.y-b.y)<76){
+      addCalm(15,'spin');
+    }
   }
 }
 function clearStage(){
   G.cleared=true;SE.clear();setBgm('forest');
+  coopEvent({kind:'clear',acorns:G.acorns});
   const first=!save.cleared.includes('1');
   if(first){save.cleared.push('1');save.points+=3}
   const bonus=Math.floor(G.acorns/10);
@@ -676,7 +827,7 @@ function drawScene(camX,t,inGame){
   }
   // 地面・足場
   for(const s of lv.solids){
-    if(s.kind==='rock'&&G.rockBroken)continue;
+    if(s.kind==='rock'&&s.broken)continue;
     const x=sx(s.x),y=sy(s.y);
     if(x+s.w<-30||x>viewW+30)continue;
     if(s.kind==='ground'){
@@ -795,7 +946,7 @@ function drawScene(camX,t,inGame){
   }
   // 生態メモ
   for(const n of lv.notes){
-    if(n.got||(n.hidden&&!G.hiddenShown))continue;
+    if(n.got||(n.hidden&&!n.shown))continue;
     const x=sx(n.x),y=sy(n.y)+Math.sin(t*2.6+n.x)*6;
     if(x<-40||x>viewW+40)continue;
     ctx.fillStyle='rgba(255,228,94,.4)';ctx.beginPath();ctx.arc(x,y,26+Math.sin(t*5)*4,0,7);ctx.fill();
@@ -869,8 +1020,8 @@ function drawGame(t){
       happy:G.bossCalm||b.happyT>0,skill:b.state==='throw'||b.state==='charge'});
     if(G.bossCalm)sign(bx,by-150,'ありがとう！');
   }
-  // 仲間（後ろから）
-  const followers=G.order.slice(1);
+  // 仲間（後ろから。担当中の動物は実体で描くので除く）
+  const followers=G.order.slice(1).filter(c=>!G.guests[c]);
   [...followers].reverse().forEach((type,ri)=>{
     const i=followers.length-ri;
     const p=G.trail[Math.min(G.trail.length-1,i*15)]||{x:G.x-i*44,y:G.y,dir:G.dir,air:false};
@@ -878,6 +1029,21 @@ function drawGame(t){
     ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.ellipse(fx,sy(p.y)+3,24,6,0,0,7);ctx.fill();
     drawAnimal(ctx,type,fx,fy,{t:t+i,dir:p.dir,scale:.82,run:Math.abs(G.vx)>40?.8:.15,air:p.air,happy:G.happyT>0});
   });
+  // 協力プレイヤーの動物
+  for(const A of Object.values(G.guests)){
+    const gx=sx(A.x),gy=sy(A.y);
+    ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.ellipse(gx,gy+4,26,7,0,0,7);ctx.fill();
+    if(A.shieldT>0){
+      ctx.strokeStyle='rgba(160,220,255,.9)';ctx.lineWidth=4;
+      ctx.fillStyle='rgba(160,220,255,.22)';
+      ctx.beginPath();ctx.arc(gx,gy-32,48+Math.sin(t*10)*3,0,7);ctx.fill();ctx.stroke();
+    }
+    drawAnimal(ctx,A.char,gx,gy,{t,dir:A.dir,scale:1.08,
+      run:Math.min(1,Math.abs(A.vx)/280),air:!A.onGround,
+      hurt:A.hurtT>0,happy:A.happyT>0,skill:A.skillT>0});
+    const seat=coop.mode==='guest'?(A.char===coop.hostChar?0:seatOfChar(A.char)):seatOfChar(A.char);
+    sign(gx,gy-104,`${animals[A.char][0]}${seat!=null?' '+(seat+1)+'P':''}`);
+  }
   // 主人公
   const px=sx(G.x),py=sy(G.y);
   ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();
@@ -891,7 +1057,7 @@ function drawGame(t){
     run:Math.min(1,Math.abs(G.vx)/280),air:!G.onGround,
     hurt:G.hurtT>0,happy:G.happyT>0,skill:G.skillT>0});
   // 名前
-  sign(px,py-104,animals[G.char][0]);
+  sign(px,py-104,animals[G.char][0]+(coop.mode==='solo'?'':coop.mode==='host'?' 1P':` ${coop.mySeat+1}P`));
   // 投射物
   for(const p of G.projectiles){
     const x=sx(p.x),y=sy(p.y);
@@ -935,7 +1101,7 @@ function drawTitleScene(t){
   const camX=(t*36)%1400;
   const {sx,sy}=drawScene(camX,t,false);
   // 地面
-  const gy=viewH*.505;
+  const gy=viewH*.80;
   ctx.fillStyle='#75502f';ctx.fillRect(0,gy,viewW,viewH-gy+40);
   ctx.fillStyle='#6db84f';rr(-4,gy-8,viewW+8,26,12);ctx.fill();
   ctx.fillStyle='#8fd45f';rr(-4,gy-8,viewW+8,13,7);ctx.fill();
@@ -965,17 +1131,346 @@ function frame(now){
   requestAnimationFrame(frame);
   const dt=Math.min(.033,(now-last)/1000);last=now;
   ctx.setTransform(DPR*scale,0,0,DPR*scale,0,0);
-  if(screen==='play'&&G){update(dt);drawGame(G.t)}
+  if(screen==='play'&&G){
+    if(coop.mode==='guest')guestTick(dt,now);
+    else update(dt);
+    drawGame(G.t);
+    if(coop.mode==='host'&&coop.started&&now-coop.lastSnap>66){
+      coop.lastSnap=now;publishSnapshot();
+    }
+  }
   else{titleT+=dt;drawTitleScene(titleT)}
 }
 requestAnimationFrame(frame);
 refreshTitle();
 document.addEventListener('pointerdown',()=>{audio();
-  if(screen==='title'&&settings.bgm&&bgmMode==='forest')music.play().catch(()=>{});
+  if(settings.bgm&&bgmMode!=='none'&&!bgmTimer){const m=bgmMode;bgmMode='none';setBgm(m)}
 },{once:false});
+
+/* ---------- QR協力プレイ ---------- */
+const inviteUrl=()=>location.origin+location.pathname+'?room='+coop.room+
+  (new URLSearchParams(location.search).has('local')?'&local=1':'');
+async function drawQr(canvasEl,url){
+  const ctx2=canvasEl.getContext('2d');
+  ctx2.fillStyle='#fff';ctx2.fillRect(0,0,canvasEl.width,canvasEl.height);
+  let qrcodeFn=null;
+  try{
+    const mod=await import('../../cloud-hoppers/archipelago/vendor/qrcode-generator-2.0.4.mjs');
+    qrcodeFn=mod.default||mod.qrcode;
+  }catch{}
+  if(!qrcodeFn){
+    try{
+      await new Promise((res,rej)=>{
+        const sc=document.createElement('script');
+        sc.src='https://unpkg.com/qrcode-generator@1.4.4/qrcode.js';
+        sc.onload=res;sc.onerror=rej;setTimeout(rej,8000);document.head.append(sc);
+      });
+      qrcodeFn=window.qrcode;
+    }catch{}
+  }
+  if(!qrcodeFn){
+    ctx2.fillStyle='#24351f';ctx2.font='900 15px sans-serif';ctx2.textAlign='center';
+    ctx2.fillText('QRを作れませんでした',canvasEl.width/2,canvasEl.height/2-10);
+    ctx2.font='700 12px sans-serif';
+    ctx2.fillText('下のリンクを送ってね',canvasEl.width/2,canvasEl.height/2+16);
+    return false;
+  }
+  const qr=qrcodeFn(0,'M');qr.addData(url);qr.make();
+  const n=qr.getModuleCount(),cell=canvasEl.width/(n+2);
+  ctx2.fillStyle='#1c2b1a';
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++)
+    if(qr.isDark(y,x))ctx2.fillRect((x+1)*cell,(y+1)*cell,Math.ceil(cell),Math.ceil(cell));
+  return true;
+}
+function renderCoopPanel(){
+  const list=$('coopMembers');
+  const rows=[`<div class="coop-row"><span>${CHAR_FACE[G?G.char:0]}</span><b>1P（あなた）</b><span>${animals[G?G.char:0][0]}${coop.started?'':'・交代OK'}</span></div>`];
+  for(let seat=1;seat<=4;seat++){
+    const char=coop.taken[seat];
+    rows.push(char!=null
+      ?`<div class="coop-row"><span>${CHAR_FACE[char]}</span><b>${seat+1}P</b><span>${animals[char][0]} 担当中</span></div>`
+      :`<div class="coop-row empty"><span>…</span><b>${seat+1}P</b><span>あき</span></div>`);
+  }
+  list.innerHTML=rows.join('');
+  $('coopStartBtn').hidden=coop.started;
+  $('coopRoomCode').textContent='へやコード：'+coop.room;
+}
+function openCoopPanel(){
+  $('coopOverlay').hidden=false;renderCoopPanel();
+  drawQr($('qrCanvas'),inviteUrl());
+  $('inviteUrl').value=inviteUrl();
+}
+function hostCreateRoom(){
+  audio();
+  if(coop.mode==='host'){openCoopPanel();return}
+  coop={...coop,mode:'host',room:newRoom(),taken:{},started:false,mySeat:0};
+  coop.net=createHost({
+    room:coop.room,
+    onStatus:msg=>{$('coopStatus').textContent=msg},
+    onJoin:seat=>{
+      coop.net.send(seat,{type:'lobby',hostChar:G?G.char:0,taken:coop.taken,started:coop.started});
+      renderCoopPanel();updateHud(true);
+      toast(`${seat+1}Pが入ってきた！`,1800);
+    },
+    onLeave:seat=>{
+      const char=coop.taken[seat];
+      delete coop.taken[seat];
+      if(G&&char!=null)delete G.guests[char];
+      coop.net.broadcast({type:'lobby',hostChar:G?G.char:0,taken:coop.taken,started:coop.started});
+      renderCoopPanel();updateHud(true);
+      if(char!=null)toast(`${seat+1}Pが抜けた。${animals[char][0]}は空きに戻ったよ`,2200);
+    },
+    onMessage:(seat,msg)=>hostOnMessage(seat,msg),
+  });
+  openCoopPanel();
+}
+function hostOnMessage(seat,msg){
+  if(!msg)return;
+  if(msg.type==='pick'){
+    const char=msg.char;
+    const hostChar=G?G.char:0;
+    if(!Number.isInteger(char)||char<0||char>4||char===hostChar||takenChars().includes(char)){
+      coop.net.send(seat,{type:'pickDenied',hostChar,taken:coop.taken,started:coop.started});
+      return;
+    }
+    const prev=coop.taken[seat];
+    if(prev!=null&&G)delete G.guests[prev];
+    coop.taken[seat]=char;
+    if(G&&coop.started){
+      G.guests[char]=makeActor(char,G.x-40-seat*36,G.y);
+    }
+    coop.net.send(seat,{type:'picked',char,hostChar,taken:coop.taken,started:coop.started});
+    coop.net.broadcast({type:'lobby',hostChar,taken:coop.taken,started:coop.started});
+    renderCoopPanel();updateHud(true);
+    toast(`${seat+1}Pは${animals[char][0]}担当！`,2000);
+  }else if(msg.type==='input'){
+    const char=coop.taken[seat];if(char==null||!G)return;
+    const A=G.guests[char];if(!A)return;
+    A.remote.axis=Math.max(-1,Math.min(1,+msg.axis||0));
+    A.remote.jumpHeld=!!msg.jumpHeld;
+    if(msg.jump)A.jumpBuf=.14;
+    if(msg.skill)useSkill(A);
+    if(msg.combo)useCombo(A);
+  }
+}
+function snapshot(){
+  const players={};
+  const put=A=>{players[A.char]=[Math.round(A.x),Math.round(A.y),Math.round(A.vx),Math.round(A.vy),
+    A.dir,A.onGround?1:0,+A.skillT.toFixed(2),+A.shieldT.toFixed(2),+A.dashT.toFixed(2),+A.hurtT.toFixed(2)]};
+  put(G);Object.values(G.guests).forEach(put);
+  return {type:'snap',t:+G.t.toFixed(2),hostChar:G.char,taken:coop.taken,players,
+    hearts:G.hearts,combo:Math.round(G.combo),acorns:G.acorns,
+    bridge:G.bridge?1:0,hidden:G.hiddenShown?1:0,
+    acornGot:G.level.acorns.map(a=>a.got?1:0).join(''),
+    enemyAlive:G.level.enemies.map(e=>e.alive?1:0).join(''),
+    enemyPos:G.level.enemies.map(e=>[Math.round(e.x),Math.round(e.y)]),
+    notes:G.level.notes.map(n=>(n.got?2:n.shown?1:0)).join(''),
+    rocks:G.level.solids.filter(sd=>sd.kind==='rock').map(sd=>sd.broken?1:0).join(''),
+    cps:G.level.checkpoints.map(c=>c.hit?1:0).join(''),
+    bossActive:G.bossActive?1:0,bossCalm:G.bossCalm?1:0,
+    boss:[Math.round(G.boss.x),Math.round(G.boss.y),G.boss.dir,Math.round(G.boss.calm),G.boss.state],
+    proj:G.projectiles.map(p=>[p.kind,Math.round(p.x),Math.round(p.y),Math.round(p.r)]),
+    cleared:G.cleared?1:0,
+    events:G.events.splice(0)};
+}
+function publishSnapshot(force){
+  if(coop.mode!=='host'||!G)return;
+  coop.net.broadcast(snapshot());
+}
+/* ゲスト側 */
+function guestJoinRoom(room){
+  coop={...coop,mode:'guest',room,myChar:null,taken:{},started:false,ended:false};
+  show('join');renderJoin('へやに つないでいます…');
+  coop.net=createGuest({
+    room,
+    onStatus:msg=>{if(screen==='join')renderJoin(msg)},
+    onMessage:msg=>guestOnMessage(msg),
+    onClose:()=>{
+      if(coop.ended)return;
+      renderJoin('接続が切れました。「もう一度つなぐ」を押してね。',true);
+      if(screen==='play')show('join');
+    },
+  });
+}
+function renderJoin(status,reconnect=false){
+  $('joinStatus').textContent=status;
+  $('joinReconnect').hidden=!reconnect;
+  const grid=$('joinAnimals');
+  grid.innerHTML=animals.map((a,i)=>{
+    const seat=seatOfChar(i);
+    const isHost=i===coop.hostChar;
+    const mine=i===coop.myChar;
+    const dis=isHost||(seat!=null&&!mine);
+    return `<button class="join-animal ${mine?'mine':''}" data-pick="${i}" ${dis?'disabled':''}
+      style="background:${CHAR_COLOR[i]}">
+      <span class="face">${CHAR_FACE[i]}</span><b>${a[0]}</b>
+      <small>${mine?'あなた':isHost?'1P担当':seat!=null?`${seat+1}P担当`:'あき'}</small></button>`;
+  }).join('');
+  grid.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{
+    audio();SE.click();
+    coop.net.send({type:'pick',char:+b.dataset.pick});
+  });
+}
+function guestOnMessage(msg){
+  if(!msg)return;
+  if(msg.type==='seat'){
+    coop.mySeat=msg.seat;
+    if(coop.myChar!=null)coop.net.send({type:'pick',char:coop.myChar});
+    renderJoin(`${coop.mySeat+1}Pとして参加。担当する動物をえらんでね。`);
+  }else if(msg.type==='lobby'||msg.type==='pickDenied'){
+    coop.hostChar=msg.hostChar;coop.taken=msg.taken||{};coop.started=msg.started;
+    if(screen==='join')renderJoin(msg.type==='pickDenied'
+      ?'その動物は担当が決まってるよ。別の動物をえらんでね。'
+      :'担当する動物をえらんでね。');
+    updateHud(true);
+  }else if(msg.type==='picked'){
+    coop.myChar=msg.char;coop.hostChar=msg.hostChar;coop.taken=msg.taken;coop.started=msg.started;
+    if(coop.started)guestEnterGame();
+    else renderJoin(`${animals[coop.myChar][0]}担当！ホストのスタートを待ってね。`);
+  }else if(msg.type==='started'){
+    coop.hostChar=msg.hostChar;coop.taken=msg.taken;coop.started=true;
+    if(coop.myChar!=null)guestEnterGame();
+    else renderJoin('ゲームが始まったよ。担当する動物をえらんでね。');
+  }else if(msg.type==='snap'){
+    applySnapshot(msg);
+  }else if(msg.type==='hostEnd'){
+    coop.ended=true;
+    if(screen==='play')show('join');
+    renderJoin('ホストがゲームを終わりました。ありがとう！',false);
+    setBgm('title');
+  }else if(msg.type==='full'){
+    renderJoin('このへやは いっぱいです（最大4人まで参加できます）。');
+  }
+}
+function guestEnterGame(){
+  audio();
+  if(!G||G.char!==coop.myChar){
+    G=newGame();G.char=coop.myChar;G.order=[coop.myChar,...G.order.filter(c=>c!==coop.myChar)];
+    G.introDone=true;
+  }
+  show('play');setBgm(G.bossActive&&!G.bossCalm?'boss':'forest');updateHud(true);
+  toast(`${animals[coop.myChar][0]}で参加！`,1800);
+}
+function applySnapshot(m){
+  if(coop.myChar==null)return;
+  if(!G||screen!=='play')guestEnterGame();
+  coop.hostChar=m.hostChar;coop.taken=m.taken||{};
+  G.t=m.t;G.hearts=m.hearts;G.combo=m.combo;G.acorns=m.acorns;
+  G.bridge=!!m.bridge;if(G.bridge&&!G.level.solids.some(sd=>sd.kind==='bridge')){
+    const r=G.level.river;
+    G.level.solids.push({x:r.x-10,y:552,w:r.w+20,h:26,kind:'bridge'});
+  }
+  G.hiddenShown=!!m.hidden;
+  [...m.acornGot].forEach((v,i)=>G.level.acorns[i].got=v==='1');
+  [...m.enemyAlive].forEach((v,i)=>{G.level.enemies[i].alive=v==='1';
+    G.level.enemies[i].x=m.enemyPos[i][0];G.level.enemies[i].y=m.enemyPos[i][1]});
+  [...m.notes].forEach((v,i)=>{G.level.notes[i].got=v==='2';G.level.notes[i].shown=v!=='0'});
+  G.level.solids.filter(sd=>sd.kind==='rock')
+    .forEach((sd,i)=>sd.broken=m.rocks[i]==='1');
+  [...m.cps].forEach((v,i)=>G.level.checkpoints[i].hit=v==='1');
+  const wasBoss=G.bossActive;
+  G.bossActive=!!m.bossActive;G.bossCalm=!!m.bossCalm;
+  [G.boss.x,G.boss.y,G.boss.dir,G.boss.calm,G.boss.state]=m.boss;
+  if(G.bossActive&&!wasBoss)setBgm('boss');
+  if(G.bossCalm&&wasBoss)setBgm('forest');
+  G.projectiles=m.proj.map(([kind,x,y,r])=>({kind,x,y,r,life:.2,vx:0,vy:0}));
+  // プレイヤー位置
+  const seen=new Set();
+  for(const [charStr,arr] of Object.entries(m.players)){
+    const char=+charStr;seen.add(char);
+    const [x,y,vx,vy,dir,onGround,skillT,shieldT,dashT,hurtT]=arr;
+    if(char===coop.myChar){
+      coop.target={x,y,vx,vy,dir,onGround:!!onGround,skillT,shieldT,dashT,hurtT};
+      if(Math.hypot(G.x-x,G.y-y)>420){G.x=x;G.y=y;G.camX=Math.max(0,x-160)}
+    }else{
+      let A=G.guests[char];
+      if(!A)A=G.guests[char]=makeActor(char,x,y);
+      A.tx=x;A.ty=y;A.vx=vx;A.vy=vy;A.dir=dir;A.onGround=!!onGround;
+      A.skillT=skillT;A.shieldT=shieldT;A.dashT=dashT;A.hurtT=hurtT;
+    }
+  }
+  for(const char of Object.keys(G.guests))
+    if(!seen.has(+char))delete G.guests[char];
+  for(const ev of m.events||[])applyEvent(ev);
+  updateHud();
+}
+function applyEvent(ev){
+  if(ev.kind==='toast')toast(ev.msg,ev.ms);
+  else if(ev.kind==='dialog'){
+    dialogQueue=[...ev.lines];dialogDone=null;
+    $('dialog').hidden=false;nextDialog(true);
+    $('dialogNext').textContent='ホストがすすめています…';
+    $('dialogNext').disabled=true;
+  }else if(ev.kind==='dialogClose'){
+    $('dialog').hidden=true;$('dialogNext').disabled=false;
+  }else if(ev.kind==='se'&&SE[ev.name])SE[ev.name]();
+  else if(ev.kind==='clear'){
+    SE.clear();setBgm('forest');
+    $('clearText').textContent='みんなで森を抜けた！協力ありがとう！';
+    $('clearStats').innerHTML=`<span>🌰 ${ev.acorns}</span><span>👥 ${1+Object.keys(coop.taken).length}人</span>`;
+    setTimeout(()=>show('clear'),1100);
+  }
+}
+function guestTick(dt,now){
+  G.t+=dt;
+  const tg=coop.target;
+  if(tg){
+    const k=Math.min(1,dt*14);
+    G.x+=(tg.x-G.x)*k;G.y+=(tg.y-G.y)*k;
+    G.vx=tg.vx;G.vy=tg.vy;G.dir=tg.dir;G.onGround=tg.onGround;
+    G.skillT=tg.skillT;G.shieldT=tg.shieldT;G.dashT=tg.dashT;G.hurtT=tg.hurtT;
+  }
+  for(const A of Object.values(G.guests)){
+    if(A.tx!=null){const k=Math.min(1,dt*14);A.x+=(A.tx-A.x)*k;A.y+=(A.ty-A.y)*k}
+  }
+  if(G.bridge)G.bridgeAnim=Math.min(1,G.bridgeAnim+dt*1.4);
+  G.trail.unshift({x:G.x,y:G.y,dir:G.dir,air:!G.onGround});
+  if(G.trail.length>90)G.trail.pop();
+  for(const p of G.particles){p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=380*dt}
+  G.particles=G.particles.filter(p=>p.life>0);
+  for(const f of G.floaters){f.life-=dt;f.y-=42*dt}
+  G.floaters=G.floaters.filter(f=>f.life>0);
+  const targetX=Math.max(0,Math.min(WORLD.w-viewW,G.x-viewW*.38));
+  G.camX+=(targetX-G.camX)*Math.min(1,dt*7);
+  if(now-coop.lastInput>50){
+    coop.lastInput=now;
+    const axis=(input.right||keys.ArrowRight?1:0)-(input.left||keys.ArrowLeft?1:0)+input.dragAxis;
+    coop.net.send({type:'input',axis:Math.max(-1,Math.min(1,axis)),
+      jumpHeld:input.jumpHeld,jump:coop.jumpQueued,
+      skill:coop.pendingSkill,combo:coop.pendingCombo});
+    coop.jumpQueued=false;coop.pendingSkill=false;coop.pendingCombo=false;
+  }
+}
+/* 協力UIボタン */
+$('coopBtn').onclick=()=>{SE.click();hostCreateRoom()};
+$('hudCoopBtn').onclick=()=>{SE.click();if(coop.mode==='host')openCoopPanel();else hostCreateRoom()};
+$('coopCloseBtn').onclick=()=>{SE.click();$('coopOverlay').hidden=true};
+$('coopCancelBtn').onclick=()=>{
+  SE.click();
+  if(coop.mode==='host'){coop.net?.close();coop={...coop,mode:'solo',net:null,taken:{},started:false}}
+  $('coopOverlay').hidden=true;updateHud(true);
+};
+$('coopStartBtn').onclick=()=>{
+  SE.click();$('coopOverlay').hidden=true;
+  startGame(true);
+};
+$('copyUrlBtn').onclick=async()=>{
+  try{await navigator.clipboard.writeText(inviteUrl());toast('招待リンクをコピーしたよ',1600)}
+  catch{$('inviteUrl').select();document.execCommand?.('copy');toast('招待リンクをコピーしたよ',1600)}
+};
+$('joinReconnect').onclick=()=>{SE.click();coop.ended=false;coop.net.reconnect()};
+$('joinTitleBtn').onclick=()=>{SE.click();leaveToTitle()};
+/* 招待URLで開いたらゲスト参加 */
+{
+  const room=new URLSearchParams(location.search).get('room');
+  if(room&&validRoom(room))guestJoinRoom(room);
+}
+
 window.__skunk={
   get G(){return G},get screen(){return screen},start:()=>startGame(false),
   teleport:x=>{G.x=x;G.y=WORLD.groundY;G.vy=0;G.camX=Math.max(0,x-160)},
   setChar:i=>switchChar(i),skill:()=>useSkill(),jump:()=>pressJump(),
   calm:v=>{if(G.bossActive)addCalm(v,'combo')},
+  get coop(){return coop},host:()=>hostCreateRoom(),
+  setAxis:v=>{input.dragAxis=v},
 };

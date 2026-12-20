@@ -132,3 +132,58 @@ button{font-family:inherit;cursor:pointer;touch-action:none}
  .ctl-btn.jump{width:68px;height:68px}
  .char-icon{width:36px;height:36px;font-size:18px}
 }
+
+/* 協力プレイ */
+.big-btn.coop-btn{background:linear-gradient(#7ee2a0,#3fae6a);border-color:#1e6b3a;color:#fff;
+ text-shadow:0 2px 0 rgba(10,60,30,.45);box-shadow:0 6px 0 #1e6b3a}
+#coopOverlay{position:fixed;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;
+ background:rgba(15,35,25,.5);padding:14px}
+#coopOverlay[hidden]{display:none!important}
+.coop-card{width:min(400px,96vw);max-height:94dvh;overflow-y:auto;background:#fffbe9;border:4px solid #2e6b34;
+ border-radius:26px;padding:18px;text-align:center;box-shadow:0 12px 34px rgba(0,0,0,.35);animation:pop .25s}
+.coop-card h2{margin:0 0 8px;color:#2e6b34}
+.coop-note{font-weight:700;line-height:1.65;font-size:14px;margin:0 0 10px}
+#qrCanvas{width:220px;height:220px;border:3px solid #2e6b34;border-radius:16px;background:#fff}
+#coopRoomCode{font-weight:900;margin:8px 0 2px}
+#coopStatus{font-weight:700;color:#4a6b3f;margin:2px 0 10px;min-height:1.4em}
+.coop-url{display:flex;gap:8px;margin-bottom:12px}
+.coop-url input{flex:1;min-width:0;border:2px solid #b7dca8;border-radius:999px;padding:9px 12px;font-size:12px}
+.coop-url button{border:3px solid #2e6b34;background:#fff;border-radius:999px;font-weight:900;padding:8px 14px}
+#coopMembers{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.coop-row{display:flex;align-items:center;gap:10px;background:#eef7e4;border:2px solid #b7dca8;
+ border-radius:14px;padding:7px 12px;font-weight:800;text-align:left}
+.coop-row.empty{opacity:.55}
+.coop-row span:first-child{font-size:24px}
+.coop-card .big-btn{width:100%;margin-top:8px}
+.coop-card .title-row .big-btn{width:auto}
+.join-body{padding:16px;display:flex;flex-direction:column;gap:14px;width:min(400px,94vw);margin:0 auto}
+#joinStatus{font-weight:900;text-align:center;line-height:1.7;margin:0}
+#joinAnimals{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.join-animal{border:3px solid rgba(255,255,255,.9);border-radius:20px;padding:14px 8px;color:#fff;
+ display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 5px 0 rgba(30,60,30,.45)}
+.join-animal .face{font-size:40px}
+.join-animal b{font-size:17px;text-shadow:0 2px 2px rgba(0,0,0,.4)}
+.join-animal small{font-weight:900;background:rgba(0,0,0,.35);border-radius:999px;padding:2px 10px}
+.join-animal:disabled{opacity:.45}
+.join-animal.mine{outline:4px solid #ffe45e}
+#coopHud{position:absolute;top:calc(max(8px,env(safe-area-inset-top)) + 56px);left:12px;
+ background:rgba(20,50,30,.55);color:#fff;font-weight:900;font-size:12px;
+ padding:4px 12px;border-radius:999px}
+.char-icon{position:relative}
+.char-icon .badge{position:absolute;right:-7px;top:-9px;background:#ff5c7a;color:#fff;
+ font-size:10px;font-weight:900;border-radius:999px;padding:1px 6px;min-width:14px}
+.char-icon .badge:empty{display:none}
+.char-icon.taken{opacity:.55;filter:grayscale(.35)}
+
+/* β1.1.0 調整 */
+#qrCanvas{width:168px;height:168px}
+.coop-card{padding:14px}
+.coop-note{font-size:13px;margin-bottom:8px}
+.coop-row{padding:5px 12px}
+.coop-row span:first-child{font-size:20px}
+#coopMembers{gap:5px;margin-bottom:10px}
+.char-icon{width:38px;height:38px;font-size:19px}
+.hud-stats{min-width:0;font-size:12px}
+.hud-top{gap:6px}
+#hudCoopBtn{width:40px;height:40px;font-size:17px;flex:none}
+.title-menu{margin-top:2.5vh}
