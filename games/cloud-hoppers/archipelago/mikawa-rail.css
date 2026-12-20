@@ -101,3 +101,9 @@
 #mk-sound{flex:none;width:38px;padding:4px 0}
 
 #mk-zoom{position:absolute;right:8px;bottom:8px;z-index:2;background:rgba(255,253,242,.94);color:#274435;border:1px solid #9fc6a4;border-radius:999px;padding:6px 12px;font-weight:800;font-size:.8rem;box-shadow:0 2px 6px rgba(20,55,74,.25);touch-action:manipulation}
+
+/* Ver.57: 桃鉄式マス＋拡大・目的地UI */
+#mk-dest b{color:#ffe565;font-size:1.05em}
+#mk-dest{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mk-chip small{font-size:.56rem}
+.mk-choices .mk-btn{flex:1 1 44%;min-height:44px}
