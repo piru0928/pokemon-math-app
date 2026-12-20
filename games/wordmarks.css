@@ -165,3 +165,20 @@ a.shukyubu-wordmark small{color:#14602e}
 a.menu-item.game-wordmark.shukyubu-wordmark .shukyubu-logo{font-size:36px}
 a.menu-item.game-wordmark.shukyubu-wordmark .shukyubu-main{font-size:36px;color:#fff}
 a.menu-item.game-wordmark.shukyubu-wordmark .shukyubu-lead{font-size:21px;color:#ffe066}
+
+/* つめろ！わくわく将棋 */
+a.shogi-wordmark{--rim:#b57f3a;--ink:#5b2d00;--scene:radial-gradient(circle at 88% 16%,#fff8cf 0 8px,transparent 9px),linear-gradient(145deg,#ffe9c4,#f7cf8e 55%,#eda95e)}
+.shogi-logo{position:relative;display:inline-flex;align-items:center;gap:.14em;font:900 clamp(24px,7.2vw,38px)/1.16 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",system-ui,sans-serif;letter-spacing:-.03em;white-space:nowrap;transform:rotate(-2deg)}
+.shogi-logo .shogi-piece{flex:none;width:.95em;height:1.08em;display:grid;place-items:center;font-size:.72em;font-weight:900;color:#c0272d;background:linear-gradient(165deg,#fff0c4,#f4cd82 55%,#e0aa52);clip-path:polygon(50% 0,100% 24%,93% 100%,7% 100%,0 24%);filter:drop-shadow(0 .06em .05em #7a4d1c66);transform:rotate(-6deg)}
+.shogi-logo .shogi-name{display:inline-grid;justify-items:start;line-height:1.05}
+.shogi-logo .shogi-lead{color:#ffe066;font-size:.62em;font-weight:900;text-shadow:.04em 0 #b96f12,-.04em 0 #b96f12,0 .04em #b96f12,0 -.04em #b96f12,0 .07em #d96a1e}
+.shogi-logo .shogi-main{color:#ffffff;font-size:1.02em;font-weight:900;text-shadow:.04em 0 #7a2e5e,-.04em 0 #7a2e5e,0 .04em #7a2e5e,0 -.04em #7a2e5e,.03em .03em #7a2e5e,-.03em .03em #7a2e5e,0 .09em #5e1f49,0 .14em .16em #5e1f4955}
+a.game-wordmark .shogi-logo{font-size:clamp(28px,8.2vw,40px);font-weight:900}
+a.game-wordmark .shogi-logo span{font-weight:900;white-space:nowrap}
+a.game-wordmark .shogi-logo .shogi-lead{font-size:.62em;color:#ffe066}
+a.game-wordmark .shogi-logo .shogi-main{font-size:1.02em;color:#fff}
+a.menu-item.game-wordmark.shogi-wordmark .shogi-logo{font-size:36px}
+a.menu-item.game-wordmark.shogi-wordmark .shogi-name{font-size:36px}
+a.menu-item.game-wordmark.shogi-wordmark .shogi-main{font-size:37px;color:#fff}
+a.menu-item.game-wordmark.shogi-wordmark .shogi-lead{font-size:22px;color:#ffe066}
+a.menu-item.game-wordmark.shogi-wordmark .shogi-piece{font-size:26px;color:#c0272d}

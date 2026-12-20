@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>☖</text></svg>">
+<title>つめろ！わくわく将棋 β1.0</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%}
+body{
+  font-family:"Hiragino Maru Gothic ProN","M PLUS Rounded 1c",system-ui,sans-serif;
+  background:linear-gradient(180deg,#2b1a4d 0%,#4a2566 45%,#7a2e5e 100%);
+  color:#fff;overflow:hidden;user-select:none;-webkit-user-select:none;
+  -webkit-touch-callout:none;touch-action:manipulation;
+}
+ruby rt{font-size:.42em;font-weight:700}
+#app{height:100svh;display:flex;flex-direction:column;max-width:520px;margin:0 auto;position:relative}
+.screen{display:none;flex:1;min-height:0;flex-direction:column}
+.screen.on{display:flex}
+/* ===== 共通 ===== */
+.topbar{display:flex;align-items:center;gap:8px;padding:6px 10px;flex:none}
+.backbtn{border:none;background:#ffffff2b;color:#fff;font:inherit;font-weight:900;
+  border-radius:999px;padding:6px 14px;font-size:14px;cursor:pointer;box-shadow:0 3px 0 #00000040}
+.backbtn:active{transform:translateY(2px);box-shadow:none}
+.topbar .ttl{font-weight:900;font-size:17px;text-shadow:0 2px 0 #00000055;flex:1;text-align:center}
+.iconbtn{border:none;background:#ffffff2b;color:#fff;font-size:17px;border-radius:999px;
+  width:36px;height:36px;cursor:pointer;box-shadow:0 3px 0 #00000040;flex:none}
+.bigbtn{border:none;font:inherit;font-weight:900;cursor:pointer;border-radius:18px;
+  padding:13px 10px;font-size:19px;color:#5b2d00;
+  background:linear-gradient(180deg,#ffe98a,#ffb52e);box-shadow:0 5px 0 #b96f12,0 8px 14px #00000055}
+.bigbtn:active{transform:translateY(4px);box-shadow:0 1px 0 #b96f12}
+.bigbtn.blue{background:linear-gradient(180deg,#aee6ff,#4db2ff);color:#083a5e;box-shadow:0 5px 0 #1d6fb8,0 8px 14px #00000055}
+.bigbtn.pink{background:linear-gradient(180deg,#ffd3e8,#ff7ab0);color:#6e1038;box-shadow:0 5px 0 #c2437f,0 8px 14px #00000055}
+.bigbtn.green{background:linear-gradient(180deg,#c9f7b8,#6fce62);color:#17540f;box-shadow:0 5px 0 #3d9434,0 8px 14px #00000055}
+.smallbtn{border:none;font:inherit;font-weight:900;cursor:pointer;border-radius:999px;
+  padding:8px 14px;font-size:14px;background:#ffffff30;color:#fff;box-shadow:0 3px 0 #00000045}
+.smallbtn:active{transform:translateY(2px);box-shadow:none}
+.smallbtn:disabled{opacity:.4}
+/* ===== タイトル ===== */
+#scr-title{padding:10px 14px calc(10px + env(safe-area-inset-bottom));overflow-y:auto}
+.logo{text-align:center;margin:2px 0 4px;transform:rotate(-2deg)}
+.logo .lead{display:inline-block;font-size:clamp(30px,9vw,44px);font-weight:900;color:#ffe066;
+  text-shadow:.045em 0 #b96f12,-.045em 0 #b96f12,0 .045em #b96f12,0 -.045em #b96f12,
+  .03em .03em #b96f12,-.03em .03em #b96f12,0 .1em #d96a1e,0 .16em .18em #00000066;letter-spacing:.02em}
+.logo .main{display:block;font-size:clamp(38px,11.5vw,56px);font-weight:900;color:#fff;line-height:1.12;
+  text-shadow:.04em 0 #7a2e5e,-.04em 0 #7a2e5e,0 .04em #7a2e5e,0 -.04em #7a2e5e,
+  .03em .03em #7a2e5e,-.03em .03em #7a2e5e,0 .09em #5e1f49,0 .15em .17em #00000066}
+.logo .main .waku{color:#ffd3e8}
+.verline{text-align:center;font-size:12px;font-weight:700;opacity:.92;margin:2px 0 8px}
+.verline details{display:inline-block;text-align:left}
+.verline summary{cursor:pointer;list-style:none}
+.verline .notes{background:#ffffff22;border-radius:12px;padding:8px 12px;margin-top:6px;font-size:12.5px;line-height:1.7}
+.title-pieces{display:flex;justify-content:center;gap:10px;margin:4px 0 10px}
+.mini-piece{width:52px;height:58px;display:grid;place-items:center;font-size:26px;font-weight:900;color:#3a2408;
+  background:linear-gradient(160deg,#ffe9b8,#f2c877 60%,#dfa84f);
+  clip-path:polygon(50% 0,100% 22%,92% 100%,8% 100%,0 22%);
+  animation:bob 1.6s ease-in-out infinite}
+.mini-piece.red{color:#c0272d}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-8px) rotate(2deg)}}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.menu .bigbtn{font-size:18px;padding:15px 6px}
+.menu .wide{grid-column:1/-1}
+.rivals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 4px}
+.rival{background:#ffffff20;border:2px solid #ffffff38;border-radius:16px;padding:8px 4px;text-align:center;cursor:pointer}
+.rival.sel{border-color:#ffe066;background:#ffe06633;box-shadow:0 0 0 2px #ffe06688}
+.rival.locked{opacity:.45}
+.rival .face{font-size:34px;line-height:1.15}
+.rival .nm{font-weight:900;font-size:13.5px}
+.rival .lv{font-size:11.5px;font-weight:700;opacity:.9}
+.rival .win{font-size:11px;color:#ffe066;font-weight:900;min-height:14px}
+.rankline{text-align:center;font-weight:900;font-size:15px;margin-top:10px}
+.rankline .rank{color:#ffe066;font-size:19px}
+.soundrow{display:flex;justify-content:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+/* ===== 対局 ===== */
+#scr-game{padding:0 6px calc(6px + env(safe-area-inset-bottom))}
+.playerbar{display:flex;align-items:center;gap:8px;padding:2px 6px;flex:none;min-height:34px}
+.playerbar .face{font-size:26px}
+.playerbar .nm{font-weight:900;font-size:15px;text-shadow:0 2px 0 #00000055}
+.playerbar .say{flex:1;background:#fff;color:#4a2566;font-weight:800;font-size:13px;
+  border-radius:12px;padding:5px 10px;position:relative;line-height:1.35}
+.playerbar .say:empty{display:none}
+.hand{display:flex;align-items:center;gap:4px;min-height:42px;padding:2px 8px;flex:none;
+  background:#00000030;border-radius:12px;margin:2px 2px}
+.hand .handlabel{font-size:11px;font-weight:900;opacity:.85;flex:none}
+.handpiece{position:relative;width:34px;height:38px;border:none;cursor:pointer;padding:0;
+  display:grid;place-items:center;font:inherit;font-size:17px;font-weight:900;color:#3a2408;
+  background:linear-gradient(160deg,#ffe9b8,#f2c877 60%,#dfa84f);
+  clip-path:polygon(50% 0,100% 22%,92% 100%,8% 100%,0 22%)}
+.handpiece.sel{filter:brightness(1.25) drop-shadow(0 0 6px #ffe066);transform:translateY(-4px) scale(1.12)}
+.handpiece .cnt{position:absolute;right:-2px;bottom:-2px;background:#c0272d;color:#fff;
+  font-size:11px;font-weight:900;border-radius:999px;padding:0 5px;line-height:1.5}
+.hand .none{font-size:12px;opacity:.7;font-weight:700}
+#boardwrap{flex:none;display:flex;justify-content:center;padding:2px 0}
+#board{position:relative;width:min(97vw,calc(100svh - 268px),470px);aspect-ratio:1;
+  background:
+    repeating-linear-gradient(93deg,transparent 0 26px,#b57f3a22 27px 28px,transparent 29px 61px,#b57f3a18 62px 63px),
+    repeating-linear-gradient(88deg,#eec27e 0 14px,#e8ba6d 15px 30px,#f0c98a 31px 47px,#e5b364 48px 64px);
+  border:6px solid #8a5a24;border-radius:8px;
+  box-shadow:0 10px 24px #00000080,inset 0 0 0 2px #6e4517,inset 0 0 34px #a96f2444}
+#cells{position:absolute;inset:14px 16px 6px 6px;display:grid;
+  grid-template-columns:repeat(9,1fr);grid-template-rows:repeat(9,1fr)}
+.cell{position:relative;border-right:1.5px solid #7a4d1c;border-bottom:1.5px solid #7a4d1c;cursor:pointer}
+.cell:nth-child(9n){border-right:none}
+.cell:nth-child(n+73){border-bottom:none}
+.cell.lastmove{background:#ffe06666}
+.cell.sel{background:#7ee08a88}
+.cell.hintfrom{background:#6ec6ff88}
+.cell .dot{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:3}
+.cell .dot::after{content:"";width:34%;height:34%;border-radius:50%;
+  background:#2e9e4f;box-shadow:0 0 0 3px #ffffffcc,0 2px 6px #00000066;animation:pulse .8s ease-in-out infinite}
+.cell .ring{position:absolute;inset:4%;border:4px solid #e23b3b;border-radius:50%;
+  pointer-events:none;z-index:3;animation:pulse .8s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+.piece{position:absolute;inset:3% 6%;display:grid;place-items:center;z-index:2;pointer-events:none;
+  font-weight:900;color:#33200a;line-height:1.02;text-align:center;
+  background:linear-gradient(165deg,#fff0c4,#f4cd82 55%,#e0aa52);
+  clip-path:polygon(50% 0,100% 24%,93% 100%,7% 100%,0 24%);
+  filter:drop-shadow(0 2px 1px #00000055)}
+.piece span{writing-mode:vertical-rl;font-size:clamp(15px,4.6vw,23px);letter-spacing:-.08em}
+.piece.gote{transform:rotate(180deg)}
+.piece.promoted{color:#c0272d}
+.piece.pop{animation:pop .32s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{0%{transform:scale(1.55)}100%{transform:scale(1)}}
+.piece.gote.pop{animation:popg .32s cubic-bezier(.2,1.6,.4,1)}
+@keyframes popg{0%{transform:rotate(180deg) scale(1.55)}100%{transform:rotate(180deg) scale(1)}}
+.cell.incheck{background:#ff3b3b88;animation:checkflash .5s ease-in-out infinite alternate}
+@keyframes checkflash{from{background:#ff3b3b55}to{background:#ff3b3bcc}}
+.coord{position:absolute;font-size:10px;font-weight:900;color:#6e4517;pointer-events:none}
+#kifubar{flex:none;display:flex;align-items:center;gap:6px;padding:3px 4px;min-height:36px}
+#kifutext{flex:1;background:#fff;color:#33200a;font-weight:900;font-size:16px;border-radius:10px;
+  padding:5px 10px;text-align:center;box-shadow:0 3px 0 #00000040;white-space:nowrap;overflow:hidden}
+#kifutext .turnmark{color:#c0272d}
+.controls{flex:none;display:flex;gap:6px;padding:2px 2px 0;flex-wrap:wrap;justify-content:center}
+.controls .smallbtn{font-size:13.5px;padding:8px 12px}
+/* 演出 */
+#banner{position:absolute;inset:0;display:none;place-items:center;z-index:40;pointer-events:none}
+#banner.on{display:grid}
+#banner .btext{font-size:clamp(52px,16vw,84px);font-weight:900;color:#ffe066;transform:rotate(-6deg);
+  text-shadow:.05em 0 #c0272d,-.05em 0 #c0272d,0 .05em #c0272d,0 -.05em #c0272d,
+  .035em .035em #c0272d,-.035em .035em #c0272d,0 .12em #7a1015,0 .2em .25em #00000088;
+  animation:bannerin .45s cubic-bezier(.15,1.8,.4,1)}
+@keyframes bannerin{0%{transform:rotate(-6deg) scale(3);opacity:0}100%{transform:rotate(-6deg) scale(1);opacity:1}}
+#confetti{position:absolute;inset:0;pointer-events:none;z-index:39;overflow:hidden;display:none}
+#confetti.on{display:block}
+.conf{position:absolute;top:-16px;width:9px;height:14px;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110svh) rotate(720deg)}}
+/* モーダル */
+.modal{position:absolute;inset:0;background:#1c0f33b8;display:none;place-items:center;z-index:50;padding:16px}
+.modal.on{display:grid}
+.mcard{background:linear-gradient(180deg,#fff8ea,#ffe9c4);color:#4a2c10;border-radius:22px;
+  padding:18px 16px;width:100%;max-width:400px;max-height:88svh;overflow-y:auto;
+  box-shadow:0 14px 34px #00000090;text-align:center}
+.mcard h2{margin:0 0 8px;font-size:24px}
+.mcard .btnrow{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.promopick{display:flex;gap:14px;justify-content:center;margin:10px 0}
+.promopick button{border:none;cursor:pointer;font:inherit;background:#fff;border-radius:18px;
+  padding:12px 18px;font-weight:900;font-size:17px;color:#4a2c10;box-shadow:0 4px 0 #d9b878}
+.promopick .pp{width:64px;height:72px;margin:0 auto 6px;display:grid;place-items:center;
+  font-size:30px;font-weight:900;color:#33200a;
+  background:linear-gradient(165deg,#fff0c4,#f4cd82 55%,#e0aa52);
+  clip-path:polygon(50% 0,100% 24%,93% 100%,7% 100%,0 24%)}
+.promopick .pp.red{color:#c0272d}
+#kifulist{text-align:left;font-size:15px;line-height:1.9;max-height:38svh;overflow-y:auto;
+  background:#fff;border-radius:12px;padding:8px 14px}
+#kifulist .km{cursor:pointer;border-radius:6px;padding:0 3px;font-weight:700}
+#kifulist .km:hover,#kifulist .km.cur{background:#ffe066}
+#kifulist .km .mark{color:#c0272d;font-weight:900}
+/* ===== 図鑑 ===== */
+#scr-zukan .tabs{display:flex;gap:6px;padding:0 10px 6px;flex:none;flex-wrap:wrap}
+.tab{border:none;font:inherit;font-weight:900;font-size:14px;border-radius:999px;padding:7px 14px;
+  background:#ffffff2b;color:#fff;cursor:pointer}
+.tab.on{background:#ffe066;color:#5b2d00}
+#zukanbody{flex:1;overflow-y:auto;padding:2px 12px calc(14px + env(safe-area-inset-bottom))}
+.zcard{background:#fff8ea;color:#4a2c10;border-radius:18px;padding:14px;margin-bottom:12px;
+  box-shadow:0 5px 14px #00000055}
+.zcard h3{margin:0 0 6px;font-size:19px}
+.zcard p{margin:4px 0;line-height:1.85;font-size:15.5px;font-weight:600}
+.piecemove{display:flex;gap:14px;align-items:center}
+.miniboard{display:grid;grid-template-columns:repeat(5,26px);grid-template-rows:repeat(5,26px);
+  background:linear-gradient(160deg,#f0c98a,#e5b364);border:3px solid #8a5a24;border-radius:6px;flex:none}
+.miniboard div{border-right:1px solid #7a4d1c88;border-bottom:1px solid #7a4d1c88;display:grid;place-items:center;
+  font-size:15px;font-weight:900;color:#33200a}
+.miniboard .can{background:#7ee08aaa}
+.miniboard .can::after{content:"●";color:#1e7a38;font-size:13px}
+.miniboard .ctr{background:#ffe9b8}
+.miniboard .ctr.red{color:#c0272d}
+@media (max-height:640px){
+  .playerbar{min-height:28px}.playerbar .face{font-size:20px}
+  .hand{min-height:36px}.handpiece{width:30px;height:34px;font-size:15px}
+  #kifubar{min-height:32px}#kifutext{font-size:14px;padding:3px 8px}
+  .controls .smallbtn{padding:6px 10px;font-size:12.5px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ===== タイトル ===== -->
+  <section id="scr-title" class="screen on">
+    <div class="logo">
+      <span class="lead">つめろ！</span>
+      <span class="main"><span class="waku">わくわく</span><ruby>将棋<rt>しょうぎ</rt></ruby></span>
+    </div>
+    <div class="verline">▶ β1.0 · 12/20 更新
+      <details><summary>（更新内容）</summary>
+        <div class="notes">・<ruby>将棋<rt>しょうぎ</rt></ruby>ゲームが新登場！<br>
+        ・ライバル3人と<ruby>対局<rt>たいきょく</rt></ruby>、<ruby>詰<rt>つ</rt></ruby>め<ruby>将棋<rt>しょうぎ</rt></ruby>、<ruby>駒<rt>こま</rt></ruby>とルールの<ruby>図鑑<rt>ずかん</rt></ruby><br>
+        ・<ruby>棋譜<rt>きふ</rt></ruby>の<ruby>読<rt>よ</rt></ruby>み<ruby>上<rt>あ</rt></ruby>げと、<ruby>対局<rt>たいきょく</rt></ruby>の<ruby>振<rt>ふ</rt></ruby>り<ruby>返<rt>かえ</rt></ruby>りつき</div>
+      </details>
+    </div>
+    <div class="title-pieces" aria-hidden="true">
+      <div class="mini-piece">歩</div><div class="mini-piece" style="animation-delay:.15s">角</div>
+      <div class="mini-piece red" style="animation-delay:.3s">龍</div>
+      <div class="mini-piece" style="animation-delay:.45s">飛</div><div class="mini-piece" style="animation-delay:.6s">王</div>
+    </div>
+    <div class="menu">
+      <button class="bigbtn wide" id="btn-vs">⚔️ ライバルと<ruby>対局<rt>たいきょく</rt></ruby>！</button>
+      <button class="bigbtn pink" id="btn-tsume">🧩 <ruby>詰<rt>つ</rt></ruby>め<ruby>将棋<rt>しょうぎ</rt></ruby></button>
+      <button class="bigbtn blue" id="btn-zukan">📖 <ruby>図鑑<rt>ずかん</rt></ruby></button>
+      <button class="bigbtn green wide" id="btn-free">🎲 じゆう<ruby>対局<rt>たいきょく</rt></ruby>（つよさ えらべる）</button>
+    </div>
+    <div class="rivals" id="rivals"></div>
+    <div class="rankline">いまの<ruby>段級位<rt>だんきゅうい</rt></ruby>：<span class="rank" id="ranktext">10<ruby>級<rt>きゅう</rt></ruby></span>
+      <span id="wintext" style="font-size:13px"></span></div>
+    <div class="soundrow">
+      <button class="smallbtn" id="btn-bgm">🎵 BGM：ON</button>
+      <button class="smallbtn" id="btn-se">🔊 こうかおん：ON</button>
+      <button class="smallbtn" id="btn-voice">🗣️ <ruby>読<rt>よ</rt></ruby>み<ruby>上<rt>あ</rt></ruby>げ：ON</button>
+      <a class="smallbtn" href="../../" style="text-decoration:none">← トップへ</a>
+    </div>
+  </section>
+
+  <!-- ===== 対局 ===== -->
+  <section id="scr-game" class="screen">
+    <div class="topbar">
+      <button class="backbtn" id="btn-quit">← やめる</button>
+      <div class="ttl" id="gametitle"><ruby>対局<rt>たいきょく</rt></ruby></div>
+      <button class="iconbtn" id="btn-sound2" aria-label="おと">🔊</button>
+    </div>
+    <div class="playerbar">
+      <div class="face" id="oppface">🦊</div>
+      <div class="nm" id="oppname">コン</div>
+      <div class="say" id="oppsay"></div>
+    </div>
+    <div class="hand" id="hand-gote"><span class="handlabel">あいての<br><ruby>持<rt>も</rt></ruby>ち<ruby>駒<rt>こま</rt></ruby></span></div>
+    <div id="boardwrap"><div id="board"><div id="cells"></div></div></div>
+    <div class="hand" id="hand-sente"><span class="handlabel">あなたの<br><ruby>持<rt>も</rt></ruby>ち<ruby>駒<rt>こま</rt></ruby></span></div>
+    <div id="kifubar">
+      <div id="kifutext">▲<ruby>先手<rt>せんて</rt></ruby>のばんです</div>
+      <button class="iconbtn" id="btn-speak" aria-label="棋譜を読み上げ">🗣️</button>
+    </div>
+    <div class="controls">
+      <button class="smallbtn" id="btn-hint">💡 ヒント</button>
+      <button class="smallbtn" id="btn-undo">↩️ <ruby>待<rt>ま</rt></ruby>った（<span id="undoleft">3</span>）</button>
+      <button class="smallbtn" id="btn-resign">🏳️ <ruby>投了<rt>とうりょう</rt></ruby></button>
+      <button class="smallbtn" id="btn-kifu">📜 <ruby>棋譜<rt>きふ</rt></ruby></button>
+    </div>
+  </section>
+
+  <!-- ===== 図鑑 ===== -->
+  <section id="scr-zukan" class="screen">
+    <div class="topbar">
+      <button class="backbtn" id="btn-zukan-back">← もどる</button>
+      <div class="ttl">📖 <ruby>将棋<rt>しょうぎ</rt></ruby><ruby>図鑑<rt>ずかん</rt></ruby></div>
+      <span style="width:36px"></span>
+    </div>
+    <div class="tabs" id="zukantabs">
+      <button class="tab on" data-tab="koma"><ruby>駒<rt>こま</rt></ruby>のうごき</button>
+      <button class="tab" data-tab="rule">ルール</button>
+      <button class="tab" data-tab="kotsu">コツ・<ruby>手筋<rt>てすじ</rt></ruby></button>
+      <button class="tab" data-tab="kifu"><ruby>棋譜<rt>きふ</rt></ruby>の<ruby>読<rt>よ</rt></ruby>み<ruby>方<rt>かた</rt></ruby></button>
+    </div>
+    <div id="zukanbody"></div>
+  </section>
+
+  <div id="confetti"></div>
+  <div id="banner"><div class="btext" id="bannertext">王手！</div></div>
+
+  <!-- 成り選択 -->
+  <div class="modal" id="modal-promo">
+    <div class="mcard">
+      <h2><ruby>成<rt>な</rt></ruby>りますか？</h2>
+      <p style="font-weight:700;margin:0">あいての<ruby>陣地<rt>じんち</rt></ruby>に<ruby>入<rt>はい</rt></ruby>ったよ。<ruby>成<rt>な</rt></ruby>ると<ruby>強<rt>つよ</rt></ruby>くなる！</p>
+      <div class="promopick">
+        <button id="promo-yes"><div class="pp red" id="promo-after">と</div><ruby>成<rt>な</rt></ruby>る！</button>
+        <button id="promo-no"><div class="pp" id="promo-before">歩</div><ruby>成<rt>な</rt></ruby>らない</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 結果・振り返り -->
+  <div class="modal" id="modal-result">
+    <div class="mcard">
+      <h2 id="result-title">かった！</h2>
+      <p id="result-msg" style="font-weight:800;line-height:1.8;margin:4px 0"></p>
+      <div id="kifulist"></div>
+      <p style="font-size:12.5px;font-weight:700;opacity:.8;margin:6px 0 0"><ruby>棋譜<rt>きふ</rt></ruby>をタップすると、その<ruby>局面<rt>きょくめん</rt></ruby>を<ruby>見<rt>み</rt></ruby>られるよ</p>
+      <div class="btnrow">
+        <button class="bigbtn" id="btn-again">もういちど</button>
+        <button class="bigbtn blue" id="btn-home">タイトルへ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 詰め将棋えらぶ -->
+  <div class="modal" id="modal-tsume">
+    <div class="mcard">
+      <h2>🧩 <ruby>詰<rt>つ</rt></ruby>め<ruby>将棋<rt>しょうぎ</rt></ruby></h2>
+      <p style="font-weight:800;margin:0 0 10px">あいての<ruby>王様<rt>おうさま</rt></ruby>を<ruby>詰<rt>つ</rt></ruby>まそう！<br><ruby>王手<rt>おうて</rt></ruby>の<ruby>連続<rt>れんぞく</rt></ruby>で<ruby>攻<rt>せ</rt></ruby>めるのがルールだよ</p>
+      <div id="tsumelist" style="display:grid;gap:8px"></div>
+      <div class="btnrow"><button class="smallbtn" id="btn-tsume-close" style="background:#d9b878;color:#4a2c10">とじる</button></div>
+    </div>
+  </div>
+
+  <!-- つよさえらぶ -->
+  <div class="modal" id="modal-level">
+    <div class="mcard">
+      <h2>🎲 つよさをえらんでね</h2>
+      <div style="display:grid;gap:8px;margin-top:10px">
+        <button class="bigbtn green" data-level="1">⭐ やさしい</button>
+        <button class="bigbtn" data-level="2">⭐⭐ ふつう</button>
+        <button class="bigbtn pink" data-level="3">⭐⭐⭐ つよい</button>
+      </div>
+      <div class="btnrow"><button class="smallbtn" id="btn-level-close" style="background:#d9b878;color:#4a2c10">とじる</button></div>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ================= 将棋エンジン =================
+   盤: 81マス配列。index = y*9+x。y=0 が後手側(一段目)、x=0 が9筋。
+   駒: {t:'P'|'L'|'N'|'S'|'G'|'B'|'R'|'K', p:成りbool, s:先手bool} / null
+   持ち駒: {sente:{P:0,...}, gote:{...}}                              */
+const TYPES=["P","L","N","S","G","B","R","K"];
+const KANJI={P:"歩",L:"香",N:"桂",S:"銀",G:"金",B:"角",R:"飛",K:"王"};
+const PROMO_KANJI={P:"と",L:"成香",N:"成桂",S:"成銀",B:"馬",R:"龍"};
+const READING={P:"ふ",L:"きょう",N:"けい",S:"ぎん",G:"きん",B:"かく",R:"ひ",K:"おう",
+  "+P":"と","+L":"なりきょう","+N":"なりけい","+S":"なりぎん","+B":"うま","+R":"りゅう"};
+const VALUE={P:100,L:300,N:320,S:450,G:550,B:800,R:1000,K:100000,
+  "+P":550,"+L":550,"+N":550,"+S":550,"+B":1100,"+R":1300};
+const HAND_VALUE={P:110,L:330,N:350,S:500,G:600,B:900,R:1100};
+const idx=(x,y)=>y*9+x, inB=(x,y)=>x>=0&&x<9&&y>=0&&y<9;
+function emptyHands(){const h={};for(const t of TYPES)if(t!=="K")h[t]=0;return{sente:{...h},gote:{...h}};}
+function initialState(){
+  const b=new Array(81).fill(null);
+  const back=["L","N","S","G","K","G","S","N","L"];
+  for(let x=0;x<9;x++){
+    b[idx(x,0)]={t:back[x],p:false,s:false};
+    b[idx(x,8)]={t:back[x],p:false,s:true};
+    b[idx(x,2)]={t:"P",p:false,s:false};
+    b[idx(x,6)]={t:"P",p:false,s:true};
+  }
+  b[idx(1,1)]={t:"R",p:false,s:false}; b[idx(7,1)]={t:"B",p:false,s:false};
+  b[idx(7,7)]={t:"R",p:false,s:true};  b[idx(1,7)]={t:"B",p:false,s:true};
+  return{board:b,hands:emptyHands(),turn:true}; // turn:true=先手
+}
+/* SFEN風: 盤面9行/持ち駒。例 "4k4/9/3S1G3/9/9/9/9/9/4K4 G" 大文字=先手 */
+function parseSFEN(sfen){
+  const[rows,handStr]=sfen.trim().split(/\s+/);
+  const b=new Array(81).fill(null);
+  rows.split("/").forEach((row,y)=>{
+    let x=0;
+    for(const ch of row){
+      if(/\d/.test(ch)){x+=+ch;continue;}
+      const s=ch===ch.toUpperCase();
+      b[idx(x,y)]={t:ch.toUpperCase(),p:false,s};x++;
+    }
+  });
+  const hands=emptyHands();
+  if(handStr&&handStr!=="-"){
+    let n=1;
+    for(const ch of handStr){
+      if(/\d/.test(ch)){n=+ch;continue;}
+      const s=ch===ch.toUpperCase();
+      hands[s?"sente":"gote"][ch.toUpperCase()]+=n;n=1;
+    }
+  }
+  return{board:b,hands,turn:true};
+}
+function cloneState(st){
+  return{board:st.board.map(p=>p?{...p}:null),
+    hands:{sente:{...st.hands.sente},gote:{...st.hands.gote}},turn:st.turn};
+}
+/* 駒の動き（先手向きの相対座標。dir=1:先手, -1:後手でy反転） */
+function stepMoves(pc){
+  const f=-1; // 先手の前
+  if(pc.p&&(pc.t==="P"||pc.t==="L"||pc.t==="N"||pc.t==="S")||pc.t==="G")
+    return[[-1,f],[0,f],[1,f],[-1,0],[1,0],[0,-f]];
+  switch(pc.t){
+    case "P":return[[0,f]];
+    case "N":return[[-1,2*f],[1,2*f]];
+    case "S":return[[-1,f],[0,f],[1,f],[-1,-f],[1,-f]];
+    case "K":return[[-1,-1],[0,-1],[1,-1],[-1,0],[1,0],[-1,1],[0,1],[1,1]];
+    case "B":return pc.p?[[-1,0],[1,0],[0,-1],[0,1]]:[];
+    case "R":return pc.p?[[-1,-1],[1,-1],[-1,1],[1,1]]:[];
+    default:return[];
+  }
+}
+function slideDirs(pc){
+  if(pc.t==="L"&&!pc.p)return[[0,-1]];
+  if(pc.t==="B")return[[-1,-1],[1,-1],[-1,1],[1,1]];
+  if(pc.t==="R")return[[-1,0],[1,0],[0,-1],[0,1]];
+  return[];
+}
+function pseudoMoves(st,sente){
+  const moves=[],dir=sente?1:-1;
+  for(let y=0;y<9;y++)for(let x=0;x<9;x++){
+    const pc=st.board[idx(x,y)];
+    if(!pc||pc.s!==sente)continue;
+    const dests=[];
+    for(const[dx,dy]of stepMoves(pc))dests.push([x+dx,y+dy*dir]);
+    for(const[dx,dy]of slideDirs(pc)){
+      let nx=x+dx,ny=y+dy*dir;
+      while(inB(nx,ny)){
+        dests.push([nx,ny]);
+        if(st.board[idx(nx,ny)])break;
+        nx+=dx;ny+=dy*dir;
+      }
+    }
+    for(const[nx,ny]of dests){
+      if(!inB(nx,ny))continue;
+      const q=st.board[idx(nx,ny)];
+      if(q&&q.s===sente)continue;
+      if(q&&q.t==="K")continue; // 王は取らない（王手で止まる）
+      const inZone=sente?ny<=2:ny>=6, fromZone=sente?y<=2:y>=6;
+      const canPromo=!pc.p&&pc.t!=="G"&&pc.t!=="K"&&(inZone||fromZone);
+      const mustPromo=!pc.p&&((pc.t==="P"||pc.t==="L")&&(sente?ny===0:ny===8)
+        ||pc.t==="N"&&(sente?ny<=1:ny>=7));
+      if(canPromo&&!mustPromo)moves.push({fx:x,fy:y,tx:nx,ty:ny,promo:false});
+      if(canPromo)moves.push({fx:x,fy:y,tx:nx,ty:ny,promo:true});
+      if(!canPromo)moves.push({fx:x,fy:y,tx:nx,ty:ny,promo:false});
+    }
+  }
+  // 持ち駒を打つ
+  const hand=st.hands[sente?"sente":"gote"];
+  for(const t of TYPES){
+    if(t==="K"||!hand[t])continue;
+    for(let y=0;y<9;y++)for(let x=0;x<9;x++){
+      if(st.board[idx(x,y)])continue;
+      if((t==="P"||t==="L")&&(sente?y===0:y===8))continue;
+      if(t==="N"&&(sente?y<=1:y>=7))continue;
+      if(t==="P"){ // 二歩
+        let nifu=false;
+        for(let yy=0;yy<9;yy++){const q=st.board[idx(x,yy)];
+          if(q&&q.t==="P"&&!q.p&&q.s===sente){nifu=true;break;}}
+        if(nifu)continue;
+      }
+      moves.push({drop:t,tx:x,ty:y,promo:false});
+    }
+  }
+  return moves;
+}
+function applyMove(st,mv){
+  const ns=cloneState(st),sente=st.turn;
+  if(mv.drop){
+    ns.hands[sente?"sente":"gote"][mv.drop]--;
+    ns.board[idx(mv.tx,mv.ty)]={t:mv.drop,p:false,s:sente};
+  }else{
+    const pc=ns.board[idx(mv.fx,mv.fy)];
+    const cap=ns.board[idx(mv.tx,mv.ty)];
+    if(cap)ns.hands[sente?"sente":"gote"][cap.t]++;
+    ns.board[idx(mv.fx,mv.fy)]=null;
+    ns.board[idx(mv.tx,mv.ty)]={t:pc.t,p:pc.p||mv.promo,s:sente};
+  }
+  ns.turn=!st.turn;
+  return ns;
+}
+function findKing(st,sente){
+  for(let i=0;i<81;i++){const p=st.board[i];
+    if(p&&p.t==="K"&&p.s===sente)return[i%9,Math.floor(i/9)];}
+  return null;
+}
+function isAttacked(st,x,y,bySente){
+  const dir=bySente?1:-1;
+  for(let py=0;py<9;py++)for(let px=0;px<9;px++){
+    const pc=st.board[idx(px,py)];
+    if(!pc||pc.s!==bySente)continue;
+    for(const[dx,dy]of stepMoves(pc))
+      if(px+dx===x&&py+dy*dir===y)return true;
+    for(const[dx,dy]of slideDirs(pc)){
+      let nx=px+dx,ny=py+dy*dir;
+      while(inB(nx,ny)){
+        if(nx===x&&ny===y)return true;
+        if(st.board[idx(nx,ny)])break;
+        nx+=dx;ny+=dy*dir;
+      }
+    }
+  }
+  return false;
+}
+function inCheck(st,sente){
+  const k=findKing(st,sente);
+  return k?isAttacked(st,k[0],k[1],!sente):false;
+}
+/* 合法手（王手放置・打ち歩詰めを除外） */
+function legalMoves(st,sente){
+  const res=[];
+  for(const mv of pseudoMoves(st,sente)){
+    const ns=applyMove({...st,turn:sente},mv);
+    if(inCheck(ns,sente))continue;
+    if(mv.drop==="P"&&inCheck(ns,!sente)&&legalMovesBasic(ns,!sente).length===0)
+      continue; // 打ち歩詰めは反則
+    res.push(mv);
+  }
+  return res;
+}
+function legalMovesBasic(st,sente){ // 打ち歩詰め判定用の再帰回避版
+  const res=[];
+  for(const mv of pseudoMoves(st,sente)){
+    const ns=applyMove({...st,turn:sente},mv);
+    if(!inCheck(ns,sente))res.push(mv);
+  }
+  return res;
+}
+function isMate(st,sente){return legalMoves(st,sente).length===0;}
+/* 評価とAI */
+function evaluate(st){ // 先手から見た点数
+  let sc=0;
+  for(let y=0;y<9;y++)for(let x=0;x<9;x++){
+    const p=st.board[idx(x,y)];if(!p)continue;
+    let v=VALUE[(p.p?"+":"")+p.t]||VALUE[p.t];
+    if(p.t==="P"&&!p.p)v+=(p.s?6-y:y-2)*4;          // 歩の前進
+    if((p.t==="B"||p.t==="R")&&!p.p)v+=20;
+    sc+=p.s?v:-v;
+  }
+  for(const t in st.hands.sente)sc+=st.hands.sente[t]*(HAND_VALUE[t]||0);
+  for(const t in st.hands.gote)sc-=st.hands.gote[t]*(HAND_VALUE[t]||0);
+  return sc;
+}
+function orderedMoves(st,sente){
+  return legalMoves(st,sente).map(mv=>{
+    let s=Math.random()*8;
+    if(!mv.drop){const cap=st.board[idx(mv.tx,mv.ty)];
+      if(cap)s+=(VALUE[(cap.p?"+":"")+cap.t]||0);}
+    if(mv.promo)s+=300;
+    return[mv,s];
+  }).sort((a,b)=>b[1]-a[1]).map(e=>e[0]);
+}
+function search(st,depth,alpha,beta){
+  const sente=st.turn;
+  const moves=orderedMoves(st,sente);
+  if(moves.length===0)return inCheck(st,sente)?-100000-depth:0;
+  if(depth===0)return (sente?1:-1)*evaluate(st);
+  let best=-Infinity;
+  for(const mv of moves){
+    const sc=-search(applyMove(st,mv),depth-1,-beta,-alpha);
+    if(sc>best)best=sc;
+    if(best>alpha)alpha=best;
+    if(alpha>=beta)break;
+  }
+  return best;
+}
+function aiChoose(st,level){
+  const sente=st.turn,moves=orderedMoves(st,sente);
+  if(!moves.length)return null;
+  if(level===1&&Math.random()<0.45)
+    return moves[Math.floor(Math.random()*moves.length)];
+  const depth=level===1?1:level===2?2:3;
+  let best=-Infinity,cands=[];
+  for(const mv of moves){
+    let sc=-search(applyMove(st,mv),depth-1,-Infinity,Infinity);
+    sc+=Math.random()*(level===1?160:level===2?40:6);
+    if(sc>best+0.001){best=sc;cands=[mv];}
+    else if(Math.abs(sc-best)<=0.001)cands.push(mv);
+  }
+  return cands[Math.floor(Math.random()*cands.length)];
+}
+/* 棋譜表記 */
+const RANK_KANJI="一二三四五六七八九";
+const RANK_YOMI=["いち","に","さん","よん","ご","ろく","なな","はち","きゅう"];
+function moveNotation(st,mv,prevDest){
+  const sente=st.turn;
+  const file=9-mv.tx,rank=mv.ty+1;
+  const same=prevDest&&prevDest[0]===mv.tx&&prevDest[1]===mv.ty;
+  let pieceKanji,pieceYomi;
+  if(mv.drop){pieceKanji=KANJI[mv.drop];pieceYomi=READING[mv.drop];}
+  else{
+    const pc=st.board[idx(mv.fx,mv.fy)];
+    pieceKanji=pc.p?PROMO_KANJI[pc.t]:KANJI[pc.t];
+    pieceYomi=READING[(pc.p?"+":"")+pc.t];
+  }
+  let suffix="",suffixYomi="";
+  if(mv.drop){suffix="打";suffixYomi="うち";}
+  else if(mv.promo){suffix="成";suffixYomi="なり";}
+  const head=same?"同":file+RANK_KANJI[rank-1];
+  const headYomi=same?"どう":file+RANK_YOMI[rank-1];
+  return{
+    text:(sente?"▲":"△")+head+pieceKanji+suffix,
+    yomi:(sente?"せんて、":"ごて、")+headYomi+pieceYomi+suffixYomi,
+    sente,dest:[mv.tx,mv.ty]
+  };
+}
+</script>
+<script>
+/* ================= UI ================= */
+const $=s=>document.querySelector(s);
+const saveKey="tsumero-shogi:v1:";
+let store={wins:{},tsume:{},bgm:true,se:true,voice:true,rival:0};
+try{Object.assign(store,JSON.parse(localStorage.getItem(saveKey+"save")||"{}"));}catch(e){}
+function persist(){try{localStorage.setItem(saveKey+"save",JSON.stringify(store));}catch(e){}}
+const RIVALS=[
+ {face:"🐰",name:"ミミ",title:"うさぎのミミ",level:1,desc:"やさしい",
+  say:{start:"いっしょにあそぼう！",check:"わあ、王手だ！",mate:"まいりました…！",win:"やったー！",capture:"とられちゃった！"}},
+ {face:"🦊",name:"コン",title:"きつねのコン",level:2,desc:"ふつう",
+  say:{start:"ふふ、油断するなよ？",check:"おっと、王手か！",mate:"ぐぬぬ…まいりました",win:"ふふ、わたしの勝ち！",capture:"ちっ、やるな！"}},
+ {face:"🐲",name:"タツ",title:"りゅうのタツ",level:3,desc:"つよい",
+  say:{start:"我に挑むとは、勇気があるな！",check:"むっ、王手だと！？",mate:"見事…！まいりました",win:"まだまだ修行が足りんな",capture:"ほう、やるではないか"}}
+];
+const TSUME=[
+ {name:"1手詰め その1",hint:"金で王様のとなりを攻めよう",
+  sfen:"4k4/9/3S1G3/9/9/9/9/9/4K4 -",moves:1},
+ {name:"1手詰め その2",hint:"持ち駒の金を打って頭金！",
+  sfen:"8k/9/9/7N1/9/9/9/9/4K4 G",moves:1},
+ {name:"1手詰め その3",hint:"腹金！王様のお腹に金を打とう",
+  sfen:"4k4/9/4S4/9/9/9/9/9/4K4 G",moves:1},
+ {name:"3手詰め その1",hint:"飛車で王様を追い出して、持ち駒で詰めよう",
+  sfen:"8k/9/9/8B/5R3/7N1/9/9/4K4 GS",moves:3}
+];
+let G=null; // ゲーム状態
+function newGame(opts){
+  G={st:opts.st||initialState(),mode:opts.mode,level:opts.level||1,
+     rival:opts.rival||null,tsume:opts.tsume||null,
+     sel:null,legal:[],history:[],snapshots:[],kifu:[],prevDest:null,
+     undoLeft:3,over:false,thinking:false,lastMove:null,hintMove:null,
+     tsumeLeft:opts.tsume?opts.tsume.moves:0};
+  G.snapshots.push(cloneState(G.st));
+  $("#gametitle").innerHTML=opts.title;
+  $("#oppface").textContent=opts.face;$("#oppname").textContent=opts.name;
+  say(opts.say||"");
+  $("#undoleft").textContent=G.undoLeft;
+  showScreen("scr-game");render();
+  updateKifuText(null);
+}
+function showScreen(id){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));
+}
+function say(t){$("#oppsay").textContent=t||"";}
+/* 盤面描画 */
+const cellsEl=$("#cells");const cellEls=[];
+(function buildBoard(){
+  const board=$("#board");
+  for(let i=0;i<9;i++){
+    const f=document.createElement("div");f.className="coord";
+    f.textContent=9-i;f.style.top="1px";
+    f.style.left=`calc(6px + (100% - 22px) * ${i}/9 + (100% - 22px)/18 - 3px)`;
+    board.appendChild(f);
+    const r=document.createElement("div");r.className="coord";
+    r.textContent=RANK_KANJI[i];r.style.right="3px";
+    r.style.top=`calc(14px + (100% - 20px) * ${i}/9 + (100% - 20px)/18 - 6px)`;
+    board.appendChild(r);
+  }
+  for(let y=0;y<9;y++)for(let x=0;x<9;x++){
+    const c=document.createElement("div");c.className="cell";
+    c.dataset.x=x;c.dataset.y=y;
+    c.addEventListener("click",()=>onCell(x,y));
+    cellsEl.appendChild(c);cellEls.push(c);
+  }
+})();
+function pieceLabel(pc){return pc.p?PROMO_KANJI[pc.t]:KANJI[pc.t];}
+function render(popAt){
+  const st=G.st;
+  const legalDests=G.sel?G.legal.filter(m=>selMatches(m)):[] ;
+  for(let y=0;y<9;y++)for(let x=0;x<9;x++){
+    const c=cellEls[idx(x,y)];c.innerHTML="";
+    c.className="cell";
+    if(G.lastMove&&G.lastMove.tx===x&&G.lastMove.ty===y)c.classList.add("lastmove");
+    if(G.sel&&!G.sel.drop&&G.sel.x===x&&G.sel.y===y)c.classList.add("sel");
+    if(G.hintMove&&!G.hintMove.drop&&G.hintMove.fx===x&&G.hintMove.fy===y)c.classList.add("hintfrom");
+    const pc=st.board[idx(x,y)];
+    if(pc&&pc.t==="K"&&inCheck(st,pc.s))c.classList.add("incheck");
+    if(pc){
+      const d=document.createElement("div");
+      d.className="piece"+(pc.s?"":" gote")+(pc.p?" promoted":"");
+      if(popAt&&popAt[0]===x&&popAt[1]===y)d.classList.add("pop");
+      d.innerHTML=`<span>${pieceLabel(pc)}</span>`;
+      c.appendChild(d);
+    }
+    const mv=legalDests.find(m=>m.tx===x&&m.ty===y);
+    if(mv){
+      const m=document.createElement("div");
+      m.className=pc?"ring":"dot";c.appendChild(m);
+    }
+    if(G.hintMove&&G.hintMove.tx===x&&G.hintMove.ty===y){
+      const m=document.createElement("div");m.className="ring";
+      m.style.borderColor="#2e9eff";c.appendChild(m);
+    }
+  }
+  renderHand("sente");renderHand("gote");
+}
+function selMatches(m){
+  if(G.sel.drop)return m.drop===G.sel.drop;
+  return !m.drop&&m.fx===G.sel.x&&m.fy===G.sel.y;
+}
+function renderHand(side){
+  const el=$("#hand-"+side);
+  el.querySelectorAll(".handpiece,.none").forEach(e=>e.remove());
+  const hand=G.st.hands[side];let any=false;
+  for(const t of["R","B","G","S","N","L","P"]){
+    if(!hand[t])continue;any=true;
+    const b=document.createElement("button");b.className="handpiece";
+    if(side==="gote")b.style.transform="rotate(180deg)";
+    if(G.sel&&G.sel.drop===t&&side==="sente")b.classList.add("sel");
+    b.innerHTML=KANJI[t]+(hand[t]>1?`<span class="cnt">${hand[t]}</span>`:"");
+    if(side==="sente")b.addEventListener("click",()=>onHand(t));
+    el.appendChild(b);
+  }
+  if(!any){const s=document.createElement("span");s.className="none";s.textContent="なし";el.appendChild(s);}
+}
+function updateKifuText(note){
+  const el=$("#kifutext");
+  if(!note){el.innerHTML=G.mode==="tsume"?"▲ あなたのばん。王手で攻めよう！":"▲ あなたのばんです";return;}
+  el.innerHTML=`<span class="turnmark">${note.text[0]}</span>${note.text.slice(1)}`
+    +(G.over?"":(G.st.turn?"　▲あなたのばん":"　△あいてのばん"));
+}
+/* 入力 */
+function myTurn(){return G&&!G.over&&!G.thinking&&G.st.turn;}
+function onHand(t){
+  if(!myTurn())return;
+  initAudio();
+  if(G.sel&&G.sel.drop===t){G.sel=null;}
+  else{G.sel={drop:t};G.legal=legalMoves(G.st,true);seSelect();}
+  G.hintMove=null;render();
+}
+function onCell(x,y){
+  if(!myTurn())return;
+  initAudio();
+  const pc=G.st.board[idx(x,y)];
+  if(G.sel){
+    const cands=G.legal.filter(m=>selMatches(m)&&m.tx===x&&m.ty===y);
+    if(cands.length){
+      if(cands.length>1){askPromo(cands);return;}
+      doPlayerMove(cands[0]);return;
+    }
+  }
+  if(pc&&pc.s){
+    if(G.sel&&!G.sel.drop&&G.sel.x===x&&G.sel.y===y)G.sel=null;
+    else{G.sel={x,y};G.legal=legalMoves(G.st,true);seSelect();}
+    G.hintMove=null;render();
+  }else if(G.sel){G.sel=null;render();}
+}
+function askPromo(cands){
+  const pc=G.st.board[idx(cands[0].fx,cands[0].fy)];
+  $("#promo-before").textContent=KANJI[pc.t];
+  $("#promo-after").textContent=PROMO_KANJI[pc.t];
+  $("#modal-promo").classList.add("on");
+  $("#promo-yes").onclick=()=>{$("#modal-promo").classList.remove("on");
+    doPlayerMove(cands.find(m=>m.promo));};
+  $("#promo-no").onclick=()=>{$("#modal-promo").classList.remove("on");
+    doPlayerMove(cands.find(m=>!m.promo));};
+}
+function doPlayerMove(mv){
+  if(G.mode==="tsume"){
+    const ns=applyMove(G.st,mv);
+    if(!inCheck(ns,false)){say("王手じゃないとダメだよ。もう一度考えてみよう！");seBad();return;}
+  }
+  G.sel=null;G.hintMove=null;
+  commitMove(mv);
+  if(G.over)return;
+  G.thinking=true;render();
+  setTimeout(aiTurn,G.mode==="tsume"?650:520);
+}
+function commitMove(mv){
+  const note=moveNotation(G.st,mv,G.prevDest);
+  const captured=!mv.drop?G.st.board[idx(mv.tx,mv.ty)]:null;
+  G.history.push({st:cloneState(G.st),prevDest:G.prevDest,lastMove:G.lastMove});
+  G.st=applyMove(G.st,mv);
+  G.prevDest=note.dest;G.lastMove=mv;
+  G.kifu.push({...note,check:inCheck(G.st,G.st.turn),capture:!!captured});
+  G.snapshots.push(cloneState(G.st));
+  sePachin();if(navigator.vibrate)navigator.vibrate(18);
+  render([mv.tx,mv.ty]);updateKifuText(note);
+  speak(note.yomi);
+  const nextSente=G.st.turn;
+  if(isMate(G.st,nextSente)){finishGame(!nextSente);return;}
+  if(inCheck(G.st,nextSente)){
+    showBanner(nextSente?"王手！":"王手！");
+    seCheck();
+    if(G.rival&&!nextSente)say(G.rival.say.check);
+    if(G.rival&&nextSente)say("王手だよ！逃げて！");
+  }else if(captured&&G.rival&&!nextSente){
+    say(G.rival.say.capture);
+  }
+  if(G.mode==="tsume"&&nextSente){
+    G.tsumeLeft--;
+    if(G.tsumeLeft<=0&&!G.over){finishTsume(false);}
+  }
+}
+function aiTurn(){
+  if(G.over){G.thinking=false;return;}
+  let mv;
+  if(G.mode==="tsume"){
+    // 詰め将棋の後手は一番長く粘る手
+    const moves=legalMoves(G.st,false);
+    let best=-1;
+    for(const m of moves){
+      const ns=applyMove(G.st,m);
+      const replies=legalMoves(ns,true).filter(r=>inCheck(applyMove(ns,r),false));
+      const score=replies.length===0?-999:Math.random();
+      if(score>best){best=score;mv=m;}
+    }
+  }else{
+    mv=aiChoose(G.st,G.level);
+  }
+  G.thinking=false;
+  if(mv)commitMove(mv);
+  render();
+}
+function finishGame(playerWon){
+  G.over=true;
+  $("#kifutext").textContent=(G.kifu.length?G.kifu[G.kifu.length-1].text+"　":"")+"詰み！";
+  showBanner(playerWon?"詰み！":"詰み…");
+  if(playerWon){seWin();confetti();}
+  else seLose();
+  if(G.mode==="tsume"){finishTsume(playerWon);return;}
+  if(playerWon&&G.rival){
+    store.wins[G.rival.name]=(store.wins[G.rival.name]||0)+1;persist();
+    say(G.rival.say.mate);
+  }else if(G.rival)say(G.rival.say.win);
+  setTimeout(()=>showResult(playerWon),1400);
+}
+function finishTsume(cleared){
+  G.over=true;
+  if(cleared){
+    store.tsume[G.tsume.name]=true;persist();seWin();confetti();
+    say("すごい！詰んだね！");
+  }else say("おしい！もう一度挑戦してみよう");
+  setTimeout(()=>showResult(cleared),1300);
+}
+function rankText(){
+  const total=Object.values(store.wins).reduce((a,b)=>a+b,0)
+    +Object.keys(store.tsume).length;
+  const ranks=[[30,"三段"],[22,"二段"],[16,"初段"],[12,"1級"],[9,"2級"],[7,"3級"],
+    [5,"4級"],[4,"5級"],[3,"6級"],[2,"7級"],[1,"8級"],[0,"10級"]];
+  return ranks.find(r=>total>=r[0])[1];
+}
+function showResult(won){
+  const t=$("#result-title"),m=$("#result-msg");
+  if(G.mode==="tsume"){
+    t.textContent=won?"🎉 詰んだ！":"おしい！";
+    m.innerHTML=won?`${G.tsume.name} クリア！<br>いまの段級位は <b>${rankText()}</b> だよ`
+      :"ヒントは「"+G.tsume.hint+"」<br>もう一度やってみよう！";
+  }else if(won){
+    t.textContent="🎉 かった！";
+    const next=G.rival&&RIVALS[RIVALS.indexOf(G.rival)+1];
+    m.innerHTML=`${G.rival?G.rival.title:"あいて"}に勝った！<br>いまの段級位は <b>${rankText()}</b> だよ`
+      +(next?`<br>つぎのライバル ${next.face} ${next.title} に挑戦できるよ！`:"");
+  }else{
+    t.textContent="まけちゃった…";
+    m.innerHTML="棋譜を振り返って、つぎに活かそう！<br>「待った」やヒントも使ってみてね";
+  }
+  buildKifuList();
+  $("#modal-result").classList.add("on");
+}
+function buildKifuList(){
+  const el=$("#kifulist");el.innerHTML="";
+  if(!G.kifu.length){el.textContent="まだ指し手がないよ";return;}
+  G.kifu.forEach((k,i)=>{
+    const s=document.createElement("span");s.className="km";
+    s.innerHTML=`${i+1}.<span class="mark">${k.text[0]}</span>${k.text.slice(1)}${k.check?"（王手）":""} `;
+    s.title="この局面を見る";
+    s.addEventListener("click",()=>{
+      el.querySelectorAll(".km").forEach(e=>e.classList.remove("cur"));
+      s.classList.add("cur");
+      const keep=G.st;G.st=cloneState(G.snapshots[i+1]);
+      G.sel=null;render();G.st=keep;
+      speak(k.yomi);
+    });
+    el.appendChild(s);
+  });
+}
+/* 演出 */
+let bannerTimer=null;
+function showBanner(text){
+  const b=$("#banner");$("#bannertext").textContent=text;
+  b.classList.remove("on");void b.offsetWidth;b.classList.add("on");
+  clearTimeout(bannerTimer);
+  bannerTimer=setTimeout(()=>b.classList.remove("on"),1150);
+}
+function confetti(){
+  const box=$("#confetti");box.innerHTML="";box.classList.add("on");
+  const colors=["#ffe066","#ff7ab0","#4db2ff","#6fce62","#ffb52e","#c39bff"];
+  for(let i=0;i<70;i++){
+    const c=document.createElement("div");c.className="conf";
+    c.style.left=Math.random()*100+"%";
+    c.style.background=colors[i%colors.length];
+    c.style.animationDuration=(1.6+Math.random()*1.6)+"s";
+    c.style.animationDelay=(Math.random()*.5)+"s";
+    box.appendChild(c);
+  }
+  setTimeout(()=>box.classList.remove("on"),3800);
+}
+/* ================= 音 ================= */
+let AC=null,bgmTimer=null,bgmStep=0;
+function initAudio(){
+  if(AC){if(AC.state==="suspended")AC.resume();return;}
+  try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){return;}
+  startBGM();
+}
+function tone(freq,dur,type,vol,when=0,slideTo=null){
+  if(!AC)return;
+  const t=AC.currentTime+when,o=AC.createOscillator(),g=AC.createGain();
+  o.type=type;o.frequency.setValueAtTime(freq,t);
+  if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
+  g.gain.setValueAtTime(0,t);
+  g.gain.linearRampToValueAtTime(vol,t+0.015);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g).connect(AC.destination);o.start(t);o.stop(t+dur+0.05);
+}
+function noiseBurst(dur,vol,freq){
+  if(!AC)return;
+  const n=Math.floor(AC.sampleRate*dur),buf=AC.createBuffer(1,n,AC.sampleRate);
+  const d=buf.getChannelData(0);
+  for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);
+  const src=AC.createBufferSource();src.buffer=buf;
+  const f=AC.createBiquadFilter();f.type="bandpass";f.frequency.value=freq;f.Q.value=1.2;
+  const g=AC.createGain();g.gain.value=vol;
+  src.connect(f).connect(g).connect(AC.destination);src.start();
+}
+function sePachin(){if(!store.se||!AC)return;
+  noiseBurst(0.07,0.9,2400);tone(190,0.09,"sine",0.5,0,90);noiseBurst(0.04,0.5,4200);}
+function seSelect(){if(store.se)tone(880,0.08,"sine",0.12);}
+function seBad(){if(store.se)tone(180,0.25,"square",0.08,0,120);}
+function seCheck(){if(!store.se)return;[660,880,1108].forEach((f,i)=>tone(f,0.22,"triangle",0.22,i*0.09));}
+function seWin(){if(!store.se)return;[523,659,784,1046,1318].forEach((f,i)=>tone(f,0.4,"triangle",0.25,i*0.13));}
+function seLose(){if(!store.se)return;[392,330,262].forEach((f,i)=>tone(f,0.4,"triangle",0.18,i*0.2));}
+/* 和風ペンタトニックのオリジナルBGM */
+const BGM_NOTES=[293.66,349.23,392,440,523.25,587.33,698.46,783.99];
+const BGM_SEQ=[0,-1,2,3,-1,4,3,2,1,-1,2,-1,0,-1,-1,-1,
+               0,-1,2,3,5,-1,4,3,2,3,1,-1,0,-1,-1,-1];
+function startBGM(){
+  if(bgmTimer||!AC)return;
+  bgmTimer=setInterval(()=>{
+    if(!store.bgm)return;
+    const n=BGM_SEQ[bgmStep%BGM_SEQ.length];
+    if(n>=0)tone(BGM_NOTES[n],0.9,"sine",0.055);
+    if(bgmStep%8===0)tone(146.83,1.8,"triangle",0.045);
+    if(bgmStep%16===8)tone(174.61,1.8,"triangle",0.04);
+    bgmStep++;
+  },340);
+}
+function speak(text){
+  if(!store.voice||!window.speechSynthesis)return;
+  try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang="ja-JP";u.rate=0.95;u.pitch=1.05;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+/* ================= 図鑑 ================= */
+/* {漢字|よみ} 記法をルビに変換 */
+function rubyfy(s){
+  return s.replace(/\{([^|}]+)\|([^}]+)\}/g,"<ruby>$1<rt>$2</rt></ruby>");
+}
+const MOVE_DIAGRAMS={
+ P:{name:"{歩|ふ}",cells:[[0,-1]],desc:"{前|まえ}に1マスだけ{進|すす}むよ。{成|な}ると{金|きん}と{同|おな}じ{動|うご}きの「と」になる。{歩|ふ}を{打|う}って{詰|つ}ます「{打|う}ち{歩詰|ふづ}め」は{反則|はんそく}だよ。"},
+ L:{name:"{香車|きょうしゃ}",cells:[[0,-1],[0,-2]],desc:"{前|まえ}にどこまでも{進|すす}める。{成|な}ると{金|きん}と{同|おな}じ{動|うご}きになるよ。"},
+ N:{name:"{桂馬|けいま}",cells:[[-1,-2],[1,-2]],desc:"{前|まえ}に2マス、{横|よこ}に1マスへピョンと{跳|と}ぶ。{間|あいだ}の{駒|こま}を{飛|と}びこえられるのは{桂馬|けいま}だけ！"},
+ S:{name:"{銀将|ぎんしょう}",cells:[[-1,-1],[0,-1],[1,-1],[-1,1],[1,1]],desc:"{前|まえ}と{斜|なな}めに{動|うご}ける{攻|せ}めの{駒|こま}。{成|な}ると{金|きん}と{同|おな}じ{動|うご}きになる。"},
+ G:{name:"{金将|きんしょう}",cells:[[-1,-1],[0,-1],[1,-1],[-1,0],[1,0],[0,1]],desc:"{斜|なな}め{後|うし}ろ{以外|いがい}の6{方向|ほうこう}へ{動|うご}ける。{守|まも}りにも{攻|せ}めにも{強|つよ}い{駒|こま}だよ。"},
+ B:{name:"{角行|かくぎょう}",cells:[[-1,-1],[1,-1],[-1,1],[1,1],[-2,-2],[2,-2]],desc:"{斜|なな}めにどこまでも{進|すす}める。{成|な}ると「{馬|うま}」になって{縦横|たてよこ}にも1マス{動|うご}けるようになる。"},
+ R:{name:"{飛車|ひしゃ}",cells:[[0,-1],[0,-2],[-1,0],[1,0],[0,1]],desc:"{縦横|たてよこ}にどこまでも{進|すす}める{最強|さいきょう}の{駒|こま}。{成|な}ると「{龍|りゅう}」になって{斜|なな}めにも1マス{動|うご}ける。"},
+ K:{name:"{王将|おうしょう}",cells:[[-1,-1],[0,-1],[1,-1],[-1,0],[1,0],[-1,1],[0,1],[1,1]],desc:"まわり8マスに{動|うご}ける。{王様|おうさま}が{逃|に}げられなくなったら「{詰|つ}み」で{負|ま}け。{大切|たいせつ}に{守|まも}ろう！"}
+};
+function miniBoard(cells,label,red){
+  let h='<div class="miniboard">';
+  for(let y=-2;y<=2;y++)for(let x=-2;x<=2;x++){
+    if(x===0&&y===0)h+=`<div class="ctr${red?" red":""}">${label}</div>`;
+    else if(cells.some(c=>c[0]===x&&c[1]===y))h+='<div class="can"></div>';
+    else h+="<div></div>";
+  }
+  return h+"</div>";
+}
+const ZUKAN={
+ koma(){
+   return Object.entries(MOVE_DIAGRAMS).map(([t,d])=>
+     `<div class="zcard"><div class="piecemove">${miniBoard(d.cells,KANJI[t],false)}
+      <div><h3>${rubyfy(d.name)}</h3><p>${rubyfy(d.desc)}</p></div></div></div>`).join("")
+     +`<div class="zcard"><h3>⭐ {成|な}った{駒|こま}</h3><p>${rubyfy("{相手|あいて}の{陣地|じんち}（{向|む}こう{側|がわ}の3{段|だん}）に{入|はい}るか、そこから{出|で}るときに{成|な}れるよ。{歩|ふ}・{香|きょう}・{桂|けい}・{銀|ぎん}は{金|きん}の{動|うご}きに、{角|かく}は{馬|うま}、{飛|ひ}は{龍|りゅう}になる。{成|な}った{駒|こま}は{赤|あか}い{字|じ}で{書|か}かれるよ。")}</p></div>`;
+ },
+ rule(){
+   const cards=[
+    ["🎯 {勝|か}ち{方|かた}","{相手|あいて}の{王様|おうさま}を{詰|つ}ませたら{勝|か}ち。「{王手|おうて}」は{王様|おうさま}を{狙|ねら}う{手|て}、「{詰|つ}み」は{王手|おうて}から{逃|に}げられないことだよ。"],
+    ["✋ {持|も}ち{駒|こま}","{取|と}った{相手|あいて}の{駒|こま}は、{自分|じぶん}の{駒|こま}として{盤|ばん}に{打|う}てる。これが{将棋|しょうぎ}のいちばんおもしろいところ！"],
+    ["⭐ {成|な}り","{相手|あいて}の{陣地|じんち}に{入|はい}ると{駒|こま}が{強|つよ}くなる「{成|な}り」ができる。{成|な}らない{選|せん}たくもできるよ。"],
+    ["🚫 {二歩|にふ}","{同|おな}じ{筋|すじ}（{縦|たて}の{列|れつ}）に{自分|じぶん}の{歩|ふ}を2つ{置|お}くのは{反則|はんそく}。{歩|ふ}を{打|う}つ{前|まえ}に{確|たし}かめよう。"],
+    ["🚫 {打|う}ち{歩詰|ふづ}め","{歩|ふ}を{打|う}って{詰|つ}ますのは{反則|はんそく}。{歩|ふ}を{進|すす}めて{詰|つ}ますのはOKだよ。"],
+    ["🏳️ {投了|とうりょう}","{負|ま}けを{認|みと}めることを{投了|とうりょう}というよ。{最後|さいご}まであきらめないのも{大切|たいせつ}だけど、{潔|いさぎよ}い{投了|とうりょう}も{立派|りっぱ}な{作法|さほう}だよ。"],
+    ["🙇 あいさつ","{対局|たいきょく}の{前|まえ}は「お{願|ねが}いします」、{終|お}わったら「ありがとうございました」。{駒|こま}をパチンと{置|お}く{音|おと}も{将棋|しょうぎ}の{魅力|みりょく}だね。"]
+   ];
+   return cards.map(c=>`<div class="zcard"><h3>${rubyfy(c[0])}</h3><p>${rubyfy(c[1])}</p></div>`).join("");
+ },
+ kotsu(){
+   const cards=[
+    ["🏯 {囲|かこ}い","{王様|おうさま}を{金|きん}や{銀|ぎん}で{囲|かこ}んで{守|まも}る{形|かたち}を{囲|かこ}いというよ。「{矢倉|やぐら}」「{美濃囲|みのうがこ}い」「{穴熊|あなぐま}」などが{有名|ゆうめい}。まず{王様|おうさま}を{安全|あんぜん}な{場所|ばしょ}へ！"],
+    ["⚔️ {居飛車|いびしゃ}と{振|ふ}り{飛車|びしゃ}","{飛車|ひしゃ}を{動|うご}かさず{攻|せ}めるのが{居飛車|いびしゃ}、{左|ひだり}へ{振|ふ}って{攻|せ}めるのが{振|ふ}り{飛車|びしゃ}。{好|す}きな{戦|たたか}い{方|かた}を{見|み}つけよう。"],
+    ["💡 {手筋|てすじ}：{頭金|あたまきん}","{王様|おうさま}の{頭|あたま}（{真|ま}ん{前|まえ}）に{金|きん}を{打|う}つ{手筋|てすじ}。{詰|つ}め{将棋|しょうぎ}でもよく{出|で}てくるよ。"],
+    ["💡 {手筋|てすじ}：{腹銀|はらぎん}","{王様|おうさま}の{横|よこ}（お{腹|なか}）に{銀|ぎん}を{打|う}つ{手筋|てすじ}。{逃|に}げ{道|みち}をなくすのに{効|き}くよ。"],
+    ["💡 {手筋|てすじ}：{垂|た}れ{歩|ふ}","{相手|あいて}の{陣地|じんち}に{歩|ふ}を{打|う}って、つぎに{成|な}る{狙|ねら}い。{小|ちい}さな{歩|ふ}が{大|おお}きな{力|ちから}になるよ。"],
+    ["🐴 {大駒|おおごま}は{大切|たいせつ}に","{飛車|ひしゃ}と{角|かく}は{大駒|おおごま}。{取|と}られると{苦|くる}しくなるから、{打|う}つ{場所|ばしょ}をよく{考|かんが}えよう。{成|な}ると{龍|りゅう}と{馬|うま}でさらに{強|つよ}くなる！"],
+    ["👀 {相手|あいて}の{狙|ねら}いを{見|み}る","{自分|じぶん}の{手|て}の{前|まえ}に「{相手|あいて}は{何|なに}を{狙|ねら}っているかな？」と{考|かんが}える{癖|くせ}をつけると、ぐんと{強|つよ}くなるよ。"]
+   ];
+   return cards.map(c=>`<div class="zcard"><h3>${rubyfy(c[0])}</h3><p>${rubyfy(c[1])}</p></div>`).join("");
+ },
+ kifu(){
+   return `<div class="zcard"><h3>${rubyfy("{棋譜|きふ}って{何|なに}？")}</h3>
+     <p>${rubyfy("{棋譜|きふ}は、{指|さ}した{手|て}を{書|か}いた{記録|きろく}のこと。「▲7{六歩|ろくふ}」のように{読|よ}むよ。▲は{先手|せんて}、△は{後手|ごて}の{印|しるし}だよ。")}</p></div>
+   <div class="zcard"><h3>${rubyfy("{数字|すうじ}の{読|よ}み{方|かた}")}</h3>
+     <p>${rubyfy("{最初|さいしょ}の{数字|すうじ}は{筋|すじ}（{縦|たて}の{列|れつ}、{右|みぎ}から9・8・7…1）、{次|つぎ}の{漢数字|かんすうじ}は{段|だん}（{横|よこ}の{列|れつ}、{上|うえ}から{一|いち}・{二|に}・{三|さん}…{九|きゅう}）。「7{六|ろく}」は{右|みぎ}から3{列目|れつめ}、{上|うえ}から6{列目|れつめ}のマスだよ。")}</p></div>
+   <div class="zcard"><h3>${rubyfy("「{同|どう}」「{打|うち}」「{成|なり}」")}</h3>
+     <p>${rubyfy("「{同|どう}」は{直前|ちょくぜん}と{同|おな}じマス、「{打|うち}」は{持|も}ち{駒|こま}を{打|う}ったこと、「{成|なり}」は{成|な}ったことを{表|あらわ}すよ。{読|よ}み{上|あ}げボタンで{声|こえ}でも{聞|き}けるよ。")}</p></div>`;
+ }
+};
+function openZukan(tab="koma"){
+  document.querySelectorAll("#zukantabs .tab").forEach(t=>
+    t.classList.toggle("on",t.dataset.tab===tab));
+  $("#zukanbody").innerHTML=ZUKAN[tab]();
+  $("#zukanbody").scrollTop=0;
+  showScreen("scr-zukan");
+}
+/* ================= タイトル ================= */
+function rivalUnlocked(i){
+  if(i===0)return true;
+  return (store.wins[RIVALS[i-1].name]||0)>0;
+}
+function renderTitle(){
+  const box=$("#rivals");box.innerHTML="";
+  RIVALS.forEach((r,i)=>{
+    const d=document.createElement("div");
+    const unlocked=rivalUnlocked(i);
+    d.className="rival"+(store.rival===i?" sel":"")+(unlocked?"":" locked");
+    d.innerHTML=`<div class="face">${unlocked?r.face:"❓"}</div>
+      <div class="nm">${unlocked?r.title:"？？？"}</div>
+      <div class="lv">${"⭐".repeat(r.level)} ${r.desc}</div>
+      <div class="win">${store.wins[r.name]?`🏆 ${store.wins[r.name]}勝`:(unlocked?"":"まえのライバルに勝とう")}</div>`;
+    d.addEventListener("click",()=>{
+      initAudio();
+      if(!unlocked){seBad();return;}
+      store.rival=i;persist();renderTitle();seSelect();
+    });
+    box.appendChild(d);
+  });
+  $("#ranktext").textContent=rankText();
+  const cleared=Object.keys(store.tsume).length;
+  $("#wintext").textContent=`／詰め将棋 ${cleared}/${TSUME.length} クリア`;
+  $("#btn-bgm").textContent=`🎵 BGM：${store.bgm?"ON":"OFF"}`;
+  $("#btn-se").textContent=`🔊 こうかおん：${store.se?"ON":"OFF"}`;
+  $("#btn-voice").textContent=`🗣️ 読み上げ：${store.voice?"ON":"OFF"}`;
+  $("#btn-sound2").textContent=(store.bgm||store.se)?"🔊":"🔇";
+}
+function startRival(){
+  initAudio();
+  const r=RIVALS[store.rival]||RIVALS[0];
+  newGame({mode:"vs",level:r.level,rival:r,face:r.face,name:r.title,
+    title:`⚔️ ${r.title}と対局`,say:r.say.start});
+}
+function startFree(level){
+  initAudio();
+  const names={1:"やさしいAI",2:"ふつうAI",3:"つよいAI"};
+  newGame({mode:"vs",level,face:"🤖",name:names[level],
+    title:`🎲 じゆう対局（${"⭐".repeat(level)}）`,say:"よろしくね！"});
+}
+function startTsume(t){
+  initAudio();
+  newGame({mode:"tsume",tsume:t,st:parseSFEN(t.sfen),face:"🧩",name:t.name,
+    title:`🧩 ${t.name}`,say:t.hint});
+}
+$("#btn-vs").addEventListener("click",startRival);
+$("#btn-free").addEventListener("click",()=>{initAudio();$("#modal-level").classList.add("on");});
+$("#btn-level-close").addEventListener("click",()=>$("#modal-level").classList.remove("on"));
+document.querySelectorAll("#modal-level [data-level]").forEach(b=>
+  b.addEventListener("click",()=>{$("#modal-level").classList.remove("on");startFree(+b.dataset.level);}));
+$("#btn-tsume").addEventListener("click",()=>{
+  initAudio();
+  const list=$("#tsumelist");list.innerHTML="";
+  TSUME.forEach(t=>{
+    const b=document.createElement("button");
+    b.className="bigbtn "+(store.tsume[t.name]?"green":"pink");
+    b.style.fontSize="16px";
+    b.textContent=`${store.tsume[t.name]?"✅":"🧩"} ${t.name}`;
+    b.addEventListener("click",()=>{$("#modal-tsume").classList.remove("on");startTsume(t);});
+    list.appendChild(b);
+  });
+  $("#modal-tsume").classList.add("on");
+});
+$("#btn-tsume-close").addEventListener("click",()=>$("#modal-tsume").classList.remove("on"));
+$("#btn-zukan").addEventListener("click",()=>{initAudio();openZukan();});
+$("#btn-zukan-back").addEventListener("click",()=>{renderTitle();showScreen("scr-title");});
+document.querySelectorAll("#zukantabs .tab").forEach(t=>
+  t.addEventListener("click",()=>openZukan(t.dataset.tab)));
+$("#btn-bgm").addEventListener("click",()=>{initAudio();store.bgm=!store.bgm;persist();renderTitle();});
+$("#btn-se").addEventListener("click",()=>{initAudio();store.se=!store.se;persist();renderTitle();seSelect();});
+$("#btn-voice").addEventListener("click",()=>{store.voice=!store.voice;persist();renderTitle();
+  if(store.voice)speak("よみあげ、オン");});
+$("#btn-sound2").addEventListener("click",()=>{
+  initAudio();
+  const on=!(store.bgm||store.se);
+  store.bgm=on;store.se=on;persist();renderTitle();
+});
+/* 対局中ボタン */
+$("#btn-quit").addEventListener("click",()=>{
+  if(G&&!G.over&&G.kifu.length>2&&!confirm("対局をやめてタイトルにもどる？"))return;
+  $("#modal-result").classList.remove("on");
+  renderTitle();showScreen("scr-title");
+});
+$("#btn-resign").addEventListener("click",()=>{
+  if(!G||G.over||G.thinking)return;
+  if(G.mode==="tsume"){finishTsume(false);return;}
+  if(!confirm("投了する？"))return;
+  G.over=true;say(G.rival?G.rival.say.win:"まいりました");
+  showBanner("投了");
+  setTimeout(()=>showResult(false),900);
+});
+$("#btn-hint").addEventListener("click",()=>{
+  if(!myTurn())return;
+  initAudio();
+  let mv;
+  if(G.mode==="tsume"){
+    mv=legalMoves(G.st,true).find(m=>{
+      const ns=applyMove(G.st,m);
+      return inCheck(ns,false)&&legalMoves(ns,false).length===0;
+    })||legalMoves(G.st,true).find(m=>inCheck(applyMove(G.st,m),false));
+  }else mv=aiChoose(G.st,3);
+  if(!mv)return;
+  G.hintMove=mv;G.sel=null;render();seSelect();
+  const note=moveNotation(G.st,mv,G.prevDest);
+  say(`ヒント：${note.text.slice(1)} はどうかな？`);
+  speak("ヒント、"+note.yomi);
+});
+$("#btn-undo").addEventListener("click",()=>{
+  if(!G||G.over||G.thinking||G.undoLeft<=0||G.history.length<2)return;
+  initAudio();
+  // 自分の手の前まで2手戻す
+  let h=G.history.pop();G.history.pop();
+  const target=G.history.length?null:null;
+  // snapshots/kifuも2手分戻す
+  G.kifu.splice(-2);G.snapshots.splice(-2);
+  const prev=G.snapshots[G.snapshots.length-1];
+  G.st=cloneState(prev);
+  G.prevDest=G.kifu.length?G.kifu[G.kifu.length-1].dest:null;
+  G.lastMove=null;G.sel=null;G.hintMove=null;
+  if(G.mode==="tsume")G.tsumeLeft=Math.min(G.tsume.moves,G.tsumeLeft+1);
+  G.undoLeft--;$("#undoleft").textContent=G.undoLeft;
+  say("待った！もう一度考えよう");
+  updateKifuText(G.kifu.length?G.kifu[G.kifu.length-1]:null);
+  render();seSelect();
+});
+$("#btn-kifu").addEventListener("click",()=>{
+  if(!G)return;
+  buildKifuList();
+  $("#result-title").textContent="📜 棋譜";
+  $("#result-msg").textContent=G.kifu.length?`いま ${G.kifu.length} 手目だよ`:"まだ指し手がないよ";
+  $("#modal-result").classList.add("on");
+});
+$("#btn-speak").addEventListener("click",()=>{
+  initAudio();
+  if(G&&G.kifu.length)speak(G.kifu[G.kifu.length-1].yomi);
+  else speak("せんて、あなたのばんです");
+});
+$("#btn-again").addEventListener("click",()=>{
+  $("#modal-result").classList.remove("on");
+  if(!G)return;
+  if(G.mode==="tsume")startTsume(G.tsume);
+  else if(G.rival)startRival();
+  else startFree(G.level);
+});
+$("#btn-home").addEventListener("click",()=>{
+  $("#modal-result").classList.remove("on");
+  renderTitle();showScreen("scr-title");
+});
+/* 誤作動防止 */
+document.addEventListener("contextmenu",e=>e.preventDefault());
+document.addEventListener("gesturestart",e=>e.preventDefault());
+document.addEventListener("dblclick",e=>e.preventDefault());
+renderTitle();
+/* テスト用フック */
+window.__S={initialState,parseSFEN,legalMoves,applyMove,inCheck,isMate,aiChoose,
+  moveNotation,TSUME,get G(){return G;},startRival,startTsume,startFree};
+
+</script>
+</body>
+</html>

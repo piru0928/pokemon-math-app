@@ -13,6 +13,7 @@
 | ひらがなチェック | β1.3 | hiragana-check/ |
 | はばたけ！しゅうきゅーぶ | β1.0 | games/habatake-shukyubu/ |
 | あつまれ！クラフトの森 | β0.1.29 | games/craft/preview/29/ |
+| つめろ！わくわく将棋 | β1.0 | games/tsumero-shogi/ |
 | サイト全体 | Ver 2.5.1 | index.html |
 
 表示ルール：トップの各カードに小さくバージョン、タイトル画面に「バージョン · 日付 更新」と数行の更新内容を小さく出す（そよぽぽの release-notes 方式）。
