@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>はためけ！世界のこっき β1.11</title>
+<title>はためけ！世界のこっき β1.12</title>
 <link rel="icon" href="../../favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;900&display=swap" rel="stylesheet">
 <style>
@@ -319,7 +319,7 @@ header{gap:5px}header a{font-size:13px;padding:5px 8px}h1{font-size:clamp(13px,4
 @media (max-height:640px){#histBody p{font-size:13.5px;line-height:1.72}#histCard h3{font-size:14px}.histTl li{font-size:13px}}
 </style>
 </head><body>
-<header><a href="../../">← トップ</a><h1><b>はためけ！</b>世界の<i>こっき</i></h1><button id="sndBtn" aria-label="おと">🔊</button><span id="prog">0/193</span></header><div id="sndPop"><div class="row"><span>🎵 おと</span><button id="sndToggle">ON</button></div><div class="row"><span>🔈</span><input id="sndVol" type="range" min="0" max="100" value="70"><span>🔊</span></div></div><style>.ver-notes{font-size:11px;opacity:.85;text-align:center;margin:6px auto;max-width:92%}.ver-notes summary{cursor:pointer;font-weight:700}.ver-notes p{margin:4px 0;line-height:1.5}</style><details class="ver-notes"><summary>β1.11 · 12/20 更新</summary><p>ふりがなの読みを直しました（稲作＝いなさく、世紀＝せいき、江戸時代＝えどじだい など）。国旗の真ん中の紋章や絵柄も、公式の国旗の絵でくわしく表示するようになりました（ベリーズの国章など）。国旗の絵：Wikimedia Commons（パブリックドメイン等）。</p></details>
+<header><a href="../../">← トップ</a><h1><b>はためけ！</b>世界の<i>こっき</i></h1><button id="sndBtn" aria-label="おと">🔊</button><span id="prog">0/193</span></header><div id="sndPop"><div class="row"><span>🎵 おと</span><button id="sndToggle">ON</button></div><div class="row"><span>🔈</span><input id="sndVol" type="range" min="0" max="100" value="70"><span>🔊</span></div></div><style>.ver-notes{font-size:11px;opacity:.85;text-align:center;margin:6px auto;max-width:92%}.ver-notes summary{cursor:pointer;font-weight:700}.ver-notes p{margin:4px 0;line-height:1.5}</style><details class="ver-notes"><summary>β1.12 · 12/20 更新</summary><p>地球儀が重くなって、さわっても数秒動かないことがある問題を直しました。ドラッグやフリックで、なめらかにまわるようになりました。</p></details>
 <main>
 <section id="scr-map" class="screen on">
  <div id="mapWrap"><canvas id="map"></canvas><div style="position:absolute;right:10px;bottom:10px;display:flex;gap:6px"><button id="zoomOut" style="width:38px;height:38px;border-radius:50%;background:#ffffffdd;font-size:20px;box-shadow:0 3px #b9d6ea">−</button><button id="zoomIn" style="width:38px;height:38px;border-radius:50%;background:#ffffffdd;font-size:20px;box-shadow:0 3px #b9d6ea">＋</button></div></div>
@@ -777,18 +777,45 @@ const LAND=[
 [[80,10],[82,9],[81,6],[80,6],[79,8]],
 [[-85,23],[-80,23],[-75,20],[-74,20],[-78,21],[-82,22],[-85,22]],
 [[-180,-72],[-160,-74],[-140,-73],[-120,-72],[-100,-73],[-80,-72],[-60,-68],[-45,-70],[-30,-72],[-10,-71],[10,-70],[30,-69],[50,-67],[70,-68],[90,-67],[110,-66],[130,-66],[150,-68],[170,-70],[180,-72]]];
-function projG(lon,lat,cx,cy,R){
- const la=lat*Math.PI/180,lo=(lon-rotLon)*Math.PI/180,ph=rotLat*Math.PI/180;
- const x=Math.cos(la)*Math.sin(lo);
- const y=Math.cos(ph)*Math.sin(la)-Math.sin(ph)*Math.cos(la)*Math.cos(lo);
- const z=Math.sin(ph)*Math.sin(la)+Math.cos(ph)*Math.cos(la)*Math.cos(lo);
- return[cx+x*R,cy-y*R,z];
-}
+function earthVec(lon,lat){const la=lat*Math.PI/180,lo=lon*Math.PI/180,cl=Math.cos(la);
+ return[cl*Math.sin(lo),Math.sin(la),cl*Math.cos(lo)]}
+// rotate a precomputed earth vector: no trig per point, only per frame
+let _cosR=1,_sinR=0,_cosP=1,_sinP=0;
+function setRotTrig(){const r=rotLon*Math.PI/180,ph=rotLat*Math.PI/180;
+ _cosR=Math.cos(r);_sinR=Math.sin(r);_cosP=Math.cos(ph);_sinP=Math.sin(ph)}
+function rotVec(v,cx,cy,R){const d=v[2]*_cosR+v[0]*_sinR;
+ return[cx+(v[0]*_cosR-v[2]*_sinR)*R,cy-(_cosP*v[1]-_sinP*d)*R,_sinP*v[1]+_cosP*d]}
+function projG(lon,lat,cx,cy,R){setRotTrig();return rotVec(earthVec(lon,lat),cx,cy,R)}
+// densified land polygons as earth vectors, computed once (was rebuilt every frame)
+const LAND_V=LAND.map(poly=>{let pts=[];
+ for(let i=0;i<poly.length;i++){let a=poly[i],b=poly[(i+1)%poly.length];
+  let dLon=((b[0]-a[0]+540)%360)-180,dLat=b[1]-a[1];
+  let steps=Math.max(1,Math.ceil(Math.hypot(dLon,dLat)/2));
+  for(let s2=0;s2<steps;s2++)pts.push(earthVec(a[0]+dLon*s2/steps,a[1]+dLat*s2/steps))}
+ return pts});
+const GRAT_V=[];
+for(let lon=-180;lon<180;lon+=30){let line=[];for(let lat=-85;lat<=85;lat+=5)line.push(earthVec(lon,lat));GRAT_V.push(line)}
+for(let lat=-60;lat<=60;lat+=30){let line=[];for(let lon=-180;lon<=180;lon+=4)line.push(earthVec(lon,lat));GRAT_V.push(line)}
+const STAR_V=[];for(let i=0;i<130;i++){let sx=(Math.sin(i*127.1)*43758.5)%1,sy=(Math.sin(i*311.7)*12543.8)%1;
+ STAR_V.push([sx<0?sx+1:sx,sy<0?sy+1:sy])}
+const CLOUD_V=[];for(let i=0;i<46;i++)CLOUD_V.push([((i*137.5)%360)-180,Math.sin(i*2.39)*58,i]);
+const PIN_V={};
 const flagCache={};
 function flagImg(c){if(!flagCache[c[0]]){let fc=document.createElement("canvas");fc.width=60;fc.height=40;drawFlag(fc.getContext("2d"),c,60,40);flagCache[c[0]]=fc}return flagCache[c[0]]}
-function drawMap(t=0){
- const dpr=devicePixelRatio||1,w=map.clientWidth,h=map.clientHeight||380;
- if(map.width!==w*dpr){map.width=w*dpr;map.height=h*dpr}
+// β1.12: exactly one rAF loop. Before, every drawMap() call (screen switch,
+ // resize, and each of the 193 flag-image onloads) spawned another permanent
+ // loop, so hundreds of full globe renders ran per frame and input froze.
+let mapLoopOn=false,mapLastDraw=0;
+function drawMap(){if(mapLoopOn)return;mapLoopOn=true;requestAnimationFrame(mapFrame)}
+function mapFrame(t){
+ if(!$("#scr-map").classList.contains("on")){mapLoopOn=false;return}
+ const busy=drag||spinTo||plane||Math.abs(velLon)>.01||Math.abs(velLat)>.01;
+ if(busy||t-mapLastDraw>=33){mapLastDraw=t;drawMapBody(t)}
+ requestAnimationFrame(mapFrame);
+}
+function drawMapBody(t=0){
+ const dpr=Math.min(2,devicePixelRatio||1),w=map.clientWidth,h=map.clientHeight||380;
+ if(map.width!==Math.round(w*dpr)||map.height!==Math.round(h*dpr)){map.width=w*dpr;map.height=h*dpr}
  mx.setTransform(dpr,0,0,dpr,0,0);
  // spin animation toward target
  if(spinTo){let dLon=((spinTo.lon-rotLon+540)%360)-180,dLat=spinTo.lat-rotLat;
@@ -799,13 +826,12 @@ function drawMap(t=0){
  g.addColorStop(0,"#1d4e86");g.addColorStop(.55,"#0e2f5c");g.addColorStop(1,"#050f26");
  mx.fillStyle=g;mx.fillRect(0,0,w,h);
  // stars (fixed pseudo-random field, gentle twinkle)
- for(let i=0;i<130;i++){let sx=(Math.sin(i*127.1)*43758.5)%1,sy=(Math.sin(i*311.7)*12543.8)%1;
-  sx=(sx<0?sx+1:sx)*w;sy=(sy<0?sy+1:sy)*h;
+ for(let i=0;i<130;i++){let sx=STAR_V[i][0]*w,sy=STAR_V[i][1]*h;
   let tw=.35+.65*Math.abs(Math.sin(t/900+i*1.7));
   mx.globalAlpha=tw*(i%9===0?.95:.55);mx.fillStyle=i%7===0?"#ffe9b8":"#eaf6ff";
   let sr=i%11===0?1.7:1;mx.beginPath();mx.arc(sx,sy,sr,0,7);mx.fill()}
  mx.globalAlpha=1;
- const cx=w/2,cy=h/2,R=Math.min(w,h)*.485*zoom;
+ const cx=w/2,cy=h/2,R=Math.min(w,h)*.485*zoom;setRotTrig();
  // atmosphere + ocean sphere
  let atm=mx.createRadialGradient(cx,cy,R*.92,cx,cy,R*1.12);
  atm.addColorStop(0,"rgba(110,200,255,0)");atm.addColorStop(.82,"rgba(110,200,255,.55)");atm.addColorStop(.96,"rgba(160,225,255,.28)");atm.addColorStop(1,"rgba(110,200,255,0)");
@@ -816,25 +842,15 @@ function drawMap(t=0){
  mx.save();mx.beginPath();mx.arc(cx,cy,R,0,7);mx.clip();
  // graticule
  mx.strokeStyle="rgba(255,255,255,.35)";mx.lineWidth=1;
- for(let lon=-180;lon<180;lon+=30){mx.beginPath();let started=false;
-  for(let lat=-85;lat<=85;lat+=5){let[x,y,z]=projG(lon,lat,cx,cy,R);if(z>0){started?mx.lineTo(x,y):mx.moveTo(x,y);started=true}else started=false}mx.stroke()}
- for(let lat=-60;lat<=60;lat+=30){mx.beginPath();let started=false;
-  for(let lon=-180;lon<=180;lon+=4){let[x,y,z]=projG(lon,lat,cx,cy,R);if(z>0){started?mx.lineTo(x,y):mx.moveTo(x,y);started=true}else started=false}mx.stroke()}
+ GRAT_V.forEach(line=>{mx.beginPath();let started=false;
+  line.forEach(v=>{let[x,y,z]=rotVec(v,cx,cy,R);if(z>0){started?mx.lineTo(x,y):mx.moveTo(x,y);started=true}else started=false});mx.stroke()});
  // land: clip each continent polygon against the visible hemisphere (z>=0)
  // in 3D, then join clip-boundary points along the limb arc. Simply dropping
  // back-side vertices and closing the path drew straight chords across the
  // disk (the stretched band near the poles).
- LAND.forEach((poly,pi)=>{
-  // densify edges (lon wrap aware) and rotate to 3D unit vectors
-  let pts=[];
-  for(let i=0;i<poly.length;i++){let a=poly[i],b=poly[(i+1)%poly.length];
-   let dLon=((b[0]-a[0]+540)%360)-180,dLat=b[1]-a[1];
-   let steps=Math.max(1,Math.ceil(Math.hypot(dLon,dLat)/2));
-   for(let s2=0;s2<steps;s2++){let lon=a[0]+dLon*s2/steps,lat=a[1]+dLat*s2/steps;
-    let la=lat*Math.PI/180,lo=(lon-rotLon)*Math.PI/180,ph=rotLat*Math.PI/180;
-    pts.push({v:[Math.cos(la)*Math.sin(lo),
-                 Math.cos(ph)*Math.sin(la)-Math.sin(ph)*Math.cos(la)*Math.cos(lo),
-                 Math.sin(ph)*Math.sin(la)+Math.cos(ph)*Math.cos(la)*Math.cos(lo)],clip:false})}}
+ LAND_V.forEach((ev,pi)=>{
+  let pts=ev.map(v=>{const d=v[2]*_cosR+v[0]*_sinR;
+   return{v:[v[0]*_cosR-v[2]*_sinR,_cosP*v[1]-_sinP*d,_sinP*v[1]+_cosP*d],clip:false}});
   // Sutherland-Hodgman clip against z>=0
   let out=[];
   for(let i=0;i<pts.length;i++){let cur=pts[i],nxt=pts[(i+1)%pts.length];
@@ -855,7 +871,7 @@ function drawMap(t=0){
     let n=Math.max(1,Math.ceil(Math.abs(d)/0.08));
     for(let k=1;k<n;k++){let t=a0+d*k/n;mx.lineTo(cx+Math.cos(t)*R,cy+Math.sin(t)*R)}}}
   mx.closePath();
-  if(pi===LAND.length-1){mx.fillStyle="#f4fbff"}else{
+  if(pi===LAND_V.length-1){mx.fillStyle="#f4fbff"}else{
    let lg=mx.createLinearGradient(cx-R,cy-R,cx+R,cy+R);lg.addColorStop(0,"#b9e79b");lg.addColorStop(.45,"#79c25f");lg.addColorStop(1,"#477f3a");mx.fillStyle=lg}
   mx.fill();
   // terrain feel: soft inner shade toward lower-right + bright coast rim
@@ -863,12 +879,12 @@ function drawMap(t=0){
   let tg=mx.createLinearGradient(cx-R,cy-R,cx+R,cy+R);
   tg.addColorStop(0,"rgba(255,255,220,.20)");tg.addColorStop(.55,"rgba(255,255,255,0)");tg.addColorStop(1,"rgba(20,60,20,.28)");
   mx.fillStyle=tg;mx.fillRect(cx-R,cy-R,R*2,R*2);mx.restore();
-  mx.strokeStyle=pi===LAND.length-1?"#d6ecfa":"rgba(255,255,235,.75)";mx.lineWidth=1.6;mx.stroke();
-  mx.strokeStyle=pi===LAND.length-1?"#b9d6ea":"#386b2e";mx.lineWidth=.8;mx.stroke();
+  mx.strokeStyle=pi===LAND_V.length-1?"#d6ecfa":"rgba(255,255,235,.75)";mx.lineWidth=1.6;mx.stroke();
+  mx.strokeStyle=pi===LAND_V.length-1?"#b9d6ea":"#386b2e";mx.lineWidth=.8;mx.stroke();
  });
  // drifting clouds (fixed lat/lon puffs, projected)
- for(let i=0;i<46;i++){let clon=((i*137.5)%360)-180+ (t/24000)%360,clat=Math.sin(i*2.39)*58;
-  let[px,py,pz]=projG(((clon+540)%360)-180,clat,cx,cy,R);
+ for(let i=0;i<46;i++){let clon=CLOUD_V[i][0]+(t/24000)%360;
+  let[px,py,pz]=rotVec(earthVec(((clon+540)%360)-180,CLOUD_V[i][1]),cx,cy,R);
   if(pz<.25)continue;
   let cw=(16+(i%5)*7)*pz*(R/170),chh=cw*.32;
   mx.globalAlpha=.16+.3*pz;mx.fillStyle="#ffffff";
@@ -882,7 +898,7 @@ function drawMap(t=0){
  mx.strokeStyle="rgba(170,228,255,.95)";mx.lineWidth=2.2;mx.shadowColor="#6ec8ff";mx.shadowBlur=14;
  mx.beginPath();mx.arc(cx,cy,R,0,7);mx.stroke();mx.shadowBlur=0;
  // pins (front side only, sorted by depth)
- let allPins=C.map(c=>{let[x,y,z]=projG(c[4],c[5],cx,cy,R);return{c,x,y,z}}).filter(p=>p.z>0.04).sort((a,b)=>b.z-a.z);
+ let allPins=C.map(c=>{let[x,y,z]=rotVec(PIN_V[c[0]]||(PIN_V[c[0]]=earthVec(c[4],c[5])),cx,cy,R);return{c,x,y,z}}).filter(p=>p.z>0.04).sort((a,b)=>b.z-a.z);
  let pins=[];allPins.forEach(p=>{if(!pins.some(q=>Math.hypot(q.x-p.x,q.y-p.y)<15))pins.push(p)});
  pins.sort((a,b)=>a.z-b.z);
  map._pins=pins;map._cx=cx;map._cy=cy;map._R=R;
@@ -891,9 +907,9 @@ function drawMap(t=0){
   let s=.55+p.z*.6; // nearer = bigger
   mx.globalAlpha=Math.min(1,p.z*2.2);
   mx.beginPath();mx.moveTo(p.x,p.y+bob);mx.lineTo(p.x,p.y-17*s+bob);mx.strokeStyle="#7a4a21";mx.lineWidth=2.4;mx.stroke();
-  mx.save();mx.shadowColor="#000a";mx.shadowBlur=4;
+  mx.fillStyle="rgba(0,0,0,.35)";mx.fillRect(p.x,p.y-16*s+bob,23*s,16*s);
   mx.fillStyle="#ffffff";mx.fillRect(p.x-1,p.y-17*s+bob,23*s,16*s);
-  mx.drawImage(flagImg(p.c),p.x,p.y-16*s+bob,21*s,14*s);mx.restore();
+  mx.drawImage(flagImg(p.c),p.x,p.y-16*s+bob,21*s,14*s);
   if(got){mx.font=(11*s+3)+"px sans-serif";mx.fillText("⭐",p.x+17*s,p.y-12*s+bob)}
   mx.globalAlpha=1;
  });
@@ -902,7 +918,6 @@ function drawMap(t=0){
   mx.font="30px sans-serif";mx.save();mx.translate(x,y);mx.rotate((plane.x1>plane.x0?0.2:Math.PI-0.2));mx.fillText("✈️",-15,10);mx.restore();
   if(p>=1){let id=plane.id;plane=null;openCountry(id,true);return}
  }
- requestAnimationFrame(drawMap);
 }
 let drag=null;const pointers=new Map();let pinchDist=0;
 map.addEventListener("pointerdown",e=>{pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
@@ -1509,16 +1524,26 @@ $("#histPhotoWrap").onclick=()=>{
 };
 
 renderProg();rubyfyStatic();drawMap();addEventListener("resize",()=>drawMap());
-// β1.11: official flag detail images (Wikimedia Commons, public domain etc.), loaded async then redrawn
-(function(){const sc=document.createElement("script");sc.src="flags-detail.js?v=111";
- sc.onload=function(){if(!window.FLAG_DETAIL)return;
-  Object.entries(window.FLAG_DETAIL).forEach(([code,src])=>{const img=new Image();
-   img.onload=function(){FLAG_DETAIL_IMG[code]=img;
-    if(typeof flagCache!=="undefined")delete flagCache[code];
-    try{drawMap()}catch(e){}
-    try{if(cur&&cur[0]===code)drawFlag(flagOff.getContext("2d"),cur,300,200)}catch(e){}
-    try{if(quizAns&&quizAns[0]===code)drawFlag(document.querySelector("#quizFlag").getContext("2d"),quizAns,300,200)}catch(e){}
-    document.querySelectorAll('[data-flag="'+code+'"]').forEach(cv=>drawFlag(cv.getContext("2d"),byId(code),120,80));
-   };img.src=src;});};
- document.body.appendChild(sc);})();
+// β1.11: official flag detail images (Wikimedia Commons, public domain etc.)
+// β1.12: load after first paint and decode in small idle chunks so globe
+// input is never blocked; the single map loop picks up upgraded pins itself
+// (flagCache entries are dropped as each image arrives).
+(function(){
+ const idle=cb=>setTimeout(cb,300);
+ idle(()=>{const sc=document.createElement("script");sc.src="flags-detail.js?v=111";
+  sc.onload=function(){if(!window.FLAG_DETAIL)return;
+   const queue=Object.entries(window.FLAG_DETAIL);
+   (function step(){
+    for(let n=0;n<24&&queue.length;n++){const[code,src]=queue.shift();const img=new Image();
+     img.decoding="async";
+     img.onload=function(){FLAG_DETAIL_IMG[code]=img;
+      if(typeof flagCache!=="undefined")delete flagCache[code];
+      try{if(cur&&cur[0]===code)drawFlag(flagOff.getContext("2d"),cur,300,200)}catch(e){}
+      try{if(quizAns&&quizAns[0]===code)drawFlag(document.querySelector("#quizFlag").getContext("2d"),quizAns,300,200)}catch(e){}
+      document.querySelectorAll('[data-flag="'+code+'"]').forEach(cv=>drawFlag(cv.getContext("2d"),byId(code),120,80));
+     };img.src=src;}
+    if(queue.length)setTimeout(step,16);
+   })();};
+  document.body.appendChild(sc);});
+})();
 </script></body></html>
