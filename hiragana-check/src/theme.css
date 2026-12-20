@@ -244,3 +244,213 @@ textarea,
 .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
 .pb-safe-offset-6 { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 1.5rem); }
 .pb-safe-offset-24 { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 6rem); }
+
+/* ---------- 1画面レイアウト（β1.5・下部見切れ修正） ----------
+   バージョンバッジ分の36pxを含めて 100svh に収める。
+   本文は .app-main の内部スクロール（下タブは常に見える）、
+   出題画面（immersive）はスクロールなしで1画面に入れ切る。 */
+html,
+body {
+  height: 100%;
+}
+body {
+  overflow: hidden;
+}
+#root {
+  height: 100vh;
+  height: 100svh;
+  padding-top: 36px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+}
+.app-root {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.app-main {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.app-main-immersive {
+  overflow: hidden;
+}
+.pb-safe-offset-17 {
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 4.25rem);
+}
+
+/* 出題画面: 問題文・判定補助ボックス・操作ボタンの固定高。
+   低い画面（ブラウザUI込み）では詰めて、キャンバスとボタンを常に見せる。
+   答え表示の前後で高さは変えない（キャンバスがずれない）。 */
+.session-sentence {
+  height: 92px;
+}
+.session-bottom {
+  height: 196px;
+}
+.session-feedback {
+  height: 136px;
+}
+.session-action {
+  height: 54px;
+}
+.stroke-review-box {
+  width: 88px;
+  height: 88px;
+}
+.kid-home-hero {
+  height: 112px;
+}
+.mini-coloring-svg {
+  height: 112px;
+}
+@media (max-height: 740px) {
+  .session-sentence {
+    height: 68px;
+  }
+  .session-bottom {
+    height: 158px;
+  }
+  .session-feedback {
+    height: 98px;
+  }
+  .session-action {
+    height: 50px;
+  }
+  .stroke-review-box {
+    width: 60px;
+    height: 60px;
+  }
+  .kid-home-hero {
+    height: 56px;
+  }
+  .mini-coloring-svg {
+    height: 56px;
+  }
+  .kid-home-main {
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+  }
+}
+@media (max-height: 640px) {
+  .session-sentence {
+    height: 60px;
+  }
+  .session-bottom {
+    height: 146px;
+  }
+  .session-feedback {
+    height: 88px;
+  }
+  .session-action {
+    height: 48px;
+  }
+  .stroke-review-box {
+    width: 52px;
+    height: 52px;
+  }
+}
+@media (orientation: landscape) {
+  .session-sentence {
+    height: auto;
+  }
+  .session-bottom {
+    height: 164px;
+  }
+  .session-feedback {
+    height: 104px;
+  }
+  .session-action {
+    height: 48px;
+  }
+  .stroke-review-box {
+    width: 80px;
+    height: 80px;
+  }
+}
+
+@media print {
+  body {
+    overflow: visible;
+  }
+  #root {
+    height: auto;
+    padding-top: 0;
+    display: block;
+  }
+  .app-root {
+    display: block;
+  }
+  .app-main {
+    overflow: visible;
+  }
+}
+
+/* 子どもホーム・終了画面: 低い画面（660/600px）でもタブの上に収める */
+.finish-hero {
+  height: 144px;
+}
+.finish-hero-sm {
+  height: 128px;
+}
+@media (max-height: 740px) {
+  .app-header {
+    padding-bottom: 0.375rem;
+  }
+  .kid-home {
+    gap: 0.5rem;
+  }
+  .kid-home-hero {
+    height: 44px;
+  }
+  .kid-home-main {
+    padding-top: 0.625rem;
+    padding-bottom: 0.625rem;
+    font-size: 1.375rem;
+    line-height: 1.75rem;
+  }
+  .kid-home-sub {
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+  }
+  .mini-coloring {
+    padding: 0.5rem;
+  }
+  .mini-coloring-svg {
+    height: 44px;
+  }
+  .finish-wrap {
+    gap: 0.625rem;
+  }
+  .finish-hero,
+  .finish-hero-sm {
+    height: 64px;
+  }
+  .finish-card {
+    padding: 0.75rem 1rem;
+  }
+  .finish-title {
+    font-size: 1.5rem;
+    line-height: 2rem;
+  }
+  .finish-btn {
+    padding-top: 0.625rem;
+    padding-bottom: 0.625rem;
+  }
+}
+
+@media (max-height: 640px) {
+  .kid-home {
+    gap: 0.375rem;
+  }
+  .kid-home-hero {
+    height: 36px;
+  }
+  .mini-coloring-svg {
+    height: 36px;
+  }
+}

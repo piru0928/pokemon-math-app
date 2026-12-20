@@ -827,7 +827,7 @@ function StrokeReview({
           {compact ? `${upto}/${total}` : `${upto} / ${total}${kidMode ? "かく" : "画"}`}
         </span>
       </p>
-      <div className={compact ? "mx-auto h-[88px] w-[88px] rounded-xl border-2 border-[var(--border)] bg-[var(--surface)] p-1 landscape:h-[80px] landscape:w-[80px]" : "aspect-square w-full rounded-2xl border-2 border-[var(--border)] bg-[var(--surface)] p-1.5"}>
+      <div className={compact ? "stroke-review-box mx-auto rounded-xl border-2 border-[var(--border)] bg-[var(--surface)] p-1" : "aspect-square w-full rounded-2xl border-2 border-[var(--border)] bg-[var(--surface)] p-1.5"}>
         <StrokeSvg
           kanji={kanji}
           upto={upto}
@@ -1043,8 +1043,8 @@ function DetailSheet({
 
   return (
     <div
-      className="fixed inset-0 z-40 flex flex-col bg-[var(--bg)] pb-safe"
-      style={{ height: "100dvh" }}
+      className="fixed inset-0 z-40 flex flex-col bg-[var(--bg)] pt-9 pb-safe"
+      style={{ height: "100svh" }}
       role="dialog"
       aria-modal="true"
       aria-label={`${kanji}の詳細`}
@@ -1251,9 +1251,9 @@ function MiniColoring({
       type="button"
       onClick={onTap}
       aria-label={`${name}のぬりえを見る。なぞれた${traced}字、ぬれた${colored}字、全${total}字`}
-      className="rounded-3xl bg-[var(--surface)] p-3 text-left shadow-sm"
+      className="mini-coloring rounded-3xl bg-[var(--surface)] p-3 text-left shadow-sm"
     >
-      <svg viewBox={viewBox} className="h-28 w-full" aria-hidden preserveAspectRatio="xMidYMid meet">
+      <svg viewBox={viewBox} className="mini-coloring-svg w-full" aria-hidden preserveAspectRatio="xMidYMid meet">
         {pieces.map((pc) => {
           const st = stage(pc.kanji);
           return (
@@ -1322,12 +1322,12 @@ function KidHome({
           : `Aの字から ${RANDOM_SESSION_SIZE}問`;
 
   return (
-    <div className="space-y-4">
+    <div className="kid-home flex flex-col gap-3">
       <div className="overflow-hidden rounded-3xl border border-[var(--border)]">
         <img
           src={campImage}
           alt="黒柴しちみと仲間たちがキャンプ場でくつろぐイラスト"
-          className="h-28 w-full object-cover object-[50%_38%] sm:h-36"
+          className="kid-home-hero w-full object-cover object-[50%_38%]"
         />
       </div>
 
@@ -1335,7 +1335,7 @@ function KidHome({
         <button
           type="button"
           onClick={() => onStartPractice(practice)}
-          className="font-round w-full rounded-full bg-[var(--accent)] px-6 py-5 text-2xl font-bold text-[var(--on-accent)] shadow-md"
+          className="kid-home-main font-round w-full rounded-full bg-[var(--accent)] px-6 py-5 text-2xl font-bold text-[var(--on-accent)] shadow-md"
         >
           ✏️ きょうの れんしゅう
           <span className="mt-0.5 block text-base font-bold opacity-90">
@@ -1346,7 +1346,7 @@ function KidHome({
         <button
           type="button"
           onClick={onGoDiagnosis}
-          className="font-round w-full rounded-full bg-[var(--accent)] px-6 py-5 text-2xl font-bold text-[var(--on-accent)] shadow-md"
+          className="kid-home-main font-round w-full rounded-full bg-[var(--accent)] px-6 py-5 text-2xl font-bold text-[var(--on-accent)] shadow-md"
         >
           🔍 あたらしい字を しらべよう
           <span className="mt-0.5 block text-base font-bold opacity-90">
@@ -1370,7 +1370,7 @@ function KidHome({
         <button
           type="button"
           onClick={() => onPrintPractice(practice)}
-          className="w-full rounded-full border-2 border-[var(--accent)] bg-[var(--surface)] py-3 font-bold text-[var(--accent)]"
+          className="kid-home-sub w-full rounded-full border-2 border-[var(--accent)] bg-[var(--surface)] py-3 font-bold text-[var(--accent)]"
         >
           🖨️ きょうの れんしゅうを いんさつ
         </button>
@@ -1380,7 +1380,7 @@ function KidHome({
         <button
           type="button"
           onClick={onGoDiagnosis}
-          className="w-full rounded-full border-2 border-[var(--accent)] bg-[var(--surface)] py-3 font-bold text-[var(--accent)]"
+          className="kid-home-sub w-full rounded-full border-2 border-[var(--accent)] bg-[var(--surface)] py-3 font-bold text-[var(--accent)]"
         >
           あたらしい字も しらべる（おうちの人）
         </button>
@@ -1389,7 +1389,7 @@ function KidHome({
       <button
         type="button"
         onClick={onStartRandom}
-        className="font-round w-full rounded-full border-2 border-[var(--accent)] bg-[var(--surface)] px-6 py-3.5 text-xl font-bold text-[var(--accent)]"
+        className="kid-home-sub font-round w-full rounded-full border-2 border-[var(--accent)] bg-[var(--surface)] px-6 py-3.5 text-xl font-bold text-[var(--accent)]"
       >
         🎲 ランダムで しらべよう
         <span className="block text-sm font-bold opacity-80">{randomSub}</span>
@@ -2209,6 +2209,11 @@ function RetestTab({
   // 子どもモードの「書けた！」は、答えを見る前の判定補助が◎のときだけ記録する。
   // 答えを見たあとに書いても◎にはならないよう、表示した瞬間の判定を控える。
   const [autoMark, setAutoMark] = useState<string | null>(null);
+  // 答え表示時点のストローク控え。表示後に字が変わっていなければ、
+  // 現在の判定補助の結果（◎）を有効にする（控えが古くて◎でも
+  // 「書けた！」が押せない不具合の修正）。書き直したら控えた判定のまま。
+  const [revealStrokes, setRevealStrokes] = useState<string | null>(null);
+  const revealAtRef = useRef(0);
   const [kidGateMsg, setKidGateMsg] = useState("");
   const [reviewExpanded, setReviewExpanded] = useState(false);
 
@@ -2271,6 +2276,7 @@ function RetestTab({
     setReviewExpanded(false);
     setFeedbackReady(false);
     setAutoMark(null);
+    setRevealStrokes(null);
     setKidGateMsg("");
   };
 
@@ -2339,6 +2345,26 @@ function RetestTab({
   }, [childStrokes, current, totalStrokes]);
   // 答え表示後も、描いている最中は指摘を隠す
   const feedbackVisible = !!feedback && feedbackReady && !isDrawing;
+  // 答え表示直後（800ms以内）に届いたストローク通知は、表示前に書いた分として
+  // 控えを更新する（指を離してすぐ「こたえを見る」を押した場合の取りこぼし防止）
+  useEffect(() => {
+    if (phase !== "revealed" || revealAtRef.current === 0) return;
+    if (Date.now() - revealAtRef.current > 800) return;
+    const snap = JSON.stringify(childStrokes);
+    if (snap !== revealStrokes) {
+      setRevealStrokes(snap);
+      setAutoMark(feedback?.mark ?? null);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [childStrokes, phase]);
+  // 子どもモードで「書けた！」にできる判定。答え表示後に字が変わっていなければ
+  // 現在の判定補助（◎）を使う。書き直した場合は表示時点の控えのまま。
+  const effectiveMark =
+    phase === "revealed" &&
+    revealStrokes !== null &&
+    JSON.stringify(childStrokes) === revealStrokes
+      ? (feedback?.mark ?? autoMark)
+      : autoMark;
 
   // 出題中は下タブを隠して1画面固定にする（App側でレイアウトを切り替える）
   const sessionActive = questions !== null && !finished;
@@ -2355,6 +2381,7 @@ function RetestTab({
     setReviewExpanded(false);
     setFeedbackReady(false);
     setAutoMark(null);
+    setRevealStrokes(null);
     setKidGateMsg("");
   };
   const record = (result: Result) => {
@@ -2408,7 +2435,7 @@ function RetestTab({
   // 子どもが自分で「書けた！」を押すだけではAにならない。
   // 答えを見る前の判定補助◎、または保護者モードの判定入力でだけ「できた」になる。
   const tryKidGood = (fn: () => void) => {
-    if (kidMode && autoMark !== "◎") {
+    if (kidMode && effectiveMark !== "◎") {
       setKidGateMsg("◎が ついたときだけ「書けた！」に なるよ。おうちの人に 見てもらったら、おうちの人が 入力してくれるよ。BかCを えらぼう。");
       return;
     }
@@ -2429,11 +2456,11 @@ function RetestTab({
     const isRandom = randomTiers !== null;
     if (kidMode) {
       return (
-        <div className="space-y-4">
+        <div className="finish-wrap flex flex-col gap-3">
           <div className="overflow-hidden rounded-3xl border border-[var(--border)]">
-            <img src={campImage} alt="黒柴しちみと仲間たち" className="h-36 w-full object-cover object-[50%_38%]" />
-            <div className="bg-[var(--surface)] p-5 text-center">
-              <h2 className="font-round text-3xl font-bold">🎉 おつかれさま！</h2>
+            <img src={campImage} alt="黒柴しちみと仲間たち" className="finish-hero w-full object-cover object-[50%_38%]" />
+            <div className="finish-card bg-[var(--surface)] p-5 text-center">
+              <h2 className="finish-title font-round text-3xl font-bold">🎉 おつかれさま！</h2>
               <p className="font-round mt-2 text-lg">
                 {results.length}字中 {good}字 書けたよ。
                 <span className="block">さいごまで よくできました！</span>
@@ -2444,7 +2471,7 @@ function RetestTab({
             <button
               type="button"
               onClick={startRandom}
-              className="font-round w-full rounded-full bg-[var(--accent)] py-4 text-xl font-bold text-[var(--on-accent)] shadow-md"
+              className="finish-btn font-round w-full rounded-full bg-[var(--accent)] py-4 text-xl font-bold text-[var(--on-accent)] shadow-md"
             >
               🎲 もう{RANDOM_SESSION_SIZE}問
               <span className="block text-sm font-bold opacity-90">
@@ -2455,7 +2482,7 @@ function RetestTab({
           <button
             type="button"
             onClick={() => exitSession(onGoColoring)}
-            className={`font-round w-full rounded-full py-4 text-xl font-bold shadow-md ${
+            className={`finish-btn font-round w-full rounded-full py-4 text-xl font-bold shadow-md ${
               isRandom
                 ? "border-2 border-[var(--accent)] bg-[var(--surface)] text-[var(--accent)]"
                 : "bg-[var(--accent)] text-[var(--on-accent)]"
@@ -2466,7 +2493,7 @@ function RetestTab({
           <button
             type="button"
             onClick={() => exitSession(onExitHome)}
-            className="font-round w-full rounded-full border-2 border-[var(--accent)] bg-[var(--surface)] py-3.5 text-lg font-bold text-[var(--accent)]"
+            className="finish-btn font-round w-full rounded-full border-2 border-[var(--accent)] bg-[var(--surface)] py-3.5 text-lg font-bold text-[var(--accent)]"
           >
             🏠 ホームに もどる
           </button>
@@ -2476,7 +2503,7 @@ function RetestTab({
     return (
       <div className="space-y-4">
         <div className="overflow-hidden rounded-3xl border border-[var(--border)]">
-          <img src={campImage} alt="黒柴しちみと仲間たち" className="h-32 w-full object-cover object-[50%_38%]" />
+          <img src={campImage} alt="黒柴しちみと仲間たち" className="finish-hero-sm w-full object-cover object-[50%_38%]" />
           <div className="bg-[var(--surface)] p-4 text-center">
             <h2 className="font-round text-2xl font-bold">おつかれさま！</h2>
             <p className="mt-1 text-[var(--dim)]">
@@ -2537,7 +2564,7 @@ function RetestTab({
             <button
               type="button"
               onClick={() => exitSession(onExitHome)}
-              className="w-full rounded-full border-2 border-[var(--accent)] bg-[var(--surface)] py-3 font-bold text-[var(--accent)]"
+              className="kid-home-sub w-full rounded-full border-2 border-[var(--accent)] bg-[var(--surface)] py-3 font-bold text-[var(--accent)]"
             >
               チェックにもどる
             </button>
@@ -2618,7 +2645,7 @@ function RetestTab({
             </>
           ) : (
             <div className="flex min-h-0 flex-1 flex-col gap-2 landscape:flex-row landscape:items-stretch">
-              <div className="flex h-[92px] shrink-0 flex-col justify-center overflow-hidden rounded-3xl bg-[var(--surface)] px-3 py-1 landscape:h-auto landscape:w-[36%]">
+              <div className="session-sentence flex shrink-0 flex-col justify-center overflow-hidden rounded-3xl bg-[var(--surface)] px-3 py-1 landscape:w-[36%]">
                 <p>
                   <SentenceText text={current.text} furigana={current.hint} big />
                 </p>
@@ -2667,12 +2694,12 @@ function RetestTab({
 
         {/* 下部は固定の高さ: 答え表示・判定補助・書き順はこの中に出し、
             表示が切り替わってもキャンバスがずれない・重ならない */}
-        <div className="flex h-[196px] shrink-0 flex-col justify-end landscape:h-[164px]">
+        <div className="session-bottom flex shrink-0 flex-col justify-end">
           {phase === "ask" && (
             <div className="flex flex-col gap-1.5">
               {feedback && feedbackVisible ? (
                 <div
-                  className="h-[136px] overflow-y-auto rounded-2xl border-2 px-3 py-2 text-[13px] leading-[18px] font-bold landscape:h-[104px]"
+                  className="session-feedback overflow-y-auto rounded-2xl border-2 px-3 py-2 text-[13px] leading-[18px] font-bold"
                   style={{
                     borderColor:
                       feedback.mark === "◎"
@@ -2692,7 +2719,7 @@ function RetestTab({
                   <span className="font-round text-sm">
                     {feedback.mark} {feedback.headline}
                   </span>
-                  {kidMode && autoMark === "◎" && (
+                  {kidMode && effectiveMark === "◎" && (
                     <p className="font-round">◎ こたえを 見る前に 書けたね！「書けた！」を おしてね</p>
                   )}
                   {kidGateMsg && <p className="font-round">{kidGateMsg}</p>}
@@ -2705,7 +2732,7 @@ function RetestTab({
                   )}
                 </div>
               ) : (
-                <div className="flex h-[136px] items-center justify-center rounded-2xl border-2 border-dashed border-[var(--border)] px-3 text-center text-sm text-[var(--dim)] landscape:h-[104px]">
+                <div className="session-feedback flex items-center justify-center rounded-2xl border-2 border-dashed border-[var(--border)] px-3 text-center text-sm text-[var(--dim)]">
                   {kidMode
                     ? "書けたら こたえを 見よう。◎が ついたら「書けた！」に なるよ"
                     : "書けたら答えを見よう。判定補助と書き順がここに出ます"}
@@ -2715,11 +2742,13 @@ function RetestTab({
                 type="button"
                 onClick={() => {
                   setAutoMark(feedback?.mark ?? null);
+                  setRevealStrokes(JSON.stringify(childStrokes));
+                  revealAtRef.current = Date.now();
                   setKidGateMsg("");
                   setPhase("revealed");
                   setFeedbackReady(true);
                 }}
-                className="h-[54px] w-full rounded-2xl bg-[var(--accent)] text-lg font-bold text-[var(--on-accent)] landscape:h-[48px]"
+                className="session-action w-full rounded-2xl bg-[var(--accent)] text-lg font-bold text-[var(--on-accent)]"
               >
                 こたえを見る
               </button>
@@ -2728,7 +2757,7 @@ function RetestTab({
 
           {phase === "revealed" && (
             <div className="flex flex-col gap-1.5">
-              <div className="flex h-[136px] gap-2 landscape:h-[104px]">
+              <div className="session-feedback flex gap-2">
                 <div className="flex min-w-0 flex-1 flex-col gap-1">
                   <div className="flex h-9 items-center gap-2 px-0.5">
                     <span className="font-round text-[28px] leading-none font-bold">{current.kanji}</span>
@@ -2777,7 +2806,7 @@ function RetestTab({
                       <span className="font-round text-sm">
                         {feedback.mark} {feedback.headline}
                       </span>
-                      {kidMode && autoMark === "◎" && (
+                      {kidMode && effectiveMark === "◎" && (
                         <p className="font-round">◎ こたえを 見る前に 書けたね！「書けた！」を おしてね</p>
                       )}
                       {kidGateMsg && <p className="font-round">{kidGateMsg}</p>}
@@ -2807,14 +2836,14 @@ function RetestTab({
                   </div>
                 )}
               </div>
-              <div className="grid h-[54px] grid-cols-3 gap-2 landscape:h-[48px]">
+              <div className="session-action grid grid-cols-3 gap-2">
                 <button
                   type="button"
                   disabled={recording}
                   aria-label={isRandom ? "A すぐ書けるに振り分ける" : undefined}
                   onClick={() => tryKidGood(() => (isRandom ? recordRandom("A") : record("good")))}
                   className="rounded-2xl px-0.5 text-[15px] leading-tight font-bold text-white disabled:opacity-50"
-                  style={{ backgroundColor: kidMode && autoMark !== "◎" ? "var(--grade-none)" : "var(--grade-a)" }}
+                  style={{ backgroundColor: kidMode && effectiveMark !== "◎" ? "var(--grade-none)" : "var(--grade-a)" }}
                 >
                   {isRandom
                     ? kidMode
@@ -2864,7 +2893,7 @@ function RetestTab({
             <button
               type="button"
               onClick={advance}
-              className="h-[54px] w-full rounded-2xl bg-[var(--accent)] font-bold text-[var(--on-accent)] landscape:h-[48px]"
+              className="session-action w-full rounded-2xl bg-[var(--accent)] font-bold text-[var(--on-accent)]"
             >
               {kidMode ? "なぞれた！ つぎへ" : "なぞれた！次へ（この字は明日また出ます）"}
             </button>
@@ -3367,8 +3396,8 @@ function LearnSheet({
 
   return (
     <div
-      className="fixed inset-0 z-40 flex flex-col bg-[var(--bg)] pb-safe"
-      style={{ height: "100dvh" }}
+      className="fixed inset-0 z-40 flex flex-col bg-[var(--bg)] pt-9 pb-safe"
+      style={{ height: "100svh" }}
       role="dialog"
       aria-modal="true"
       aria-label={`${kanji}の基礎学習`}
@@ -4628,11 +4657,11 @@ export function App() {
     !coloringPrint;
 
   return (
-    <div className="app-root min-h-screen bg-[var(--bg)] text-[var(--text)]">
+    <div className="app-root bg-[var(--bg)] text-[var(--text)]">
       <SafeAreaTopScrim backgroundColor="var(--bg)" />
-      <main className={`app-main ${immersive ? "mx-auto w-full" : "mx-auto w-full max-w-3xl px-4 pt-3 pb-safe-offset-24"}`}>
+      <main className={`app-main ${immersive ? "app-main-immersive mx-auto w-full" : "mx-auto w-full max-w-3xl px-4 pt-3 pb-safe-offset-17"}`}>
         {!immersive && !printJob && !learnPrintJob && !coloringPrint && (
-          <div className="flex items-center justify-between pb-3 print:hidden">
+          <div className="app-header flex items-center justify-between pb-3 print:hidden">
             <span className="text-sm font-bold text-[var(--dim)]">
               {mode === "child" ? `🐾 ${fmtDate(today)}` : "👨‍👩‍👧 保護者モード"}
             </span>
@@ -4919,7 +4948,7 @@ export function App() {
           aria-modal="true"
           aria-label="保護者モードの確認"
         >
-          <div className="w-full max-w-sm rounded-3xl bg-[var(--surface)] p-5 shadow-xl">
+          <div className="max-h-[calc(100svh-3rem)] w-full max-w-sm overflow-y-auto rounded-3xl bg-[var(--surface)] p-5 shadow-xl">
             <h2 className="font-round text-xl font-bold">おうちの人用だよ</h2>
             <p className="mt-2 text-[15px] text-[var(--dim)]">
               {parentConfirm === "sheet"

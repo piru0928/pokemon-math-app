@@ -193,7 +193,7 @@ export function ColoringTab({
   const setGrade = onGradeChange;
   const config = CONFIGS[grade];
   return (
-    <div className="flex flex-col" style={{ height: "calc(100dvh - 11rem)" }}>
+    <div className="flex flex-col" style={{ height: "calc(100svh - 12.5rem)" }}>
       <div className="flex flex-wrap items-center gap-2 pb-2">
         <h2 className="font-round text-lg font-bold whitespace-nowrap">{config.title}</h2>
         <div

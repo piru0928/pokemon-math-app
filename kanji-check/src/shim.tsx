@@ -6,7 +6,7 @@ export function SafeAreaTopScrim({ backgroundColor }: { backgroundColor?: string
 }
 function OneScreenRoot({ children, maxWidth, className = "" }:
   { children: ReactNode; maxWidth?: string; className?: string }) {
-  return <div className={`mx-auto flex h-[100dvh] w-full flex-col ${className}`}
+  return <div className={`mx-auto flex h-full min-h-0 w-full flex-col ${className}`}
     style={maxWidth ? { maxWidth } : undefined}>{children}</div>;
 }
 function Fill({ children, className = "" }: { children: ReactNode; className?: string }) {
