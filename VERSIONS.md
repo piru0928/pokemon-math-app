@@ -11,7 +11,7 @@
 | でんき設計ラボ | β1.0 | simulator/ |
 | かんじチェック | β1.4 | kanji-check/ |
 | ひらがなチェック | β1.4 | hiragana-check/ |
-| はばたけ！しゅうきゅーぶ | β1.0 | games/habatake-shukyubu/ |
+| はばたけ！しゅうきゅーぶ | β1.1 | games/habatake-shukyubu/ |
 | あつまれ！クラフトの森 | β0.1.29 | games/craft/preview/29/ |
 | つめろ！わくわく将棋 | β1.0 | games/tsumero-shogi/ |
 | サイト全体 | Ver 2.5.1 | index.html |

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>はばたけ！しゅうきゅーぶ β1.0</title>
+<title>はばたけ！しゅうきゅーぶ β1.1</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overscroll-behavior:none}
@@ -39,14 +39,14 @@ ruby rt{font-size:.48em;font-weight:700}
 .soundrow input{width:90px}
 /* create */
 .swatches{display:flex;gap:8px;flex-wrap:wrap}
-.sw{width:42px;height:42px;border-radius:50%;border:4px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.2);cursor:pointer}
+.sw{width:36px;height:36px;border-radius:50%;border:4px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.2);cursor:pointer}
 .sw.sel{border-color:#ffb52e;transform:scale(1.15)}
 .chips{display:flex;gap:7px;flex-wrap:wrap}
 .chip{border:0;border-radius:999px;padding:8px 14px;font:900 15px inherit;background:#e8f7ec;color:#14602e;cursor:pointer}
 .chip.sel{background:#ffb52e;color:#fff}
 label.lab{font-weight:900;font-size:15px;display:block;margin:8px 0 5px}
 #name-input{font:900 20px inherit;padding:9px 14px;border-radius:14px;border:3px solid #9fd8ae;width:100%;text-align:center;color:#17451f}
-#create-canvas{width:190px;height:190px;margin:0 auto;display:block}
+#create-canvas{width:150px;height:150px;margin:0 auto;display:block}
 /* home */
 .home-head{display:flex;gap:10px;align-items:center}
 #home-canvas{width:118px;height:118px;flex:none}
@@ -77,7 +77,7 @@ label.lab{font-weight:900;font-size:15px;display:block;margin:8px 0 5px}
 .detail h3{margin:2px 0 6px;font-size:19px}
 .detail p{margin:5px 0;font-size:14.5px;line-height:1.65;font-weight:700}
 .detail .tag{display:inline-block;background:#e8f7ec;color:#14602e;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:900;margin-right:5px}
-#demo-canvas{width:100%;height:190px;background:linear-gradient(#aee3ff 0 55%,#7ed957 55%);border-radius:16px}
+#demo-canvas{width:100%;height:100%;min-height:0;flex:1;background:linear-gradient(#aee3ff 0 55%,#7ed957 55%);border-radius:16px}
 .gauge-wrap{margin:10px 0 4px}
 .gauge{position:relative;height:30px;border-radius:999px;background:linear-gradient(90deg,#ff8a8a,#ffd94d 35%,#57cc6a 50%,#ffd94d 65%,#ff8a8a);overflow:hidden;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.15)}
 .gauge .needle{position:absolute;top:0;bottom:0;width:6px;background:#17451f;border-radius:3px;left:0}
@@ -102,8 +102,39 @@ label.lab{font-weight:900;font-size:15px;display:block;margin:8px 0 5px}
  #title-canvas{height:26svh;min-height:130px}
  #home-canvas{width:92px;height:92px}
  .menu-btn{padding:10px 6px;font-size:16px}
- #demo-canvas{height:150px}
  .coach-line{font-size:13px}
+}
+
+/* β1.1 one-screen + guidance */
+.screen{overflow:hidden}
+.next-goal{margin-top:8px;display:flex;gap:9px;align-items:center;background:linear-gradient(90deg,#fff7d6,#ffe9a8);border:3px solid #ffb52e;cursor:pointer;text-align:left;width:100%;font:inherit;color:#17451f}
+.next-goal .ng-ic{font-size:30px;flex:none}.next-goal b{font-size:15.5px;line-height:1.55}.next-goal small{display:block;font-size:12.5px;font-weight:900;color:#9a5a00;line-height:1.55}
+.menu-btn.reco{outline:4px solid #ffd94d;outline-offset:2px;animation:reco 0.9s infinite alternate;position:relative}
+@keyframes reco{from{box-shadow:0 4px 0 rgba(0,0,0,.18),0 0 0 0 rgba(255,217,77,.0)}to{box-shadow:0 4px 0 rgba(0,0,0,.18),0 0 0 7px rgba(255,217,77,.75)}}
+.prac-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.prac{flex-direction:column;align-items:stretch;gap:3px;margin:0;padding:7px 9px;min-height:96px}
+.prac .ic{width:38px;height:38px;font-size:24px}
+.prac b{font-size:15px;line-height:1.45}.prac small{font-size:11.5px}
+.prac .row{display:flex;align-items:center;gap:6px;margin-top:auto}
+.guide-btn{border:0;border-radius:999px;background:#e8f7ec;color:#14602e;font:900 12px inherit;padding:6px 10px;cursor:pointer}
+.prac .lv{margin-left:auto}
+.point-bar{display:flex;gap:7px;align-items:center;background:rgba(255,255,255,.94);border-radius:14px;padding:6px 10px;font-size:13.5px;font-weight:900;line-height:1.55}
+.point-bar .tag{background:#e8f7ec;color:#14602e;border-radius:999px;padding:2px 9px;font-size:11.5px;flex:none}
+#pd-body{flex:1;min-height:0;display:flex;overflow:hidden}
+#demo-canvas{min-height:0}
+.act-row,.point-bar,.gauge-wrap,.msg{flex:none}
+#guide-canvas,#foot-canvas{width:100%;border-radius:16px;background:linear-gradient(#aee3ff 0 55%,#7ed957 55%)}
+#foot-canvas{background:#fff8ec}
+@media (max-height:700px){
+ #title-canvas{max-height:23svh}.ver-notes{font-size:10.5px}.title-btns{gap:6px;margin-top:5px}.btn.big{padding:11px 22px;font-size:19px}
+ #create-canvas{width:104px;height:104px}.sw{width:31px;height:31px}label.lab{margin:5px 0 3px;font-size:13.5px}
+ #name-input{padding:6px 10px;font-size:17px}.chip{padding:6px 11px;font-size:13.5px}
+ #scr-create .card p{display:none}#btn-create{padding:10px}
+ #home-canvas{width:84px;height:84px}.stat{font-size:11.5px;margin:1.5px 0}.stage-node .dot{width:27px;height:27px;font-size:15px}
+ .menu-btn{padding:8px 5px}.coach-line{font-size:12px;padding:6px 10px;margin-top:6px}.stage-map{margin-top:6px;padding:5px 8px}.home-head{padding:7px 10px}.menu-grid{margin-top:6px;gap:7px}.next-goal b{font-size:14px}.next-goal{padding:7px 10px;margin-top:7px}
+ #match-canvas{max-height:40svh}.msg{font-size:14.5px;min-height:22px}
+ .prac{min-height:74px;padding:5px 8px;gap:2px}.prac .ic{width:28px;height:28px;font-size:18px;border-radius:10px}.prac b{font-size:13px;line-height:1.35}.prac small{display:none}.guide-btn{padding:4px 8px;font-size:11px}
+ #scr-practice .point-bar{font-size:12px;padding:5px 9px}.prac-grid{gap:6px}
 }
 </style>
 </head>
@@ -115,8 +146,8 @@ label.lab{font-weight:900;font-size:15px;display:block;margin:8px 0 5px}
   <div class="logo"><span class="lead">はばたけ！</span><span class="main">しゅうきゅーぶ</span>
   <span class="sub">⚽ <ruby>蹴球<rt>しゅうきゅう</rt></ruby>＝サッカー！ <ruby>幼稚園<rt>ようちえん</rt></ruby>から<ruby>世界一<rt>せかいいち</rt></ruby>へ</span></div>
   <canvas id="title-canvas" width="460" height="300"></canvas>
-  <div class="ver">β1.0 · 12/20 <ruby>更新<rt>こうしん</rt></ruby></div>
-  <div class="ver-notes">β1.0：<ruby>育成<rt>いくせい</rt></ruby>・<ruby>練習<rt>れんしゅう</rt></ruby>8<ruby>種類<rt>しゅるい</rt></ruby>・<ruby>試合<rt>しあい</rt></ruby>・ルール<ruby>図鑑<rt>ずかん</rt></ruby>・<ruby>幼稚園<rt>ようちえん</rt></ruby>から<ruby>世界一<rt>せかいいち</rt></ruby>までのストーリー</div>
+  <div class="ver">β1.1 · 12/20 <ruby>更新<rt>こうしん</rt></ruby></div>
+  <div class="ver-notes">β1.1：1<ruby>画面<rt>がめん</rt></ruby>にぴったり・<ruby>選手<rt>せんしゅ</rt></ruby>の<ruby>等身<rt>とうしん</rt></ruby>と<ruby>動<rt>うご</rt></ruby>きをリアルに・<ruby>足<rt>あし</rt></ruby>のどこでけるか<ruby>図解<rt>ずかい</rt></ruby>・<ruby>練習<rt>れんしゅう</rt></ruby>ボタンですぐスタート・つぎの<ruby>目標<rt>もくひょう</rt></ruby>表示</div>
   <div class="title-btns">
     <button class="btn big" id="btn-start">▶ あそぶ</button>
     <div class="soundrow"><button class="btn small" id="btn-sound">🔊 おと ON</button><span>おと</span><input type="range" id="vol" min="0" max="100" value="70"></div>
@@ -127,8 +158,8 @@ label.lab{font-weight:900;font-size:15px;display:block;margin:8px 0 5px}
 <!-- CREATE -->
 <section class="screen" id="scr-create">
   <div class="topbar"><button class="btn small" data-back="title">← もどる</button><div class="ttl">せんしゅを つくろう</div><span style="width:74px"></span></div>
-  <div class="scroll"><div class="card">
-    <canvas id="create-canvas" width="300" height="300"></canvas>
+  <div class="card">
+    <canvas id="create-canvas" width="240" height="240"></canvas>
     <label class="lab">なまえ</label>
     <input id="name-input" maxlength="8" value="そら">
     <label class="lab">かみの いろ</label><div class="swatches" id="hair-sw"></div>
@@ -136,17 +167,18 @@ label.lab{font-weight:900;font-size:15px;display:block;margin:8px 0 5px}
     <label class="lab">とくいな ポジション</label><div class="chips" id="pos-chips"></div>
     <p style="font-size:13px;font-weight:800;color:#4a7a56;line-height:1.6">ポジションは「<ruby>試合<rt>しあい</rt></ruby>の どこで がんばるか」の ことだよ。あとから かえられるから、すきなのを えらんでね。</p>
     <button class="btn big" id="btn-create" style="width:100%">⚽ この せんしゅで はじめる！</button>
-  </div></div>
+  </div>
 </section>
 
 <!-- HOME -->
 <section class="screen" id="scr-home">
   <div class="topbar"><a href="../../" class="btn small" style="text-decoration:none">← トップ</a><div class="ttl">はばたけ！しゅうきゅーぶ</div><button class="btn small" id="btn-sound2">🔊</button></div>
   <div class="card home-head">
-    <canvas id="home-canvas" width="260" height="260"></canvas>
+    <canvas id="home-canvas" width="200" height="200"></canvas>
     <div class="stats"><div id="home-name" style="font-weight:900;font-size:18px"></div><div id="stats"></div></div>
   </div>
   <div class="card stage-map" id="stage-map"></div>
+  <button class="card next-goal" id="next-goal"></button>
   <div class="menu-grid">
     <button class="menu-btn" style="background:linear-gradient(#57cc6a,#1c9e4b)" data-go="practice">🏃 <ruby>練習<rt>れんしゅう</rt></ruby><small>うまくなる ひみつが いっぱい</small></button>
     <button class="menu-btn" style="background:linear-gradient(#ff9a3d,#f2762e)" data-go="match-menu">⚽ <ruby>試合<rt>しあい</rt></ruby><small>チームで ゴールを めざそう</small></button>
@@ -165,10 +197,18 @@ label.lab{font-weight:900;font-size:15px;display:block;margin:8px 0 5px}
 <!-- PRACTICE DETAIL / PLAY -->
 <section class="screen" id="scr-prac-detail">
   <div class="topbar"><button class="btn small" data-back="practice">← もどる</button><div class="ttl" id="pd-title"></div><span style="width:74px"></span></div>
-  <div class="scroll"><div class="card detail" id="pd-body"></div></div>
+  <div class="point-bar" id="pd-point"></div>
+  <div id="pd-body"><canvas id="demo-canvas" width="480" height="520"></canvas></div>
   <div class="gauge-wrap" id="pd-gauge-wrap" style="display:none"><div class="gauge"><div class="needle" id="pd-needle"></div></div></div>
   <div class="msg" id="pd-msg"></div>
   <div class="act-row"><button class="btn big" id="pd-action">▶ れんしゅう スタート</button></div>
+</section>
+
+<!-- PRACTICE GUIDE -->
+<section class="screen" id="scr-guide">
+  <div class="topbar"><button class="btn small" data-back="practice">← もどる</button><div class="ttl" id="gd-title"></div><span style="width:74px"></span></div>
+  <div class="scroll"><div class="card detail" id="gd-body"></div></div>
+  <div class="act-row"><button class="btn big" id="gd-start">▶ この れんしゅうを はじめる</button></div>
 </section>
 
 <!-- MATCH MENU / STORY -->
@@ -221,45 +261,104 @@ const BGM_BASS=[262,0,196,0,220,0,196,0,262,0,196,0,175,0,196,0,262,0,196,0,220,
 function bgmStart(){if(bgmTimer||(save&&!save.sound))return;bgmTimer=setInterval(()=>{if(save&&!save.sound)return;const i=bgmStep++%32;if(BGM_NOTES[i])tone(BGM_NOTES[i],0,.24,"triangle",.07);if(BGM_BASS[i])tone(BGM_BASS[i],0,.3,"sine",.09)},215)}
 function bgmStop(){if(bgmTimer){clearInterval(bgmTimer);bgmTimer=null}}
 /* ---------- character drawing ---------- */
-function drawKid(c,x,y,s,o){ // o:{hair,uni,run(phase),kick(0..1),arm,face,skin}
- o=o||{};const hair=o.hair||"#5b3a1e",uni=o.uni||"#1c7ed6",run=o.run||0,kick=o.kick||0;
+
+function limb(c,x,y,ang,len,w,col){const x2=x+Math.sin(ang)*len,y2=y+Math.cos(ang)*len;
+ c.strokeStyle=col;c.lineWidth=w;c.lineCap="round";c.beginPath();c.moveTo(x,y);c.lineTo(x2,y2);c.stroke();return[x2,y2]}
+function drawKid(c,x,y,s,o){ // realistic-ish child proportions (~5 heads), cute face. o:{hair,uni,run,kick,swing(-1..1 pendulum),face,num,side}
+ o=o||{};const hair=o.hair||"#5b3a1e",uni=o.uni||"#1c7ed6",run=o.run||0,kick=o.kick||0,skin="#f2b183";
  c.save();c.translate(x,y);c.scale(s,s);
- const bob=Math.abs(Math.sin(run))*3;
+ const moving=Math.abs(Math.sin(run))>0.01&&!o.still;
+ const bob=moving?Math.abs(Math.sin(run))*4:Math.sin(run*0.5)*1;
  c.translate(0,-bob);
- // legs
- const l1=Math.sin(run)*16,l2=Math.sin(run+Math.PI)*16;
- c.lineCap="round";
- c.strokeStyle="#f7c08a";c.lineWidth=10;
- c.beginPath();c.moveTo(-6,-34);c.lineTo(-6+l1,-14);c.lineTo(-6+l1*1.25,-2);c.stroke();
- c.beginPath();c.moveTo(6,-34);const kx=6+l2*(1-kick)+kick*30,ky=-14*(1-kick)-kick*20;c.lineTo(kx,ky);c.lineTo(kx+kick*14,ky+ (1-kick)*12 - kick*4);c.stroke();
- // shoes
- c.fillStyle="#ff4757";c.beginPath();c.ellipse(-6+l1*1.25+3,-2,9,5,0,0,7);c.fill();
- c.beginPath();c.ellipse(kx+kick*14+3,ky+(1-kick)*12-kick*4,9,5,0,0,7);c.fill();
- // shorts + shirt
- c.fillStyle="#fff";c.beginPath();c.roundRect(-16,-52,32,20,7);c.fill();
- c.fillStyle=uni;c.beginPath();c.roundRect(-19,-86,38,38,13);c.fill();
- c.fillStyle="rgba(255,255,255,.9)";c.font="900 19px sans-serif";c.textAlign="center";c.fillText(o.num||"10",0,-58);
- // arms
- const a1=Math.sin(run+Math.PI)*13,a2=Math.sin(run)*13;
- c.strokeStyle="#f7c08a";c.lineWidth=9;
- c.beginPath();c.moveTo(-17,-78);c.lineTo(-26,-58+a1*.5);c.stroke();
- c.beginPath();c.moveTo(17,-78);c.lineTo(26,-58+a2*.5);c.stroke();
- c.strokeStyle=uni;c.lineWidth=12;
- c.beginPath();c.moveTo(-17,-80);c.lineTo(-23,-68);c.stroke();
- c.beginPath();c.moveTo(17,-80);c.lineTo(23,-68);c.stroke();
- // head
- c.fillStyle="#ffe0bd";c.beginPath();c.arc(0,-108,27,0,7);c.fill();
- c.fillStyle="#ffb3a0";c.beginPath();c.arc(-17,-99,6,0,7);c.arc(17,-99,6,0,7);c.fill();
- // hair
- c.fillStyle=hair;c.beginPath();c.arc(0,-114,28,Math.PI*.95,Math.PI*2.05);c.quadraticCurveTo(14,-128,6,-118);c.quadraticCurveTo(0,-130,-8,-118);c.quadraticCurveTo(-18,-128,-27,-112);c.closePath();c.fill();
- c.beginPath();c.ellipse(10,-136,10,7,-.5,0,7);c.fill();
- // eyes & mouth
+ const hipY=-84,shoY=-126;
+ // leg angles: run swing or pendulum kick swing
+ let aL=Math.sin(run)*0.75,aR=Math.sin(run+Math.PI)*0.75,bendL=Math.max(0,-Math.sin(run))*0.9+0.12,bendR=Math.max(0,Math.sin(run))*0.9+0.12;
+ if(o.swing!==undefined){aL=0.08;bendL=0.15;aR=o.swing*0.95;bendR=o.swing<0?0.85:0.12} // back = knee bent, forward = extend to meet
+ if(kick>0){aR=-0.5+kick*1.25;bendR=1.0-kick*0.9}
+ if(o.still){aL=0.12;aR=-0.12;bendL=bendR=0.1}
+ // far leg (darker)
+ let[kx,ky]=limb(c,-5,hipY,aL,42,11,"#e09a68");
+ let[fx,fy]=limb(c,kx,ky,aL-bendL,40,9,skin);
+ c.fillStyle="#fff";c.fillRect(fx-4,fy-14,8,12); // sock
+ c.fillStyle="#d63a4a";c.beginPath();c.ellipse(fx+5,fy-1,11,5.5,0,0,7);c.fill();
+ // far arm
+ let[ex,ey]=limb(c,-13,shoY+4,-aL*0.8,30,9,"#e09a68");limb(c,ex,ey,-aL*0.8-0.5,26,8,skin);
+ // torso: tapered shirt
+ c.fillStyle=uni;c.beginPath();c.moveTo(-17,shoY);c.quadraticCurveTo(0,shoY-7,17,shoY);
+ c.lineTo(14,-84);c.quadraticCurveTo(0,-78,-14,-84);c.closePath();c.fill();
+ c.fillStyle="rgba(255,255,255,.28)";c.fillRect(-17,-102,34,5);
+ c.fillStyle="#fff";c.font="900 17px sans-serif";c.textAlign="center";c.fillText(o.num||"10",-3,-96);
+ // shorts
+ c.fillStyle="#f7f9fa";c.beginPath();c.roundRect(-16,-88,32,22,6);c.fill();
+ c.strokeStyle="#cfd8dc";c.lineWidth=2;c.beginPath();c.moveTo(0,-88);c.lineTo(0,-68);c.stroke();
+ // near leg
+ [kx,ky]=limb(c,6,hipY,aR,42,12,skin);
+ [fx,fy]=limb(c,kx,ky,aR-bendR,40,10,"#f7c08a");
+ c.fillStyle="#fff";c.fillRect(fx-4.5,fy-15,9,13);
+ c.fillStyle="#ff4757";c.beginPath();c.ellipse(fx+6,fy-1,12,6,0,0,7);c.fill();
+ c.fillStyle="#fff";c.fillRect(fx-4,fy-6,20,3);
+ // near arm with sleeve
+ [ex,ey]=limb(c,14,shoY+4,-aR*0.8,30,10,"#f7c08a");limb(c,ex,ey,-aR*0.8-0.55,26,9,"#f7c08a");
+ c.strokeStyle=uni;c.lineWidth=14;c.lineCap="round";c.beginPath();c.moveTo(13,shoY+2);c.lineTo(13+Math.sin(-aR*0.8)*15,shoY+2+Math.cos(-aR*0.8)*15);c.stroke();
+ c.strokeStyle=uni;c.beginPath();c.moveTo(-13,shoY+2);c.lineTo(-13+Math.sin(-aL*0.8)*15,shoY+2+Math.cos(-aL*0.8)*15);c.stroke();
+ // neck + head (smaller, human-like)
+ c.fillStyle=skin;c.fillRect(-5,-138,10,14);
+ c.fillStyle="#ffe0bd";c.beginPath();c.ellipse(0,-152,17,19,0,0,7);c.fill();
+ c.beginPath();c.arc(-17,-150,4.5,0,7);c.arc(17,-150,4.5,0,7);c.fill(); // ears
+ c.fillStyle="#ffb3a0";c.beginPath();c.arc(-11,-144,4.5,0,7);c.arc(11,-144,4.5,0,7);c.fill();
+ c.fillStyle=hair;c.beginPath();c.ellipse(0,-164,18,12,0,Math.PI,0);
+ c.quadraticCurveTo(10,-158,5,-163);c.quadraticCurveTo(0,-157,-6,-163);c.quadraticCurveTo(-13,-158,-17,-152);
+ c.quadraticCurveTo(-19,-166,0,-176);c.quadraticCurveTo(19,-166,17,-152);c.closePath();c.fill();
+ c.beginPath();c.ellipse(8,-174,7,4.5,-.5,0,7);c.fill();
  c.fillStyle="#263238";
- if(o.face==="joy"){c.lineWidth=3;c.strokeStyle="#263238";c.beginPath();c.arc(-10,-106,5,Math.PI*1.1,Math.PI*1.9);c.stroke();c.beginPath();c.arc(10,-106,5,Math.PI*1.1,Math.PI*1.9);c.stroke()}
- else{c.beginPath();c.arc(-10,-107,3.4,0,7);c.arc(10,-107,3.4,0,7);c.fill();c.fillStyle="#fff";c.beginPath();c.arc(-9,-108,1.3,0,7);c.arc(11,-108,1.3,0,7);c.fill()}
- c.strokeStyle="#c2503a";c.lineWidth=3;c.beginPath();
- if(o.face==="joy"||o.face==="wow")c.arc(0,-96,6,.15*Math.PI,.85*Math.PI);else c.arc(0,-98,5,.2*Math.PI,.8*Math.PI);
- c.stroke();
+ if(o.face==="joy"){c.lineWidth=2.4;c.strokeStyle="#263238";c.beginPath();c.arc(-6.5,-151,3.6,Math.PI*1.1,Math.PI*1.9);c.stroke();c.beginPath();c.arc(6.5,-151,3.6,Math.PI*1.1,Math.PI*1.9);c.stroke()}
+ else{c.beginPath();c.ellipse(-6.5,-151,2.2,3,0,0,7);c.ellipse(6.5,-151,2.2,3,0,0,7);c.fill();
+  c.fillStyle="#fff";c.beginPath();c.arc(-5.8,-152,0.9,0,7);c.arc(7.2,-152,0.9,0,7);c.fill()}
+ c.strokeStyle="#c2503a";c.lineWidth=2.2;c.beginPath();c.arc(0,-143,4.2,.2*Math.PI,.8*Math.PI);c.stroke();
+ c.restore();
+ return{footX:x+(fx+8)*s,footY:y+(fy-bob)*s};
+}
+function drawFootDiagram(c,W,H,part,label){
+ c.clearRect(0,0,W,H);c.fillStyle="#fff8ec";c.fillRect(0,0,W,H);
+ // top-view foot outline (right foot, toes up)
+ const cx=W*0.42,top=26,bot=H-30,w=104;
+ c.save();
+ const grad=c.createLinearGradient(cx-w/2,0,cx+w/2,0);grad.addColorStop(0,"#f7c08a");grad.addColorStop(.5,"#ffd9ae");grad.addColorStop(1,"#f0a96e");
+ c.fillStyle=grad;c.strokeStyle="#c97e45";c.lineWidth=4;
+ // toes (big toe on inner/left side)
+ [[-0.30,34,19],[-0.08,24,15],[0.12,26,13],[0.29,32,11],[0.43,42,9]].forEach(([dx,dy,r])=>{
+   c.beginPath();c.arc(cx+dx*w,top+dy,r,0,7);c.fill();c.stroke()});
+ // foot body
+ c.beginPath();
+ c.moveTo(cx-w*0.30,bot);
+ c.quadraticCurveTo(cx-w*0.50,bot-56,cx-w*0.47,top+96);
+ c.quadraticCurveTo(cx-w*0.46,top+52,cx-w*0.30,top+44);
+ c.quadraticCurveTo(cx,top+30,cx+w*0.34,top+48);
+ c.quadraticCurveTo(cx+w*0.52,top+70,cx+w*0.48,top+120);
+ c.quadraticCurveTo(cx+w*0.44,bot-60,cx+w*0.28,bot);
+ c.quadraticCurveTo(cx,bot+16,cx-w*0.30,bot);
+ c.closePath();c.fill();c.stroke();
+ // arch shading
+ c.strokeStyle="rgba(201,126,69,.45)";c.lineWidth=3;
+ c.beginPath();c.quadraticCurveTo(cx-w*0.34,(top+bot)/2,cx-w*0.2,bot-26);c.stroke();
+ // highlighted zone
+ const zones={inside:[cx-w*0.4,(top+bot)/2+16,30,58],outside:[cx+w*0.42,(top+bot)/2+10,28,54],
+  instep:[cx,top+86,44,40],sole:[cx,(top+bot)/2+34,42,52],toe:[cx-w*0.05,top+30,46,26]};
+ const z=zones[part]||zones.inside;
+ c.fillStyle="rgba(255,71,87,.55)";c.strokeStyle="#e0243c";c.lineWidth=4;c.setLineDash([8,6]);
+ c.beginPath();c.ellipse(z[0],z[1],z[2],z[3],0,0,7);c.fill();c.stroke();c.setLineDash([]);
+ // arrow + label
+ const lx=Math.min(W-118,z[0]+z[2]+66),ly=Math.max(44,Math.min(H-44,z[1]));
+ c.strokeStyle="#e0243c";c.lineWidth=5;c.lineCap="round";
+ c.beginPath();c.moveTo(lx-44,ly);c.lineTo(z[0]+(lx>z[0]?z[2]*0.75:-z[2]*0.75),z[1]);c.stroke();
+ c.fillStyle="#e0243c";c.beginPath();const ax=z[0]+(lx>z[0]?z[2]*0.75:-z[2]*0.75);
+ c.moveTo(ax,z[1]);c.lineTo(ax+(lx>z[0]?16:-16),z[1]-9);c.lineTo(ax+(lx>z[0]?16:-16),z[1]+9);c.closePath();c.fill();
+ c.fillStyle="#fff";c.strokeStyle="#e0243c";c.lineWidth=3;
+ c.beginPath();c.roundRect(lx-40,ly-27,112,54,16);c.fill();c.stroke();
+ c.fillStyle="#c21830";c.font="900 21px sans-serif";c.textAlign="center";
+ label.split("\n").forEach((t,i)=>c.fillText(t,lx+16,ly-2+i*24));
+ c.fillStyle="#7a4a21";c.font="900 15px sans-serif";c.textAlign="left";
+ c.fillText("↑ つまさき",cx-w*0.62,top+16);c.fillText("かかと ↓",cx-w*0.62,bot-2);
  c.restore();
 }
 function drawBall(c,x,y,r,rot){c.save();c.translate(x,y);c.rotate(rot||0);
@@ -276,35 +375,35 @@ function drawPitch(c,W,H,horizon){const g=c.createLinearGradient(0,0,0,H);g.addC
 /* ---------- data ---------- */
 const R=(k,r)=>`<ruby>${k}<rt>${r}</rt></ruby>`;
 const PRACTICES=[
-{id:"dribble-in",ic:"🦶",bg:"#e3f6e8",name:"インサイド・ドリブル",stat:"dribble",purpose:`${R("足","あし")}の うちがわ（インサイド）で ボールを ちょんちょん ${R("運","はこ")}ぶ ${R("練習","れんしゅう")}。ボールが ${R("遠","とお")}くへ いかないので、${R("相手","あいて")}に とられにくいよ。`,
+{id:"dribble-in",foot:"inside",footLabel:"ここ！\nインサイド",ic:"🦶",bg:"#e3f6e8",name:"インサイド・ドリブル",stat:"dribble",purpose:`${R("足","あし")}の うちがわ（インサイド）で ボールを ちょんちょん ${R("運","はこ")}ぶ ${R("練習","れんしゅう")}。ボールが ${R("遠","とお")}くへ いかないので、${R("相手","あいて")}に とられにくいよ。`,
  steps:["ボールを 足の うちがわで かるく タッチ","いっぽ あるいて、もう いっぽの 足でも タッチ","コーンを ジグザグに よけながら すすむ"],
  points:`タッチは「つよく」より「こまかく」。${R("顔","かお")}を あげて まわりを ${R("見","み")}る ${R("時間","じかん")}を つくろう。コーンの ${R("間","あいだ")}は、はじめは ひろく（2mくらい）、なれたら せまく（1m）して むずかしくするよ。`,
  demo:"dribble"},
-{id:"dribble-out",ic:"🌀",bg:"#e3f0ff",name:"アウトサイド・ドリブル",stat:"dribble",purpose:`${R("足","あし")}の そとがわ（アウトサイド）で ボールを ${R("運","はこ")}ぶ ${R("練習","れんしゅう")}。インサイドと ${R("使","つか")}いわけると、${R("方向","ほうこう")}を すばやく かえられて ${R("相手","あいて")}を ぬきやすいよ。`,
+{id:"dribble-out",foot:"outside",footLabel:"ここ！\nアウトサイド",ic:"🌀",bg:"#e3f0ff",name:"アウトサイド・ドリブル",stat:"dribble",purpose:`${R("足","あし")}の そとがわ（アウトサイド）で ボールを ${R("運","はこ")}ぶ ${R("練習","れんしゅう")}。インサイドと ${R("使","つか")}いわけると、${R("方向","ほうこう")}を すばやく かえられて ${R("相手","あいて")}を ぬきやすいよ。`,
  steps:["足の そとがわで ボールを おしだす","スピードを おとさずに まっすぐ すすむ","インサイド→アウトサイドと つなげて ジグザグ"],
  points:`アウトサイドは はやく ${R("運","はこ")}べるけど、ボールが ${R("遠","とお")}くへ いきやすい。${R("広","ひろ")}い ところでは アウトサイド、せまい ところでは インサイド、と ${R("使","つか")}いわけよう。`,
  demo:"dribble"},
-{id:"sole",ic:"👟",bg:"#fff3d6",name:`${R("足裏","あしうら")}タッチ`,stat:"dribble",purpose:`${R("足","あし")}の うらで ボールを ころころ ころがす ${R("練習","れんしゅう")}。ボールを ${R("止","と")}めたり、ひきよせたり できるので、せまい ところで ${R("相手","あいて")}を かわす ${R("武器","ぶき")}に なるよ。`,
+{id:"sole",foot:"sole",footLabel:"ここ！\nあしうら",ic:"👟",bg:"#fff3d6",name:`${R("足裏","あしうら")}タッチ`,stat:"dribble",purpose:`${R("足","あし")}の うらで ボールを ころころ ころがす ${R("練習","れんしゅう")}。ボールを ${R("止","と")}めたり、ひきよせたり できるので、せまい ところで ${R("相手","あいて")}を かわす ${R("武器","ぶき")}に なるよ。`,
  steps:["足うらで ボールを てまえに ひく","ひいた ボールを インサイドで よこへ","ひく→よこ→すすむ、を リズムよく"],
  points:`ボールに ${R("乗","の")}りすぎると ころんじゃう。かるく ${R("乗","の")}せる くらいが ちょうどいいよ。`,
  demo:"sole"},
-{id:"pass",ic:"🤝",bg:"#ffe9f3",name:"インサイド・パス",stat:"pass",purpose:`${R("味方","みかた")}に ボールを わたす ${R("練習","れんしゅう")}。インサイドパスは まっすぐ ころがるので、いちばん ${R("正確","せいかく")}な パスだよ。サッカーは パスで チームが つながる スポーツなんだ。`,
+{id:"pass",foot:"inside",footLabel:"ここ！\nインサイド",ic:"🤝",bg:"#ffe9f3",name:"インサイド・パス",stat:"pass",purpose:`${R("味方","みかた")}に ボールを わたす ${R("練習","れんしゅう")}。インサイドパスは まっすぐ ころがるので、いちばん ${R("正確","せいかく")}な パスだよ。サッカーは パスで チームが つながる スポーツなんだ。`,
  steps:["ボールの よこに じく足を おく","ける足の インサイドを まっすぐ むける","味方の 足もとへ、ころがして わたす"],
  points:`つよすぎると ${R("味方","みかた")}が ${R("止","と")}められない。${R("弱","よわ")}すぎると ${R("相手","あいて")}に とられる。「${R("味方","みかた")}が うけとりやすい つよさ」を ${R("考","かんが")}えよう。`,
  demo:"pass"},
-{id:"trap",ic:"🛑",bg:"#e8f7ec",name:"トラップ（ボールを止める）",stat:"pass",purpose:`きた ボールを じぶんの ものに する ${R("練習","れんしゅう")}。トラップが うまいと、つぎの パスや シュートが はやく できるよ。`,
+{id:"trap",foot:"inside",footLabel:"ここ！\nインサイド",ic:"🛑",bg:"#e8f7ec",name:"トラップ（ボールを止める）",stat:"pass",purpose:`きた ボールを じぶんの ものに する ${R("練習","れんしゅう")}。トラップが うまいと、つぎの パスや シュートが はやく できるよ。`,
  steps:["ボールの くる ほうを むいて まつ","足の うちがわで、やわらかく うける","止めた ボールを すぐ つぎへ うごかす"],
  points:`ボールが きたら、足を すこし うしろへ ひいて「クッション」に するのが コツ。かたく あてると はねかえっちゃうよ。`,
  demo:"trap"},
-{id:"shoot",ic:"🎯",bg:"#ffe3e3",name:"シュート",stat:"shoot",purpose:`ゴールを ${R("決","き")}める ${R("練習","れんしゅう")}。はじめは インサイドで ねらって ける ことから。${R("正確","せいかく")}さが ついたら、${R("足","あし")}の こう（インステップ）で つよい シュートに ${R("挑戦","ちょうせん")}しよう。`,
+{id:"shoot",foot:"instep",footLabel:"ここ！\nあしの こう",ic:"🎯",bg:"#ffe3e3",name:"シュート",stat:"shoot",purpose:`ゴールを ${R("決","き")}める ${R("練習","れんしゅう")}。はじめは インサイドで ねらって ける ことから。${R("正確","せいかく")}さが ついたら、${R("足","あし")}の こう（インステップ）で つよい シュートに ${R("挑戦","ちょうせん")}しよう。`,
  steps:["ボールの よこに じく足を おく","ゴールの すみを よく 見る","足を ふりぬいて、ボールの まん中を ける"],
  points:`つよく けるより、まず「ねらった ところへ」。キーパーの いない すみを ねらうと ${R("入","はい")}りやすいよ。`,
  demo:"shoot"},
-{id:"juggle",ic:"🤹",bg:"#f0e9ff",name:"リフティング",stat:"heart",purpose:`ボールを おとさずに けつづける ${R("練習","れんしゅう")}。ボールと ${R("仲良","なかよ")}く なる ${R("一番","いちばん")}の ${R("方法","ほうほう")}で、トラップや シュートの うまさに つながるよ。`,
+{id:"juggle",foot:"instep",footLabel:"ここ！\nあしの こう",ic:"🤹",bg:"#f0e9ff",name:"リフティング",stat:"heart",purpose:`ボールを おとさずに けつづける ${R("練習","れんしゅう")}。ボールと ${R("仲良","なかよ")}く なる ${R("一番","いちばん")}の ${R("方法","ほうほう")}で、トラップや シュートの うまさに つながるよ。`,
  steps:["ボールを 手で もって、かるく おとす","足の こうで、ひざの たかさまで ける","1かい、2かい…と かぞえて チャレンジ"],
  points:`たかく けあげすぎないこと。ひざより ${R("低","ひく")}く、やわらかく。おとしても ${R("笑","わら")}って もういちど！`,
  demo:"juggle"},
-{id:"run",ic:"💨",bg:"#e0f7ff",name:"ダッシュ＆ターン",stat:"speed",purpose:`はやく ${R("走","はし")}って、すばやく ${R("方向","ほうこう")}を かえる ${R("練習","れんしゅう")}。サッカーは まっすぐ だけじゃなく、とまる・まがるが ${R("多","おお")}い スポーツだよ。`,
+{id:"run",foot:"toe",footLabel:"ここ！\nつまさき",ic:"💨",bg:"#e0f7ff",name:"ダッシュ＆ターン",stat:"speed",purpose:`はやく ${R("走","はし")}って、すばやく ${R("方向","ほうこう")}を かえる ${R("練習","れんしゅう")}。サッカーは まっすぐ だけじゃなく、とまる・まがるが ${R("多","おお")}い スポーツだよ。`,
  steps:["コーンまで ダッシュ！","コーンの まえで ちいさく きざんで とまる","むきを かえて、もどってくる"],
  points:`とまる ときは ${R("体","からだ")}を ${R("低","ひく")}く すると バランスが とれるよ。ながく ${R("走","はし")}りつづけるより、みじかい ダッシュを ${R("何回","なんかい")}も するのが 子どもには あっているんだ。`,
  demo:"run"},
@@ -381,7 +480,7 @@ function titleLoop(now){requestAnimationFrame(titleLoop);if(curScreen!=="title")
  // flags
  for(let i=0;i<6;i++){const x=40+i*76,y=118+Math.sin(t*2+i)*4;c.strokeStyle="#8a6d3b";c.lineWidth=3;c.beginPath();c.moveTo(x,y+34);c.lineTo(x,y);c.stroke();
   c.fillStyle=["#ff6fa5","#4db2ff","#ffd94d","#57cc6a","#c39bff","#ff9a3d"][i];c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+16,y+4+Math.sin(t*6+i)*3,x+30,y+8);c.quadraticCurveTo(x+16,y+13,x,y+16);c.closePath();c.fill()}
- const run=(t*90)%560-60, ph=t*11;
+ const run=80+((t*90)%380), ph=t*11;
  const hair=save?save.hair:"#5b3a1e",uni=save?save.uni:"#1c7ed6";
  drawKid(c,run,262,1.05,{hair,uni,run:ph,face:"joy"});
  drawBall(c,run+52+Math.sin(ph)*8,252-Math.abs(Math.sin(ph*1.4))*16,17,ph);
@@ -398,10 +497,10 @@ function swatches(el,colors,sel,cb){el.innerHTML="";colors.forEach(col=>{const d
 function renderCreate(){swatches($("hair-sw"),HAIRS,selHair,c=>{selHair=c;renderCreate()});
  swatches($("uni-sw"),UNIS,selUni,c=>{selUni=c;renderCreate()});
  const pc=$("pos-chips");pc.innerHTML="";POS.forEach(([v,l])=>{const b=document.createElement("button");b.className="chip"+(v===selPos?" sel":"");b.textContent=l;b.onclick=()=>{se("tap");selPos=v;renderCreate()};pc.appendChild(b)});
- const c=$("create-canvas").getContext("2d");c.clearRect(0,0,300,300);
- c.fillStyle="#bdeeb0";c.beginPath();c.ellipse(150,262,120,26,0,0,7);c.fill();
- drawKid(c,140,258,1.25,{hair:selHair,uni:selUni,run:0,face:"joy"});
- drawBall(c,205,240,22,.6);}
+ const c=$("create-canvas").getContext("2d");c.clearRect(0,0,240,240);
+ c.fillStyle="#bdeeb0";c.beginPath();c.ellipse(120,222,95,20,0,0,7);c.fill();
+ drawKid(c,108,224,1.22,{hair:selHair,uni:selUni,run:0,face:"joy"});
+ drawBall(c,168,206,19,.6);}
 $("btn-start").onclick=()=>{se("tap");audio();bgmStart();
  if(save&&save.name&&save.stats){show("home");renderHome()}
  else{renderCreate();show("create")}};
@@ -415,59 +514,119 @@ function renderHome(){if(!save)return;
  $("stats").innerHTML=Object.keys(STAT_NM).map(k=>`<div class="stat"><span class="nm">${STAT_NM[k]}</span><span class="bar"><span class="fill" style="display:block;width:${Math.min(100,save.stats[k])}%"></span></span><span class="val">${save.stats[k]}</span></div>`).join("");
  const curChap=save.cleared>=FLAT_OPPS.length?3:FLAT_OPPS[save.cleared].chapter;
  $("stage-map").innerHTML=CHAPTERS.map((c,i)=>`<div class="stage-node ${i<curChap||save.cleared>=FLAT_OPPS.length?"done":i===curChap?"now":""}"><div class="dot">${save.cleared>=FLAT_OPPS.length||i<curChap?"✓":c.icon}</div>${c.name}</div>`).join("");
+ // next goal + recommended action
+ const totalPrac=Object.values(save.prac).reduce((a,b)=>a+b,0);
+ const weakest=Object.keys(STAT_NM).sort((a,b)=>save.stats[a]-save.stats[b])[0];
+ const weakPrac=PRACTICES.find(pp=>pp.stat===weakest)||PRACTICES[0];
+ let reco,ngHtml;
+ if(save.cleared>=FLAT_OPPS.length){reco="match-menu";ngHtml=`<span class="ng-ic">🏆</span><span><b>つぎの ${R("目標","もくひょう")}：${R("世界一","せかいいち")}の つぎは、すきな ${R("相手","あいて")}と ${R("試合","しあい")}しよう！</b><small>▶ タップで ${R("試合","しあい")}へ</small></span>`}
+ else{const nx=FLAT_OPPS[save.cleared];const need=18+nx.diff*3.2;
+  if(totalPrac<2||save.stats[weakest]<need-14){reco="practice";
+   ngHtml=`<span class="ng-ic">🎯</span><span><b>つぎの ${R("目標","もくひょう")}：${nx.icon} ${nx.name}に ${R("勝","か")}とう！</b><small>まずは「${weakPrac.name}」で ${STAT_NM[weakest]}を あげよう ▶ タップで ${R("練習","れんしゅう")}へ</small></span>`}
+  else{reco="story";
+   ngHtml=`<span class="ng-ic">⚽</span><span><b>つぎの ${R("目標","もくひょう")}：${nx.icon} ${nx.name}に ${R("勝","か")}とう！</b><small>じゅんびは ばっちり。${R("試合","しあい")}に チャレンジ！ ▶ タップで ストーリーへ</small></span>`}}
+ const ng=$("next-goal");ng.innerHTML=ngHtml;
+ ng.onclick=()=>{se("tap");if(reco==="practice"){renderPracticeList();show("practice")}else{renderOpps(reco==="story");show("match-menu")}};
+ document.querySelectorAll(".menu-btn").forEach(b=>b.classList.toggle("reco",b.dataset.go===reco));
  $("coach-line").innerHTML=save.cleared>=FLAT_OPPS.length?`すごい！${R("世界一","せかいいち")}に なったね！これからも サッカーを ${R("楽","たの")}しもう！`:COACH_LINES[save.wins%COACH_LINES.length];
  syncSoundBtns();
  if(homeAnim)cancelAnimationFrame(homeAnim);
  const loop=now=>{if(curScreen!=="home")return;homeAnim=requestAnimationFrame(loop);
-  const c=$("home-canvas").getContext("2d");c.clearRect(0,0,260,260);
-  c.fillStyle="#bdeeb0";c.beginPath();c.ellipse(130,232,105,22,0,0,7);c.fill();
-  const t=now/1000;drawKid(c,118,228,1.12,{hair:save.hair,uni:save.uni,run:t*7,face:"joy"});
-  drawBall(c,178+Math.sin(t*7)*7,214-Math.abs(Math.sin(t*9))*13,18,t*7)};
+  const c=$("home-canvas").getContext("2d");c.clearRect(0,0,200,200);
+  c.fillStyle="#bdeeb0";c.beginPath();c.ellipse(100,182,82,17,0,0,7);c.fill();
+  const t=now/1000;drawKid(c,86,184,1.02,{hair:save.hair,uni:save.uni,run:t*7,face:"joy"});
+  drawBall(c,140+Math.sin(t*7)*6,168-Math.abs(Math.sin(t*9))*11,15,t*7)};
  homeAnim=requestAnimationFrame(loop);
 }
 /* ---------- practice ---------- */
 function renderPracticeList(){const el=$("practice-list");el.innerHTML="";
+ const hint=document.createElement("div");hint.className="point-bar";hint.style.marginBottom="8px";
+ hint.innerHTML=`<span class="tag">あそびかた</span><span>ボタンを おすと すぐ ${R("練習","れんしゅう")}スタート！「📖 せつめい」で ${R("足","あし")}の どこで けるか 見られるよ。</span>`;
+ el.appendChild(hint);
+ const grid=document.createElement("div");grid.className="prac-grid";el.appendChild(grid);
  PRACTICES.forEach(p=>{const lv=Math.min(3,Math.floor((save.prac[p.id]||0)/2)+1);
-  const b=document.createElement("button");b.className="card prac";
-  b.innerHTML=`<span class="ic" style="background:${p.bg}">${p.ic}</span><span><b>${p.name}</b><small>${STAT_NM[p.stat]}が あがる · ${p.purpose.replace(/<[^>]+>/g,"").slice(0,34)}…</small></span><span class="lv">Lv.${lv}</span>`;
-  b.onclick=()=>{se("tap");openPractice(p)};el.appendChild(b)});
- const h=document.createElement("div");h.innerHTML=`<h3 style="margin:12px 4px 8px">🧢 コーチの おしえ（${R("小","ちい")}さいうちは ${R("気","き")}をつけよう）</h3>`;el.appendChild(h);
- CAUTIONS.forEach(cn=>{const d=document.createElement("div");d.className="card rule caution";
-  d.innerHTML=`<b>⚠️ ${cn.name}</b><p>${cn.body}</p>`;el.appendChild(d)});
+  const d=document.createElement("div");d.className="card prac";
+  d.innerHTML=`<span class="ic" style="background:${p.bg}">${p.ic}</span><b>${p.name}</b><small>${STAT_NM[p.stat]}が あがる</small>
+   <span class="row"><button class="guide-btn">📖 せつめい</button><span class="lv">Lv.${lv}</span></span>`;
+  d.onclick=()=>{se("tap");openPractice(p,true)};
+  d.querySelector(".guide-btn").onclick=e=>{e.stopPropagation();se("tap");openGuide(p)};
+  grid.appendChild(d)});
+ const cb=document.createElement("button");cb.className="card prac";cb.style.cssText="width:100%;margin-top:8px;min-height:0;flex-direction:row;align-items:center";
+ cb.innerHTML=`<span class="ic" style="background:#fff3d6">🧢</span><span><b>コーチの おしえ</b><small>${R("小","ちい")}さいうちは ${R("気","き")}をつけよう（${R("大人","おとな")}用ボール・ヘディングなど）</small></span><span class="lv">📖</span>`;
+ cb.onclick=()=>{se("tap");openCautions()};el.appendChild(cb);
 }
-let curPrac=null,pracRound=0,pracScore=0,gaugeAnim=null,gaugePos=0,gaugeDir=1,demoAnim=null;
-function openPractice(p){curPrac=p;pracRound=0;pracScore=0;
- $("pd-title").innerHTML=p.name;
- $("pd-body").innerHTML=`<h3>${p.ic} ${p.name}</h3>
+function openGuide(p){
+ $("gd-title").innerHTML=p.name;
+ $("gd-body").innerHTML=`<h3>${p.ic} ${p.name}</h3>
   <span class="tag">${STAT_NM[p.stat]} UP</span><span class="tag">${R("目的","もくてき")}を ${R("知","し")}ろう</span>
   <p><b>なんのため？</b> ${p.purpose}</p>
+  <canvas id="foot-canvas" width="480" height="300"></canvas>
+  <p style="text-align:center;font-size:12.5px;color:#4a7a56">▲ あかい ところが、ボールに あてる「${R("足","あし")}の ここ」だよ</p>
   <p><b>やりかた</b><br>${p.steps.map((s,i)=>`${i+1}. ${s}`).join("<br>")}</p>
   <p><b>コツ</b> ${p.points}</p>
-  <canvas id="demo-canvas" width="480" height="220"></canvas>
-  <p style="text-align:center;font-size:12.5px;color:#4a7a56">▲ ${R("動","うご")}きを よく ${R("見","み")}てね。スタートしたら ゲージの まん中（みどり）で タップ！</p>`;
+  <canvas id="guide-canvas" width="480" height="300"></canvas>
+  <p style="text-align:center;font-size:12.5px;color:#4a7a56">▲ ${R("動","うご")}きを よく ${R("見","み")}てね</p>`;
+ const fc=$("foot-canvas");drawFootDiagram(fc.getContext("2d"),480,300,p.foot,p.footLabel);
+ $("gd-start").style.display="";$("gd-start").onclick=()=>{se("tap");openPractice(p,true)};
+ show("guide");startDemo(p.demo,"guide-canvas","guide");
+}
+function openCautions(){
+ $("gd-title").innerHTML="🧢 コーチの おしえ";
+ $("gd-body").innerHTML=`<h3>⚠️ ${R("小","ちい")}さいうちは ${R("気","き")}をつけよう</h3>`+
+  CAUTIONS.map(cn=>`<p><b>⚠️ ${cn.name}</b><br>${cn.body}</p>`).join("");
+ $("gd-start").style.display="none";
+ show("guide");
+}
+let curPrac=null,pracRound=0,pracScore=0,gaugeAnim=null,gaugePos=0,gaugeDir=1,demoAnim=null;
+function openPractice(p,auto){curPrac=p;pracRound=0;pracScore=0;
+ $("pd-title").innerHTML=p.name;
+ $("pd-point").innerHTML=`<span class="tag">ポイント</span><span>${p.ic} ${p.footLabel.replace("ここ！\n","")}で ミート！ ${R("足","あし")}を ふりこみたいに ふって、みどりの わっかで タップ！</span>`;
  $("pd-msg").textContent="";$("pd-gauge-wrap").style.display="none";
  const btn=$("pd-action");btn.disabled=false;btn.textContent="▶ れんしゅう スタート";
  btn.onclick=startPracRound;
- show("prac-detail");startDemo(p.demo);
+ show("prac-detail");startDemo(p.demo,"demo-canvas","prac-detail");
+ if(auto)startPracRound();
 }
-function startDemo(kind){if(demoAnim)cancelAnimationFrame(demoAnim);
- const loop=now=>{if(curScreen!=="prac-detail")return;demoAnim=requestAnimationFrame(loop);
-  const cv=$("demo-canvas");if(!cv)return;const c=cv.getContext("2d"),W=480,H=220,t=now/1000;
-  drawPitch(c,W,H,110);
+function startDemo(kind,canvasId,screenName){if(demoAnim)cancelAnimationFrame(demoAnim);
+ const loop=now=>{if(curScreen!==screenName)return;demoAnim=requestAnimationFrame(loop);
+  const cv=$(canvasId);if(!cv)return;const c=cv.getContext("2d"),W=cv.width,H=cv.height,t=now/1000;
+  drawPitch(c,W,H,H*0.42);
+  const ground=H-46, big=H>400, sc=big?1.55:1.05;
   // cones
-  for(let i=0;i<4;i++){const x=110+i*85;c.fillStyle="#ff7b2e";c.beginPath();c.moveTo(x,196);c.lineTo(x+13,164);c.lineTo(x+26,196);c.closePath();c.fill();c.fillStyle="#fff";c.fillRect(x+6,178,14,6)}
-  const ph=t*8;let kx=150+((t*55)%220),ky=205,bx=kx+42,by=192;
-  if(kind==="dribble"){bx=kx+34+Math.sin(ph)*16;by=196}
-  if(kind==="sole"){bx=kx+30+Math.sin(t*3.2)*24;by=198}
-  if(kind==="pass"||kind==="trap"){kx=140;bx=170+((t*130)%240);by=196;
-    drawKid(c,430,205,.85,{hair:"#222",uni:"#ff4757",run:0,num:"7"})}
-  if(kind==="shoot"){kx=150;const k=(t%1.6)/1.6;bx=190+k*230;by=196-Math.sin(k*Math.PI)*70;
-    c.strokeStyle="#fff";c.lineWidth=5;c.strokeRect(428,110,44,88);c.strokeStyle="rgba(255,255,255,.5)";c.lineWidth=1;
-    for(let i=0;i<5;i++){c.beginPath();c.moveTo(428+i*11,110);c.lineTo(428+i*11,198);c.stroke()}}
-  if(kind==="juggle"){kx=240;bx=282;by=150-Math.abs(Math.sin(t*4.4))*55}
-  if(kind==="run"){kx=90+Math.abs(((t*130)%520)-260);bx=-60}
-  drawKid(c,kx,ky,.95,{hair:save?save.hair:"#5b3a1e",uni:save?save.uni:"#1c7ed6",run:kind==="juggle"?0:ph,kick:kind==="shoot"?Math.max(0,Math.sin(t*3.9))*.9:0,face:"joy"});
-  if(bx>0)drawBall(c,bx,by,16,t*6);
+  for(let i=0;i<4;i++){const x=W*0.16+i*W*0.2;c.fillStyle="#ff7b2e";c.beginPath();c.moveTo(x,ground+8);c.lineTo(x+15,ground-34);c.lineTo(x+30,ground+8);c.closePath();c.fill();c.fillStyle="#fff";c.fillRect(x+7,ground-16,16,7)}
+  const hair=save?save.hair:"#5b3a1e",uni=save?save.uni:"#1c7ed6";
+  const active=(screenName==="prac-detail"&&pracRound>0&&pracRound<=3&&$("pd-gauge-wrap").style.display!=="none");
+  // pendulum swing: synced to gauge when playing (center = meet), else free swing
+  const swing=active?(gaugePos-0.5)*2:Math.sin(t*2.6);
+  const kx=W*0.40, meetX=kx+118*sc*0.72, meetY=ground-16;
+  // dashed pendulum arc + meet ring
+  c.save();c.strokeStyle="rgba(255,255,255,.9)";c.lineWidth=4;c.setLineDash([10,9]);
+  c.beginPath();c.arc(kx+8*sc,ground-84*sc,86*sc,Math.PI*0.18,Math.PI*0.82);c.stroke();c.setLineDash([]);
+  const pulse=1+Math.sin(t*6)*0.08;
+  c.strokeStyle="#1c9e4b";c.lineWidth=6;c.beginPath();c.arc(meetX,meetY,30*pulse,0,7);c.stroke();
+  c.strokeStyle="rgba(255,255,255,.85)";c.lineWidth=3;c.beginPath();c.arc(meetX,meetY,38*pulse,0,7);c.stroke();
+  c.fillStyle="#14602e";c.font="900 19px sans-serif";c.textAlign="center";
+  c.fillText("ここで ミート！",meetX,meetY-52);
+  c.fillText("あしを ふりこみたいに",kx,ground-196*sc-14);
+  c.restore();
+  let bx=meetX,by=meetY,runPh=0,still=false;
+  if(kind==="dribble"){bx=meetX+Math.sin(t*2.6)*20;by=ground-15;runPh=t*8}
+  if(kind==="sole"){bx=meetX-26+Math.sin(t*2.2)*30;by=ground-15}
+  if(kind==="pass"||kind==="trap"){
+    drawKid(c,W*0.82,ground,sc*0.92,{hair:"#222",uni:"#ff4757",run:0,still:true,num:"7"});
+    if(kind==="pass"){const k=(t%1.8)/1.8;bx=meetX+k*(W*0.82-meetX-40);by=ground-15}
+    else{const k=(t%1.8)/1.8;bx=W*0.82-40-k*(W*0.82-meetX-40);by=ground-15-Math.sin(k*Math.PI)*26}
+  }
+  if(kind==="shoot"){const k=(t%1.8)/1.8;bx=meetX+k*(W-70-meetX);by=meetY-Math.sin(k*Math.PI)*90;
+    c.strokeStyle="#fff";c.lineWidth=6;c.strokeRect(W-64,ground-150,52,150);
+    c.strokeStyle="rgba(255,255,255,.55)";c.lineWidth=1.5;
+    for(let i=0;i<5;i++){c.beginPath();c.moveTo(W-64+i*13,ground-150);c.lineTo(W-64+i*13,ground);c.stroke();
+     c.beginPath();c.moveTo(W-64,ground-150+i*30);c.lineTo(W-12,ground-150+i*30);c.stroke()}}
+  if(kind==="juggle"){bx=meetX;by=ground-120-Math.abs(Math.sin(t*3.4))*90;still=true}
+  if(kind==="run"){const k=Math.abs(((t*0.55)%2)-1);bx=-80;runPh=t*11;
+    drawKid(c,W*0.14+k*W*0.68,ground,sc,{hair,uni,run:runPh,face:"joy"});return}
+  drawKid(c,kx,ground,sc,{hair,uni,run:runPh,still:still||kind!=="dribble",swing:kind==="juggle"?Math.sin(t*3.4)*0.5:swing,face:"joy"});
+  drawBall(c,bx,by,19,t*5);
  };
  demoAnim=requestAnimationFrame(loop);
 }
