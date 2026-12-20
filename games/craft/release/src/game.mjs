@@ -631,11 +631,21 @@ function startGame({scene,draw,project,portrait}) {
         })),button('水車を まわす',check))
       }else if(trial.type==='studySum'){
         const number=trial.preset+value.reduce((sum,i)=>sum+trial.tokens[i],0)
+        const difference=trial.target-number
+        const feedback=text(difference>0?'あと '+difference+'こ。石の 山を おして たそう。':
+          difference<0?(-difference)+'こ おおいよ。えらんだ 山を もう一度 おすと もどせるよ。':
+          'ぴったり！「水車を まわす」を おそう。')
+        feedback.className='flag-feedback'+(difference<0?' flag-retry':'')
+        feedback.setAttribute('role','status')
         const stones=group(Array.from({length:trial.target},(_,i)=>ornament(i<number?'🪨':'○')),'study-stones')
-        widgets.push(text('水車の 石　'+number+' / '+trial.target+(number>trial.target?'　おおすぎるよ':'')),stones,
-          group(trial.tokens.map((number,i)=>{
-            const tile=button(number+'こ',()=>{value=value.includes(i)?value.filter(n=>n!==i):[...value,i];render()})
-            tile.prepend(ornament('●'.repeat(number)));return markChoice(tile,value.includes(i))
+        widgets.push(text('水車の 石　'+number+' / '+trial.target),stones,feedback,
+          group(trial.tokens.map((amount,i)=>{
+            const added=value.includes(i)
+            const tile=button(amount+'こ'+(added?' · のせた':''),()=>{
+              value=added?value.filter(n=>n!==i):[...value,i]
+              render()
+            })
+            tile.prepend(ornament('●'.repeat(amount)));return markChoice(tile,added)
           })),button('水車を まわす',check))
       }else{
         const cards=value.map((token,i)=>{
