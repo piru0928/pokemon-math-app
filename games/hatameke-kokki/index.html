@@ -1147,7 +1147,8 @@ function newQuiz(){
    let p=pairs[Math.floor(Math.random()*pairs.length)];
    quizAns=byId(p[Math.floor(Math.random()*2)]);
    pool=[byId(p[0]),byId(p[1])];
-   let extra=C[Math.floor(Math.random()*C.length)];if(!pool.includes(extra))pool.push(extra);
+   const extras=C.filter(c=>!p.includes(c[0]));
+   pool.push(extras[Math.floor(Math.random()*extras.length)]);
    $("#quizTitle").innerHTML=rubyfy("にている旗！どこの国？");
  }else{
    quizAns=collected.length>=3&&Math.random()<0.7?collected[Math.floor(Math.random()*collected.length)]:C[Math.floor(Math.random()*C.length)];
