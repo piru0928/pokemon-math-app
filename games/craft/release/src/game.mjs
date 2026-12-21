@@ -313,11 +313,16 @@ function startGame({scene,draw,project,portrait}) {
     }
     if(next==='materials'){
       let round=0
+      const retryTrials=new Map()
       const spots=[[-5,4],[1,-3],[6,-9]]
       for(const [id,[x,z]] of spots.entries())marker('そざいの なぞ '+(id+1),x,z,()=>{
         const subject=(id+round)%5
-        playStudy(subject,(round+1)%3,()=>{
+        const step=(round+1)%3
+        const trial=retryTrials.get(id)??studyTrial(subject,step,state.study[subject])
+        retryTrials.set(id,trial)
+        playStudy(subject,step,()=>{
           round++
+          retryTrials.clear()
           close()
           const material=(id*2+round)%materials.length, count=32+Math.floor(Math.random()*21)
           const x=heroAt().x,z=heroAt().z
@@ -330,7 +335,7 @@ function startGame({scene,draw,project,portrait}) {
           }}
           markers.push(bonus)
           return materials[material]+' ×'+count+' が でたよ！ 近くで「ひろう」を おそう。'
-        })
+        },trial)
       },'看板')
       return
     }
@@ -504,8 +509,7 @@ function startGame({scene,draw,project,portrait}) {
     const next=i=>playStudy(subject,steps[i],()=>{if(i+1===steps.length)complete();else next(i+1)})
     next(0)
   }
-  function playStudy(subject,step,complete){
-    const trial=studyTrial(subject,step,state.study[subject])
+  function playStudy(subject,step,complete,trial=studyTrial(subject,step,state.study[subject])){
     const initial=()=>trial.layout?.slice()??(trial.type==='studyDivide'?trial.tokens.map(()=>0):[])
     let value=initial(),selected=-1,trace=null,running=false,finished=false,hint=false,answerFeedback=''
     const track=document.createElement('section')
