@@ -587,11 +587,23 @@ function startGame({scene,draw,project,portrait}) {
           tile.prepend(ornament(trace?.path.at(-1)===i?'🚋':parts[0]))
           tile.className='study-tile'+(visited?' painted':'')
           if(trial.type==='studyCode'){tile.disabled=true;tile.classList.add('code-tile')}
-          else markChoice(tile,visited)
+          else{
+            markChoice(tile,visited)
+            if(visited){
+              const order=ornament(String(value.indexOf(i)+1))
+              order.className='route-order';tile.append(order)
+              tile.setAttribute('aria-label',(parts.slice(1).join(' ')||name)+'、'+order.textContent+'ばんめ')
+            }
+          }
           return tile
         }),'study-map')
         widgets.push(board)
-        if(trial.type==='studyRoute')widgets.push(button('道を たしかめる',check))
+        if(trial.type==='studyRoute'){
+          const guide=text(value.length?'えらんだ 順に 番号が つくよ。':'手紙を よんで、出発する マスを おそう。')
+          guide.className='route-guide'
+          widgets.push(guide,button('1マス もどす',()=>{value.pop();render()},{disabled:!value.length}),
+            button('道を たしかめる',check))
+        }
         else widgets.push(value.length?group(value.map((command,index)=>{
           const active=trace?.index===index
           const label=active?(running?'うごいている':trace.stuck?'ここで とまった':'ここまで'):''
