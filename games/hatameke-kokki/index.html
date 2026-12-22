@@ -1282,6 +1282,10 @@ function renderCountryQuiz(){
    if(attempt.selected!==null)return;
    attempt.selected=value;
    if(value===q.answer){attempt.score++;chime()}else beep(220,.16);
+   if(attempt.index===attempt.questions.length-1){
+    countryRecords[attempt.id]=Math.max(countryBest(attempt.id)??0,attempt.score);
+    persist();updateCountryStars();
+   }
    renderCountryQuiz();
   };
   choices.append(b);
@@ -1293,7 +1297,6 @@ function renderCountryQuiz(){
   if(attempt.selected===null)return;
   if(attempt.index===4){
    attempt.finished=true;
-   countryRecords[cur[0]]=Math.max(best??0,attempt.score);persist();updateCountryStars();
   }else{attempt.index++;attempt.selected=null;}
   renderCountryQuiz();
   $("#panel-country-quiz").scrollTop=0;
