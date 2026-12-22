@@ -332,7 +332,8 @@ header{gap:5px}header a{font-size:13px;padding:5px 8px}h1{font-size:clamp(13px,4
 #countryQuizChoices button:disabled{opacity:1}
 #countryQuizFeedback{font-weight:800}
 #countryQuizNext{align-self:stretch;min-height:44px}
-#countryQuizNext[hidden]{display:none}
+#countryQuizNext[hidden],#countryQuizReview[hidden]{display:none}
+#countryQuizReview{min-height:44px;background:#e6f3ff;color:#174d72;box-shadow:none}
 </style>
 </head><body>
 <header><a href="../../">← トップ</a><h1><b>はためけ！</b>世界の<i>こっき</i></h1><button id="sndBtn" aria-label="おと">🔊</button><span id="prog">0/193</span></header><div id="sndPop"><div class="row"><span>🎵 おと</span><button id="sndToggle">ON</button></div><div class="row"><span>🔈</span><input id="sndVol" type="range" min="0" max="100" value="70"><span>🔊</span></div></div><style>.ver-notes{font-size:11px;opacity:.85;text-align:center;margin:6px auto;max-width:92%}.ver-notes summary{cursor:pointer;font-weight:700}.ver-notes p{margin:4px 0;line-height:1.5}</style><details class="ver-notes"><summary>β1.13 · 12/20 更新</summary><p>ふりがなを漢字のところだけに付け直しました。「から」のようなひらがなにふりがなが付いていたり、「日の丸」の「の」まで読みがかかっていたりしたところを直しています。</p></details>
@@ -359,6 +360,7 @@ header{gap:5px}header a{font-size:13px;padding:5px 8px}h1{font-size:clamp(13px,4
  <div class="card cpanel" id="panel-country-quiz">
   <div id="countryQuizProgress"></div><h3 id="countryQuizQuestion"></h3>
   <div id="countryQuizChoices"></div><p id="countryQuizFeedback" role="status"></p>
+  <button type="button" class="btn" id="countryQuizReview" hidden></button>
   <button class="btn" id="countryQuizNext">はじめる</button>
  </div>
 </section>
@@ -1254,7 +1256,8 @@ function renderCountryQuiz(){
  if(!cur)return;
  const progress=$("#countryQuizProgress"),prompt=$("#countryQuizQuestion"),choices=$("#countryQuizChoices"),
   feedback=$("#countryQuizFeedback"),next=$("#countryQuizNext"),attempt=countryAttempt,best=countryBest(cur[0]);
- choices.replaceChildren();feedback.textContent="";next.hidden=false;next.disabled=false;
+ const review=$("#countryQuizReview");
+ choices.replaceChildren();feedback.textContent="";review.hidden=true;next.hidden=false;next.disabled=false;
  if(!attempt){
   progress.textContent=best===null?"ぜんぶで 5もん":"さいこう "+best+" / 5";
   prompt.innerHTML=rubyfy(cur[1])+"の クイズ";
@@ -1291,6 +1294,11 @@ function renderCountryQuiz(){
   choices.append(b);
  });
  if(answered)feedback.innerHTML=attempt.selected===q.answer?"⭕ せいかい！":"こたえは「"+rubyfy(q.answer)+"」だよ。";
+ if(answered&&attempt.selected!==q.answer){
+  const source={"旗の意味":"meaning","国カード":"card","くらし":"life","れきし":"history"}[q.topic];
+  review.textContent="「"+q.topic+"」を よみかえす";
+  review.hidden=false;review.onclick=()=>showPanel(source);
+ }
  next.disabled=!answered;
  next.textContent=attempt.index===4?"けっかを みる":"つぎの もんだい";
  next.onclick=()=>{
