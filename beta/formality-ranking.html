@@ -666,6 +666,21 @@
     loadOnlineRank();
     nextQ();
   </script>
+<style>
+  body { padding-bottom: 60px !important; }
+  #main-card, #ranking-box { margin-top: 0; }
+  #ranking-box { font-size: 14px; }
+  #rank-list { max-height: calc(100dvh - 210px); overflow-y: auto; }
+  body[data-tab="quiz"] #ranking-box, body[data-tab="rank"] #main-card { display: none !important; }
+  #pagetabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 100; display: flex; background: #fff; border-top: 2px solid #ffd59a; padding-bottom: env(safe-area-inset-bottom); }
+  #pagetabs button { flex: 1; height: 54px; border: 0; background: none; color: #777; font: bold 15px sans-serif; }
+  body[data-tab="quiz"] #pagetabs [data-t="quiz"], body[data-tab="rank"] #pagetabs [data-t="rank"] { background: #ffb74d; color: #fff; }
+</style>
+<nav id="pagetabs"><button data-t="quiz">✏️ クイズ</button><button data-t="rank">🌍 ランキング</button></nav>
+<script>
+  document.body.dataset.tab = "quiz";
+  document.querySelectorAll("#pagetabs button").forEach(b => b.onclick = () => { document.body.dataset.tab = b.dataset.t; scrollTo(0, 0); });
+</script>
 <script src="beta.js"></script>
 </body>
 </html>

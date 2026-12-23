@@ -37,7 +37,7 @@ for name in MATH + ['zukan']:
 s = up(index)
 s = re.sub(r'href="(?:\./)?((?:games|simulator|hiragana-check|katakana-check|kanji-check)/[^"]*)"', r'href="../\1"', s)
 s = s.replace('<span>わりざん</span></a></li>', '<span>わりざん</span></a></li>\n        <li><a href="zukan.html" class="menu-item"><span>📖 ずかん</span></a></li>')
-s = re.sub(r'(<div id="version-info">)[^<]*', r'\1Ver 3.3.0 β | 2026-12-24', s)
+s = re.sub(r'(<div id="version-info">)[^<]*', r'\1Ver 3.4.0 β | 2026-12-24', s)
 s = s.replace('</head>', '''<style>
   body { padding: 8px 10px 0; }
   h1#main-title { font-size: 20px; margin: 2px 0 8px; }
@@ -147,6 +147,37 @@ patch('capital-quiz.html', """<style>
     choices.style.display = "grid";
   };
   window.onload = newQuestion;
+</script>""")
+
+patch('katamino.html', """<style>
+  html { height: auto !important; }
+  body { padding-top: 0 !important; padding-bottom: 0 !important; min-height: 0 !important; }
+  .ver, .footer { display: none !important; }
+  #title-row { height: 36px; margin-bottom: 4px; }
+  .pk-sprite { width: 36px; height: 36px; }
+  #gc { padding: 6px 12px 8px; }
+</style>""")
+
+patch('step.html', """<style>
+  body { height: calc(100dvh - 52px) !important; box-sizing: border-box; }
+  .pokemon-item { max-height: 62px; }
+  #clue { max-height: 110px; }
+</style>""")
+
+patch('formality-ranking.html', """<style>
+  body { padding-bottom: 60px !important; }
+  #main-card, #ranking-box { margin-top: 0; }
+  #ranking-box { font-size: 14px; }
+  #rank-list { max-height: calc(100dvh - 210px); overflow-y: auto; }
+  body[data-tab="quiz"] #ranking-box, body[data-tab="rank"] #main-card { display: none !important; }
+  #pagetabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 100; display: flex; background: #fff; border-top: 2px solid #ffd59a; padding-bottom: env(safe-area-inset-bottom); }
+  #pagetabs button { flex: 1; height: 54px; border: 0; background: none; color: #777; font: bold 15px sans-serif; }
+  body[data-tab="quiz"] #pagetabs [data-t="quiz"], body[data-tab="rank"] #pagetabs [data-t="rank"] { background: #ffb74d; color: #fff; }
+</style>
+<nav id="pagetabs"><button data-t="quiz">✏️ クイズ</button><button data-t="rank">🌍 ランキング</button></nav>
+<script>
+  document.body.dataset.tab = "quiz";
+  document.querySelectorAll("#pagetabs button").forEach(b => b.onclick = () => { document.body.dataset.tab = b.dataset.t; scrollTo(0, 0); });
 </script>""")
 
 for f in BETA.glob('*.html'):
