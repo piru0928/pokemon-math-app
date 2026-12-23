@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ポケモンずかん</title>
+  <link rel="icon" href="favicon.png" type="image/png">
+  <style>
+    body { font-family: Arial, sans-serif; background: #fff8e1; text-align: center; margin: 0; padding: 14px; }
+    h1 { color: #ef6c00; font-size: 24px; }
+    #grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 8px; }
+    .cell { background: #fff; border: 2px solid #ffcc80; border-radius: 10px; min-height: 82px; font-size: 11px; padding: 0; color: #555; }
+    .cell img { width: 64px; height: 64px; display: block; margin: auto; }
+    .empty { opacity: .45; }
+    #detail { position: sticky; top: 0; background: #fff8e1; padding: 8px; font-size: 18px; font-weight: bold; min-height: 24px; }
+    small { display: block; margin-top: 16px; color: #888; }
+  </style>
+</head>
+<body>
+  <h1>📖 ポケモンずかん</h1>
+  <p id="total"></p>
+  <div id="detail">こたえの数と おなじ番号のポケモンが つかまるよ</div>
+  <div id="grid"></div>
+  <p><a href="index.html">← トップページへ</a></p>
+  <small>個人制作のファンコンテンツです。画像とデータは PokeAPI を利用しています。</small>
+  <script src="zukan-data.js"></script>
+  <script>
+    const caught = Zukan.list();
+    const grid = document.getElementById("grid");
+    document.getElementById("total").textContent = `つかまえた数：${caught.length}ひき`;
+    const numbers = [...new Set([...Array.from({ length: 151 }, (_, i) => i + 1), ...caught])].sort((a, b) => a - b);
+    for (const n of numbers) {
+      const cell = document.createElement("button");
+      const has = caught.includes(n);
+      cell.className = "cell" + (has ? "" : " empty");
+      cell.innerHTML = has ? `<img loading="lazy" src="${spriteUrl(n)}" alt="">No.${n}` : `？<br>No.${n}`;
+      cell.onclick = async () => {
+        const d = document.getElementById("detail");
+        d.textContent = has ? `No.${n} ${await pokemonName(n)}` : `No.${n}：こたえが ${n} の問題で つかまるよ`;
+      };
+      grid.appendChild(cell);
+    }
+  </script>
+</body>
+</html>

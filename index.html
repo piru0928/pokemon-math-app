@@ -254,7 +254,7 @@
   </style>
 </head>
 <body>
-  <div id="version-info">Ver 2.5.1 | Updated: 2026-12-20</div>
+  <div id="version-info">Ver 3.0.0 | Updated: 2026-12-24</div>
   <h1 id="main-title">ポケモンおべんきょう</h1>
 
   <div class="container">
@@ -265,6 +265,7 @@
         <li><a href="subtraction.html" class="menu-item"><span>ひきざん</span></a></li>
         <li><a href="multiplication.html" class="menu-item"><span>かけざん</span></a></li>
         <li><a href="division.html" class="menu-item"><span>わりざん</span></a></li>
+        <li><a href="zukan.html" class="menu-item"><span id="zukan-count">📖 ずかん</span></a></li>
       </ul>
     </div>
     <div class="category">
@@ -1998,5 +1999,16 @@
       document.getElementById('msg-tetris').classList.add('show');
     }
   </script>
+<script src="zukan-data.js"></script>
+<script>
+  // さんすうの進みぐあい
+  (() => {
+    document.getElementById("zukan-count").textContent = `📖 ずかん ${Zukan.list().length}ひき`;
+    for (const op of ["addition", "subtraction", "multiplication", "division"]) {
+      const label = document.querySelector(`a[href="${op}.html"] span`);
+      if (label && Store.get(`cleared-${op}-stepup`, false)) label.textContent += " 🌸";
+    }
+  })();
+</script>
 </body>
 </html>
