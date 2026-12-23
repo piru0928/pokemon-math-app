@@ -306,5 +306,38 @@
 
     window.onload = newQuestion;
   </script>
+<style>
+  body { padding: 8px 12px; }
+  #flag-display { font-size: 60px; margin: 4px; }
+  #answer-area { display: none !important; }
+  #choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 420px; margin: 10px auto; }
+  #choices button { min-height: 56px; font-size: 18px; font-weight: bold; color: #c2185b; background: #fff; border: 3px solid #f06292; border-radius: 12px; }
+  #pokemon-img { width: 90px; height: 90px; }
+</style>
+<script>
+  // 4つから えらぶ
+  const choices = document.createElement("div");
+  choices.id = "choices";
+  document.getElementById("answer-area").after(choices);
+  const baseQuestion = newQuestion, baseAnswer = processAnswer;
+  newQuestion = () => {
+    baseQuestion();
+    const right = currentQuestion.capital;
+    const others = [...new Set(quizData.map(q => q.capital))].filter(c => c !== right).sort(() => Math.random() - 0.5).slice(0, 3);
+    choices.replaceChildren(...[right, ...others].sort(() => Math.random() - 0.5).map(c => {
+      const b = document.createElement("button");
+      b.textContent = c;
+      b.onclick = () => {
+        choices.style.display = "none";
+        document.getElementById("user-input").value = c;
+        baseAnswer();
+      };
+      return b;
+    }));
+    choices.style.display = "grid";
+  };
+  window.onload = newQuestion;
+</script>
+<script src="beta.js"></script>
 </body>
 </html>

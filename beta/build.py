@@ -37,7 +37,7 @@ for name in MATH + ['zukan']:
 s = up(index)
 s = re.sub(r'href="(?:\./)?((?:games|simulator|hiragana-check|katakana-check|kanji-check)/[^"]*)"', r'href="../\1"', s)
 s = s.replace('<span>わりざん</span></a></li>', '<span>わりざん</span></a></li>\n        <li><a href="zukan.html" class="menu-item"><span>📖 ずかん</span></a></li>')
-s = re.sub(r'(<div id="version-info">)[^<]*', r'\1Ver 3.2.0 β | 2026-12-24', s)
+s = re.sub(r'(<div id="version-info">)[^<]*', r'\1Ver 3.3.0 β | 2026-12-24', s)
 s = s.replace('</head>', '''<style>
   body { padding: 8px 10px 0; }
   h1#main-title { font-size: 20px; margin: 2px 0 8px; }
@@ -95,5 +95,63 @@ s = s[:i] + '''<nav id="tabbar"></nav>
 })();
 </script>
 ''' + s[i:]
+s = re.sub(r'(<a\b[^>]*?href=")\.\./((?:games|simulator|hiragana-check|katakana-check|kanji-check)/[^"]*)"', r'\1play.html?p=\2"', s)
 (BETA / 'index.html').write_text(s)
+def patch(name, html):
+    f = BETA / name
+    f.write_text(f.read_text().replace('</body>', html + '\n</body>', 1))
+
+patch('maze.html', """<style>
+  html { padding-top: 0; }
+  body { padding: 4px 10px; }
+  .nav-header { justify-content: flex-end; height: 44px; margin: 0; }
+  h1 { font-size: 1rem; margin: 0; }
+  .rule-badge { margin: 0 0 4px; font-size: .72rem; }
+  .subtitle { margin: 0 0 4px; font-size: .68rem; }
+  .game-container { gap: 6px; }
+  .map-grid { width: min(100%, max(180px, calc(100dvh - 350px))); margin: 0 auto; }
+  .command-palette { padding: 4px; }
+  .program-area { min-height: 34px; max-height: 62px; overflow-y: auto; padding: 4px; }
+  .btn-main { padding: 9px; }
+  .footer { display: none; }
+</style>""")
+
+patch('capital-quiz.html', """<style>
+  body { padding: 8px 12px; }
+  #flag-display { font-size: 60px; margin: 4px; }
+  #answer-area { display: none !important; }
+  #choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 420px; margin: 10px auto; }
+  #choices button { min-height: 56px; font-size: 18px; font-weight: bold; color: #c2185b; background: #fff; border: 3px solid #f06292; border-radius: 12px; }
+  #pokemon-img { width: 90px; height: 90px; }
+</style>
+<script>
+  // 4つから えらぶ
+  const choices = document.createElement("div");
+  choices.id = "choices";
+  document.getElementById("answer-area").after(choices);
+  const baseQuestion = newQuestion, baseAnswer = processAnswer;
+  newQuestion = () => {
+    baseQuestion();
+    const right = currentQuestion.capital;
+    const others = [...new Set(quizData.map(q => q.capital))].filter(c => c !== right).sort(() => Math.random() - 0.5).slice(0, 3);
+    choices.replaceChildren(...[right, ...others].sort(() => Math.random() - 0.5).map(c => {
+      const b = document.createElement("button");
+      b.textContent = c;
+      b.onclick = () => {
+        choices.style.display = "none";
+        document.getElementById("user-input").value = c;
+        baseAnswer();
+      };
+      return b;
+    }));
+    choices.style.display = "grid";
+  };
+  window.onload = newQuestion;
+</script>""")
+
+for f in BETA.glob('*.html'):
+    s = f.read_text()
+    if f.name not in ('index.html', 'play.html') and 'src="beta.js"' not in s:
+        f.write_text(s.replace('</body>', '<script src="beta.js"></script>\n</body>', 1))
+
 print(len(pages), pages)

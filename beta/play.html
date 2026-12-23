@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>ポケモンおべんきょう</title>
+  <link rel="icon" href="../favicon.png" type="image/png">
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #fff8ee; }
+    body { display: flex; flex-direction: column; height: 100dvh; }
+    header { padding: calc(4px + env(safe-area-inset-top)) 8px 4px; }
+    header a { display: inline-flex; align-items: center; height: 36px; padding: 0 16px; background: #fff; color: #444; border: 2px solid #ffb74d; border-radius: 18px; font: bold 15px sans-serif; text-decoration: none; }
+    iframe { flex: 1; width: 100%; border: 0; min-height: 0; }
+  </style>
+</head>
+<body>
+  <header><a href="index.html">← もどる</a></header>
+  <iframe id="frame" title="ゲーム" allow="fullscreen; autoplay; camera; microphone; gyroscope; accelerometer; clipboard-write; web-share"></iframe>
+  <script>
+    const path = new URLSearchParams(location.search).get("p") || "";
+    const ok = /^(games|simulator|hiragana-check|katakana-check|kanji-check)\/[\w\-.\/]*(\?[\w=&.\-]*)?$/.test(path) && !path.includes("..");
+    const frame = document.getElementById("frame");
+    const root = new URL("../", location.href).pathname;
+    const isTop = url => url.pathname === root || url.pathname === root + "index.html";
+    frame.addEventListener("load", () => {
+      let doc;
+      try { doc = frame.contentDocument; } catch { return; }
+      if (!doc) return;
+      // ゲーム内の「トップへ」でも ベータのトップに戻る
+      if (isTop(new URL(frame.contentWindow.location.href))) return location.replace("index.html");
+      document.title = doc.title;
+      doc.addEventListener("click", e => {
+        const a = e.target.closest && e.target.closest("a[href]");
+        if (a && isTop(new URL(a.href))) { e.preventDefault(); location.href = "index.html"; }
+      }, true);
+    });
+    if (ok) frame.src = "../" + path; else location.replace("index.html");
+  </script>
+</body>
+</html>
