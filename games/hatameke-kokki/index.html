@@ -332,7 +332,8 @@ header{gap:5px}header a{font-size:13px;padding:5px 8px}h1{font-size:clamp(13px,4
 #countryQuizChoices button:disabled{opacity:1}
 #countryQuizFeedback{font-weight:800}
 #countryQuizNext{align-self:stretch;min-height:44px}
-#countryQuizNext[hidden],#countryQuizReview[hidden]{display:none}
+#countryQuizNext[hidden],#countryQuizReview[hidden],#countryQuizReturn[hidden]{display:none}
+#countryQuizReturn{flex:none;align-self:center;min-height:44px;margin:3px 0 6px}
 #countryQuizReview{min-height:44px;background:#e6f3ff;color:#174d72;box-shadow:none}
 </style>
 </head><body>
@@ -347,6 +348,7 @@ header{gap:5px}header a{font-size:13px;padding:5px 8px}h1{font-size:clamp(13px,4
  <div id="flagWrap"><canvas id="flag" width="360" height="240"></canvas></div>
  <div style="text-align:center"><div id="cname"></div><div id="countryStars"></div><small class="note">旗をタップすると強くはためくよ</small></div>
  <div class="ctabs"><button data-p="meaning" class="on">旗の意味</button><button data-p="card">国カード</button><button data-p="life">くらし</button><button data-p="history">れきし</button><button data-p="country-quiz">国別クイズ</button></div>
+ <button type="button" class="btn" id="countryQuizReturn" hidden>クイズの つづきへ</button>
  <div class="cpanel on" id="panel-meaning"><div class="chips" id="meanChips"></div>
  <div id="meaning">色や星をタップしてみよう！</div></div>
  <div class="cpanel" id="panel-card"><div class="flip" id="flip"><div class="flipInner">
@@ -801,8 +803,14 @@ function showPanel(p){document.querySelectorAll(".ctabs button").forEach(b=>b.cl
  $("#histCard").classList.toggle("on",p==="history");
  $("#panel-country-quiz").classList.toggle("on",p==="country-quiz");
  $("#scr-country").classList.toggle("hist-mode",p==="history"||p==="country-quiz");
- if(p==="country-quiz")renderCountryQuiz();
+ const back=$("#countryQuizReturn");
+ back.hidden=countryAttempt?.reviewPanel!==p;
+ if(p==="country-quiz"){
+  if(countryAttempt)countryAttempt.reviewPanel=null;
+  renderCountryQuiz();
+ }
  if(p==="history")renderHistory();}
+$("#countryQuizReturn").onclick=()=>showPanel("country-quiz");
 document.querySelectorAll(".ctabs button").forEach(b=>b.onclick=()=>{beep(560,.06);showPanel(b.dataset.p)});
 // screens
 function show(name){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on"));$("#scr-"+name).classList.add("on");
@@ -1297,7 +1305,7 @@ function renderCountryQuiz(){
  if(answered&&attempt.selected!==q.answer){
   const source={"旗の意味":"meaning","国カード":"card","くらし":"life","れきし":"history"}[q.topic];
   review.textContent="「"+q.topic+"」を よみかえす";
-  review.hidden=false;review.onclick=()=>showPanel(source);
+  review.hidden=false;review.onclick=()=>{attempt.reviewPanel=source;showPanel(source)};
  }
  next.disabled=!answered;
  next.textContent=attempt.index===4?"けっかを みる":"つぎの もんだい";
