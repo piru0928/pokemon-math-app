@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>対面スマホ将棋 - ポケモンエディション</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+        
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #f7ebd3;
+        }
+
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        /* メインコンテナ */
+        .game-container {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            max-width: 450px;
+            height: 100svh;
+            justify-content: space-between;
+            padding: 10px 8px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* 駒箱 */
+        .piece-box {
+            background-color: #d2b48c;
+            border: 2px solid #8b5a2b;
+            border-radius: 5px;
+            height: 52px;
+            display: flex;
+            align-items: center;
+            padding: 0 8px;
+            gap: 5px;
+            overflow-x: auto;
+        }
+        #gote-box { transform: rotate(180deg); }
+
+        /* インフォメーションバー */
+        .info-bar {
+            text-align: center;
+            font-weight: bold;
+            background: #8b5a2b;
+            color: white;
+            padding: 8px;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: background 0.3s;
+        }
+        .info-bar.check {
+            background: #cc0000;
+        }
+
+        /* 盤面とサイドのレイアウト */
+        .board-area {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* 【修正】教材用ポケモングラフィック配置エリア（盤面には絶対に被らない位置） */
+        .pokemon-graphic {
+            position: absolute;
+            width: 50px;  /* 必要に応じて画像のサイズを調整してください */
+            height: 50px;
+            object-fit: contain;
+            pointer-events: none;
+            z-index: 2;
+        }
+        /* 上側プレイヤー用（180度回転してゆっくり浮遊） */
+        #pokemon-gote {
+            top: -55px;
+            left: 10px;
+            transform: rotate(180deg);
+            animation: floatGote 4s ease-in-out infinite alternate;
+        }
+        /* 下側プレイヤー用（正位置でゆっくり浮遊） */
+        #pokemon-sente {
+            bottom: -55px;
+            right: 10px;
+            animation: floatSente 4s ease-in-out infinite alternate;
+        }
+
+        @keyframes floatSente {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-6px); }
+        }
+        @keyframes floatGote {
+            0% { transform: rotate(180deg) translateY(0); }
+            100% { transform: rotate(180deg) translateY(-6px); }
+        }
+
+        /* 将棋盤 */
+        .board {
+            display: grid;
+            grid-template-columns: repeat(9, 1fr);
+            grid-template-rows: repeat(9, 1fr);
+            width: 100%;
+            height: 100%;
+            background-color: #fbda9b;
+            border: 3px solid #8b5a2b;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+        }
+        .square {
+            border: 0.5px solid #8b5a2b;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .square.selected { background-color: rgba(255, 69, 0, 0.4); }
+        .square.movable::after {
+            content: '';
+            width: 12px;
+            height: 12px;
+            background-color: rgba(0, 128, 0, 0.4);
+            border-radius: 50%;
+            position: absolute;
+        }
+
+        /* 駒 */
+        .piece {
+            width: 90%;
+            height: 90%;
+            background-color: #ffebcd;
+            border: 1px solid #b8860b;
+            border-radius: 4px;
+            clip-path: polygon(50% 0%, 90% 20%, 80% 100%, 20% 100%, 10% 20%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 4.8vw;
+            color: #333;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        @media (min-width: 450px) { .piece { font-size: 21px; } }
+        
+        .piece.gote { transform: rotate(180deg); color: #000; }
+        .piece.promoted { color: #cc0000; }
+        .piece.gote.promoted { color: #aa0000; }
+
+        /* 持ち駒 */
+        .hand-piece {
+            position: relative;
+            width: 40px;
+            height: 40px;
+        }
+        .hand-count {
+            position: absolute;
+            bottom: -2px;
+            right: -2px;
+            background: #8b5a2b;
+            color: white;
+            border-radius: 50%;
+            width: 15px;
+            height: 15px;
+            font-size: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* 【修正】最下部のナビゲーションエリア（戻るボタン配置） */
+        .nav-panel {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            padding: 4px 0;
+        }
+        .btn-back {
+            background-color: #e0e0e0;
+            border: 1px solid #9e9e9e;
+            color: #424242;
+            font-weight: bold;
+            font-size: 13px;
+            padding: 5px 20px;
+            border-radius: 15px;
+            cursor: pointer;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .btn-back:active {
+            background-color: #bdbdbd;
+        }
+
+        /* ダイアログ */
+        .dialog-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            visibility: hidden;
+        }
+        .dialog {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+        .dialog button {
+            padding: 10px 20px;
+            margin: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+        #btn-promote { background: #ffdbdb; color: #cc0000; }
+        #btn-restart { background: #e0f7fa; color: #006064; display: none; }
+    </style>
+</head>
+<body>
+<style>
+  html { padding-top: 52px; }
+  #nav-back { position: fixed; top: 8px; left: 8px; z-index: 9000; display: flex; align-items: center; height: 40px; padding: 0 16px;
+    background: #fff; color: #444; border: 2px solid #ffb74d; border-radius: 20px; font: bold 15px sans-serif; text-decoration: none; box-shadow: 0 2px 6px rgba(0,0,0,.15); }
+</style>
+<a id="nav-back" href="index.html">← もどる</a>
+
+<div class="game-container">
+    <div class="piece-box" id="gote-box"></div>
+
+    <div class="info-bar" id="turn-info">ピカチュウ側（下側）の番です</div>
+
+    <div class="board-area">
+        <img src="../gote-pokemon.gif" alt="" class="pokemon-graphic" id="pokemon-gote" onerror="this.style.display='none';">
+        
+        <div class="board" id="shogi-board"></div>
+        
+        <img src="../sente-pokemon.gif" alt="" class="pokemon-graphic" id="pokemon-sente" onerror="this.style.display='none';">
+    </div>
+
+    <div class="piece-box" id="sente-box"></div>
+
+    <div class="nav-panel">
+        <button class="btn-back" id="btn-page-back">⬅ メニューに戻る</button>
+    </div>
+</div>
+
+<div class="dialog-overlay" id="game-dialog">
+    <div class="dialog" id="dialog-body">
+        <p id="dialog-text" style="font-weight: bold; margin-bottom: 10px; font-size: 18px;"></p>
+        <div id="dialog-buttons">
+            <button id="btn-promote">成る</button>
+            <button id="btn-not-promote">成らない</button>
+        </div>
+        <button id="btn-restart">もう一度遊ぶ</button>
+    </div>
+</div>
+
+<script>
+    const PIECES = {
+        FU: { name: '歩', prom: 'と', text: '歩' },
+        KY: { name: '香', prom: '杏', text: '香' },
+        KE: { name: '桂', prom: '圭', text: '桂' },
+        GI: { name: '銀', prom: '全', text: '銀' },
+        KI: { name: '金', prom: null, text: '金' },
+        KA: { name: '角', prom: '馬', text: '角' },
+        HI: { name: '飛', prom: '竜', text: '飛' },
+        OU: { name: '玉', prom: null, text: '玉' }
+    };
+
+    let boardState, hands, currentTurn, selected, movableSquares, pendingPromotion, gameOver;
+    const boardEl = document.getElementById('shogi-board');
+
+    function init() {
+        boardState = [
+            [{p:'KY',o:0},{p:'KE',o:0},{p:'GI',o:0},{p:'KI',o:0},{p:'OU',o:0},{p:'KI',o:0},{p:'GI',o:0},{p:'KE',o:0},{p:'KY',o:0}],
+            [null,{p:'HI',o:0},null,null,null,null,null,{p:'KA',o:0},null],
+            [{p:'FU',o:0},{p:'FU',o:0},{p:'FU',o:0},{p:'FU',o:0},{p:'FU',o:0},{p:'FU',o:0},{p:'FU',o:0},{p:'FU',o:0},{p:'FU',o:0}],
+            [null,null,null,null,null,null,null,null,null],
+            [null,null,null,null,null,null,null,null,null],
+            [null,null,null,null,null,null,null,null,null],
+            [{p:'FU',o:1},{p:'FU',o:1},{p:'FU',o:1},{p:'FU',o:1},{p:'FU',o:1},{p:'FU',o:1},{p:'FU',o:1},{p:'FU',o:1},{p:'FU',o:1}],
+            [null,{p:'KA',o:1},null,null,null,null,null,{p:'HI',o:1},null],
+            [{p:'KY',o:1},{p:'KE',o:1},{p:'GI',o:1},{p:'KI',o:1},{p:'OU',o:1},{p:'KI',o:1},{p:'GI',o:1},{p:'KE',o:1},{p:'KY',o:1}]
+        ];
+        hands = [
+            { FU:0, KY:0, KE:0, GI:0, KI:0, KA:0, HI:0 },
+            { FU:0, KY:0, KE:0, GI:0, KI:0, KA:0, HI:0 }
+        ];
+        currentTurn = 1; 
+        selected = null; 
+        movableSquares = [];
+        pendingPromotion = null;
+        gameOver = false;
+
+        createBoard();
+        updateUI();
+    }
+
+    document.addEventListener('touchmove', (e) => {
+        if (e.touches.length > 1 || e.scale !== 1) return;
+        e.preventDefault();
+    }, { passive: false });
+
+    function createBoard() {
+        boardEl.innerHTML = '';
+        for (let r = 0; r < 9; r++) {
+            for (let c = 0; c < 9; c++) {
+                const sq = document.createElement('div');
+                sq.classList.add('square');
+                sq.dataset.row = r;
+                sq.dataset.col = c;
+                sq.addEventListener('click', () => onSquareClick(r, c));
+                boardEl.appendChild(sq);
+            }
+        }
+    }
+
+    function updateUI() {
+        const squares = boardEl.children;
+        for (let r = 0; r < 9; r++) {
+            for (let c = 0; c < 9; c++) {
+                const idx = r * 9 + c;
+                const sq = squares[idx];
+                sq.innerHTML = '';
+                sq.className = 'square';
+
+                if (selected && selected.type === 'board' && selected.r === r && selected.c === c) {
+                    sq.classList.add('selected');
+                }
+                if (movableSquares.some(m => m.r === r && m.c === c)) {
+                    sq.classList.add('movable');
+                }
+
+                const cell = boardState[r][c];
+                if (cell) {
+                    const pEl = document.createElement('div');
+                    pEl.classList.add('piece');
+                    pEl.classList.add(cell.o === 1 ? 'sente' : 'gote');
+                    if (cell.isProm) pEl.classList.add('promoted');
+                    pEl.innerText = cell.isProm ? PIECES[cell.p].prom : PIECES[cell.p].text;
+                    sq.appendChild(pEl);
+                }
+            }
+        }
+
+        renderHand('sente-box', 1);
+        renderHand('gote-box', 0);
+
+        const infoBar = document.getElementById('turn-info');
+        if (gameOver) return;
+
+        const turnText = currentTurn === 1 ? "ピカチュウ側（下側）の番です" : "イーブイ側（上側）の番です";
+        
+        if (checkKingThreat(currentTurn)) {
+            infoBar.innerText = `⚠️ 王手！ ⚠️ ${turnText}`;
+            infoBar.className = 'info-bar check';
+        } else {
+            infoBar.innerText = turnText;
+            infoBar.className = 'info-bar';
+        }
+    }
+
+    function renderHand(boxId, owner) {
+        const box = document.getElementById(boxId);
+        box.innerHTML = '';
+        for (let p in hands[owner]) {
+            if (hands[owner][p] > 0) {
+                const container = document.createElement('div');
+                container.classList.add('hand-piece');
+                
+                if (selected && selected.type === 'hand' && selected.p === p && selected.owner === owner) {
+                    container.style.background = "rgba(255, 69, 0, 0.4)";
+                    container.style.borderRadius = "4px";
+                }
+
+                const pEl = document.createElement('div');
+                pEl.classList.add('piece');
+                pEl.classList.add(owner === 1 ? 'sente' : 'gote');
+                pEl.innerText = PIECES[p].text;
+                pEl.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    onHandClick(p, owner);
+                });
+
+                container.appendChild(pEl);
+
+                if (hands[owner][p] > 1) {
+                    const count = document.createElement('div');
+                    count.classList.add('hand-count');
+                    count.innerText = hands[owner][p];
+                    container.appendChild(count);
+                }
+                box.appendChild(container);
+            }
+        }
+    }
+
+    function onSquareClick(r, c) {
+        if (gameOver) return;
+        const cell = boardState[r][c];
+
+        if (movableSquares.some(m => m.r === r && m.c === c)) {
+            executeMove(r, c);
+            return;
+        }
+
+        if (cell && cell.o === currentTurn) {
+            selected = { type: 'board', r, c };
+            movableSquares = getMoves(r, c, boardState);
+        } else {
+            selected = null;
+            movableSquares = [];
+        }
+        updateUI();
+    }
+
+    function onHandClick(p, owner) {
+        if (gameOver || owner !== currentTurn) return;
+
+        if (selected && selected.type === 'hand' && selected.p === p) {
+            selected = null;
+            movableSquares = [];
+        } else {
+            selected = { type: 'hand', p, owner };
+            movableSquares = getDropMoves(p);
+        }
+        updateUI();
+    }
+
+    function executeMove(toR, toC) {
+        if (selected.type === 'board') {
+            const fromR = selected.r;
+            const fromC = selected.c;
+            const cell = boardState[fromR][fromC];
+            const target = boardState[toR][toC];
+
+            if (target && target.p === 'OU') {
+                boardState[toR][toC] = cell;
+                boardState[fromR][fromC] = null;
+                updateUI();
+                endGame(currentTurn);
+                return;
+            }
+
+            if (target) {
+                hands[currentTurn][target.p]++;
+            }
+
+            boardState[toR][toC] = cell;
+            boardState[fromR][fromC] = null;
+
+            const isSenteZone = (currentTurn === 1 && (fromR <= 2 || toR <= 2));
+            const isGoteZone = (currentTurn === 0 && (fromR >= 6 || toR >= 6));
+            
+            if (PIECES[cell.p].prom && !cell.isProm && (isSenteZone || isGoteZone)) {
+                if ((cell.p === 'FU' || cell.p === 'KY') && ((currentTurn === 1 && toR === 0) || (currentTurn === 0 && toR === 8))) {
+                    boardState[toR][toC].isProm = true;
+                    endTurn();
+                } else if (cell.p === 'KE' && ((currentTurn === 1 && toR <= 1) || (currentTurn === 0 && toR >= 7))) {
+                    boardState[toR][toC].isProm = true;
+                    endTurn();
+                } else {
+                    pendingPromotion = { r: toR, c: toC };
+                    showPromotionDialog();
+                    return;
+                }
+            } else {
+                endTurn();
+            }
+        } else if (selected.type === 'hand') {
+            boardState[toR][toC] = { p: selected.p, o: currentTurn, isProm: false };
+            hands[currentTurn][selected.p]--;
+            endTurn();
+        }
+    }
+
+    function showPromotionDialog() {
+        const overlay = document.getElementById('game-dialog');
+        const dialog = document.getElementById('dialog-body');
+        document.getElementById('dialog-text').innerText = "駒を成りますか？";
+        document.getElementById('dialog-buttons').style.display = 'block';
+        document.getElementById('btn-restart').style.display = 'none';
+
+        if (currentTurn === 0) {
+            dialog.style.transform = 'rotate(180deg)';
+        } else {
+            dialog.style.transform = 'rotate(0deg)';
+        }
+        overlay.style.visibility = 'visible';
+    }
+
+    function endGame(winner) {
+        gameOver = true;
+        const overlay = document.getElementById('game-dialog');
+        const dialog = document.getElementById('dialog-body');
+        const infoBar = document.getElementById('turn-info');
+        
+        const winText = winner === 1 ? "🎉 ピカチュウ側の勝ちです！ 🎉" : "🎉 イーブイ側の勝ちです！ 🎉";
+        infoBar.innerText = winText;
+        infoBar.style.background = "#ffd700";
+        infoBar.style.color = "#000";
+
+        document.getElementById('dialog-text').innerText = winText;
+        document.getElementById('dialog-buttons').style.display = 'none';
+        document.getElementById('btn-restart').style.display = 'inline-block';
+        
+        dialog.style.transform = winner === 0 ? 'rotate(180deg)' : 'rotate(0deg)';
+        overlay.style.visibility = 'visible';
+    }
+
+    function endTurn() {
+        selected = null;
+        movableSquares = [];
+        currentTurn = currentTurn === 1 ? 0 : 1;
+        updateUI();
+    }
+
+    function checkKingThreat(targetPlayer) {
+        let kingPos = null;
+        for (let r = 0; r < 9; r++) {
+            for (let c = 0; c < 9; c++) {
+                if (boardState[r][c] && boardState[r][c].p === 'OU' && boardState[r][c].o === targetPlayer) {
+                    kingPos = { r, c };
+                    break;
+                }
+            }
+            if (kingPos) break;
+        }
+        if (!kingPos) return false;
+
+        const opponent = targetPlayer === 1 ? 0 : 1;
+        for (let r = 0; r < 9; r++) {
+            for (let c = 0; c < 9; c++) {
+                if (boardState[r][c] && boardState[r][c].o === opponent) {
+                    const opponentMoves = getMoves(r, c, boardState);
+                    if (opponentMoves.some(m => m.r === kingPos.r && m.c === kingPos.c)) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    document.getElementById('btn-promote').addEventListener('click', () => {
+        if (pendingPromotion) boardState[pendingPromotion.r][pendingPromotion.c].isProm = true;
+        closeDialog();
+    });
+    document.getElementById('btn-not-promote').addEventListener('click', () => {
+        closeDialog();
+    });
+    document.getElementById('btn-restart').addEventListener('click', () => {
+        document.getElementById('game-dialog').style.visibility = 'hidden';
+        init();
+    });
+
+    // 【修正】前のページ（メニュー画面など）にブラウザバックする処理
+    document.getElementById('btn-page-back').addEventListener('click', () => {
+        window.history.back();
+    });
+
+    function closeDialog() {
+        document.getElementById('game-dialog').style.visibility = 'hidden';
+        pendingPromotion = null;
+        endTurn();
+    }
+
+    function getDropMoves(p) {
+        let moves = [];
+        for (let r = 0; r < 9; r++) {
+            for (let c = 0; c < 9; c++) {
+                if (boardState[r][c] === null) {
+                    if (p === 'FU' || p === 'KY') {
+                        if (currentTurn === 1 && r === 0) continue;
+                        if (currentTurn === 0 && r === 8) continue;
+                    }
+                    if (p === 'KE') {
+                        if (currentTurn === 1 && r <= 1) continue;
+                        if (currentTurn === 0 && r >= 7) continue;
+                    }
+                    moves.push({ r, c });
+                }
+            }
+        }
+        return moves;
+    }
+
+    function getMoves(r, c, currentBoard) {
+        let moves = [];
+        const cell = currentBoard[r][c];
+        if (!cell) return moves;
+        
+        const dir = cell.o === 1 ? -1 : 1; 
+        const pType = cell.isProm ? PIECES[cell.p].prom : cell.p;
+        let relMoves = [];
+
+        if (cell.isProm || cell.p === 'KI') {
+            relMoves = [[dir, -1], [dir, 0], [dir, 1], [0, -1], [0, 1], [-dir, 0]];
+        } else {
+            switch(pType) {
+                case 'FU': relMoves = [[dir, 0]]; break;
+                case 'GI': relMoves = [[dir, -1], [dir, 0], [dir, 1], [-dir, -1], [-dir, 1]]; break;
+                case 'KE': relMoves = [[dir*2, -1], [dir*2, 1]]; break;
+                case 'OU': relMoves = [[1,1],[1,0],[1,-1],[0,1],[0,-1],[-1,1],[-1,0],[-1,-1]]; break;
+            }
+        }
+
+        relMoves.forEach(([dr, dc]) => {
+            let nr = r + dr, nc = c + dc;
+            if (nr >= 0 && nr < 9 && nc >= 0 && nc < 9) {
+                if (currentBoard[nr][nc] === null || currentBoard[nr][nc].o !== cell.o) {
+                    moves.push({ r: nr, c: nc });
+                }
+            }
+        });
+
+        const addSlideMoves = (directions) => {
+            directions.forEach(([dr, dc]) => {
+                let nr = r + dr, nc = c + dc;
+                while (nr >= 0 && nr < 9 && nc >= 0 && nc < 9) {
+                    if (currentBoard[nr][nc] === null) {
+                        moves.push({ r: nr, c: nc });
+                    } else {
+                        if (currentBoard[nr][nc].o !== cell.o) moves.push({ r: nr, c: nc });
+                        break;
+                    }
+                    nr += dr; nc += dc;
+                }
+            });
+        };
+
+        if (!cell.isProm) {
+            if (pType === 'KY') addSlideMoves([[dir, 0]]);
+            if (pType === 'KA') addSlideMoves([[1,1],[1,-1],[-1,1],[-1,-1]]);
+            if (pType === 'HI') addSlideMoves([[1,0],[-1,0],[0,1],[0,-1]]);
+        } else {
+            if (cell.p === 'KA') { 
+                addSlideMoves([[1,1],[1,-1],[-1,1],[-1,-1]]);
+                [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dr,dc]) => {
+                    let nr = r+dr, nc = c+dc;
+                    if(nr>=0 && nr<9 && nc>=0 && nc<9 && (currentBoard[nr][nc]===null || currentBoard[nr][nc].o!==cell.o)) moves.push({r:nr, c:nc});
+                });
+            }
+            if (cell.p === 'HI') { 
+                addSlideMoves([[1,0],[-1,0],[0,1],[0,-1]]);
+                [[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([dr,dc]) => {
+                    let nr = r+dr, nc = c+dc;
+                    if(nr>=0 && nr<9 && nc>=0 && nc<9 && (currentBoard[nr][nc]===null || currentBoard[nr][nc].o!==cell.o)) moves.push({r:nr, c:nc});
+                });
+            }
+        }
+        return moves;
+    }
+
+    window.onload = init;
+</script>
+</body>
+</html>

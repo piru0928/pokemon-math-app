@@ -8,6 +8,12 @@
   <link rel="stylesheet" href="math.css">
 </head>
 <body data-op="subtraction">
+<style>
+  html { padding-top: 52px; }
+  #nav-back { position: fixed; top: 8px; left: 8px; z-index: 9000; display: flex; align-items: center; height: 40px; padding: 0 16px;
+    background: #fff; color: #444; border: 2px solid #ffb74d; border-radius: 20px; font: bold 15px sans-serif; text-decoration: none; box-shadow: 0 2px 6px rgba(0,0,0,.15); }
+</style>
+<a id="nav-back" href="index.html">← もどる</a>
   <h1>➖ ひきざんクイズ</h1>
   <div id="play">
     <div id="progress"></div>
@@ -44,7 +50,7 @@
     <div id="summary-imgs"></div>
     <button class="num-btn submit" onclick="location.reload()">もういっかい</button>
   </div>
-  <div class="link-row"><a href="zukan.html">📖 ずかんを見る</a><a href="index.html">← トップページへ</a></div>
+  <div class="link-row"><a href="zukan.html">📖 ずかんを見る</a></div>
   <div id="version-info">Ver 3.0.0 β | Updated: 2026-12-24<br>10もんセット・ずかん・ふくしゅうを ついか</div>
   <script src="zukan-data.js"></script>
   <script src="math.js"></script>

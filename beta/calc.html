@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ポケモン わざパワー計算マシン 🔢</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kosugi+Maru&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Kosugi Maru', sans-serif;
+            background-color: #f7fafc;
+            margin: 0;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        
+        .nav-header {
+            width: 100%;
+            max-width: 420px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+        .btn-back {
+            background-color: #718096;
+            color: white;
+            text-decoration: none;
+            font-size: 0.8rem;
+            padding: 5px 12px;
+            border-radius: 20px;
+            box-shadow: 0 2px 0 #4a5568;
+        }
+        .btn-back:active { transform: translateY(2px); box-shadow: none; }
+
+        .level-badge {
+            background-color: #319795;
+            color: white;
+            font-weight: bold;
+            font-size: 0.85rem;
+            padding: 4px 12px;
+            border-radius: 6px;
+        }
+
+        h1 {
+            font-size: 1.2rem;
+            color: #1a365d;
+            margin: 5px 0 2px 0;
+        }
+        
+        .rule-badge {
+            background-color: #ffeb3b;
+            color: #1a365d;
+            font-weight: bold;
+            font-size: 0.8rem;
+            padding: 6px 12px;
+            border-radius: 15px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            text-align: center;
+            line-height: 1.5;
+        }
+
+        .game-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            width: 100%;
+            max-width: 420px;
+        }
+
+        /* 表示ボード */
+        .display-board {
+            background-color: #ffffff;
+            border: 4px solid #4a5568;
+            border-radius: 12px;
+            padding: 15px;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        .poke-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 35%;
+        }
+        .poke-box img {
+            width: 80px;
+            height: 80px;
+            object-fit: contain;
+        }
+        .poke-name {
+            font-size: 0.8rem;
+            font-weight: bold;
+            color: #4a5568;
+            margin-top: 5px;
+        }
+
+        .value-box {
+            text-align: center;
+            background-color: #edf2f7;
+            padding: 10px;
+            border-radius: 8px;
+            width: 55%;
+            box-sizing: border-box;
+        }
+        .target-title { font-size: 0.75rem; color: #e53e3e; font-weight: bold; }
+        .target-num { font-size: 1.6rem; font-weight: bold; color: #e53e3e; margin-bottom: 5px; }
+        .current-title { font-size: 0.75rem; color: #2b6cb0; font-weight: bold; border-top: 1px dashed #cbd5e0; padding-top: 5px; }
+        .current-num { font-size: 1.8rem; font-weight: bold; color: #2b6cb0; transition: transform 0.15s ease; }
+
+        /* わざカード */
+        .cards-section-title {
+            font-size: 0.8rem;
+            font-weight: bold;
+            color: #4a5568;
+            margin-bottom: -5px;
+        }
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+        .move-card {
+            background-color: #ffffff;
+            border: 2px solid #cbd5e0;
+            border-radius: 8px;
+            padding: 8px 4px;
+            text-align: center;
+            cursor: pointer;
+            box-shadow: 0 3px 0 #cbd5e0;
+            transition: all 0.1s;
+        }
+        .move-card:active { transform: translateY(3px); box-shadow: none; }
+        .move-card .m-name { font-size: 0.75rem; font-weight: bold; color: #2d3748; }
+        .move-card .m-effect { font-size: 1rem; font-weight: bold; margin-top: 4px; }
+        
+        .card-ほのお { border-color: #fc8181; box-shadow: 0 3px 0 #f56565; }
+        .card-ほのお .m-effect { color: #e53e3e; }
+        .card-みず { border-color: #90cdf4; box-shadow: 0 3px 0 #4299e1; }
+        .card-みず .m-effect { color: #2b6cb0; }
+        .card-でんき { border-color: #faf089; box-shadow: 0 3px 0 #ecc94b; }
+        .card-でんき .m-effect { color: #b7791f; }
+
+        /* プログラムの流れ */
+        .program-flow {
+            background-color: #ffffff;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            min-height: 55px;
+            padding: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-content: flex-start;
+        }
+        .flow-block {
+            background-color: #4a5568;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            border: 2px solid transparent;
+            transition: all 0.15s ease;
+            animation: pop 0.15s ease-out;
+        }
+        .flow-block.f-ほのお { background-color: #e53e3e; }
+        .flow-block.f-みず { background-color: #3182ce; }
+        .flow-block.f-でんき { background-color: #d69e2e; }
+        
+        /* 計算中のアニメーション用クラス */
+        .flow-block.active-block {
+            transform: scale(1.25);
+            border-color: #ffeb3b;
+            box-shadow: 0 0 12px #ffeb3b;
+            z-index: 5;
+        }
+
+        .flow-block .remove-x {
+            background-color: rgba(0,0,0,0.3);
+            border-radius: 50%;
+            width: 14px;
+            height: 14px;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            font-size: 9px;
+        }
+
+        .controls { display: flex; gap: 10px; }
+        .btn-main {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+        }
+        #btn-run { background-color: #48bb78; box-shadow: 0 4px 0 #2f855a; }
+        #btn-clear { background-color: #e53e3e; box-shadow: 0 4px 0 #9b2c2c; }
+        #btn-next { background-color: #3182ce; box-shadow: 0 4px 0 #2b6cb0; display: none; }
+        .btn-main:active { transform: translateY(4px); box-shadow: none; }
+
+        .jump { animation: jumpEff 0.4s ease-in-out infinite alternate; }
+        @keyframes jumpEff { 0% { transform: translateY(0); } 100% { transform: translateY(-15px); } }
+        @keyframes pop { 0% { transform: scale(0.8); } 100% { transform: scale(1); } }
+        
+        rt { font-size: 0.55rem; color: #4a5568; }
+        .rule-badge rt { color: #1a365d; }
+    </style>
+</head>
+<body>
+<style>
+  html { padding-top: 52px; }
+  #nav-back { position: fixed; top: 8px; left: 8px; z-index: 9000; display: flex; align-items: center; height: 40px; padding: 0 16px;
+    background: #fff; color: #444; border: 2px solid #ffb74d; border-radius: 20px; font: bold 15px sans-serif; text-decoration: none; box-shadow: 0 2px 6px rgba(0,0,0,.15); }
+</style>
+<a id="nav-back" href="index.html">← もどる</a>
+
+    <div class="nav-header">
+        
+        <div class="level-badge" id="current-lv">計算レベル: 1</div>
+    </div>
+
+    <h1>わざパワー<ruby>計算<rt>けいさん</rt></ruby>マシン 🔢</h1>
+    <div class="rule-badge">
+        ルール：わざを<ruby>選<rt>えら</rt></ruby>んで、パワーを<ruby>目標<rt>もくひょう</rt></ruby>ぴったりにしよう！
+    </div>
+
+    <div class="game-container">
+        <div class="display-board">
+            <div class="poke-box">
+                <img id="poke-img" src="" alt="pokemon">
+                <div class="poke-name" id="poke-name">---</div>
+            </div>
+            <div class="value-box">
+                <div class="target-title">🎯 もくひょうのパワー</div>
+                <div class="target-num" id="target-val">0</div>
+                <div class="current-title">🤖 いまのパワー (<ruby>変数<rt>へんすう</rt></ruby>)</div>
+                <div class="current-num" id="current-val">0</div>
+            </div>
+        </div>
+
+        <div class="cards-section-title">
+            ▼ つかう わざカードを えらぼう（<ruby>何回<rt>なんかい</rt></ruby>でも<ruby>選<rt>えら</rt></ruby>べるよ）
+        </div>
+        <div class="cards-grid" id="cards-container"></div>
+
+        <div class="cards-section-title">
+            ▼ 組み立てた <ruby>計算順序<rt>けいさんじゅんじょ</rt></ruby>（プログラム）
+        </div>
+        <div class="program-flow" id="program-flow-area"></div>
+
+        <div class="controls">
+            <button id="btn-run" class="btn-main" onclick="runCalculation()">
+                ▶ <ruby>計算開始<rt>けいさんかいし</rt></ruby>！
+            </button>
+            <button id="btn-clear" class="btn-main" onclick="clearProgram()">
+                🛑 けす
+            </button>
+            <button id="btn-next" class="btn-main" onclick="nextLevelStage()">
+                🎉 つぎの<ruby>問題<rt>もんだい</rt></ruby>へ！
+            </button>
+        </div>
+    </div>
+
+    <div style="margin-top: 25px; font-size: 0.65rem; color: #a0aec0; text-align: center; line-height: 1.4;">
+        ポケモン わざパワー<ruby>計算<rt>けいさん</rt></ruby>マシン<br>
+        Version 1.2.0 | <ruby>更新<rt>こうしん</rt></ruby>：2026/05/27
+    </div>
+
+    <script>
+        const pokePool = [
+            { name: "アチャモ", type: "ほのお", url: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/255.gif" },
+            { name: "ミズゴロウ", type: "みず", url: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/258.gif" },
+            { name: "ピカチュウ", type: "でんき", url: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/25.gif" }
+        ];
+
+        const moveTemplates = {
+            "ほのお": [
+                { name: "ひのこ", type: "ほのお", op: "add" },
+                { name: "かえんぐるま", type: "ほのお", op: "add" },
+                { name: "ビルドアップ", type: "ほのお", op: "mul", val: 2, display: "×2" }
+            ],
+            "みず": [
+                { name: "あわ", type: "みず", op: "add" },
+                { name: "みずでっぽう", type: "みず", op: "add" },
+                { name: "あまごい", type: "みず", op: "mul", val: 2, display: "×2" }
+            ],
+            "でんき": [
+                { name: "でんきショック", type: "でんき", op: "add" },
+                { name: "10万ボルト", type: "でんき", op: "add" },
+                { name: "じゅうでん", type: "でんき", op: "mul", val: 2, display: "×2" }
+            ]
+        };
+
+        let gameLevel = 1;
+        let currentPoke;
+        let currentMoves = [];
+        let selectedMoves = [];
+        let targetValue = 0;
+        let isRunning = false;
+
+        function setupStage() {
+            document.getElementById('current-lv').innerText = `計算レベル: ${gameLevel}`;
+            
+            currentPoke = pokePool[(gameLevel - 1) % pokePool.length];
+            document.getElementById('poke-img').src = currentPoke.url;
+            document.getElementById('poke-name').innerText = currentPoke.name;
+            document.getElementById('poke-img').classList.remove('jump');
+            document.getElementById('current-val').innerText = "0";
+
+            // 技カードの数値を完全ランダム生成
+            const baseMoves = moveTemplates[currentPoke.type];
+            currentMoves = [
+                { ...baseMoves[0], val: Math.floor(Math.random() * 4) + 2 }, // 2〜5
+                { ...baseMoves[1], val: Math.floor(Math.random() * 6) + 7 }, // 7〜12
+                { ...baseMoves[2] } // ×2
+            ];
+            
+            currentMoves[0].display = `＋${currentMoves[0].val}`;
+            currentMoves[1].display = `＋${currentMoves[1].val}`;
+
+            // 目標数値をランダムシミュレーション生成
+            let simulatedScore = 0;
+            let stepCount = gameLevel === 1 ? 3 : 4;
+            
+            for(let i = 0; i < stepCount; i++) {
+                let allowedCardIdx = (gameLevel === 1) ? Math.floor(Math.random() * 2) : Math.floor(Math.random() * 3);
+                let move = currentMoves[allowedCardIdx];
+                if (move.op === "add") simulatedScore += move.val;
+                else if (move.op === "mul") simulatedScore *= move.val;
+            }
+            
+            targetValue = simulatedScore === 0 ? currentMoves[1].val * 2 : simulatedScore;
+            document.getElementById('target-val').innerText = targetValue;
+
+            // 技カードボタンの生成
+            const cardContainer = document.getElementById('cards-container');
+            cardContainer.innerHTML = "";
+            currentMoves.forEach((move, idx) => {
+                const card = document.createElement('div');
+                card.className = `move-card card-${move.type}`;
+                card.onclick = () => addMove(idx);
+                card.innerHTML = `
+                    <div class="m-name">${move.name}</div>
+                    <div class="m-effect">${move.display}</div>
+                `;
+                cardContainer.appendChild(card);
+            });
+
+            selectedMoves = [];
+            renderFlow();
+        }
+
+        function addMove(idx) {
+            if (isRunning) return;
+            selectedMoves.push({ ...currentMoves[idx], id: 'block-' + Date.now() + '-' + Math.random() });
+            renderFlow();
+        }
+
+        function renderFlow() {
+            const area = document.getElementById('program-flow-area');
+            area.innerHTML = "";
+            selectedMoves.forEach((move, idx) => {
+                const block = document.createElement('div');
+                // 動的ハイライト用に固有のid属性をDOMに付与
+                block.id = move.id;
+                block.className = `flow-block f-${move.type}`;
+                block.innerHTML = `<span>${idx + 1}: ${move.name} (${move.display})</span>`;
+                
+                const x = document.createElement('span');
+                x.className = 'remove-x';
+                x.innerText = '✕';
+                x.onclick = (e) => {
+                    e.stopPropagation();
+                    selectedMoves.splice(idx, 1);
+                    renderFlow();
+                };
+                block.appendChild(x);
+                area.appendChild(block);
+            });
+        }
+
+        // ★修正ポイント：「けす」ボタンでは、プログラムをクリアするだけで問題は変えない
+        function clearProgram() {
+            if (isRunning) return;
+            selectedMoves = [];
+            renderFlow();
+            document.getElementById('current-val').innerText = "0";
+            document.getElementById('btn-run').style.display = 'inline-block';
+            document.getElementById('btn-clear').style.display = 'inline-block';
+            document.getElementById('btn-next').style.display = 'none';
+        }
+
+        // 次の問題に進むときに、初めて新しい数値をシャッフルする
+        function nextLevelStage() {
+            gameLevel++;
+            clearProgram();
+            setupStage();
+        }
+
+        async function runCalculation() {
+            if (isRunning || selectedMoves.length === 0) return;
+            isRunning = true;
+
+            let currentValue = 0;
+            const displayVal = document.getElementById('current-val');
+            displayVal.innerText = currentValue;
+
+            // プログラムを上から順番に実行
+            for (let i = 0; i < selectedMoves.length; i++) {
+                let move = selectedMoves[i];
+                
+                // ★追加アニメーション：現在処理しているコマンドブロックをハイライト取得
+                const currentBlockDom = document.getElementById(move.id);
+                if (currentBlockDom) {
+                    currentBlockDom.classList.add('active-block'); // 大きくして光らせる
+                }
+                
+                // 150ms後に計算結果を反映させる（動きに時間差をつける）
+                await new Promise(r => setTimeout(r, 150));
+
+                if (move.op === "add") currentValue += move.val;
+                else if (move.op === "mul") currentValue *= move.val;
+                
+                // 数値ディスプレイのポップアップ
+                displayVal.innerText = currentValue;
+                displayVal.style.transform = 'scale(1.25)';
+                
+                // 400ms間、大きくした状態をキープ
+                await new Promise(r => setTimeout(r, 400));
+                
+                // アニメーション効果を元に戻して次のステップへ
+                displayVal.style.transform = 'scale(1)';
+                if (currentBlockDom) {
+                    currentBlockDom.classList.remove('active-block');
+                }
+                await new Promise(r => setTimeout(r, 100));
+            }
+
+            // 判定
+            if (currentValue === targetValue) {
+                document.getElementById('poke-img').classList.add('jump');
+                alert(`大せいかい！ 🎉\n目標のパワー【${targetValue}】に ぴったりになりました！\n素晴らしいアルゴリズムです！`);
+                document.getElementById('btn-run').style.display = 'none';
+                document.getElementById('btn-clear').style.display = 'none';
+                document.getElementById('btn-next').style.display = 'inline-block';
+            } else {
+                alert(`ざんねん！ 計算結果は【${currentValue}】でした。\n目標の【${targetValue}】になるように、組み合わせや順番をかえてもう一度チャレンジしてみよう！ 🤔`);
+            }
+            isRunning = false;
+        }
+
+        // 初回起動
+        setupStage();
+    </script>
+</body>
+</html>

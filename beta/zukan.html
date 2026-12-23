@@ -17,11 +17,17 @@
   </style>
 </head>
 <body>
+<style>
+  html { padding-top: 52px; }
+  #nav-back { position: fixed; top: 8px; left: 8px; z-index: 9000; display: flex; align-items: center; height: 40px; padding: 0 16px;
+    background: #fff; color: #444; border: 2px solid #ffb74d; border-radius: 20px; font: bold 15px sans-serif; text-decoration: none; box-shadow: 0 2px 6px rgba(0,0,0,.15); }
+</style>
+<a id="nav-back" href="index.html">← もどる</a>
   <h1>📖 ポケモンずかん</h1>
   <p id="total"></p>
   <div id="detail">こたえの数と おなじ番号のポケモンが つかまるよ</div>
   <div id="grid"></div>
-  <p><a href="index.html">← トップページへ</a></p>
+  <p></p>
   <small>個人制作のファンコンテンツです。画像とデータは PokeAPI を利用しています。</small>
   <script src="zukan-data.js"></script>
   <script>

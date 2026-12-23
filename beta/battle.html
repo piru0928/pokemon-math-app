@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ポケモン ループ・マスター ⚡️</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kosugi+Maru&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Kosugi Maru', sans-serif;
+            background-color: #f7fafc;
+            margin: 0;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        
+        .nav-header {
+            width: 100%;
+            max-width: 440px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+        .btn-back {
+            background-color: #718096;
+            color: white;
+            text-decoration: none;
+            font-size: 0.8rem;
+            padding: 5px 12px;
+            border-radius: 20px;
+            box-shadow: 0 2px 0 #4a5568;
+        }
+        .btn-back:active { transform: translateY(2px); box-shadow: none; }
+
+        .level-badge {
+            background-color: #319795;
+            color: white;
+            font-weight: bold;
+            font-size: 0.85rem;
+            padding: 4px 12px;
+            border-radius: 6px;
+        }
+
+        h1 {
+            font-size: 1.2rem;
+            color: #1a365d;
+            margin: 5px 0 2px 0;
+        }
+        
+        .rule-badge {
+            background-color: #ffeb3b;
+            color: #1a365d;
+            font-weight: bold;
+            font-size: 0.8rem;
+            padding: 4px 12px;
+            border-radius: 15px;
+            margin-bottom: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .subtitle {
+            font-size: 0.75rem;
+            color: #4a5568;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .game-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            width: 100%;
+            max-width: 440px;
+        }
+
+        /* お題表示ボード */
+        .problem-board {
+            background-color: #ffffff;
+            border: 4px solid #4a5568;
+            border-radius: 8px;
+            padding: 12px;
+            box-sizing: border-box;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        .poke-visual {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 30%;
+        }
+        .poke-visual img {
+            width: 75px;
+            height: 75px;
+            object-fit: contain;
+        }
+        .poke-name {
+            font-size: 0.8rem;
+            font-weight: bold;
+            color: #2d3748;
+            margin-top: 4px;
+        }
+
+        .log-area {
+            width: 65%;
+            background-color: #1a202c;
+            color: #63b3ed;
+            border-radius: 6px;
+            padding: 8px 12px;
+            box-sizing: border-box;
+            font-family: monospace;
+            font-size: 0.85rem;
+            height: 125px;
+            overflow-y: auto;
+            border: 2px solid #4a5568;
+        }
+        .log-title {
+            color: #e2e8f0;
+            font-size: 0.75rem;
+            border-bottom: 1px dashed #4a5568;
+            padding-bottom: 3px;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        .log-line {
+            margin: 2px 0;
+            animation: fadeIn 0.3s ease;
+        }
+
+        /* ループコード組み立てエリア */
+        .code-editor {
+            background-color: #ebf8ff;
+            border: 2px dashed #4299e1;
+            border-radius: 8px;
+            padding: 15px;
+        }
+
+        .loop-block {
+            background-color: #ffffff;
+            border: 2px solid #4299e1;
+            border-left: 8px solid #4299e1;
+            border-radius: 6px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .loop-header {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            color: #2b6cb0;
+        }
+
+        .loop-body {
+            margin-left: 15px;
+            border-left: 3px dashed #cbd5e0;
+            padding-left: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .action-row {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.85rem;
+            color: #4a5568;
+        }
+
+        select {
+            font-family: 'Kosugi Maru', sans-serif;
+            padding: 4px 6px;
+            font-size: 0.85rem;
+            border-radius: 4px;
+            border: 2px solid #cbd5e0;
+            background-color: white;
+            font-weight: bold;
+            color: #2d3748;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+        }
+        .btn-main {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+        }
+        #btn-run { background-color: #48bb78; box-shadow: 0 4px 0 #2f855a; }
+        #btn-clear { background-color: #e53e3e; box-shadow: 0 4px 0 #9b2c2c; }
+        #btn-next { background-color: #3182ce; box-shadow: 0 4px 0 #2b6cb0; display: none; }
+        .btn-main:active { transform: translateY(4px); box-shadow: none; }
+
+        .jump { animation: jumpEff 0.4s ease-in-out infinite alternate; }
+        @keyframes jumpEff {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-15px); }
+        }
+
+        .footer {
+            margin-top: 20px;
+            font-size: 0.65rem;
+            color: #a0aec0;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+<style>
+  html { padding-top: 52px; }
+  #nav-back { position: fixed; top: 8px; left: 8px; z-index: 9000; display: flex; align-items: center; height: 40px; padding: 0 16px;
+    background: #fff; color: #444; border: 2px solid #ffb74d; border-radius: 20px; font: bold 15px sans-serif; text-decoration: none; box-shadow: 0 2px 6px rgba(0,0,0,.15); }
+</style>
+<a id="nav-back" href="index.html">← もどる</a>
+
+    <div class="nav-header">
+        
+        <div class="level-badge" id="current-lv">ループレベル: 1</div>
+    </div>
+
+    <h1 id="game-title">ポケモン ループ・マスター 🔄</h1>
+    <div class="rule-badge">ルール：くりかえしの パターンと かいすうを みつけよう！</div>
+    <div class="subtitle">ながい めいれいを、プログラミングで みじかく まとめてね！</div>
+
+    <div class="game-container">
+        <div class="problem-board">
+            <div class="poke-visual">
+                <img id="poke-img" src="" alt="pokemon">
+                <div class="poke-name" id="poke-name">---</div>
+            </div>
+            <div class="log-area">
+                <div class="log-title">▼ ながーいわざの れんぞくログ</div>
+                <div id="log-content"></div>
+            </div>
+        </div>
+
+        <div class="code-editor">
+            <div class="loop-block">
+                <div class="loop-header">
+                    <span>🔄 くりかえす回数：</span>
+                    <select id="loop-count">
+                        <option value="2">2 かい</option>
+                        <option value="3">3 かい</option>
+                        <option value="4">4 かい</option>
+                        <option value="5">5 かい</option>
+                    </select>
+                </div>
+                
+                <div class="loop-body" id="loop-body-content">
+                    </div>
+                
+                <div class="loop-header" style="color: #a0aec0; font-size: 0.8rem;">
+                    【 くりかえし おわり 】
+                </div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button id="btn-run" class="btn-main" onclick="checkAnswer()">▶ テストを はじめる！</button>
+            <button id="btn-clear" class="btn-main" onclick="resetStage()">🛑 けす</button>
+            <button id="btn-next" class="btn-main" onclick="nextLevel()">🎉 つぎのもんだいへ！</button>
+        </div>
+    </div>
+
+    <div class="footer">
+        ポケモン ループ・マスター アプリ<br>
+        Version 1.0.0 | こうしん：2026/05/26
+    </div>
+
+    <script>
+        // 各ポケモンの設定と、彼らが本当に覚える技の一覧
+        const pokemonPool = {
+            1: [ // レベル1: たねポケモン (2択ループ)
+                { name: "ヒノアラシ", moves: ["ひのこ", "たいあたり"], url: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/155.gif" },
+                { name: "フシギダネ", moves: ["つるのむち", "たいあたり"], url: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/1.gif" },
+                { name: "ゼニガメ", moves: ["みずでっぽう", "たいあたり"], url: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/7.gif" }
+            ],
+            2: [ // レベル2: 進化系 (3択ループ)
+                { name: "マグマラシ", moves: ["ひのこ", "えんまく", "スピードスター"], url: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/156.gif" },
+                { name: "フシギソウ", moves: ["つるのむち", "はっぱカッター", "なきごえ"], url: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/2.gif" },
+                { name: "カメール", moves: ["みずでっぽう", "からにこもる", "あわ"], url: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/8.gif" }
+            ],
+            3: [ // レベル3: 最終進化・伝説 (変則パターンや高回数)
+                { name: "バクフーン", moves: ["かえんほうしゃ", "ふんえん", "スピードスター"], url: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/157.gif" },
+                { name: "フシギバナ", moves: ["ソーラービーム", "はっぱカッター", "すてみタックル"], url: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/3.gif" },
+                { name: "リザードン", moves: ["かえんほうしゃ", "エアスラッシュ", "ドラゴンクロー"], url: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/6.gif" }
+            ]
+        };
+
+        let currentLevel = 1;
+        let currentPoke;
+        let targetPattern = []; // 正解のわざパターン
+        let targetCount = 3;    // 正解のループ回数
+        let fullLog = [];       // 画面に表示される長いログ
+        let isRunning = false;
+
+        function initStage() {
+            document.getElementById('current-lv').innerText = `ループレベル: ${currentLevel}`;
+            
+            // ポケモンの決定
+            const pool = pokemonPool[Math.min(currentLevel, 3)];
+            currentPoke = pool[Math.floor(Math.random() * pool.length)];
+            
+            document.getElementById('poke-img').src = currentPoke.url;
+            document.getElementById('poke-name').innerText = currentPoke.name;
+            document.getElementById('poke-img').classList.remove('jump');
+
+            // 問題（ループの正解データ）をランダム作成
+            targetCount = [2, 3, 4][Math.floor(Math.random() * 3)]; // 2~4回
+            let patternLength = currentLevel === 1 ? 2 : 3;        // レベル1は2つの技、それ以上は3つの技
+            
+            targetPattern = [];
+            let availableMoves = [...currentPoke.moves];
+            
+            // ランダムに技の順序セットを組み立てる
+            for(let i=0; i<patternLength; i++) {
+                // 同じ技が連続しすぎないように選択
+                let moveIdx = Math.floor(Math.random() * availableMoves.length);
+                targetPattern.push(availableMoves[moveIdx]);
+            }
+
+            // ながーいログ（正解パターン×回数）を生成
+            fullLog = [];
+            for(let i=0; i<targetCount; i++) {
+                fullLog = fullLog.concat(targetPattern);
+            }
+
+            // ログの画面描画
+            const logContent = document.getElementById('log-content');
+            logContent.innerHTML = "";
+            fullLog.forEach((move, index) => {
+                const line = document.createElement('div');
+                line.className = 'log-line';
+                line.innerText = `① ${currentPoke.name}の ${move}！`;
+                logContent.appendChild(line);
+            });
+
+            // 組み立てエリアのセレクトボックスを動的生成（そのポケモンの持ち技だけにする）
+            const bodyContent = document.getElementById('loop-body-content');
+            bodyContent.innerHTML = "";
+            
+            for(let i=0; i<patternLength; i++) {
+                const row = document.createElement('div');
+                row.className = 'action-row';
+                
+                let optionsHtml = currentPoke.moves.map(m => `<option value="${m}">${m}</option>`).join('');
+                row.innerHTML = `
+                    <span>${i + 1}番目のわざ ➔</span>
+                    <select class="user-pattern-select">
+                        ${optionsHtml}
+                    </select>
+                `;
+                bodyContent.appendChild(row);
+            }
+        }
+
+        function resetStage() {
+            if (isRunning) return;
+            document.getElementById('btn-run').style.display = 'inline-block';
+            document.getElementById('btn-clear').style.display = 'inline-block';
+            document.getElementById('btn-next').style.display = 'none';
+            initStage();
+        }
+
+        function nextLevel() {
+            currentLevel++;
+            document.getElementById('btn-run').style.display = 'inline-block';
+            document.getElementById('btn-clear').style.display = 'inline-block';
+            document.getElementById('btn-next').style.display = 'none';
+            initStage();
+        }
+
+        function checkAnswer() {
+            if (isRunning) return;
+            
+            // ユーザーが選択した回数
+            const userCount = parseInt(document.getElementById('loop-count').value);
+            
+            // ユーザーが選択した技のパターンを取得
+            const selects = document.querySelectorAll('.user-pattern-select');
+            let userPattern = [];
+            selects.forEach(sel => userPattern.push(sel.value));
+
+            // 判定ロジック
+            let countCorrect = (userCount === targetCount);
+            let patternCorrect = true;
+            for(let i=0; i<targetPattern.length; i++) {
+                if(targetPattern[i] !== userPattern[i]) {
+                    patternCorrect = false;
+                }
+            }
+
+            if (countCorrect && patternCorrect) {
+                // 大正解
+                document.getElementById('poke-img').classList.add('jump');
+                alert(`せいかい！ 🎉\n【${userPattern.join(' ➔ ')}】の セットが【${userCount}回】 くり返されているのを見つけたよ！\nプログラムが スッキリきれいに なりました！`);
+                
+                document.getElementById('btn-run').style.display = 'none';
+                document.getElementById('btn-clear').style.display = 'none';
+                document.getElementById('btn-next').style.display = 'inline-block';
+            } else {
+                // 不正解時のヒント
+                if (!patternCorrect && !countCorrect) {
+                    alert(`おしい！ わざの じゅんばん も、くりかえしの 回数 も ちがうみたい。\nログを 上から よくみて パターンをさがそう！ 🤔`);
+                } else if (!patternCorrect) {
+                    alert(`回数は あってるよ！ 😮\nでも、わざの じゅんばん が ちがうみたい。ログの 最初のほうを よくみてね！`);
+                } else {
+                    alert(`わざの じゅんばん は 大せいかい！ 👏\nでも、くりかえしの 回数 が ちがうみたい。なんセット あるか 数えてみよう！`);
+                }
+            }
+        }
+
+        // 初回ロード
+        initStage();
+    </script>
+</body>
+</html>

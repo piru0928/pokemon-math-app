@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ポケモン めいれい迷路 ⚡️</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kosugi+Maru&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Kosugi Maru', sans-serif;
+            background-color: #f7fafc;
+            margin: 0;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        
+        .nav-header {
+            width: 100%;
+            max-width: 400px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+        .btn-back {
+            background-color: #718096;
+            color: white;
+            text-decoration: none;
+            font-size: 0.8rem;
+            padding: 5px 12px;
+            border-radius: 20px;
+            box-shadow: 0 2px 0 #4a5568;
+        }
+        .btn-back:active { transform: translateY(2px); box-shadow: none; }
+
+        /* レベル表示バッジ */
+        .level-badge {
+            background-color: #319795;
+            color: white;
+            font-weight: bold;
+            font-size: 0.85rem;
+            padding: 4px 12px;
+            border-radius: 6px;
+        }
+
+        h1 {
+            font-size: 1.2rem;
+            color: #1a365d;
+            margin: 5px 0 2px 0;
+        }
+        
+        .rule-badge {
+            background-color: #ffeb3b;
+            color: #1a365d;
+            font-weight: bold;
+            font-size: 0.8rem;
+            padding: 4px 12px;
+            border-radius: 15px;
+            margin-bottom: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .subtitle {
+            font-size: 0.75rem;
+            color: #4a5568;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .game-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .map-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-template-rows: repeat(4, 1fr);
+            gap: 2px;
+            background-color: #cbd5e0;
+            border: 4px solid #4a5568;
+            border-radius: 8px;
+            aspect-ratio: 1 / 1;
+            width: 100%;
+            box-sizing: border-box;
+            position: relative;
+            overflow: hidden;
+        }
+        .cell {
+            background-color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.5rem;
+            position: relative;
+            box-sizing: border-box;
+        }
+        .cell.start { background-color: #fed7d7; }
+        .cell.goal { background-color: #c6f6d5; }
+        .cell.hole::after { content: "🕳️"; font-size: 1.2rem; }
+        
+        /* 動くキャラクター設定 */
+        #player {
+            position: absolute;
+            width: 25%;
+            height: 25%;
+            transition: all 0.3s ease-in-out;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            box-sizing: border-box;
+        }
+        #player img {
+            width: 85%;
+            height: 85%;
+            object-fit: contain;
+            transition: transform 0.2s;
+        }
+        
+        /* 進化エフェクト用フラッシュ */
+        .evolve-flash {
+            animation: flashEffect 0.3s ease-out 2;
+        }
+        /* ゴール時の大喜びジャンプ */
+        .happy-jump {
+            animation: jumpEffect 0.4s ease-in-out infinite alternate;
+        }
+
+        .command-palette {
+            display: flex;
+            justify-content: space-around;
+            background-color: #edf2f7;
+            padding: 8px;
+            border-radius: 8px;
+            border: 2px dashed #cbd5e0;
+        }
+        .btn-cmd {
+            background-color: #4299e1;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 3px 0 #2b6cb0;
+        }
+        .btn-cmd:active { transform: translateY(3px); box-shadow: none; }
+        
+        .program-area {
+            background-color: #ffffff;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            min-height: 50px;
+            padding: 8px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            align-content: flex-start;
+        }
+        .block {
+            background-color: #ed8936;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            box-shadow: 0 2px 0 #c05621;
+            animation: pop 0.2s ease-out;
+        }
+        .block .remove-x {
+            background-color: rgba(0,0,0,0.2);
+            border-radius: 50%;
+            width: 14px;
+            height: 14px;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            font-size: 10px;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 10px;
+        }
+        .btn-main {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+        }
+        #btn-run { background-color: #48bb78; box-shadow: 0 4px 0 #2f855a; }
+        #btn-clear { background-color: #e53e3e; box-shadow: 0 4px 0 #9b2c2c; } /* 「けす」ボタン */
+        #btn-next { background-color: #3182ce; box-shadow: 0 4px 0 #2b6cb0; display: none; } /* 次へ進むボタン */
+        .btn-main:active { transform: translateY(4px); box-shadow: none; }
+        
+        .footer {
+            margin-top: 20px;
+            font-size: 0.65rem;
+            color: #a0aec0;
+            text-align: center;
+            line-height: 1.4;
+        }
+
+        /* 各種アニメーション */
+        @keyframes pop {
+            0% { transform: scale(0.8); }
+            100% { transform: scale(1); }
+        }
+        @keyframes flashEffect {
+            0% { filter: brightness(1); }
+            50% { filter: brightness(3) saturate(1.5); transform: scale(1.4); }
+            100% { filter: brightness(1); }
+        }
+        @keyframes jumpEffect {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-15px) scaleY(1.05); }
+        }
+    </style>
+</head>
+<body>
+<style>
+  html { padding-top: 52px; }
+  #nav-back { position: fixed; top: 8px; left: 8px; z-index: 9000; display: flex; align-items: center; height: 40px; padding: 0 16px;
+    background: #fff; color: #444; border: 2px solid #ffb74d; border-radius: 20px; font: bold 15px sans-serif; text-decoration: none; box-shadow: 0 2px 6px rgba(0,0,0,.15); }
+</style>
+<a id="nav-back" href="index.html">← もどる</a>
+
+    <div class="nav-header">
+        
+        <div class="level-badge" id="current-lv">ゲームのレベル: 1</div>
+    </div>
+
+    <h1 id="game-title">ポケモン めいれい迷路</h1>
+    
+    <div class="rule-badge">ルール：おとしあなを よけて ⛺ に いこう！</div>
+    <div class="subtitle">🍒をたべると ポケモンが しんか するよ！</div>
+
+    <div class="game-container">
+        <div class="map-grid" id="map">
+            <div id="player">
+                <img id="char-img" src="" alt="pokemon">
+            </div>
+        </div>
+
+        <div class="command-palette">
+            <button class="btn-cmd" onclick="addCommand('↑')">↑ うえ</button>
+            <button class="btn-cmd" onclick="addCommand('↓')">↓ した</button>
+            <button class="btn-cmd" onclick="addCommand('←')">← ひだり</button>
+            <button class="btn-cmd" onclick="addCommand('→')">→ みぎ</button>
+        </div>
+
+        <div class="program-area" id="program"></div>
+
+        <div class="controls">
+            <button id="btn-run" class="btn-main" onclick="runProgram()">▶ しゅっぱつ！</button>
+            <button id="btn-clear" class="btn-main" onclick="clearProgram()">🛑 けす</button>
+            <button id="btn-next" class="btn-main" onclick="nextLevelStage()">🎉 つぎのもんだいへ！</button>
+        </div>
+    </div>
+
+    <div class="footer">
+        ポケモン めいれい迷路 アプリ<br>
+        Version 2.0.0 | こうしん：2026/05/26
+    </div>
+
+    <script>
+        // ポケモンの進化ラインデータ（レベルに応じた選出枠、きのみによる進化ルート）
+        const evolutionLines = [
+            // レベル1枠（たねポケモン3すくみ）
+            [
+                { name: "ポッチャマ", url: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/393.gif" },
+                { name: "ポッタイシ", url: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/394.gif" },
+                { name: "エンペルト", url: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/395.gif" }
+            ],
+            [
+                { name: "アチャモ", url: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/255.gif" },
+                { name: "ワカシャモ", url: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/256.gif" },
+                { name: "バシャーモ", url: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/257.gif" }
+            ],
+            [
+                { name: "ツタージャ", url: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/495.gif" },
+                { name: "ジャノビー", url: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/496.gif" },
+                { name: "ジャローダ", url: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/497.gif" }
+            ],
+            // レベル2枠（中堅・人気枠）
+            [
+                { name: "リオル", url: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/447.gif" },
+                { name: "ルカリオ", url: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/448.gif" },
+                { name: "メガルカリオ", url: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/93.png" }
+            ],
+            [
+                { name: "ココドラ", url: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/304.gif" },
+                { name: "コドラ", url: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/305.gif" },
+                { name: "ボスゴドラ", url: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/306.gif" }
+            ],
+            // レベル3枠（伝説のポケモン・超強力枠）
+            [
+                { name: "コスモッグ", url: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-vii/icons/789.png" },
+                { name: "コスモウム", url: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-vii/icons/790.png" },
+                { name: "ソルガレオ", url: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-vii/icons/791.png" }
+            ],
+            [
+                { name: "コスモッグ", url: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-vii/icons/789.png" },
+                { name: "コスモウム", url: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-vii/icons/790.png" },
+                { name: "ルナアーラ", url: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-vii/icons/792.png" }
+            ]
+        ];
+
+        let gameLevel = 1;
+        let currentLine = [];
+        let evolveStage = 0; // 0:未進化, 1:第1進化, 2:最終進化
+
+        let currentTileMap = [];
+        let playerPos = { r: 0, c: 0 };
+        let startPos = { r: 0, c: 0 };
+        let commands = [];
+        let isRunning = false;
+
+        // 【最強のバグ対策】幅優先探索(BFS)で解くことができるかチェックする関数
+        function isSolvable(map, sPos) {
+            let queue = [sPos];
+            let visited = Array.from({ length: 4 }, () => Array(4).fill(false));
+            visited[sPos.r][sPos.c] = true;
+
+            while (queue.length > 0) {
+                let curr = queue.shift();
+                if (map[curr.r][curr.c] === 2) return true; // ゴールに到達可能！
+
+                // 4方向の移動先候補
+                let dirs = [{r:-1, c:0}, {r:1, c:0}, {r:0, c:-1}, {r:0, c:1}];
+                for (let d of dirs) {
+                    let nr = curr.r + d.r;
+                    let nc = curr.c + d.c;
+
+                    // 範囲内かつ、未訪問かつ、落とし穴(3)ではない床なら進む
+                    if (nr >= 0 && nr < 4 && nc >= 0 && nc < 4) {
+                        if (!visited[nr][nc] && map[nr][nc] !== 3) {
+                            visited[nr][nc] = true;
+                            queue.push({r: nr, c: nc});
+                        }
+                    }
+                }
+            }
+            return false; // ゴールに到達できない詰みマップ
+        }
+
+        // レベルとクリア状況に応じたゲームセットアップ
+        function setupRandomGame() {
+            document.getElementById('current-lv').innerText = `ゲームのレベル: ${gameLevel}`;
+            evolveStage = 0;
+
+            // 1. レベルに基づいたポケモンの進化ラインの決定
+            let availableLines = [];
+            if (gameLevel === 1) availableLines = evolutionLines.slice(0, 3); // ポッチャマ、アチャモ、ツタージャ
+            else if (gameLevel === 2) availableLines = evolutionLines.slice(3, 5); // ルカリオ、ボスゴドラライン
+            else availableLines = evolutionLines.slice(5, 7); // 伝説ライン
+
+            currentLine = availableLines[Math.floor(Math.random() * availableLines.length)];
+            updateCharacterDisplay();
+
+            // 2. 【絶対クリア可能保証】解けるマップができるまでループ生成
+            let validMap = false;
+            let attempts = 0;
+
+            while (!validMap && attempts < 100) {
+                attempts++;
+                currentTileMap = Array.from({ length: 4 }, () => Array(4).fill(0));
+
+                // スタートとゴールの配置
+                startPos = { r: Math.floor(Math.random() * 2), c: 0 }; 
+                let goalR = 2 + Math.floor(Math.random() * 2);
+                let goalC = 2 + Math.floor(Math.random() * 2);
+                currentTileMap[startPos.r][startPos.c] = 1;
+                currentTileMap[goalR][goalC] = 2;
+
+                // 障害物と果物の配置（レベルが上がるごとに穴の確率を微増させて手応えを出す）
+                let holeChance = gameLevel === 1 ? 0.15 : (gameLevel === 2 ? 0.22 : 0.28);
+
+                for (let r = 0; r < 4; r++) {
+                    for (let c = 0; c < 4; r++, c++) { // ※ typo修正用の正しい入れ子ループ
+                    }
+                }
+                // ループ書き直し
+                for(let r=0; r<4; r++){
+                    for(let c=0; c<4; c++){
+                        if (currentTileMap[r][c] !== 0) continue;
+                        let rand = Math.random();
+                        if (rand < holeChance) currentTileMap[r][c] = 3; // 落とし穴
+                        else if (rand < 0.50) currentTileMap[r][c] = 4;  // きのみ
+                    }
+                }
+
+                // BFSアルゴリズムで「正解ルートが1つでもあるか」確認
+                if (isSolvable(currentTileMap, startPos)) {
+                    validMap = true;
+                }
+            }
+            
+            playerPos = { ...startPos };
+        }
+
+        function updateCharacterDisplay() {
+            let char = currentLine[evolveStage];
+            document.getElementById('char-img').src = char.url;
+            document.getElementById('game-title').innerText = `${char.name}の めいれい迷路 ⚡️`;
+        }
+
+        const mapEl = document.getElementById('map');
+        function drawMap() {
+            const cells = mapEl.querySelectorAll('.cell');
+            cells.forEach(c => c.remove());
+
+            for (let r = 0; r < 4; r++) {
+                for (let c = 0; c < 4; c++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    cell.id = `cell-${r}-${c}`;
+                    
+                    let tile = currentTileMap[r][c];
+                    if (tile === 1) cell.classList.add('start');
+                    if (tile === 2) { cell.classList.add('goal'); cell.innerText = "⛺"; }
+                    if (tile === 3) cell.classList.add('hole');
+                    if (tile === 4) cell.innerText = "🍒";
+                    
+                    mapEl.appendChild(cell);
+                }
+            }
+            updatePlayerTransform();
+        }
+
+        function updatePlayerTransform() {
+            const player = document.getElementById('player');
+            player.style.top = (playerPos.r * 25) + '%';
+            player.style.left = (playerPos.c * 25) + '%';
+        }
+
+        function addCommand(dir) {
+            if (isRunning) return;
+            commands.push(dir);
+            renderBlocks();
+        }
+
+        function renderBlocks() {
+            const progArea = document.getElementById('program');
+            progArea.innerHTML = '';
+            commands.forEach((cmd, idx) => {
+                const block = document.createElement('div');
+                block.className = 'block';
+                block.innerHTML = `<span>${idx + 1}: 【${cmd}】</span>`;
+                
+                const removeX = document.createElement('span');
+                removeX.className = 'remove-x';
+                removeX.innerText = '✕';
+                removeX.onclick = (e) => {
+                    e.stopPropagation();
+                    commands.splice(idx, 1);
+                    renderBlocks();
+                };
+                block.appendChild(removeX);
+                progArea.appendChild(block);
+            });
+        }
+
+        // 「けす」ボタンの挙動
+        function clearProgram() {
+            if (isRunning) return;
+            commands = [];
+            renderBlocks();
+            playerPos = { ...startPos };
+            evolveStage = 0;
+            updateCharacterDisplay();
+            document.getElementById('char-img').classList.remove('happy-jump');
+            drawMap();
+            document.getElementById('btn-run').style.display = 'inline-block';
+            document.getElementById('btn-clear').style.display = 'inline-block';
+            document.getElementById('btn-next').style.display = 'none';
+        }
+
+        // 次の問題（レベル）へ進む処理
+        function nextLevelStage() {
+            gameLevel++;
+            commands = [];
+            renderBlocks();
+            document.getElementById('char-img').classList.remove('happy-jump');
+            document.getElementById('btn-run').style.display = 'inline-block';
+            document.getElementById('btn-clear').style.display = 'inline-block';
+            document.getElementById('btn-next').style.display = 'none';
+            setupRandomGame();
+            drawMap();
+        }
+
+        async function runProgram() {
+            if (isRunning || commands.length === 0) return;
+            isRunning = true;
+            
+            playerPos = { ...startPos };
+            evolveStage = 0;
+            updateCharacterDisplay();
+            drawMap();
+
+            const charImg = document.getElementById('char-img');
+
+            for (let i = 0; i < commands.length; i++) {
+                const cmd = commands[i];
+                
+                if (cmd === '↑' && playerPos.r > 0) playerPos.r--;
+                else if (cmd === '↓' && playerPos.r < 3) playerPos.r++;
+                else if (cmd === '←' && playerPos.c > 0) playerPos.c--;
+                else if (cmd === '→' && playerPos.c < 3) playerPos.c++;
+                
+                updatePlayerTransform();
+                await new Promise(resolve => setTimeout(resolve, 400));
+
+                const currentTile = currentTileMap[playerPos.r][playerPos.c];
+                const currentCell = document.getElementById(`cell-${playerPos.r}-${playerPos.c}`);
+
+                // きのみを踏んだら進化！
+                if (currentTile === 4 && currentCell.innerText === "🍒") {
+                    currentCell.innerText = ""; 
+                    
+                    if (evolveStage < 2) {
+                        evolveStage++;
+                        // 進化時のフラッシュエフェクト
+                        charImg.classList.add('evolve-flash');
+                        updateCharacterDisplay();
+                        await new Promise(resolve => setTimeout(resolve, 600));
+                        charImg.classList.remove('evolve-flash');
+                    }
+                } else if (currentTile === 3) {
+                    alert(`あーっ！ おとしあなに おちちゃった！ 🌀`);
+                    isRunning = false;
+                    clearProgram();
+                    return;
+                }
+            }
+
+            // ゴール判定
+            if (currentTileMap[playerPos.r][playerPos.c] === 2) {
+                // ゴール時の大喜びジャンプ開始
+                charImg.classList.add('happy-jump');
+                alert(`おめでとう！ 🎉\n⛺ に とうちゃくしたよ！ ポケモンも だいよろこび！`);
+                
+                // 「出発・消す」を隠して「つぎのもんだいへ」を出す
+                document.getElementById('btn-run').style.display = 'none';
+                document.getElementById('btn-clear').style.display = 'none';
+                document.getElementById('btn-next').style.display = 'inline-block';
+            } else {
+                alert("ゴールに たどりつけなかったよ。もういちど かんがえてみてね！ 🤔");
+            }
+            isRunning = false;
+        }
+
+        // 初回スタート
+        setupRandomGame();
+        drawMap();
+    </script>
+</body>
+</html>
