@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>わりざん：ステップアップ</title>
+  <link rel="icon" href="../favicon.png" type="image/png">
+  <link rel="stylesheet" href="math.css">
+</head>
+<body data-op="division">
+  <h1>➗ わりざんクイズ</h1>
+  <div id="play">
+    <div id="progress"></div>
+    <div id="level-display"></div>
+    <div id="status">せいかい 0もん</div>
+    <div id="question"></div>
+    <div id="answer-display"></div>
+    <div id="controls">
+      <div class="numpad">
+        <button class="num-btn" onclick="addNum(1)">1</button>
+        <button class="num-btn" onclick="addNum(2)">2</button>
+        <button class="num-btn" onclick="addNum(3)">3</button>
+        <button class="num-btn" onclick="addNum(4)">4</button>
+        <button class="num-btn" onclick="addNum(5)">5</button>
+        <button class="num-btn" onclick="addNum(6)">6</button>
+        <button class="num-btn" onclick="addNum(7)">7</button>
+        <button class="num-btn" onclick="addNum(8)">8</button>
+        <button class="num-btn" onclick="addNum(9)">9</button>
+        <button class="num-btn clear" onclick="clearNum()">C</button>
+        <button class="num-btn" onclick="addNum(0)">0</button>
+        <button class="num-btn submit" onclick="checkAnswer()">けってい</button>
+      </div>
+    </div>
+    <div id="result"></div>
+    <div id="pokemon-area">
+      <img id="pokemon-img" alt="">
+      <div id="pokemon-name"></div>
+    </div>
+    <button id="next-button" onclick="newQuestion()">つぎのもんだいへ！</button>
+  </div>
+  <div id="summary">
+    <h2 id="summary-score"></h2>
+    <p id="summary-new"></p>
+    <div id="summary-imgs"></div>
+    <button class="num-btn submit" onclick="location.reload()">もういっかい</button>
+  </div>
+  <div class="link-row"><a href="zukan.html">📖 ずかんを見る</a><a href="index.html">← トップページへ</a></div>
+  <div id="version-info">Ver 3.0.0 β | Updated: 2026-12-24<br>10もんセット・ずかん・ふくしゅうを ついか</div>
+  <script src="zukan-data.js"></script>
+  <script src="math.js"></script>
+</body>
+</html>
