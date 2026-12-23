@@ -437,7 +437,10 @@ function bonusFor(id){if(!S||id==="rest")return false;const seed=(S.grade*37+S.m
 function enterHome(){show("home");renderHome();sceneFn=homeScene}
 function renderHome(){
  const m=MONTHS[S.month],tour=TOURNAMENTS[S.grade];
- $("hudDate").innerHTML=S.grade+"<ruby>年生<rt>ねんせい</rt></ruby> "+m+"<ruby>月<rt>がつ</rt></ruby><small>"+(S.month===TOURN_MONTH?"🏆 "+tour.name+" の月！":"🏆 "+tour.name+"まで あと"+(TOURN_MONTH-S.month)+"か月")+"</small>";
+ const monthsToTournament=TOURN_MONTH-S.month;
+ const tournamentStatus=monthsToTournament>0?"🏆 "+tour.name+"まで あと"+monthsToTournament+"か月":
+  monthsToTournament===0?"🏆 "+tour.name+" の月！":"🏁 "+tour.name+" は おわったよ";
+ $("hudDate").innerHTML=S.grade+"<ruby>年生<rt>ねんせい</rt></ruby> "+m+"<ruby>月<rt>がつ</rt></ruby><small>"+tournamentStatus+"</small>";
  $("hudMood").innerHTML="やる気<div class='face'>"+moodFace()+"</div>"+moodWord();
  $("hudPow").innerHTML="たいりょく "+Math.round(S.power)+"<div class='bar"+(S.power<30?" low":"")+"'><i style='width:"+clamp(S.power,0,100)+"%'></i></div>";
  $("whoName").textContent="⚽ "+S.name+"（そうごう "+overall()+" "+rankOf(overall())+"）";
@@ -454,7 +457,7 @@ function renderHome(){
      const bon=bonusFor(mn.id);b.innerHTML="<span class='ic'>"+mn.ic+(bon?"<span style='color:#ff4757'>！</span>":"")+"</span>"+mn.label+"<small>"+(bon?"コーチが 見てる！ こうかUP":mn.sub)+"</small>";if(bon)b.classList.add("hot");
      b.onclick=()=>{SE.tap();if(mn.id==="rest")restMenu();else startPractice(mn.id)};mg.appendChild(b)});
  }
- $("nextInfo").innerHTML=S.trophies.length?"🏆 トロフィー "+S.trophies.map(g=>g+"年").join("・"):"れんしゅうして 11月の "+tour.name+"を めざそう！";
+ $("nextInfo").innerHTML=S.trophies.length?"🏆 トロフィー "+S.trophies.map(g=>g+"年").join("・"):monthsToTournament<0?"のこりの 月も れんしゅうしよう！":"れんしゅうして 11月の "+tour.name+"を めざそう！";
 }
 function homeScene(t){
  const[ctx,W,H]=fitCanvas($("homeCv"));ctx.clearRect(0,0,W,H);
@@ -925,7 +928,7 @@ function endMatch(){
    persist();renderHome();
    modal("😢 まけた…",
     us+" - "+them+" で "+tour.name+"は "+["1回戦","準決勝","準優勝"][round]+"で おわり。"+(isFinal?"<br>れん「ぼくの 勝ちだね。でも いい試合だった！」<br>来年こそ リベンジだ！":"<br>くやしい… れんしゅうして 来年 リベンジ！"),
-    [{label:"▶ つぎへ",fn:()=>advanceMonth()}],heroPose({act:"sad"}));
+    [{label:"▶ "+MONTHS[S.month+1]+"月へ すすむ",fn:()=>advanceMonth()}],heroPose({act:"sad"}));
  }
  M=null;
 }
