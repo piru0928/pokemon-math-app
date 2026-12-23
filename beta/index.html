@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>ポケモンおべんきょう</title>
   <link rel="icon" href="../favicon.png" type="image/png">
   <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700&display=swap" rel="stylesheet">
@@ -253,21 +253,29 @@
     .msg-btn-menu { background: rgba(255,255,255,0.15); color: #fff; border: 2px solid rgba(255,255,255,0.3); }
   </style>
 <style>
-  #beta-top { position: sticky; top: 0; z-index: 50; display: flex; gap: 8px; width: 100%; max-width: 420px; margin: 0 auto 10px; padding: 8px 0; background: #fff8ee; }
-  #beta-top button { flex: 1; height: 44px; border: 2px solid #ffb74d; border-radius: 22px; background: #fff; color: #555; font: bold 16px 'M PLUS Rounded 1c', sans-serif; }
-  #beta-top button[aria-pressed="true"] { background: #ffb74d; color: #fff; }
-  #recent { width: 100%; max-width: 420px; margin: 0 auto 12px; }
-  #recent div { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
-  #recent a { padding: 10px 14px; background: #fff; border: 2px solid #ffd59a; border-radius: 12px; color: #444; font-weight: bold; text-decoration: none; }
-  #recent p { margin: 0 0 6px; font-size: 13px; color: #888; text-align: center; }
+  body { padding: 8px 10px 0; }
+  h1#main-title { font-size: 20px; margin: 2px 0 8px; }
+  .container { padding-bottom: 110px; }
+  .container > .category { padding: 10px; margin: 0; }
+  .container > .category h2 { font-size: 17px; margin: 0 0 8px; }
+  .container > .category h2 img { width: 32px; height: 32px; }
+  .container ul { gap: 8px; margin: 0; }
+  #tab-game ul { display: grid; grid-template-columns: 1fr 1fr; }
+  #tab-game li { grid-column: auto; margin: 0; min-width: 0; }
+  #tab-game .menu-item { zoom: .56; height: 100%; box-sizing: border-box; }
+  .disclaimer { position: fixed; left: 0; right: 0; bottom: 60px; margin: 0; padding: 3px 8px; font-size: 7.5px; line-height: 1.35; background: rgba(255,248,238,.95); }
+  .disclaimer p { margin: 0; }
+  #tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 100; display: flex; background: #fff; border-top: 2px solid #ffd59a; padding-bottom: env(safe-area-inset-bottom); }
+  #tabbar button { flex: 1; min-width: 0; height: 58px; padding: 0; border: 0; background: none; color: #777; font: bold 9px 'M PLUS Rounded 1c', sans-serif; white-space: nowrap; }
+  #tabbar button span { display: block; font-size: 21px; line-height: 1.3; }
+  #tabbar button[aria-pressed="true"] { background: #ffb74d; color: #fff; }
+  #version-info { position: static; text-align: right; }
 </style>
 </head>
 <body>
-  <div id="version-info">Ver 3.1.0 β | 2026-12-24</div>
+  <div id="version-info">Ver 3.2.0 β | 2026-12-24</div>
   <h1 id="main-title">ポケモンおべんきょう</h1>
 
-  <div id="beta-top"><button data-tab="study">✏️ べんきょう</button><button data-tab="game">🎮 ゲーム</button></div>
-  <div id="recent" hidden><p>さいきん あそんだ</p><div></div></div>
   <div class="container">
     <div class="category">
       <h2><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/1.png" class="cat-icon" alt=""> さんすう</h2>
@@ -2010,35 +2018,38 @@
       document.getElementById('msg-tetris').classList.add('show');
     }
   </script>
+<nav id="tabbar"></nav>
 <script>
 (() => {
-  const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
-  const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+  // 見出しの言葉, アイコン, タブの名前
+  const TABS = [["さんすう","🔢","さんすう"], ["こくご","📚","こくご"], ["えいご","🔤","えいご"], ["しゃかい","🌏","しゃかい"],
+    ["プログラミング","🤖","プログラム"], ["スペシャル","⭐","スペシャル"], ["ゲーム","🎮","ゲーム"]];
   const cats = [...document.querySelectorAll(".container > .category")];
-  const buttons = [...document.querySelectorAll("#beta-top button")];
-  function show(tab) {
-    cats.forEach(c => c.style.display = /ゲーム|シミュレーター/.test(c.querySelector("h2").textContent) === (tab === "game") ? "" : "none");
-    buttons.forEach(b => b.setAttribute("aria-pressed", b.dataset.tab === tab));
-    write("beta_tab", tab);
+  const title = c => c.querySelector("h2").textContent.trim();
+  const find = key => cats.find(c => title(c).includes(key));
+  // シミュレーターは ゲームのタブにまとめる
+  const sim = find("シミュレーター"), game = find("ゲーム");
+  game.id = "tab-game";
+  game.querySelector("ul").append(...sim.querySelectorAll("li"));
+  sim.remove();
+  const bar = document.getElementById("tabbar");
+  function show(key) {
+    TABS.forEach(([k], i) => {
+      find(k).style.display = k === key ? "" : "none";
+      bar.children[i].setAttribute("aria-pressed", k === key);
+    });
+    try { localStorage.setItem("beta_tab_v2", key); } catch {}
+    window.scrollTo(0, 0);
   }
-  buttons.forEach(b => b.onclick = () => show(b.dataset.tab));
-  show(read("beta_tab", "study"));
-
-  const links = [...document.querySelectorAll(".container a[href]")];
-  const label = a => (a.querySelector("span")?.childNodes[0]?.textContent || a.getAttribute("aria-label") || a.querySelector("img")?.alt || a.textContent).trim().split("\n")[0];
-  links.forEach(a => a.addEventListener("click", () => {
-    const item = { href: a.getAttribute("href"), name: a.dataset.name || label(a) };
-    write("beta_recent", [item, ...read("beta_recent", []).filter(r => r.href !== item.href)].slice(0, 4));
-  }));
-  function renderRecent() {
-    const list = read("beta_recent", []);
-    document.getElementById("recent").hidden = !list.length;
-    document.querySelector("#recent div").replaceChildren(...list.map(r => {
-      const a = document.createElement("a"); a.href = r.href; a.textContent = r.name; return a;
-    }));
+  for (const [key, icon, name] of TABS) {
+    const b = document.createElement("button");
+    b.innerHTML = `<span>${icon}</span>${name}`;
+    b.onclick = () => show(key);
+    bar.append(b);
   }
-  renderRecent();
-  window.addEventListener("pageshow", renderRecent);
+  let saved;
+  try { saved = localStorage.getItem("beta_tab_v2"); } catch {}
+  show(TABS.some(t => t[0] === saved) ? saved : "さんすう");
 })();
 </script>
 </body>
