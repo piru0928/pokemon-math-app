@@ -332,7 +332,9 @@ header{gap:5px}header a{font-size:13px;padding:5px 8px}h1{font-size:clamp(13px,4
 #countryQuizChoices button:disabled{opacity:1}
 #countryQuizFeedback{font-weight:800}
 #countryQuizNext{align-self:stretch;min-height:44px}
-#countryQuizNext[hidden]{display:none}
+#countryQuizNext[hidden],#countryQuizReview[hidden],#countryQuizReturn[hidden]{display:none}
+#countryQuizReturn{flex:none;align-self:center;min-height:44px;margin:3px 0 6px}
+#countryQuizReview{min-height:44px;background:#e6f3ff;color:#174d72;box-shadow:none}
 </style>
 <style>
 /* β1.15: 国別クイズは旗を小さくして、スクロールなしで答えまで見せる */
@@ -363,6 +365,7 @@ body:has(#scr-country.on #panel-country-quiz.on) .ver-notes{display:none}
  #scr-map #badges {flex-wrap:wrap}
 }
 </style>
+
 </head><body>
 <header><a href="../../">← トップ</a><h1><b>はためけ！</b>世界の<i>こっき</i></h1><button id="sndBtn" aria-label="おと">🔊</button><span id="prog">0/193</span></header><div id="sndPop"><div class="row"><span>🎵 おと</span><button id="sndToggle">ON</button></div><div class="row"><span>🔈</span><input id="sndVol" type="range" min="0" max="100" value="70"><span>🔊</span></div></div><style>.ver-notes{font-size:11px;opacity:.85;text-align:center;margin:6px auto;max-width:92%}.ver-notes summary{cursor:pointer;font-weight:700}.ver-notes p{margin:4px 0;line-height:1.5}</style><details class="ver-notes"><summary>β1.15 · 国別クイズ</summary><p>2026-12-24：国別クイズをスクロールなしで見られるようにしました。193か国の国別クイズと、最高正解数の星・マスター称号を追加しました。</p></details>
 <main>
@@ -375,6 +378,7 @@ body:has(#scr-country.on #panel-country-quiz.on) .ver-notes{display:none}
  <div id="flagWrap"><canvas id="flag" width="360" height="240"></canvas></div>
  <div style="text-align:center"><div id="cname"></div><div id="countryStars"></div><small class="note">旗をタップすると強くはためくよ</small></div>
  <div class="ctabs"><button data-p="meaning" class="on">旗の意味</button><button data-p="card">国カード</button><button data-p="life">くらし</button><button data-p="history">れきし</button><button data-p="country-quiz">国別クイズ</button></div>
+ <button type="button" class="btn" id="countryQuizReturn" hidden>クイズの つづきへ</button>
  <div class="cpanel on" id="panel-meaning"><div class="chips" id="meanChips"></div>
  <div id="meaning">色や星をタップしてみよう！</div></div>
  <div class="cpanel" id="panel-card"><div class="flip" id="flip"><div class="flipInner">
@@ -388,6 +392,7 @@ body:has(#scr-country.on #panel-country-quiz.on) .ver-notes{display:none}
  <div class="card cpanel" id="panel-country-quiz">
   <div id="countryQuizProgress"></div><h3 id="countryQuizQuestion"></h3>
   <div id="countryQuizChoices"></div><p id="countryQuizFeedback" role="status"></p>
+  <button type="button" class="btn" id="countryQuizReview" hidden></button>
   <button class="btn" id="countryQuizNext">はじめる</button>
  </div>
 </section>
@@ -828,8 +833,14 @@ function showPanel(p){document.querySelectorAll(".ctabs button").forEach(b=>b.cl
  $("#histCard").classList.toggle("on",p==="history");
  $("#panel-country-quiz").classList.toggle("on",p==="country-quiz");
  $("#scr-country").classList.toggle("hist-mode",p==="history"||p==="country-quiz");
- if(p==="country-quiz")renderCountryQuiz();
+ const back=$("#countryQuizReturn");
+ back.hidden=countryAttempt?.reviewPanel!==p;
+ if(p==="country-quiz"){
+  if(countryAttempt)countryAttempt.reviewPanel=null;
+  renderCountryQuiz();
+ }
  if(p==="history")renderHistory();}
+$("#countryQuizReturn").onclick=()=>showPanel("country-quiz");
 document.querySelectorAll(".ctabs button").forEach(b=>b.onclick=()=>{beep(560,.06);showPanel(b.dataset.p)});
 // screens
 function show(name){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on"));$("#scr-"+name).classList.add("on");
@@ -1283,7 +1294,8 @@ function renderCountryQuiz(){
  if(!cur)return;
  const progress=$("#countryQuizProgress"),prompt=$("#countryQuizQuestion"),choices=$("#countryQuizChoices"),
   feedback=$("#countryQuizFeedback"),next=$("#countryQuizNext"),attempt=countryAttempt,best=countryBest(cur[0]);
- choices.replaceChildren();feedback.textContent="";next.hidden=false;next.disabled=false;
+ const review=$("#countryQuizReview");
+ choices.replaceChildren();feedback.textContent="";review.hidden=true;next.hidden=false;next.disabled=false;
  if(!attempt){
   progress.textContent=best===null?"ぜんぶで 5もん":"さいこう "+best+" / 5";
   prompt.innerHTML=rubyfy(cur[1])+"の クイズ";
@@ -1311,18 +1323,26 @@ function renderCountryQuiz(){
    if(attempt.selected!==null)return;
    attempt.selected=value;
    if(value===q.answer){attempt.score++;chime()}else beep(220,.16);
+   if(attempt.index===attempt.questions.length-1){
+    countryRecords[attempt.id]=Math.max(countryBest(attempt.id)??0,attempt.score);
+    persist();updateCountryStars();
+   }
    renderCountryQuiz();
   };
   choices.append(b);
  });
  if(answered)feedback.innerHTML=attempt.selected===q.answer?"⭕ せいかい！":"こたえは「"+rubyfy(q.answer)+"」だよ。";
+ if(answered&&attempt.selected!==q.answer){
+  const source={"旗の意味":"meaning","国カード":"card","くらし":"life","れきし":"history"}[q.topic];
+  review.textContent="「"+q.topic+"」を よみかえす";
+  review.hidden=false;review.onclick=()=>{attempt.reviewPanel=source;showPanel(source)};
+ }
  next.disabled=!answered;
  next.textContent=attempt.index===4?"けっかを みる":"つぎの もんだい";
  next.onclick=()=>{
   if(attempt.selected===null)return;
   if(attempt.index===4){
    attempt.finished=true;
-   countryRecords[cur[0]]=Math.max(best??0,attempt.score);persist();updateCountryStars();
   }else{attempt.index++;attempt.selected=null;}
   renderCountryQuiz();
   $("#panel-country-quiz").scrollTop=0;

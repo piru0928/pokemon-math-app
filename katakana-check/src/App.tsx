@@ -631,6 +631,30 @@ function TracePad({ kanji }: { kanji: string }) {
   );
 }
 
+function TraceScreen({ kanji, onBack }: { kanji: string; onBack: () => void }) {
+  return (
+    <section
+      role="dialog"
+      aria-modal="true"
+      aria-label={`${kanji}のなぞり書き`}
+      className="fixed inset-0 z-40 flex h-[100dvh] min-h-0 flex-col bg-[var(--bg)] pt-9 pb-safe"
+    >
+      <div className="mx-auto flex w-full max-w-3xl flex-1 min-h-0 flex-col gap-2 px-3 pb-2">
+        <header className="flex shrink-0 items-center justify-between gap-2">
+          <button type="button" onClick={onBack}
+            className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-2 font-bold">
+            ← もどる
+          </button>
+          <h2 className="font-round text-lg font-bold">「{kanji}」を なぞる</h2>
+        </header>
+        <div className="min-h-0 flex-1">
+          <TracePad kanji={kanji} />
+        </div>
+      </div>
+    </section>
+  );
+}
+
 type StrokeMode = "anim" | "steps" | "trace";
 
 function StrokePlayer({
@@ -1071,6 +1095,8 @@ function DetailSheet({
   const resultText = (a: Attempt) =>
     a.reviewedOnly ? "復習ずみにした" : a.result === "manual" ? `手動チェック ${a.gradeAfter ?? ""}` : RESULT_LABEL[a.result];
 
+  if (section === "trace") return <TraceScreen kanji={kanji} onBack={() => setSection("steps")} />;
+
   return (
     <div
       className="fixed inset-0 z-40 flex flex-col bg-[var(--bg)] pt-9 pb-safe"
@@ -1445,7 +1471,6 @@ function PrintTab({
   onPrintToday,
   onGoCheckSelect,
   onGoLearnSelect,
-  children,
 }: {
   rowsByKanji: Map<string, Row>;
   today: string;
@@ -1454,7 +1479,6 @@ function PrintTab({
   onPrintToday: (kanjis: string[]) => void;
   onGoCheckSelect: () => void;
   onGoLearnSelect: () => void;
-  children: React.ReactNode;
 }) {
   const practice = buildTodayPractice(rowsByKanji, today, gradeFilter);
   const btn =
@@ -1490,10 +1514,6 @@ function PrintTab({
             ぬりえ原画（④パンダの ぱん）
           </button>
         </div>
-      </section>
-      <section aria-label="再テスト">
-        <h2 className="font-round mb-2 text-lg font-bold">📝 再テスト</h2>
-        {children}
       </section>
     </div>
   );
@@ -3146,6 +3166,9 @@ function RetestTab({
         </div>
       </fieldset>
 
+      <details className="rounded-2xl border border-[var(--border)] p-2.5">
+        <summary className="cursor-pointer font-bold">出題数などの設定</summary>
+        <div className="mt-2 space-y-2">
       <fieldset>
         <legend className="mb-1.5 text-sm font-bold">出題数</legend>
         <div className="grid grid-cols-3 gap-2">
@@ -3185,6 +3208,8 @@ function RetestTab({
           Aを2字だけ混ぜる（復習まだ {aTodoCount}字を優先）
         </span>
       </label>
+        </div>
+      </details>
 
       {poolSize === 0 ? (
         <p className="rounded-2xl bg-[var(--surface)] p-4 text-center text-[var(--dim)]">
@@ -3587,6 +3612,8 @@ function LearnSheet({
         ))}
       </span>
     );
+
+  if (section === "stroke" && strokeMode === "trace") return <TraceScreen kanji={kanji} onBack={() => setStrokeMode("steps")} />;
 
   return (
     <div
@@ -4506,10 +4533,10 @@ function SettingsTab({
         <h2 className="font-round text-xl font-bold">使い方</h2>
         <ol className="mt-2 list-decimal space-y-2 pl-5">
           <li>
-            <b>子どもモードと保護者モード</b>：アプリを開くと子どもモード（ホームとぬりえだけ）から始まります。ホームの大きな「きょうの れんしゅう」ボタンで、その日にやる分（期限が来たB/C＋A・復習まだ、最大12字）が自動で出ます。保護者モードのタブは「チェック／まなぶ／印刷／設定」の4つで、画面右上の「おうちの人」ボタン（かけ算チェックあり）から入ります。子どもモードの「書けた！」は、答えを見る前に判定補助で◎が付いたときだけ記録されます。B/Cは、答えを見たあと「けす」で消して正しくなぞる練習（判定補助◎か△）が終わるまで選べません。保護者モードの判定入力はいつでも記録できます。日ごとの学習量は設定タブの学習グラフで見られます。保護者モードからも右上のボタンで子どもモードに戻れます。
+            <b>子どもモードと保護者モード</b>：アプリを開くと子どもモード（ホームとぬりえだけ）から始まります。ホームの大きな「きょうの れんしゅう」ボタンで、その日にやる分（期限が来たB/C＋A・復習まだ、最大12字）が自動で出ます。保護者モードのタブは「チェック／まなぶ／再テスト／印刷／設定」の5つで、画面右上の「おうちの人」ボタン（かけ算チェックあり）から入ります。子どもモードの「書けた！」は、答えを見る前に判定補助で◎が付いたときだけ記録されます。B/Cは、答えを見たあと「けす」で消して正しくなぞる練習（判定補助◎か△）が終わるまで選べません。保護者モードの判定入力はいつでも記録できます。日ごとの学習量は設定タブの学習グラフで見られます。保護者モードからも右上のボタンで子どもモードに戻れます。
           </li>
           <li>
-            <b>シートを切り替える</b>：カタカナは①ア行・カ行・サ行（15字）②タ行・ナ行・ハ行（15字）③マ行・ヤ行・ラ行・ワ行（16字）④濁音・半濁音（25字）の4シートに分かれています。子どもホーム・チェック・まなぶ・印刷（再テスト）の各画面上部でシートを切り替えられます。進み具合は設定タブに出ます。<br /><b>診断を記録する</b>：子どもホーム・チェックタブ・印刷タブの「🎲 ランダム診断」で、未診断の字からランダムに10問出ます。答えを見てA（すぐ書ける）/B（あやしい）/C（思い出せない）を押すと、そのまま判定に反映されます。未診断がなくなると、B/Cの字からランダムに出ます。チェックタブの「診断シート」で、シートごとの結果をまとめて入力することもできます。
+            <b>シートを切り替える</b>：カタカナは①ア行・カ行・サ行（15字）②タ行・ナ行・ハ行（15字）③マ行・ヤ行・ラ行・ワ行（16字）④濁音・半濁音（25字）の4シートに分かれています。子どもホーム・チェック・まなぶ・再テストの各画面上部でシートを切り替えられます。進み具合は設定タブに出ます。<br /><b>診断を記録する</b>：子どもホーム・チェックタブ・印刷タブの「🎲 ランダム診断」で、未診断の字からランダムに10問出ます。答えを見てA（すぐ書ける）/B（あやしい）/C（思い出せない）を押すと、そのまま判定に反映されます。未診断がなくなると、B/Cの字からランダムに出ます。チェックタブの「診断シート」で、シートごとの結果をまとめて入力することもできます。
           </li>
           <li>
             <b>基礎学習（まなぶタブ）</b>：全71字（シート①〜④）すべてについて、ローマ字・ことば、
@@ -4522,7 +4549,7 @@ function SettingsTab({
             一括選択も可）、選んだ字だけの印刷用学習ページ（A4、1ページに4字／2字／1字）も作れます。
           </li>
           <li>
-            <b>B/Cだけ再テスト</b>：印刷タブの再テスト設定で、カタカナ語の文章を出し、○のところのカタカナを書く問題を出します。印刷シートの答えは各ページの下に小さく付き、山おりに折ると隠れます。
+            <b>B/Cだけ再テスト</b>：再テストタブの設定で、カタカナ語の文章を出し、○のところのカタカナを書く問題を出します。印刷シートの答えは各ページの下に小さく付き、山おりに折ると隠れます。
             画面のマスに指で直接書けます（「けす」「ひとつもどす」あり）。問題文・書くマス・判定ボタンまでスクロールなしの1画面に収まるので、書く場所とスクロールが競合しません。答えを見ると正しい字が重なって比べられます。
             A4印刷シートでもOK。1回5〜10字、5〜10分が目安です。
           </li>
@@ -4767,6 +4794,7 @@ export function App() {
       : [
           { id: "check", label: "チェック", icon: "✏️" },
           { id: "learn", label: "まなぶ", icon: "📖" },
+          { id: "retest", label: "再テスト", icon: "📝" },
           { id: "print", label: "印刷", icon: "🖨️" },
           { id: "settings", label: "設定", icon: "⚙️" },
         ];
@@ -4800,7 +4828,7 @@ export function App() {
   // 再テスト出題中は下タブと余白をなくし、1画面に収める
   const immersive =
     retestActive &&
-    (tab === "retest" || tab === "print") &&
+    tab === "retest" &&
     !printJob &&
     !learnPrintJob &&
     !coloringPrint;
@@ -4925,7 +4953,7 @@ export function App() {
             onPrintCustom={setPrintJob}
             onStartCustom={(questions) => {
               setCustomStart((c) => ({ questions, nonce: (c?.nonce ?? 0) + 1 }));
-              setTab("print");
+              setTab("retest");
             }}
             onStartRandom={(start) => {
               setCustomStart((c) => ({
@@ -4933,7 +4961,7 @@ export function App() {
                 nonce: (c?.nonce ?? 0) + 1,
                 random: start,
               }));
-              setTab("print");
+              setTab("retest");
             }}
           />
         ) : tab === "learn" ? (
@@ -4957,8 +4985,7 @@ export function App() {
             grade={coloringGrade}
             onGradeChange={setColoringGrade}
           />
-        ) : tab === "print" || tab === "retest" ? (
-          tab === "print" && mode === "parent" ? (
+        ) : tab === "print" && mode === "parent" ? (
             <PrintTab
               rowsByKanji={rowsByKanji}
               today={today}
@@ -4982,42 +5009,8 @@ export function App() {
                 setLearnSelectMode(true);
                 setTab("learn");
               }}
-            >
-              <RetestTab
-                rowsByKanji={rowsByKanji}
-                today={today}
-                gradeFilter={gradeFilter}
-                onGradeFilter={setGradeFilter}
-                autoStart={autoStart}
-                customStart={customStart}
-                recording={recordResult.isPending || setGrade.isPending}
-                onRecord={(kanji, result, done) =>
-                  recordResult.mutate(
-                    { kanji, result },
-                    { onSuccess: (data) => done(data.row) },
-                  )
-                }
-                onDiagnose={(kanji, grade, done) =>
-                  setGrade.mutate(
-                    { kanji, grade },
-                    {
-                      onSuccess: (data) => {
-                        if (data.row) done(data.row);
-                      },
-                    },
-                  )
-                }
-                onPrint={setPrintJob}
-                onOpenDetail={setDetailKanji}
-                onSessionChange={setRetestActive}
-                kidMode={false}
-                onExitHome={() => setTab("check")}
-                onGoColoring={() => setTab("check")}
-                onAutoStartConsumed={() => setAutoStart(null)}
-                onCustomStartConsumed={() => setCustomStart(null)}
-              />
-            </PrintTab>
-          ) : (
+            />
+        ) : tab === "retest" ? (
           <RetestTab
             rowsByKanji={rowsByKanji}
             today={today}
@@ -5051,7 +5044,6 @@ export function App() {
             onAutoStartConsumed={() => setAutoStart(null)}
             onCustomStartConsumed={() => setCustomStart(null)}
           />
-          )
         ) : (
           <SettingsTab
             rowsByKanji={rowsByKanji}
@@ -5087,7 +5079,7 @@ export function App() {
         className="fixed right-0 bottom-0 left-0 z-30 border-t border-[var(--border)] bg-[var(--surface)] pb-safe print:hidden"
       >
         <div
-          className={`mx-auto grid max-w-3xl ${mode === "child" ? "grid-cols-2" : "grid-cols-4"}`}
+          className={`mx-auto grid max-w-3xl ${mode === "child" ? "grid-cols-2" : "grid-cols-5"}`}
         >
           {tabs.map((t) => (
             <button
@@ -5206,7 +5198,7 @@ export function App() {
               questions: makeRepeatedQuestions([kanji], 2, true),
               nonce: (c?.nonce ?? 0) + 1,
             }));
-            setTab(mode === "parent" ? "print" : "retest");
+            setTab("retest");
           }}
         />
         </FuriganaKnownContext.Provider>
