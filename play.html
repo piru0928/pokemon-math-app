@@ -10,15 +10,22 @@
     body { display: flex; flex-direction: column; height: 100dvh; }
     header { padding: calc(4px + env(safe-area-inset-top)) 8px 4px; }
     header a { display: inline-flex; align-items: center; height: 36px; padding: 0 16px; background: #fff; color: #444; border: 2px solid #ffb74d; border-radius: 18px; font: bold 15px sans-serif; text-decoration: none; }
+    #warn { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 5; background: #e67e22; color: #fff; font: bold 14px sans-serif; padding: 6px 14px; border-radius: 16px; white-space: nowrap; pointer-events: none; }
+    #end { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; font: bold 22px sans-serif; color: #444; text-align: center; gap: 16px; }
+    #end a { font-size: 16px; padding: 14px 24px; border: 2px solid #ffb74d; border-radius: 24px; background: #fff; color: #444; text-decoration: none; }
+    [hidden] { display: none !important; }
     iframe { flex: 1; width: 100%; border: 0; min-height: 0; }
   </style>
 </head>
 <body>
   <header><a href="index.html">← もどる</a></header>
   <iframe id="frame" title="ゲーム" allow="fullscreen; autoplay; camera; microphone; gyroscope; accelerometer; clipboard-write; web-share"></iframe>
+  <div id="warn" hidden>もうすぐ おしまい</div>
+  <div id="end" hidden>⏰ おしまいの 時間です<br>また あそぼうね<a href="index.html">トップへ もどる</a></div>
+  <script src="lock.js"></script>
   <script>
     const path = new URLSearchParams(location.search).get("p") || "";
-    const ok = /^(games|simulator|hiragana-check|katakana-check|kanji-check)\/[\w\-.\/]*(\?[\w=&.\-]*)?$/.test(path) && !path.includes("..");
+    const ok = /^(games|simulator|hiragana-check|katakana-check|kanji-check)\/[\w\-.\/]*(\?[\w=&.\-]*)?$|^[\w\-]+\.html$/.test(path) && !path.includes("..");
     const frame = document.getElementById("frame");
     const root = new URL("./", location.href).pathname;
     const isTop = url => url.pathname === root || url.pathname === root + "index.html";
@@ -30,13 +37,33 @@
       if (isTop(new URL(frame.contentWindow.location.href))) return location.replace("index.html");
       document.title = doc.title;
       // こっきは ゲーム内に「トップ」があるので、上のバーを出さない
-      document.querySelector("header").hidden = frame.contentWindow.location.pathname.includes("/games/hatameke-kokki/");
+      document.querySelector("header").hidden = !!doc.getElementById("nav-back") || frame.contentWindow.location.pathname.includes("/games/hatameke-kokki/");
       doc.addEventListener("click", e => {
         const a = e.target.closest && e.target.closest("a[href]");
         if (a && isTop(new URL(a.href))) { e.preventDefault(); location.href = "index.html"; }
       }, true);
     });
-    if (ok) frame.src = "./" + path; else location.replace("index.html");
+    // ゲームは 保護者の許可がある時間だけ
+    const isGame = /^(games\/(?!hatameke-kokki)|simulator\/)/.test(path);
+    if (!ok || (isGame && !Lock.open())) location.replace("index.html");
+    else {
+      frame.src = "./" + path;
+      if (isGame) {
+        const tick = () => {
+          const ms = Lock.left();
+          document.getElementById("warn").hidden = !(ms > 0 && ms <= Lock.warnAt());
+          if (ms > 0) return;
+          frame.remove(); // ゲームを閉じて、音も止める
+          document.querySelector("header").hidden = true;
+          document.getElementById("end").hidden = false;
+          clearInterval(timer);
+        };
+        const timer = setInterval(tick, 500);
+        addEventListener("pageshow", tick);
+        document.addEventListener("visibilitychange", tick);
+        tick();
+      }
+    }
   </script>
 </body>
 </html>

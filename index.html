@@ -273,7 +273,7 @@
 </style>
 </head>
 <body>
-  <div id="version-info">Ver 3.4.0 | 2026-12-24</div>
+  <div id="version-info">Ver 3.5.0 | 2026-12-24</div>
   <h1 id="main-title">ポケモンおべんきょう</h1>
 
   <div class="container">
@@ -2018,6 +2018,7 @@
       document.getElementById('msg-tetris').classList.add('show');
     }
   </script>
+<script src="lock.js"></script>
 <nav id="tabbar"></nav>
 <script>
 (() => {
@@ -2034,6 +2035,7 @@
   sim.remove();
   const bar = document.getElementById("tabbar");
   function show(key) {
+    if (key === "ゲーム" && !Lock.open()) return Lock.ask(() => { show(key); check(); });
     TABS.forEach(([k], i) => {
       find(k).style.display = k === key ? "" : "none";
       bar.children[i].setAttribute("aria-pressed", k === key);
@@ -2049,7 +2051,28 @@
   }
   let saved;
   try { saved = localStorage.getItem("beta_tab_v2"); } catch {}
-  show(TABS.some(t => t[0] === saved) ? saved : "さんすう");
+  let current = TABS.some(t => t[0] === saved) ? saved : "さんすう";
+  if (current === "ゲーム" && !Lock.open()) current = "さんすう";
+  show(current);
+
+  // のこり時間と「かぎをかける」ボタン
+  const status = document.createElement("div");
+  status.style.cssText = "display:flex;justify-content:center;align-items:center;gap:8px;font-size:12px;margin:-2px 0 6px;color:#666";
+  status.innerHTML = '<span></span><button style="border:2px solid #ffb74d;border-radius:12px;background:#fff;padding:3px 10px;font-weight:bold">🔒 かぎをかける</button>';
+  game.querySelector("h2").after(status);
+  status.querySelector("button").onclick = () => { Lock.stop(); check(); };
+  const openRoom = window.openGameOverlay;
+  window.openGameOverlay = () => Lock.open() ? openRoom() : Lock.ask(openRoom);
+  function check() {
+    const sec = Math.ceil(Lock.left() / 1000);
+    status.querySelector("span").textContent = `のこり ${Math.floor(sec / 60)}分${String(sec % 60).padStart(2, "0")}秒`;
+    if (sec > 0) return;
+    if (game.style.display !== "none") show("さんすう");
+    if (document.getElementById("game-overlay").style.display === "block") closeGameOverlay();
+  }
+  check();
+  setInterval(check, 1000);
+  addEventListener("pageshow", check);
 })();
 </script>
 </body>
