@@ -64,6 +64,12 @@
   </style>
 </head>
 <body>
+<style>
+  html { padding-top: 52px; }
+  #nav-back { position: fixed; top: 8px; left: 8px; z-index: 9000; display: flex; align-items: center; height: 40px; padding: 0 16px;
+    background: #fff; color: #444; border: 2px solid #ffb74d; border-radius: 20px; font: bold 15px sans-serif; text-decoration: none; box-shadow: 0 2px 6px rgba(0,0,0,.15); }
+</style>
+<a id="nav-back" href="index.html">← もどる</a>
   <div id="version-info">Ver 1.0.0</div>
   <h1>🌿 <ruby>自然<rt>しぜん</rt></ruby>マスター</h1>
   <div id="status">よみこみちゅう...</div>
@@ -78,7 +84,7 @@
   
   <button id="next-button" onclick="generateQuiz()"><ruby>次<rt>つぎ</rt></ruby>のもんだいへ！</button>
   <br><br>
-  <a href="index.html">← トップページへ</a>
+  
 
   <script>
     const natureQuestions = [
@@ -267,5 +273,6 @@
 
     window.onload = generateQuiz;
   </script>
+<script src="beta.js"></script>
 </body>
 </html>

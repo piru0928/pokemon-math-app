@@ -26,9 +26,15 @@
     </style>
 </head>
 <body>
+<style>
+  html { padding-top: 52px; }
+  #nav-back { position: fixed; top: 8px; left: 8px; z-index: 9000; display: flex; align-items: center; height: 40px; padding: 0 16px;
+    background: #fff; color: #444; border: 2px solid #ffb74d; border-radius: 20px; font: bold 15px sans-serif; text-decoration: none; box-shadow: 0 2px 6px rgba(0,0,0,.15); }
+</style>
+<a id="nav-back" href="index.html">← もどる</a>
 <div class="container">
     <div class="top-bar">
-        <button onclick="history.back()" style="background:#a0aec0; padding:8px;">⬅ もどる</button>
+        
         <span style="color:#718096; font-size: 0.8rem;">Ver 3.9.0</span>
     </div>
     <div class="header">
@@ -144,5 +150,11 @@
     }
     window.onload = initGame;
 </script>
+<style>
+  body { height: calc(100dvh - 52px) !important; box-sizing: border-box; }
+  .pokemon-item { max-height: 62px; }
+  #clue { max-height: 110px; }
+</style>
+<script src="beta.js"></script>
 </body>
 </html>

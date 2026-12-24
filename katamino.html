@@ -133,8 +133,14 @@ h1 span{color:var(--yellow);-webkit-text-stroke:1px var(--text);}
 </style>
 </head>
 <body>
+<style>
+  html { padding-top: 52px; }
+  #nav-back { position: fixed; top: 8px; left: 8px; z-index: 9000; display: flex; align-items: center; height: 40px; padding: 0 16px;
+    background: #fff; color: #444; border: 2px solid #ffb74d; border-radius: 20px; font: bold 15px sans-serif; text-decoration: none; box-shadow: 0 2px 6px rgba(0,0,0,.15); }
+</style>
+<a id="nav-back" href="index.html">← もどる</a>
 <div class="top-bar">
-  <a class="back-btn" href="index.html">⬅ もどる</a>
+  
   <span class="ver">Ver 6.0.0</span>
 </div>
 <div id="gc">
@@ -746,5 +752,14 @@ window.addEventListener('resize',()=>{
 // ============================================================
 initLevel();
 </script>
+<style>
+  html { height: auto !important; }
+  body { padding-top: 0 !important; padding-bottom: 0 !important; min-height: 0 !important; }
+  .ver, .footer { display: none !important; }
+  #title-row { height: 36px; margin-bottom: 4px; }
+  .pk-sprite { width: 36px; height: 36px; }
+  #gc { padding: 6px 12px 8px; }
+</style>
+<script src="beta.js"></script>
 </body>
 </html>

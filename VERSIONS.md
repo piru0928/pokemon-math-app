@@ -15,7 +15,6 @@
 | はばたけ！しゅうきゅーぶ | β2.1 | games/habatake-shukyubu/ |
 | あつまれ！クラフトの森 | β0.1.29 | games/craft/preview/29/ |
 | つめろ！わくわく将棋 | β1.0 | games/tsumero-shogi/ |
-| サイト（ベータ） | β3.4.0 | beta/（python3 beta/build.py で再生成） |
-| サイト全体 | Ver 2.5.1 | index.html |
+| サイト全体 | Ver 3.4.0 | index.html |
 
 表示ルール：トップの各カードに小さくバージョン、タイトル画面に「バージョン · 日付 更新」と数行の更新内容を小さく出す（そよぽぽの release-notes 方式）。

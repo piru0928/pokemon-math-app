@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>ポケモンおべんきょう</title>
   <link rel="icon" href="favicon.png" type="image/png">
   <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700&display=swap" rel="stylesheet">
@@ -252,9 +252,28 @@
     .msg-btn-retry { background: #4caf50; color: #fff; }
     .msg-btn-menu { background: rgba(255,255,255,0.15); color: #fff; border: 2px solid rgba(255,255,255,0.3); }
   </style>
+<style>
+  body { padding: 8px 10px 0; }
+  h1#main-title { font-size: 20px; margin: 2px 0 8px; }
+  .container { padding-bottom: 110px; }
+  .container > .category { padding: 10px; margin: 0; }
+  .container > .category h2 { font-size: 17px; margin: 0 0 8px; }
+  .container > .category h2 img { width: 32px; height: 32px; }
+  .container ul { gap: 8px; margin: 0; }
+  #tab-game ul { display: grid; grid-template-columns: 1fr 1fr; }
+  #tab-game li { grid-column: auto; margin: 0; min-width: 0; }
+  #tab-game .menu-item { zoom: .56; height: 100%; box-sizing: border-box; }
+  .disclaimer { position: fixed; left: 0; right: 0; bottom: 60px; margin: 0; padding: 3px 8px; font-size: 7.5px; line-height: 1.35; background: rgba(255,248,238,.95); }
+  .disclaimer p { margin: 0; }
+  #tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 100; display: flex; background: #fff; border-top: 2px solid #ffd59a; padding-bottom: env(safe-area-inset-bottom); }
+  #tabbar button { flex: 1; min-width: 0; height: 58px; padding: 0; border: 0; background: none; color: #777; font: bold 9px 'M PLUS Rounded 1c', sans-serif; white-space: nowrap; }
+  #tabbar button span { display: block; font-size: 21px; line-height: 1.3; }
+  #tabbar button[aria-pressed="true"] { background: #ffb74d; color: #fff; }
+  #version-info { position: static; text-align: right; }
+</style>
 </head>
 <body>
-  <div id="version-info">Ver 2.5.1 | Updated: 2026-12-20</div>
+  <div id="version-info">Ver 3.4.0 | 2026-12-24</div>
   <h1 id="main-title">ポケモンおべんきょう</h1>
 
   <div class="container">
@@ -265,6 +284,7 @@
         <li><a href="subtraction.html" class="menu-item"><span>ひきざん</span></a></li>
         <li><a href="multiplication.html" class="menu-item"><span>かけざん</span></a></li>
         <li><a href="division.html" class="menu-item"><span>わりざん</span></a></li>
+        <li><a href="zukan.html" class="menu-item"><span>📖 ずかん</span></a></li>
       </ul>
     </div>
     <div class="category">
@@ -272,9 +292,9 @@
       <ul>
         <li><a href="tanbun-quiz.html" class="menu-item"><span>たんぶん</span></a></li>
         <li><a href="kotowaza-quiz.html" class="menu-item"><span>ことわざ</span></a></li>
-        <li><a href="./hiragana-check/" class="menu-item" style="background:linear-gradient(135deg,#ff9eb5,#ffb86b);border:2px solid #fff;box-shadow:0 3px 0 #e0708a"><span style="color:#fff;font-size:17px;text-shadow:0 1px 0 #c94f6d,0 0 6px #c94f6d66">✏️ ひらがな <small style="font-size:10px;color:#fff">β1.7</small></span></a></li>
-        <li><a href="./katakana-check/" class="menu-item" style="background:linear-gradient(135deg,#b388ff,#ffd54f);border:2px solid #fff;box-shadow:0 3px 0 #8e63d2"><span style="color:#fff;font-size:17px;text-shadow:0 1px 0 #7b4bb5,0 0 6px #7b4bb566">✏️ カタカナ <small style="font-size:10px;color:#fff">β1.3</small></span></a></li>
-        <li><a href="./kanji-check/" class="menu-item" style="background:linear-gradient(135deg,#6fd3c9,#7fb5f0);border:2px solid #fff;box-shadow:0 3px 0 #4a9db8"><span style="color:#fff;font-size:17px;text-shadow:0 1px 0 #2f7d99,0 0 6px #2f7d9966">✏️ かんじ <small style="font-size:10px;color:#fff">β1.7</small></span></a></li>
+        <li><a href="play.html?p=hiragana-check/" class="menu-item" style="background:linear-gradient(135deg,#ff9eb5,#ffb86b);border:2px solid #fff;box-shadow:0 3px 0 #e0708a"><span style="color:#fff;font-size:17px;text-shadow:0 1px 0 #c94f6d,0 0 6px #c94f6d66">✏️ ひらがな <small style="font-size:10px;color:#fff">β1.7</small></span></a></li>
+        <li><a href="play.html?p=katakana-check/" class="menu-item" style="background:linear-gradient(135deg,#b388ff,#ffd54f);border:2px solid #fff;box-shadow:0 3px 0 #8e63d2"><span style="color:#fff;font-size:17px;text-shadow:0 1px 0 #7b4bb5,0 0 6px #7b4bb566">✏️ カタカナ <small style="font-size:10px;color:#fff">β1.3</small></span></a></li>
+        <li><a href="play.html?p=kanji-check/" class="menu-item" style="background:linear-gradient(135deg,#6fd3c9,#7fb5f0);border:2px solid #fff;box-shadow:0 3px 0 #4a9db8"><span style="color:#fff;font-size:17px;text-shadow:0 1px 0 #2f7d99,0 0 6px #2f7d9966">✏️ かんじ <small style="font-size:10px;color:#fff">β1.7</small></span></a></li>
       </ul>
     </div>
     <div class="category">
@@ -288,7 +308,7 @@
     <div class="category">
       <h2><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/7.png" class="cat-icon" alt=""> しゃかい</h2>
       <ul>
-        <li class="game-wordmark-entry"><a href="./games/hatameke-kokki/" class="menu-item game-wordmark kokki-wordmark" aria-label="はためけ！世界のこっき">
+        <li class="game-wordmark-entry"><a href="play.html?p=games/hatameke-kokki/" class="menu-item game-wordmark kokki-wordmark" aria-label="はためけ！世界のこっき">
           <span aria-hidden="true"><span class="kokki-logo"><span class="kokki-flag"></span><span class="kokki-name"><span class="kokki-lead">はためけ！</span><span class="kokki-main">世界のこっき</span></span></span></span>
           <small>地球をまわして国旗を集めよう · β1.14</small>
         </a></li>
@@ -319,24 +339,24 @@
       <h2><span aria-hidden="true" style="font-size:32px;margin:8px">🎮</span> ゲーム</h2>
       <ul>
 
-        <li class="game-wordmark-entry"><a href="games/craft/preview/29/?v=logo" class="menu-item game-wordmark forest-wordmark" aria-label="あつまれ！クラフトの森">
+        <li class="game-wordmark-entry"><a href="play.html?p=games/craft/preview/29/?v=logo" class="menu-item game-wordmark forest-wordmark" aria-label="あつまれ！クラフトの森">
           <span aria-hidden="true"><span class="forest-logo"><span class="forest-tag">あつまれ！</span><span class="forest-plank"><b>クラフト</b><i>の</i><b>森</b></span></span></span>
           <small>素材を集めて、冒険へ · β 0.1.29</small>
         </a></li>
-        <li class="game-wordmark-entry"><a href="games/cloud-hoppers/archipelago/?v=59" class="menu-item game-wordmark popo-wordmark" aria-label="そよかぜポポ">
+        <li class="game-wordmark-entry"><a href="play.html?p=games/cloud-hoppers/archipelago/?v=59" class="menu-item game-wordmark popo-wordmark" aria-label="そよかぜポポ">
           <span aria-hidden="true"><span class="popo-logo"><span class="popo-breeze">そよかぜ</span><b>ポポ</b></span></span>
           <small>風めぐる空の島 · QRで最大4人 · Ver. 59</small>
         </a></li>
-        <li class="game-wordmark-entry"><a href="./games/skunkpoo/?v=131" class="menu-item game-wordmark skunk-wordmark" aria-label="それゆけ、スカンプーのぼうけん">
+        <li class="game-wordmark-entry"><a href="play.html?p=games/skunkpoo/?v=131" class="menu-item game-wordmark skunk-wordmark" aria-label="それゆけ、スカンプーのぼうけん">
           <span aria-hidden="true"><span class="skunk-logo"><span class="skunk-tag">それゆけ、</span><span class="skunk-main"><span class="skunk-tail"></span><b>スカンプー</b><span class="skunk-sub">のぼうけん</span></span></span></span>
           <small>横スクロールで北米の動物たちと冒険 · QR協力 · β1.4.0</small>
         </a></li>
-        <li class="game-wordmark-entry"><a href="./games/habatake-shukyubu/?v=21" class="menu-item game-wordmark shukyubu-wordmark" aria-label="はばたけ！しゅうきゅーぶ">
+        <li class="game-wordmark-entry"><a href="play.html?p=games/habatake-shukyubu/?v=21" class="menu-item game-wordmark shukyubu-wordmark" aria-label="はばたけ！しゅうきゅーぶ">
           <span aria-hidden="true"><span class="shukyubu-logo"><span class="shukyubu-lead">はばたけ！</span><span class="shukyubu-main"><span class="shukyubu-ball"></span>しゅうきゅーぶ</span></span></span>
           <small>小学生育成サッカー · 必殺技と3D俯瞰コート · β2.1</small>
         </a></li>
-        <li class="game-wordmark-entry"><a href="./games/pearl-sea-sim/" class="menu-item game-wordmark pearlsim-wordmark" aria-label="とびだせ しんじゅのうみ 真珠養殖・経営シミュレーター"><span class="pearlsim-logo" aria-hidden="true"><span class="pearlsim-tag">とびだせ</span><span class="pearlsim-name">しんじゅ<i>の</i>うみ</span></span><small>真珠養殖・経営シミュレーター · β1.9</small></a></li>
-        <li class="game-wordmark-entry"><a href="./games/tsumero-shogi/" class="menu-item game-wordmark shogi-wordmark" aria-label="つめろ！わくわく将棋">
+        <li class="game-wordmark-entry"><a href="play.html?p=games/pearl-sea-sim/" class="menu-item game-wordmark pearlsim-wordmark" aria-label="とびだせ しんじゅのうみ 真珠養殖・経営シミュレーター"><span class="pearlsim-logo" aria-hidden="true"><span class="pearlsim-tag">とびだせ</span><span class="pearlsim-name">しんじゅ<i>の</i>うみ</span></span><small>真珠養殖・経営シミュレーター · β1.9</small></a></li>
+        <li class="game-wordmark-entry"><a href="play.html?p=games/tsumero-shogi/" class="menu-item game-wordmark shogi-wordmark" aria-label="つめろ！わくわく将棋">
           <span aria-hidden="true"><span class="shogi-logo"><span class="shogi-piece">龍</span><span class="shogi-name"><span class="shogi-lead">つめろ！</span><span class="shogi-main">わくわく将棋</span></span></span></span>
           <small>ライバル対局 · 詰め将棋 · 棋譜読み上げ · β1.0</small>
         </a></li>
@@ -345,7 +365,7 @@
     <div class="category">
       <h2>シミュレーター</h2>
       <ul>
-        <li class="game-wordmark-entry"><a href="./simulator/" class="menu-item game-wordmark denki-wordmark" aria-label="でんき設計ラボ">
+        <li class="game-wordmark-entry"><a href="play.html?p=simulator/" class="menu-item game-wordmark denki-wordmark" aria-label="でんき設計ラボ">
           <span aria-hidden="true"><span class="denki-logo"><span class="denki-bolt"></span><span class="denki-name"><span class="denki-kana">でんき</span><span class="denki-kanji">設計</span><span class="denki-labo">ラボ</span></span></span></span>
           <small>つくって、ためして、直そう · 電気機器の製品設計 · β1.0</small>
         </a></li>
@@ -1998,5 +2018,39 @@
       document.getElementById('msg-tetris').classList.add('show');
     }
   </script>
+<nav id="tabbar"></nav>
+<script>
+(() => {
+  // 見出しの言葉, アイコン, タブの名前
+  const TABS = [["さんすう","🔢","さんすう"], ["こくご","📚","こくご"], ["えいご","🔤","えいご"], ["しゃかい","🌏","しゃかい"],
+    ["プログラミング","🤖","プログラム"], ["スペシャル","⭐","スペシャル"], ["ゲーム","🎮","ゲーム"]];
+  const cats = [...document.querySelectorAll(".container > .category")];
+  const title = c => c.querySelector("h2").textContent.trim();
+  const find = key => cats.find(c => title(c).includes(key));
+  // シミュレーターは ゲームのタブにまとめる
+  const sim = find("シミュレーター"), game = find("ゲーム");
+  game.id = "tab-game";
+  game.querySelector("ul").append(...sim.querySelectorAll("li"));
+  sim.remove();
+  const bar = document.getElementById("tabbar");
+  function show(key) {
+    TABS.forEach(([k], i) => {
+      find(k).style.display = k === key ? "" : "none";
+      bar.children[i].setAttribute("aria-pressed", k === key);
+    });
+    try { localStorage.setItem("beta_tab_v2", key); } catch {}
+    window.scrollTo(0, 0);
+  }
+  for (const [key, icon, name] of TABS) {
+    const b = document.createElement("button");
+    b.innerHTML = `<span>${icon}</span>${name}`;
+    b.onclick = () => show(key);
+    bar.append(b);
+  }
+  let saved;
+  try { saved = localStorage.getItem("beta_tab_v2"); } catch {}
+  show(TABS.some(t => t[0] === saved) ? saved : "さんすう");
+})();
+</script>
 </body>
 </html>

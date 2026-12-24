@@ -57,6 +57,12 @@
   </style>
 </head>
 <body>
+<style>
+  html { padding-top: 52px; }
+  #nav-back { position: fixed; top: 8px; left: 8px; z-index: 9000; display: flex; align-items: center; height: 40px; padding: 0 16px;
+    background: #fff; color: #444; border: 2px solid #ffb74d; border-radius: 20px; font: bold 15px sans-serif; text-decoration: none; box-shadow: 0 2px 6px rgba(0,0,0,.15); }
+</style>
+<a id="nav-back" href="index.html">← もどる</a>
   <div id="version-info">Ver 1.0.1 | Updated: 2026-05-10 17:45</div>
   
   <h1>🏰 しゅとクイズ</h1>
@@ -79,7 +85,7 @@
   
   <button id="next-button" onclick="newQuestion()">つぎのもんだいへ！</button>
   <br><br>
-  <a href="index.html">← トップページへもどる</a>
+  
 
   <script>
     const WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbz5p2qedT5CAxNXmd5NGUjNh0oivxDW1PcaDCf-AM2aVwHyfQf-VPJktVPDOqRek9A-/exec";
@@ -300,5 +306,38 @@
 
     window.onload = newQuestion;
   </script>
+<style>
+  body { padding: 8px 12px; }
+  #flag-display { font-size: 60px; margin: 4px; }
+  #answer-area { display: none !important; }
+  #choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 420px; margin: 10px auto; }
+  #choices button { min-height: 56px; font-size: 18px; font-weight: bold; color: #c2185b; background: #fff; border: 3px solid #f06292; border-radius: 12px; }
+  #pokemon-img { width: 90px; height: 90px; }
+</style>
+<script>
+  // 4つから えらぶ
+  const choices = document.createElement("div");
+  choices.id = "choices";
+  document.getElementById("answer-area").after(choices);
+  const baseQuestion = newQuestion, baseAnswer = processAnswer;
+  newQuestion = () => {
+    baseQuestion();
+    const right = currentQuestion.capital;
+    const others = [...new Set(quizData.map(q => q.capital))].filter(c => c !== right).sort(() => Math.random() - 0.5).slice(0, 3);
+    choices.replaceChildren(...[right, ...others].sort(() => Math.random() - 0.5).map(c => {
+      const b = document.createElement("button");
+      b.textContent = c;
+      b.onclick = () => {
+        choices.style.display = "none";
+        document.getElementById("user-input").value = c;
+        baseAnswer();
+      };
+      return b;
+    }));
+    choices.style.display = "grid";
+  };
+  window.onload = newQuestion;
+</script>
+<script src="beta.js"></script>
 </body>
 </html>
