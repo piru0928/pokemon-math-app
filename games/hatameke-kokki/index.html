@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>はためけ！世界のこっき β1.15</title>
+<title>はためけ！世界のこっき β1.16</title>
 <link rel="icon" href="../../favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;900&display=swap" rel="stylesheet">
 <style>
@@ -367,10 +367,10 @@ body:has(#scr-country.on #panel-country-quiz.on) .ver-notes{display:none}
 </style>
 
 </head><body>
-<header><a href="../../">← トップ</a><h1><b>はためけ！</b>世界の<i>こっき</i></h1><button id="sndBtn" aria-label="おと">🔊</button><span id="prog">0/193</span></header><div id="sndPop"><div class="row"><span>🎵 おと</span><button id="sndToggle">ON</button></div><div class="row"><span>🔈</span><input id="sndVol" type="range" min="0" max="100" value="70"><span>🔊</span></div></div><style>.ver-notes{font-size:11px;opacity:.85;text-align:center;margin:6px auto;max-width:92%}.ver-notes summary{cursor:pointer;font-weight:700}.ver-notes p{margin:4px 0;line-height:1.5}</style><details class="ver-notes"><summary>β1.15 · 国別クイズ</summary><p>2026-12-24：国別クイズをスクロールなしで見られるようにしました。193か国の国別クイズと、最高正解数の星・マスター称号を追加しました。</p></details>
+<header><a href="../../">← トップ</a><h1><b>はためけ！</b>世界の<i>こっき</i></h1><button id="sndBtn" aria-label="おと">🔊</button><span id="prog">0/193</span></header><div id="sndPop"><div class="row"><span>🎵 おと</span><button id="sndToggle">ON</button></div><div class="row"><span>🔈</span><input id="sndVol" type="range" min="0" max="100" value="70"><span>🔊</span></div></div><style>.ver-notes{font-size:11px;opacity:.85;text-align:center;margin:6px auto;max-width:92%}.ver-notes summary{cursor:pointer;font-weight:700}.ver-notes p{margin:4px 0;line-height:1.5}</style><details class="ver-notes"><summary>β1.16 · くわしい地図</summary><p>2026-12-25：地球儀をさらに拡大すると、町や県境まで見える地図になります。国ごとに色分けします。</p><p>2026-12-24：国別クイズをスクロールなしで見られるようにしました。193か国の国別クイズと、最高正解数の星・マスター称号を追加しました。</p></details>
 <main>
 <section id="scr-map" class="screen on">
- <div id="mapWrap"><canvas id="map"></canvas><div style="position:absolute;right:10px;bottom:10px;display:flex;gap:6px"><button id="zoomOut" style="width:38px;height:38px;border-radius:50%;background:#ffffffdd;font-size:20px;box-shadow:0 3px #b9d6ea">−</button><button id="zoomIn" style="width:38px;height:38px;border-radius:50%;background:#ffffffdd;font-size:20px;box-shadow:0 3px #b9d6ea">＋</button></div></div>
+ <div id="mapWrap"><canvas id="map"></canvas><div style="position:absolute;right:10px;bottom:10px;display:flex;gap:6px"><button id="detailBtn" style="height:38px;border-radius:999px;background:#ffffffdd;font-size:13px;font-weight:900;padding:0 12px;box-shadow:0 3px #b9d6ea">🔍 くわしく</button><button id="zoomOut" style="width:38px;height:38px;border-radius:50%;background:#ffffffdd;font-size:20px;box-shadow:0 3px #b9d6ea">−</button><button id="zoomIn" style="width:38px;height:38px;border-radius:50%;background:#ffffffdd;font-size:20px;box-shadow:0 3px #b9d6ea">＋</button></div></div>
  <div class="card" id="dailyCard"><div id="daily"><span class="big">✈️</span><div style="flex:1;min-width:0"><b>きょうの国</b><div id="dailyName"></div></div><button class="btn" id="dailyBtn">GO!</button></div>
  <div id="colRow"><span>あつめた国</span><span id="colCount"></span><div class="bar"><i id="colBar"></i></div></div><div id="badges"></div></div>
 </section>
@@ -408,6 +408,7 @@ body:has(#scr-country.on #panel-country-quiz.on) .ver-notes{display:none}
 <nav>
  <button data-scr="map" class="on">🌍 ちず</button><button data-scr="book">📖 ずかん</button><button data-scr="quiz">⭐ クイズ</button>
 </nav>
+<script src="detail-map.js"></script>
 <script>
 "use strict";
 // mistap guards: long-press selection / context menu / pinch-zoom gestures
@@ -1019,7 +1020,7 @@ map.addEventListener("pointermove",e=>{
  if(pointers.has(e.pointerId))pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(pointers.size===2){let pts=[...pointers.values()];
   let d=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
-  if(pinchDist)zoom=Math.max(.75,Math.min(1.7,zoom*d/pinchDist));
+  if(pinchDist)setZoom(zoom*d/pinchDist);
   pinchDist=d;if(drag)drag.moved=99;return}
  if(!drag)return;
  let dx=e.clientX-drag.x,dy=e.clientY-drag.y;
@@ -1040,7 +1041,18 @@ function endPointer(e){
 }
 map.addEventListener("pointerup",endPointer);
 map.addEventListener("pointercancel",endPointer);
-$("#zoomIn").onclick=()=>{zoom=Math.min(1.7,zoom*1.18);beep(760,.07)};
+// 1.7倍より さらに拡大しようとしたら、くわしい地図へ
+function setZoom(z){if(z>1.72){openDetail();return}zoom=Math.max(.75,Math.min(1.7,z))}
+function openDetail(){
+ if(document.getElementById("detailMap")?.style.display==="block")return;
+ zoom=1.7;drag=null;pointers.clear();pinchDist=0;velLon=velLat=0;spinTo=null;
+ DetailMap.open(((rotLon+540)%360)-180,rotLat,C.map(c=>({id:c[0],lon:c[4],lat:c[5],icon:c[6]})),{
+  exit:(lon,lat)=>{if(lon!==undefined){rotLon=lon;rotLat=Math.max(-85,Math.min(85,lat))}zoom=1.4},
+  flag:id=>openCountry(id,true)});
+}
+map.addEventListener("wheel",e=>{e.preventDefault();setZoom(zoom*(e.deltaY<0?1.1:1/1.1))},{passive:false});
+$("#detailBtn").onclick=()=>{beep(760,.07);openDetail()};
+$("#zoomIn").onclick=()=>{beep(760,.07);setZoom(zoom*1.18)};
 $("#zoomOut").onclick=()=>{zoom=Math.max(.75,zoom/1.18);beep(560,.07)};
 function flyTo(c){
  // rotate globe so the country faces front, then fly the plane to its pin
