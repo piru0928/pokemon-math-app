@@ -352,6 +352,17 @@ body:has(#scr-country.on #panel-country-quiz.on) .ver-notes{display:none}
 #panel-country-quiz #countryQuizFeedback{margin:3px 0;font-size:13px;line-height:1.6;min-height:0}
 #panel-country-quiz #countryQuizNext{min-height:38px;padding:3px 16px;margin-top:auto;flex:none}
 </style>
+<style>
+@media (min-width:680px) {
+ header:has(~ main #scr-map.on) {max-width:1120px;padding-inline:20px}
+ main:has(#scr-map.on) {max-width:1120px;padding-inline:20px}
+}
+@media (min-width:900px) and (orientation:landscape) {
+ #scr-map.on {display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:16px}
+ #scr-map #dailyCard {align-self:center;margin:0}
+ #scr-map #badges {flex-wrap:wrap}
+}
+</style>
 </head><body>
 <header><a href="../../">← トップ</a><h1><b>はためけ！</b>世界の<i>こっき</i></h1><button id="sndBtn" aria-label="おと">🔊</button><span id="prog">0/193</span></header><div id="sndPop"><div class="row"><span>🎵 おと</span><button id="sndToggle">ON</button></div><div class="row"><span>🔈</span><input id="sndVol" type="range" min="0" max="100" value="70"><span>🔊</span></div></div><style>.ver-notes{font-size:11px;opacity:.85;text-align:center;margin:6px auto;max-width:92%}.ver-notes summary{cursor:pointer;font-weight:700}.ver-notes p{margin:4px 0;line-height:1.5}</style><details class="ver-notes"><summary>β1.15 · 国別クイズ</summary><p>2026-12-24：国別クイズをスクロールなしで見られるようにしました。193か国の国別クイズと、最高正解数の星・マスター称号を追加しました。</p></details>
 <main>
@@ -901,7 +912,7 @@ function drawMapBody(t=0){
   mx.globalAlpha=tw*(i%9===0?.95:.55);mx.fillStyle=i%7===0?"#ffe9b8":"#eaf6ff";
   let sr=i%11===0?1.7:1;mx.beginPath();mx.arc(sx,sy,sr,0,7);mx.fill()}
  mx.globalAlpha=1;
- const cx=w/2,cy=h/2,R=Math.min(w,h)*.485*zoom;setRotTrig();
+ const cx=w/2,cy=h/2,R=Math.min(w,h)*(w>=600?.445:.485)*zoom;setRotTrig();
  // atmosphere + ocean sphere
  let atm=mx.createRadialGradient(cx,cy,R*.92,cx,cy,R*1.12);
  atm.addColorStop(0,"rgba(110,200,255,0)");atm.addColorStop(.82,"rgba(110,200,255,.55)");atm.addColorStop(.96,"rgba(160,225,255,.28)");atm.addColorStop(1,"rgba(110,200,255,0)");
