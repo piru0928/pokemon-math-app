@@ -29,6 +29,8 @@
       // ゲーム内の「トップへ」でも このトップに戻る
       if (isTop(new URL(frame.contentWindow.location.href))) return location.replace("index.html");
       document.title = doc.title;
+      // こっきは ゲーム内に「トップ」があるので、上のバーを出さない
+      document.querySelector("header").hidden = frame.contentWindow.location.pathname.includes("/games/hatameke-kokki/");
       doc.addEventListener("click", e => {
         const a = e.target.closest && e.target.closest("a[href]");
         if (a && isTop(new URL(a.href))) { e.preventDefault(); location.href = "index.html"; }
