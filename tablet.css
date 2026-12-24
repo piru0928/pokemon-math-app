@@ -1,0 +1,53 @@
+/* Each page opts in to its own tablet layout. */
+@media screen and (min-width: 680px) {
+  html[data-tablet="home"] .container {
+    max-width: 1200px;
+    padding-inline: clamp(8px, 2vw, 24px);
+  }
+  html[data-tablet="home"] .container > .category { padding: 16px; }
+  html[data-tablet="home"] .category > ul { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  html[data-tablet="home"] #tab-game ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  html[data-tablet="home"] #tab-game .menu-item { zoom: .86; }
+  html[data-tablet="home"] .menu-item:not(.game-wordmark) > span { white-space: normal; }
+  html[data-tablet="home"] .game-wordmark { height: 100%; }
+
+  html[data-tablet="flags"] header,
+  html[data-tablet="flags"] main { max-width: 840px; }
+  html[data-tablet="flags"] #book .grid { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  html[data-tablet="flags"] #scr-quiz .card { width: min(100%, 720px); align-self: center; }
+  html[data-tablet="flags"] #countryQuizChoices button { min-height: 44px; }
+
+  html[data-tablet="soccer"] #app,
+  html[data-tablet="craft"] #game,
+  html[data-tablet="pearl"] body { max-width: 1040px; }
+  html[data-tablet="craft"] #menu { width: min(90%, 650px); }
+  html[data-tablet="soccer"] #menuGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+  html[data-tablet="board"] #app,
+  html[data-tablet="board"] .game-container { max-width: 760px; }
+  html[data-tablet="board"] #board { width: min(88vw, calc(100svh - 268px), 640px); }
+  html[data-tablet="board"] .board-area { max-width: min(100%, calc(100svh - 248px)); margin-inline: auto; }
+  html[data-tablet="puzzle"] #app,
+  html[data-tablet="puzzle"] .top-bar,
+  html[data-tablet="puzzle"] .container,
+  html[data-tablet="puzzle"] .nav-header,
+  html[data-tablet="puzzle"] .game-container { max-width: 720px; }
+
+  html[data-tablet="quiz"] :is(.choices-container, #choices, #passage-box, #hint-box, #answer-area, #main-card, #ranking-box, #explanation) {
+    max-width: 700px;
+  }
+  html[data-tablet="quiz"] .choice { max-width: 680px; }
+}
+@media screen and (min-width: 1000px) {
+  html[data-tablet="home"] .category > ul { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  html[data-tablet="home"] #tab-game ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media screen and (min-width: 680px) {
+  html[data-tablet="puzzle"] #gc,
+  html[data-tablet="writing"] #root .max-w-lg { max-width: 720px; }
+
+  html[data-tablet="math"] #answer-display { width: min(88vw, 360px); }
+  html[data-tablet="math"] .numpad { grid-template-columns: repeat(3, minmax(0, 1fr)); width: min(88vw, 460px); margin-inline: auto; }
+  html[data-tablet="math"] .num-btn { width: 100%; }
+  html[data-tablet="math"] #summary { max-width: 560px; }
+}
