@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ぶんしょうだい（1ねんせい）</title>
+<link rel="icon" href="favicon.png" type="image/png">
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: sans-serif; background: #fff8e1; color: #333; text-align: center; margin: 0; padding: 10px; touch-action: manipulation; }
+  [hidden] { display: none !important; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 8px; max-width: 420px; margin: 0 auto; }
+  h1 { font-size: 17px; color: #ef6c00; margin: 0; }
+  button, a.btn { font: bold 16px sans-serif; color: #444; background: #fff; border: 2px solid #ffb74d; border-radius: 14px; padding: 8px 12px; cursor: pointer; text-decoration: none; }
+  .side { width: 68px; font-size: 12px; padding: 8px 0; white-space: nowrap; }
+  .ver { font-size: 9px; color: #999; margin: 2px 0 6px; }
+  #units { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 420px; margin: 0 auto; }
+  #units button { min-height: 76px; padding: 4px; font-size: 13px; }
+  #units span { display: block; font-size: 24px; }
+  #units small { display: block; color: #f9a825; font-size: 13px; min-height: 16px; }
+  .main { max-width: 420px; margin: 0 auto; }
+  #info { font-size: 13px; color: #d84315; font-weight: bold; margin: 4px; }
+  #text { font-size: 19px; font-weight: bold; line-height: 1.6; background: #fff; border: 3px solid #ffcc80; border-radius: 14px; padding: 8px 10px; margin: 4px 0; }
+  #answer { font-size: 28px; font-weight: bold; background: #fff; border: 3px solid #ffcc80; border-radius: 10px; width: 200px; height: 46px; margin: 6px auto; display: flex; align-items: center; justify-content: center; }
+  .numpad { display: grid; grid-template-columns: repeat(3, 80px); gap: 6px; justify-content: center; }
+  .numpad button { height: 44px; font-size: 22px; }
+  .numpad .go { grid-column: span 3; background: #ffb74d; font-size: 18px; }
+  #choices { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 8px; }
+  #choices button { min-width: 44%; min-height: 52px; font-size: 18px; }
+  #result { font-size: 20px; font-weight: bold; margin: 6px; }
+  #why { font-size: 15px; line-height: 1.6; }
+  #next { background: #4caf50; border-color: #4caf50; color: #fff; padding: 10px 32px; }
+  #poke img { width: 84px; height: 84px; }
+  .row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 2px; margin: 2px 0; }
+  .it { font-size: 22px; position: relative; }
+  .it.x { opacity: .35; }
+  .it.x::after { content: "×"; position: absolute; inset: 0; color: #c00; opacity: 1; font-weight: bold; }
+  .gap { width: 8px; }
+  .ten { background: #64b5f6; color: #fff; border-radius: 4px; width: 24px; height: 50px; line-height: 50px; font-size: 13px; font-weight: bold; margin: 1px; }
+  .one { background: #ffb74d; border-radius: 3px; width: 14px; height: 14px; margin: 1px; }
+  .line { display: flex; align-items: center; gap: 6px; margin: 3px 0; justify-content: flex-start; }
+  .line b { min-width: 64px; font-size: 14px; text-align: right; }
+  .bar { height: 18px; background: #ff8a65; border-radius: 3px; }
+  .cup { width: 20px; height: 22px; background: #81d4fa; border: 2px solid #0288d1; }
+  .pair { display: flex; justify-content: center; gap: 10px; }
+  .pair .line { flex-direction: column; }
+  .pair b { min-width: 0; }
+  .grid { display: grid; grid-template-columns: repeat(4, 22px); }
+  .grid i { width: 22px; height: 22px; background: #ef5350; border: 1px solid #fff; }
+  .grid.blue i { background: #42a5f5; }
+  .queue { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; font-size: 12px; }
+  .queue span { background: #fff; border: 2px solid #90caf9; border-radius: 8px; padding: 4px 5px; }
+  .queue em { font-style: normal; font-weight: bold; color: #d84315; align-self: center; }
+  .clock { width: 160px; height: 160px; }
+  .big { font-size: 80px; }
+  .graph { display: flex; justify-content: center; gap: 14px; align-items: flex-end; }
+  .graph p { display: flex; flex-direction: column; margin: 0; font-size: 13px; line-height: 1.1; }
+  .graph b { font-size: 12px; border-top: 2px solid #888; display: block; padding-top: 2px; }
+  #hintbox { background: #fffde7; border: 2px dashed #fbc02d; border-radius: 12px; padding: 6px; margin: 6px 0; font-size: 15px; }
+  /* ポケモンの かわいい見た目 */
+  body { background: linear-gradient(#cdefff, #fff6d9 45%, #e4f7cf); background-attachment: fixed; min-height: 100vh; font-family: "Hiragino Maru Gothic ProN", "Zen Maru Gothic", sans-serif; }
+  h1 { color: #e65100; text-shadow: 0 2px 0 #fff; font-size: 15px; white-space: nowrap; }
+  button, a.btn { border-radius: 18px; box-shadow: 0 3px 0 #f0a03c; font-family: inherit; }
+  button:active { transform: translateY(2px); box-shadow: 0 1px 0 #f0a03c; }
+  #partners { display: flex; justify-content: center; gap: 4px; margin: 0 auto 6px; max-width: 420px; }
+  #partners button { padding: 0; width: 52px; height: 52px; border-radius: 50%; }
+  #partners button[aria-pressed="true"] { background: #fff59d; border-color: #e53935; }
+  #partners img { width: 44px; height: 44px; object-fit: contain; }
+  #units button { position: relative; min-height: 80px; }
+  #units button img { display: block; margin: 0 auto; width: 46px; height: 46px; object-fit: contain; }
+  #units button span { position: absolute; top: 3px; left: 5px; font-size: 16px; }
+  #balls { font-size: 13px; letter-spacing: 1px; }
+  #talk { display: flex; align-items: flex-end; gap: 4px; }
+  #buddy { width: 76px; height: 76px; object-fit: contain; flex: none; }
+  #text { flex: 1; text-align: left; border-color: #ff8a65; border-radius: 20px 20px 20px 4px; }
+  #buddy.happy { animation: jump .5s 3; }
+  #buddy.sad { animation: shake .4s 2; }
+  @keyframes jump { 50% { transform: translateY(-16px) rotate(8deg); } }
+  @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  .star { position: fixed; font-size: 26px; pointer-events: none; animation: fly 1s ease-out forwards; z-index: 30; }
+  @keyframes fly { to { transform: translate(var(--x), var(--y)) rotate(200deg); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { #buddy, .star { animation: none !important; } .star { display: none; } }
+  #hintbox { position: fixed; inset: 0; background: rgba(60,40,10,.45); display: flex; align-items: center; justify-content: center; padding: 14px; margin: 0; border: 0; border-radius: 0; z-index: 20; }
+  .panel { background: #fffde7; border: 4px solid #ffca28; border-radius: 24px; padding: 12px; width: 100%; max-width: 380px; max-height: 92vh; overflow: auto; font-weight: bold; }
+  .panel > img { width: 70px; height: 70px; object-fit: contain; }
+  .tip { margin: 6px 0; font-size: 14px; }
+  .frames { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .frame { display: grid; grid-template-columns: repeat(5, 28px); border: 2px solid #8d6e63; background: #fff; }
+  .frame i { height: 28px; border: 1px solid #d7ccc8; position: relative; }
+  .frame i.a::before, .frame i.b::before { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: #ef5350; }
+  .frame i.b::before { background: #42a5f5; }
+  .frame i.x::after { content: "×"; position: absolute; inset: -3px 0 0; font-size: 28px; color: #222; font-style: normal; }
+  .match { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 10px 2px; width: 268px; margin: 0 auto; }
+  .col { display: flex; flex-direction: column; align-items: center; width: 25px; font-size: 19px; }
+  .col span { height: 26px; }
+  .col u { width: 3px; height: 12px; }
+  .col.both u { background: #43a047; }
+  .plate { min-width: 56px; min-height: 40px; border: 3px solid #90a4ae; border-radius: 50%; background: #fff; display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: center; padding: 3px 8px; }
+  .shape { display: inline-flex; flex-direction: column; align-items: center; font-size: 12px; margin: 4px; }
+  .shape i { width: 40px; height: 40px; background: #81d4fa; margin-bottom: 4px; }
+  .maru { border-radius: 50%; }
+  .sankaku { clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+  .hako { box-shadow: 7px -7px 0 #4fa8d8; }
+  .tsutsu { border-radius: 50% / 18%; background: linear-gradient(90deg, #4fa8d8, #b3e5fc, #4fa8d8) !important; }
+  .ball { border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #4fa8d8) !important; }
+  .num { display: inline-flex; flex-direction: column; align-items: center; font-size: 19px; }
+  .num small { font-size: 11px; }
+  .you { display: inline-flex; flex-direction: column; align-items: center; margin: 0 3px; } .you small { font-size: 10px; }
+  .plus { border: 2px dashed #e53935; border-radius: 8px; padding: 2px 4px; }
+  .queue span.me { background: #fff59d; border-color: #e53935; }
+  @media (max-height: 700px) { .numpad button { height: 38px; } #text { font-size: 18px; line-height: 1.5; } .clock { width: 130px; height: 130px; } .big { font-size: 60px; } }
+</style>
+</head>
+<body>
+<header>
+  <a class="btn side" id="home" href="index.html">← もどる</a>
+  <h1 id="title">📝 ぶんしょうだい 1ねんせい</h1>
+  <span class="side"></span>
+</header>
+<div class="ver">β1.0 · 2026-12-25 更新　1年生の15単元を公開</div>
+
+<div id="partners" hidden></div>
+<div id="units"></div>
+
+<div class="main" id="play" hidden>
+  <div id="info"></div>
+  <div id="balls"></div>
+  <div id="talk"><img id="buddy" alt=""><div id="text"></div></div>
+  <button id="speak">🔊 よんで</button>
+  <button id="hint">💡 ヒント</button>
+  <div id="fig"></div>
+  <div id="hintbox" hidden></div>
+  <div id="input">
+    <div id="answer"></div>
+    <div class="numpad" id="numpad"></div>
+    <div id="choices"></div>
+  </div>
+  <div id="after" hidden>
+    <div id="result"></div>
+    <div id="why"></div>
+    <div id="poke"></div>
+    <button id="next"></button>
+  </div>
+</div>
+
+<div class="main" id="summary" hidden>
+  <img id="cheer" alt="" width="160" height="160">
+  <h2 id="score"></h2>
+  <p id="stars"></p>
+  <button id="again">もういっかい</button>
+  <button id="back">ほかの たんげん</button>
+</div>
+
+<script src="zukan-data.js"></script>
+<script src="bunshodai-g1.js"></script>
+<script>
+const SET_SIZE = 10, LEVELS = ["やさしい", "ふつう", "チャレンジ"];
+const $ = id => document.getElementById(id);
+let unit, q, count, score, typed, answered, review, marks;
+// いっしょに がんばる なかま と、たんげんの ポケモン
+const PARTNERS = [25, 133, 1, 4, 7, 39];
+const UNIT_POKE = [173, 10, 90, 172, 175, 374, 143, 54, 440, 23, 131, 143, 163, 137, 52];
+const art = n => `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${n}.png`;
+let partner = Store.get("bun1_partner", 25);
+const setArt = (img, n) => { img.style.visibility = ""; img.onerror = () => img.style.visibility = "hidden"; img.src = art(n); };
+
+function view(name) {
+  for (const id of ["units", "play", "summary"]) $(id).hidden = id !== name;
+  $("partners").hidden = name !== "units";
+  $("hintbox").hidden = true;
+  speechSynthesisStop();
+  window.scrollTo(0, 0);
+}
+const speechSynthesisStop = () => window.speechSynthesis && speechSynthesis.cancel();
+const starText = n => "★".repeat(n) + "☆".repeat(3 - n);
+
+function menu() {
+  view("units");
+  $("title").textContent = "📝 ぶんしょうだい 1ねんせい";
+  $("units").innerHTML = "";
+  for (const u of G1.units) {
+    const b = document.createElement("button");
+    const best = Store.get("bun1_star_" + u.id, 0);
+    b.innerHTML = `<span>${u.icon}</span><img alt="">${u.name}<small>${best ? starText(best) : ""}</small>`;
+    setArt(b.querySelector("img"), UNIT_POKE[G1.units.indexOf(u)]);
+    b.onclick = () => start(u);
+    $("units").append(b);
+  }
+}
+
+function partners() {
+  $("partners").innerHTML = "";
+  for (const n of PARTNERS) {
+    const b = document.createElement("button");
+    b.setAttribute("aria-label", "なかま " + n);
+    b.setAttribute("aria-pressed", n === partner);
+    b.innerHTML = '<img alt="">';
+    setArt(b.firstChild, n);
+    b.onclick = () => { partner = n; Store.set("bun1_partner", n); partners(); };
+    $("partners").append(b);
+  }
+}
+
+function start(u) {
+  marks = [];
+  unit = u; count = 0; score = 0;
+  review = Store.get("missed_bun1_" + u.id, []).slice(0, 2);
+  $("title").textContent = `${u.icon} ${u.name}`;
+  view("play");
+  next();
+}
+
+// 1〜3問目はやさしい、4〜7問目はふつう、8〜10問目はチャレンジ
+const levelFor = i => i < 3 ? 1 : i < 7 ? 2 : 3;
+
+function next() {
+  if (count >= SET_SIZE) return finish();
+  speechSynthesisStop();
+  clearStars();
+  const useReview = review.length && (count === 4 || count === 8);
+  if (useReview) q = review.shift();
+  else {
+    const lv = levelFor(count);
+    q = { ...unit.gen(lv), lv };
+  }
+  typed = ""; answered = false;
+  setArt($("buddy"), partner);
+  $("buddy").className = "";
+  drawBalls();
+  $("info").textContent = `${count + 1} / ${SET_SIZE} もんめ　${useReview ? "ふくしゅう！" : LEVELS[q.lv - 1]}　せいかい ${score}`;
+  $("text").textContent = q.text;
+  $("fig").innerHTML = q.fig || "";
+  $("hintbox").hidden = true;
+  $("hint").disabled = false;
+  $("input").hidden = false;
+  $("after").hidden = true;
+  $("poke").innerHTML = "";
+  $("answer").hidden = $("numpad").hidden = !!q.choices;
+  $("answer").textContent = "";
+  $("choices").innerHTML = "";
+  for (const c of q.choices || []) {
+    const b = document.createElement("button");
+    b.textContent = c;
+    b.onclick = () => judge(c);
+    $("choices").append(b);
+  }
+}
+
+// せいかいは ボール、まちがいは ×
+function drawBalls() {
+  $("balls").textContent = Array.from({ length: SET_SIZE }, (_, i) => marks[i] === undefined ? "⚪" : marks[i] ? "🔴" : "✖️").join("");
+}
+
+const clearStars = () => document.querySelectorAll(".star").forEach(s => s.remove());
+
+function sparkle() {
+  const r = $("buddy").getBoundingClientRect();
+  for (let i = 0; i < 10; i++) {
+    const s = document.createElement("span");
+    s.className = "star";
+    s.textContent = ["⭐", "✨", "💖"][i % 3];
+    s.style.cssText = `left:${r.x + 26}px;top:${r.y + 20}px;--x:${Math.random() * 260 - 60}px;--y:${Math.random() * 220 - 110}px`;
+    document.body.append(s);
+    setTimeout(() => s.remove(), 1100);
+  }
+}
+
+function showAnswer() {
+  $("answer").textContent = typed ? typed + " " + q.unit : "";
+}
+
+for (const k of [1,2,3,4,5,6,7,8,9,"けす",0,"けってい"]) {
+  const b = document.createElement("button");
+  b.textContent = k;
+  if (typeof k === "string") b.style.fontSize = "16px";
+  if (k === "けってい") b.className = "go";
+  b.onclick = () => {
+    if (answered) return;
+    if (k === "けってい") { if (typed) judge(Number(typed)); return; }
+    typed = k === "けす" ? "" : (typed + k).slice(0, 3);
+    showAnswer();
+  };
+  $("numpad").append(b);
+}
+
+$("hint").onclick = () => {
+  clearStars();
+  $("hintbox").innerHTML = `<div class="panel"><img alt=""><div>${q.h1}</div>${q.h2 || ""}<button>わかった！</button></div>`;
+  setArt($("hintbox").querySelector(".panel > img"), partner);
+  $("hintbox").querySelector("button").onclick = () => $("hintbox").hidden = true;
+  $("hintbox").hidden = false;
+};
+
+// よみあげで まちがえやすい ことばは 漢字にして わたす（画面の文は そのまま）
+const READING = [[/あめ/g, "飴"], [/はな(?=は|を|が|の)/g, "花"]];
+const readable = t => READING.reduce((s, [from, to]) => s.replace(from, to), t);
+
+$("speak").onclick = () => {
+  if (!window.speechSynthesis) return;
+  speechSynthesisStop();
+  const say = new SpeechSynthesisUtterance(readable(q.text));
+  say.lang = "ja-JP"; say.rate = 0.85;
+  speechSynthesis.speak(say);
+};
+
+function judge(value) {
+  if (answered) return;
+  answered = true; count++;
+  const ok = value === q.answer;
+  const key = "missed_bun1_" + unit.id;
+  const missed = Store.get(key, []).filter(m => m.text !== q.text || m.fig !== q.fig);
+  if (ok) score++; else missed.push(q);
+  marks.push(ok);
+  drawBalls();
+  $("buddy").className = ok ? "happy" : "sad";
+  if (ok) sparkle();
+  Store.set(key, missed.slice(-10));
+
+  $("input").hidden = true;
+  $("hint").disabled = true;
+  $("after").hidden = false;
+  $("result").textContent = ok ? "✨ せいかい！" : `ざんねん！ こたえは ${q.answer}${q.unit}`;
+  $("result").style.color = ok ? "#2e7d32" : "#c0392b";
+  $("why").textContent = ((q.shiki ? `しき：${q.shiki}＝${q.answer}　` : "") + q.why).replace(/\+/g, "＋").replace(/-/g, "－");
+  $("next").textContent = count >= SET_SIZE ? "けっかを みる" : "つぎの もんだい";
+  if (ok) catchPokemon();
+  $("after").scrollIntoView({ block: "nearest" });
+}
+
+// ほかの算数ページと同じ「こたえ＝ずかん番号」。数でないこたえは 1〜151 から
+function catchPokemon() {
+  const n = typeof q.answer === "number" ? dexNumber(q.answer) : 1 + Math.floor(Math.random() * 151);
+  const isNew = Zukan.add(n);
+  const img = new Image();
+  img.src = spriteUrl(n);
+  img.alt = "";
+  img.onerror = () => img.remove();
+  const name = document.createElement("div");
+  name.textContent = `ずかんNo.${n}${isNew ? " NEW!" : ""}`;
+  $("poke").append(img, name);
+  const asked = q;
+  pokemonName(n).then(p => { if (asked === q) name.textContent = `ずかんNo.${n}：${p}${isNew ? " NEW!" : ""}`; });
+}
+
+function finish() {
+  const stars = score === SET_SIZE ? 3 : score >= 8 ? 2 : score >= 5 ? 1 : 0;
+  const key = "bun1_star_" + unit.id;
+  Store.set(key, Math.max(stars, Store.get(key, 0)));
+  view("summary");
+  setArt($("cheer"), partner);
+  $("score").textContent = `${SET_SIZE}もん中 ${score}もん せいかい！`;
+  $("stars").textContent = starText(stars);
+  $("stars").style.cssText = "font-size:36px;color:#f9a825";
+}
+
+$("next").onclick = next;
+$("again").onclick = () => start(unit);
+$("back").onclick = menu;
+$("home").onclick = e => { if ($("units").hidden) { e.preventDefault(); menu(); } };
+partners();
+menu();
+</script>
+</body>
+</html>
