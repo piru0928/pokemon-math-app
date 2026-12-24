@@ -16,6 +16,6 @@
 | あつまれ！クラフトの森 | β0.1.29 | games/craft/preview/29/ |
 | つめろ！わくわく将棋 | β1.0 | games/tsumero-shogi/ |
 | ぶんしょうだい（1年生） | β1.0 | bunshodai.html, bunshodai-g1.js |
-| サイト全体 | Ver 3.6.0 | index.html |
+| サイト全体 | Ver 3.7.0 | index.html |
 
 表示ルール：トップの各カードに小さくバージョン、タイトル画面に「バージョン · 日付 更新」と数行の更新内容を小さく出す（そよぽぽの release-notes 方式）。
