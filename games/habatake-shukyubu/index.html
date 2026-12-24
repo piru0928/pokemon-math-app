@@ -925,10 +925,11 @@ function endMatch(){
  }else{
    S.mood=clamp(S.mood-1,0,5);S.power=clamp(S.power-14,0,100);
    if(isFinal)S.rivalLosses++;
-   persist();renderHome();
+   const nextMonth=MONTHS[S.month+1];
+   advanceMonth();
    modal("😢 まけた…",
     us+" - "+them+" で "+tour.name+"は "+["1回戦","準決勝","準優勝"][round]+"で おわり。"+(isFinal?"<br>れん「ぼくの 勝ちだね。でも いい試合だった！」<br>来年こそ リベンジだ！":"<br>くやしい… れんしゅうして 来年 リベンジ！"),
-    [{label:"▶ "+MONTHS[S.month+1]+"月へ すすむ",fn:()=>advanceMonth()}],heroPose({act:"sad"}));
+    [{label:"▶ "+nextMonth+"月へ すすむ",fn:()=>{}}],heroPose({act:"sad"}));
  }
  M=null;
 }
