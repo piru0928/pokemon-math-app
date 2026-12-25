@@ -2,74 +2,304 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ドラム 接続テスト</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>たたけ！ドラム</title>
 <link rel="icon" href="favicon.png" type="image/png">
 <style>
-  * { box-sizing: border-box; }
-  body { font-family: sans-serif; background: #fff8e1; color: #333; margin: 0; padding: 10px; text-align: center; touch-action: manipulation; }
-  .wrap { max-width: 900px; margin: 0 auto; }
-  header { display: flex; align-items: center; gap: 10px; }
-  header a { font-weight: bold; color: #444; text-decoration: none; background: #fff; border: 2px solid #ffb74d; border-radius: 16px; padding: 8px 12px; white-space: nowrap; }
-  h1 { font-size: 20px; color: #ef6c00; margin: 0; }
-  .card { background: #fff; border: 3px solid #ffcc80; border-radius: 14px; padding: 10px; margin-top: 10px; }
-  h2 { font-size: 16px; margin: 0 0 6px; }
-  #midiState { font-weight: bold; line-height: 1.5; }
-  #last { font-size: 28px; font-weight: bold; min-height: 38px; margin: 4px 0; }
-  .pads { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-  .pad { border: 0; border-radius: 14px; height: 68px; font-size: 14px; font-weight: bold; color: #fff; user-select: none; -webkit-user-select: none; touch-action: none; }
-  .pad.hit { transform: scale(.92); filter: brightness(1.5); }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", sans-serif;
+    margin: 0; overflow: hidden; color: #333;
+    background: linear-gradient(180deg, #2b1055 0%, #7597de 55%, #ffd9a0 100%);
+    user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+    touch-action: none; overscroll-behavior: none;
+  }
+  .screen { position: fixed; inset: 0; height: 100svh; display: none; flex-direction: column; align-items: center; padding: calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 12px); }
+  .screen.on { display: flex; }
+  .topbar { width: 100%; max-width: 560px; display: flex; align-items: center; gap: 10px; }
+  .backbtn { font: inherit; font-weight: bold; color: #5b3a00; background: #fff; border: 3px solid #ffb74d; border-radius: 999px; padding: 7px 16px; font-size: 15px; cursor: pointer; }
+  .backbtn:active { transform: scale(.94); }
+  h1.logo {
+    margin: 4svh 0 0; font-size: clamp(38px, 11.5vw, 72px); white-space: nowrap; line-height: 1.15; text-align: center; color: #fff;
+    text-shadow: 0 3px 0 #ff8f00, 0 6px 0 #e65100, 0 10px 22px rgba(0,0,0,.35);
+    letter-spacing: .02em;
+  }
+  .logo .sub { display: block; font-size: clamp(15px, 4.4vw, 22px); color: #fffde7; text-shadow: 0 2px 6px rgba(0,0,0,.45); margin-top: 8px; }
+  .bigbtn {
+    font: inherit; font-weight: bold; border: 0; cursor: pointer; color: #fff;
+    border-radius: 999px; padding: 18px 34px; font-size: clamp(22px, 6vw, 30px);
+    background: linear-gradient(180deg, #ffb74d, #f57c00); box-shadow: 0 6px 0 #bf360c, 0 12px 24px rgba(0,0,0,.3);
+  }
+  .bigbtn:active { transform: translateY(4px); box-shadow: 0 2px 0 #bf360c; }
+  .subbtn {
+    font: inherit; font-weight: bold; cursor: pointer; color: #4a2c00;
+    border: 3px solid #ffb74d; background: rgba(255,255,255,.94); border-radius: 999px;
+    padding: 12px 24px; font-size: clamp(16px, 4.6vw, 20px);
+  }
+  .subbtn:active { transform: scale(.95); }
+  .menu { margin-top: auto; margin-bottom: auto; display: flex; flex-direction: column; gap: 16px; align-items: center; }
+  .ver { font-size: 11px; color: rgba(255,255,255,.9); text-align: center; text-shadow: 0 1px 4px rgba(0,0,0,.5); line-height: 1.6; }
+  h2.ptitle { color: #fff; font-size: clamp(26px, 7vw, 36px); margin: 14px 0 6px; text-shadow: 0 3px 0 rgba(230,81,0,.8), 0 6px 14px rgba(0,0,0,.35); }
+  .cards { width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 14px; margin-top: 14px; }
+  .card {
+    font: inherit; text-align: left; cursor: pointer; border: 0; border-radius: 22px; padding: 18px 20px;
+    background: rgba(255,255,255,.96); box-shadow: 0 6px 18px rgba(0,0,0,.25); display: flex; align-items: center; gap: 16px;
+  }
+  .card:active { transform: scale(.97); }
+  .card .icon { font-size: 44px; }
+  .card .name { font-size: clamp(22px, 6vw, 28px); font-weight: bold; color: #e65100; }
+  .card .desc { font-size: 14px; color: #666; margin-top: 2px; }
+  .card.soon { opacity: .55; }
+  .diffbtn { justify-content: space-between; }
+  .stars { color: #ffb300; font-size: 22px; letter-spacing: 2px; white-space: nowrap; }
+  /* ── プレイ画面 ── */
+  #play { padding-left: 0; padding-right: 0; }
+  #hud { width: 100%; max-width: 560px; padding: 0 14px; display: flex; align-items: center; gap: 10px; color: #fff; }
+  #score { font-size: 22px; font-weight: bold; text-shadow: 0 2px 6px rgba(0,0,0,.5); min-width: 96px; }
+  #gaugeWrap { flex: 1; height: 16px; background: rgba(0,0,0,.35); border-radius: 999px; overflow: hidden; border: 2px solid rgba(255,255,255,.7); }
+  #gauge { height: 100%; width: 50%; background: linear-gradient(90deg, #ffd54f, #ff8f00); border-radius: 999px; transition: width .2s; }
+  #pauseBtn { font: inherit; font-weight: bold; border: 0; border-radius: 999px; background: rgba(255,255,255,.92); color: #5b3a00; padding: 7px 16px; font-size: 15px; cursor: pointer; }
+  #stage { position: relative; flex: 1; width: 100%; max-width: 560px; }
+  #cv { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #judge {
+    position: absolute; left: 0; right: 0; top: 16%; text-align: center; pointer-events: none;
+    font-size: clamp(34px, 10vw, 52px); font-weight: bold; color: #fff;
+    text-shadow: 0 3px 0 rgba(230,81,0,.85), 0 6px 16px rgba(0,0,0,.4); opacity: 0;
+  }
+  #combo {
+    position: absolute; left: 0; right: 0; top: 30%; text-align: center; pointer-events: none;
+    font-size: clamp(20px, 6vw, 28px); font-weight: bold; color: #fffde7;
+    text-shadow: 0 2px 8px rgba(0,0,0,.55); opacity: 0;
+  }
+  #count {
+    position: absolute; inset: 0; display: none; align-items: center; justify-content: center; pointer-events: none;
+    font-size: clamp(90px, 28vw, 150px); font-weight: bold; color: #fff;
+    text-shadow: 0 5px 0 #e65100, 0 12px 30px rgba(0,0,0,.45);
+  }
+  #pads { width: 100%; max-width: 560px; display: flex; gap: 8px; padding: 8px 10px 2px; }
+  .lanePad {
+    flex: 1; border: 0; border-radius: 20px; color: #fff; font: inherit; font-weight: bold; cursor: pointer;
+    height: clamp(76px, 14svh, 118px); font-size: clamp(15px, 4.6vw, 21px);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    box-shadow: 0 6px 0 rgba(0,0,0,.28); touch-action: none;
+  }
+  .lanePad .emo { font-size: clamp(26px, 8vw, 38px); line-height: 1; }
+  .lanePad.hit { transform: translateY(4px) scale(.96); filter: brightness(1.55); }
+  /* ── 結果 ── */
+  #resultStars { font-size: clamp(56px, 17vw, 88px); letter-spacing: 6px; margin-top: 2svh; }
+  #resultMsg { color: #fff; font-size: clamp(26px, 7.5vw, 38px); font-weight: bold; text-shadow: 0 3px 0 rgba(230,81,0,.8), 0 6px 14px rgba(0,0,0,.35); text-align: center; }
+  .resultBox { background: rgba(255,255,255,.96); border-radius: 24px; padding: 18px 26px; margin-top: 18px; width: 100%; max-width: 440px; box-shadow: 0 8px 22px rgba(0,0,0,.25); }
+  .resultBox .row { display: flex; justify-content: space-between; font-size: 19px; padding: 5px 0; }
+  .resultBox .row b { color: #e65100; }
+  /* ── あそびかた / ポーズ ── */
+  .overlay { position: fixed; inset: 0; height: 100svh; display: none; align-items: center; justify-content: center; background: rgba(20,10,40,.55); z-index: 20; padding: 18px; }
+  .overlay.on { display: flex; }
+  .sheet { background: #fffdf5; border-radius: 26px; padding: 24px 22px; max-width: 460px; width: 100%; text-align: center; box-shadow: 0 14px 40px rgba(0,0,0,.4); }
+  .sheet h3 { margin: 0 0 12px; font-size: 26px; color: #e65100; }
+  .sheet p { font-size: 17px; line-height: 1.75; margin: 8px 0; text-align: left; }
+  .sheet .rowbtns { display: flex; flex-direction: column; gap: 12px; margin-top: 18px; align-items: center; }
+  /* ── おためし（接続テスト） ── */
+  #test { background: #fff8e1; overflow-y: auto; touch-action: pan-y; align-items: stretch; }
+  #test .wrap { max-width: 640px; width: 100%; margin: 0 auto; text-align: center; }
+  #test h1 { font-size: 22px; color: #ef6c00; margin: 0; }
+  #test .card { display: block; text-align: center; border: 3px solid #ffcc80; box-shadow: none; cursor: default; margin-top: 12px; }
+  #test h2 { font-size: 17px; margin: 0 0 6px; }
+  #midiState { font-weight: bold; line-height: 1.6; }
+  #last { font-size: 26px; font-weight: bold; min-height: 36px; margin: 4px 0; }
+  .testPads { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .testPad { border: 0; border-radius: 14px; height: 72px; font: inherit; font-size: 15px; font-weight: bold; color: #fff; touch-action: none; cursor: pointer; }
+  .testPad.hit { transform: scale(.92); filter: brightness(1.5); }
   #log { font: 12px monospace; color: #666; min-height: 4.5em; white-space: pre-line; }
-  #url { width: 100%; font-size: 16px; padding: 8px; border: 2px solid #ffcc80; border-radius: 10px; }
-  .btn { font-size: 16px; font-weight: bold; background: #ffb74d; border: 0; border-radius: 12px; padding: 10px 20px; margin-top: 8px; }
+  #url { width: 100%; font-size: 16px; padding: 9px; border: 2px solid #ffcc80; border-radius: 10px; user-select: text; -webkit-user-select: text; touch-action: auto; }
   #video { aspect-ratio: 16 / 9; width: 100%; max-width: 640px; margin: 8px auto 0; background: #222; border-radius: 10px; overflow: hidden; }
   #video iframe { width: 100%; height: 100%; border: 0; }
-  #ytState { font-size: 14px; margin-top: 4px; }
-  .ver { font-size: 10px; color: #999; margin-top: 8px; }
-  @media (min-width: 700px) { h1 { font-size: 30px; } h2, #midiState, #ytState { font-size: 21px; } header a, .btn, #url { font-size: 20px; } #last { font-size: 36px; } #log { font-size: 16px; } .pad { height: 120px; font-size: 24px; } }
+  #ytState { font-size: 14px; margin-top: 6px; }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header><a href="index.html">← もどる</a><h1>🥁 ドラム 接続テスト</h1></header>
 
-  <div class="card">
-    <h2>① コントローラー</h2>
-    <div id="midiState">しらべています…</div>
-    <button class="btn" id="retry">もういちど さがす</button>
-    <div id="last">パッドを たたいてね</div>
-    <div id="log"></div>
+<!-- タイトル -->
+<section class="screen on" id="title">
+  <h1 class="logo">🥁 たたけ！ドラム<span class="sub">うえから ながれてくる ノーツを<br>ラインで たたこう！</span></h1>
+  <div class="menu">
+    <button class="bigbtn" id="toSongs">▶ あそぶ</button>
+    <button class="subbtn" id="toHow">あそびかた</button>
+    <button class="subbtn" id="toTest">おためし（<ruby>設定<rt>せってい</rt></ruby>）</button>
   </div>
+  <div class="ver">β1.0 · 2026-12-26 更新<br>ジングルベルで あそべるよ！ むずかしさは 3つ</div>
+</section>
 
-  <div class="card">
-    <h2>② タッチでも たたける</h2>
-    <div class="pads" id="pads"></div>
-  </div>
+<!-- 選曲 -->
+<section class="screen" id="songs">
+  <div class="topbar"><button class="backbtn" data-back="title">← もどる</button></div>
+  <h2 class="ptitle">きょくを えらんでね</h2>
+  <div class="cards" id="songCards"></div>
+</section>
 
-  <div class="card">
-    <h2>③ YouTube</h2>
-    <input id="url" type="url" placeholder="YouTubeの URLを はりつけてね">
-    <button class="btn" id="load">どうがを よみこむ</button>
-    <div id="video"><div id="player"></div></div>
-    <div id="ytState">どうがを 再生しながら パッドを たたいてみてね</div>
+<!-- 難易度 -->
+<section class="screen" id="diffs">
+  <div class="topbar"><button class="backbtn" data-back="songs">← もどる</button></div>
+  <h2 class="ptitle" id="diffTitle">むずかしさ</h2>
+  <div class="cards" id="diffCards"></div>
+</section>
+
+<!-- プレイ -->
+<section class="screen" id="play">
+  <div id="hud">
+    <div id="score">0</div>
+    <div id="gaugeWrap"><div id="gauge"></div></div>
+    <button id="pauseBtn">⏸ とめる</button>
   </div>
-  <div class="ver">β0.1 · 2026-12-25 更新　接続テスト</div>
+  <div id="stage">
+    <canvas id="cv"></canvas>
+    <div id="judge"></div>
+    <div id="combo"></div>
+    <div id="count"></div>
+  </div>
+  <div id="pads"></div>
+</section>
+
+<!-- 結果 -->
+<section class="screen" id="result">
+  <div id="resultStars">⭐⭐⭐</div>
+  <div id="resultMsg">すごい！</div>
+  <div class="resultBox">
+    <div class="row"><span>スコア</span><b id="rScore">0</b></div>
+    <div class="row"><span>ぴったり</span><b id="rPerfect">0</b></div>
+    <div class="row"><span>いいね</span><b id="rGood">0</b></div>
+    <div class="row"><span>おしい</span><b id="rMiss">0</b></div>
+    <div class="row"><span>さいこうコンボ</span><b id="rCombo">0</b></div>
+  </div>
+  <div class="menu" style="margin-top:22px">
+    <button class="bigbtn" id="retryBtn">もういちど</button>
+    <button class="subbtn" id="toSongsBtn">きょくを えらぶ</button>
+  </div>
+</section>
+
+<!-- おためし（接続テスト） -->
+<section class="screen" id="test">
+  <div class="wrap">
+    <div class="topbar"><button class="backbtn" data-back="title">← もどる</button><h1>🥁 おためし（<ruby>接続<rt>せつぞく</rt></ruby>テスト）</h1></div>
+    <div class="card">
+      <h2>① コントローラー</h2>
+      <div id="midiState">しらべています…</div>
+      <button class="subbtn" id="retry">もういちど さがす</button>
+      <div id="last">パッドを たたいてね</div>
+      <div id="log"></div>
+    </div>
+    <div class="card">
+      <h2>② タッチでも たたける</h2>
+      <div class="testPads" id="testPads"></div>
+    </div>
+    <div class="card">
+      <h2>③ YouTube</h2>
+      <input id="url" type="url" placeholder="YouTubeの URLを はりつけてね">
+      <button class="subbtn" id="load">どうがを よみこむ</button>
+      <div id="video"><div id="player"></div></div>
+      <div id="ytState">どうがを <ruby>再生<rt>さいせい</rt></ruby>しながら パッドを たたいてみてね</div>
+    </div>
+    <div class="ver" style="color:#999;text-shadow:none;margin-top:10px">β1.0 · おためしモード</div>
+  </div>
+</section>
+
+<!-- あそびかた -->
+<div class="overlay" id="howOverlay">
+  <div class="sheet">
+    <h3>あそびかた</h3>
+    <p>① きょくと むずかしさを えらぶ</p>
+    <p>② ノーツが うえから ながれてくるよ</p>
+    <p>③ <ruby>判定<rt>はんてい</rt></ruby>ラインに きたら、下のパッドを タップ！</p>
+    <p>⭐ ぴったり だと コンボが ふえるよ。まちがえても きょくは とまらないから、あんしんして たたいてね。</p>
+    <div class="rowbtns"><button class="bigbtn" id="howClose">わかった！</button></div>
+  </div>
 </div>
+
+<!-- ポーズ -->
+<div class="overlay" id="pauseOverlay">
+  <div class="sheet">
+    <h3>ちょっと きゅうけい</h3>
+    <div class="rowbtns">
+      <button class="bigbtn" id="resumeBtn">▶ つづける</button>
+      <button class="subbtn" id="restartBtn">はじめから</button>
+      <button class="subbtn" id="quitBtn">きょくを えらぶ</button>
+    </div>
+  </div>
+</div>
+
 <script>
+"use strict";
 const $ = id => document.getElementById(id);
 
-// ── 音と パッド ──
-const PADS = [["ドン", "#e53935", "kick"], ["タン", "#1e88e5", "snare"], ["チッ", "#43a047", "hat"], ["シャーン", "#fb8c00", "cymbal"]];
-let audio, noise;
-function play(kind, power = 1) {
+/* ══════════ 曲データ（ここに足すと曲が増える） ══════════
+   melody: [小節][音, 拍数] 音は MIDI ノート番号（60=ド）
+   chords: 小節ごとのコード（伴奏用）
+   chart(diff): 小節番号→ [[拍, パーツ], …] パーツは kick/snare/hat/cymbal */
+const SONGS = [
+  {
+    id: "jingle", title: "ジングルベル", icon: "🎄",
+    desc: "クリスマスの きょく",
+    bpm: { easy: 100, normal: 120, hard: 132 },
+    chords: ["C","C","C","C","F","C","G","G","C","C","C","C","F","C","G","C"],
+    melody: [
+      [[64,1],[64,1],[64,2]], [[64,1],[64,1],[64,2]],
+      [[64,1],[67,1],[60,1],[62,1]], [[64,4]],
+      [[65,1],[65,1],[65,1],[65,1]], [[65,1],[64,1],[64,1],[64,1]],
+      [[64,1],[62,1],[62,1],[64,1]], [[62,2],[67,2]],
+      [[64,1],[64,1],[64,2]], [[64,1],[64,1],[64,2]],
+      [[64,1],[67,1],[60,1],[62,1]], [[64,4]],
+      [[65,1],[65,1],[65,1],[65,1]], [[65,1],[64,1],[64,1],[64,1]],
+      [[67,1],[67,1],[65,1],[62,1]], [[60,4]],
+    ],
+    chart(diff, bar, last) {
+      if (diff === "easy") return [[0, "kick"], [2, "snare"]];
+      if (diff === "normal") return [
+        [0, "kick"], [0.5, "hat"], [1, "snare"], [1.5, "hat"],
+        [2, "kick"], [2.5, "hat"], [3, "snare"], [3.5, "hat"]];
+      const n = [
+        [0, "kick"], [0, "hat"], [0.5, "hat"], [1, "snare"], [1.5, "hat"],
+        [2, "kick"], [2, "hat"], [2.5, "hat"], [2.5, "kick"], [3, "snare"], [3.5, "hat"]];
+      if (bar % 8 === 0) n.push([0, "cymbal"]);
+      if (last) return [[0, "kick"], [0, "cymbal"], [1, "snare"], [1.5, "snare"], [2, "snare"], [2.5, "snare"], [3, "kick"], [3, "cymbal"]];
+      return n;
+    },
+  },
+];
+const DIFFS = [
+  { id: "easy",   name: "やさしい",   stars: "★☆☆", desc: "レーン 2つ・ゆっくり", lanes: ["kick", "snare"], fall: 2.6, perfect: .20, good: .36 },
+  { id: "normal", name: "ふつう",     stars: "★★☆", desc: "レーン 3つ",           lanes: ["hat", "kick", "snare"], fall: 2.0, perfect: .13, good: .26 },
+  { id: "hard",   name: "むずかしい", stars: "★★★", desc: "レーン 4つ・はやい",   lanes: ["hat", "kick", "snare", "cymbal"], fall: 1.55, perfect: .10, good: .20 },
+];
+const PARTS = {
+  kick:   { name: "ドン",     emo: "🦶", color: "#e53935" },
+  snare:  { name: "タン",     emo: "🥁", color: "#1e88e5" },
+  hat:    { name: "チッ",     emo: "🎩", color: "#43a047" },
+  cymbal: { name: "シャーン", emo: "✨", color: "#fb8c00" },
+};
+
+/* ══════════ 音（Web Audio 生成） ══════════ */
+let audio, noiseBuf, master;
+function ensureAudio() {
   const AC = window.AudioContext || window.webkitAudioContext;
-  if (!AC) return;
-  audio = audio || new AC();
-  if (audio.state !== "running") audio.resume();
-  const t = audio.currentTime, gain = audio.createGain();
-  gain.connect(audio.destination);
+  if (!AC) return null;
+  if (!audio) {
+    audio = new AC();
+    master = audio.createGain(); master.gain.value = .9; master.connect(audio.destination);
+    noiseBuf = audio.createBuffer(1, audio.sampleRate, audio.sampleRate);
+    const d = noiseBuf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  if (audio.state === "suspended" && !game.paused) audio.resume();
+  return audio;
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden && audio && !game.paused) audio.resume(); });
+
+function playDrum(kind, power = 1, when = 0) {
+  if (!ensureAudio()) return;
+  const t = when || audio.currentTime;
   const len = { kick: .25, snare: .18, hat: .07, cymbal: .7 }[kind];
-  gain.gain.setValueAtTime(.5 * power + .05, t);
+  const gain = audio.createGain(); gain.connect(master);
+  gain.gain.setValueAtTime(.55 * power + .05, t);
   gain.gain.exponentialRampToValueAtTime(.001, t + len);
   let src;
   if (kind === "kick") {
@@ -78,49 +308,327 @@ function play(kind, power = 1) {
     src.frequency.exponentialRampToValueAtTime(45, t + len);
     src.connect(gain);
   } else {
-    if (!noise) {
-      noise = audio.createBuffer(1, audio.sampleRate, audio.sampleRate);
-      const d = noise.getChannelData(0);
-      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    }
-    src = audio.createBufferSource();
-    src.buffer = noise;
-    const f = audio.createBiquadFilter();
-    f.type = "highpass";
+    src = audio.createBufferSource(); src.buffer = noiseBuf;
+    const f = audio.createBiquadFilter(); f.type = "highpass";
     f.frequency.value = { snare: 1200, hat: 7000, cymbal: 5000 }[kind];
     src.connect(f); f.connect(gain);
+    if (kind === "snare") {
+      const o = audio.createOscillator(); o.frequency.value = 190;
+      const og = audio.createGain(); og.gain.setValueAtTime(.25 * power, t);
+      og.gain.exponentialRampToValueAtTime(.001, t + .09);
+      o.connect(og); og.connect(master); o.start(t); o.stop(t + .1);
+    }
   }
   src.start(t); src.stop(t + len);
 }
-function hit(i, power) {
-  const el = $("pads").children[i];
-  el.classList.add("hit");
-  setTimeout(() => el.classList.remove("hit"), 100);
-  play(PADS[i][2], power);
+function playTone(midi, when, dur, vol, type = "triangle") {
+  const o = audio.createOscillator(), g = audio.createGain();
+  o.type = type; o.frequency.value = 440 * Math.pow(2, (midi - 69) / 12);
+  g.gain.setValueAtTime(0, when);
+  g.gain.linearRampToValueAtTime(vol, when + .02);
+  g.gain.setValueAtTime(vol, when + Math.max(.02, dur - .06));
+  g.gain.linearRampToValueAtTime(0, when + dur);
+  o.connect(g); g.connect(master); o.start(when); o.stop(when + dur + .02);
 }
-PADS.forEach(([name, color], i) => {
-  const b = document.createElement("button");
-  b.className = "pad";
-  b.style.background = color;
-  b.textContent = name;
-  b.onpointerdown = e => { e.preventDefault(); hit(i, .8); };
-  $("pads").append(b);
+const CHORD_TONES = { C: [48, 52, 55], F: [53, 57, 60], G: [55, 59, 62] };
+
+/* ══════════ 画面遷移 ══════════ */
+function show(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === id));
+}
+document.querySelectorAll("[data-back]").forEach(b => b.onclick = () => { ensureAudio(); show(b.dataset.back); });
+$("toSongs").onclick = () => { ensureAudio(); show("songs"); };
+$("toHow").onclick = () => $("howOverlay").classList.add("on");
+$("howClose").onclick = () => $("howOverlay").classList.remove("on");
+$("toTest").onclick = () => { ensureAudio(); show("test"); connectMidi(); };
+$("toSongsBtn").onclick = () => show("songs");
+
+/* 選曲・難易度カード */
+let curSong = SONGS[0], curDiff = DIFFS[0];
+SONGS.forEach(song => {
+  const b = document.createElement("button"); b.className = "card";
+  b.innerHTML = `<span class="icon">${song.icon}</span><span><span class="name">${song.title}</span><div class="desc">${song.desc}</div></span>`;
+  b.onclick = () => { curSong = song; $("diffTitle").textContent = song.title; show("diffs"); };
+  $("songCards").append(b);
+});
+const soon = document.createElement("div"); soon.className = "card soon";
+soon.innerHTML = `<span class="icon">🎵</span><span><span class="name">つぎの きょく</span><div class="desc">じゅんびちゅう… おたのしみに！</div></span>`;
+$("songCards").append(soon);
+DIFFS.forEach(diff => {
+  const b = document.createElement("button"); b.className = "card diffbtn";
+  b.innerHTML = `<span><span class="name">${diff.name}</span><div class="desc">${diff.desc}</div></span><span class="stars">${diff.stars}</span>`;
+  b.onclick = () => { curDiff = diff; startGame(); };
+  $("diffCards").append(b);
 });
 
-// ── MIDI ──
-const history_ = [];
-// よく使われる ドラムの番号は 近い音に。それ以外は じゅんばんに わりあて
-const DRUM = { 35: 0, 36: 0, 38: 1, 40: 1, 42: 2, 44: 2, 46: 2, 49: 3, 51: 3, 57: 3 };
-function onMessage(e) {
+/* ══════════ ゲーム本体 ══════════ */
+const game = {
+  playing: false, paused: false, notes: [], startAt: 0, spb: .5,
+  score: 0, combo: 0, maxCombo: 0, gauge: 50,
+  counts: { perfect: 0, good: 0, miss: 0 }, raf: 0, schedTimer: 0, schedIdx: 0, events: [],
+};
+const cv = $("cv"), ctx2d = cv.getContext("2d");
+let laneFlash = {}, particles = [];
+
+function buildChart(song, diff) {
+  const spb = 60 / song.bpm[diff.id], notes = [];
+  song.melody.forEach((_, bar) => {
+    song.chart(diff.id, bar, bar === song.melody.length - 1).forEach(([beat, part]) => {
+      notes.push({ time: (bar * 4 + beat) * spb, part, hit: false, judged: false });
+    });
+  });
+  return notes.sort((a, b) => a.time - b.time);
+}
+function buildEvents(song, diff) {
+  const spb = 60 / song.bpm[diff.id], ev = [];
+  song.melody.forEach((barNotes, bar) => {
+    let beat = 0;
+    barNotes.forEach(([midi, dur]) => {
+      ev.push({ time: (bar * 4 + beat) * spb, fn: t => playTone(midi + 12, t, dur * spb * .95, .30) });
+      beat += dur;
+    });
+    const tones = CHORD_TONES[song.chords[bar]] || CHORD_TONES.C;
+    [0, 2].forEach(b => {
+      ev.push({ time: (bar * 4 + b) * spb, fn: t => playTone(tones[0] - 12, t, spb * 1.8, .22, "sine") });
+      tones.forEach(m => ev.push({ time: (bar * 4 + b) * spb, fn: t => playTone(m, t, spb * 1.8, .07) }));
+    });
+  });
+  return ev.sort((a, b) => a.time - b.time);
+}
+
+function startGame() {
+  if (!ensureAudio()) return;
+  stopGame();
+  show("play");
+  buildPads();
+  const song = curSong, diff = curDiff;
+  game.spb = 60 / song.bpm[diff.id];
+  game.notes = buildChart(song, diff);
+  game.events = buildEvents(song, diff);
+  game.schedIdx = 0;
+  game.score = 0; game.combo = 0; game.maxCombo = 0; game.gauge = 50;
+  game.counts = { perfect: 0, good: 0, miss: 0 };
+  game.paused = false; game.playing = true;
+  particles = []; laneFlash = {};
+  updateHud();
+  const lead = Math.max(4 * game.spb, diff.fall + .6);
+  game.startAt = audio.currentTime + lead;
+  // カウントダウン（4拍）
+  const countEl = $("count"); countEl.style.display = "flex";
+  for (let i = 0; i < 4; i++) {
+    const at = game.startAt - (4 - i) * game.spb;
+    setTimeout(() => { if (game.playing && !game.paused) { countEl.textContent = 4 - i; playDrum(i === 3 ? "cymbal" : "hat", .5); } },
+      Math.max(0, (at - audio.currentTime) * 1000));
+  }
+  setTimeout(() => { countEl.style.display = "none"; }, lead * 1000);
+  game.schedTimer = setInterval(schedule, 40); schedule();
+  cancelAnimationFrame(game.raf); game.raf = requestAnimationFrame(frame);
+}
+function schedule() {
+  if (!game.playing) return;
+  const ahead = audio.currentTime + .25;
+  while (game.schedIdx < game.events.length && game.startAt + game.events[game.schedIdx].time < ahead) {
+    const e = game.events[game.schedIdx++];
+    e.fn(Math.max(audio.currentTime, game.startAt + e.time));
+  }
+}
+function stopGame() {
+  game.playing = false;
+  clearInterval(game.schedTimer);
+  cancelAnimationFrame(game.raf);
+  $("count").style.display = "none";
+}
+function songNow() { return audio.currentTime - game.startAt; }
+function songLength() { return curSong.melody.length * 4 * game.spb; }
+
+function buildPads() {
+  const pads = $("pads"); pads.innerHTML = "";
+  curDiff.lanes.forEach(part => {
+    const b = document.createElement("button");
+    b.className = "lanePad"; b.dataset.part = part;
+    b.style.background = `linear-gradient(180deg, ${PARTS[part].color}dd, ${PARTS[part].color})`;
+    b.innerHTML = `<span class="emo">${PARTS[part].emo}</span>${PARTS[part].name}`;
+    b.addEventListener("pointerdown", e => { e.preventDefault(); tapLane(part); });
+    pads.append(b);
+  });
+}
+function flashPad(part) {
+  const el = document.querySelector(`.lanePad[data-part="${part}"]`);
+  if (el) { el.classList.add("hit"); setTimeout(() => el.classList.remove("hit"), 110); }
+  laneFlash[part] = performance.now();
+}
+function tapLane(part, power = .9) {
+  playDrum(part, power);
+  flashPad(part);
+  if (!game.playing || game.paused) return;
+  const now = songNow();
+  let best = null, bestDt = 1e9;
+  for (const n of game.notes) {
+    if (n.part !== part || n.judged) continue;
+    const dt = Math.abs(n.time - now);
+    if (dt < bestDt) { bestDt = dt; best = n; }
+    if (n.time - now > curDiff.good) break;
+  }
+  if (best && bestDt <= curDiff.good) {
+    best.judged = true; best.hit = true;
+    judge(bestDt <= curDiff.perfect ? "perfect" : "good", part);
+  }
+}
+function judge(kind, part) {
+  const j = $("judge");
+  if (kind === "perfect") { game.counts.perfect++; game.score += 300 + game.combo * 5; game.gauge = Math.min(100, game.gauge + 3); j.textContent = "⭐ ぴったり！"; j.style.color = "#ffe082"; }
+  else if (kind === "good") { game.counts.good++; game.score += 100; game.gauge = Math.min(100, game.gauge + 1.5); j.textContent = "👍 いいね！"; j.style.color = "#fff"; }
+  else { game.counts.miss++; game.gauge = Math.max(5, game.gauge - 4); j.textContent = "おしい…"; j.style.color = "#cfd8dc"; }
+  if (kind === "miss") game.combo = 0;
+  else {
+    game.combo++; game.maxCombo = Math.max(game.maxCombo, game.combo);
+    burst(part);
+  }
+  j.style.opacity = 1;
+  j.animate([{ transform: "scale(1.35)" }, { transform: "scale(1)" }], { duration: 180 });
+  clearTimeout(j._t); j._t = setTimeout(() => j.style.opacity = 0, 650);
+  const c = $("combo");
+  c.textContent = game.combo >= 3 ? `${game.combo} コンボ！` : "";
+  c.style.opacity = game.combo >= 3 ? 1 : 0;
+  updateHud();
+}
+function updateHud() {
+  $("score").textContent = game.score;
+  $("gauge").style.width = game.gauge + "%";
+}
+function burst(part) {
+  const lane = curDiff.lanes.indexOf(part);
+  if (lane < 0) return;
+  const w = cv.clientWidth, h = cv.clientHeight;
+  const x = laneCenter(lane, w), y = judgeY(h);
+  for (let i = 0; i < 14; i++) {
+    particles.push({ x, y, vx: (Math.random() - .5) * 320, vy: -Math.random() * 300 - 60,
+      life: .55, color: PARTS[part].color, r: 4 + Math.random() * 6 });
+  }
+}
+function laneCenter(i, w) { const n = curDiff.lanes.length; return w * (i + .5) / n; }
+function judgeY(h) { return h - 46; }
+
+let lastFrame = 0;
+function frame(ts) {
+  if (!game.playing) return;
+  game.raf = requestAnimationFrame(frame);
+  const dt = Math.min(.05, (ts - lastFrame) / 1000 || .016); lastFrame = ts;
+  const stage = $("stage"), w = stage.clientWidth, h = stage.clientHeight;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  if (cv.width !== w * dpr || cv.height !== h * dpr) { cv.width = w * dpr; cv.height = h * dpr; }
+  ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx2d.clearRect(0, 0, w, h);
+  const lanes = curDiff.lanes, n = lanes.length, lw = w / n, jy = judgeY(h);
+  const now = songNow();
+  // レーン
+  lanes.forEach((part, i) => {
+    const x = i * lw;
+    ctx2d.fillStyle = i % 2 ? "rgba(255,255,255,.10)" : "rgba(0,0,0,.14)";
+    ctx2d.fillRect(x, 0, lw, h);
+    const flash = performance.now() - (laneFlash[part] || 0);
+    if (flash < 160) { ctx2d.fillStyle = PARTS[part].color + "55"; ctx2d.fillRect(x, 0, lw, h); }
+    // 判定サークル
+    ctx2d.beginPath(); ctx2d.arc(x + lw / 2, jy, Math.min(34, lw * .34), 0, 7);
+    ctx2d.fillStyle = "rgba(255,255,255,.22)"; ctx2d.fill();
+    ctx2d.lineWidth = 4; ctx2d.strokeStyle = PARTS[part].color; ctx2d.stroke();
+  });
+  // 判定ライン
+  ctx2d.fillStyle = "rgba(255,255,255,.9)"; ctx2d.fillRect(0, jy - 2, w, 4);
+  // ノーツ
+  for (const note of game.notes) {
+    const remain = note.time - now;
+    if (!note.judged && remain < -curDiff.good) { note.judged = true; judge("miss", note.part); }
+    if (note.hit || remain > curDiff.fall || remain < -.45) continue;
+    const lane = lanes.indexOf(note.part);
+    if (lane < 0) continue;
+    const x = lane * lw + lw / 2, y = jy - (remain / curDiff.fall) * (jy + 40);
+    const r = Math.min(32, lw * .32);
+    ctx2d.beginPath(); ctx2d.arc(x, y, r, 0, 7);
+    ctx2d.fillStyle = note.judged ? "rgba(160,160,160,.5)" : PARTS[note.part].color; ctx2d.fill();
+    ctx2d.lineWidth = 4; ctx2d.strokeStyle = "#fff"; ctx2d.stroke();
+    ctx2d.font = `${r}px sans-serif`; ctx2d.textAlign = "center"; ctx2d.textBaseline = "middle";
+    ctx2d.fillText(PARTS[note.part].emo, x, y + 1);
+  }
+  // パーティクル
+  particles = particles.filter(p => (p.life -= dt) > 0);
+  for (const p of particles) {
+    p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 700 * dt;
+    ctx2d.beginPath(); ctx2d.arc(p.x, p.y, p.r * p.life * 1.8, 0, 7);
+    ctx2d.fillStyle = p.color; ctx2d.fill();
+  }
+  if (now > songLength() + 1.6) finishGame();
+}
+function finishGame() {
+  stopGame();
+  const total = game.notes.length || 1;
+  const acc = (game.counts.perfect + game.counts.good * .6) / total;
+  const stars = acc >= .85 ? 3 : acc >= .55 ? 2 : 1;
+  $("resultStars").textContent = "⭐".repeat(stars) + "☆".repeat(3 - stars);
+  $("resultMsg").textContent =
+    stars === 3 ? "すごい！ ドラムマスター！" :
+    stars === 2 ? "やったね！ じょうず！" : "さいごまで たたけたね！";
+  $("rScore").textContent = game.score;
+  $("rPerfect").textContent = game.counts.perfect;
+  $("rGood").textContent = game.counts.good;
+  $("rMiss").textContent = game.counts.miss;
+  $("rCombo").textContent = game.maxCombo;
+  playDrum("cymbal", .8);
+  [72, 76, 79, 84].forEach((m, i) => playTone(m, audio.currentTime + i * .13, .35, .25));
+  show("result");
+}
+$("retryBtn").onclick = () => startGame();
+$("pauseBtn").onclick = () => {
+  if (!game.playing) return;
+  game.paused = true; audio.suspend();
+  $("pauseOverlay").classList.add("on");
+};
+$("resumeBtn").onclick = () => {
+  $("pauseOverlay").classList.remove("on");
+  game.paused = false; audio.resume();
+};
+$("restartBtn").onclick = () => { $("pauseOverlay").classList.remove("on"); game.paused = false; audio.resume(); startGame(); };
+$("quitBtn").onclick = () => { $("pauseOverlay").classList.remove("on"); game.paused = false; audio.resume(); stopGame(); show("songs"); };
+
+/* キーボードでも叩ける（D F J K） */
+const KEYS = ["d", "f", "j", "k"];
+document.addEventListener("keydown", e => {
+  if (!game.playing || game.paused || e.repeat) return;
+  const i = KEYS.indexOf(e.key.toLowerCase());
+  if (i >= 0 && curDiff.lanes[i]) tapLane(curDiff.lanes[i]);
+});
+document.addEventListener("contextmenu", e => { if (!e.target.closest("input")) e.preventDefault(); });
+document.addEventListener("gesturestart", e => e.preventDefault());
+
+/* ══════════ おためし（接続テスト・旧β0.1から移植） ══════════ */
+const TEST_PADS = [["ドン", "#e53935", "kick"], ["タン", "#1e88e5", "snare"], ["チッ", "#43a047", "hat"], ["シャーン", "#fb8c00", "cymbal"]];
+function testHit(i, power) {
+  const el = $("testPads").children[i];
+  if (el) { el.classList.add("hit"); setTimeout(() => el.classList.remove("hit"), 100); }
+  playDrum(TEST_PADS[i][2], power);
+}
+TEST_PADS.forEach(([name, color], i) => {
+  const b = document.createElement("button");
+  b.className = "testPad"; b.style.background = color; b.textContent = name;
+  b.addEventListener("pointerdown", e => { e.preventDefault(); testHit(i, .8); });
+  $("testPads").append(b);
+});
+const DRUM_MAP = { 35: 0, 36: 0, 38: 1, 40: 1, 42: 2, 44: 2, 46: 2, 49: 3, 51: 3, 57: 3 };
+const midiHistory = [];
+function onMidi(e) {
   const [status, note, velocity] = e.data;
   if ((status & 0xf0) !== 0x90 || !velocity) return;
   const ch = (status & 0x0f) + 1;
   $("last").textContent = `ばんごう ${note}　つよさ ${velocity}`;
-  history_.unshift(`note ${note} / vel ${velocity} / ch ${ch}`);
-  $("log").textContent = history_.slice(0, 4).join("\n");
-  hit(DRUM[note] ?? note % 4, velocity / 127);
+  midiHistory.unshift(`note ${note} / vel ${velocity} / ch ${ch}`);
+  $("log").textContent = midiHistory.slice(0, 4).join("\n");
+  const part = TEST_PADS[DRUM_MAP[note] ?? note % 4][2];
+  if (game.playing && curDiff.lanes.includes(part)) tapLane(part, velocity / 127);
+  else testHit(DRUM_MAP[note] ?? note % 4, velocity / 127);
 }
-async function connect() {
+let midiTried = false;
+async function connectMidi() {
+  if (midiTried) return; midiTried = true;
   const state = $("midiState");
   if (!navigator.requestMIDIAccess) {
     state.textContent = "❌ このブラウザは MIDIに 対応していません。MIDIWeb などの アプリで ひらいてね";
@@ -130,19 +638,16 @@ async function connect() {
     const access = await navigator.requestMIDIAccess();
     const update = () => {
       const names = [];
-      access.inputs.forEach(input => { input.onmidimessage = onMessage; names.push(input.name || "名前なし"); });
+      access.inputs.forEach(input => { input.onmidimessage = onMidi; names.push(input.name || "名前なし"); });
       state.textContent = names.length ? `✅ つながりました：${names.join("、")}` : "⚠️ MIDIは使えますが、コントローラーが 見つかりません";
     };
-    access.onstatechange = update;
-    update();
+    access.onstatechange = update; update();
   } catch (e) {
     state.textContent = `❌ MIDIを ひらけませんでした（${e.message || e.name}）`;
   }
 }
-$("retry").onclick = connect;
-connect();
+$("retry").onclick = () => { midiTried = false; connectMidi(); };
 
-// ── YouTube ──
 function videoId(text) {
   const m = text.trim().match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})/) || text.trim().match(/^([\w-]{11})$/);
   return m && m[1];
@@ -165,8 +670,7 @@ $("load").onclick = async () => {
   try { await loadApi(); } catch { state.textContent = "❌ YouTubeに つながりません"; return; }
   if (player) { player.cueVideoById(id); state.textContent = "✅ よみこみました。再生してね"; return; }
   player = new YT.Player("player", {
-    videoId: id,
-    playerVars: { playsinline: 1, rel: 0 },
+    videoId: id, playerVars: { playsinline: 1, rel: 0 },
     events: {
       onReady: () => state.textContent = "✅ よみこみました。再生してね",
       onError: () => state.textContent = "❌ この動画は 埋め込み再生が できません。ほかの動画で ためしてね",
@@ -176,6 +680,11 @@ $("load").onclick = async () => {
     if (player.getPlayerState?.() === 1) state.textContent = `▶ 再生中　${player.getCurrentTime().toFixed(1)}秒`;
   }, 200);
 };
+
+/* 検証用フック */
+window.__drum = { game, SONGS, DIFFS, startGame, tapLane, show,
+  setDiff(id) { curDiff = DIFFS.find(d => d.id === id); },
+  state() { return { playing: game.playing, score: game.score, combo: game.combo, counts: game.counts, notes: game.notes.length, now: game.playing ? songNow() : null }; } };
 </script>
 </body>
 </html>
