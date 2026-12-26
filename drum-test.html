@@ -55,12 +55,12 @@
   .stars { color: #ffb300; font-size: 22px; letter-spacing: 2px; white-space: nowrap; }
   /* ── プレイ画面 ── */
   #play { padding-left: 0; padding-right: 0; }
-  #hud { width: 100%; max-width: 560px; padding: 0 14px; display: flex; align-items: center; gap: 10px; color: #fff; }
+  #hud { width: 100%; max-width: min(94vw, 880px); padding: 0 14px; display: flex; align-items: center; gap: 10px; color: #fff; }
   #score { font-size: 22px; font-weight: bold; text-shadow: 0 2px 6px rgba(0,0,0,.5); min-width: 96px; }
   #gaugeWrap { flex: 1; height: 16px; background: rgba(0,0,0,.35); border-radius: 999px; overflow: hidden; border: 2px solid rgba(255,255,255,.7); }
   #gauge { height: 100%; width: 50%; background: linear-gradient(90deg, #ffd54f, #ff8f00); border-radius: 999px; transition: width .2s; }
   #pauseBtn { font: inherit; font-weight: bold; border: 0; border-radius: 999px; background: rgba(255,255,255,.92); color: #5b3a00; padding: 7px 16px; font-size: 15px; cursor: pointer; }
-  #stage { position: relative; flex: 1; width: 100%; max-width: 560px; }
+  #stage { position: relative; flex: 1; width: 100%; max-width: min(94vw, 880px); }
   #cv { position: absolute; inset: 0; width: 100%; height: 100%; }
   #judge {
     position: absolute; left: 0; right: 0; top: 16%; text-align: center; pointer-events: none;
@@ -77,7 +77,7 @@
     font-size: clamp(90px, 28vw, 150px); font-weight: bold; color: #fff;
     text-shadow: 0 5px 0 #e65100, 0 12px 30px rgba(0,0,0,.45);
   }
-  #pads { width: 100%; max-width: 560px; display: flex; gap: 8px; padding: 8px 10px 2px; }
+  #pads { width: 100%; max-width: min(94vw, 880px); display: flex; gap: 8px; padding: 8px 10px 2px; }
   .lanePad {
     flex: 1; border: 0; border-radius: 20px; color: #fff; font: inherit; font-weight: bold; cursor: pointer;
     height: clamp(76px, 14svh, 118px); font-size: clamp(11px, 3.3vw, 16px); padding: 4px 2px;
@@ -132,7 +132,7 @@
     <button class="subbtn" id="toHow">あそびかた</button>
     <button class="subbtn" id="toTest">おためし（<ruby>設定<rt>せってい</rt></ruby>）</button>
   </div>
-  <div class="ver">β1.1 · 2026-12-26 更新<br>5レーン（ハイハット・スネア・タム・ライド・バスドラ）<br>きょくが 5つに ふえたよ！ MIDIドラムでも あそべる</div>
+  <div class="ver">β1.1.1 · 2026-12-26 更新<br>5レーン・きょく5つ・iPadの MIDI Web Browserでも<br>MIDIドラムで あそべるよ！</div>
 </section>
 
 <!-- 選曲 -->
@@ -204,7 +204,7 @@
       <div id="video"><div id="player"></div></div>
       <div id="ytState">どうがを <ruby>再生<rt>さいせい</rt></ruby>しながら パッドを たたいてみてね</div>
     </div>
-    <div class="ver" style="color:#999;text-shadow:none;margin-top:10px">β1.1 · おためしモード</div>
+    <div class="ver" style="color:#999;text-shadow:none;margin-top:10px">β1.1.1 · おためしモード</div>
   </div>
 </section>
 
@@ -736,19 +736,22 @@ async function connectMidi() {
   if (midiTried) return; midiTried = true;
   const state = $("midiState");
   if (!navigator.requestMIDIAccess) {
-    state.textContent = "❌ このブラウザは MIDIに 対応していません。MIDIWeb などの アプリで ひらいてね";
+    state.textContent = "❌ このブラウザは MIDIに 対応していません。iPadなら「MIDI Web Browser」アプリ、パソコンなら Chromeで このページを ひらいてね";
     return;
   }
   try {
-    const access = await navigator.requestMIDIAccess();
+    // iPadの MIDI Web Browser でも許可が通るよう sysex なしで初期化
+    const access = await navigator.requestMIDIAccess({ sysex: false });
     const update = () => {
       const names = [];
       access.inputs.forEach(input => { input.onmidimessage = onMidi; names.push(input.name || "名前なし"); });
-      state.textContent = names.length ? `✅ つながりました：${names.join("、")}` : "⚠️ MIDIは使えますが、コントローラーが 見つかりません";
+      state.textContent = names.length
+        ? `✅ つながりました：${names.join("、")}（パッドを たたくと 下に ノート番号と レーンが でるよ）`
+        : "⚠️ MIDIは使えますが、ドラムが 見つかりません。つないでから パッドを たたいてみてね（あとから つないでも OK）";
     };
-    access.onstatechange = update; update();
+    access.onstatechange = update; update(); // 後から接続しても再購読して拾える
   } catch (e) {
-    state.textContent = `❌ MIDIを ひらけませんでした（${e.message || e.name}）`;
+    state.textContent = `❌ MIDIを ひらけませんでした（${e.message || e.name}）。iPadなら「MIDI Web Browser」アプリで ひらいて、許可を おしてね`;
   }
 }
 $("retry").onclick = () => { midiTried = false; connectMidi(); };
