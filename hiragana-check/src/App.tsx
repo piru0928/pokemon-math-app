@@ -3593,7 +3593,7 @@ function LearnSheet({
   const scrollRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: 0 });
-  }, [kanji, section]);
+  }, [kanji]);
 
   const readingChips = (list: string[], empty: string) =>
     list.length === 0 ? (
@@ -3617,8 +3617,9 @@ function LearnSheet({
 
   return (
     <div
-      className="fixed inset-0 z-40 flex flex-col bg-[var(--bg)] pt-9 pb-safe"
-      style={{ height: "100svh" }}
+      ref={scrollRef}
+      className="fixed inset-0 z-40 flex flex-col overflow-y-auto overscroll-y-contain bg-[var(--bg)] pt-9 pb-safe"
+      style={{ height: "100dvh" }}
       role="dialog"
       aria-modal="true"
       aria-label={`${kanji}の基礎学習`}
@@ -3755,7 +3756,7 @@ function LearnSheet({
       </div>
 
       {section === "stroke" ? (
-        <div className="mx-auto flex min-h-0 w-full max-w-lg flex-1 flex-col px-3 pt-2">
+        <div className="mx-auto flex min-h-[20rem] w-full max-w-lg flex-1 shrink-0 flex-col px-3 pt-2">
           <div
             className="mb-2 grid shrink-0 grid-cols-3 gap-1 rounded-full bg-[var(--surface-alt)] p-1"
             role="tablist"
@@ -3790,8 +3791,7 @@ function LearnSheet({
         </div>
       ) : (
         <div
-          ref={scrollRef}
-          className="mx-auto min-h-0 w-full max-w-lg flex-1 overflow-y-auto px-3 pt-3 pb-4"
+          className="mx-auto w-full max-w-lg flex-1 shrink-0 px-3 pt-3 pb-4"
         >
           {section === "words" ? (
             <div className="space-y-3">
