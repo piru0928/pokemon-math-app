@@ -166,7 +166,7 @@
     <button class="subbtn" id="toHow">あそびかた</button>
     <button class="subbtn" id="toTest">おためし（<ruby>設定<rt>せってい</rt></ruby>）</button>
   </div>
-  <div class="ver">β1.3 · 2026-12-26 更新<br>🎤 マイクで 音色も わかるように！ スネアや<br>バスドラを 聞き分けるよ＋8ビート練習追加</div>
+  <div class="ver">β1.4 · 2026-12-26 更新<br>🎤 きょくが なっていても ドラムの音を<br>ひろいやすく したよ（伴奏の自己拾い対策）</div>
 </section>
 
 <!-- 選曲 -->
@@ -254,7 +254,7 @@
       <div id="video"><div id="player"></div></div>
       <div id="ytState">どうがを <ruby>再生<rt>さいせい</rt></ruby>しながら パッドを たたいてみてね</div>
     </div>
-    <div class="ver" style="color:#999;text-shadow:none;margin-top:10px">β1.3 · おためしモード</div>
+    <div class="ver" style="color:#999;text-shadow:none;margin-top:10px">β1.4 · おためしモード</div>
   </div>
 </section>
 
@@ -281,13 +281,17 @@
     <div class="micHitFlash" id="micHitMark2"></div>
     <p>かんど（ひだり＝にぶい／みぎ＝びんかん）</p>
     <input type="range" id="micSens2" min="0" max="100" value="40">
-    <p>くろい線より メーターが 大きくなると「たたいた」ことに なるよ。きょくの音で 反応しちゃうときは かんどを 下げてね。イヤホンで きくと まちがいが へるよ。</p>
+    <p>くろい線を こえると「たたいた」ことに なるよ。イヤホンで きくと まちがいが へるよ。</p>
+    <p>きょくの おおきさ（小さめが おすすめ）</p>
+    <input type="range" id="bgmVol2" min="0" max="100" value="45">
+    <label class="strictLbl"><input type="checkbox" id="micEcho" checked> きょくの音を へらす（エコーキャンセル）</label>
     <p id="padCalState"></p>
     <label class="strictLbl"><input type="checkbox" id="micStrict"> レーンも あわせる（きびしい判定）</label>
     <div class="rowbtns">
       <button class="bigbtn" id="micCalBtn2">ドラムを1回 たたいて ちょうせい</button>
       <button class="subbtn" id="padCalBtn2">🥁 パッドを 覚えさせる（音色）</button>
       <button class="subbtn" id="padCalSkip" style="display:none">このパッドは とばす</button>
+      <button class="subbtn" id="micTestBgmBtn">🎵 きょくを ながして テスト</button>
       <button class="subbtn" id="micOverlayClose">できた！</button>
     </div>
   </div>
@@ -297,6 +301,8 @@
 <div class="overlay" id="pauseOverlay">
   <div class="sheet">
     <h3>ちょっと きゅうけい</h3>
+    <p style="text-align:center">🎵 きょくの おおきさ</p>
+    <input type="range" id="bgmVol" min="0" max="100" value="45">
     <div class="rowbtns">
       <button class="bigbtn" id="resumeBtn">▶ つづける</button>
       <button class="subbtn" id="restartBtn">はじめから</button>
@@ -435,13 +441,15 @@ const PARTS = {
 const KEYS = ["s", "d", "f", "j", "k"]; // レーン順のキーボード割り当て
 
 /* ══════════ 音（Web Audio 生成） ══════════ */
-let audio, noiseBuf, master;
+let audio, noiseBuf, master, musicGain;
 function ensureAudio() {
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) return null;
   if (!audio) {
     audio = new AC();
     master = audio.createGain(); master.gain.value = .9; master.connect(audio.destination);
+    musicGain = audio.createGain(); musicGain.connect(master); // 伴奏・メロディ専用（マイクモードで下げる）
+    updateMusicGain();
     noiseBuf = audio.createBuffer(1, audio.sampleRate, audio.sampleRate);
     const d = noiseBuf.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -500,7 +508,7 @@ function playTone(midi, when, dur, vol, type = "triangle") {
   g.gain.linearRampToValueAtTime(vol, when + .02);
   g.gain.setValueAtTime(vol, when + Math.max(.02, dur - .06));
   g.gain.linearRampToValueAtTime(0, when + dur);
-  o.connect(g); g.connect(master); o.start(when); o.stop(when + dur + .02);
+  o.connect(g); g.connect(musicGain || master); o.start(when); o.stop(when + dur + .02);
 }
 const CHORD_TONES = { C: [48, 52, 55], F: [53, 57, 60], G: [55, 59, 62], Am: [57, 60, 64], Dm: [50, 53, 57] };
 
@@ -602,7 +610,9 @@ function schedule() {
   const ahead = audio.currentTime + .25;
   while (game.schedIdx < game.events.length && game.startAt + game.events[game.schedIdx].time < ahead) {
     const e = game.events[game.schedIdx++];
-    e.fn(Math.max(audio.currentTime, game.startAt + e.time));
+    const at = Math.max(audio.currentTime, game.startAt + e.time);
+    noteBgmOnset(at); // 伴奏の発音時刻を記録（マイクの自己拾いマスキング用）
+    e.fn(at);
   }
 }
 function stopGame() {
@@ -882,6 +892,12 @@ const mic = {
   templates: {},           // パッド音色テンプレート {part: 特徴ベクトル}
   strict: false,           // true=レーンも合わせる（きびしい）/ false=甘い（既定）
   lastPart: null, lastConfident: false, lastFeatures: null,
+  bgmVol: 0.45,            // マイクモード時の伴奏音量（自己拾い対策で既定は小さめ）
+  echo: true,              // エコーキャンセル（同一デバイスのスピーカー伴奏を消す）
+  floor: 0,                // 直近の音量フロア（伴奏レベル）の追跡値
+  refractoryMs: 140,       // 直近検出の強さで変わる不応期
+  bgmOnsets: [],           // 伴奏の発音時刻（audio.currentTime基準）
+  testBgmTimer: 0,
   padCal: null,            // パッド学習中 {idx, order}
 };
 try {
@@ -889,10 +905,12 @@ try {
   if (saved.threshold) mic.threshold = Math.max(0.02, Math.min(0.90, saved.threshold)); // 旧範囲から移行
   if (saved.templates) mic.templates = saved.templates;
   if (saved.strict) mic.strict = true;
+  if (typeof saved.bgmVol === "number") mic.bgmVol = Math.max(0, Math.min(1, saved.bgmVol));
+  if (saved.echo === false) mic.echo = false;
 } catch (e) {}
 function saveMic() {
   try { localStorage.setItem("tatake-drum-mic",
-    JSON.stringify({ threshold: mic.threshold, templates: mic.templates, strict: mic.strict })); } catch (e) {}
+    JSON.stringify({ threshold: mic.threshold, templates: mic.templates, strict: mic.strict, bgmVol: mic.bgmVol, echo: mic.echo })); } catch (e) {}
 }
 /* 感度は対数スケール: スライダー右端でしきい値0.02（旧最小0.126の約6倍敏感）。
    小さい音でも拾えるよう、しきい値が低いときはマイク入力を最大+20dB増幅する */
@@ -904,6 +922,24 @@ function thresholdToSens(t) {
 }
 function micGainValue() { return Math.min(10, Math.max(1, 0.30 / mic.threshold)); } // 最大10倍=+20dB
 function updateMicGain() { if (mic.gainNode) mic.gainNode.gain.value = micGainValue(); }
+function updateMusicGain() {
+  if (musicGain) musicGain.gain.value = mic.mode === "mic" ? mic.bgmVol : 1;
+}
+function noteBgmOnset(at) {
+  const a = mic.bgmOnsets;
+  if (!a.length || at - a[a.length - 1] > 0.03) a.push(at); // 同時刻の和音は1つに
+  if (a.length > 64) a.splice(0, a.length - 64);
+}
+/* いま伴奏の発音直後か（スピーカー→マイクの遅れを見て発音後10〜70ms） */
+function inBgmMask(audioNow) {
+  for (let i = mic.bgmOnsets.length - 1; i >= 0; i--) {
+    const d = audioNow - mic.bgmOnsets[i];
+    if (d < 0) continue;
+    if (d > 0.09) return false;
+    return d >= 0.01 && d <= 0.07;
+  }
+  return false;
+}
 function syncMicUi() {
   const v = thresholdToSens(mic.threshold);
   ["micSens", "micSens2"].forEach(id => { const el = $(id); if (el) el.value = v; });
@@ -911,9 +947,19 @@ function syncMicUi() {
   $("modeTouch").classList.toggle("on", mic.mode === "touch");
   $("modeMic").classList.toggle("on", mic.mode === "mic");
   $("micAdjustBtn").style.display = mic.mode === "mic" ? "block" : "none";
+  ["bgmVol", "bgmVol2"].forEach(id => { const el = $(id); if (el) el.value = Math.round(mic.bgmVol * 100); });
+  const ec = $("micEcho"); if (ec) ec.checked = mic.echo;
+  updateMusicGain();
 }
 ["micSens", "micSens2"].forEach(id => {
   $(id).addEventListener("input", e => { mic.threshold = sensToThreshold(+e.target.value); saveMic(); syncMicUi(); updateMicGain(); });
+});
+["bgmVol", "bgmVol2"].forEach(id => {
+  $(id).addEventListener("input", e => { mic.bgmVol = +e.target.value / 100; saveMic(); syncMicUi(); });
+});
+$("micEcho").addEventListener("change", async e => {
+  mic.echo = e.target.checked; saveMic();
+  if (mic.stream) { stopMic(); await startMic(); } // 取り直して反映
 });
 async function startMic() {
   if (mic.stream) return true;
@@ -923,7 +969,7 @@ async function startMic() {
   }
   try {
     mic.stream = await navigator.mediaDevices.getUserMedia({
-      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+      audio: { echoCancellation: mic.echo, noiseSuppression: false, autoGainControl: false },
     });
   } catch (e) {
     micMessage("❌ マイクの きょかが ありませんでした。ブラウザの せっていで マイクを ゆるしてね");
@@ -946,7 +992,7 @@ function stopMic() {
   if (mic.stream) mic.stream.getTracks().forEach(t => t.stop());
   mic.stream = null; mic.analyser = null;
   cancelAnimationFrame(mic.raf);
-  mic.level = 0; drawMeters();
+  mic.level = 0; mic.floor = 0; drawMeters();
 }
 function micMessage(msg) {
   $("micState").textContent = msg;
@@ -1032,17 +1078,31 @@ function micScore() {
   let hf = 0;
   for (let i = lo; i < hi; i++) hf += micFreqBuf[i];
   hf = hi > lo ? (hf / (hi - lo)) / 255 : 0;
-  return Math.min(1, peak * 0.75 + rms * 1.2 + hf * 0.55);
+  return Math.min(2, peak * 0.75 + rms * 1.2 + hf * 0.55); // 伴奏+打撃が伴奏だけより大きく出るよう1で頭打ちにしない
 }
-/* オンセット判定（テスト可能な純粋ロジック） */
-function isOnset(level, prevLevel, threshold, sinceLastMs) {
-  return level > threshold
-    && level - prevLevel > threshold * 0.30   // 立ち上がり（伴奏の持続音を除く）
-    && (level > prevLevel * 1.45 || level - prevLevel > 0.12) // 高感度時の伴奏ゆらぎ誤検出防止
-    && sinceLastMs >= 140;                     // 不応期（1打の余韻で連打判定しない）
+/* オンセット判定（テスト可能な純粋ロジック）
+   伴奏が鳴っていると音量フロアが上がるので、絶対しきい値だけでなく
+   「フロアからの跳ね上がり」で判定する。伴奏の発音直後（masked）は
+   要求を強くするが、大きな打撃は通す（拍と重なる本物を消さない）。 */
+function onsetNeed(threshold, floor, masked) {
+  let need = Math.max(threshold * 0.28, floor * 0.38, 0.035);
+  if (masked) need *= 1.6;
+  return need;
+}
+function isOnset(level, prevLevel, threshold, sinceLastMs, floor = 0, masked = false, refractoryMs = 140) {
+  const base = Math.max(prevLevel, floor);
+  const jump = level - base;
+  return level > threshold * 0.75              // 絶対下限（調整時より少し低くてよい）
+    && jump > onsetNeed(threshold, floor, masked) // フロアからの跳ね上がり
+    && sinceLastMs >= refractoryMs;
+}
+/* 検出の強さで不応期を変える: 小さい（誤検出かも）検出は短くして
+   直後の本物の打撃を取りこぼさない。強い検出は余韻の連打防止に長く。 */
+function refractoryFor(level, threshold) {
+  return level > threshold * 1.6 ? 130 : 70;
 }
 function drawMeters() {
-  const pct = Math.round(mic.level * 100) + "%";
+  const pct = Math.min(100, Math.round(mic.level * 100)) + "%";
   ["micMeter", "micMeter2"].forEach(id => { const el = $(id); if (el) el.style.width = pct; });
 }
 function micLoop() {
@@ -1062,8 +1122,10 @@ function micLoop() {
       micMessage("⚠️ 音が きこえなかったよ。マイクの ちかくで もういちど たたいてね");
     }
   }
-  if (isOnset(level, mic.prevLevel, mic.threshold, now - mic.lastHitAt)) {
+  const masked = audio ? inBgmMask(audio.currentTime) : false;
+  if (isOnset(level, mic.prevLevel, mic.threshold, now - mic.lastHitAt, mic.floor, masked, mic.refractoryMs)) {
     mic.lastHitAt = now;
+    mic.refractoryMs = refractoryFor(level, mic.threshold);
     mic.hits++;
     const feat = currentFeatures();
     mic.lastFeatures = feat;
@@ -1074,7 +1136,14 @@ function micLoop() {
       onMicHit(part, confident);
     }
   }
-  mic.prevLevel = Math.max(level, mic.prevLevel * 0.82); // ゆっくり下げる基準線
+  // 音量フロア追跡: 下がるのは速く、上がるのはゆっくり（伴奏レベルに追従）。
+  // 検出直後は打撃の余韻でフロアを上げないよう凍結する。
+  if (now - mic.lastHitAt > 220) {
+    mic.floor = level < mic.floor
+      ? mic.floor * 0.75 + level * 0.25
+      : mic.floor + (level - mic.floor) * 0.025;
+  }
+  mic.prevLevel = level;
   mic.level = level;
   drawMeters();
 }
@@ -1114,6 +1183,7 @@ async function setMode(mode) {
     if (ok) { $("micOverlay").classList.add("on"); }
     else mic.mode = "touch";
   } else {
+    stopTestBgm();
     stopMic();
   }
   syncMicUi();
@@ -1121,7 +1191,7 @@ async function setMode(mode) {
 $("modeTouch").onclick = () => setMode("touch");
 $("modeMic").onclick = () => setMode("mic");
 $("micAdjustBtn").onclick = async () => { if (await startMic()) $("micOverlay").classList.add("on"); };
-$("micOverlayClose").onclick = () => $("micOverlay").classList.remove("on");
+$("micOverlayClose").onclick = () => { stopTestBgm(); $("micOverlay").classList.remove("on"); };
 $("micStartBtn").onclick = () => startMic();
 async function calibrate() {
   if (!(await startMic())) return;
@@ -1131,6 +1201,30 @@ async function calibrate() {
 }
 $("micCalBtn").onclick = calibrate;
 $("micCalBtn2").onclick = calibrate;
+
+/* ── 曲を流しながら調整（伴奏自己拾いの再現テスト） ── */
+function stopTestBgm() {
+  clearTimeout(mic.testBgmTimer); mic.testBgmTimer = 0;
+  const b = $("micTestBgmBtn"); if (b) b.textContent = "🎵 きょくを ながして テスト";
+}
+async function toggleTestBgm() {
+  if (mic.testBgmTimer) { stopTestBgm(); micMessage("きょくを とめたよ"); return; }
+  if (!(await startMic())) return;
+  ensureAudio(); if (audio.state === "suspended") await audio.resume();
+  const diff = DIFFS.find(d => d.id === "practice");
+  const spb = 60 / SONGS[0].bpm.practice;
+  const ev = buildEvents(SONGS[0], diff).filter(e => e.time < 4 * 4 * spb); // 冒頭4小節をループ
+  const loopMs = 4 * 4 * spb * 1000;
+  const play = () => {
+    const t0 = audio.currentTime + 0.08;
+    ev.forEach(e => { noteBgmOnset(t0 + e.time); e.fn(t0 + e.time); });
+    mic.testBgmTimer = setTimeout(play, loopMs);
+  };
+  play();
+  $("micTestBgmBtn").textContent = "⏸ きょくを とめる";
+  micMessage("🎵 きょくが なってるよ。この状態で ドラムを たたいて 反応を みてね（きょくの おおきさ・かんどを 調整できるよ）");
+}
+$("micTestBgmBtn").onclick = toggleTestBgm;
 
 /* ── パッド音色の学習（キャリブレーション） ── */
 const PAD_CAL_ORDER = ["kick", "snare", "hat", "tom", "ride"];
@@ -1175,7 +1269,7 @@ $("micStrict").addEventListener("change", e => { mic.strict = e.target.checked; 
 syncMicUi();
 
 /* 検証用フック */
-window.__drum = { game, SONGS, DIFFS, startGame, tapLane, show, mic, isOnset, onMicHit, setMode, startMic,
+window.__drum = { game, SONGS, DIFFS, startGame, tapLane, show, mic, isOnset, onsetNeed, refractoryFor, inBgmMask, noteBgmOnset, toggleTestBgm, stopTestBgm, onMicHit, setMode, startMic,
   classifyFeatures, featuresFromSpectrum, ruleClassify, startPadCal, sensToThreshold, thresholdToSens, micGainValue,
   setDiff(id) { curDiff = DIFFS.find(d => d.id === id); },
   state() { return { playing: game.playing, score: game.score, combo: game.combo, counts: game.counts, notes: game.notes.length, now: game.playing ? songNow() : null }; } };
