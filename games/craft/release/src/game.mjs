@@ -526,6 +526,14 @@ function startGame({scene,draw,project,portrait}) {
     function check(){
       if(finished)return
       if(!puzzleSolved(trial,value)){
+        if(trial.type==='studyRoute'){
+          const wrong=value.findIndex((tile,i)=>tile!==trial.solution[i])
+          answerFeedback=wrong===0?'手がかりを 読んで、出発する マスを たしかめよう。':
+            wrong>0?wrong+'ばんめの 次に、どちらへ 進むか たしかめよう。':
+            'ここまでの 道は あっているよ。手がかりを 読んで、つづきを えらぼう。'
+          render()
+          return
+        }
         if(trial.type==='studyEnglish'&&value.length){
           const [color,,count]=trial.tokens[value[0]]
           const [wantedColor,,wantedCount]=trial.tokens[trial.solution[0]]
@@ -579,10 +587,10 @@ function startGame({scene,draw,project,portrait}) {
         const board=group(trial.tokens.map((name,i)=>{
           const parts=name.split(' '),visited=(trace?.path??value).includes(i)
           const tile=button(parts.slice(1).join(' ')||name,()=>{
-            if(value.at(-1)===i){value.pop();render();return}
+            if(value.at(-1)===i){value.pop();answerFeedback='';render();return}
             const last=value.at(-1)
             if(value.includes(i)||trial.blocked?.includes(i)||last!==undefined&&Math.abs(last%3-i%3)+Math.abs(Math.floor(last/3)-Math.floor(i/3))!==1){toast('となりの 通れる マスを えらぼう');return}
-            value.push(i);render()
+            value.push(i);answerFeedback='';render()
           },{disabled:Boolean(trial.blocked?.includes(i))})
           tile.prepend(ornament(trace?.path.at(-1)===i?'🚋':parts[0]))
           tile.className='study-tile'+(visited?' painted':'')
@@ -599,10 +607,11 @@ function startGame({scene,draw,project,portrait}) {
         }),'study-map')
         widgets.push(board)
         if(trial.type==='studyRoute'){
-          const guide=text(value.length?'えらんだ 順に 番号が つくよ。':'手紙を よんで、出発する マスを おそう。')
-          guide.className='route-guide'
-          widgets.push(guide,button('1マス もどす',()=>{value.pop();render()},{disabled:!value.length}),
-            button('道を たしかめる',check))
+          const guide=text(answerFeedback||(value.length?'えらんだ 順に 番号が つくよ。':'手がかりを よんで、出発する マスを おそう。'))
+          guide.className=answerFeedback?'route-guide flag-feedback flag-retry':'route-guide'
+          guide.setAttribute('role','status')
+          widgets.push(guide,button('1マス もどす',()=>{value.pop();answerFeedback='';render()},{disabled:!value.length}),
+            button('道を たしかめる',check,{disabled:!value.length}))
         }
         else widgets.push(value.length?group(value.map((command,index)=>{
           const active=trace?.index===index
