@@ -80,11 +80,16 @@
   #pads { width: 100%; max-width: 560px; display: flex; gap: 8px; padding: 8px 10px 2px; }
   .lanePad {
     flex: 1; border: 0; border-radius: 20px; color: #fff; font: inherit; font-weight: bold; cursor: pointer;
-    height: clamp(76px, 14svh, 118px); font-size: clamp(15px, 4.6vw, 21px);
+    height: clamp(76px, 14svh, 118px); font-size: clamp(11px, 3.3vw, 16px); padding: 4px 2px;
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
     box-shadow: 0 6px 0 rgba(0,0,0,.28); touch-action: none;
   }
-  .lanePad .emo { font-size: clamp(26px, 8vw, 38px); line-height: 1; }
+  .lanePad .emo { font-size: clamp(22px, 7vw, 34px); line-height: 1; }
+  .lanePad .key { font-size: 11px; opacity: .85; font-weight: normal; }
+  #songCards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  #songCards .card { flex-direction: column; text-align: center; gap: 4px; padding: 14px 8px; }
+  #songCards .card .icon { font-size: 38px; }
+  #songCards .card .name { font-size: clamp(16px, 4.9vw, 22px); white-space: nowrap; }
   .lanePad.hit { transform: translateY(4px) scale(.96); filter: brightness(1.55); }
   /* ── 結果 ── */
   #resultStars { font-size: clamp(56px, 17vw, 88px); letter-spacing: 6px; margin-top: 2svh; }
@@ -107,8 +112,8 @@
   #test h2 { font-size: 17px; margin: 0 0 6px; }
   #midiState { font-weight: bold; line-height: 1.6; }
   #last { font-size: 26px; font-weight: bold; min-height: 36px; margin: 4px 0; }
-  .testPads { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-  .testPad { border: 0; border-radius: 14px; height: 72px; font: inherit; font-size: 15px; font-weight: bold; color: #fff; touch-action: none; cursor: pointer; }
+  .testPads { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .testPad { border: 0; border-radius: 14px; min-height: 72px; font: inherit; font-size: 12px; padding: 6px 2px; line-height: 1.5; font-weight: bold; color: #fff; touch-action: none; cursor: pointer; }
   .testPad.hit { transform: scale(.92); filter: brightness(1.5); }
   #log { font: 12px monospace; color: #666; min-height: 4.5em; white-space: pre-line; }
   #url { width: 100%; font-size: 16px; padding: 9px; border: 2px solid #ffcc80; border-radius: 10px; user-select: text; -webkit-user-select: text; touch-action: auto; }
@@ -127,7 +132,7 @@
     <button class="subbtn" id="toHow">あそびかた</button>
     <button class="subbtn" id="toTest">おためし（<ruby>設定<rt>せってい</rt></ruby>）</button>
   </div>
-  <div class="ver">β1.0 · 2026-12-26 更新<br>ジングルベルで あそべるよ！ むずかしさは 3つ</div>
+  <div class="ver">β1.1 · 2026-12-26 更新<br>5レーン（ハイハット・スネア・タム・ライド・バスドラ）<br>きょくが 5つに ふえたよ！ MIDIドラムでも あそべる</div>
 </section>
 
 <!-- 選曲 -->
@@ -199,7 +204,7 @@
       <div id="video"><div id="player"></div></div>
       <div id="ytState">どうがを <ruby>再生<rt>さいせい</rt></ruby>しながら パッドを たたいてみてね</div>
     </div>
-    <div class="ver" style="color:#999;text-shadow:none;margin-top:10px">β1.0 · おためしモード</div>
+    <div class="ver" style="color:#999;text-shadow:none;margin-top:10px">β1.1 · おためしモード</div>
   </div>
 </section>
 
@@ -209,7 +214,8 @@
     <h3>あそびかた</h3>
     <p>① きょくと むずかしさを えらぶ</p>
     <p>② ノーツが うえから ながれてくるよ</p>
-    <p>③ <ruby>判定<rt>はんてい</rt></ruby>ラインに きたら、下のパッドを タップ！</p>
+    <p>③ <ruby>判定<rt>はんてい</rt></ruby>ラインに きたら、下のパッドを タップ！ レーンは左から ハイハット・スネア・タム・ライド・バスドラの 5つだよ。</p>
+    <p>MIDIドラムを つなぐと、ほんものの パッドでも たたけるよ（おためしで かくにんしてね）。キーボードは S D F J K キーでもOK。</p>
     <p>⭐ ぴったり だと コンボが ふえるよ。まちがえても きょくは とまらないから、あんしんして たたいてね。</p>
     <div class="rowbtns"><button class="bigbtn" id="howClose">わかった！</button></div>
   </div>
@@ -234,11 +240,38 @@ const $ = id => document.getElementById(id);
 /* ══════════ 曲データ（ここに足すと曲が増える） ══════════
    melody: [小節][音, 拍数] 音は MIDI ノート番号（60=ド）
    chords: 小節ごとのコード（伴奏用）
-   chart(diff): 小節番号→ [[拍, パーツ], …] パーツは kick/snare/hat/cymbal */
+   chart(diff): 小節番号→ [[拍, パーツ], …] パーツは hat/snare/tom/ride/kick */
+/* 譜面パターン生成: style で曲ごとに少し変える
+   rideEvery: 何小節ごとにライドを入れるか / fillEvery: タムフィルの間隔 */
+function drumChart(style = {}) {
+  const rideEvery = style.rideEvery || 8, fillEvery = style.fillEvery || 4;
+  return (diff, bar, last) => {
+    if (diff === "easy") {
+      // 5歳向け: バスドラとスネアだけ、1小節に2つ
+      if (last) return [[0, "kick"], [2, "snare"], [3, "kick"]];
+      return [[0, "kick"], [2, "snare"]];
+    }
+    if (diff === "normal") {
+      const n = [
+        [0, "kick"], [0.5, "hat"], [1, "snare"], [1.5, "hat"],
+        [2, "kick"], [2.5, "hat"], [3, "snare"], [3.5, "hat"]];
+      if (bar % rideEvery === rideEvery - 1) n.push([0, "ride"]);
+      if (last) n.push([3.5, "tom"]);
+      return n;
+    }
+    // hard: 8分ハイハット＋ライド＋タムフィル
+    if (last) return [[0, "kick"], [0, "ride"], [1, "snare"], [1.5, "tom"], [2, "tom"], [2.5, "tom"], [3, "kick"], [3, "ride"]];
+    const useRide = bar % rideEvery === rideEvery - 1;
+    const n = [
+      [0, "kick"], [0, useRide ? "ride" : "hat"], [0.5, "hat"], [1, "snare"], [1.5, "hat"],
+      [2, "kick"], [2, useRide ? "ride" : "hat"], [2.5, "hat"], [2.5, "kick"], [3, "snare"], [3.5, "hat"]];
+    if (bar % fillEvery === fillEvery - 1) { n.push([3, "tom"], [3.5, "tom"]); }
+    return n;
+  };
+}
 const SONGS = [
   {
-    id: "jingle", title: "ジングルベル", icon: "🎄",
-    desc: "クリスマスの きょく",
+    id: "jingle", title: "ジングルベル", icon: "🎄", desc: "クリスマスの きょく",
     bpm: { easy: 100, normal: 120, hard: 132 },
     chords: ["C","C","C","C","F","C","G","G","C","C","C","C","F","C","G","C"],
     melody: [
@@ -251,31 +284,75 @@ const SONGS = [
       [[65,1],[65,1],[65,1],[65,1]], [[65,1],[64,1],[64,1],[64,1]],
       [[67,1],[67,1],[65,1],[62,1]], [[60,4]],
     ],
-    chart(diff, bar, last) {
-      if (diff === "easy") return [[0, "kick"], [2, "snare"]];
-      if (diff === "normal") return [
-        [0, "kick"], [0.5, "hat"], [1, "snare"], [1.5, "hat"],
-        [2, "kick"], [2.5, "hat"], [3, "snare"], [3.5, "hat"]];
-      const n = [
-        [0, "kick"], [0, "hat"], [0.5, "hat"], [1, "snare"], [1.5, "hat"],
-        [2, "kick"], [2, "hat"], [2.5, "hat"], [2.5, "kick"], [3, "snare"], [3.5, "hat"]];
-      if (bar % 8 === 0) n.push([0, "cymbal"]);
-      if (last) return [[0, "kick"], [0, "cymbal"], [1, "snare"], [1.5, "snare"], [2, "snare"], [2.5, "snare"], [3, "kick"], [3, "cymbal"]];
-      return n;
-    },
+    chart: drumChart({ rideEvery: 8, fillEvery: 4 }),
+  },
+  {
+    id: "star", title: "きらきら星", icon: "⭐", desc: "よぞらの ほしの きょく",
+    bpm: { easy: 92, normal: 112, hard: 126 },
+    chords: ["C","F","F","C","C","F","C","G","C","F","C","G","C","F","F","C"],
+    melody: [
+      [[60,1],[60,1],[67,1],[67,1]], [[69,1],[69,1],[67,2]],
+      [[65,1],[65,1],[64,1],[64,1]], [[62,1],[62,1],[60,2]],
+      [[67,1],[67,1],[65,1],[65,1]], [[64,1],[64,1],[62,2]],
+      [[67,1],[67,1],[65,1],[65,1]], [[64,1],[64,1],[62,2]],
+      [[60,1],[60,1],[67,1],[67,1]], [[69,1],[69,1],[67,2]],
+      [[65,1],[65,1],[64,1],[64,1]], [[62,1],[62,1],[60,2]],
+      [[60,1],[60,1],[67,1],[67,1]], [[69,1],[69,1],[67,2]],
+      [[65,1],[65,1],[64,1],[64,1]], [[62,1],[62,1],[60,2]],
+    ],
+    chart: drumChart({ rideEvery: 4, fillEvery: 8 }),
+  },
+  {
+    id: "frog", title: "かえるのうた", icon: "🐸", desc: "かえるの がっしょう",
+    bpm: { easy: 96, normal: 116, hard: 130 },
+    chords: ["C","C","F","C","C","F","G","C"],
+    melody: [
+      [[60,1],[62,1],[64,1],[65,1]], [[64,1],[62,1],[60,2]],
+      [[64,1],[65,1],[67,1],[69,1]], [[67,1],[65,1],[64,2]],
+      [[60,1],[60,1],[60,1],[60,1]], [[60,1],[62,1],[64,1],[65,1]],
+      [[64,1],[62,1],[60,1],[62,1]], [[60,4]],
+    ],
+    chart: drumChart({ rideEvery: 8, fillEvery: 2 }),
+  },
+  {
+    id: "mary", title: "メリーさんのひつじ", icon: "🐑", desc: "ひつじと いっしょに",
+    bpm: { easy: 96, normal: 114, hard: 128 },
+    chords: ["C","C","G","C","C","C","G","C"],
+    melody: [
+      [[64,1],[62,1],[60,1],[62,1]], [[64,1],[64,1],[64,2]],
+      [[62,1],[62,1],[62,2]], [[64,1],[67,1],[67,2]],
+      [[64,1],[62,1],[60,1],[62,1]], [[64,1],[64,1],[64,1],[64,1]],
+      [[62,1],[62,1],[64,1],[62,1]], [[60,4]],
+    ],
+    chart: drumChart({ rideEvery: 4, fillEvery: 4 }),
+  },
+  {
+    id: "bee", title: "ぶんぶんぶん", icon: "🐝", desc: "はちが とんでくるよ",
+    bpm: { easy: 100, normal: 120, hard: 134 },
+    chords: ["C","G","C","G","C","G","C","C"],
+    melody: [
+      [[67,1],[64,1],[64,2]], [[65,1],[62,1],[62,2]],
+      [[60,1],[62,1],[64,1],[65,1]], [[67,1],[67,1],[67,2]],
+      [[67,1],[64,1],[64,2]], [[65,1],[62,1],[62,2]],
+      [[60,1],[64,1],[67,1],[67,1]], [[60,4]],
+    ],
+    chart: drumChart({ rideEvery: 2, fillEvery: 4 }),
   },
 ];
+const LANES = ["hat", "snare", "tom", "ride", "kick"]; // ドラマニ標準の5レーン（左から）
 const DIFFS = [
-  { id: "easy",   name: "やさしい",   stars: "★☆☆", desc: "レーン 2つ・ゆっくり", lanes: ["kick", "snare"], fall: 2.6, perfect: .20, good: .36 },
-  { id: "normal", name: "ふつう",     stars: "★★☆", desc: "レーン 3つ",           lanes: ["hat", "kick", "snare"], fall: 2.0, perfect: .13, good: .26 },
-  { id: "hard",   name: "むずかしい", stars: "★★★", desc: "レーン 4つ・はやい",   lanes: ["hat", "kick", "snare", "cymbal"], fall: 1.55, perfect: .10, good: .20 },
+  { id: "easy",   name: "やさしい",   stars: "★☆☆", desc: "バスドラとスネアだけ・ゆっくり", lanes: LANES, fall: 2.6, perfect: .20, good: .36 },
+  { id: "normal", name: "ふつう",     stars: "★★☆", desc: "ハイハットも つかうよ",           lanes: LANES, fall: 2.0, perfect: .13, good: .26 },
+  { id: "hard",   name: "むずかしい", stars: "★★★", desc: "タムとライドも・はやい",           lanes: LANES, fall: 1.55, perfect: .10, good: .20 },
 ];
 const PARTS = {
-  kick:   { name: "ドン",     emo: "🦶", color: "#e53935" },
-  snare:  { name: "タン",     emo: "🥁", color: "#1e88e5" },
-  hat:    { name: "チッ",     emo: "🎩", color: "#43a047" },
-  cymbal: { name: "シャーン", emo: "✨", color: "#fb8c00" },
+  hat:   { name: "ハイハット", emo: "🎩", color: "#43a047" },
+  snare: { name: "スネア",     emo: "🥁", color: "#1e88e5" },
+  tom:   { name: "タム",       emo: "🪘", color: "#8e24aa" },
+  ride:  { name: "ライド",     emo: "✨", color: "#fb8c00" },
+  kick:  { name: "バスドラ",   emo: "🦶", color: "#e53935" },
 };
+const KEYS = ["s", "d", "f", "j", "k"]; // レーン順のキーボード割り当て
 
 /* ══════════ 音（Web Audio 生成） ══════════ */
 let audio, noiseBuf, master;
@@ -297,26 +374,41 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && au
 function playDrum(kind, power = 1, when = 0) {
   if (!ensureAudio()) return;
   const t = when || audio.currentTime;
-  const len = { kick: .25, snare: .18, hat: .07, cymbal: .7 }[kind];
+  const len = { kick: .25, snare: .18, hat: .07, tom: .35, ride: .8 }[kind];
   const gain = audio.createGain(); gain.connect(master);
   gain.gain.setValueAtTime(.55 * power + .05, t);
   gain.gain.exponentialRampToValueAtTime(.001, t + len);
   let src;
-  if (kind === "kick") {
+  if (kind === "kick" || kind === "tom") {
     src = audio.createOscillator();
-    src.frequency.setValueAtTime(150, t);
-    src.frequency.exponentialRampToValueAtTime(45, t + len);
+    src.frequency.setValueAtTime(kind === "kick" ? 150 : 185, t);
+    src.frequency.exponentialRampToValueAtTime(kind === "kick" ? 45 : 92, t + len);
     src.connect(gain);
+    if (kind === "tom") { // 皮の鳴り
+      const n = audio.createBufferSource(); n.buffer = noiseBuf;
+      const nf = audio.createBiquadFilter(); nf.type = "bandpass"; nf.frequency.value = 900;
+      const ng = audio.createGain(); ng.gain.setValueAtTime(.18 * power, t);
+      ng.gain.exponentialRampToValueAtTime(.001, t + .08);
+      n.connect(nf); nf.connect(ng); ng.connect(master); n.start(t); n.stop(t + .09);
+    }
   } else {
     src = audio.createBufferSource(); src.buffer = noiseBuf;
     const f = audio.createBiquadFilter(); f.type = "highpass";
-    f.frequency.value = { snare: 1200, hat: 7000, cymbal: 5000 }[kind];
+    f.frequency.value = { snare: 1200, hat: 7000, ride: 6000 }[kind];
     src.connect(f); f.connect(gain);
     if (kind === "snare") {
       const o = audio.createOscillator(); o.frequency.value = 190;
       const og = audio.createGain(); og.gain.setValueAtTime(.25 * power, t);
       og.gain.exponentialRampToValueAtTime(.001, t + .09);
       o.connect(og); og.connect(master); o.start(t); o.stop(t + .1);
+    }
+    if (kind === "ride") { // 金属のチーン
+      [5230, 7410, 9860].forEach(fr => {
+        const o = audio.createOscillator(); o.type = "square"; o.frequency.value = fr;
+        const og = audio.createGain(); og.gain.setValueAtTime(.035 * power, t);
+        og.gain.exponentialRampToValueAtTime(.001, t + len);
+        o.connect(og); og.connect(master); o.start(t); o.stop(t + len);
+      });
     }
   }
   src.start(t); src.stop(t + len);
@@ -330,14 +422,14 @@ function playTone(midi, when, dur, vol, type = "triangle") {
   g.gain.linearRampToValueAtTime(0, when + dur);
   o.connect(g); g.connect(master); o.start(when); o.stop(when + dur + .02);
 }
-const CHORD_TONES = { C: [48, 52, 55], F: [53, 57, 60], G: [55, 59, 62] };
+const CHORD_TONES = { C: [48, 52, 55], F: [53, 57, 60], G: [55, 59, 62], Am: [57, 60, 64], Dm: [50, 53, 57] };
 
 /* ══════════ 画面遷移 ══════════ */
 function show(id) {
   document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === id));
 }
 document.querySelectorAll("[data-back]").forEach(b => b.onclick = () => { ensureAudio(); show(b.dataset.back); });
-$("toSongs").onclick = () => { ensureAudio(); show("songs"); };
+$("toSongs").onclick = () => { ensureAudio(); connectMidi(); show("songs"); };
 $("toHow").onclick = () => $("howOverlay").classList.add("on");
 $("howClose").onclick = () => $("howOverlay").classList.remove("on");
 $("toTest").onclick = () => { ensureAudio(); show("test"); connectMidi(); };
@@ -384,7 +476,7 @@ function buildEvents(song, diff) {
   song.melody.forEach((barNotes, bar) => {
     let beat = 0;
     barNotes.forEach(([midi, dur]) => {
-      ev.push({ time: (bar * 4 + beat) * spb, fn: t => playTone(midi + 12, t, dur * spb * .95, .30) });
+      if (midi > 0) ev.push({ time: (bar * 4 + beat) * spb, fn: t => playTone(midi + 12, t, dur * spb * .95, .30) });
       beat += dur;
     });
     const tones = CHORD_TONES[song.chords[bar]] || CHORD_TONES.C;
@@ -398,6 +490,7 @@ function buildEvents(song, diff) {
 
 function startGame() {
   if (!ensureAudio()) return;
+  connectMidi();
   stopGame();
   show("play");
   buildPads();
@@ -417,7 +510,7 @@ function startGame() {
   const countEl = $("count"); countEl.style.display = "flex";
   for (let i = 0; i < 4; i++) {
     const at = game.startAt - (4 - i) * game.spb;
-    setTimeout(() => { if (game.playing && !game.paused) { countEl.textContent = 4 - i; playDrum(i === 3 ? "cymbal" : "hat", .5); } },
+    setTimeout(() => { if (game.playing && !game.paused) { countEl.textContent = 4 - i; playDrum(i === 3 ? "ride" : "hat", .5); } },
       Math.max(0, (at - audio.currentTime) * 1000));
   }
   setTimeout(() => { countEl.style.display = "none"; }, lead * 1000);
@@ -443,11 +536,11 @@ function songLength() { return curSong.melody.length * 4 * game.spb; }
 
 function buildPads() {
   const pads = $("pads"); pads.innerHTML = "";
-  curDiff.lanes.forEach(part => {
+  curDiff.lanes.forEach((part, i) => {
     const b = document.createElement("button");
     b.className = "lanePad"; b.dataset.part = part;
     b.style.background = `linear-gradient(180deg, ${PARTS[part].color}dd, ${PARTS[part].color})`;
-    b.innerHTML = `<span class="emo">${PARTS[part].emo}</span>${PARTS[part].name}`;
+    b.innerHTML = `<span class="emo">${PARTS[part].emo}</span>${PARTS[part].name}<span class="key">${KEYS[i].toUpperCase()}キー</span>`;
     b.addEventListener("pointerdown", e => { e.preventDefault(); tapLane(part); });
     pads.append(b);
   });
@@ -573,7 +666,7 @@ function finishGame() {
   $("rGood").textContent = game.counts.good;
   $("rMiss").textContent = game.counts.miss;
   $("rCombo").textContent = game.maxCombo;
-  playDrum("cymbal", .8);
+  playDrum("ride", .8);
   [72, 76, 79, 84].forEach((m, i) => playTone(m, audio.currentTime + i * .13, .35, .25));
   show("result");
 }
@@ -590,8 +683,7 @@ $("resumeBtn").onclick = () => {
 $("restartBtn").onclick = () => { $("pauseOverlay").classList.remove("on"); game.paused = false; audio.resume(); startGame(); };
 $("quitBtn").onclick = () => { $("pauseOverlay").classList.remove("on"); game.paused = false; audio.resume(); stopGame(); show("songs"); };
 
-/* キーボードでも叩ける（D F J K） */
-const KEYS = ["d", "f", "j", "k"];
+/* キーボードでも叩ける（S D F J K） */
 document.addEventListener("keydown", e => {
   if (!game.playing || game.paused || e.repeat) return;
   const i = KEYS.indexOf(e.key.toLowerCase());
@@ -601,30 +693,43 @@ document.addEventListener("contextmenu", e => { if (!e.target.closest("input")) 
 document.addEventListener("gesturestart", e => e.preventDefault());
 
 /* ══════════ おためし（接続テスト・旧β0.1から移植） ══════════ */
-const TEST_PADS = [["ドン", "#e53935", "kick"], ["タン", "#1e88e5", "snare"], ["チッ", "#43a047", "hat"], ["シャーン", "#fb8c00", "cymbal"]];
-function testHit(i, power) {
+const TEST_PADS = LANES.map(part => [PARTS[part].name, PARTS[part].color, part]);
+const MIDI_NOTES_LABEL = { hat: "42/44/46", snare: "38/40", tom: "41〜50", ride: "51/53/59", kick: "35/36" };
+function testHit(part, power) {
+  const i = LANES.indexOf(part);
   const el = $("testPads").children[i];
   if (el) { el.classList.add("hit"); setTimeout(() => el.classList.remove("hit"), 100); }
-  playDrum(TEST_PADS[i][2], power);
+  playDrum(part, power);
 }
-TEST_PADS.forEach(([name, color], i) => {
+TEST_PADS.forEach(([name, color, part]) => {
   const b = document.createElement("button");
-  b.className = "testPad"; b.style.background = color; b.textContent = name;
-  b.addEventListener("pointerdown", e => { e.preventDefault(); testHit(i, .8); });
+  b.className = "testPad"; b.style.background = color;
+  b.innerHTML = `${PARTS[part].emo}<br>${name}<br><small>MIDI ${MIDI_NOTES_LABEL[part]}</small>`;
+  b.addEventListener("pointerdown", e => { e.preventDefault(); testHit(part, .8); });
   $("testPads").append(b);
 });
-const DRUM_MAP = { 35: 0, 36: 0, 38: 1, 40: 1, 42: 2, 44: 2, 46: 2, 49: 3, 51: 3, 57: 3 };
+/* GMドラムマップ → 5レーン（タム類は全部タム、クラッシュはライドに寄せる） */
+const MIDI_MAP = {
+  35: "kick", 36: "kick",
+  37: "snare", 38: "snare", 40: "snare",
+  42: "hat", 44: "hat", 46: "hat",
+  41: "tom", 43: "tom", 45: "tom", 47: "tom", 48: "tom", 50: "tom",
+  49: "ride", 51: "ride", 52: "ride", 53: "ride", 55: "ride", 57: "ride", 59: "ride",
+};
 const midiHistory = [];
 function onMidi(e) {
   const [status, note, velocity] = e.data;
-  if ((status & 0xf0) !== 0x90 || !velocity) return;
+  if ((status & 0xf0) !== 0x90 || !velocity) return; // ベロシティ0（ノートオフ）は無視
   const ch = (status & 0x0f) + 1;
-  $("last").textContent = `ばんごう ${note}　つよさ ${velocity}`;
-  midiHistory.unshift(`note ${note} / vel ${velocity} / ch ${ch}`);
+  const part = MIDI_MAP[note];
+  $("last").textContent = part
+    ? `${PARTS[part].emo} ${PARTS[part].name}（ばんごう ${note}・つよさ ${velocity}）`
+    : `ばんごう ${note}　つよさ ${velocity}（このゲームでは つかわない音）`;
+  midiHistory.unshift(`note ${note} / vel ${velocity} / ch ${ch}${part ? " → " + part : ""}`);
   $("log").textContent = midiHistory.slice(0, 4).join("\n");
-  const part = TEST_PADS[DRUM_MAP[note] ?? note % 4][2];
-  if (game.playing && curDiff.lanes.includes(part)) tapLane(part, velocity / 127);
-  else testHit(DRUM_MAP[note] ?? note % 4, velocity / 127);
+  if (!part) return;
+  if (game.playing && !game.paused) tapLane(part, velocity / 127);
+  else testHit(part, velocity / 127);
 }
 let midiTried = false;
 async function connectMidi() {
