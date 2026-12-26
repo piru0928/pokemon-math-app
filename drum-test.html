@@ -120,6 +120,31 @@
   #video { aspect-ratio: 16 / 9; width: 100%; max-width: 640px; margin: 8px auto 0; background: #222; border-radius: 10px; overflow: hidden; }
   #video iframe { width: 100%; height: 100%; border: 0; }
   #ytState { font-size: 14px; margin-top: 6px; }
+  /* ── 入力モード / マイク ── */
+  #modeBar { width: 100%; max-width: 520px; display: flex; gap: 10px; margin-top: 12px; }
+  .modebtn { flex: 1; font: inherit; font-weight: bold; cursor: pointer; border-radius: 18px; padding: 12px 6px;
+    font-size: clamp(15px, 4.4vw, 19px); border: 3px solid rgba(255,255,255,.85);
+    background: rgba(255,255,255,.35); color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.4); }
+  .modebtn.on { background: #fff; color: #e65100; text-shadow: none; border-color: #ffb74d; box-shadow: 0 5px 14px rgba(0,0,0,.25); }
+  .modebtn small { display: block; font-size: 12px; font-weight: normal; margin-top: 2px; }
+  #micAdjustBtn { margin-top: 10px; display: none; }
+  .meterWrap { position: relative; height: 26px; background: #eee; border: 2px solid #ffcc80; border-radius: 999px; overflow: hidden; margin: 10px 0 4px; }
+  .meterFill { height: 100%; width: 0%; background: linear-gradient(90deg, #66bb6a, #ffd54f, #e53935); }
+  .meterThresh { position: absolute; top: 0; bottom: 0; width: 4px; background: #333; }
+  .micHitFlash { font-size: 30px; min-height: 40px; font-weight: bold; color: #e65100; }
+  input[type=range] { width: 100%; height: 36px; touch-action: auto; }
+  .micNote { font-size: 14px; color: #666; line-height: 1.6; }
+  @media (max-height: 700px) {
+    h2.ptitle { font-size: 24px; margin: 6px 0 2px; }
+    #modeBar { margin-top: 6px; }
+    .modebtn { padding: 8px 6px; }
+    #micAdjustBtn { margin-top: 6px; padding: 8px 18px; }
+    .cards { margin-top: 8px; gap: 8px; }
+    #songCards { gap: 8px; }
+    #songCards .card { padding: 8px 6px; gap: 2px; }
+    #songCards .card .icon { font-size: 26px; }
+    #songCards .card .desc { font-size: 12px; }
+  }
 </style>
 </head>
 <body>
@@ -132,13 +157,18 @@
     <button class="subbtn" id="toHow">あそびかた</button>
     <button class="subbtn" id="toTest">おためし（<ruby>設定<rt>せってい</rt></ruby>）</button>
   </div>
-  <div class="ver">β1.1.1 · 2026-12-26 更新<br>5レーン・きょく5つ・iPadの MIDI Web Browserでも<br>MIDIドラムで あそべるよ！</div>
+  <div class="ver">β1.2 · 2026-12-26 更新<br>🎤 マイクモード追加！ ほんものの ドラムの音で<br>はんていできるよ（MIDIが なくてもOK）</div>
 </section>
 
 <!-- 選曲 -->
 <section class="screen" id="songs">
   <div class="topbar"><button class="backbtn" data-back="title">← もどる</button></div>
   <h2 class="ptitle">きょくを えらんでね</h2>
+  <div id="modeBar">
+    <button class="modebtn on" id="modeTouch">👆 タッチ／MIDI<small>がめんを たたく</small></button>
+    <button class="modebtn" id="modeMic">🎤 マイク<small>ほんものの ドラムの音</small></button>
+  </div>
+  <button class="subbtn" id="micAdjustBtn">🎤 マイクの ちょうせい</button>
   <div class="cards" id="songCards"></div>
 </section>
 
@@ -198,13 +228,23 @@
       <div class="testPads" id="testPads"></div>
     </div>
     <div class="card">
-      <h2>③ YouTube</h2>
+      <h2>③ マイク（音で<ruby>判定<rt>はんてい</rt></ruby>）</h2>
+      <div id="micState">マイクは まだ つかっていません</div>
+      <div class="meterWrap"><div class="meterFill" id="micMeter"></div><div class="meterThresh" id="micThreshMark"></div></div>
+      <div class="micHitFlash" id="micHitMark"></div>
+      <label>かんど（ひだり＝にぶい／みぎ＝びんかん）<input type="range" id="micSens" min="5" max="95" value="65"></label>
+      <button class="subbtn" id="micStartBtn">🎤 マイクを つかう</button>
+      <button class="subbtn" id="micCalBtn">ドラムを1回 たたいて ちょうせい</button>
+      <div class="micNote">ほんものの ドラムを たたく音を マイクで ひろって はんていします。きょくの音を ひろわないよう、イヤホンで きくのが おすすめです。</div>
+    </div>
+    <div class="card">
+      <h2>④ YouTube</h2>
       <input id="url" type="url" placeholder="YouTubeの URLを はりつけてね">
       <button class="subbtn" id="load">どうがを よみこむ</button>
       <div id="video"><div id="player"></div></div>
       <div id="ytState">どうがを <ruby>再生<rt>さいせい</rt></ruby>しながら パッドを たたいてみてね</div>
     </div>
-    <div class="ver" style="color:#999;text-shadow:none;margin-top:10px">β1.1.1 · おためしモード</div>
+    <div class="ver" style="color:#999;text-shadow:none;margin-top:10px">β1.2 · おためしモード</div>
   </div>
 </section>
 
@@ -216,8 +256,26 @@
     <p>② ノーツが うえから ながれてくるよ</p>
     <p>③ <ruby>判定<rt>はんてい</rt></ruby>ラインに きたら、下のパッドを タップ！ レーンは左から ハイハット・スネア・タム・ライド・バスドラの 5つだよ。</p>
     <p>MIDIドラムを つなぐと、ほんものの パッドでも たたけるよ（おためしで かくにんしてね）。キーボードは S D F J K キーでもOK。</p>
+    <p>🎤 マイクモードにすると、ほんものの ドラムを たたく音で はんていするよ（どのパッドでもOK）。イヤホンで きくと まちがいが へるよ。</p>
     <p>⭐ ぴったり だと コンボが ふえるよ。まちがえても きょくは とまらないから、あんしんして たたいてね。</p>
     <div class="rowbtns"><button class="bigbtn" id="howClose">わかった！</button></div>
+  </div>
+</div>
+
+<!-- マイク調整 -->
+<div class="overlay" id="micOverlay">
+  <div class="sheet">
+    <h3>🎤 マイクの ちょうせい</h3>
+    <p id="micOverlayState">ドラムを たたいて、メーターが うごくか みてね。</p>
+    <div class="meterWrap"><div class="meterFill" id="micMeter2"></div><div class="meterThresh" id="micThreshMark2"></div></div>
+    <div class="micHitFlash" id="micHitMark2"></div>
+    <p>かんど（ひだり＝にぶい／みぎ＝びんかん）</p>
+    <input type="range" id="micSens2" min="5" max="95" value="65">
+    <p>くろい線より メーターが 大きくなると「たたいた」ことに なるよ。きょくの音で 反応しちゃうときは かんどを 下げてね。イヤホンで きくと まちがいが へるよ。</p>
+    <div class="rowbtns">
+      <button class="bigbtn" id="micCalBtn2">ドラムを1回 たたいて ちょうせい</button>
+      <button class="subbtn" id="micOverlayClose">できた！</button>
+    </div>
   </div>
 </div>
 
@@ -789,8 +847,179 @@ $("load").onclick = async () => {
   }, 200);
 };
 
+
+/* ══════════ マイクモード（音で判定） ══════════
+   実物のドラムを叩く音をマイクで拾い、レーン不問で一番近いノーツを判定する。
+   伴奏の誤検出対策: 高域アタック重視のスコア＋立ち上がり条件＋不応期＋感度調整 */
+const mic = {
+  mode: "touch",           // "touch" | "mic"
+  stream: null, analyser: null, raf: 0,
+  threshold: 0.35,         // 感度スライダーから決まるしきい値
+  level: 0, prevLevel: 0, lastHitAt: 0,
+  calibrating: 0, calibPeak: 0, hits: 0,
+};
+try {
+  const saved = JSON.parse(localStorage.getItem("tatake-drum-mic") || "{}");
+  if (saved.threshold) mic.threshold = saved.threshold;
+} catch (e) {}
+function saveMic() { try { localStorage.setItem("tatake-drum-mic", JSON.stringify({ threshold: mic.threshold })); } catch (e) {} }
+function sensToThreshold(v) { return 1.0 - (v / 100) * 0.92; } // スライダー右=敏感=しきい値低
+function thresholdToSens(t) { return Math.round((1.0 - t) / 0.92 * 100); }
+function syncMicUi() {
+  const v = thresholdToSens(mic.threshold);
+  ["micSens", "micSens2"].forEach(id => { const el = $(id); if (el) el.value = v; });
+  ["micThreshMark", "micThreshMark2"].forEach(id => { const el = $(id); if (el) el.style.left = (mic.threshold * 100) + "%"; });
+  $("modeTouch").classList.toggle("on", mic.mode === "touch");
+  $("modeMic").classList.toggle("on", mic.mode === "mic");
+  $("micAdjustBtn").style.display = mic.mode === "mic" ? "block" : "none";
+}
+["micSens", "micSens2"].forEach(id => {
+  $(id).addEventListener("input", e => { mic.threshold = sensToThreshold(+e.target.value); saveMic(); syncMicUi(); });
+});
+async function startMic() {
+  if (mic.stream) return true;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    micMessage("❌ このブラウザは マイクが つかえません。iPadの Safariや Chromeで ひらいてね");
+    return false;
+  }
+  try {
+    mic.stream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+    });
+  } catch (e) {
+    micMessage("❌ マイクの きょかが ありませんでした。ブラウザの せっていで マイクを ゆるしてね");
+    return false;
+  }
+  ensureAudio();
+  const src = audio.createMediaStreamSource(mic.stream);
+  mic.analyser = audio.createAnalyser();
+  mic.analyser.fftSize = 2048;
+  mic.analyser.smoothingTimeConstant = 0.25;
+  src.connect(mic.analyser); // スピーカーには出さない（ハウリング防止）
+  micMessage("✅ マイクOK！ ドラムを たたいてみてね");
+  cancelAnimationFrame(mic.raf);
+  mic.raf = requestAnimationFrame(micLoop);
+  return true;
+}
+function stopMic() {
+  if (mic.stream) mic.stream.getTracks().forEach(t => t.stop());
+  mic.stream = null; mic.analyser = null;
+  cancelAnimationFrame(mic.raf);
+  mic.level = 0; drawMeters();
+}
+function micMessage(msg) {
+  $("micState").textContent = msg;
+  $("micOverlayState").textContent = msg;
+}
+/* 音量スコア: ピーク＋高域(3kHz〜)エネルギー。伴奏の持続音よりドラムのアタックに強く反応する */
+const micTimeBuf = new Float32Array(2048);
+let micFreqBuf = null;
+function micScore() {
+  if (!mic.analyser) return 0;
+  mic.analyser.getFloatTimeDomainData(micTimeBuf);
+  let peak = 0, sum = 0;
+  for (let i = 0; i < micTimeBuf.length; i++) {
+    const a = Math.abs(micTimeBuf[i]);
+    if (a > peak) peak = a;
+    sum += micTimeBuf[i] * micTimeBuf[i];
+  }
+  const rms = Math.sqrt(sum / micTimeBuf.length);
+  if (!micFreqBuf || micFreqBuf.length !== mic.analyser.frequencyBinCount)
+    micFreqBuf = new Uint8Array(mic.analyser.frequencyBinCount);
+  mic.analyser.getByteFrequencyData(micFreqBuf);
+  const binHz = audio.sampleRate / mic.analyser.fftSize;
+  const lo = Math.floor(3000 / binHz), hi = Math.min(micFreqBuf.length, Math.floor(10000 / binHz));
+  let hf = 0;
+  for (let i = lo; i < hi; i++) hf += micFreqBuf[i];
+  hf = hi > lo ? (hf / (hi - lo)) / 255 : 0;
+  return Math.min(1, peak * 0.75 + rms * 1.2 + hf * 0.55);
+}
+/* オンセット判定（テスト可能な純粋ロジック） */
+function isOnset(level, prevLevel, threshold, sinceLastMs) {
+  return level > threshold
+    && level - prevLevel > threshold * 0.30   // 立ち上がり（伴奏の持続音を除く）
+    && sinceLastMs >= 140;                     // 不応期（1打の余韻で連打判定しない）
+}
+function drawMeters() {
+  const pct = Math.round(mic.level * 100) + "%";
+  ["micMeter", "micMeter2"].forEach(id => { const el = $(id); if (el) el.style.width = pct; });
+}
+function micLoop() {
+  if (!mic.stream) return;
+  mic.raf = requestAnimationFrame(micLoop);
+  const level = micScore();
+  const now = performance.now();
+  if (mic.calibrating && now < mic.calibrating) {
+    mic.calibPeak = Math.max(mic.calibPeak, level);
+  } else if (mic.calibrating) {
+    mic.calibrating = 0;
+    if (mic.calibPeak > 0.08) {
+      mic.threshold = Math.max(0.10, Math.min(0.85, mic.calibPeak * 0.55));
+      saveMic(); syncMicUi();
+      micMessage(`✅ ちょうせい できたよ！（たたく音の おおきさ ${Math.round(mic.calibPeak * 100)}）`);
+    } else {
+      micMessage("⚠️ 音が きこえなかったよ。マイクの ちかくで もういちど たたいてね");
+    }
+  }
+  if (isOnset(level, mic.prevLevel, mic.threshold, now - mic.lastHitAt)) {
+    mic.lastHitAt = now;
+    mic.hits++;
+    onMicHit();
+  }
+  mic.prevLevel = Math.max(level, mic.prevLevel * 0.82); // ゆっくり下げる基準線
+  mic.level = level;
+  drawMeters();
+}
+function onMicHit() {
+  ["micHitMark", "micHitMark2"].forEach(id => {
+    const el = $(id); if (!el) return;
+    el.textContent = "🥁 たたいた！";
+    clearTimeout(el._t); el._t = setTimeout(() => el.textContent = "", 500);
+  });
+  if (mic.mode !== "mic" || !game.playing || game.paused) return;
+  const now = songNow();
+  let best = null, bestDt = 1e9;
+  for (const n of game.notes) {
+    if (n.judged) continue;
+    const dt = Math.abs(n.time - now);
+    if (dt < bestDt) { bestDt = dt; best = n; }
+    if (n.time - now > curDiff.good) break;
+  }
+  if (best && bestDt <= curDiff.good) {
+    best.judged = true; best.hit = true;
+    flashPad(best.part); // 実物の音が鳴るのでゲーム側のドラム音は出さない（誤検出防止）
+    judge(bestDt <= curDiff.perfect ? "perfect" : "good", best.part);
+  }
+  // ウィンドウ外の音は無視（空振りペナルティなし）
+}
+async function setMode(mode) {
+  mic.mode = mode;
+  if (mode === "mic") {
+    const ok = await startMic();
+    if (ok) { $("micOverlay").classList.add("on"); }
+    else mic.mode = "touch";
+  } else {
+    stopMic();
+  }
+  syncMicUi();
+}
+$("modeTouch").onclick = () => setMode("touch");
+$("modeMic").onclick = () => setMode("mic");
+$("micAdjustBtn").onclick = async () => { if (await startMic()) $("micOverlay").classList.add("on"); };
+$("micOverlayClose").onclick = () => $("micOverlay").classList.remove("on");
+$("micStartBtn").onclick = () => startMic();
+async function calibrate() {
+  if (!(await startMic())) return;
+  mic.calibPeak = 0;
+  mic.calibrating = performance.now() + 3000;
+  micMessage("🎤 ドラムを 1回 たたいてね…（3びょう）");
+}
+$("micCalBtn").onclick = calibrate;
+$("micCalBtn2").onclick = calibrate;
+syncMicUi();
+
 /* 検証用フック */
-window.__drum = { game, SONGS, DIFFS, startGame, tapLane, show,
+window.__drum = { game, SONGS, DIFFS, startGame, tapLane, show, mic, isOnset, onMicHit, setMode, startMic,
   setDiff(id) { curDiff = DIFFS.find(d => d.id === id); },
   state() { return { playing: game.playing, score: game.score, combo: game.combo, counts: game.counts, notes: game.notes.length, now: game.playing ? songNow() : null }; } };
 </script>
