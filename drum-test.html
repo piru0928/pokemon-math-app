@@ -59,7 +59,8 @@
   .strictLbl { font-size: 15px; display: flex; align-items: center; gap: 8px; justify-content: center; margin-top: 6px; }
   .strictLbl input { width: 24px; height: 24px; }
   #micOverlay .sheet p { font-size: 15px; line-height: 1.55; }
-  #micOverlay .rowbtns { gap: 9px; margin-top: 12px; }
+  #micOverlay .rowbtns { gap: 9px; margin-top: 12px; display: grid; grid-template-columns: 1fr 1fr; }
+  #micOverlay .rowbtns .bigbtn { grid-column: 1 / -1; }
   #micOverlay .bigbtn { padding: 13px 26px; }
   .stars { color: #ffb300; font-size: 22px; letter-spacing: 2px; white-space: nowrap; }
   /* ── プレイ画面 ── */
@@ -137,6 +138,7 @@
   .modebtn.on { background: #fff; color: #e65100; text-shadow: none; border-color: #ffb74d; box-shadow: 0 5px 14px rgba(0,0,0,.25); }
   .modebtn small { display: block; font-size: 12px; font-weight: normal; margin-top: 2px; }
   #micAdjustBtn { margin-top: 10px; display: none; }
+  .meterFloor { position:absolute; top:0; bottom:0; width:3px; background:#1e88e5; }
   .meterWrap { position: relative; height: 26px; background: #eee; border: 2px solid #ffcc80; border-radius: 999px; overflow: hidden; margin: 10px 0 4px; }
   .meterFill { height: 100%; width: 0%; background: linear-gradient(90deg, #66bb6a, #ffd54f, #e53935); }
   .meterThresh { position: absolute; top: 0; bottom: 0; width: 4px; background: #333; }
@@ -153,6 +155,16 @@
     #songCards .card { padding: 8px 6px; gap: 2px; }
     #songCards .card .icon { font-size: 26px; }
     #songCards .card .desc { font-size: 12px; }
+    #micOverlay .sheet { padding: 14px 18px; }
+    #micOverlay .sheet h3 { font-size: 22px; margin-bottom: 6px; }
+    #micOverlay .sheet p { font-size: 13px; line-height: 1.4; margin: 4px 0; }
+    #micOverlay input[type=range] { height: 26px; }
+    #micOverlay .micHitFlash { font-size: 20px; min-height: 30px; }
+    #micOverlay .strictLbl { font-size: 13px; margin-top: 3px; }
+    #micOverlay .rowbtns { gap: 6px; margin-top: 8px; }
+    #micOverlay .bigbtn { padding: 9px 22px; font-size: 17px; }
+    #micOverlay .subbtn { padding: 8px 10px; font-size: 14px; }
+    #micOverlay .strictLbl input { width: 18px; height: 18px; }
   }
 </style>
 </head>
@@ -166,7 +178,7 @@
     <button class="subbtn" id="toHow">あそびかた</button>
     <button class="subbtn" id="toTest">おためし（<ruby>設定<rt>せってい</rt></ruby>）</button>
   </div>
-  <div class="ver">β1.4 · 2026-12-26 更新<br>🎤 きょくが なっていても ドラムの音を<br>ひろいやすく したよ（伴奏の自己拾い対策）</div>
+  <div class="ver">β1.5 · 2026-12-26 更新<br>🎤 まわりの会話や映像の音を へらして<br>バスドラも 聞き分けやすく したよ</div>
 </section>
 
 <!-- 選曲 -->
@@ -239,7 +251,8 @@
     <div class="card">
       <h2>③ マイク（音で<ruby>判定<rt>はんてい</rt></ruby>）</h2>
       <div id="micState">マイクは まだ つかっていません</div>
-      <div class="meterWrap"><div class="meterFill" id="micMeter"></div><div class="meterThresh" id="micThreshMark"></div></div>
+      <div class="meterWrap"><div class="meterFill" id="micMeter"></div><div class="meterFloor" id="micFloorMark"></div><div class="meterThresh" id="micThreshMark"></div></div>
+      <div class="micNote">あおい線＝まわりの音の おおきさ。ドラムを たたいて 線を こえたら 反応するよ。</div>
       <div class="micHitFlash" id="micHitMark"></div>
       <label>かんど（ひだり＝にぶい／みぎ＝びんかん）<input type="range" id="micSens" min="0" max="100" value="40"></label>
       <button class="subbtn" id="micStartBtn">🎤 マイクを つかう</button>
@@ -254,7 +267,7 @@
       <div id="video"><div id="player"></div></div>
       <div id="ytState">どうがを <ruby>再生<rt>さいせい</rt></ruby>しながら パッドを たたいてみてね</div>
     </div>
-    <div class="ver" style="color:#999;text-shadow:none;margin-top:10px">β1.4 · おためしモード</div>
+    <div class="ver" style="color:#999;text-shadow:none;margin-top:10px">β1.5 · おためしモード</div>
   </div>
 </section>
 
@@ -277,7 +290,7 @@
   <div class="sheet">
     <h3>🎤 マイクの ちょうせい</h3>
     <p id="micOverlayState">ドラムを たたいて、メーターが うごくか みてね。</p>
-    <div class="meterWrap"><div class="meterFill" id="micMeter2"></div><div class="meterThresh" id="micThreshMark2"></div></div>
+    <div class="meterWrap"><div class="meterFill" id="micMeter2"></div><div class="meterFloor" id="micFloorMark2"></div><div class="meterThresh" id="micThreshMark2"></div></div>
     <div class="micHitFlash" id="micHitMark2"></div>
     <p>かんど（ひだり＝にぶい／みぎ＝びんかん）</p>
     <input type="range" id="micSens2" min="0" max="100" value="40">
@@ -285,6 +298,7 @@
     <p>きょくの おおきさ（小さめが おすすめ）</p>
     <input type="range" id="bgmVol2" min="0" max="100" value="45">
     <label class="strictLbl"><input type="checkbox" id="micEcho" checked> きょくの音を へらす（エコーキャンセル）</label>
+    <label class="strictLbl"><input type="checkbox" id="micNs" checked> まわりの音を へらす（会話・映像の音）</label>
     <p id="padCalState"></p>
     <label class="strictLbl"><input type="checkbox" id="micStrict"> レーンも あわせる（きびしい判定）</label>
     <div class="rowbtns">
@@ -894,6 +908,9 @@ const mic = {
   lastPart: null, lastConfident: false, lastFeatures: null,
   bgmVol: 0.45,            // マイクモード時の伴奏音量（自己拾い対策で既定は小さめ）
   echo: true,              // エコーキャンセル（同一デバイスのスピーカー伴奏を消す）
+  ns: true,                // ノイズキャンセル（会話・映像など周りの音を抑える）
+  templateCounts: {},      // パッド学習の回数 {part: 回数}（多いほど分類で優先）
+  crest: 0, levelHist: [], // 波形の尖り具合／直近レベル履歴（ドラムらしい立ち上がり判定用）
   floor: 0,                // 直近の音量フロア（伴奏レベル）の追跡値
   refractoryMs: 140,       // 直近検出の強さで変わる不応期
   bgmOnsets: [],           // 伴奏の発音時刻（audio.currentTime基準）
@@ -907,10 +924,12 @@ try {
   if (saved.strict) mic.strict = true;
   if (typeof saved.bgmVol === "number") mic.bgmVol = Math.max(0, Math.min(1, saved.bgmVol));
   if (saved.echo === false) mic.echo = false;
+  if (saved.ns === false) mic.ns = false;
+  if (saved.templateCounts) mic.templateCounts = saved.templateCounts;
 } catch (e) {}
 function saveMic() {
   try { localStorage.setItem("tatake-drum-mic",
-    JSON.stringify({ threshold: mic.threshold, templates: mic.templates, strict: mic.strict, bgmVol: mic.bgmVol, echo: mic.echo })); } catch (e) {}
+    JSON.stringify({ threshold: mic.threshold, templates: mic.templates, templateCounts: mic.templateCounts, strict: mic.strict, bgmVol: mic.bgmVol, echo: mic.echo, ns: mic.ns })); } catch (e) {}
 }
 /* 感度は対数スケール: スライダー右端でしきい値0.02（旧最小0.126の約6倍敏感）。
    小さい音でも拾えるよう、しきい値が低いときはマイク入力を最大+20dB増幅する */
@@ -949,6 +968,7 @@ function syncMicUi() {
   $("micAdjustBtn").style.display = mic.mode === "mic" ? "block" : "none";
   ["bgmVol", "bgmVol2"].forEach(id => { const el = $(id); if (el) el.value = Math.round(mic.bgmVol * 100); });
   const ec = $("micEcho"); if (ec) ec.checked = mic.echo;
+  const nsEl = $("micNs"); if (nsEl) nsEl.checked = mic.ns;
   updateMusicGain();
 }
 ["micSens", "micSens2"].forEach(id => {
@@ -961,6 +981,11 @@ $("micEcho").addEventListener("change", async e => {
   mic.echo = e.target.checked; saveMic();
   if (mic.stream) { stopMic(); await startMic(); } // 取り直して反映
 });
+$("micNs").addEventListener("change", async e => {
+  mic.ns = e.target.checked; saveMic();
+  if (mic.stream) { stopMic(); await startMic(); } // 取り直して反映
+  micMessage(mic.ns ? "まわりの音を へらす モードだよ。パッド学習を やり直すと もっと正確だよ" : "まわりの音を へらさない モードだよ");
+});
 async function startMic() {
   if (mic.stream) return true;
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -969,7 +994,7 @@ async function startMic() {
   }
   try {
     mic.stream = await navigator.mediaDevices.getUserMedia({
-      audio: { echoCancellation: mic.echo, noiseSuppression: false, autoGainControl: false },
+      audio: { echoCancellation: mic.echo, noiseSuppression: mic.ns, autoGainControl: false },
     });
   } catch (e) {
     micMessage("❌ マイクの きょかが ありませんでした。ブラウザの せっていで マイクを ゆるしてね");
@@ -1022,6 +1047,9 @@ function featuresFromSpectrum(freq, sampleRate, fftSize) {
 function ruleClassify(f) {
   const [low, lowmid, mid, highmid, high] = f;
   if (low > 0.42) return "kick";
+  // 小さいスピーカーのバスドラは低域が弱くクリック成分で中高域に寄る。
+  // 低域+低中域がそこそこあり高域が支配的でなければバスドラ寄りに見る
+  if (low > 0.16 && low + lowmid > 0.45 && high < 0.38) return "kick";
   if (high > 0.45 && low + lowmid < 0.18) {
     if (mid + highmid > 0.30) return "snare"; // 中域ノイズ成分があればスネア
     if (mid > 0.015) return "ride";           // 金属の芯（中域の山）があればライド
@@ -1036,16 +1064,25 @@ function ruleClassify(f) {
 function classifyFeatures(f) {
   if (!f) return { part: null, confident: false };
   const parts = Object.keys(mic.templates);
-  if (parts.length >= 2) {
+  if (parts.length >= 1) {
     const dists = parts.map(part => {
       const t = mic.templates[part];
       let d = 0;
-      for (let i = 0; i < f.length; i++) { const w = i === 5 ? 0.6 : 1; d += w * (f[i] - t[i]) * (f[i] - t[i]); }
-      return { part, d: Math.sqrt(d) };
-    }).sort((a, b) => a.d - b.d);
+      const n = Math.min(f.length, t.length); // 旧テンプレート（6次元）とも互換
+      for (let i = 0; i < n; i++) { const w = i === 5 ? 0.6 : 1; d += w * (f[i] - t[i]) * (f[i] - t[i]); }
+      d = Math.sqrt(d);
+      // よく学習したパッド（3回平均など）は僅差でも優先する
+      const cnt = mic.templateCounts[part] || 1;
+      const eff = d * (cnt >= 3 ? 0.82 : cnt === 2 ? 0.92 : 1);
+      return { part, d, eff, cnt };
+    }).sort((a, b) => a.eff - b.eff);
     const best = dists[0], second = dists[1];
-    const confident = best.d < 0.42 && (!second || second.d - best.d > 0.07);
-    return { part: best.part, confident, dist: best.d };
+    if (parts.length === 1 && best.d >= 0.38) {
+      return { part: ruleClassify(f), confident: true, second: best.part };
+    }
+    const margin = second ? second.eff - best.eff : 1;
+    const confident = best.d < (best.cnt >= 3 ? 0.52 : 0.42) && margin > 0.035;
+    return { part: best.part, confident, dist: best.d, second: second ? second.part : null, margin };
   }
   return { part: ruleClassify(f), confident: true };
 }
@@ -1054,7 +1091,9 @@ function currentFeatures() {
   if (!micFreqBuf || micFreqBuf.length !== mic.analyser.frequencyBinCount)
     micFreqBuf = new Uint8Array(mic.analyser.frequencyBinCount);
   mic.analyser.getByteFrequencyData(micFreqBuf);
-  return featuresFromSpectrum(micFreqBuf, audio.sampleRate, mic.analyser.fftSize);
+  const f = featuresFromSpectrum(micFreqBuf, audio.sampleRate, mic.analyser.fftSize);
+  if (f) f.push(Math.min(1, (mic.crest || 0) / 6)); // 波形の尖り（バスドラのクリック等）
+  return f;
 }
 
 /* 音量スコア: ピーク＋高域(3kHz〜)エネルギー。伴奏の持続音よりドラムのアタックに強く反応する */
@@ -1070,6 +1109,7 @@ function micScore() {
     sum += micTimeBuf[i] * micTimeBuf[i];
   }
   const rms = Math.sqrt(sum / micTimeBuf.length);
+  mic.crest = rms > 0.0001 ? peak / rms : 0;
   if (!micFreqBuf || micFreqBuf.length !== mic.analyser.frequencyBinCount)
     micFreqBuf = new Uint8Array(mic.analyser.frequencyBinCount);
   mic.analyser.getByteFrequencyData(micFreqBuf);
@@ -1098,12 +1138,25 @@ function isOnset(level, prevLevel, threshold, sinceLastMs, floor = 0, masked = f
 }
 /* 検出の強さで不応期を変える: 小さい（誤検出かも）検出は短くして
    直後の本物の打撃を取りこぼさない。強い検出は余韻の連打防止に長く。 */
+/* ドラムらしい音か: 会話・映像の音は立ち上がりが緩やかで波形も尖らない。
+   打撃は1フレームで跳ね上がり、波形が尖る（クレストが高い）。
+   両方とも弱いときだけ「ドラムじゃない」として弾く（本物を消しにくい条件）。 */
+function isDrumLike(level, prevLevel, hist, crest, threshold) {
+  const jump = level - prevLevel;
+  const base = hist && hist.length ? Math.min(...hist) : prevLevel;
+  const totalRise = Math.max(0.0001, level - base);
+  const sharp = jump >= 0.5 * totalRise && jump > threshold * 0.16;
+  const spiky = crest >= 1.7;
+  return jump > threshold * 0.85 || (sharp && spiky);
+}
 function refractoryFor(level, threshold) {
   return level > threshold * 1.6 ? 130 : 70;
 }
 function drawMeters() {
   const pct = Math.min(100, Math.round(mic.level * 100)) + "%";
   ["micMeter", "micMeter2"].forEach(id => { const el = $(id); if (el) el.style.width = pct; });
+  const fpct = Math.min(100, Math.round(mic.floor * 100)) + "%";
+  ["micFloorMark", "micFloorMark2"].forEach(id => { const el = $(id); if (el) el.style.left = fpct; });
 }
 function micLoop() {
   if (!mic.stream) return;
@@ -1123,7 +1176,8 @@ function micLoop() {
     }
   }
   const masked = audio ? inBgmMask(audio.currentTime) : false;
-  if (isOnset(level, mic.prevLevel, mic.threshold, now - mic.lastHitAt, mic.floor, masked, mic.refractoryMs)) {
+  const drumLike = isDrumLike(level, mic.prevLevel, mic.levelHist, mic.crest, mic.threshold);
+  if (drumLike && isOnset(level, mic.prevLevel, mic.threshold, now - mic.lastHitAt, mic.floor, masked, mic.refractoryMs)) {
     mic.lastHitAt = now;
     mic.refractoryMs = refractoryFor(level, mic.threshold);
     mic.hits++;
@@ -1131,9 +1185,9 @@ function micLoop() {
     mic.lastFeatures = feat;
     if (mic.padCal) { capturePadTemplate(feat); }
     else {
-      const { part, confident } = classifyFeatures(feat);
-      mic.lastPart = part; mic.lastConfident = confident;
-      onMicHit(part, confident);
+      const cls = classifyFeatures(feat);
+      mic.lastPart = cls.part; mic.lastConfident = cls.confident; mic.lastSecond = cls.second || null;
+      onMicHit(cls.part, cls.confident);
     }
   }
   // 音量フロア追跡: 下がるのは速く、上がるのはゆっくり（伴奏レベルに追従）。
@@ -1143,12 +1197,16 @@ function micLoop() {
       ? mic.floor * 0.75 + level * 0.25
       : mic.floor + (level - mic.floor) * 0.025;
   }
+  mic.levelHist.push(level);
+  if (mic.levelHist.length > 5) mic.levelHist.shift();
   mic.prevLevel = level;
   mic.level = level;
   drawMeters();
 }
 function onMicHit(part, confident) {
-  const label = part ? `${PARTS[part].emo} ${PARTS[part].name}と はんてい！${confident ? "" : "（自信なし）"}` : "🥁 たたいた！";
+  const secondTxt = (mic.lastSecond && mic.lastSecond !== part && PARTS[mic.lastSecond])
+    ? `（つぎは ${PARTS[mic.lastSecond].name}）` : "";
+  const label = part ? `${PARTS[part].emo} ${PARTS[part].name}と はんてい！${confident ? "" : "（自信なし）"}${secondTxt}` : "🥁 たたいた！";
   ["micHitMark", "micHitMark2"].forEach(id => {
     const el = $(id); if (!el) return;
     el.textContent = label;
@@ -1228,29 +1286,38 @@ $("micTestBgmBtn").onclick = toggleTestBgm;
 
 /* ── パッド音色の学習（キャリブレーション） ── */
 const PAD_CAL_ORDER = ["kick", "snare", "hat", "tom", "ride"];
+const PAD_CAL_HITS = 3; // 各パッド3回叩いて平均（1回でも「つぎへ」で完了可）
 function padCalPrompt() {
   const part = PAD_CAL_ORDER[mic.padCal.idx];
-  const msg = `🥁 ${PARTS[part].emo} ${PARTS[part].name}を 1回 たたいてね（${mic.padCal.idx + 1}/5）`;
+  const left = PAD_CAL_HITS - mic.padCal.samples.length;
+  const msg = `🥁 ${PARTS[part].emo} ${PARTS[part].name}を たたいてね（あと${left}回・${mic.padCal.idx + 1}/5）`;
   $("padCalState").textContent = msg;
   micMessage(msg);
+  $("padCalSkip").textContent = mic.padCal.samples.length ? "つぎへ（ここまででOK）" : "このパッドは とばす";
   $("padCalSkip").style.display = "inline-block";
 }
 async function startPadCal() {
   if (!(await startMic())) return;
-  mic.padCal = { idx: 0 };
+  mic.padCal = { idx: 0, samples: [] };
   $("micOverlay").classList.add("on");
   padCalPrompt();
 }
-function capturePadTemplate(feat) {
+function finishPadCalPart() {
   const part = PAD_CAL_ORDER[mic.padCal.idx];
-  if (feat) {
-    mic.templates[part] = feat;
+  const samples = mic.padCal.samples;
+  if (samples.length) {
+    const n = Math.max(...samples.map(v => v.length));
+    const avg = new Array(n).fill(0);
+    samples.forEach(v => v.forEach((x, i) => avg[i] += x / samples.length));
+    mic.templates[part] = avg;
+    mic.templateCounts[part] = samples.length;
     saveMic();
-    mic.lastPart = part; mic.lastConfident = true;
-    ["micHitMark", "micHitMark2"].forEach(id => { const el = $(id); if (el) el.textContent = `${PARTS[part].emo} ${PARTS[part].name}を おぼえた！`; });
+    mic.lastPart = part; mic.lastConfident = true; mic.lastSecond = null;
+    ["micHitMark", "micHitMark2"].forEach(id => { const el = $(id); if (el) el.textContent = `${PARTS[part].emo} ${PARTS[part].name}を おぼえた！（${samples.length}回）`; });
     flashPad(part);
   }
   mic.padCal.idx++;
+  mic.padCal.samples = [];
   if (mic.padCal.idx >= PAD_CAL_ORDER.length) {
     mic.padCal = null;
     $("padCalSkip").style.display = "none";
@@ -1258,7 +1325,18 @@ function capturePadTemplate(feat) {
     $("padCalState").textContent = done;
     micMessage(done);
   } else {
-    setTimeout(() => { if (mic.padCal) padCalPrompt(); }, 600);
+    setTimeout(() => { if (mic.padCal) padCalPrompt(); }, 500);
+  }
+}
+function capturePadTemplate(feat) {
+  if (feat) {
+    mic.padCal.samples.push(feat);
+    const part = PAD_CAL_ORDER[mic.padCal.idx];
+    flashPad(part);
+    if (mic.padCal.samples.length >= PAD_CAL_HITS) { finishPadCalPart(); return; }
+    padCalPrompt();
+  } else {
+    finishPadCalPart(); // とばす／つぎへ
   }
 }
 $("padCalBtn").onclick = startPadCal;
@@ -1270,7 +1348,7 @@ syncMicUi();
 
 /* 検証用フック */
 window.__drum = { game, SONGS, DIFFS, startGame, tapLane, show, mic, isOnset, onsetNeed, refractoryFor, inBgmMask, noteBgmOnset, toggleTestBgm, stopTestBgm, onMicHit, setMode, startMic,
-  classifyFeatures, featuresFromSpectrum, ruleClassify, startPadCal, sensToThreshold, thresholdToSens, micGainValue,
+  classifyFeatures, featuresFromSpectrum, ruleClassify, startPadCal, isDrumLike, capturePadTemplate, sensToThreshold, thresholdToSens, micGainValue,
   setDiff(id) { curDiff = DIFFS.find(d => d.id === id); },
   state() { return { playing: game.playing, score: game.score, combo: game.combo, counts: game.counts, notes: game.notes.length, now: game.playing ? songNow() : null }; } };
 </script>
