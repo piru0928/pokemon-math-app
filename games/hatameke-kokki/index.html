@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>はためけ！世界のこっき β1.17</title>
+<title>はためけ！世界のこっき β1.18</title>
 <link rel="icon" href="../../favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;900&display=swap" rel="stylesheet">
 <style>
@@ -333,6 +333,10 @@ header{gap:5px}header a{font-size:13px;padding:5px 8px}h1{font-size:clamp(13px,4
 #countryQuizFeedback{font-weight:800}
 #countryQuizNext{align-self:stretch;min-height:44px}
 #countryQuizNext[hidden],#countryQuizReview[hidden],#countryQuizReturn[hidden]{display:none}
+#panel-travel{min-height:0;overflow-y:auto;overscroll-behavior:contain}
+#panel-travel h4{margin:12px 0 4px}
+#panel-travel p{margin:0 0 8px}
+#panel-travel a{text-decoration:underline}
 #countryQuizReturn{flex:none;align-self:center;min-height:44px;margin:3px 0 6px}
 #countryQuizReview{min-height:44px;background:#e6f3ff;color:#174d72;box-shadow:none}
 </style>
@@ -368,7 +372,7 @@ body:has(#scr-country.on #panel-country-quiz.on) .ver-notes{display:none}
 
 <script src="../../wide.js?v=2" data-w="480"></script>
 </head><body>
-<header><a href="../../">← トップ</a><h1><b>はためけ！</b>世界の<i>こっき</i></h1><button id="sndBtn" aria-label="おと">🔊</button><span id="prog">0/193</span></header><div id="sndPop"><div class="row"><span>🎵 おと</span><button id="sndToggle">ON</button></div><div class="row"><span>🔈</span><input id="sndVol" type="range" min="0" max="100" value="70"><span>🔊</span></div></div><style>.ver-notes{font-size:11px;opacity:.85;text-align:center;margin:6px auto;max-width:92%}.ver-notes summary{cursor:pointer;font-weight:700}.ver-notes p{margin:4px 0;line-height:1.5}</style><details class="ver-notes"><summary>β1.17 · iPad全幅表示</summary><p>2026-12-25：iPadで画面の横はばいっぱいに表示するようにしました。</p><p>2026-12-25：地球儀をさらに拡大すると、町や県境まで見える地図になります。国ごとに色分けします。</p><p>2026-12-24：国別クイズをスクロールなしで見られるようにしました。193か国の国別クイズと、最高正解数の星・マスター称号を追加しました。</p></details>
+<header><a href="../../">← トップ</a><h1><b>はためけ！</b>世界の<i>こっき</i></h1><button id="sndBtn" aria-label="おと">🔊</button><span id="prog">0/193</span></header><div id="sndPop"><div class="row"><span>🎵 おと</span><button id="sndToggle">ON</button></div><div class="row"><span>🔈</span><input id="sndVol" type="range" min="0" max="100" value="70"><span>🔊</span></div></div><style>.ver-notes{font-size:11px;opacity:.85;text-align:center;margin:6px auto;max-width:92%}.ver-notes summary{cursor:pointer;font-weight:700}.ver-notes p{margin:4px 0;line-height:1.5}</style><details class="ver-notes"><summary>β1.18 · クイズと日本・旅</summary><p>クイズの問題形式を追加。「日本と旅」をずかんに追加したよ。</p><p>2026-12-25：iPadで画面の横はばいっぱいに表示するようにしました。</p><p>2026-12-25：地球儀をさらに拡大すると、町や県境まで見える地図になります。国ごとに色分けします。</p><p>2026-12-24：国別クイズをスクロールなしで見られるようにしました。193か国の国別クイズと、最高正解数の星・マスター称号を追加しました。</p></details>
 <main>
 <section id="scr-map" class="screen on">
  <div id="mapWrap"><canvas id="map"></canvas><div style="position:absolute;right:10px;bottom:10px;display:flex;gap:6px"><button id="detailBtn" style="height:38px;border-radius:999px;background:#ffffffdd;font-size:13px;font-weight:900;padding:0 12px;box-shadow:0 3px #b9d6ea">🔍 くわしく</button><button id="zoomOut" style="width:38px;height:38px;border-radius:50%;background:#ffffffdd;font-size:20px;box-shadow:0 3px #b9d6ea">−</button><button id="zoomIn" style="width:38px;height:38px;border-radius:50%;background:#ffffffdd;font-size:20px;box-shadow:0 3px #b9d6ea">＋</button></div></div>
@@ -378,7 +382,7 @@ body:has(#scr-country.on #panel-country-quiz.on) .ver-notes{display:none}
 <section id="scr-country" class="screen">
  <div id="flagWrap"><canvas id="flag" width="360" height="240"></canvas></div>
  <div style="text-align:center"><div id="cname"></div><div id="countryStars"></div><small class="note">旗をタップすると強くはためくよ</small></div>
- <div class="ctabs"><button data-p="meaning" class="on">旗の意味</button><button data-p="card">国カード</button><button data-p="life">くらし</button><button data-p="history">れきし</button><button data-p="country-quiz">国別クイズ</button></div>
+ <div class="ctabs"><button data-p="meaning" class="on">旗の意味</button><button data-p="card">国カード</button><button data-p="life">くらし</button><button data-p="history">れきし</button><button data-p="travel">日本と旅</button><button data-p="country-quiz">国別クイズ</button></div>
  <button type="button" class="btn" id="countryQuizReturn" hidden>クイズの つづきへ</button>
  <div class="cpanel on" id="panel-meaning"><div class="chips" id="meanChips"></div>
  <div id="meaning">色や星をタップしてみよう！</div></div>
@@ -390,6 +394,7 @@ body:has(#scr-country.on #panel-country-quiz.on) .ver-notes{display:none}
  <div id="histProgWrap"><div id="histProgBar"><div id="histProgFill"></div></div><span id="histProgTxt">よんだ 0%</span></div>
  <div id="histScroll"><div id="histPhotoWrap"><img id="histPhoto" alt=""><span id="histCap">📷 むかしのようす</span><span id="histCredit"></span></div>
  <div id="histBody"></div></div></div>
+ <article class="card cpanel" id="panel-travel"></article>
  <div class="card cpanel" id="panel-country-quiz">
   <div id="countryQuizProgress"></div><h3 id="countryQuizQuestion"></h3>
   <div id="countryQuizChoices"></div><p id="countryQuizFeedback" role="status"></p>
@@ -410,6 +415,7 @@ body:has(#scr-country.on #panel-country-quiz.on) .ver-notes{display:none}
  <button data-scr="map" class="on">🌍 ちず</button><button data-scr="book">📖 ずかん</button><button data-scr="quiz">⭐ クイズ</button>
 </nav>
 <script src="detail-map.js"></script>
+<script src="./country-travel.js"></script>
 <script>
 "use strict";
 // mistap guards: long-press selection / context menu / pinch-zoom gestures
@@ -834,13 +840,15 @@ function showPanel(p){document.querySelectorAll(".ctabs button").forEach(b=>b.cl
  $("#lifeCard").classList.toggle("on",p==="life");
  $("#histCard").classList.toggle("on",p==="history");
  $("#panel-country-quiz").classList.toggle("on",p==="country-quiz");
- $("#scr-country").classList.toggle("hist-mode",p==="history"||p==="country-quiz");
+ $("#scr-country").classList.toggle("hist-mode",p==="history"||p==="country-quiz"||p==="travel");
  const back=$("#countryQuizReturn");
  back.hidden=countryAttempt?.reviewPanel!==p;
  if(p==="country-quiz"){
   if(countryAttempt)countryAttempt.reviewPanel=null;
   renderCountryQuiz();
  }
+ $("#panel-travel").classList.toggle("on",p==="travel");
+ if(p==="travel")renderTravel();
  if(p==="history")renderHistory();}
 $("#countryQuizReturn").onclick=()=>showPanel("country-quiz");
 document.querySelectorAll(".ctabs button").forEach(b=>b.onclick=()=>{beep(560,.06);showPanel(b.dataset.p)});
@@ -1213,36 +1221,36 @@ function renderBook(){
  document.querySelectorAll(".cell").forEach(el=>el.onclick=()=>{let c=byId(el.dataset.id);
    if(save.collected.includes(c[0]))openCountry(c[0]);else{toast("✈️ "+rubyfy("地図から行ってみよう！"));beep(300,.1)}});
 }
-// quiz: similar pairs + review
-const PAIRS=[["id","pl"],["nz","au"],["ie","it"],["nl","lu"],["td","ro"],["ro","md"],["sn","ml"],["co","ec"]];
-let quizAns=null,quizLock=false;
+// Rotate question formats and avoid reusing countries within a round.
+let quizAns=null,quizLock=false,quizModes=[],recentQuizCountries=[];
 function newQuiz(){
  quizLock=false;$("#quizMsg").textContent="";
- let pool,mode=Math.random();
- const collected=C.filter(c=>save.collected.includes(c[0]));
- if(mode<0.45){ // similar-looking pair present in data
-   const pairs=[["id","pl"],["nz","au"],["ie","it"],["pe","mx"],["co","es"],["se","no"],["fi","dk"],["gh","et"]];
-   let p=pairs[Math.floor(Math.random()*pairs.length)];
-   quizAns=byId(p[Math.floor(Math.random()*2)]);
-   pool=[byId(p[0]),byId(p[1])];
-   const extras=C.filter(c=>!p.includes(c[0]));
-   pool.push(extras[Math.floor(Math.random()*extras.length)]);
-   $("#quizTitle").innerHTML=rubyfy("にている旗！どこの国？");
- }else{
-   quizAns=collected.length>=3&&Math.random()<0.7?collected[Math.floor(Math.random()*collected.length)]:C[Math.floor(Math.random()*C.length)];
-   pool=[quizAns];while(pool.length<3){let c=C[Math.floor(Math.random()*C.length)];if(!pool.includes(c))pool.push(c)}
-   $("#quizTitle").innerHTML=rubyfy("この旗はどこの国？");
- }
- pool.sort(()=>Math.random()-.5);
- drawFlag($("#quizFlag").getContext("2d"),quizAns,300,200);
- $("#choices").innerHTML=pool.map(c=>`<button class="choice" data-id="${c[0]}">${c[6]} ${rubyfy(c[1])}</button>`).join("");
+ if(!quizModes.length)quizModes=shuffleCountryQuiz(["flag","capital","region","reverse","meaning"]);
+ const mode=quizModes.pop(),available=C.filter(c=>!recentQuizCountries.includes(c[0]));
+ quizAns=shuffleCountryQuiz(available)[0];
+ recentQuizCountries=[...recentQuizCountries.slice(-11),quizAns[0]];
+ const [id,name,capital,region]=quizAns;
+ const similar=shuffleCountryQuiz(available.filter(c=>c[0]!==id&&c[3]===region));
+ const others=[...similar,...shuffleCountryQuiz(available.filter(c=>c[0]!==id&&c[3]!==region))];
+ const flag=$("#quizFlag");
+ flag.hidden=mode!=="flag";
+ if(mode==="flag")drawFlag(flag.getContext("2d"),quizAns,300,200);
+ const [prompt,answer,wrong]={
+  flag:["この旗はどこの国？",name,others.map(c=>c[1])],
+  capital:[name+"の首都はどこ？",capital,others.map(c=>c[2])],
+  region:[name+"はどの地域にある？",CONT[region],Object.values(CONT)],
+  reverse:["首都が「"+capital+"」の国はどこ？",name,others.filter(c=>c[2]!==capital).map(c=>c[1])],
+  meaning:[name+"の旗の「"+quizAns[11][0][0]+"」は何を表す？",quizAns[11][0][1],others.map(c=>c[11][0][1])]
+ }[mode];
+ $("#quizTitle").innerHTML=rubyfy(prompt);
+ $("#choices").innerHTML=quizChoices(answer,wrong).map((label,i)=>`<button class="choice" data-id="${label===answer?id:'wrong-'+i}">${rubyfy(label)}</button>`).join("");
  document.querySelectorAll(".choice").forEach(b=>b.onclick=()=>{
    if(quizLock)return;quizLock=true;
    if(b.dataset.id===quizAns[0]){b.classList.add("good");save.quiz++;persist();chime();burst(innerWidth/2,300);
      $("#quizMsg").innerHTML=`⭕ せいかい！ ${rubyfy(quizAns[1])}の${rubyfy("首都")}は${rubyfy(quizAns[2])}（${rubyfy("正解")} ${save.quiz}${rubyfy("回")}）`}
    else{b.classList.add("bad");beep(220,.25,"sawtooth",.08);
      document.querySelector(`.choice[data-id="${quizAns[0]}"]`).classList.add("good");
-     $("#quizMsg").innerHTML=`これは ${rubyfy(quizAns[1])} だよ。${rubyfy(quizAns[11][0][1])}`}
+     $("#quizMsg").innerHTML=rubyfy("こたえは「"+answer+"」だよ。")}
  });
 }
 $("#quizNext").onclick=newQuiz;
@@ -1270,28 +1278,54 @@ function shuffleCountryQuiz(values){
  }
  return items;
 }
+function quizChoices(answer,alternatives){
+ const unique=[...new Set(alternatives)].filter(value=>value&&value!==answer);
+ return shuffleCountryQuiz([answer,...shuffleCountryQuiz(unique.slice(0,8)).slice(0,2)]);
+}
+const countryQuestionHistory=new Map();
 function countryQuizQuestions(c,history){
- const others=C.filter(other=>other!==c);
+ const others=shuffleCountryQuiz(C.filter(other=>other!==c));
  const life=country=>LIFE[country[0]]?.[1]??country[7];
- function question(topic,prompt,answer,alternatives){
-  const unique=[...new Set(alternatives)].filter(value=>value&&value!==answer);
-  return {topic,prompt,answer,choices:shuffleCountryQuiz([answer,...shuffleCountryQuiz(unique).slice(0,2)])};
+ function question(topic,key,prompt,answer,alternatives){
+  return {topic,key,prompt,answer,choices:quizChoices(answer,alternatives)};
  }
- const meaning=c[11][0];
- const timeline=history?.t??[];
- const entry=timeline.find(([year,event])=>year&&event&&timeline.filter(([,other])=>other===event).length===1);
- const historyQuestion=entry
-  ?question("れきし","年表で「"+entry[1]+"」とあるのは いつ？",entry[0],
-    [...timeline.map(([year])=>year),...Object.values(window.HISTORY??{}).flatMap(h=>(h.t??[]).map(([year])=>year))])
-  :question("れきし","この国の れきしについて 書かれているのは どれ？",c[9],others.map(other=>other[9]));
- return [
-  question("旗の意味","旗の「"+meaning[0]+"」は 何を 表している？",meaning[1],
-   [...c[11].slice(1).map(m=>m[1]),...others.map(other=>other[11][0][1])]),
-  question("国カード","この国の 首都は どこ？",c[2],others.map(other=>other[2])),
-  question("国カード","この国は どの 地域に ある？",CONT[c[3]],Object.values(CONT)),
-  question("くらし","「くらし」に しょうかいされているのは どれ？",life(c),others.map(life)),
-  historyQuestion
+ const timeline=(history?.t??[]).filter(([year,event])=>year&&event);
+ const meaning=c[11].filter(([,value])=>value);
+ const years=timeline.map(([year])=>year);
+ const histories=Object.values(window.HISTORY??{});
+ const topics=[
+  meaning.flatMap(([label,value],i)=>[
+   question("旗の意味","meaning-"+i,"旗の「"+label+"」は何を表す？",value,[...meaning.map(m=>m[1]),...others.map(o=>o[11][0][1])]),
+   question("旗の意味","symbol-"+i,"旗で「"+value+"」を表すのはどれ？",label,[...meaning.filter(m=>m[1]!==value).map(m=>m[0]),...others.map(o=>o[11][0][0]).filter(l=>!meaning.some(m=>m[0]===l))])
+  ]),
+  [
+   question("国カード","capital","この国の首都はどこ？",c[2],others.map(o=>o[2])),
+   question("国カード","region","この国はどの地域にある？",CONT[c[3]],shuffleCountryQuiz(Object.values(CONT))),
+   question("国カード","geography","国カードで、この国の場所を説明しているのはどれ？",c[8],others.map(o=>o[8]))
+  ],
+  [
+   question("くらし","life","「くらし」にしょうかいされているのはどれ？",life(c),others.map(life)),
+   question("くらし","life-reverse","「"+life(c)+"」としょうかいされている国はどこ？",c[1],others.filter(o=>life(o)!==life(c)).map(o=>o[1]))
+  ],
+  timeline.flatMap(([year,event],i)=>[
+   ...(timeline.filter(entry=>entry[1]===event).length===1?[question("れきし","year-"+i,"「"+event+"」とあるのはいつ？",year,[...years,...histories.flatMap(h=>(h.t??[]).map(([y])=>y))])]:[]),
+   ...(years.filter(y=>y===year).length===1?[question("れきし","event-"+i,year+"に起きたことはどれ？",event,[...timeline.map(entry=>entry[1]),...histories.flatMap(h=>(h.t??[]).map(entry=>entry[1]))])]:[])
+  ])
  ];
+ if(!topics[3].length)topics[3].push(question("れきし","history","この国のれきしについて書かれているのはどれ？",c[9],others.map(o=>o[9])));
+ const travel=TRAVEL[c[0]];
+ if(travel)topics.push([
+  question("日本と旅","travel-place","旅のページでしょうかいしている場所はどこ？",travel.place,Object.values(TRAVEL).map(t=>t.place)),
+  question("日本と旅","travel-food","旅のページでしょうかいしている名産はどれ？",travel.food,Object.values(TRAVEL).map(t=>t.food))
+ ]);
+ const previous=countryQuestionHistory.get(c[0])??[];
+ const eligible=pool=>pool.filter(q=>q.choices.length===3);
+ const pick=pool=>shuffleCountryQuiz(pool.filter(q=>!previous.includes(q.key)))[0]??shuffleCountryQuiz(pool)[0];
+ const groups=topics.map(eligible).filter(pool=>pool.length);
+ const questions=groups.map(pick);
+ if(questions.length<5)questions.push(pick(groups.flat().filter(q=>!questions.includes(q))));
+ countryQuestionHistory.set(c[0],questions.map(q=>q.key));
+ return shuffleCountryQuiz(questions);
 }
 async function startCountryQuiz(){
  if(!cur)return;
@@ -1312,7 +1346,7 @@ function renderCountryQuiz(){
  if(!attempt){
   progress.textContent=best===null?"ぜんぶで 5もん":"さいこう "+best+" / 5";
   prompt.innerHTML=rubyfy(cur[1])+"の クイズ";
-  feedback.textContent="旗の意味・国カード・くらし・れきしから 5もん。ぜんぶ 正解すると マスター！";
+  feedback.textContent="国のページを 読んで 5もんに チャレンジ。ぜんぶ 正解すると マスター！";
   next.textContent="はじめる";next.onclick=startCountryQuiz;return;
  }
  if(!attempt.questions){
@@ -1322,7 +1356,7 @@ function renderCountryQuiz(){
  if(attempt.finished){
   progress.textContent="さいこう "+best+" / 5";
   prompt.innerHTML=attempt.score===5?"🏆 "+rubyfy(cur[1])+"マスター！":attempt.score+" / 5 もん せいかい！";
-  feedback.textContent=attempt.score===5?"5もん ぜんぶ せいかい！ マスターを ゲット！":"4つの ページを よみかえして、また チャレンジ！";
+  feedback.textContent=attempt.score===5?"5もん ぜんぶ せいかい！ マスターを ゲット！":"国の ページを よみかえして、また チャレンジ！";
   next.textContent="もういちど";next.onclick=startCountryQuiz;return;
  }
  const q=attempt.questions[attempt.index],answered=attempt.selected!==null;
@@ -1346,7 +1380,7 @@ function renderCountryQuiz(){
  });
  if(answered)feedback.innerHTML=attempt.selected===q.answer?"⭕ せいかい！":"こたえは「"+rubyfy(q.answer)+"」だよ。";
  if(answered&&attempt.selected!==q.answer){
-  const source={"旗の意味":"meaning","国カード":"card","くらし":"life","れきし":"history"}[q.topic];
+  const source={"旗の意味":"meaning","国カード":"card","くらし":"life","れきし":"history","日本と旅":"travel"}[q.topic];
   review.textContent="「"+q.topic+"」を よみかえす";
   review.hidden=false;review.onclick=()=>{attempt.reviewPanel=source;showPanel(source)};
  }
@@ -1726,6 +1760,8 @@ async function renderHistory(){
  let html=h.p.map(p=>"<p>"+histGloss(p,seen,used)+"</p>").join("");
  html+="<h4>🗓️ "+histRuby("年表")+"</h4><ul class='histTl'>"+
   h.t.map(e=>"<li><span class='yr'>"+histRuby(e[0])+"</span><span>"+histGloss(e[1],seen,used)+"</span></li>").join("")+"</ul>";
+ const related=TRAVEL[c[0]];
+ if(related)html+="<h4>🇯🇵 "+histRuby("日本とのつながり")+"</h4><p>"+histRuby(related.relation)+"</p>";
  if(used.length){
   html+="<h4>📖 "+histRuby("ことばのせつめい")+"</h4><ul class='histGlossList'>"+
    used.map(g=>"<li><span class='gt'>"+rubyfy(g[0])+"</span>："+histRuby(g[1])+"</li>").join("")+"</ul>";
