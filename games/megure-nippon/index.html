@@ -19,18 +19,21 @@ ruby rt{font-size:.52em;color:#567}
 .spacer{flex:1}
 .iconBtn{border:none;background:#fff;border-radius:999px;width:40px;height:40px;font-size:19px;box-shadow:0 2px 0 #bcd;cursor:pointer}
 /* title */
-#scr-title{align-items:center;justify-content:center;padding:16px;text-align:center;overflow-y:auto}
-.logoLead{font-size:34px;font-weight:900;color:#ff7a1a;text-shadow:0 2px 0 #fff,0 4px 0 #f2b183;letter-spacing:.06em;transform:rotate(-3deg)}
-.logoMain{font-size:44px;font-weight:900;color:#0a6ebd;text-shadow:0 2px 0 #fff,0 5px 0 #9fd3f2;line-height:1.15;margin:2px 0 4px}
-.logoSub{font-size:15px;font-weight:700;color:#467;margin-bottom:10px}
-.titleMap{width:min(88vw,380px);max-height:36svh}
+#scr-title{position:relative;align-items:center;justify-content:space-evenly;padding:6px 14px 8px;text-align:center;overflow:hidden}
+#scr-title>*{flex:0 0 auto}
+.logoLead{font-size:clamp(24px,4svh,34px);line-height:1.15;font-weight:900;color:#ff7a1a;text-shadow:0 2px 0 #fff,0 4px 0 #f2b183;letter-spacing:.06em;transform:rotate(-3deg)}
+.logoMain{font-size:clamp(32px,5.4svh,44px);font-weight:900;color:#0a6ebd;text-shadow:0 2px 0 #fff,0 5px 0 #9fd3f2;line-height:1.12;margin:0}
+.logoSub{font-size:clamp(12.5px,2svh,15px);font-weight:700;color:#467;margin-top:2px}
+.titleMap{height:clamp(64px,16svh,170px);width:auto;max-width:88vw;flex:0 1 auto;min-height:48px}
+#scr-title .bigBtn{margin:3px auto;padding:clamp(9px,1.7svh,15px);font-size:clamp(18px,2.6svh,21px);border-radius:18px}
+#soundBtnT{position:absolute;top:6px;right:10px}
 .bigBtn{display:block;width:min(86vw,360px);margin:8px auto;border:none;border-radius:20px;padding:16px;font-size:21px;font-weight:900;color:#fff;cursor:pointer;font-family:inherit;box-shadow:0 4px 0 rgba(0,0,0,.18);text-shadow:0 1px 2px rgba(0,0,0,.25)}
 .bigBtn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
 .btnMap{background:linear-gradient(135deg,#22b573,#0a9ebd)}
 .btnQuiz{background:linear-gradient(135deg,#ff8a3d,#ff5d7e)}
 .btnZukan{background:linear-gradient(135deg,#7b6cf0,#b45fd0)}
-.collectLine{font-weight:800;color:#a60;background:#fff8;border-radius:999px;padding:5px 16px;margin-top:8px}
-.verNotes{margin-top:12px;font-size:12px;color:#678;background:#ffffff90;border-radius:12px;padding:8px 14px;max-width:360px;text-align:left}
+.collectLine{font-size:clamp(13px,2svh,15px);white-space:nowrap;font-weight:800;color:#a60;background:#fff8;border-radius:999px;padding:4px 14px;margin-top:3px}
+.verNotes{margin-top:3px;font-size:clamp(10.5px,1.55svh,12px);line-height:1.5;color:#678;background:#ffffff90;border-radius:12px;padding:6px 12px;max-width:360px;text-align:left}
 .verNotes b{color:#456}
 /* map */
 #mapWrap{flex:1;min-height:0;position:relative;overflow:hidden;margin:0 8px;border-radius:18px;background:linear-gradient(180deg,#a8dcff,#dff4ff);box-shadow:inset 0 0 0 3px #ffffffaa}
@@ -125,8 +128,8 @@ ruby rt{font-size:.52em;color:#567}
   <button class="bigBtn btnQuiz" onclick="go('quizmenu')">❓ クイズに ちょうせん</button>
   <button class="bigBtn btnZukan" onclick="go('zukan')">📖 けんずかん</button>
   <div class="collectLine" id="collectLine"></div>
-  <div class="verNotes"><b>β1.1 · 2026-12-27</b><br>けんごとの クイズで 5もん ぜんぶ せいかいすると「マスター」が もらえるよ！ しょうかいに しゃしんが ついて、ちずの「北海道」の なまえも なおしたよ。クイズは 1がめんに おさまるよ。<br><span style="font-size:10px">地図データ: 地球地図日本（国土地理院）／県旗・写真: Wikimedia Commons（香川県旗 CC BY-SA 3.0）</span></div>
-  <button class="iconBtn" id="soundBtnT" onclick="toggleSound()" style="margin-top:10px">🔊</button>
+  <div class="verNotes"><b>β1.2 · 2026-12-28</b><br>タイトル画面が スクロールなしで 1がめんに おさまるように なおしたよ！<br><span style="font-size:10px">地図データ: 地球地図日本（国土地理院）／県旗・写真: Wikimedia Commons（香川県旗 CC BY-SA 3.0）</span></div>
+  <button class="iconBtn" id="soundBtnT" onclick="toggleSound()">🔊</button>
 </section>
 
 <!-- map -->
