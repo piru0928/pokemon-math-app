@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🗾</text></svg>">
+<title>めぐれ！にほんの都道府県</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%;overscroll-behavior:none}
+body{font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;background:linear-gradient(180deg,#bfe8ff 0%,#e8f7ff 45%,#fff6e0 100%);color:#234;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;overflow:hidden}
+ruby rt{font-size:.52em;color:#567}
+#app{height:100svh;display:flex;flex-direction:column;max-width:560px;margin:0 auto;position:relative}
+.screen{display:none;flex:1;min-height:0;flex-direction:column}
+.screen.on{display:flex}
+.topbar{display:flex;align-items:center;gap:8px;padding:8px 10px;flex:0 0 auto}
+.backBtn{border:none;background:#fff;border-radius:999px;padding:8px 14px;font-size:15px;font-weight:700;color:#246;box-shadow:0 2px 0 #bcd;cursor:pointer;font-family:inherit}
+.topTitle{font-weight:800;font-size:17px;color:#145}
+.spacer{flex:1}
+.iconBtn{border:none;background:#fff;border-radius:999px;width:40px;height:40px;font-size:19px;box-shadow:0 2px 0 #bcd;cursor:pointer}
+/* title */
+#scr-title{align-items:center;justify-content:center;padding:16px;text-align:center;overflow-y:auto}
+.logoLead{font-size:34px;font-weight:900;color:#ff7a1a;text-shadow:0 2px 0 #fff,0 4px 0 #f2b183;letter-spacing:.06em;transform:rotate(-3deg)}
+.logoMain{font-size:44px;font-weight:900;color:#0a6ebd;text-shadow:0 2px 0 #fff,0 5px 0 #9fd3f2;line-height:1.15;margin:2px 0 4px}
+.logoSub{font-size:15px;font-weight:700;color:#467;margin-bottom:10px}
+.titleMap{width:min(88vw,380px);max-height:36svh}
+.bigBtn{display:block;width:min(86vw,360px);margin:8px auto;border:none;border-radius:20px;padding:16px;font-size:21px;font-weight:900;color:#fff;cursor:pointer;font-family:inherit;box-shadow:0 4px 0 rgba(0,0,0,.18);text-shadow:0 1px 2px rgba(0,0,0,.25)}
+.bigBtn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
+.btnMap{background:linear-gradient(135deg,#22b573,#0a9ebd)}
+.btnQuiz{background:linear-gradient(135deg,#ff8a3d,#ff5d7e)}
+.btnZukan{background:linear-gradient(135deg,#7b6cf0,#b45fd0)}
+.collectLine{font-weight:800;color:#a60;background:#fff8;border-radius:999px;padding:5px 16px;margin-top:8px}
+.verNotes{margin-top:12px;font-size:12px;color:#678;background:#ffffff90;border-radius:12px;padding:8px 14px;max-width:360px;text-align:left}
+.verNotes b{color:#456}
+/* map */
+#mapWrap{flex:1;min-height:0;position:relative;overflow:hidden;margin:0 8px;border-radius:18px;background:linear-gradient(180deg,#a8dcff,#dff4ff);box-shadow:inset 0 0 0 3px #ffffffaa}
+#mapSvg{width:100%;height:100%;display:block;touch-action:none}
+#mapSvg path{stroke:#fff;stroke-width:1.1;cursor:pointer}
+#mapSvg path.sel{stroke:#ff5d3d;stroke-width:2.6}
+#mapSvg text{font-size:11px;font-weight:800;fill:#234;paint-order:stroke;stroke:#ffffffcc;stroke-width:3px;pointer-events:none;text-anchor:middle}
+.mapTools{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:8px}
+.mapTools button{width:46px;height:46px;border:none;border-radius:50%;background:#fff;font-size:22px;font-weight:900;color:#246;box-shadow:0 3px 0 #9bc;cursor:pointer}
+#mapHint{position:absolute;left:10px;top:10px;background:#ffffffd9;border-radius:999px;padding:6px 14px;font-weight:800;font-size:14px;color:#145}
+#selCard{flex:0 0 auto;margin:8px;background:#fff;border-radius:18px;padding:10px 14px;display:flex;align-items:center;gap:12px;box-shadow:0 3px 0 #cde;min-height:76px}
+#selFlag{width:76px;height:52px;object-fit:contain;border:2px solid #dde;border-radius:6px;background:#fff;flex:0 0 auto}
+#selName{font-size:22px;font-weight:900}
+#selSub{font-size:13px;color:#567;font-weight:700}
+.goBtn{border:none;background:linear-gradient(135deg,#ff8a3d,#ff5d3d);color:#fff;font-size:18px;font-weight:900;border-radius:999px;padding:12px 20px;cursor:pointer;font-family:inherit;box-shadow:0 3px 0 #c94;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+/* detail */
+#detailHead{flex:0 0 auto;display:flex;gap:12px;align-items:center;padding:4px 14px 8px}
+#dFlag{width:104px;height:70px;object-fit:contain;border:2px solid #dde;border-radius:8px;background:#fff;box-shadow:0 2px 6px #0002}
+#dName{font-size:30px;font-weight:900;line-height:1.1}
+#dSub{font-size:14px;font-weight:700;color:#567}
+#stampBtn{margin-left:auto;border:3px dashed #f0a;border-radius:50%;width:74px;height:74px;background:#fff;font-weight:900;color:#d06;font-size:13px;cursor:pointer;font-family:inherit;flex:0 0 auto;transform:rotate(-8deg)}
+#stampBtn.got{background:#ffe3f0;border-style:solid}
+.tabs{flex:0 0 auto;display:flex;gap:6px;padding:0 10px}
+.tab{flex:1;border:none;border-radius:14px 14px 0 0;padding:11px 2px;font-size:16px;font-weight:900;background:#d9ecf7;color:#467;cursor:pointer;font-family:inherit}
+.tab.on{background:#fff;color:#d35400;box-shadow:0 -2px 6px #0001}
+#panel{flex:1;min-height:0;overflow-y:auto;background:#fff;margin:0 10px 10px;border-radius:0 0 18px 18px;padding:14px;box-shadow:0 3px 0 #cde;-webkit-overflow-scrolling:touch}
+.photoWrap{flex:0 0 auto;width:100%;aspect-ratio:4/3;max-height:300px;border-radius:14px;overflow:hidden;background:#e8f2f8;display:flex;align-items:center;justify-content:center;position:relative}
+.photoWrap img{width:100%;height:100%;object-fit:cover;display:block;cursor:zoom-in}
+.photoCap{font-size:13px;font-weight:700;color:#456;margin-top:6px}
+.photoCredit{font-size:10px;color:#99a;margin-top:2px}
+.sec{margin:16px 0 6px;font-size:18px;font-weight:900;color:#0a6ebd}
+.sec:first-child{margin-top:2px}
+.body{font-size:16.5px;line-height:1.85}
+.spotCard{background:#fff7e8;border:2px solid #ffe1b3;border-radius:14px;padding:10px 12px;margin:8px 0}
+.spotCard b{font-size:17px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.chip{background:#eaf7ee;border:2px solid #bfe6cc;border-radius:999px;padding:6px 14px;font-weight:800;font-size:15px}
+.planBox{background:#eef6ff;border:2px solid #bcd9f5;border-radius:14px;padding:12px}
+.flagNote{background:#fdf0f5;border:2px solid #f5c6da;border-radius:14px;padding:12px}
+/* quiz */
+#quizBody{flex:1;min-height:0;overflow-y:auto;padding:6px 14px 16px;text-align:center}
+.qProg{font-weight:900;color:#678;margin:4px}
+.qText{font-size:21px;font-weight:900;line-height:1.6;margin:10px 0}
+.qFlag{width:min(70vw,300px);height:190px;object-fit:contain;border:3px solid #dde;border-radius:12px;background:#fff}
+.qMap{width:min(86vw,360px);height:300px}
+.qMap path{stroke:#fff;stroke-width:1.1}
+.qMap path.hl{stroke:#ff5d3d;stroke-width:3}
+.choice{display:block;width:min(88vw,380px);margin:9px auto;border:3px solid #bcd9f5;background:#fff;border-radius:16px;padding:14px;font-size:19px;font-weight:900;color:#234;cursor:pointer;font-family:inherit}
+.choice.ok{background:#e2f7e6;border-color:#3c5}
+.choice.ng{background:#ffe3e3;border-color:#e66}
+#qFeed{font-size:20px;font-weight:900;min-height:34px;margin:8px}
+.stars{font-size:52px;letter-spacing:.1em}
+.quizMenuBtn{text-align:left}
+/* zukan */
+#zukanGrid{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:6px 12px 16px;align-content:start}
+.zCard{background:#fff;border-radius:14px;padding:8px 4px;text-align:center;box-shadow:0 2px 0 #cde;cursor:pointer;border:3px solid transparent}
+.zCard img{width:84%;height:52px;object-fit:contain}
+.zCard .zn{font-weight:900;font-size:15px}
+.zCard .zr{font-size:11px;color:#89a;font-weight:700}
+.zCard.notgot{opacity:.55}
+.zCard.notgot img{filter:grayscale(1)}
+.zCard.got{border-color:#ffb84d}
+/* photo zoom */
+#zoom{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;flex-direction:column;z-index:50;padding:16px}
+#zoom.on{display:flex}
+#zoom img{max-width:100%;max-height:82svh;border-radius:12px}
+#zoomCap{color:#fff;font-weight:700;margin-top:10px;text-align:center;font-size:14px}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
+.conf{position:absolute;top:-14px;width:10px;height:14px;border-radius:3px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110svh) rotate(720deg)}}
+.pop{animation:pop .35s ease}
+@keyframes pop{0%{transform:scale(.7)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- title -->
+<section id="scr-title" class="screen on">
+  <div class="logoLead">めぐれ！</div>
+  <div class="logoMain">にほんの<br>都道府県</div>
+  <div class="logoSub">ちずを タップして 47の けんを めぐろう！</div>
+  <svg class="titleMap" id="titleMap" aria-hidden="true"></svg>
+  <button class="bigBtn btnMap" onclick="go('map')">🗾 ちずで あそぶ</button>
+  <button class="bigBtn btnQuiz" onclick="go('quizmenu')">❓ クイズに ちょうせん</button>
+  <button class="bigBtn btnZukan" onclick="go('zukan')">📖 けんずかん</button>
+  <div class="collectLine" id="collectLine"></div>
+  <div class="verNotes"><b>β1.0 · 2026-12-27</b><br>あたらしく できたよ！ 47とどうふけん ぜんぶの しょうかい・くらし・れきし・たびと、クイズ・ずかんが あるよ。</div>
+  <button class="iconBtn" id="soundBtnT" onclick="toggleSound()" style="margin-top:10px">🔊</button>
+</section>
+
+<!-- map -->
+<section id="scr-map" class="screen">
+  <div class="topbar"><button class="backBtn" onclick="go('title')">← もどる</button><div class="topTitle">🗾 にほんの ちず</div><div class="spacer"></div><button class="iconBtn" onclick="randomPref()" title="どこいく？">🎲</button></div>
+  <div id="mapWrap">
+    <svg id="mapSvg"></svg>
+    <div id="mapHint">けんを タップしてね</div>
+    <div class="mapTools"><button onclick="zoomMap(1.35)">＋</button><button onclick="zoomMap(1/1.35)">－</button><button onclick="resetMap()">⌂</button></div>
+  </div>
+  <div id="selCard"></div>
+</section>
+
+<!-- detail -->
+<section id="scr-detail" class="screen">
+  <div class="topbar"><button class="backBtn" onclick="go(backTo)">← もどる</button><div class="topTitle" id="dRegion"></div><div class="spacer"></div><button class="iconBtn" onclick="toggleSound()" id="soundBtnD">🔊</button></div>
+  <div id="detailHead">
+    <img id="dFlag" alt="けんき">
+    <div><div id="dName"></div><div id="dSub"></div></div>
+    <button id="stampBtn" onclick="stamp()"></button>
+  </div>
+  <div class="tabs">
+    <button class="tab" data-tab="intro" onclick="showTab('intro')">しょうかい</button>
+    <button class="tab" data-tab="life" onclick="showTab('life')">くらし</button>
+    <button class="tab" data-tab="hist" onclick="showTab('hist')">れきし</button>
+    <button class="tab" data-tab="trip" onclick="showTab('trip')">たび</button>
+  </div>
+  <div id="panel"></div>
+</section>
+
+<!-- quiz menu -->
+<section id="scr-quizmenu" class="screen">
+  <div class="topbar"><button class="backBtn" onclick="go('title')">← もどる</button><div class="topTitle">❓ クイズ</div></div>
+  <div id="quizBody">
+    <div class="qText">どの クイズで あそぶ？</div>
+    <button class="bigBtn btnQuiz quizMenuBtn" onclick="startQuiz('flag')">🚩 けんきクイズ<br><small style="font-size:13px">この はたは どの けん？</small></button>
+    <button class="bigBtn btnMap quizMenuBtn" onclick="startQuiz('map')">🗾 ちずクイズ<br><small style="font-size:13px">あかい けんは どこ？</small></button>
+    <button class="bigBtn btnZukan quizMenuBtn" onclick="startQuiz('food')">🍙 めいぶつクイズ<br><small style="font-size:13px">この めいぶつは どの けん？</small></button>
+  </div>
+</section>
+
+<!-- quiz -->
+<section id="scr-quiz" class="screen">
+  <div class="topbar"><button class="backBtn" onclick="go('quizmenu')">← もどる</button><div class="topTitle" id="qTitle"></div></div>
+  <div id="quizBody2" style="flex:1;min-height:0;overflow-y:auto;padding:6px 14px 16px;text-align:center"></div>
+</section>
+
+<!-- zukan -->
+<section id="scr-zukan" class="screen">
+  <div class="topbar"><button class="backBtn" onclick="go('title')">← もどる</button><div class="topTitle">📖 けんずかん</div><div class="spacer"></div><div class="topTitle" id="zCount"></div></div>
+  <div id="zukanGrid"></div>
+</section>
+
+</div>
+<div id="zoom" onclick="this.classList.remove('on')"><img id="zoomImg"><div id="zoomCap"></div></div>
+<div id="confetti"></div>
+
+<script src="data.js?v=100"></script>
+<script src="map.js?v=100"></script>
+<script src="flags.js?v=100"></script>
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const REGION_COLORS={"北海道":"#7ec8f7","東北":"#8fd694","関東":"#ffd166","中部":"#ffb26b","近畿":"#ff8fab","中国":"#c39bd3","四国":"#7fd8c9","九州・沖縄":"#f78fb3"};
+let save={collected:[],sound:true};
+try{const s=JSON.parse(localStorage.getItem("megure_save_v1"));if(s)save=Object.assign(save,s)}catch(e){}
+function persist(){try{localStorage.setItem("megure_save_v1",JSON.stringify(save))}catch(e){}}
+let cur=null,backTo="map",curTab="intro";
+const byCode={};PREFS.forEach(p=>byCode[p.code]=p);
+
+/* ruby: {漢字|よみ} */
+function ruby(t){
+  return String(t||"").replace(/\{([^|{}]+)\|([^{}]+)\}/g,(m,k,y)=>{
+    // split okurigana-like trailing kana in base
+    return `<ruby>${k}<rt>${y}</rt></ruby>`;
+  });
+}
+function plain(t){return String(t||"").replace(/\{([^|{}]+)\|[^{}]+\}/g,"$1")}
+
+/* audio */
+let AC=null,bgmTimer=null,bgmStep=0;
+const MELODY=[523,587,659,784,659,587,523,587,659,587,523,440,494,523,0,0];
+function audio(){if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}
+function tone(f,t0,dur,type,vol){
+  if(!save.sound||!f)return;const ac=audio(),o=ac.createOscillator(),g=ac.createGain();
+  o.type=type||"sine";o.frequency.value=f;
+  g.gain.setValueAtTime(vol||.12,ac.currentTime+t0);
+  g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t0+dur);
+  o.connect(g).connect(ac.destination);o.start(ac.currentTime+t0);o.stop(ac.currentTime+t0+dur+.05);
+}
+function seTap(){tone(880,0,.12,"triangle",.08)}
+function seOk(){[659,784,1047].forEach((f,i)=>tone(f,i*.09,.25,"triangle",.12))}
+function seNg(){tone(220,0,.25,"sawtooth",.05)}
+function seStamp(){tone(392,0,.15,"square",.08);tone(784,.08,.3,"triangle",.12)}
+function startBgm(){
+  if(bgmTimer||!save.sound)return;
+  bgmTimer=setInterval(()=>{tone(MELODY[bgmStep%MELODY.length],0,.34,"triangle",.035);bgmStep++},360);
+}
+function stopBgm(){if(bgmTimer){clearInterval(bgmTimer);bgmTimer=null}}
+function toggleSound(){
+  save.sound=!save.sound;persist();syncSoundBtns();
+  if(save.sound){audio();startBgm();seTap()}else stopBgm();
+}
+function syncSoundBtns(){document.querySelectorAll("#soundBtnT,#soundBtnD").forEach(b=>b.textContent=save.sound?"🔊":"🔇")}
+document.addEventListener("pointerdown",()=>{if(save.sound){audio();startBgm()}},{once:true});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)stopBgm();else if(save.sound&&AC)startBgm()});
+
+/* screens */
+function go(name){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on"));
+  $("#scr-"+name).classList.add("on");seTap();
+  if(name==="title")renderTitle();
+  if(name==="zukan")renderZukan();
+  if(name==="map")renderSelCard();
+}
+function renderTitle(){
+  $("#collectLine").textContent=`⭐ あつめた けん ${save.collected.length} / 47`;
+  syncSoundBtns();
+}
+
+/* map */
+const VB=MAP.viewBox; // [x,y,w,h]
+let view={x:VB[0],y:VB[1],w:VB[2],h:VB[3]};
+function buildMap(svg,interactive){
+  svg.setAttribute("viewBox",VB.join(" "));
+  let html="";
+  if(MAP.okinawaBox){const[bx,by,bw,bh]=MAP.okinawaBox;
+    html+=`<rect x="${bx-4}" y="${by-4}" width="${bw+8}" height="${bh+8}" rx="14" fill="#ffffff55" stroke="#fff" stroke-width="2" stroke-dasharray="7 6"/>`;}
+  for(const code in MAP.paths){
+    const p=byCode[code];if(!p)continue;
+    html+=`<path d="${MAP.paths[code]}" fill="${REGION_COLORS[p.region]}" data-code="${code}"><link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🗾</text></svg>">
+<title>${p.name}</title></path>`;
+  }
+  if(interactive){
+    for(const code in MAP.labels){
+      const p=byCode[code];if(!p)continue;
+      const[lx,ly]=MAP.labels[code];
+      html+=`<text x="${lx}" y="${ly}" data-label="${code}">${p.name.replace(/[都道府県]$/,"")}</text>`;
+    }
+  }
+  svg.innerHTML=html;
+  if(interactive){
+    svg.querySelectorAll("path").forEach(el=>{
+      el.addEventListener("click",e=>{if(moved)return;selectPref(el.dataset.code,true)});
+    });
+  }
+}
+function applyView(){$("#mapSvg").setAttribute("viewBox",`${view.x} ${view.y} ${view.w} ${view.h}`);
+  const fs=Math.max(7,view.w/46);
+  document.querySelectorAll("#mapSvg text").forEach(t=>t.style.fontSize=fs+"px");
+}
+function zoomMap(f){
+  const cx=view.x+view.w/2,cy=view.y+view.h/2;
+  let w=Math.min(VB[2],Math.max(VB[2]/6,view.w/f));
+  view.w=w;view.h=w*VB[3]/VB[2];view.x=cx-view.w/2;view.y=cy-view.h/2;clampView();applyView();
+}
+function clampView(){
+  view.x=Math.min(VB[0]+VB[2]-view.w*.2,Math.max(VB[0]-view.w*.8,view.x));
+  view.y=Math.min(VB[1]+VB[3]-view.h*.2,Math.max(VB[1]-view.h*.8,view.y));
+}
+function resetMap(){view={x:VB[0],y:VB[1],w:VB[2],h:VB[3]};applyView()}
+let drag=null,moved=false,pinch=null;
+function mapPointers(){
+  const svg=$("#mapSvg"),pts=new Map();
+  svg.addEventListener("pointerdown",e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);drag={x:e.clientX,y:e.clientY,vx:view.x,vy:view.y};moved=false;
+    if(pts.size===2){const a=[...pts.values()];pinch=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])}});
+  svg.addEventListener("pointermove",e=>{
+    if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);
+    const r=svg.getBoundingClientRect(),scale=view.w/r.width;
+    if(pts.size===2&&pinch){
+      const a=[...pts.values()],d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);
+      if(Math.abs(d-pinch)>24){zoomMap(d>pinch?1.25:1/1.25);pinch=d;moved=true}
+      return;
+    }
+    if(!drag)return;
+    const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+    if(Math.abs(dx)+Math.abs(dy)>7)moved=true;
+    if(moved){view.x=drag.vx-dx*scale;view.y=drag.vy-dy*scale;clampView();applyView()}
+  });
+  const end=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(pts.size===0)drag=null;setTimeout(()=>moved=false,60)};
+  svg.addEventListener("pointerup",end);svg.addEventListener("pointercancel",end);
+  svg.addEventListener("wheel",e=>{e.preventDefault();zoomMap(e.deltaY<0?1.18:1/1.18)},{passive:false});
+}
+function selectPref(code,fromMap){
+  cur=byCode[code];
+  document.querySelectorAll("#mapSvg path").forEach(el=>el.classList.toggle("sel",el.dataset.code===code));
+  renderSelCard();if(fromMap)seTap();
+}
+function renderSelCard(){
+  const c=$("#selCard");
+  if(!cur){c.innerHTML=`<div style="font-weight:800;color:#678">ちずの けんを タップするか、🎲で きめよう！</div>`;return}
+  const got=save.collected.includes(cur.code);
+  c.innerHTML=`<img id="selFlag" src="${FLAGS[cur.code]||""}" alt="">
+    <div style="flex:1;min-width:0"><div id="selName">${ruby("{"+cur.name+"|"+cur.yomi+"}")} ${got?"⭐":""}</div>
+    <div id="selSub">${cur.region} · ${ruby("{"+cur.capital+"|"+cur.capitalYomi+"}")}</div></div>
+    <button class="goBtn" onclick="openDetail(cur.code,'map')">いく！</button>`;
+}
+function randomPref(){
+  const p=PREFS[Math.floor(Math.random()*PREFS.length)];
+  selectPref(p.code,false);seOk();
+  const[lx,ly]=MAP.labels[p.code]||[VB[0]+VB[2]/2,VB[1]+VB[3]/2];
+  view.w=VB[2]/2.6;view.h=view.w*VB[3]/VB[2];view.x=lx-view.w/2;view.y=ly-view.h/2;clampView();applyView();
+}
+
+/* detail */
+const photoCache={};
+function loadPhotos(kind){
+  if(photoCache[kind])return Promise.resolve(photoCache[kind]);
+  return new Promise(res=>{
+    const s=document.createElement("script");
+    s.src=`photos-${kind}.js?v=100`;
+    s.onload=()=>{photoCache[kind]=window["PHOTOS_"+kind.toUpperCase()]||{};res(photoCache[kind])};
+    s.onerror=()=>{photoCache[kind]={};res({})};
+    document.head.appendChild(s);
+  });
+}
+function openDetail(code,from){
+  cur=byCode[code];backTo=from||"map";
+  $("#dFlag").src=FLAGS[code]||"";
+  $("#dName").innerHTML=ruby("{"+cur.name+"|"+cur.yomi+"}");
+  $("#dSub").innerHTML=`${cur.region}ちほう · ${ruby("{県庁所在地|けんちょうしょざいち}")} ${ruby("{"+cur.capital+"|"+cur.capitalYomi+"}")}`;
+  $("#dRegion").textContent=cur.region+"ちほう";
+  syncStamp();syncSoundBtns();
+  go("detail");showTab("intro");
+}
+function syncStamp(){
+  const got=save.collected.includes(cur.code),b=$("#stampBtn");
+  b.classList.toggle("got",got);
+  b.innerHTML=got?"⭐<br>あつめた！":"スタンプ<br>おす";
+}
+function stamp(){
+  if(!save.collected.includes(cur.code)){
+    save.collected.push(cur.code);persist();seStamp();confetti();
+    $("#stampBtn").classList.remove("pop");void $("#stampBtn").offsetWidth;$("#stampBtn").classList.add("pop");
+  }else seTap();
+  syncStamp();
+}
+function photoHtml(entry){
+  if(!entry)return "";
+  const[url,cap,credit]=entry;
+  return `<div class="photoWrap"><img src="${url}" alt="${plain(cap)}" loading="lazy" onclick="zoomPhoto(this)"></div>
+    <div class="photoCap">${ruby(cap)}</div><div class="photoCredit">📷 ${credit}</div>`;
+}
+function zoomPhoto(img){
+  $("#zoomImg").src=img.src;
+  $("#zoomCap").textContent=img.alt;
+  $("#zoom").classList.add("on");seTap();
+}
+async function showTab(tab){
+  curTab=tab;
+  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.dataset.tab===tab));
+  const p=cur,panel=$("#panel");panel.scrollTop=0;
+  if(tab==="intro"){
+    panel.innerHTML=`
+      <div class="sec">💖 この けんの みりょく</div><div class="body">${ruby(p.charm)}</div>
+      <div class="sec">📍 ゆうめいな ばしょ</div>
+      ${p.spots.map(s=>`<div class="spotCard"><b>${ruby("{"+s.name+"|"+s.yomi+"}")}</b><div class="body">${ruby(s.desc)}</div></div>`).join("")}
+      <div class="sec">🍙 めいぶつ・とくさん</div>
+      <div class="chips">${p.foods.map(f=>`<span class="chip">${ruby(f)}</span>`).join("")}</div>
+      <div class="sec">🚩 けんき・けんしょう</div>
+      <div class="flagNote body">${ruby(p.flagNote)}</div>`;
+  }else if(tab==="life"){
+    panel.innerHTML=`<div class="sec">🏠 ${ruby("{"+p.name+"|"+p.yomi+"}")}の くらし</div><div id="ph"></div><div class="body" style="margin-top:10px">${ruby(p.life)}</div>`;
+    const photos=await loadPhotos("life");
+    if(cur===p&&curTab==="life")$("#ph").innerHTML=photoHtml(photos[p.code]);
+  }else if(tab==="hist"){
+    panel.innerHTML=`<div class="sec">📜 ${ruby("{"+p.name+"|"+p.yomi+"}")}の れきし</div><div class="body">${ruby(p.history)}</div>
+      <div class="sec">🚩 けんきの はなし</div><div class="flagNote body">${ruby(p.flagNote)}</div>`;
+  }else if(tab==="trip"){
+    panel.innerHTML=`<div class="sec">✈️ あいちから いくには</div><div class="body">${ruby(p.access)}</div>
+      <div class="sec">📍 たびの しゃしん</div><div id="ph"></div>
+      <div class="sec">🗓️ おすすめ たびプラン</div><div class="planBox body">${ruby(p.plan)}</div>`;
+    const photos=await loadPhotos("trip");
+    if(cur===p&&curTab==="trip")$("#ph").innerHTML=photoHtml(photos[p.code]);
+  }
+}
+
+/* quiz */
+let quiz={type:"flag",qs:[],i:0,score:0,lock:false};
+const QTITLE={flag:"🚩 けんきクイズ",map:"🗾 ちずクイズ",food:"🍙 めいぶつクイズ"};
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function startQuiz(type){
+  quiz={type,qs:shuffle(PREFS).slice(0,5),i:0,score:0,lock:false};
+  $("#qTitle").textContent=QTITLE[type];
+  go("quiz");renderQ();
+}
+function renderQ(){
+  const body=$("#quizBody2");
+  if(quiz.i>=quiz.qs.length){
+    const stars=quiz.score>=5?"⭐⭐⭐":quiz.score>=3?"⭐⭐":"⭐";
+    body.innerHTML=`<div class="qText">おしまい！</div><div class="stars">${stars}</div>
+      <div class="qText">${quiz.qs.length}もん中 ${quiz.score}もん せいかい！</div>
+      <button class="bigBtn btnQuiz" onclick="startQuiz('${quiz.type}')">もういちど</button>
+      <button class="bigBtn btnMap" onclick="go('quizmenu')">ほかの クイズ</button>
+      <button class="bigBtn btnZukan" onclick="go('title')">タイトルへ</button>`;
+    if(quiz.score>=3)confetti();
+    return;
+  }
+  const ans=quiz.qs[quiz.i];
+  const choices=shuffle([ans,...shuffle(PREFS.filter(p=>p.code!==ans.code)).slice(0,3)]);
+  let head="";
+  if(quiz.type==="flag")head=`<div class="qText">この はたは どの けん？</div><img class="qFlag" src="${FLAGS[ans.code]||""}">`;
+  else if(quiz.type==="food"){
+    const food=ans.foods[Math.floor(Math.random()*ans.foods.length)];
+    head=`<div class="qText">「${ruby(food)}」が めいぶつの けんは？</div><div style="font-size:64px">🍙</div>`;
+  }else{
+    let paths="";
+    for(const code in MAP.paths){
+      const p=byCode[code];if(!p)continue;
+      paths+=`<path d="${MAP.paths[code]}" fill="${code===ans.code?"#ff5d3d":REGION_COLORS[p.region]}" class="${code===ans.code?"hl":""}"/>`;
+    }
+    head=`<div class="qText">あかく なっている けんは？</div><svg class="qMap" viewBox="${VB.join(" ")}">${paths}</svg>`;
+  }
+  body.innerHTML=`<div class="qProg">${quiz.i+1} / ${quiz.qs.length}もん</div>${head}
+    <div id="qFeed"></div>
+    ${choices.map(c=>`<button class="choice" data-code="${c.code}" onclick="answerQ(this,'${c.code}')">${ruby("{"+c.name+"|"+c.yomi+"}")}</button>`).join("")}`;
+  quiz.lock=false;
+}
+function answerQ(btn,code){
+  if(quiz.lock)return;quiz.lock=true;
+  const ans=quiz.qs[quiz.i],feed=$("#qFeed");
+  if(code===ans.code){
+    btn.classList.add("ok");quiz.score++;seOk();confetti(24);
+    if(!save.collected.includes(ans.code)){save.collected.push(ans.code);persist()}
+    feed.innerHTML=`⭕ せいかい！ ${ruby("{"+ans.name+"|"+ans.yomi+"}")} ⭐`;
+  }else{
+    btn.classList.add("ng");seNg();
+    document.querySelectorAll(".choice").forEach(b=>{if(b.dataset.code===ans.code)b.classList.add("ok")});
+    feed.innerHTML=`❌ ざんねん… こたえは ${ruby("{"+ans.name+"|"+ans.yomi+"}")}`;
+  }
+  setTimeout(()=>{quiz.i++;renderQ()},1700);
+}
+
+/* zukan */
+function renderZukan(){
+  $("#zCount").textContent=`⭐ ${save.collected.length}/47`;
+  $("#zukanGrid").innerHTML=PREFS.map(p=>{
+    const got=save.collected.includes(p.code);
+    return `<div class="zCard ${got?"got":"notgot"}" onclick="openDetail('${p.code}','zukan')">
+      <img src="${FLAGS[p.code]||""}" alt="" loading="lazy">
+      <div class="zn">${ruby("{"+p.name+"|"+p.yomi+"}")} ${got?"⭐":""}</div>
+      <div class="zr">${p.region}</div></div>`;
+  }).join("");
+}
+
+/* confetti */
+function confetti(n){
+  const box=$("#confetti"),colors=["#ff5d7e","#ffd166","#22b573","#0a9ebd","#b45fd0","#ff8a3d"];
+  for(let i=0;i<(n||60);i++){
+    const d=document.createElement("div");d.className="conf";
+    d.style.left=Math.random()*100+"%";d.style.background=colors[i%colors.length];
+    d.style.animationDuration=(1.1+Math.random()*1.2)+"s";d.style.animationDelay=(Math.random()*.3)+"s";
+    box.appendChild(d);setTimeout(()=>d.remove(),2800);
+  }
+}
+
+/* init */
+buildMap($("#titleMap"),false);
+buildMap($("#mapSvg"),true);
+mapPointers();applyView();renderTitle();renderSelCard();
+</script>
+</body>
+</html>
