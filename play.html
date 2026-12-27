@@ -44,7 +44,7 @@
       }, true);
     });
     // ゲームは 保護者の許可がある時間だけ
-    const isGame = /^(games\/(?!hatameke-kokki)|simulator\/)/.test(path);
+    const isGame = /^(games\/(?!hatameke-kokki|megure-nippon)|simulator\/)/.test(path);
     if (!ok || (isGame && !Lock.open())) location.replace("index.html");
     else {
       frame.src = "./" + path;

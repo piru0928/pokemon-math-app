@@ -18,6 +18,6 @@
 | つめろ！わくわく将棋 | β1.0 | games/tsumero-shogi/ |
 | ぶんしょうだい（1年生） | β1.0 | bunshodai.html, bunshodai-g1.js |
 | たたけ！ドラム | β1.5 | drum-test.html |
-| サイト全体 | Ver 3.9.1 | index.html |
+| サイト全体 | Ver 3.9.2 | index.html |
 
 表示ルール：トップの各カードに小さくバージョン、タイトル画面に「バージョン · 日付 更新」と数行の更新内容を小さく出す（そよぽぽの release-notes 方式）。
