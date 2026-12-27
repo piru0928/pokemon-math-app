@@ -182,3 +182,18 @@ a.menu-item.game-wordmark.shogi-wordmark .shogi-name{font-size:36px}
 a.menu-item.game-wordmark.shogi-wordmark .shogi-main{font-size:37px;color:#fff}
 a.menu-item.game-wordmark.shogi-wordmark .shogi-lead{font-size:22px;color:#ffe066}
 a.menu-item.game-wordmark.shogi-wordmark .shogi-piece{font-size:26px;color:#c0272d}
+
+a.megure-wordmark{--rim:#7fd8b8;--ink:#0a5c46;--scene:radial-gradient(circle at 90% 14%,#fff8cf 0 8px,transparent 9px),linear-gradient(145deg,#d9f7e3,#8fe3c0 55%,#5fd0c9)}
+.megure-logo{position:relative;display:inline-flex;align-items:center;gap:.14em;font:900 clamp(24px,7.2vw,38px)/1.16 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",system-ui,sans-serif;letter-spacing:-.03em;white-space:nowrap;transform:rotate(-2deg)}
+.megure-logo .megure-map{flex:none;font-size:.95em;line-height:1;filter:drop-shadow(0 .05em .05em #0a5c4655)}
+.megure-logo .megure-name{display:inline-grid;justify-items:start;line-height:1.05}
+.megure-logo .megure-lead{color:#ffe066;font-size:.62em;font-weight:900;text-shadow:.04em 0 #b96f12,-.04em 0 #b96f12,0 .04em #b96f12,0 -.04em #b96f12,0 .07em #d96a1e}
+.megure-logo .megure-main{color:#ffffff;font-size:.92em;font-weight:900;text-shadow:.04em 0 #0a5c46,-.04em 0 #0a5c46,0 .04em #0a5c46,0 -.04em #0a5c46,.03em .03em #0a5c46,-.03em .03em #0a5c46,0 .09em #07402f,0 .14em .16em #07402f55}
+a.game-wordmark .megure-logo{font-size:clamp(28px,8.2vw,40px);font-weight:900}
+a.game-wordmark .megure-logo span{font-weight:900;white-space:nowrap}
+a.game-wordmark .megure-logo .megure-lead{font-size:.62em;color:#ffe066}
+a.game-wordmark .megure-logo .megure-main{font-size:.92em;color:#fff}
+a.menu-item.game-wordmark.megure-wordmark .megure-logo{font-size:32px}
+a.menu-item.game-wordmark.megure-wordmark .megure-logo .megure-name{font-size:32px}
+a.menu-item.game-wordmark.megure-wordmark .megure-logo .megure-main{font-size:30px;color:#fff}
+a.menu-item.game-wordmark.megure-wordmark .megure-logo .megure-lead{font-size:20px;color:#ffe066}
