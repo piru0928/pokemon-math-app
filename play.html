@@ -19,11 +19,11 @@
   </style>
 </head>
 <body>
-  <header><a href="index.html?v=394">← もどる</a></header>
+  <header><a href="index.html?v=395">← もどる</a></header>
   <iframe id="frame" title="ゲーム" allow="fullscreen; autoplay; camera; microphone; gyroscope; accelerometer; clipboard-write; web-share"></iframe>
   <div id="warn" hidden>もうすぐ おしまい</div>
-  <div id="end" hidden>⏰ おしまいの 時間です<br>また あそぼうね<a href="index.html?v=394">トップへ もどる</a></div>
-  <script src="lock.js?v=394"></script>
+  <div id="end" hidden>⏰ おしまいの 時間です<br>また あそぼうね<a href="index.html?v=395">トップへ もどる</a></div>
+  <script src="lock.js?v=395"></script>
   <script>
     const path = new URLSearchParams(location.search).get("p") || "";
     const ok = /^(games|simulator|hiragana-check|katakana-check|kanji-check)\/[\w\-.\/]*(\?[\w=&.\-]*)?$|^[\w\-]+\.html$/.test(path) && !path.includes("..");
@@ -35,18 +35,18 @@
       try { doc = frame.contentDocument; } catch { return; }
       if (!doc) return;
       // ゲーム内の「トップへ」でも このトップに戻る
-      if (isTop(new URL(frame.contentWindow.location.href))) return location.replace("index.html?v=394");
+      if (isTop(new URL(frame.contentWindow.location.href))) return location.replace("index.html?v=395");
       document.title = doc.title;
       // こっきは ゲーム内に「トップ」があるので、上のバーを出さない
       document.querySelector("header").hidden = !!doc.getElementById("nav-back") || frame.contentWindow.location.pathname.includes("/games/hatameke-kokki/");
       doc.addEventListener("click", e => {
         const a = e.target.closest && e.target.closest("a[href]");
-        if (a && isTop(new URL(a.href))) { e.preventDefault(); location.href = "index.html?v=394"; }
+        if (a && isTop(new URL(a.href))) { e.preventDefault(); location.href = "index.html?v=395"; }
       }, true);
     });
     // ゲームは 保護者の許可がある時間だけ
     const isGame = /^(games\/(?!hatameke-kokki|megure-nippon)|simulator\/)/.test(path);
-    if (!ok || (isGame && !Lock.open())) location.replace("index.html?v=394");
+    if (!ok || (isGame && !Lock.open())) location.replace("index.html?v=395");
     else {
       frame.src = "./" + path;
       if (isGame) {

@@ -25,9 +25,9 @@ ruby rt{font-size:.52em;color:#567}
 .logoMain{font-size:clamp(32px,5.4svh,44px);font-weight:900;color:#0a6ebd;text-shadow:0 2px 0 #fff,0 5px 0 #9fd3f2;line-height:1.12;margin:0}
 .logoSub{font-size:clamp(12.5px,2svh,15px);font-weight:700;color:#467;margin-top:2px}
 .titleMap{height:clamp(64px,16svh,170px);width:auto;max-width:88vw;flex:0 1 auto;min-height:48px}
-#scr-title .bigBtn{margin:3px auto;padding:clamp(9px,1.7svh,15px);font-size:clamp(18px,2.6svh,21px);border-radius:18px}
+#scr-title .bigBtn{width:min(86vw,360px);margin:3px auto;padding:clamp(9px,1.7svh,15px);font-size:clamp(18px,2.6svh,21px);border-radius:18px}
 #soundBtnT{position:absolute;top:6px;right:10px}
-.bigBtn{display:block;width:min(86vw,360px);margin:8px auto;border:none;border-radius:20px;padding:16px;font-size:21px;font-weight:900;color:#fff;cursor:pointer;font-family:inherit;box-shadow:0 4px 0 rgba(0,0,0,.18);text-shadow:0 1px 2px rgba(0,0,0,.25)}
+.bigBtn{display:block;width:100%;max-width:360px;margin:8px auto;border:none;border-radius:20px;padding:16px;font-size:21px;font-weight:900;color:#fff;cursor:pointer;font-family:inherit;box-shadow:0 4px 0 rgba(0,0,0,.18);text-shadow:0 1px 2px rgba(0,0,0,.25)}
 .bigBtn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
 .btnMap{background:linear-gradient(135deg,#22b573,#0a9ebd)}
 .btnQuiz{background:linear-gradient(135deg,#ff8a3d,#ff5d7e)}
@@ -51,20 +51,20 @@ ruby rt{font-size:.52em;color:#567}
 .goBtn{border:none;background:linear-gradient(135deg,#ff8a3d,#ff5d3d);color:#fff;font-size:18px;font-weight:900;border-radius:999px;padding:12px 20px;cursor:pointer;font-family:inherit;box-shadow:0 3px 0 #c94;text-shadow:0 1px 2px rgba(0,0,0,.25)}
 /* detail */
 #detailHead{flex:0 0 auto;display:flex;gap:12px;align-items:center;padding:4px 14px 8px}
-#dFlag{width:104px;height:70px;object-fit:contain;border:2px solid #dde;border-radius:8px;background:#fff;box-shadow:0 2px 6px #0002}
-#dName{font-size:30px;font-weight:900;line-height:1.1}
+#dFlag{width:92px;height:60px;object-fit:contain;border:2px solid #dde;border-radius:8px;background:#fff;box-shadow:0 2px 6px #0002}
+#dName{font-size:27px;font-weight:900;line-height:1.1}
 #dSub{font-size:14px;font-weight:700;color:#567}
-#stampBtn{margin-left:auto;border:3px dashed #f0a;border-radius:50%;width:74px;height:74px;background:#fff;font-weight:900;color:#d06;font-size:13px;cursor:pointer;font-family:inherit;flex:0 0 auto;transform:rotate(-8deg)}
+#stampBtn{margin-left:auto;border:3px dashed #f0a;border-radius:50%;width:66px;height:66px;background:#fff;font-weight:900;color:#d06;font-size:13px;cursor:pointer;font-family:inherit;flex:0 0 auto;transform:rotate(-8deg)}
 #stampBtn.got{background:#ffe3f0;border-style:solid}
 .tabs{flex:0 0 auto;display:flex;gap:6px;padding:0 10px}
-.tab{flex:1;border:none;border-radius:14px 14px 0 0;padding:11px 1px;font-size:15px;white-space:nowrap;font-weight:900;background:#d9ecf7;color:#467;cursor:pointer;font-family:inherit}
+.tab{flex:1;border:none;border-radius:14px 14px 0 0;padding:7px 1px 9px;font-size:15px;line-height:1.5;white-space:nowrap;font-weight:900;background:#d9ecf7;color:#467;cursor:pointer;font-family:inherit}
 .tab.on{background:#fff;color:#d35400;box-shadow:0 -2px 6px #0001}
-#panel{flex:1;min-height:0;overflow-y:auto;background:#fff;margin:0 10px 10px;border-radius:0 0 18px 18px;padding:14px;box-shadow:0 3px 0 #cde;-webkit-overflow-scrolling:touch}
+#panel{flex:1;min-height:0;overflow-y:auto;background:#fff;margin:0 10px 10px;border-radius:0 0 18px 18px;padding:16px 14px 14px;box-shadow:0 3px 0 #cde;-webkit-overflow-scrolling:touch}
 .photoWrap{flex:0 0 auto;width:100%;aspect-ratio:4/3;max-height:300px;border-radius:14px;overflow:hidden;background:#e8f2f8;display:flex;align-items:center;justify-content:center;position:relative}
 .photoWrap img{width:100%;height:100%;object-fit:cover;display:block;cursor:zoom-in}
 .photoCap{font-size:13px;font-weight:700;color:#456;margin-top:6px}
 .photoCredit{font-size:10px;color:#99a;margin-top:2px}
-.sec{margin:16px 0 6px;font-size:18px;font-weight:900;color:#0a6ebd}
+.sec{margin:16px 0 6px;font-size:18px;font-weight:900;color:#0a6ebd;line-height:1.7}
 .sec:first-child{margin-top:2px}
 .body{font-size:16.5px;line-height:1.85}
 .spotCard{background:#fff7e8;border:2px solid #ffe1b3;border-radius:14px;padding:10px 12px;margin:8px 0}
@@ -81,14 +81,14 @@ ruby rt{font-size:.52em;color:#567}
 #panel .qFlag{height:min(17svh,150px)}
 #panel .choice{padding:clamp(7px,1.3svh,12px);margin:5px auto}
 #panel .qText{font-size:clamp(16px,2.3svh,20px)}
-.masterBtn{display:block;width:min(86vw,340px);margin:10px auto 2px;border:none;border-radius:18px;padding:14px;font-size:19px;font-weight:900;color:#fff;cursor:pointer;font-family:inherit;background:linear-gradient(135deg,#ff8a3d,#ff5d7e);box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.masterBtn{display:block;width:100%;max-width:340px;margin:10px auto 2px;border:none;border-radius:18px;padding:14px;font-size:19px;font-weight:900;color:#fff;cursor:pointer;font-family:inherit;background:linear-gradient(135deg,#ff8a3d,#ff5d7e);box-shadow:0 4px 0 rgba(0,0,0,.18)}
 .qProg{font-weight:900;color:#678;margin:4px}
 .qText{font-size:clamp(17px,2.6svh,21px);font-weight:900;line-height:1.45;margin:4px 0}
 .qFlag{width:min(62vw,260px);height:min(24svh,180px);object-fit:contain;border:3px solid #dde;border-radius:12px;background:#fff}
 .qMap{width:min(80vw,330px);height:min(42svh,330px);flex:0 1 auto}
 .qMap path{stroke:#fff;stroke-width:1.1}
 .qMap path.hl{stroke:#ff5d3d;stroke-width:3}
-.choice{display:block;width:min(88vw,380px);margin:6px auto;border:3px solid #bcd9f5;background:#fff;border-radius:16px;padding:clamp(8px,1.6svh,14px);font-size:clamp(16px,2.4svh,19px);flex:0 0 auto;font-weight:900;color:#234;cursor:pointer;font-family:inherit}
+.choice{display:block;width:100%;max-width:380px;margin:6px auto;border:3px solid #bcd9f5;background:#fff;border-radius:16px;padding:clamp(8px,1.6svh,14px);font-size:clamp(16px,2.4svh,19px);flex:0 0 auto;font-weight:900;color:#234;cursor:pointer;font-family:inherit}
 .choice.ok{background:#e2f7e6;border-color:#3c5}
 .choice.ng{background:#ffe3e3;border-color:#e66}
 #qFeed{font-size:18px;font-weight:900;min-height:28px;margin:4px}
@@ -98,8 +98,8 @@ ruby rt{font-size:.52em;color:#567}
 #zukanGrid{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:6px 12px 16px;align-content:start}
 .zCard{background:#fff;border-radius:14px;padding:8px 4px;text-align:center;box-shadow:0 2px 0 #cde;cursor:pointer;border:3px solid transparent}
 .zCard img{width:84%;height:52px;object-fit:contain}
-.zCard .zn{font-weight:900;font-size:15px}
-.zCard .zr{font-size:11px;color:#89a;font-weight:700}
+.zCard .zn{font-weight:900;font-size:15px;line-height:1.75}
+.zCard .zr{font-size:11px;color:#89a;font-weight:700;line-height:1.7}
 .zCard.notgot{opacity:.55}
 .zCard.notgot img{filter:grayscale(1)}
 .zCard.got{border-color:#ffb84d}
@@ -113,6 +113,48 @@ ruby rt{font-size:.52em;color:#567}
 @keyframes fall{to{transform:translateY(110svh) rotate(720deg)}}
 .pop{animation:pop .35s ease}
 @keyframes pop{0%{transform:scale(.7)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+
+/* v1.3 */
+#gearBtn{position:absolute;top:6px;left:10px}
+#diceBtn{position:absolute;right:10px;bottom:10px;width:60px;height:60px;border:none;border-radius:50%;background:linear-gradient(135deg,#ff8a3d,#ff5d7e);font-size:30px;box-shadow:0 4px 0 rgba(0,0,0,.2);cursor:pointer;z-index:5}
+#diceBtn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.2)}
+.mapTools{bottom:82px}
+#panel.lifeMode{overflow:hidden;display:flex;flex-direction:column}
+#panel.lifeMode .photoWrap{height:clamp(82px,22svh,220px);aspect-ratio:auto;max-height:none}
+#panel.lifeMode .body{font-size:clamp(13.5px,2.1svh,16px);line-height:1.75}
+#panel.lifeMode .sec{margin:2px 0 4px;font-size:17px}
+#panel.lifeMode .photoCap{font-size:12px;margin-top:4px}
+#panel.lifeMode .photoCredit{font-size:9.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qFoodPhoto{width:min(72vw,300px);height:min(26svh,210px);object-fit:cover;border:3px solid #dde;border-radius:14px;background:#e8f2f8}
+.qFoodCredit{font-size:10px;color:#99a;margin-top:2px}
+.streakLine{font-weight:900;color:#d35400;font-size:15px;margin:2px}
+.rankBox{background:#fff;border:3px solid #ffd166;border-radius:16px;padding:12px;margin:12px auto;max-width:380px;text-align:left}
+.rankBox h3{margin:0 0 8px;font-size:17px;color:#a60;text-align:center}
+.rankRow{display:flex;gap:8px;font-weight:800;font-size:15px;padding:3px 6px;border-bottom:1px dashed #eee}
+.rankRow .rk{width:34px;color:#d35400}
+.rankRow .rn{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.setRow{margin:14px auto;max-width:380px;text-align:left}
+.setRow label{font-weight:900;display:block;margin-bottom:6px;color:#145}
+.setRow select,.setRow input{width:100%;font-size:17px;padding:12px;border:3px solid #bcd9f5;border-radius:14px;font-family:inherit;background:#fff;color:#234;user-select:text;-webkit-user-select:text}
+#travelAnim{position:absolute;inset:0;z-index:6;display:none;cursor:pointer}
+#travelAnim.on{display:block}
+#travelVehicle{position:absolute;font-size:44px;transform:translate(-50%,-60%);filter:drop-shadow(0 3px 3px #0004);pointer-events:none}
+#travelLabel{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:#ffffffdd;border-radius:999px;padding:6px 16px;font-weight:900;color:#145;font-size:15px;white-space:nowrap;pointer-events:none}
+.nickRow{display:flex;gap:8px;max-width:340px;margin:8px auto}
+.nickRow input{flex:1;min-width:0;font-size:16px;padding:11px;border:3px solid #bcd9f5;border-radius:14px;font-family:inherit;user-select:text;-webkit-user-select:text}
+.nickRow button{border:none;border-radius:14px;padding:0 16px;font-weight:900;color:#fff;background:linear-gradient(135deg,#ff8a3d,#ff5d7e);cursor:pointer;font-family:inherit;font-size:15px}
+
+.bigBtn,.masterBtn,.goBtn{line-height:1.65}
+.bigBtn rt,.masterBtn rt,.goBtn rt{color:#fff3e0}
+.quizMenuBtn small{line-height:1.9}
+.backBtn{white-space:nowrap}
+.topTitle{white-space:nowrap}
+#streakMenu{font-size:12.5px;text-align:right;line-height:1.7}
+.collectLine{line-height:1.8}
+.setRow label{line-height:1.8}
+#stampBtn{font-size:12px;line-height:1.55}
+#travelLabel{top:54px}
+.qText{line-height:1.75}
 </style>
 </head>
 <body>
@@ -122,23 +164,26 @@ ruby rt{font-size:.52em;color:#567}
 <section id="scr-title" class="screen on">
   <div class="logoLead">めぐれ！</div>
   <div class="logoMain">にほんの<br>都道府県</div>
-  <div class="logoSub">ちずを タップして 47の けんを めぐろう！</div>
+  <div class="logoSub"><ruby>地図<rt>ちず</rt></ruby>をタップして47の<ruby>県<rt>けん</rt></ruby>を<ruby>巡<rt>めぐ</rt></ruby>ろう！</div>
   <svg class="titleMap" id="titleMap" aria-hidden="true"></svg>
-  <button class="bigBtn btnMap" onclick="go('map')">🗾 ちずで あそぶ</button>
-  <button class="bigBtn btnQuiz" onclick="go('quizmenu')">❓ クイズに ちょうせん</button>
-  <button class="bigBtn btnZukan" onclick="go('zukan')">📖 けんずかん</button>
+  <button class="bigBtn btnMap" onclick="go('map')">🗾 <ruby>地図<rt>ちず</rt></ruby>で<ruby>遊<rt>あそ</rt></ruby>ぶ</button>
+  <button class="bigBtn btnQuiz" onclick="go('quizmenu')">❓ クイズに<ruby>挑戦<rt>ちょうせん</rt></ruby></button>
+  <button class="bigBtn btnZukan" onclick="go('zukan')">📖 <ruby>県図鑑<rt>けんずかん</rt></ruby></button>
   <div class="collectLine" id="collectLine"></div>
-  <div class="verNotes"><b>β1.2 · 2026-12-28</b><br>タイトル画面が スクロールなしで 1がめんに おさまるように なおしたよ！<br><span style="font-size:10px">地図データ: 地球地図日本（国土地理院）／県旗・写真: Wikimedia Commons（香川県旗 CC BY-SA 3.0）</span></div>
+  <div class="verNotes"><b>β1.3 · 2026-12-28</b><br><ruby>出発地<rt>しゅっぱつち</rt></ruby>の<ruby>設定<rt>せってい</rt></ruby>・<ruby>移動<rt>いどう</rt></ruby>アニメーション・<ruby>連続正解<rt>れんぞくせいかい</rt></ruby>ランキング・<ruby>名物<rt>めいぶつ</rt></ruby>クイズの<ruby>写真<rt>しゃしん</rt></ruby>を<ruby>追加<rt>ついか</rt></ruby>！<br><span style="font-size:10px">地図データ: 地球地図日本（国土地理院）／県旗・写真: Wikimedia Commons（香川県旗 CC BY-SA 3.0）</span></div>
   <button class="iconBtn" id="soundBtnT" onclick="toggleSound()">🔊</button>
+  <button class="iconBtn" id="gearBtn" onclick="go('settings')" title="せってい">⚙️</button>
 </section>
 
 <!-- map -->
 <section id="scr-map" class="screen">
-  <div class="topbar"><button class="backBtn" onclick="go('title')">← もどる</button><div class="topTitle">🗾 にほんの ちず</div><div class="spacer"></div><button class="iconBtn" onclick="randomPref()" title="どこいく？">🎲</button></div>
+  <div class="topbar"><button class="backBtn" onclick="go('title')">← もどる</button><div class="topTitle">🗾 <ruby>日本<rt>にほん</rt></ruby>の<ruby>地図<rt>ちず</rt></ruby></div></div>
   <div id="mapWrap">
     <svg id="mapSvg"></svg>
-    <div id="mapHint">けんを タップしてね</div>
+    <div id="mapHint"><ruby>県<rt>けん</rt></ruby>をタップしてね</div>
     <div class="mapTools"><button onclick="zoomMap(1.35)">＋</button><button onclick="zoomMap(1/1.35)">－</button><button onclick="resetMap()">⌂</button></div>
+    <button id="diceBtn" onclick="randomPref()" title="どこいく？">🎲</button>
+    <div id="travelAnim" onclick="skipTravel()"><svg id="travelSvg" style="position:absolute;inset:0;width:100%;height:100%"></svg><div id="travelLabel"></div><div id="travelVehicle"></div></div>
   </div>
   <div id="selCard"></div>
 </section>
@@ -152,10 +197,10 @@ ruby rt{font-size:.52em;color:#567}
     <button id="stampBtn" onclick="stamp()"></button>
   </div>
   <div class="tabs">
-    <button class="tab" data-tab="intro" onclick="showTab('intro')">しょうかい</button>
-    <button class="tab" data-tab="life" onclick="showTab('life')">くらし</button>
-    <button class="tab" data-tab="hist" onclick="showTab('hist')">れきし</button>
-    <button class="tab" data-tab="trip" onclick="showTab('trip')">たび</button>
+    <button class="tab" data-tab="intro" onclick="showTab('intro')"><ruby>紹介<rt>しょうかい</rt></ruby></button>
+    <button class="tab" data-tab="life" onclick="showTab('life')"><ruby>暮<rt>く</rt></ruby>らし</button>
+    <button class="tab" data-tab="hist" onclick="showTab('hist')"><ruby>歴史<rt>れきし</rt></ruby></button>
+    <button class="tab" data-tab="trip" onclick="showTab('trip')"><ruby>旅<rt>たび</rt></ruby></button>
     <button class="tab" data-tab="master" onclick="showTab('master')">クイズ</button>
   </div>
   <div id="panel"></div>
@@ -163,12 +208,13 @@ ruby rt{font-size:.52em;color:#567}
 
 <!-- quiz menu -->
 <section id="scr-quizmenu" class="screen">
-  <div class="topbar"><button class="backBtn" onclick="go('title')">← もどる</button><div class="topTitle">❓ クイズ</div></div>
+  <div class="topbar"><button class="backBtn" onclick="go('title')">← もどる</button><div class="topTitle">❓ クイズ</div><div class="spacer"></div><div class="streakLine" id="streakMenu"></div></div>
   <div id="quizBody">
-    <div class="qText">どの クイズで あそぶ？</div>
-    <button class="bigBtn btnQuiz quizMenuBtn" onclick="startQuiz('flag')">🚩 けんきクイズ<br><small style="font-size:13px">この はたは どの けん？</small></button>
-    <button class="bigBtn btnMap quizMenuBtn" onclick="startQuiz('map')">🗾 ちずクイズ<br><small style="font-size:13px">あかい けんは どこ？</small></button>
-    <button class="bigBtn btnZukan quizMenuBtn" onclick="startQuiz('food')">🍙 めいぶつクイズ<br><small style="font-size:13px">この めいぶつは どの けん？</small></button>
+    <div class="qText">どのクイズで<ruby>遊<rt>あそ</rt></ruby>ぶ？</div>
+    <button class="bigBtn btnQuiz quizMenuBtn" onclick="startQuiz('flag')">🚩 <ruby>県旗<rt>けんき</rt></ruby>クイズ<br><small style="font-size:13px">この<ruby>旗<rt>はた</rt></ruby>はどの<ruby>県<rt>けん</rt></ruby>？</small></button>
+    <button class="bigBtn btnMap quizMenuBtn" onclick="startQuiz('map')">🗾 <ruby>地図<rt>ちず</rt></ruby>クイズ<br><small style="font-size:13px"><ruby>赤<rt>あか</rt></ruby>い<ruby>県<rt>けん</rt></ruby>はどこ？</small></button>
+    <button class="bigBtn btnZukan quizMenuBtn" onclick="startQuiz('food')">🍙 <ruby>名物<rt>めいぶつ</rt></ruby>クイズ<br><small style="font-size:13px">この<ruby>写真<rt>しゃしん</rt></ruby>の<ruby>名物<rt>めいぶつ</rt></ruby>はどの<ruby>県<rt>けん</rt></ruby>？</small></button>
+    <div class="rankBox" id="rankBox"><h3>🏆 <ruby>連続正解<rt>れんぞくせいかい</rt></ruby>ランキング</h3><div id="rankList" style="text-align:center;color:#678;font-weight:700">よみこみ中…</div></div>
   </div>
 </section>
 
@@ -180,22 +226,35 @@ ruby rt{font-size:.52em;color:#567}
 
 <!-- zukan -->
 <section id="scr-zukan" class="screen">
-  <div class="topbar"><button class="backBtn" onclick="go('title')">← もどる</button><div class="topTitle">📖 けんずかん</div><div class="spacer"></div><div class="topTitle" id="zCount"></div></div>
+  <div class="topbar"><button class="backBtn" onclick="go('title')">← もどる</button><div class="topTitle">📖 <ruby>県図鑑<rt>けんずかん</rt></ruby></div><div class="spacer"></div><div class="topTitle" id="zCount"></div></div>
   <div id="zukanGrid"></div>
+</section>
+
+<!-- settings -->
+<section id="scr-settings" class="screen">
+  <div class="topbar"><button class="backBtn" onclick="go('title')">← もどる</button><div class="topTitle">⚙️ <ruby>設定<rt>せってい</rt></ruby></div></div>
+  <div style="flex:1;overflow-y:auto;padding:6px 14px 16px">
+    <div class="qText" style="text-align:center">🏠 <ruby>出発地<rt>しゅっぱつち</rt></ruby>をきめよう</div>
+    <div class="body" style="text-align:center;font-size:14.5px"><ruby>旅<rt>たび</rt></ruby>タブの「◯◯から<ruby>行<rt>い</rt></ruby>くには」と、<ruby>地図<rt>ちず</rt></ruby>の<ruby>移動<rt>いどう</rt></ruby>アニメーションが、ここで<ruby>決<rt>き</rt></ruby>めた<ruby>場所<rt>ばしょ</rt></ruby>からになるよ。<br><small style="color:#89a">この<ruby>端末<rt>たんまつ</rt></ruby>の中だけに<ruby>保存<rt>ほぞん</rt></ruby>されます</small></div>
+    <div class="setRow"><label for="homePref"><ruby>都道府県<rt>とどうふけん</rt></ruby></label><select id="homePref"></select></div>
+    <div class="setRow"><label for="homeLabel"><ruby>市区町村<rt>しくちょうそん</rt></ruby>・<ruby>駅名<rt>えきめい</rt></ruby>など（<ruby>自由<rt>じゆう</rt></ruby>）</label><input id="homeLabel" maxlength="20" placeholder="れい：北岡崎駅"></div>
+    <button class="bigBtn btnMap" onclick="saveSettings()">💾 <ruby>保存<rt>ほぞん</rt></ruby>する</button>
+    <div id="setDone" style="text-align:center;font-weight:900;color:#2a7;min-height:26px"></div>
+  </div>
 </section>
 
 </div>
 <div id="zoom" onclick="this.classList.remove('on')"><img id="zoomImg"><div id="zoomCap"></div></div>
 <div id="confetti"></div>
 
-<script src="data.js?v=100"></script>
-<script src="map.js?v=100"></script>
-<script src="flags.js?v=100"></script>
+<script src="data.js?v=130"></script>
+<script src="map.js?v=130"></script>
+<script src="flags.js?v=130"></script>
 <script>
 "use strict";
 const $=s=>document.querySelector(s);
 const REGION_COLORS={"北海道":"#7ec8f7","東北":"#8fd694","関東":"#ffd166","中部":"#ffb26b","近畿":"#ff8fab","中国":"#c39bd3","四国":"#7fd8c9","九州・沖縄":"#f78fb3"};
-let save={collected:[],master:{},sound:true};
+let save={collected:[],master:{},sound:true,home:{code:"23",label:"北岡崎駅"},streak:0,bestStreak:0,nick:""};
 try{const s=JSON.parse(localStorage.getItem("megure_save_v1"));if(s)save=Object.assign(save,s)}catch(e){}
 function persist(){try{localStorage.setItem("megure_save_v1",JSON.stringify(save))}catch(e){}}
 let cur=null,backTo="map",curTab="intro";
@@ -245,9 +304,11 @@ function go(name){
   if(name==="title")renderTitle();
   if(name==="zukan")renderZukan();
   if(name==="map")renderSelCard();
+  if(name==="settings")renderSettings();
+  if(name==="quizmenu"){renderStreakMenu();loadRanking();}
 }
 function renderTitle(){
-  $("#collectLine").textContent=`⭐ あつめた けん ${save.collected.length} / 47　🏆 マスター ${Object.values(save.master||{}).filter(n=>n>=5).length} / 47`;
+  $("#collectLine").innerHTML=`⭐ <ruby>集<rt>あつ</rt></ruby>めた<ruby>県<rt>けん</rt></ruby> ${save.collected.length} / 47　🏆 マスター ${Object.values(save.master||{}).filter(n=>n>=5).length} / 47`;
   syncSoundBtns();
 }
 
@@ -322,13 +383,13 @@ function selectPref(code,fromMap){
 }
 function renderSelCard(){
   const c=$("#selCard");
-  if(!cur){c.innerHTML=`<div style="font-weight:800;color:#678">ちずの けんを タップするか、🎲で きめよう！</div>`;return}
+  if(!cur){c.innerHTML=`<div style="font-weight:800;color:#678"><ruby>地図<rt>ちず</rt></ruby>の<ruby>県<rt>けん</rt></ruby>をタップするか、🎲で<ruby>決<rt>き</rt></ruby>めよう！</div>`;return}
   const got=save.collected.includes(cur.code);
   const isMaster=masterBest(cur.code)===5;
   c.innerHTML=`<img id="selFlag" src="${FLAGS[cur.code]||""}" alt="">
     <div style="flex:1;min-width:0"><div id="selName">${ruby("{"+cur.name+"|"+cur.yomi+"}")} ${isMaster?"🏆":got?"⭐":""}</div>
     <div id="selSub">${cur.region} · ${ruby("{"+cur.capital+"|"+cur.capitalYomi+"}")}</div></div>
-    <button class="goBtn" onclick="openDetail(cur.code,'map')">いく！</button>`;
+    <button class="goBtn" onclick="travelTo(cur.code)"><ruby>行<rt>い</rt></ruby>く！</button>`;
 }
 function randomPref(){
   const p=PREFS[Math.floor(Math.random()*PREFS.length)];
@@ -343,7 +404,7 @@ function loadPhotos(kind){
   if(photoCache[kind])return Promise.resolve(photoCache[kind]);
   return new Promise(res=>{
     const s=document.createElement("script");
-    s.src=`photos-${kind}.js?v=110`;
+    s.src=`photos-${kind}.js?v=130`;
     s.onload=()=>{photoCache[kind]=window["PHOTOS_"+kind.toUpperCase()]||{};res(photoCache[kind])};
     s.onerror=()=>{photoCache[kind]={};res({})};
     document.head.appendChild(s);
@@ -353,15 +414,15 @@ function openDetail(code,from){
   cur=byCode[code];backTo=from||"map";
   $("#dFlag").src=FLAGS[code]||"";
   $("#dName").innerHTML=ruby("{"+cur.name+"|"+cur.yomi+"}");
-  $("#dSub").innerHTML=`${cur.region}ちほう · ${ruby("{県庁所在地|けんちょうしょざいち}")} ${ruby("{"+cur.capital+"|"+cur.capitalYomi+"}")}`;
-  $("#dRegion").textContent=cur.region+"ちほう";
+  $("#dSub").innerHTML=`${ruby("{"+cur.region+"地方|"+REGION_YOMI[cur.region]+"ちほう}")} · ${ruby("{県庁所在地|けんちょうしょざいち}")} ${ruby("{"+cur.capital+"|"+cur.capitalYomi+"}")}`;
+  $("#dRegion").innerHTML=ruby("{"+cur.region+"地方|"+REGION_YOMI[cur.region]+"ちほう}");
   syncStamp();syncSoundBtns();
   go("detail");showTab("intro");
 }
 function syncStamp(){
   const got=save.collected.includes(cur.code),b=$("#stampBtn");
   b.classList.toggle("got",got);
-  b.innerHTML=got?"⭐<br>あつめた！":"スタンプ<br>おす";
+  b.innerHTML=got?"⭐<br><ruby>集<rt>あつ</rt></ruby>めた！":"スタンプ<br><ruby>押<rt>お</rt></ruby>す";
 }
 function stamp(){
   if(!save.collected.includes(cur.code)){
@@ -384,30 +445,29 @@ function zoomPhoto(img){
 async function showTab(tab){
   curTab=tab;
   document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.dataset.tab===tab));
-  const p=cur,panel=$("#panel");panel.scrollTop=0;
+  const p=cur,panel=$("#panel");panel.scrollTop=0;panel.classList.toggle("lifeMode",tab==="life");
   if(tab==="intro"){
     panel.innerHTML=`
-      <div class="sec">📷 ${ruby("{"+p.name+"|"+p.yomi+"}")}の しゃしん</div><div id="ph"></div>
-      <div class="sec">💖 この けんの みりょく</div><div class="body">${ruby(p.charm)}</div>
-      <div class="sec">📍 ゆうめいな ばしょ</div>
+      <div class="sec">📷 ${ruby("{"+p.name+"|"+p.yomi+"}")}の${ruby("{写真|しゃしん}")}</div><div id="ph"></div>
+      <div class="sec">💖 この${ruby("{県|けん}")}の${ruby("{魅力|みりょく}")}</div><div class="body">${ruby(p.charm)}</div>
+      <div class="sec">📍 ${ruby("{有名|ゆうめい}")}な${ruby("{場所|ばしょ}")}</div>
       ${p.spots.map(s=>`<div class="spotCard"><b>${ruby("{"+s.name+"|"+s.yomi+"}")}</b><div class="body">${ruby(s.desc)}</div></div>`).join("")}
-      <div class="sec">🍙 めいぶつ・とくさん</div>
+      <div class="sec">🍙 ${ruby("{名物|めいぶつ}")}・${ruby("{特産|とくさん}")}</div>
       <div class="chips">${p.foods.map(f=>`<span class="chip">${ruby(f)}</span>`).join("")}</div>
-      <div class="sec">🚩 けんき・けんしょう</div>
-      <div class="flagNote body">${ruby(p.flagNote)}</div>
-      ${masterBoxHtml(p)}`;
+      <div class="sec">🚩 ${ruby("{県旗|けんき}")}・${ruby("{県章|けんしょう}")}</div>
+      <div class="flagNote body">${ruby(p.flagNote)}</div>`;
     const photos=await loadPhotos("intro");
     if(cur===p&&curTab==="intro")$("#ph").innerHTML=photoHtml(photos[p.code]);
   }else if(tab==="life"){
-    panel.innerHTML=`<div class="sec">🏠 ${ruby("{"+p.name+"|"+p.yomi+"}")}の くらし</div><div id="ph"></div><div class="body" style="margin-top:10px">${ruby(p.life)}</div>`;
+    panel.innerHTML=`<div class="sec">🏠 ${ruby("{"+p.name+"|"+p.yomi+"}")}の${ruby("{暮|く}らし")}</div><div id="ph"></div><div class="body" style="margin-top:8px">${ruby(p.life)}</div>`;
     const photos=await loadPhotos("life");
     if(cur===p&&curTab==="life")$("#ph").innerHTML=photoHtml(photos[p.code]);
   }else if(tab==="hist"){
-    panel.innerHTML=`<div class="sec">📜 ${ruby("{"+p.name+"|"+p.yomi+"}")}の れきし</div><div class="body">${ruby(p.history)}</div>`;
+    panel.innerHTML=`<div class="sec">📜 ${ruby("{"+p.name+"|"+p.yomi+"}")}の${ruby("{歴史|れきし}")}</div><div class="body">${ruby(p.history)}</div>`;
   }else if(tab==="trip"){
-    panel.innerHTML=`<div class="sec">✈️ あいちから いくには</div><div class="body">${ruby(p.access)}</div>
-      <div class="sec">📍 たびの しゃしん</div><div id="ph"></div>
-      <div class="sec">🗓️ おすすめ たびプラン</div><div class="planBox body">${ruby(p.plan)}</div>`;
+    panel.innerHTML=`<div class="sec">${travelInfo(p).icon} ${ruby(homeName())}から${ruby("{行|い}")}くには</div><div class="body">${ruby(accessText(p))}</div>
+      <div class="sec">📍 ${ruby("{旅|たび}")}の${ruby("{写真|しゃしん}")}</div><div id="ph"></div>
+      <div class="sec">🗓️ おすすめ${ruby("{旅|たび}")}プラン</div><div class="planBox body">${ruby(p.plan)}</div>`;
     const photos=await loadPhotos("trip");
     if(cur===p&&curTab==="trip")$("#ph").innerHTML=photoHtml(photos[p.code]);
   }else if(tab==="master"){
@@ -424,10 +484,11 @@ function masterStarsHtml(p){
   return `<div class="masterStars" aria-label="さいこう ${n} / 5">${"⭐".repeat(n)}${"☆".repeat(5-n)}</div>`+(n===5?`<div style="font-weight:900;color:#d35400">🏆 ${ruby("{"+p.name+"|"+p.yomi+"}")}マスター！</div>`:"");
 }
 function masterBoxHtml(p){
-  return `<div class="masterBox"><div style="font-size:19px;font-weight:900">🏆 ${ruby("{"+p.name+"|"+p.yomi+"}")}マスターに ちょうせん</div>
+  return `<div class="masterBox"><div style="font-size:19px;font-weight:900">🏆 ${ruby("{"+p.name+"|"+p.yomi+"}")}マスターに${ruby("{挑戦|ちょうせん}")}</div>
     ${masterStarsHtml(p)}
-    <div class="body" style="font-size:14.5px">この けんの ページを よんで 5もんに チャレンジ。ぜんぶ せいかいすると マスター！</div>
-    <button class="masterBtn" onclick="showTab('master')">クイズを はじめる</button></div>`;
+    <div class="streakLine">${streakText()}</div>
+    <div class="body" style="font-size:14.5px">この${ruby("{県|けん}")}のページを${ruby("{読|よ}")}んで5${ruby("{問|もん}")}にチャレンジ。${ruby("{全部|ぜんぶ}")}${ruby("{正解|せいかい}")}するとマスター！</div>
+    <button class="masterBtn" onclick="startMaster()">${ruby("{始|はじ}")}める</button></div>`;
 }
 function prefChoices(answer,alts){
   const uniq=[...new Set(alts)].filter(v=>v&&v!==answer);
@@ -438,11 +499,11 @@ function masterQuestions(p){
   const spot=p.spots[Math.floor(Math.random()*p.spots.length)];
   const food=p.foods[Math.floor(Math.random()*p.foods.length)];
   const qs=[
-    {topic:"けんちょうしょざいち",prompt:`${ruby("{"+p.name+"|"+p.yomi+"}")}の けんちょうしょざいちは どこ？`,answer:"{"+p.capital+"|"+p.capitalYomi+"}",choices:prefChoices("{"+p.capital+"|"+p.capitalYomi+"}",others.map(o=>"{"+o.capital+"|"+o.capitalYomi+"}"))},
-    {topic:"ちほう",prompt:`${ruby("{"+p.name+"|"+p.yomi+"}")}は どの ちほうに ある？`,answer:p.region+"ちほう",choices:prefChoices(p.region+"ちほう",others.map(o=>o.region+"ちほう"))},
-    {topic:"ゆうめいな ばしょ",prompt:`「${ruby(spot.desc)}」これは どの ばしょ？`,answer:"{"+spot.name+"|"+spot.yomi+"}",choices:prefChoices("{"+spot.name+"|"+spot.yomi+"}",others.flatMap(o=>o.spots.map(x=>"{"+x.name+"|"+x.yomi+"}")))},
-    {topic:"めいぶつ",prompt:`「${ruby(food)}」が めいぶつの けんは？`,answer:"{"+p.name+"|"+p.yomi+"}",choices:prefChoices("{"+p.name+"|"+p.yomi+"}",others.map(o=>"{"+o.name+"|"+o.yomi+"}"))},
-    {topic:"けんき",prompt:`この はたは どの けん？`,flag:p.code,answer:"{"+p.name+"|"+p.yomi+"}",choices:prefChoices("{"+p.name+"|"+p.yomi+"}",others.map(o=>"{"+o.name+"|"+o.yomi+"}"))}
+    {topic:"県庁所在地",prompt:`${ruby("{"+p.name+"|"+p.yomi+"}")}の${ruby("{県庁所在地|けんちょうしょざいち}")}はどこ？`,answer:"{"+p.capital+"|"+p.capitalYomi+"}",choices:prefChoices("{"+p.capital+"|"+p.capitalYomi+"}",others.map(o=>"{"+o.capital+"|"+o.capitalYomi+"}"))},
+    {topic:"地方",prompt:`${ruby("{"+p.name+"|"+p.yomi+"}")}はどの${ruby("{地方|ちほう}")}にある？`,answer:"{"+p.region+"地方|"+REGION_YOMI[p.region]+"ちほう}",choices:prefChoices("{"+p.region+"地方|"+REGION_YOMI[p.region]+"ちほう}",others.map(o=>"{"+o.region+"地方|"+REGION_YOMI[o.region]+"ちほう}"))},
+    {topic:"有名な場所",prompt:`「${ruby(spot.desc)}」これはどの${ruby("{場所|ばしょ}")}？`,answer:"{"+spot.name+"|"+spot.yomi+"}",choices:prefChoices("{"+spot.name+"|"+spot.yomi+"}",others.flatMap(o=>o.spots.map(x=>"{"+x.name+"|"+x.yomi+"}")))},
+    {topic:"名物",prompt:`「${ruby(food)}」が${ruby("{名物|めいぶつ}")}の${ruby("{県|けん}")}は？`,answer:"{"+p.name+"|"+p.yomi+"}",choices:prefChoices("{"+p.name+"|"+p.yomi+"}",others.map(o=>"{"+o.name+"|"+o.yomi+"}"))},
+    {topic:"県旗",prompt:`この${ruby("{旗|はた}")}はどの${ruby("{県|けん}")}？`,flag:p.code,answer:"{"+p.name+"|"+p.yomi+"}",choices:prefChoices("{"+p.name+"|"+p.yomi+"}",others.map(o=>"{"+o.name+"|"+o.yomi+"}"))}
   ];
   return shuffle(qs);
 }
@@ -454,32 +515,36 @@ function renderMaster(){
   const p=cur,panel=$("#panel"),a=masterAttempt&&masterAttempt.code===p.code?masterAttempt:null;
   if(!a){
     panel.innerHTML=`<div class="sec">🏆 ${ruby("{"+p.name+"|"+p.yomi+"}")}マスター クイズ</div>
-      ${masterBoxHtml(p).replace("クイズを はじめる","はじめる").replace("showTab('master')","startMaster()")}`;
+      ${masterBoxHtml(p)}`;
     return;
   }
   if(a.finished){
     panel.innerHTML=`<div style="text-align:center;padding-top:8px">
-      <div class="qText">${a.score===5?"🏆 "+ruby("{"+p.name+"|"+p.yomi+"}")+"マスター！":a.score+" / 5 もん せいかい！"}</div>
+      <div class="qText">${a.score===5?"🏆 "+ruby("{"+p.name+"|"+p.yomi+"}")+"マスター！":a.score+" / 5"+ruby("{問|もん}")+" "+ruby("{正解|せいかい}")+"！"}</div>
       ${masterStarsHtml(p)}
-      <div class="body">${a.score===5?"5もん ぜんぶ せいかい！ マスターを ゲット！":"ページを よみかえして、また チャレンジ！"}</div>
-      <button class="masterBtn" onclick="startMaster()">もういちど</button>
-      <button class="masterBtn" style="background:linear-gradient(135deg,#22b573,#0a9ebd)" onclick="showTab('intro')">しょうかいに もどる</button></div>`;
+      <div class="streakLine">${streakText()}</div>
+      <div class="body">${a.score===5?"5"+ruby("{問|もん}")+" "+ruby("{全部|ぜんぶ}")+" "+ruby("{正解|せいかい}")+"！ マスターをゲット！":"ページを"+ruby("{読|よ}")+"みかえして、またチャレンジ！"}</div>
+      <div id="rankSubmit"></div>
+      <button class="masterBtn" onclick="startMaster()">もう${ruby("{一度|いちど}")}</button>
+      <button class="masterBtn" style="background:linear-gradient(135deg,#22b573,#0a9ebd)" onclick="showTab('intro')">${ruby("{紹介|しょうかい}")}に${ruby("{戻|もど}")}る</button></div>`;
+    maybeRankSubmit();
     return;
   }
   const q=a.qs[a.i],answered=a.selected!==null;
   panel.innerHTML=`<div style="text-align:center">
-    <div class="qProg">${a.i+1} / 5 · ${q.topic}</div>
+    <div class="qProg">${a.i+1} / 5 · ${ruby(TOPIC_RUBY[q.topic]||q.topic)}</div>
+    <div class="streakLine">${streakText()}</div>
     <div class="qText">${q.prompt}</div>
     ${q.flag?`<img class="qFlag" src="${FLAGS[q.flag]||""}" alt="けんき">`:""}
-    <div id="mFeed" style="font-size:18px;font-weight:900;min-height:28px;margin:4px">${answered?(a.selected===q.answer?"⭕ せいかい！":"こたえは「"+ruby(q.answer)+"」だよ。"):""}</div>
+    <div id="mFeed" style="font-size:18px;font-weight:900;min-height:28px;margin:4px">${answered?(a.selected===q.answer?"⭕ "+ruby("{正解|せいかい}")+"！":ruby("{答|こた}")+"えは「"+ruby(q.answer)+"」だよ。"):""}</div>
     ${q.choices.map(c=>`<button class="choice ${answered&&c===q.answer?"ok":answered&&c===a.selected?"ng":""}" ${answered?"disabled":""} onclick="answerMaster(this)" data-v="${c.replace(/"/g,"&quot;")}">${ruby(c)}</button>`).join("")}
-    ${answered?`<button class="masterBtn" onclick="nextMaster()">${a.i===4?"けっかを みる":"つぎの もんだい"}</button>`:""}
+    ${answered?`<button class="masterBtn" onclick="nextMaster()">${a.i===4?ruby("{結果|けっか}")+"を"+ruby("{見|み}")+"る":ruby("{次|つぎ}")+"の"+ruby("{問題|もんだい}")}</button>`:""}
   </div>`;
 }
 function answerMaster(btn){
   const a=masterAttempt;if(!a||a.selected!==null)return;
   const q=a.qs[a.i];a.selected=btn.dataset.v;
-  if(a.selected===q.answer){a.score++;seOk();confetti(24)}else seNg();
+  if(a.selected===q.answer){a.score++;seOk();confetti(24);bumpStreak(true)}else{seNg();bumpStreak(false)}
   if(a.i===a.qs.length-1){
     save.master=save.master||{};
     save.master[a.code]=Math.max(masterBest(a.code)??0,a.score);
@@ -496,41 +561,48 @@ function nextMaster(){
 
 /* quiz */
 let quiz={type:"flag",qs:[],i:0,score:0,lock:false};
-const QTITLE={flag:"🚩 けんきクイズ",map:"🗾 ちずクイズ",food:"🍙 めいぶつクイズ"};
+const QTITLE={flag:"🚩 県旗クイズ",map:"🗾 地図クイズ",food:"🍙 名物クイズ"};
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function startQuiz(type){
+async function startQuiz(type){
   quiz={type,qs:shuffle(PREFS).slice(0,5),i:0,score:0,lock:false};
   $("#qTitle").textContent=QTITLE[type];
-  go("quiz");renderQ();
+  go("quiz");
+  if(type==="food")await loadPhotos("food");
+  renderQ();
 }
 function renderQ(){
   const body=$("#quizBody2");
   if(quiz.i>=quiz.qs.length){
     const stars=quiz.score>=5?"⭐⭐⭐":quiz.score>=3?"⭐⭐":"⭐";
     body.innerHTML=`<div class="qText">おしまい！</div><div class="stars">${stars}</div>
-      <div class="qText">${quiz.qs.length}もん中 ${quiz.score}もん せいかい！</div>
-      <button class="bigBtn btnQuiz" onclick="startQuiz('${quiz.type}')">もういちど</button>
-      <button class="bigBtn btnMap" onclick="go('quizmenu')">ほかの クイズ</button>
+      <div class="qText">${quiz.qs.length}${ruby("{問中|もんちゅう}")} ${quiz.score}${ruby("{問|もん}")} ${ruby("{正解|せいかい}")}！</div>
+      <div class="streakLine">${streakText()}</div>
+      <div id="rankSubmit"></div>
+      <button class="bigBtn btnQuiz" onclick="startQuiz('${quiz.type}')">もう${ruby("{一度|いちど}")}</button>
+      <button class="bigBtn btnMap" onclick="go('quizmenu')">${ruby("{他|ほか}")}のクイズ</button>
       <button class="bigBtn btnZukan" onclick="go('title')">タイトルへ</button>`;
+    maybeRankSubmit();
     if(quiz.score>=3)confetti();
     return;
   }
   const ans=quiz.qs[quiz.i];
   const choices=shuffle([ans,...shuffle(PREFS.filter(p=>p.code!==ans.code)).slice(0,3)]);
   let head="";
-  if(quiz.type==="flag")head=`<div class="qText">この はたは どの けん？</div><img class="qFlag" src="${FLAGS[ans.code]||""}">`;
+  if(quiz.type==="flag")head=`<div class="qText">この${ruby("{旗|はた}")}はどの${ruby("{県|けん}")}？</div><img class="qFlag" src="${FLAGS[ans.code]||""}">`;
   else if(quiz.type==="food"){
-    const food=ans.foods[Math.floor(Math.random()*ans.foods.length)];
-    head=`<div class="qText">「${ruby(food)}」が めいぶつの けんは？</div><div style="font-size:64px">🍙</div>`;
+    const entry=(photoCache.food||{})[ans.code];
+    const food=FOOD_NAME[ans.code]||ans.foods[0];
+    head=`<div class="qText">「${ruby(food)}」が${ruby("{名物|めいぶつ}")}の${ruby("{県|けん}")}は？</div>`+
+      (entry?`<img class="qFoodPhoto" src="${entry[0]}" alt="${plain(entry[1])}"><div class="qFoodCredit">📷 ${entry[2]}</div>`:`<div style="font-size:64px">🍙</div>`);
   }else{
     let paths="";
     for(const code in MAP.paths){
       const p=byCode[code];if(!p)continue;
       paths+=`<path d="${MAP.paths[code]}" fill="${code===ans.code?"#ff5d3d":REGION_COLORS[p.region]}" class="${code===ans.code?"hl":""}"/>`;
     }
-    head=`<div class="qText">あかく なっている けんは？</div><svg class="qMap" viewBox="${VB.join(" ")}">${paths}</svg>`;
+    head=`<div class="qText">${ruby("{赤|あか}")}くなっている${ruby("{県|けん}")}は？</div><svg class="qMap" viewBox="${VB.join(" ")}">${paths}</svg>`;
   }
-  body.innerHTML=`<div class="qProg">${quiz.i+1} / ${quiz.qs.length}もん</div>${head}
+  body.innerHTML=`<div class="qProg">${quiz.i+1} / ${quiz.qs.length}${ruby("{問|もん}")}</div><div class="streakLine">${streakText()}</div>${head}
     <div id="qFeed"></div>
     ${choices.map(c=>`<button class="choice" data-code="${c.code}" onclick="answerQ(this,'${c.code}')">${ruby("{"+c.name+"|"+c.yomi+"}")}</button>`).join("")}`;
   quiz.lock=false;
@@ -539,13 +611,13 @@ function answerQ(btn,code){
   if(quiz.lock)return;quiz.lock=true;
   const ans=quiz.qs[quiz.i],feed=$("#qFeed");
   if(code===ans.code){
-    btn.classList.add("ok");quiz.score++;seOk();confetti(24);
+    btn.classList.add("ok");quiz.score++;seOk();confetti(24);bumpStreak(true);
     if(!save.collected.includes(ans.code)){save.collected.push(ans.code);persist()}
-    feed.innerHTML=`⭕ せいかい！ ${ruby("{"+ans.name+"|"+ans.yomi+"}")} ⭐`;
+    feed.innerHTML=`⭕ ${ruby("{正解|せいかい}")}！ ${ruby("{"+ans.name+"|"+ans.yomi+"}")} ⭐`;
   }else{
-    btn.classList.add("ng");seNg();
+    btn.classList.add("ng");seNg();bumpStreak(false);
     document.querySelectorAll(".choice").forEach(b=>{if(b.dataset.code===ans.code)b.classList.add("ok")});
-    feed.innerHTML=`❌ ざんねん… こたえは ${ruby("{"+ans.name+"|"+ans.yomi+"}")}`;
+    feed.innerHTML=`❌ ざんねん… ${ruby("{答|こた}")}えは ${ruby("{"+ans.name+"|"+ans.yomi+"}")}`;
   }
   setTimeout(()=>{quiz.i++;renderQ()},1700);
 }
@@ -559,7 +631,7 @@ function renderZukan(){
     return `<div class="zCard ${got?"got":"notgot"}" onclick="openDetail('${p.code}','zukan')">
       <img src="${FLAGS[p.code]||""}" alt="" loading="lazy">
       <div class="zn">${ruby("{"+p.name+"|"+p.yomi+"}")} ${isMaster?"🏆":got?"⭐":""}</div>
-      <div class="zr">${p.region}</div></div>`;
+      <div class="zr">${ruby("{"+p.region+"|"+REGION_YOMI[p.region]+"}")}</div></div>`;
   }).join("");
 }
 
@@ -571,6 +643,176 @@ function confetti(n){
     d.style.left=Math.random()*100+"%";d.style.background=colors[i%colors.length];
     d.style.animationDuration=(1.1+Math.random()*1.2)+"s";d.style.animationDelay=(Math.random()*.3)+"s";
     box.appendChild(d);setTimeout(()=>d.remove(),2800);
+  }
+}
+
+
+/* ===== v1.3: settings / travel / streak / ranking ===== */
+const REGION_YOMI={"北海道":"ほっかいどう","東北":"とうほく","関東":"かんとう","中部":"ちゅうぶ","近畿":"きんき","中国":"ちゅうごく","四国":"しこく","九州・沖縄":"きゅうしゅう・おきなわ"};
+const TOPIC_RUBY={"県庁所在地":"{県庁所在地|けんちょうしょざいち}","地方":"{地方|ちほう}","有名な場所":"{有名|ゆうめい}な{場所|ばしょ}","名物":"{名物|めいぶつ}","県旗":"{県旗|けんき}"};
+const FOOD_NAME={"01":"ジンギスカン","02":"りんご","03":"わんこそば","04":"{牛|ぎゅう}タン","05":"きりたんぽ","06":"さくらんぼ","07":"{喜多方|きたかた}ラーメン","08":"{納豆|なっとう}","09":"{宇都宮餃子|うつのみやぎょうざ}","10":"{焼|や}きまんじゅう","11":"{草加|そうか}せんべい","12":"{落花生|らっかせい}","13":"もんじゃ{焼|や}き","14":"{横浜|よこはま}シュウマイ","15":"へぎそば","16":"ます{寿司|ずし}","17":"のどぐろ","18":"ソースかつ{丼|どん}","19":"ほうとう","20":"{信州|しんしゅう}そば","21":"{飛騨牛|ひだぎゅう}","22":"うなぎ","23":"ひつまぶし","24":"{伊勢|いせ}えび","25":"{近江牛|おうみぎゅう}","26":"{湯豆腐|ゆどうふ}","27":"たこ{焼|や}き","28":"{神戸牛|こうべぎゅう}","29":"{柿|かき}の{葉寿司|はずし}","30":"みかん","31":"{松葉|まつば}ガニ","32":"{出雲|いずも}そば","33":"{桃|もも}","34":"お{好|この}み{焼|や}き","35":"ふぐ{料理|りょうり}","36":"すだち","37":"{讃岐|さぬき}うどん","38":"みかん","39":"かつおのたたき","40":"{博多|はかた}ラーメン","41":"{呼子|よぶこ}のイカ","42":"ちゃんぽん","43":"{馬刺|ばさ}し","44":"とり{天|てん}","45":"チキン{南蛮|なんばん}","46":"さつま{揚|あ}げ","47":"{沖縄|おきなわ}そば"};
+
+function homePref(){return byCode[(save.home&&save.home.code)||"23"]||byCode["23"]}
+function homeLabel(){return (save.home&&save.home.label)||""}
+function homeName(){
+  const h=homePref(),label=homeLabel();
+  return label?label:"{"+h.name+"|"+h.yomi+"}";
+}
+function renderSettings(){
+  const sel=$("#homePref");
+  sel.innerHTML=PREFS.map(p=>`<option value="${p.code}">${p.name}（${p.yomi}）</option>`).join("");
+  sel.value=homePref().code;
+  $("#homeLabel").value=homeLabel();
+  $("#setDone").textContent="";
+}
+function saveSettings(){
+  save.home={code:$("#homePref").value,label:$("#homeLabel").value.trim().slice(0,20)};
+  persist();seOk();
+  $("#setDone").innerHTML="✅ "+ruby("{保存|ほぞん}")+"したよ！ "+ruby(homeName())+"から"+ruby("{出発|しゅっぱつ}")+"！";
+}
+
+/* distance / vehicle estimate (rough guide only) */
+function prefDistKm(a,b){
+  if(a.code===b.code)return 0;
+  if(a.code==="47"||b.code==="47"){
+    const other=a.code==="47"?b:a;
+    if(other.code==="46")return 660;
+    if(other.region==="九州・沖縄")return 850;
+    if(other.region==="中国"||other.region==="四国")return 1100;
+    if(other.region==="近畿"||other.region==="中部")return 1400;
+    if(other.region==="関東")return 1550;
+    if(other.code==="01")return 2250;
+    return 1800;
+  }
+  const la=MAP.labels[a.code],lb=MAP.labels[b.code];
+  if(!la||!lb)return 500;
+  return Math.hypot(la[0]-lb[0],la[1]-lb[1])*2.4;
+}
+function travelInfo(dest){
+  const home=homePref(),km=prefDistKm(home,dest);
+  let vehicle,icon,hours;
+  const sea=(home.code==="47"||dest.code==="47")||(home.code==="01")!==(dest.code==="01");
+  if(km===0){vehicle="{車|くるま}や{電車|でんしゃ}";icon="🚗";hours=1;}
+  else if(sea&&km>260){vehicle="{飛行機|ひこうき}";icon="✈️";hours=km/650+2;}
+  else if(sea){vehicle="{船|ふね}や{電車|でんしゃ}";icon="⛴️";hours=km/60+1;}
+  else if(km<130){vehicle="{車|くるま}";icon="🚗";hours=km/45+0.3;}
+  else if(km<750){vehicle="{新幹線|しんかんせん}や{電車|でんしゃ}";icon="🚄";hours=km/170+0.6;}
+  else{vehicle="{飛行機|ひこうき}や{新幹線|しんかんせん}";icon="✈️";hours=km/650+2;}
+  hours=Math.max(0.5,Math.round(hours*2)/2);
+  return{km:Math.round(km/10)*10,vehicle,icon,hours};
+}
+function fmtHours(h){
+  if(h<1)return "{約|やく}30{分|ふん}";
+  const whole=Math.floor(h),half=h-whole>=0.5;
+  return "{約|やく}"+whole+"{時間|じかん}"+(half?"{半|はん}":"");
+}
+function accessText(dest){
+  const home=homePref();
+  if(home.code==="23"&&(!homeLabel()||homeLabel()==="北岡崎駅"))return dest.access;
+  const t=travelInfo(dest),from=homeName();
+  if(home.code===dest.code)
+    return from+"と"+ "{"+dest.name+"|"+dest.yomi+"}"+"は{同|おな}じ{県|けん}だよ。"+t.vehicle+"で"+fmtHours(t.hours)+"くらいが{目安|めやす}だよ。{近|ちか}くの{名所|めいしょ}から{巡|めぐ}ってみよう！";
+  return from+"から"+"{"+dest.capital+"|"+dest.capitalYomi+"}"+"までは、{直線|ちょくせん}で{約|やく}"+t.km+"km。"+t.vehicle+"で"+fmtHours(t.hours)+"くらいが{目安|めやす}だよ。（{実際|じっさい}の{時間|じかん}は{乗|の}り{換|か}えや{道|みち}によって{変|か}わるよ）";
+}
+
+/* travel animation on the map */
+let travelTimer=null,travelDest=null;
+function travelTo(code){
+  const dest=byCode[code],home=homePref();
+  if(home.code===code){openDetail(code,"map");return}
+  const wrap=$("#mapWrap"),anim=$("#travelAnim"),svg=$("#travelSvg"),veh=$("#travelVehicle"),label=$("#travelLabel");
+  const t=travelInfo(dest);
+  // reset view so the whole route is visible
+  resetMap();
+  const r=wrap.getBoundingClientRect();
+  const toPx=pt=>{
+    const x=(pt[0]-view.x)/view.w*r.width;
+    const y=(pt[1]-view.y)/view.h*r.height;
+    return[x,y];
+  };
+  const a=toPx(MAP.labels[home.code]),b=toPx(MAP.labels[dest.code]);
+  const mx=(a[0]+b[0])/2,my=Math.min(a[1],b[1])-Math.max(36,Math.hypot(b[0]-a[0],b[1]-a[1])*.22);
+  svg.setAttribute("viewBox",`0 0 ${r.width} ${r.height}`);
+  svg.innerHTML=`<path id="routePath" d="M${a[0]},${a[1]} Q${mx},${my} ${b[0]},${b[1]}" fill="none" stroke="#ff5d3d" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 10"/>
+    <circle cx="${a[0]}" cy="${a[1]}" r="7" fill="#fff" stroke="#ff5d3d" stroke-width="4"/>
+    <circle cx="${b[0]}" cy="${b[1]}" r="7" fill="#ff5d3d" stroke="#fff" stroke-width="3"/>`;
+  label.innerHTML=ruby(homeName())+" → "+ruby("{"+dest.name+"|"+dest.yomi+"}")+"　"+t.icon;
+  veh.textContent=t.icon;
+  anim.classList.add("on");
+  travelDest=code;
+  const path=svg.querySelector("#routePath"),len=path.getTotalLength();
+  const dur=1900,start=performance.now();
+  if(save.sound){tone(523,0,.2,"triangle",.08);tone(784,.15,.25,"triangle",.08)}
+  cancelAnimationFrame(travelTimer);
+  const step=now=>{
+    const k=Math.min(1,(now-start)/dur),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+    const pt=path.getPointAtLength(len*e);
+    veh.style.left=pt.x+"px";veh.style.top=pt.y+"px";
+    if(k<1)travelTimer=requestAnimationFrame(step);
+    else finishTravel();
+  };
+  travelTimer=requestAnimationFrame(step);
+}
+function finishTravel(){
+  cancelAnimationFrame(travelTimer);
+  $("#travelAnim").classList.remove("on");
+  if(travelDest){const c=travelDest;travelDest=null;openDetail(c,"map")}
+}
+function skipTravel(){if(travelDest)finishTravel()}
+
+/* streak + ranking (Firebase RTDB, same project as formality-ranking) */
+let bestUpdated=false,rankSubmittedFor=-1;
+function streakText(){
+  return "🔥 "+ruby("{連続正解|れんぞくせいかい}")+" "+(save.streak||0)+"　🏅 "+ruby("{自己|じこ}")+"ベスト "+(save.bestStreak||0);
+}
+function renderStreakMenu(){$("#streakMenu").innerHTML=streakText()}
+function bumpStreak(ok){
+  if(ok){
+    save.streak=(save.streak||0)+1;
+    if(save.streak>(save.bestStreak||0)){save.bestStreak=save.streak;bestUpdated=true}
+  }else save.streak=0;
+  persist();
+}
+const RANK_URL="https://rankings-formality-default-rtdb.asia-southeast1.firebasedatabase.app/megure-nippon.json";
+async function loadRanking(){
+  const box=$("#rankList");if(!box)return;
+  try{
+    const res=await fetch(RANK_URL);
+    const data=await res.json();
+    const items=data?Object.values(data).filter(v=>v&&typeof v.score==="number"):[];
+    items.sort((x,y)=>y.score-x.score);
+    if(!items.length){box.innerHTML="まだだれもいないよ。1"+ruby("{番|ばん}")+"を"+ruby("{目指|めざ}")+"そう！";return}
+    box.innerHTML=items.slice(0,10).map((v,i)=>{
+      const medal=["🥇","🥈","🥉"][i]||(i+1)+ruby("{位|い}");
+      const nm=document.createElement("span");nm.textContent=String(v.name||"ななし").slice(0,12);
+      return `<div class="rankRow"><span class="rk">${medal}</span><span class="rn">${nm.innerHTML}</span><span>🔥${v.score}</span></div>`;
+    }).join("");
+  }catch(e){
+    box.innerHTML="ランキングを"+ruby("{読|よ}")+"みこめなかったよ";
+  }
+}
+function maybeRankSubmit(){
+  const box=document.getElementById("rankSubmit");if(!box)return;
+  if(!bestUpdated||(save.bestStreak||0)<3||rankSubmittedFor===save.bestStreak){box.innerHTML="";return}
+  box.innerHTML=`<div style="font-weight:900;color:#d35400">🎉 ${ruby("{自己|じこ}")}ベスト${ruby("{更新|こうしん}")}！ 🔥${save.bestStreak}${ruby("{連続正解|れんぞくせいかい}")}</div>
+    <div class="nickRow"><input id="nickInput" maxlength="10" placeholder="ニックネーム" value="${(save.nick||"").replace(/"/g,"&quot;")}">
+    <button onclick="submitRank()">ランキングに${ruby("{載|の}")}せる</button></div>
+    <div id="rankDone" style="font-weight:800;color:#2a7;min-height:22px"></div>`;
+}
+async function submitRank(){
+  const input=document.getElementById("nickInput"),done=document.getElementById("rankDone");
+  const name=(input.value.trim()||"ななし").slice(0,10);
+  save.nick=name;persist();
+  const score=save.bestStreak||0;
+  try{
+    const d=new Date(),dateStr=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+    const res=await fetch(RANK_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name,score,date:dateStr})});
+    if(!res.ok)throw new Error(res.status);
+    rankSubmittedFor=score;bestUpdated=false;
+    done.innerHTML="✅ ランキングに"+ruby("{載|の}")+"せたよ！";
+    seOk();confetti(30);
+  }catch(e){
+    done.innerHTML="⚠️ "+ruby("{保存|ほぞん}")+"できなかったよ。"+ruby("{通信|つうしん}")+"を"+ruby("{確認|かくにん}")+"してね";
   }
 }
 
