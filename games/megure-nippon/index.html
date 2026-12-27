@@ -340,7 +340,7 @@ function loadPhotos(kind){
   if(photoCache[kind])return Promise.resolve(photoCache[kind]);
   return new Promise(res=>{
     const s=document.createElement("script");
-    s.src=`photos-${kind}.js?v=100`;
+    s.src=`photos-${kind}.js?v=110`;
     s.onload=()=>{photoCache[kind]=window["PHOTOS_"+kind.toUpperCase()]||{};res(photoCache[kind])};
     s.onerror=()=>{photoCache[kind]={};res({})};
     document.head.appendChild(s);
