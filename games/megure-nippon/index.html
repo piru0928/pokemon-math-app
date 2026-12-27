@@ -54,7 +54,7 @@ ruby rt{font-size:.52em;color:#567}
 #stampBtn{margin-left:auto;border:3px dashed #f0a;border-radius:50%;width:74px;height:74px;background:#fff;font-weight:900;color:#d06;font-size:13px;cursor:pointer;font-family:inherit;flex:0 0 auto;transform:rotate(-8deg)}
 #stampBtn.got{background:#ffe3f0;border-style:solid}
 .tabs{flex:0 0 auto;display:flex;gap:6px;padding:0 10px}
-.tab{flex:1;border:none;border-radius:14px 14px 0 0;padding:11px 2px;font-size:16px;font-weight:900;background:#d9ecf7;color:#467;cursor:pointer;font-family:inherit}
+.tab{flex:1;border:none;border-radius:14px 14px 0 0;padding:11px 1px;font-size:15px;white-space:nowrap;font-weight:900;background:#d9ecf7;color:#467;cursor:pointer;font-family:inherit}
 .tab.on{background:#fff;color:#d35400;box-shadow:0 -2px 6px #0001}
 #panel{flex:1;min-height:0;overflow-y:auto;background:#fff;margin:0 10px 10px;border-radius:0 0 18px 18px;padding:14px;box-shadow:0 3px 0 #cde;-webkit-overflow-scrolling:touch}
 .photoWrap{flex:0 0 auto;width:100%;aspect-ratio:4/3;max-height:300px;border-radius:14px;overflow:hidden;background:#e8f2f8;display:flex;align-items:center;justify-content:center;position:relative}
@@ -72,17 +72,24 @@ ruby rt{font-size:.52em;color:#567}
 .flagNote{background:#fdf0f5;border:2px solid #f5c6da;border-radius:14px;padding:12px}
 /* quiz */
 #quizBody{flex:1;min-height:0;overflow-y:auto;padding:6px 14px 16px;text-align:center}
+#quizBody2{flex:1;min-height:0;overflow:hidden;padding:2px 14px 10px;text-align:center;display:flex;flex-direction:column;justify-content:center}
+.masterBox{background:#fff7e8;border:3px solid #ffd166;border-radius:16px;padding:12px;margin-top:14px;text-align:center}
+.masterStars{font-size:26px;letter-spacing:.08em}
+#panel .qFlag{height:min(17svh,150px)}
+#panel .choice{padding:clamp(7px,1.3svh,12px);margin:5px auto}
+#panel .qText{font-size:clamp(16px,2.3svh,20px)}
+.masterBtn{display:block;width:min(86vw,340px);margin:10px auto 2px;border:none;border-radius:18px;padding:14px;font-size:19px;font-weight:900;color:#fff;cursor:pointer;font-family:inherit;background:linear-gradient(135deg,#ff8a3d,#ff5d7e);box-shadow:0 4px 0 rgba(0,0,0,.18)}
 .qProg{font-weight:900;color:#678;margin:4px}
-.qText{font-size:21px;font-weight:900;line-height:1.6;margin:10px 0}
-.qFlag{width:min(70vw,300px);height:190px;object-fit:contain;border:3px solid #dde;border-radius:12px;background:#fff}
-.qMap{width:min(86vw,360px);height:300px}
+.qText{font-size:clamp(17px,2.6svh,21px);font-weight:900;line-height:1.45;margin:4px 0}
+.qFlag{width:min(62vw,260px);height:min(24svh,180px);object-fit:contain;border:3px solid #dde;border-radius:12px;background:#fff}
+.qMap{width:min(80vw,330px);height:min(42svh,330px);flex:0 1 auto}
 .qMap path{stroke:#fff;stroke-width:1.1}
 .qMap path.hl{stroke:#ff5d3d;stroke-width:3}
-.choice{display:block;width:min(88vw,380px);margin:9px auto;border:3px solid #bcd9f5;background:#fff;border-radius:16px;padding:14px;font-size:19px;font-weight:900;color:#234;cursor:pointer;font-family:inherit}
+.choice{display:block;width:min(88vw,380px);margin:6px auto;border:3px solid #bcd9f5;background:#fff;border-radius:16px;padding:clamp(8px,1.6svh,14px);font-size:clamp(16px,2.4svh,19px);flex:0 0 auto;font-weight:900;color:#234;cursor:pointer;font-family:inherit}
 .choice.ok{background:#e2f7e6;border-color:#3c5}
 .choice.ng{background:#ffe3e3;border-color:#e66}
-#qFeed{font-size:20px;font-weight:900;min-height:34px;margin:8px}
-.stars{font-size:52px;letter-spacing:.1em}
+#qFeed{font-size:18px;font-weight:900;min-height:28px;margin:4px}
+.stars{font-size:44px;letter-spacing:.1em}
 .quizMenuBtn{text-align:left}
 /* zukan */
 #zukanGrid{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:6px 12px 16px;align-content:start}
@@ -118,7 +125,7 @@ ruby rt{font-size:.52em;color:#567}
   <button class="bigBtn btnQuiz" onclick="go('quizmenu')">❓ クイズに ちょうせん</button>
   <button class="bigBtn btnZukan" onclick="go('zukan')">📖 けんずかん</button>
   <div class="collectLine" id="collectLine"></div>
-  <div class="verNotes"><b>β1.0.1 · 2026-12-27</b><br>あたらしく できたよ！ 47とどうふけん ぜんぶの しょうかい・くらし・れきし・たびと、クイズ・ずかんが あるよ。<br><span style="font-size:10px">地図データ: 地球地図日本（国土地理院）／県旗・写真: Wikimedia Commons（香川県旗 CC BY-SA 3.0）</span></div>
+  <div class="verNotes"><b>β1.1 · 2026-12-27</b><br>けんごとの クイズで 5もん ぜんぶ せいかいすると「マスター」が もらえるよ！ しょうかいに しゃしんが ついて、ちずの「北海道」の なまえも なおしたよ。クイズは 1がめんに おさまるよ。<br><span style="font-size:10px">地図データ: 地球地図日本（国土地理院）／県旗・写真: Wikimedia Commons（香川県旗 CC BY-SA 3.0）</span></div>
   <button class="iconBtn" id="soundBtnT" onclick="toggleSound()" style="margin-top:10px">🔊</button>
 </section>
 
@@ -146,6 +153,7 @@ ruby rt{font-size:.52em;color:#567}
     <button class="tab" data-tab="life" onclick="showTab('life')">くらし</button>
     <button class="tab" data-tab="hist" onclick="showTab('hist')">れきし</button>
     <button class="tab" data-tab="trip" onclick="showTab('trip')">たび</button>
+    <button class="tab" data-tab="master" onclick="showTab('master')">クイズ</button>
   </div>
   <div id="panel"></div>
 </section>
@@ -164,7 +172,7 @@ ruby rt{font-size:.52em;color:#567}
 <!-- quiz -->
 <section id="scr-quiz" class="screen">
   <div class="topbar"><button class="backBtn" onclick="go('quizmenu')">← もどる</button><div class="topTitle" id="qTitle"></div></div>
-  <div id="quizBody2" style="flex:1;min-height:0;overflow-y:auto;padding:6px 14px 16px;text-align:center"></div>
+  <div id="quizBody2"></div>
 </section>
 
 <!-- zukan -->
@@ -184,7 +192,7 @@ ruby rt{font-size:.52em;color:#567}
 "use strict";
 const $=s=>document.querySelector(s);
 const REGION_COLORS={"北海道":"#7ec8f7","東北":"#8fd694","関東":"#ffd166","中部":"#ffb26b","近畿":"#ff8fab","中国":"#c39bd3","四国":"#7fd8c9","九州・沖縄":"#f78fb3"};
-let save={collected:[],sound:true};
+let save={collected:[],master:{},sound:true};
 try{const s=JSON.parse(localStorage.getItem("megure_save_v1"));if(s)save=Object.assign(save,s)}catch(e){}
 function persist(){try{localStorage.setItem("megure_save_v1",JSON.stringify(save))}catch(e){}}
 let cur=null,backTo="map",curTab="intro";
@@ -236,13 +244,14 @@ function go(name){
   if(name==="map")renderSelCard();
 }
 function renderTitle(){
-  $("#collectLine").textContent=`⭐ あつめた けん ${save.collected.length} / 47`;
+  $("#collectLine").textContent=`⭐ あつめた けん ${save.collected.length} / 47　🏆 マスター ${Object.values(save.master||{}).filter(n=>n>=5).length} / 47`;
   syncSoundBtns();
 }
 
 /* map */
 const VB=MAP.viewBox; // [x,y,w,h]
-let view={x:VB[0],y:VB[1],w:VB[2],h:VB[3]};
+const HOME={x:VB[0]-14,y:VB[1]-10,w:VB[2]+28,h:VB[3]+20};
+let view={...HOME};
 function buildMap(svg,interactive){
   svg.setAttribute("viewBox",VB.join(" "));
   let html="";
@@ -257,7 +266,7 @@ function buildMap(svg,interactive){
     for(const code in MAP.labels){
       const p=byCode[code];if(!p)continue;
       const[lx,ly]=MAP.labels[code];
-      html+=`<text x="${lx}" y="${ly}" data-label="${code}">${p.name.replace(/[都道府県]$/,"")}</text>`;
+      html+=`<text x="${lx}" y="${ly}" data-label="${code}">${p.code==="01"?"北海道":p.name.replace(/[都府県]$/,"")}</text>`;
     }
   }
   svg.innerHTML=html;
@@ -273,14 +282,14 @@ function applyView(){$("#mapSvg").setAttribute("viewBox",`${view.x} ${view.y} ${
 }
 function zoomMap(f){
   const cx=view.x+view.w/2,cy=view.y+view.h/2;
-  let w=Math.min(VB[2],Math.max(VB[2]/6,view.w/f));
-  view.w=w;view.h=w*VB[3]/VB[2];view.x=cx-view.w/2;view.y=cy-view.h/2;clampView();applyView();
+  let w=Math.min(HOME.w,Math.max(VB[2]/6,view.w/f));
+  view.w=w;view.h=w*HOME.h/HOME.w;view.x=cx-view.w/2;view.y=cy-view.h/2;clampView();applyView();
 }
 function clampView(){
   view.x=Math.min(VB[0]+VB[2]-view.w*.2,Math.max(VB[0]-view.w*.8,view.x));
   view.y=Math.min(VB[1]+VB[3]-view.h*.2,Math.max(VB[1]-view.h*.8,view.y));
 }
-function resetMap(){view={x:VB[0],y:VB[1],w:VB[2],h:VB[3]};applyView()}
+function resetMap(){view={...HOME};applyView()}
 let drag=null,moved=false,pinch=null;
 function mapPointers(){
   const svg=$("#mapSvg"),pts=new Map();
@@ -312,8 +321,9 @@ function renderSelCard(){
   const c=$("#selCard");
   if(!cur){c.innerHTML=`<div style="font-weight:800;color:#678">ちずの けんを タップするか、🎲で きめよう！</div>`;return}
   const got=save.collected.includes(cur.code);
+  const isMaster=masterBest(cur.code)===5;
   c.innerHTML=`<img id="selFlag" src="${FLAGS[cur.code]||""}" alt="">
-    <div style="flex:1;min-width:0"><div id="selName">${ruby("{"+cur.name+"|"+cur.yomi+"}")} ${got?"⭐":""}</div>
+    <div style="flex:1;min-width:0"><div id="selName">${ruby("{"+cur.name+"|"+cur.yomi+"}")} ${isMaster?"🏆":got?"⭐":""}</div>
     <div id="selSub">${cur.region} · ${ruby("{"+cur.capital+"|"+cur.capitalYomi+"}")}</div></div>
     <button class="goBtn" onclick="openDetail(cur.code,'map')">いく！</button>`;
 }
@@ -321,7 +331,7 @@ function randomPref(){
   const p=PREFS[Math.floor(Math.random()*PREFS.length)];
   selectPref(p.code,false);seOk();
   const[lx,ly]=MAP.labels[p.code]||[VB[0]+VB[2]/2,VB[1]+VB[3]/2];
-  view.w=VB[2]/2.6;view.h=view.w*VB[3]/VB[2];view.x=lx-view.w/2;view.y=ly-view.h/2;clampView();applyView();
+  view.w=VB[2]/2.6;view.h=view.w*HOME.h/HOME.w;view.x=lx-view.w/2;view.y=ly-view.h/2;clampView();applyView();
 }
 
 /* detail */
@@ -374,27 +384,111 @@ async function showTab(tab){
   const p=cur,panel=$("#panel");panel.scrollTop=0;
   if(tab==="intro"){
     panel.innerHTML=`
+      <div class="sec">📷 ${ruby("{"+p.name+"|"+p.yomi+"}")}の しゃしん</div><div id="ph"></div>
       <div class="sec">💖 この けんの みりょく</div><div class="body">${ruby(p.charm)}</div>
       <div class="sec">📍 ゆうめいな ばしょ</div>
       ${p.spots.map(s=>`<div class="spotCard"><b>${ruby("{"+s.name+"|"+s.yomi+"}")}</b><div class="body">${ruby(s.desc)}</div></div>`).join("")}
       <div class="sec">🍙 めいぶつ・とくさん</div>
       <div class="chips">${p.foods.map(f=>`<span class="chip">${ruby(f)}</span>`).join("")}</div>
       <div class="sec">🚩 けんき・けんしょう</div>
-      <div class="flagNote body">${ruby(p.flagNote)}</div>`;
+      <div class="flagNote body">${ruby(p.flagNote)}</div>
+      ${masterBoxHtml(p)}`;
+    const photos=await loadPhotos("intro");
+    if(cur===p&&curTab==="intro")$("#ph").innerHTML=photoHtml(photos[p.code]);
   }else if(tab==="life"){
     panel.innerHTML=`<div class="sec">🏠 ${ruby("{"+p.name+"|"+p.yomi+"}")}の くらし</div><div id="ph"></div><div class="body" style="margin-top:10px">${ruby(p.life)}</div>`;
     const photos=await loadPhotos("life");
     if(cur===p&&curTab==="life")$("#ph").innerHTML=photoHtml(photos[p.code]);
   }else if(tab==="hist"){
-    panel.innerHTML=`<div class="sec">📜 ${ruby("{"+p.name+"|"+p.yomi+"}")}の れきし</div><div class="body">${ruby(p.history)}</div>
-      <div class="sec">🚩 けんきの はなし</div><div class="flagNote body">${ruby(p.flagNote)}</div>`;
+    panel.innerHTML=`<div class="sec">📜 ${ruby("{"+p.name+"|"+p.yomi+"}")}の れきし</div><div class="body">${ruby(p.history)}</div>`;
   }else if(tab==="trip"){
     panel.innerHTML=`<div class="sec">✈️ あいちから いくには</div><div class="body">${ruby(p.access)}</div>
       <div class="sec">📍 たびの しゃしん</div><div id="ph"></div>
       <div class="sec">🗓️ おすすめ たびプラン</div><div class="planBox body">${ruby(p.plan)}</div>`;
     const photos=await loadPhotos("trip");
     if(cur===p&&curTab==="trip")$("#ph").innerHTML=photoHtml(photos[p.code]);
+  }else if(tab==="master"){
+    renderMaster();
   }
+}
+
+/* pref master quiz (kokki-style: 5 questions, 3 choices, best stars, 5/5 = master) */
+let masterAttempt=null;
+function masterBest(code){const n=(save.master||{})[code];return Number.isInteger(n)&&n>=0&&n<=5?n:null}
+function masterStarsHtml(p){
+  const n=masterBest(p.code);
+  if(n===null)return "";
+  return `<div class="masterStars" aria-label="さいこう ${n} / 5">${"⭐".repeat(n)}${"☆".repeat(5-n)}</div>`+(n===5?`<div style="font-weight:900;color:#d35400">🏆 ${ruby("{"+p.name+"|"+p.yomi+"}")}マスター！</div>`:"");
+}
+function masterBoxHtml(p){
+  return `<div class="masterBox"><div style="font-size:19px;font-weight:900">🏆 ${ruby("{"+p.name+"|"+p.yomi+"}")}マスターに ちょうせん</div>
+    ${masterStarsHtml(p)}
+    <div class="body" style="font-size:14.5px">この けんの ページを よんで 5もんに チャレンジ。ぜんぶ せいかいすると マスター！</div>
+    <button class="masterBtn" onclick="showTab('master')">クイズを はじめる</button></div>`;
+}
+function prefChoices(answer,alts){
+  const uniq=[...new Set(alts)].filter(v=>v&&v!==answer);
+  return shuffle([answer,...shuffle(uniq).slice(0,2)]);
+}
+function masterQuestions(p){
+  const others=shuffle(PREFS.filter(o=>o.code!==p.code));
+  const spot=p.spots[Math.floor(Math.random()*p.spots.length)];
+  const food=p.foods[Math.floor(Math.random()*p.foods.length)];
+  const qs=[
+    {topic:"けんちょうしょざいち",prompt:`${ruby("{"+p.name+"|"+p.yomi+"}")}の けんちょうしょざいちは どこ？`,answer:"{"+p.capital+"|"+p.capitalYomi+"}",choices:prefChoices("{"+p.capital+"|"+p.capitalYomi+"}",others.map(o=>"{"+o.capital+"|"+o.capitalYomi+"}"))},
+    {topic:"ちほう",prompt:`${ruby("{"+p.name+"|"+p.yomi+"}")}は どの ちほうに ある？`,answer:p.region+"ちほう",choices:prefChoices(p.region+"ちほう",others.map(o=>o.region+"ちほう"))},
+    {topic:"ゆうめいな ばしょ",prompt:`「${ruby(spot.desc)}」これは どの ばしょ？`,answer:"{"+spot.name+"|"+spot.yomi+"}",choices:prefChoices("{"+spot.name+"|"+spot.yomi+"}",others.flatMap(o=>o.spots.map(x=>"{"+x.name+"|"+x.yomi+"}")))},
+    {topic:"めいぶつ",prompt:`「${ruby(food)}」が めいぶつの けんは？`,answer:"{"+p.name+"|"+p.yomi+"}",choices:prefChoices("{"+p.name+"|"+p.yomi+"}",others.map(o=>"{"+o.name+"|"+o.yomi+"}"))},
+    {topic:"けんき",prompt:`この はたは どの けん？`,flag:p.code,answer:"{"+p.name+"|"+p.yomi+"}",choices:prefChoices("{"+p.name+"|"+p.yomi+"}",others.map(o=>"{"+o.name+"|"+o.yomi+"}"))}
+  ];
+  return shuffle(qs);
+}
+function startMaster(){
+  masterAttempt={code:cur.code,qs:masterQuestions(cur),i:0,score:0,selected:null,finished:false};
+  renderMaster();
+}
+function renderMaster(){
+  const p=cur,panel=$("#panel"),a=masterAttempt&&masterAttempt.code===p.code?masterAttempt:null;
+  if(!a){
+    panel.innerHTML=`<div class="sec">🏆 ${ruby("{"+p.name+"|"+p.yomi+"}")}マスター クイズ</div>
+      ${masterBoxHtml(p).replace("クイズを はじめる","はじめる").replace("showTab('master')","startMaster()")}`;
+    return;
+  }
+  if(a.finished){
+    panel.innerHTML=`<div style="text-align:center;padding-top:8px">
+      <div class="qText">${a.score===5?"🏆 "+ruby("{"+p.name+"|"+p.yomi+"}")+"マスター！":a.score+" / 5 もん せいかい！"}</div>
+      ${masterStarsHtml(p)}
+      <div class="body">${a.score===5?"5もん ぜんぶ せいかい！ マスターを ゲット！":"ページを よみかえして、また チャレンジ！"}</div>
+      <button class="masterBtn" onclick="startMaster()">もういちど</button>
+      <button class="masterBtn" style="background:linear-gradient(135deg,#22b573,#0a9ebd)" onclick="showTab('intro')">しょうかいに もどる</button></div>`;
+    return;
+  }
+  const q=a.qs[a.i],answered=a.selected!==null;
+  panel.innerHTML=`<div style="text-align:center">
+    <div class="qProg">${a.i+1} / 5 · ${q.topic}</div>
+    <div class="qText">${q.prompt}</div>
+    ${q.flag?`<img class="qFlag" src="${FLAGS[q.flag]||""}" alt="けんき">`:""}
+    <div id="mFeed" style="font-size:18px;font-weight:900;min-height:28px;margin:4px">${answered?(a.selected===q.answer?"⭕ せいかい！":"こたえは「"+ruby(q.answer)+"」だよ。"):""}</div>
+    ${q.choices.map(c=>`<button class="choice ${answered&&c===q.answer?"ok":answered&&c===a.selected?"ng":""}" ${answered?"disabled":""} onclick="answerMaster(this)" data-v="${c.replace(/"/g,"&quot;")}">${ruby(c)}</button>`).join("")}
+    ${answered?`<button class="masterBtn" onclick="nextMaster()">${a.i===4?"けっかを みる":"つぎの もんだい"}</button>`:""}
+  </div>`;
+}
+function answerMaster(btn){
+  const a=masterAttempt;if(!a||a.selected!==null)return;
+  const q=a.qs[a.i];a.selected=btn.dataset.v;
+  if(a.selected===q.answer){a.score++;seOk();confetti(24)}else seNg();
+  if(a.i===a.qs.length-1){
+    save.master=save.master||{};
+    save.master[a.code]=Math.max(masterBest(a.code)??0,a.score);
+    if(a.score===5&&!save.collected.includes(a.code))save.collected.push(a.code);
+    persist();syncStamp();
+  }
+  renderMaster();
+}
+function nextMaster(){
+  const a=masterAttempt;if(!a)return;
+  if(a.i>=a.qs.length-1){a.finished=true;if(a.score===5)confetti()}else{a.i++;a.selected=null}
+  renderMaster();
 }
 
 /* quiz */
@@ -455,12 +549,13 @@ function answerQ(btn,code){
 
 /* zukan */
 function renderZukan(){
-  $("#zCount").textContent=`⭐ ${save.collected.length}/47`;
+  $("#zCount").textContent=`⭐ ${save.collected.length}/47 🏆 ${Object.values(save.master||{}).filter(n=>n>=5).length}/47`;
   $("#zukanGrid").innerHTML=PREFS.map(p=>{
     const got=save.collected.includes(p.code);
+    const isMaster=masterBest(p.code)===5;
     return `<div class="zCard ${got?"got":"notgot"}" onclick="openDetail('${p.code}','zukan')">
       <img src="${FLAGS[p.code]||""}" alt="" loading="lazy">
-      <div class="zn">${ruby("{"+p.name+"|"+p.yomi+"}")} ${got?"⭐":""}</div>
+      <div class="zn">${ruby("{"+p.name+"|"+p.yomi+"}")} ${isMaster?"🏆":got?"⭐":""}</div>
       <div class="zr">${p.region}</div></div>`;
   }).join("");
 }
