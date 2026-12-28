@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>つめろ！詰め将棋道場 β1.0</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%;overscroll-behavior:none}
+body{font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;background:linear-gradient(180deg,#2b1a10,#4a2c17 55%,#2b1a10);color:#fff7e8;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;overflow:hidden}
+#app{max-width:480px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;gap:6px;min-height:34px}
+header .ttl{font-weight:900;font-size:17px;letter-spacing:.02em;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+header .ver{background:#c0392b;color:#fff;font-size:11px;font-weight:900;border-radius:999px;padding:2px 8px}
+header .sp{flex:1}
+.hbtn{background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;font-size:14px;font-weight:800;padding:4px 11px;cursor:pointer;font-family:inherit}
+.screen{display:none;flex:1;min-height:0;flex-direction:column;position:relative}
+.screen.on{display:flex}
+.biglogo{text-align:center;margin:2vh 0 1vh}
+.biglogo .l1{font-size:30px;font-weight:900;color:#ffd76a;text-shadow:0 3px 0 #7a3b12,0 5px 10px rgba(0,0,0,.5)}
+.biglogo .l2{font-size:44px;font-weight:900;line-height:1.15;text-shadow:0 3px 0 #7a3b12,0 6px 14px rgba(0,0,0,.55)}
+.biglogo .sub{font-size:14px;font-weight:700;opacity:.92;margin-top:4px}
+.upd{background:rgba(0,0,0,.32);border:1.5px solid rgba(255,215,106,.5);border-radius:12px;padding:7px 12px;font-size:12.5px;line-height:1.55;margin:6px 2px}
+.stats{display:flex;gap:6px;margin:6px 2px}
+.stat{flex:1;background:rgba(255,255,255,.12);border-radius:12px;text-align:center;padding:6px 2px;font-size:12px;font-weight:700}
+.stat b{display:block;font-size:19px;color:#ffd76a}
+.menu{display:flex;flex-direction:column;gap:9px;margin-top:8px}
+.mbtn{border:none;border-radius:16px;padding:14px 16px;font-size:19px;font-weight:900;color:#3a2008;background:linear-gradient(180deg,#ffe3a1,#f5b942);box-shadow:0 4px 0 #9a6414,0 7px 14px rgba(0,0,0,.4);cursor:pointer;font-family:inherit;text-align:left}
+.mbtn small{display:block;font-size:12.5px;font-weight:700;opacity:.75;margin-top:2px}
+.mbtn:active{transform:translateY(3px);box-shadow:0 1px 0 #9a6414}
+.mbtn.green{background:linear-gradient(180deg,#b8ecc4,#4fbf72);box-shadow:0 4px 0 #24703c,0 7px 14px rgba(0,0,0,.4);color:#0d3319}
+.mbtn.blue{background:linear-gradient(180deg,#bfe0ff,#5aa3e8);box-shadow:0 4px 0 #2b5f96,0 7px 14px rgba(0,0,0,.4);color:#0d2a47}
+.lvrow{display:flex;gap:8px}
+.lvbtn{flex:1;border:none;border-radius:14px;padding:11px 2px;font-size:16px;font-weight:900;background:linear-gradient(180deg,#ffe3a1,#f5b942);box-shadow:0 4px 0 #9a6414;color:#3a2008;cursor:pointer;font-family:inherit}
+.lvbtn small{display:block;font-size:11px;opacity:.75}
+.lvbtn:active{transform:translateY(3px);box-shadow:0 1px 0 #9a6414}
+h2.scr{font-size:21px;margin:6px 2px 8px;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.lessoncard{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:none;border-radius:14px;padding:11px 14px;margin-bottom:8px;background:linear-gradient(180deg,#fff3d6,#f3d9a0);color:#3a2008;font-family:inherit;cursor:pointer;box-shadow:0 3px 0 #9a6414}
+.lessoncard .lt{font-size:16.5px;font-weight:900}
+.lessoncard .ls{font-size:12px;font-weight:700;opacity:.7}
+.lessoncard .done{margin-left:auto;font-size:18px}
+.scroll{overflow-y:auto;min-height:0;-webkit-overflow-scrolling:touch}
+/* board */
+.boardwrap{display:flex;flex-direction:column;align-items:center;gap:3px}
+.tray{display:flex;align-items:center;gap:4px;width:var(--bs);min-height:36px;background:rgba(0,0,0,.35);border-radius:10px;padding:3px 8px}
+.tray .tlabel{font-size:11px;font-weight:800;opacity:.85;white-space:nowrap}
+.tray .none{font-size:12px;opacity:.6;font-weight:700}
+.handpiece{position:relative;width:34px;height:36px;border:none;background:none;cursor:pointer;padding:0;font-family:inherit}
+.handpiece .cnt{position:absolute;right:-3px;bottom:-2px;background:#c0392b;color:#fff;font-size:11px;font-weight:900;border-radius:999px;min-width:17px;height:17px;line-height:17px;text-align:center;z-index:2}
+.handpiece.sel{filter:drop-shadow(0 0 6px #ffd76a)}
+.board{--bs:min(94vw,calc(100dvh - 318px),430px);width:var(--bs);height:var(--bs);display:grid;grid-template-columns:repeat(9,1fr);grid-template-rows:repeat(9,1fr);
+ background:
+  repeating-linear-gradient(93deg,rgba(146,90,32,.16) 0 3px,transparent 3px 9px),
+  repeating-linear-gradient(178deg,rgba(120,70,20,.10) 0 2px,transparent 2px 13px),
+  linear-gradient(160deg,#f0c078,#e2a856 45%,#d99a44 70%,#eab166);
+ border:5px solid #7a4a1c;border-radius:8px;box-shadow:0 8px 22px rgba(0,0,0,.55),inset 0 0 0 2px rgba(255,235,190,.5);position:relative}
+.tray{--bs:min(94vw,calc(100dvh - 318px),430px)}
+.cell{border-right:1px solid rgba(90,50,15,.75);border-bottom:1px solid rgba(90,50,15,.75);position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.cell:nth-child(9n){border-right:none}
+.cell:nth-child(n+73){border-bottom:none}
+.cell.sel{background:rgba(255,80,60,.45)}
+.cell.last{background:rgba(255,215,106,.55)}
+.cell.hintmove::after{content:'';position:absolute;width:34%;height:34%;border-radius:50%;background:rgba(30,140,60,.75);box-shadow:0 0 0 3px rgba(255,255,255,.75);z-index:3;pointer-events:none}
+.cell.hintmove.capture::after{width:88%;height:88%;background:none;border:4px solid rgba(30,140,60,.9);box-shadow:none}
+.piece{width:88%;height:94%;display:flex;align-items:center;justify-content:center;pointer-events:none;
+ clip-path:polygon(50% 0%,92% 18%,84% 100%,16% 100%,8% 18%);
+ background:linear-gradient(165deg,#ffedb9,#f6cf7e 45%,#e3a94f 80%,#d1943a);
+ filter:drop-shadow(0 2px 1.5px rgba(60,30,0,.7)) drop-shadow(0 0 1px rgba(90,50,10,.9));
+ font-weight:900;color:#2b1a08;font-size:calc(min(94vw,430px)/14);line-height:1;padding-top:12%}
+.piece.gote{transform:rotate(180deg)}
+.piece.prom{color:#c0271b}
+.piece.small{width:32px;height:34px;font-size:16px}
+.piece.two{font-size:calc(min(94vw,430px)/23)}
+.piece.small.two{font-size:11px}
+#scr-lesson .board{--bs:min(94vw,calc(100dvh - 400px),430px)}
+#scr-lesson .tray{--bs:min(94vw,calc(100dvh - 400px),430px)}
+/* game info */
+.infobar{display:flex;gap:5px;margin:2px 0 5px}
+.info{flex:1;background:rgba(0,0,0,.35);border-radius:10px;text-align:center;padding:4px 1px;font-size:11px;font-weight:700}
+.info b{display:block;font-size:16px;color:#ffd76a;line-height:1.15}
+.msg{min-height:44px;background:rgba(255,247,232,.96);color:#3a2008;border-radius:12px;padding:7px 12px;font-size:14.5px;font-weight:700;line-height:1.45;margin-top:6px;display:flex;align-items:center}
+.msg.bad{background:#ffd9d2}
+.msg.good{background:#d3f2d8}
+.btnrow{display:flex;gap:8px;margin-top:8px}
+#gBtns,#gNextRow{margin-top:auto;padding-top:8px}
+.abtn{flex:1;border:none;border-radius:13px;padding:11px 4px;font-size:15.5px;font-weight:900;font-family:inherit;cursor:pointer;background:linear-gradient(180deg,#ffe3a1,#f5b942);color:#3a2008;box-shadow:0 3px 0 #9a6414}
+.abtn:active{transform:translateY(2px);box-shadow:0 1px 0 #9a6414}
+.abtn.sub{background:rgba(255,255,255,.16);color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.4);border:2px solid rgba(255,255,255,.35)}
+.abtn:disabled{opacity:.45}
+.promobar{display:none;gap:8px;margin-top:8px}
+.promobar.on{display:flex}
+.explain{display:none}
+.explain.on{display:block;position:absolute;left:2px;right:2px;bottom:62px;z-index:20;max-height:42dvh;overflow-y:auto;background:rgba(255,247,232,.98);color:#3a2008;border-radius:16px;padding:12px 14px;font-size:14.5px;line-height:1.6;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.6);border:2px solid #f5b942}
+.explain .pv{font-weight:900;color:#b3540a;font-size:15px;margin-bottom:3px}
+.explain .pts{font-weight:900;color:#1e7a34}
+.steptext{background:rgba(255,247,232,.96);color:#3a2008;border-radius:14px;padding:10px 13px;font-size:15px;line-height:1.6;font-weight:600;margin-top:7px;min-height:78px}
+.stepnav{display:flex;align-items:center;gap:8px;margin-top:8px}
+.stepnav .dots{flex:1;text-align:center;font-weight:900;font-size:13px;opacity:.9}
+.ranklist{background:rgba(0,0,0,.32);border-radius:14px;padding:10px 14px;min-height:120px}
+.rankRow{display:flex;align-items:center;gap:10px;padding:6px 2px;border-bottom:1px solid rgba(255,255,255,.16);font-weight:800;font-size:16px}
+.rankRow:last-child{border-bottom:none}
+.rankRow .rk{width:44px;text-align:center}
+.rankRow .rn{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rankRow .rs{color:#ffd76a}
+.nickRow{display:flex;gap:8px;margin-top:8px}
+.nickRow input{flex:1;min-width:0;border-radius:12px;border:2px solid #f5b942;padding:10px 12px;font-size:16px;font-family:inherit;font-weight:700}
+.resultscore{text-align:center;margin:3vh 0 1vh}
+.resultscore .rs1{font-size:17px;font-weight:800;opacity:.9}
+.resultscore .rs2{font-size:58px;font-weight:900;color:#ffd76a;line-height:1.1;text-shadow:0 3px 0 #7a3b12}
+.shake{animation:shk .35s}
+@keyframes shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.pop{animation:pop .45s}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+@media (max-height:700px){
+ .biglogo{margin:0}.biglogo .l1{font-size:23px}.biglogo .l2{font-size:34px}
+ .mbtn{padding:10px 14px;font-size:17px}
+ .board{--bs:min(94vw,calc(100dvh - 300px),430px)}
+ .tray{--bs:min(94vw,calc(100dvh - 300px),430px);min-height:32px}
+ .msg{min-height:38px;font-size:13.5px}
+ .steptext{min-height:64px;font-size:14px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+ <span class="ttl">つめろ！詰め将棋道場</span><span class="ver">β1.0</span><span class="sp"></span>
+ <button class="hbtn" id="soundBtn">🔊 音</button>
+ <button class="hbtn" id="homeBtn">🏠</button>
+</header>
+
+<!-- title -->
+<section class="screen on" id="scr-title">
+ <div class="biglogo">
+  <div class="l1">つめろ！</div><div class="l2">詰め将棋道場</div>
+  <div class="sub">基本の考え方から学んで、テストで腕試し！</div>
+ </div>
+ <div class="upd">🆕 β1.0：レッスン6つ（王手の連続・逃げ道・持ち駒・合駒・3手詰め・5手詰めと捨て駒）と、1手／3手／5手詰め各6問のテスト、ランキングが登場！</div>
+ <div class="stats">
+  <div class="stat">🔥 連続正解<b id="stStreak">0</b></div>
+  <div class="stat">🏅 連続ベスト<b id="stBestStreak">0</b></div>
+  <div class="stat">⭐ スコアベスト<b id="stBestScore">0</b></div>
+ </div>
+ <div class="menu">
+  <button class="mbtn green" id="toLesson">📖 レッスンで学ぶ<small>基本の考え方から、図面で手順を追えるよ</small></button>
+  <div class="lvrow">
+   <button class="lvbtn" data-mode="1">1手詰め<small>6問・入門</small></button>
+   <button class="lvbtn" data-mode="3">3手詰め<small>6問・初級</small></button>
+   <button class="lvbtn" data-mode="5">5手詰め<small>6問・中級</small></button>
+   <button class="lvbtn" data-mode="mix">ミックス<small>10問・腕試し</small></button>
+  </div>
+  <button class="mbtn blue" id="toRank">🏆 ランキング<small>みんなのスコア トップ10</small></button>
+ </div>
+ <div class="upd" style="margin-top:12px">☗ 遊び方：駒をタップすると王手になる場所が光るよ。王手の連続で玉を詰ませば正解！ノーミスで解くと🔥連続正解が増えてボーナス点。テストで自己ベストを更新したらランキングに登録できるよ。</div>
+</section>
+
+<!-- lesson list -->
+<section class="screen" id="scr-lessons">
+ <h2 class="scr">📖 レッスン</h2>
+ <div class="scroll" id="lessonList"></div>
+ <div class="btnrow"><button class="abtn sub" data-home>🏠 タイトルへ</button></div>
+</section>
+
+<!-- lesson view -->
+<section class="screen" id="scr-lesson">
+ <h2 class="scr" id="lessonTitle"></h2>
+ <div class="boardwrap" id="lessonBoard"></div>
+ <div class="steptext" id="lessonText"></div>
+ <div class="stepnav">
+  <button class="abtn sub" id="lessonPrev" style="flex:0 0 96px">◀ まえ</button>
+  <div class="dots" id="lessonDots"></div>
+  <button class="abtn" id="lessonNext" style="flex:0 0 96px">つぎ ▶</button>
+ </div>
+</section>
+
+<!-- game -->
+<section class="screen" id="scr-game">
+ <div class="infobar">
+  <div class="info"><span id="gMode">1手詰め</span><b id="gQ">1/6</b></div>
+  <div class="info">⭐ スコア<b id="gScore">0</b></div>
+  <div class="info">🔥 連続正解<b id="gStreak">0</b></div>
+  <div class="info">あと<b id="gLeft">1手</b></div>
+ </div>
+ <div class="boardwrap" id="gameBoard"></div>
+ <div class="msg" id="gMsg"></div>
+ <div class="promobar" id="promoBar">
+  <button class="abtn" id="promoYes">成る！</button>
+  <button class="abtn sub" id="promoNo">成らない</button>
+ </div>
+ <div class="explain" id="gExplain"></div>
+ <div class="btnrow" id="gBtns">
+  <button class="abtn sub" id="hintBtn">💡 ヒント</button>
+  <button class="abtn sub" id="giveupBtn">答えを見る</button>
+  <button class="abtn sub" id="quitBtn">やめる</button>
+ </div>
+ <div class="btnrow" id="gNextRow" style="display:none">
+  <button class="abtn" id="nextBtn">つぎの問題 ▶</button>
+ </div>
+</section>
+
+<!-- ranking -->
+<section class="screen" id="scr-rank">
+ <h2 class="scr">🏆 ランキング トップ10</h2>
+ <div class="ranklist scroll" id="rankList">読み込み中…</div>
+ <div class="upd">テストで自己ベストを更新すると、ニックネームを登録できるよ。</div>
+ <div class="btnrow"><button class="abtn sub" data-home>🏠 タイトルへ</button></div>
+</section>
+
+<!-- result -->
+<section class="screen" id="scr-result">
+ <div class="resultscore">
+  <div class="rs1" id="rMode">テスト結果</div>
+  <div class="rs2" id="rScore">0</div>
+  <div class="rs1" id="rDetail"></div>
+ </div>
+ <div id="rankSubmit"></div>
+ <h2 class="scr" style="font-size:17px">🏆 ランキング トップ10</h2>
+ <div class="ranklist scroll" id="rankList2" style="min-height:80px">読み込み中…</div>
+ <div class="btnrow">
+  <button class="abtn" id="againBtn">もう一度</button>
+  <button class="abtn sub" data-home>🏠 タイトルへ</button>
+ </div>
+</section>
+</div>
+<script>
+// Tsume shogi engine (sente=0 attacker bottom, gote=1 defender top)
+// board idx = row*9+col, row0=rank1(top), col0=file9(left)
+const PT={K:'玉',R:'飛',B:'角',G:'金',S:'銀',N:'桂',L:'香',P:'歩'};
+const PT_PROM={R:'龍',B:'馬',S:'成銀',N:'成桂',L:'成香',P:'と'};
+function pieceLabel(p){return p.p?PT_PROM[p.t]:PT[p.t]}
+function emptyState(){return{board:Array(81).fill(null),hands:[{},{}]}}
+function cloneState(s){return{board:s.board.map(p=>p?{...p}:null),hands:[{...s.hands[0]},{...s.hands[1]}]}}
+// spec: "K42" gote king? Use format: side char s/g + type + col + row + optional + ; e.g. "gK40","sP42","sS+31"
+function stateFromSpec(pieces,handS,handG){
+  const s=emptyState();
+  for(const sp of pieces){
+    const side=sp[0]==='s'?0:1; let i=1; const t=sp[i++];
+    let prom=false; if(sp[i]==='+'){prom=true;i++}
+    const col=+sp[i++],row=+sp[i++];
+    s.board[row*9+col]={t,s:side,p:prom};
+  }
+  for(const ch of (handS||''))s.hands[0][ch]=(s.hands[0][ch]||0)+1;
+  for(const ch of (handG||''))s.hands[1][ch]=(s.hands[1][ch]||0)+1;
+  return s;
+}
+function inB(c,r){return c>=0&&c<9&&r>=0&&r<9}
+// attack squares of piece at idx (pseudo, ignoring own king safety)
+function attacksFrom(state,idx){
+  const p=state.board[idx]; if(!p)return[];
+  const c=idx%9,r=(idx/9)|0, f=p.s===0?-1:1, out=[];
+  const step=(dc,dr)=>{const nc=c+dc,nr=r+dr; if(inB(nc,nr))out.push(nr*9+nc)};
+  const slide=(dc,dr)=>{let nc=c+dc,nr=r+dr; while(inB(nc,nr)){out.push(nr*9+nc); if(state.board[nr*9+nc])break; nc+=dc;nr+=dr}};
+  const goldMoves=()=>{step(-1,f);step(0,f);step(1,f);step(-1,0);step(1,0);step(0,-f)};
+  if(p.p&&(p.t==='S'||p.t==='N'||p.t==='L'||p.t==='P'))goldMoves();
+  else switch(p.t){
+    case 'K': for(let dc=-1;dc<=1;dc++)for(let dr=-1;dr<=1;dr++)if(dc||dr)step(dc,dr); break;
+    case 'G': goldMoves(); break;
+    case 'S': step(-1,f);step(0,f);step(1,f);step(-1,-f);step(1,-f); break;
+    case 'N': step(-1,2*f);step(1,2*f); break;
+    case 'P': step(0,f); break;
+    case 'L': slide(0,f); break;
+    case 'R': slide(1,0);slide(-1,0);slide(0,1);slide(0,-1);
+      if(p.p){step(-1,-1);step(1,-1);step(-1,1);step(1,1)} break;
+    case 'B': slide(1,1);slide(1,-1);slide(-1,1);slide(-1,-1);
+      if(p.p){step(0,-1);step(0,1);step(-1,0);step(1,0)} break;
+  }
+  return out;
+}
+function kingIdx(state,side){return state.board.findIndex(p=>p&&p.t==='K'&&p.s===side)}
+function isAttacked(state,idx,bySide){
+  const c=idx%9,r=(idx/9)|0;
+  // adjacent + knight attackers: test their attack lists (few squares)
+  for(let dc=-1;dc<=1;dc++)for(let dr=-1;dr<=1;dr++){
+    if(!dc&&!dr)continue; const nc=c+dc,nr=r+dr; if(!inB(nc,nr))continue;
+    const i=nr*9+nc,p=state.board[i];
+    if(p&&p.s===bySide&&attacksFrom(state,i).includes(idx))return true;
+  }
+  const kr=bySide===0?r+2:r-2; // knight sits 2 ranks behind its attack direction
+  for(const dc of[-1,1]){const nc=c+dc; if(!inB(nc,kr))continue;
+    const i=kr*9+nc,p=state.board[i];
+    if(p&&p.s===bySide&&p.t==='N'&&!p.p)return true;}
+  // orthogonal sliders: rook/dragon, lance
+  for(const[dc,dr]of[[1,0],[-1,0],[0,1],[0,-1]]){
+    let nc=c+dc,nr=r+dr;
+    while(inB(nc,nr)){const p=state.board[nr*9+nc];
+      if(p){if(p.s===bySide&&(p.t==='R'||(p.t==='L'&&!p.p&&dc===0&&((bySide===0&&dr===1)||(bySide===1&&dr===-1)))))return true;break}
+      nc+=dc;nr+=dr;}
+  }
+  // diagonal sliders: bishop/horse
+  for(const[dc,dr]of[[1,1],[1,-1],[-1,1],[-1,-1]]){
+    let nc=c+dc,nr=r+dr;
+    while(inB(nc,nr)){const p=state.board[nr*9+nc];
+      if(p){if(p.s===bySide&&p.t==='B')return true;break}
+      nc+=dc;nr+=dr;}
+  }
+  return false;
+}
+function inCheck(state,side){const k=kingIdx(state,side); return k>=0&&isAttacked(state,k,1-side)}
+function canPromote(p,fromRow,toRow){
+  if(p.p||p.t==='K'||p.t==='G')return false;
+  const zone=p.s===0?[0,1,2]:[6,7,8];
+  return zone.includes(fromRow)||zone.includes(toRow);
+}
+function mustPromote(p,toRow){
+  if(p.p)return false;
+  if(p.s===0)return ((p.t==='P'||p.t==='L')&&toRow===0)||(p.t==='N'&&toRow<=1);
+  return ((p.t==='P'||p.t==='L')&&toRow===8)||(p.t==='N'&&toRow>=7);
+}
+function applyMove(state,mv,side){
+  const s=cloneState(state);
+  if(mv.drop){
+    s.hands[side][mv.drop]--;
+    if(s.hands[side][mv.drop]<=0)delete s.hands[side][mv.drop];
+    s.board[mv.to]={t:mv.drop,s:side,p:false};
+  }else{
+    const p=s.board[mv.from]; const cap=s.board[mv.to];
+    s.board[mv.from]=null;
+    s.board[mv.to]={t:p.t,s:side,p:p.p||!!mv.promote};
+    if(cap&&cap.t!=='K')s.hands[side][cap.t]=(s.hands[side][cap.t]||0)+1;
+  }
+  return s;
+}
+// all legal moves for side (king safety enforced if king exists). Capturing opponent king excluded.
+function genMoves(state,side){
+  const moves=[];
+  for(let i=0;i<81;i++){
+    const p=state.board[i]; if(!p||p.s!==side)continue;
+    for(const to of attacksFrom(state,i)){
+      const q=state.board[to];
+      if(q&&q.s===side)continue;
+      if(q&&q.t==='K')continue;
+      const fr=(i/9)|0,tr=(to/9)|0;
+      if(mustPromote(p,tr))moves.push({from:i,to,promote:true});
+      else{
+        moves.push({from:i,to,promote:false});
+        if(canPromote(p,fr,tr))moves.push({from:i,to,promote:true});
+      }
+    }
+  }
+  // drops
+  for(const t of Object.keys(state.hands[side])){
+    if(!state.hands[side][t])continue;
+    for(let to=0;to<81;to++){
+      if(state.board[to])continue;
+      const c=to%9,r=(to/9)|0;
+      if(side===0){if((t==='P'||t==='L')&&r===0)continue; if(t==='N'&&r<=1)continue;}
+      else{if((t==='P'||t==='L')&&r===8)continue; if(t==='N'&&r>=7)continue;}
+      if(t==='P'){ // nifu
+        let nifu=false;
+        for(let rr=0;rr<9;rr++){const q=state.board[rr*9+c]; if(q&&q.s===side&&q.t==='P'&&!q.p)nifu=true}
+        if(nifu)continue;
+      }
+      moves.push({drop:t,to});
+    }
+  }
+  // king safety
+  const k=kingIdx(state,side);
+  if(k<0)return moves;
+  return moves.filter(mv=>{
+    const ns=applyMove(state,mv,side);
+    return !isAttacked(ns,kingIdx(ns,side),1-side);
+  });
+}
+// attacker checking moves, with uchifuzume (pawn-drop mate) excluded
+function checkingMoves(state){
+  const out=[];
+  for(const mv of genMoves(state,0)){
+    const ns=applyMove(state,mv,0);
+    if(!inCheck(ns,1))continue;
+    if(mv.drop==='P'&&genMoves(ns,1).length===0)continue; // uchifuzume illegal
+    out.push({mv,ns});
+  }
+  return out;
+}
+const memo=new Map();
+function stateKey(s,plies){
+  let k=plies+'|';
+  for(const p of s.board)k+=p?(p.s+p.t+(p.p?'+':''))+',':'.';
+  k+='|'+JSON.stringify(s.hands);
+  return k;
+}
+// can attacker mate within `plies` plies (odd: 1,3,5...)? returns min plies or Infinity
+function mateDistance(state,plies){
+  if(plies<=0)return Infinity;
+  const key=stateKey(state,plies);
+  if(memo.has(key))return memo.get(key);
+  memo.set(key,Infinity); // cycle guard
+  let best=Infinity;
+  for(const {mv,ns} of checkingMoves(state)){
+    const replies=genMoves(ns,1);
+    if(replies.length===0){best=1;break}
+    if(plies>=3){
+      let worst=0,ok=true;
+      for(const rm of replies){
+        const d=mateDistance(applyMove(ns,rm,1),plies-2);
+        if(d===Infinity){ok=false;break}
+        worst=Math.max(worst,d);
+      }
+      if(ok)best=Math.min(best,2+worst);
+    }
+  }
+  memo.set(key,best);
+  return best;
+}
+// evaluate an attacker move: returns {mate:bool, dist:plies from before move, reply, replyState}
+function evalAttackerMove(state,mv,pliesLeft){
+  const ns=applyMove(state,mv,0);
+  if(!inCheck(ns,1))return{mate:false,check:false};
+  if(mv.drop==='P'&&genMoves(ns,1).length===0)return{mate:false,check:true,uchifuzume:true};
+  const replies=genMoves(ns,1);
+  if(replies.length===0)return{mate:true,check:true,dist:1,state:ns};
+  if(pliesLeft<3)return{mate:false,check:true,state:ns,replies};
+  let worst=-1,worstReply=null,worstState=null;
+  for(const rm of replies){
+    const rs=applyMove(ns,rm,1);
+    const d=mateDistance(rs,pliesLeft-2);
+    if(d===Infinity)return{mate:false,check:true,state:ns,escape:rm,escapeState:rs};
+    if(d>worst){worst=d;worstReply=rm;worstState=rs}
+  }
+  return{mate:true,check:true,dist:2+worst,state:ns,reply:worstReply,replyState:worstState};
+}
+function moveNotation(state,mv,side){
+  const file=9-(mv.to%9), rank='一二三四五六七八九'[(mv.to/9)|0];
+  const mark=side===0?'☗':'☖';
+  if(mv.drop)return `${mark}${file}${rank}${PT[mv.drop]}打`;
+  const p=state.board[mv.from];
+  return `${mark}${file}${rank}${pieceLabel(p)}${mv.promote&&!p.p?'成':''}`;
+}
+// principal variation (attacker shortest, defender longest) within plies
+function principalVariation(state,plies){
+  const pv=[]; let s=state,left=plies;
+  while(left>=1){
+    let chosen=null;
+    for(const {mv} of checkingMoves(s)){
+      const ev=evalAttackerMove(s,mv,left);
+      if(ev.mate&&(!chosen||ev.dist<chosen.ev.dist))chosen={mv,ev};
+    }
+    if(!chosen)break;
+    pv.push({mv:chosen.mv,side:0,notation:moveNotation(s,chosen.mv,0)});
+    s=chosen.ev.state; left-=1;
+    if(chosen.ev.dist===1||left<1)break;
+    const rm=chosen.ev.reply;
+    pv.push({mv:rm,side:1,notation:moveNotation(s,rm,1)});
+    s=chosen.ev.replyState; left-=1;
+  }
+  return pv;
+}
+if(typeof module!=='undefined')module.exports={PT,PT_PROM,pieceLabel,stateFromSpec,cloneState,applyMove,genMoves,checkingMoves,mateDistance,evalAttackerMove,moveNotation,principalVariation,inCheck,attacksFrom};
+
+const PROBLEMS=[
+ // ---- 1手詰め ----
+ {id:'1-1',level:1,title:'頭金（あたまきん）',pieces:['gK40','sP42','sN22','sN62'],hand:'G',defHand:'',
+  hint:'玉のすぐ前（5二）に金を打とう。4一と6一は桂馬が見ているよ。',
+  explain:'5二金打が「頭金」。玉の逃げ道4一・6一は両方の桂馬、4二・6二は金自身が見ていて、金は5三の歩に守られているので取れない。逃げ道を全部消すのが詰みの基本！'},
+ {id:'1-2',level:1,title:'すみの玉に銀',pieces:['gK80','sG61','sP82'],hand:'S',defHand:'',
+  hint:'銀はななめに利く。玉のななめ下、2二に打ってみよう。',
+  explain:'2二銀打で詰み。2一は銀、1二は1三の歩が見ていて、銀は3二の金に守られている。（1二銀打でも詰むよ）端の玉は逃げ道が少ないのがポイント。'},
+ {id:'1-3',level:1,title:'取られない桂打ち',pieces:['gK40','sB12','sB72','sG22','sG62','sP42'],hand:'N',defHand:'',
+  hint:'桂馬は玉に取られない場所から王手できる。6三か4三に打とう。',
+  explain:'6三桂打（4三桂打でもOK）。桂馬は玉から離れているので取られず、逃げ道は角・金・歩が全部ふさいでいる。桂打ちは詰め将棋の強い味方！'},
+ {id:'1-4',level:1,title:'成ってと金',pieces:['gK40','sP42','sL45'],hand:'',defHand:'',
+  hint:'歩をそのまま進むと玉がななめに逃げる。「成る」と動きが変わるよ。',
+  explain:'5二歩成！と金は金と同じ動きなので、4一・6一・4二・6二の全部に利く。成らない歩だと玉がななめに逃げてしまう。と金は5六の香に守られている。'},
+ {id:'1-5',level:1,title:'角のななめ',pieces:['gK80','sG72','sS61','gP62'],hand:'B',defHand:'',
+  hint:'角はななめに利く。玉のななめ下2二に打とう。3三の歩が遠くからの角打ちを止めているよ。',
+  explain:'2二角打で詰み。1二は2三の金、2一は3二の銀が見ていて、角は金に守られている。相手の歩があると遠くから角を打てないことにも注目。'},
+ {id:'1-6',level:1,title:'金で寄せる',pieces:['gK00','sG12','sL15'],hand:'',defHand:'',
+  hint:'持ち駒はない。盤の金を玉のななめ下8二へ寄せよう。',
+  explain:'8二金で詰み。8一と9二は金が見ていて、金は8六の香に守られている。持ち駒がなくても、盤の駒を寄せて詰ますことができる。'},
+ // ---- 3手詰め ----
+ {id:'3-1',level:3,title:'端へ追い込む銀',pieces:['gK81','sS83','gS63'],hand:'GS',defHand:'S',
+  hint:'まず銀を1三に打って玉を端（2一）へ追い込もう。',
+  explain:'1三銀打と追い込むと玉は2一へ逃げるしかない（銀は1四の銀に守られ、2二は銀が利いている）。そこで2二金打。金は1三の銀に守られ、玉の逃げ道が全部消える。'},
+ {id:'3-2',level:3,title:'金で追って香で詰ます',pieces:['gK81','sB61','sL84','gP82'],hand:'G',defHand:'',
+  hint:'2三に金を打つと玉は1一のすみへ。最後は香車の出番だよ。',
+  explain:'2三金打で玉を1一へ追い込み（2一は角、2二は金が利く）、1三香と歩を取って詰み。2一は角、2二は金が見ている。追い込む手と詰ます手の組み合わせ！'},
+ {id:'3-3',level:3,title:'合駒を取って詰み',pieces:['gK80','sR85','sG74','sS+72','sS61','gP82'],hand:'',defHand:'G',
+  hint:'飛車で1三の歩を取って王手。相手は金を合駒してくるよ。',
+  explain:'1三飛（成ってもOK）の王手に、玉方は1二金打と合駒するしかない。その金を1二成銀と取って詰み。2一は3二の銀、2二は成銀が見ている。合駒は取れば道が開く！'},
+ {id:'3-4',level:3,title:'飛車で追い下ろす',pieces:['gK80','sN82','sS52','sS+83'],hand:'RP',defHand:'G',
+  hint:'2一に飛車を打つと玉は下（1二）へ逃げる。最後は成銀だよ。',
+  explain:'2一飛打の王手。飛車は1三の桂に守られているので取れず、玉は1二へ。そこで2三成銀と寄せて詰み。2一は飛車、1三は成銀が見ている。'},
+ {id:'3-5',level:3,title:'と金で追いかける',pieces:['gK10','sR+22','sP+31','sG30'],hand:'',defHand:'',
+  hint:'と金を7二へ進めて玉を9一のすみへ追い込もう。',
+  explain:'7二とで玉を9一へ追い込み、8二とで詰み。と金は金と同じ動きで逃げ道を全部消し、7三の龍に守られている。と金2枚分の働きをする強い駒！'},
+ {id:'3-6',level:3,title:'龍の横利き',pieces:['gK00','sR34','sL11','sR+33'],hand:'RP',defHand:'',
+  hint:'8一に飛車を打つと玉は9二へ下がる。龍を横に動かそう。',
+  explain:'8一飛打で玉を9二へ追い下ろし（飛車は8二の香に守られている）、9四龍と横から王手して詰み。9一は飛車、8二は香、8三は龍が見ている。'},
+ // ---- 5手詰め ----
+ {id:'5-1',level:5,title:'金捨てからと金',pieces:['gK40','sN22','sN62','sP43','sR45'],hand:'GG',defHand:'',
+  hint:'まず5二に金を捨てて玉を下へ引っ張り出そう。次は歩を成る！',
+  explain:'5二金打と捨てて玉を5二へ引っ張り出し、5三歩成の王手で玉を5一へ戻す。最後に5二とで詰み。と金は5六の飛車に守られ、4一・6一は桂馬が見ている。捨て駒で玉の位置を動かすのがコツ。'},
+ {id:'5-2',level:5,title:'龍で金を取る',pieces:['gK30','sL44','sR+12','gG42'],hand:'G',defHand:'',
+  hint:'7二（6二でもOK）に金を打って玉を右へ追い、龍で5三の金を取ろう。',
+  explain:'7二金打で玉を5一へ追い、5三龍と金を取って王手。玉が4一へ逃げたところへ4二金打で詰み。金は龍に守られ、逃げ道は金自身が全部消している。'},
+ {id:'5-3',level:5,title:'香打ちで追う',pieces:['gK41','sS43','sR52','sG63'],hand:'LN',defHand:'',
+  hint:'6三銀で玉を上へ追い、5二に香を打とう。',
+  explain:'6三銀（成ってもOK）で玉を5一へ追い上げ、5二香打の王手で玉は6一へ。最後は4一飛と横から王手して詰み。6二・4二は銀、5二は香が見ている。'},
+ {id:'5-4',level:5,title:'馬と龍の連携',pieces:['gK41','sB+75','sG73','sR+33'],hand:'',defHand:'',
+  hint:'馬を5三へ寄せて玉を上へ。龍を6二、5二と寄せていこう。',
+  explain:'5三馬で玉を5一へ追い、6二龍の王手で玉は4一へ。5二龍と頭に寄せて詰み。龍は馬に守られ、3一・3二は龍自身が見ている。大駒2枚の連携！'},
+ {id:'5-5',level:5,title:'飛車を成って追う',pieces:['gK61','sS33','sR73','sB54','sP31','sS65'],hand:'G',defHand:'',
+  hint:'飛車を2三で成って玉を4一へ。龍を4三へ寄せて、最後は金打ち。',
+  explain:'2三飛成で玉を4一へ追い、4三龍の王手で玉は5一へ。6一金打で詰み。金は6二の歩に守られ、4一は龍、5二は龍が見ている。'},
+ {id:'5-6',level:5,title:'下へ追い落とす',pieces:['gK41','sS22','sR35','sP+74','sP+24'],hand:'SG',defHand:'G',
+  hint:'飛車を6二で成ると玉は下へ逃げる。銀打ちでさらに追おう。',
+  explain:'6二飛成で玉を4三へ追い落とし、3四銀打の王手で玉は5四へ。6四龍と横から王手して詰み。龍は7五のと金に守られ、逃げ道は銀と龍が全部消している。玉を下へ追う詰みもある！'},
+];
+const LESSONS=[
+ {title:'1. 詰め将棋ってなに？',sub:'王手の連続で玉を詰ます',
+  pieces:['gK40','sP42','sN22','sN62'],hand:'G',defHand:'',
+  steps:[
+   {text:'詰め将棋は、相手の玉を「詰み」の形にするパズルだよ。攻める側は毎回かならず王手をかけ続けるのがルール。玉がどこにも逃げられず、王手の駒も取れなくなったら詰み！'},
+   {move:{drop:'G',to:[4,1]},text:'5二に金を打って王手！玉の逃げ道は4一・6一・4二・6二。でも4一と6一は桂馬、4二と6二は金が見ていて、金は歩に守られているので取れない。これが詰み！'},
+   {text:'ポイントは「逃げ道を全部消す」こと。王手をかけるだけでなく、玉の行ける場所をぜんぶ見張る駒を用意しよう。玉方の持ち駒は、盤の上に表示された分だけだよ。'}]},
+ {title:'2. 逃げ道を消す',sub:'桂打ちは取られない王手',
+  pieces:['gK40','sB12','sB72','sG22','sG62','sP42'],hand:'N',defHand:'',
+  steps:[
+   {text:'玉の逃げ道は4一・5二・6一・4二・6二の5か所。角が4一と6一、金が4二と6二、歩が5二を見ている。あとは王手をかけるだけ！'},
+   {move:{drop:'N',to:[3,2]},text:'6三桂打！桂馬は玉に取られない場所から王手できる。逃げ道は全部ふさがれているので詰み。'},
+   {text:'詰め将棋では、まず玉の逃げ道を数えて、どこが空いているか探すのがコツ。空いた場所をふさぐ駒を考えよう。'}]},
+ {title:'3. 持ち駒の使い方',sub:'打つ場所で強さが変わる',
+  pieces:['gK80','sG61','sP82'],hand:'S',defHand:'',
+  steps:[
+   {text:'持ち駒は盤の空いた場所ならどこにでも打てる。銀をどこに打てば詰むかな？玉は1一のすみ。逃げ道は2一と1二だけだよ。'},
+   {move:{drop:'S',to:[7,1]},text:'2二銀打で詰み！2一は銀、1二は歩が見ていて、銀は3二の金に守られている。'},
+   {text:'注意：歩は同じ筋に2枚打てない（二歩）。歩・香は1段目、桂は1・2段目には打てない。打つ前に「取られたらどうなるか」も考えよう。'}]},
+ {title:'4. 合駒（あいごま）',sub:'間に駒を打って防ぐ手',
+  pieces:['gK80','sR85','sG74','sS+72','sS61','gP82'],hand:'',defHand:'G',
+  steps:[
+   {text:'玉方は金を持っている。飛車のような遠くから利く駒の王手には、間に駒を打って防ぐ「合駒」ができるよ。'},
+   {move:{from:[8,5],to:[8,2]},text:'1三飛と歩を取って王手！玉は逃げられない（2一は銀、2二は成銀が見ている）。'},
+   {move:{drop:'G',to:[8,1],side:1},text:'玉方は1二金打と合駒して飛車の利きを止めた。でも、これは一時しのぎ。'},
+   {move:{from:[7,2],to:[8,1]},text:'1二成銀と合駒を取って詰み！合駒を取れば王手が続く。相手の持ち駒も考えて読むのが大事だよ。'}]},
+ {title:'5. 3手詰めの読み方',sub:'追い込む手→詰ます手',
+  pieces:['gK81','sB61','sL84','gP82'],hand:'G',defHand:'',
+  steps:[
+   {text:'3手詰めは「王手→玉の応手→詰み」の3手。いきなり詰まなくても、玉を悪い場所へ追い込む手を探そう。'},
+   {move:{drop:'G',to:[7,2]},text:'2三金打！玉は1一のすみへ逃げるしかない（2一は角、2二は金が利き、金は角に守られている）。'},
+   {move:{from:[8,1],to:[8,0],side:1},text:'玉は1一へ。すみの玉は逃げ道が2一と1二だけ。'},
+   {move:{from:[8,4],to:[8,2]},text:'1三香と歩を取って詰み！「追い込む→詰ます」の2段階で考えるのが3手詰めのコツ。'}]},
+ {title:'6. 5手詰めと捨て駒',sub:'駒を捨てて玉を引っ張る',
+  pieces:['gK40','sN22','sN62','sP43','sR45'],hand:'GG',defHand:'',
+  steps:[
+   {text:'5手詰めは王手を3回かける。強い手は「捨て駒」：取られる駒を打って、玉を望む場所へ引っ張り出す手だよ。'},
+   {move:{drop:'G',to:[4,1]},text:'5二金打！金は歩に守られていないので玉に取られる。でも逃げ道は全部消えているので、玉は取るしかない。'},
+   {move:{from:[4,0],to:[4,1],side:1},text:'玉は金を取って5二へ出てきた。'},
+   {move:{from:[4,3],to:[4,2],promote:true},text:'5三歩成！と金で王手。玉は5一へ戻るしかない。'},
+   {move:{from:[4,1],to:[4,0],side:1},text:'玉は5一へ。'},
+   {move:{from:[4,2],to:[4,1]},text:'5二とで詰み！と金は飛車に守られ、4一・6一は桂馬が見ている。'},
+   {state:{pieces:['gK40','sG32','sG52','sN22','sN62'],hand:'PG',defHand:''},
+    text:'最後に大事なルール「打ち歩詰め」：歩を打って詰ますのは反則！この形で5二歩打は詰みの形だけど打てない。5二金打ならOKだよ。テストでも歩打ちの詰みは指せないので注意！'}]},
+];
+
+// ===== app =====
+const $=s=>document.querySelector(s);
+const RANK_URL="https://rankings-formality-default-rtdb.asia-southeast1.firebasedatabase.app/tsume-shogi.json";
+let save={streak:0,bestStreak:0,bestScore:0,nick:'',sound:true,lessonsDone:{},cleared:{}};
+try{Object.assign(save,JSON.parse(localStorage.getItem('tsume-dojo-v1')||'{}'))}catch(e){}
+function persist(){try{localStorage.setItem('tsume-dojo-v1',JSON.stringify(save))}catch(e){}}
+function show(id){document.querySelectorAll('.screen').forEach(el=>el.classList.toggle('on',el.id===id));window.scrollTo(0,0)}
+function esc(s){const d=document.createElement('div');d.textContent=String(s);return d.innerHTML}
+// ---- sound (Web Audio) ----
+let AC=null;
+function audio(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
+function thock(freq,dur,vol){
+  if(!save.sound)return;const ac=audio();if(!ac)return;
+  const t=ac.currentTime;
+  const o=ac.createOscillator(),g=ac.createGain();
+  o.type='sine';o.frequency.setValueAtTime(freq,t);o.frequency.exponentialRampToValueAtTime(freq*0.45,t+dur);
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+dur+0.02);
+  const nb=ac.createBuffer(1,ac.sampleRate*0.03,ac.sampleRate),d=nb.getChannelData(0);
+  for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);
+  const ns=ac.createBufferSource();ns.buffer=nb;
+  const nf=ac.createBiquadFilter();nf.type='bandpass';nf.frequency.value=2200;
+  const ng=ac.createGain();ng.gain.value=vol*0.7;
+  ns.connect(nf).connect(ng).connect(ac.destination);ns.start(t);
+}
+const seMove=()=>thock(520,0.09,0.5);
+const seOk=()=>{thock(880,0.12,0.35);setTimeout(()=>thock(1320,0.18,0.35),110)};
+const seBad=()=>thock(160,0.22,0.4);
+$('#soundBtn').textContent=save.sound?'🔊 音':'🔇 音';
+$('#soundBtn').onclick=()=>{save.sound=!save.sound;persist();$('#soundBtn').textContent=save.sound?'🔊 音':'🔇 音';if(save.sound)seMove()};
+// ---- board rendering ----
+function pieceEl(p,small){
+  const d=document.createElement('div');
+  const label=pieceLabel(p);
+  d.className='piece'+(p.s===1?' gote':'')+(p.p?' prom':'')+(small?' small':'')+(label.length>1?' two':'');
+  d.textContent=label;return d;
+}
+const HAND_ORDER=['R','B','G','S','N','L','P'];
+function renderBoard(container,state,opts){
+  opts=opts||{};
+  container.innerHTML='';
+  const mkTray=(side,label,clickable)=>{
+    const tray=document.createElement('div');tray.className='tray';
+    const lb=document.createElement('span');lb.className='tlabel';lb.textContent=label;tray.appendChild(lb);
+    let any=false;
+    for(const t of HAND_ORDER){
+      const n=state.hands[side][t]||0;if(!n)continue;any=true;
+      const b=document.createElement('button');b.className='handpiece'+(opts.selHand===t&&side===0?' sel':'');
+      b.dataset.hand=t;b.dataset.side=side;
+      b.appendChild(pieceEl({t,s:side,p:false},true));
+      if(n>1){const c=document.createElement('span');c.className='cnt';c.textContent=n;b.appendChild(c)}
+      if(clickable)b.onclick=()=>opts.onHand(t);
+      tray.appendChild(b);
+    }
+    if(!any){const s=document.createElement('span');s.className='none';s.textContent='なし';tray.appendChild(s)}
+    return tray;
+  };
+  container.appendChild(mkTray(1,'☖ 玉方の持ち駒',false));
+  const board=document.createElement('div');board.className='board';board.id=opts.boardId||'';
+  for(let i=0;i<81;i++){
+    const cell=document.createElement('div');cell.className='cell';cell.dataset.idx=i;
+    if(opts.sel===i)cell.classList.add('sel');
+    if(opts.lastMove&&(opts.lastMove.to===i||opts.lastMove.from===i))cell.classList.add('last');
+    if(opts.highlights&&opts.highlights.has(i)){cell.classList.add('hintmove');if(state.board[i])cell.classList.add('capture')}
+    const p=state.board[i];
+    if(p)cell.appendChild(pieceEl(p,false));
+    if(opts.onCell)cell.onclick=()=>opts.onCell(i);
+    board.appendChild(cell);
+  }
+  container.appendChild(board);
+  container.appendChild(mkTray(0,'☗ 持ち駒',!!opts.onHand));
+}
+// ---- title ----
+function renderTitle(){
+  $('#stStreak').textContent=save.streak||0;
+  $('#stBestStreak').textContent=save.bestStreak||0;
+  $('#stBestScore').textContent=save.bestScore||0;
+}
+function goHome(){renderTitle();show('scr-title')}
+$('#homeBtn').onclick=goHome;
+document.querySelectorAll('[data-home]').forEach(b=>b.onclick=goHome);
+// ---- lessons ----
+function renderLessonList(){
+  const box=$('#lessonList');box.innerHTML='';
+  LESSONS.forEach((L,i)=>{
+    const b=document.createElement('button');b.className='lessoncard';
+    b.innerHTML=`<div><div class="lt">${esc(L.title)}</div><div class="ls">${esc(L.sub)}</div></div><div class="done">${save.lessonsDone[i]?'✅':'▶'}</div>`;
+    b.onclick=()=>startLesson(i);
+    box.appendChild(b);
+  });
+}
+$('#toLesson').onclick=()=>{renderLessonList();show('scr-lessons')};
+let lessonIdx=0,lessonStep=0,lessonStates=[];
+function startLesson(i){
+  lessonIdx=i;lessonStep=0;
+  const L=LESSONS[i];
+  lessonStates=[];
+  let s=stateFromSpec(L.pieces,L.hand,L.defHand),last=null;
+  for(const step of L.steps){
+    if(step.state){s=stateFromSpec(step.state.pieces,step.state.hand,step.state.defHand);last=null}
+    else if(step.move){
+      const m=step.move;
+      const mv=m.drop?{drop:m.drop,to:m.to[1]*9+m.to[0]}:{from:m.from[1]*9+m.from[0],to:m.to[1]*9+m.to[0],promote:!!m.promote};
+      const sd=m.side!==undefined?m.side:0;
+      s=applyMove(s,mv,sd);last=mv;
+    }
+    lessonStates.push({state:s,lastMove:last});
+  }
+  $('#lessonTitle').textContent=L.title;
+  show('scr-lesson');renderLessonStep();
+}
+function renderLessonStep(){
+  const L=LESSONS[lessonIdx],cur=lessonStates[lessonStep];
+  renderBoard($('#lessonBoard'),cur.state,{lastMove:cur.lastMove});
+  $('#lessonText').textContent=L.steps[lessonStep].text;
+  $('#lessonDots').textContent=(lessonStep+1)+' / '+L.steps.length;
+  $('#lessonPrev').disabled=lessonStep===0;
+  $('#lessonNext').textContent=lessonStep===L.steps.length-1?'おわり ✓':'つぎ ▶';
+}
+$('#lessonPrev').onclick=()=>{if(lessonStep>0){lessonStep--;seMove();renderLessonStep()}};
+$('#lessonNext').onclick=()=>{
+  const L=LESSONS[lessonIdx];
+  if(lessonStep<L.steps.length-1){lessonStep++;seMove();renderLessonStep()}
+  else{save.lessonsDone[lessonIdx]=true;persist();seOk();renderLessonList();show('scr-lessons')}
+};
+// ---- test game ----
+let game=null;
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>startTest(b.dataset.mode));
+function startTest(mode){
+  let probs,modeName;
+  if(mode==='mix'){probs=shuffle(PROBLEMS).slice(0,10);modeName='ミックス'}
+  else{probs=shuffle(PROBLEMS.filter(p=>p.level===+mode));modeName=mode+'手詰め'}
+  game={mode,modeName,probs,qi:0,score:0,correct:0,prevBest:save.bestScore||0};
+  show('scr-game');startProblem();
+}
+let cur=null;
+function startProblem(){
+  const p=game.probs[game.qi];
+  memo.clear();
+  const state=stateFromSpec(p.pieces,p.hand,p.defHand);
+  cur={p,state,pliesLeft:p.level,sel:-1,selHand:null,highlights:new Map(),mistakes:0,hintUsed:false,
+       done:false,lastMove:null,pv:principalVariation(state,p.level),busy:false,pendingPromo:null};
+  $('#gExplain').className='explain';$('#gExplain').innerHTML='';
+  $('#gNextRow').style.display='none';$('#gBtns').style.display='flex';
+  $('#promoBar').classList.remove('on');
+  setMsg(`${p.level}手詰め「${p.title}」　王手の連続で詰まそう！`,'');
+  renderGame();
+}
+function setMsg(t,cls){const m=$('#gMsg');m.textContent=t;m.className='msg '+(cls||'')}
+function renderGame(){
+  $('#gMode').textContent=game.modeName;
+  $('#gQ').textContent=(game.qi+1)+'/'+game.probs.length;
+  $('#gScore').textContent=game.score;
+  $('#gStreak').textContent=save.streak||0;
+  $('#gLeft').textContent=cur.done?'詰み！':cur.pliesLeft+'手';
+  renderBoard($('#gameBoard'),cur.state,{
+    sel:cur.sel,selHand:cur.selHand,lastMove:cur.lastMove,
+    highlights:new Set(cur.highlights.keys()),
+    onCell:onCell,onHand:onHand});
+}
+function checkingDests(filterFn){
+  // map dest idx -> [moves] among checking moves matching filter
+  const map=new Map();
+  for(const {mv} of checkingMoves(cur.state)){
+    if(!filterFn(mv))continue;
+    if(!map.has(mv.to))map.set(mv.to,[]);
+    map.get(mv.to).push(mv);
+  }
+  return map;
+}
+function onHand(t){
+  if(cur.done||cur.busy)return;
+  audio();
+  if(cur.selHand===t){cur.selHand=null;cur.highlights=new Map();renderGame();return}
+  cur.sel=-1;cur.selHand=t;
+  cur.highlights=checkingDests(mv=>mv.drop===t);
+  if(cur.highlights.size===0){
+    // uchifuzume: pawn drop that would mate is illegal
+    let uchi=false;
+    if(t==='P')for(const mv of genMoves(cur.state,0)){
+      if(mv.drop!=='P')continue;
+      const ns=applyMove(cur.state,mv,0);
+      if(inCheck(ns,1)&&genMoves(ns,1).length===0)uchi=true;
+    }
+    setMsg(uchi?'⚠️ 打ち歩詰めは反則！歩を打って詰ますことはできないよ。別の駒で詰まそう。'
+               :'その駒を打っても王手にならないよ。王手になる手だけ指せるのが詰め将棋のルール！','bad');
+  }
+  renderGame();
+}
+function onCell(i){
+  if(cur.done||cur.busy)return;
+  audio();
+  // destination tap?
+  if(cur.highlights.has(i)){
+    const moves=cur.highlights.get(i);
+    if(moves.length>1){ // promote or not
+      cur.pendingPromo=moves;
+      $('#promoBar').classList.add('on');
+      setMsg('成る？成らない？','');
+      return;
+    }
+    tryMove(moves[0]);return;
+  }
+  const p=cur.state.board[i];
+  if(p&&p.s===0){
+    if(cur.sel===i){cur.sel=-1;cur.highlights=new Map();renderGame();return}
+    cur.sel=i;cur.selHand=null;
+    cur.highlights=checkingDests(mv=>mv.from===i);
+    if(cur.highlights.size===0)setMsg('その駒では王手がかけられないよ。王手になる手だけ指せるのが詰め将棋のルール！','bad');
+    renderGame();
+  }else{
+    cur.sel=-1;cur.selHand=null;cur.highlights=new Map();renderGame();
+  }
+}
+$('#promoYes').onclick=()=>{const m=cur.pendingPromo.find(x=>x.promote);$('#promoBar').classList.remove('on');cur.pendingPromo=null;tryMove(m)};
+$('#promoNo').onclick=()=>{const m=cur.pendingPromo.find(x=>!x.promote);$('#promoBar').classList.remove('on');cur.pendingPromo=null;tryMove(m)};
+function tryMove(mv){
+  cur.sel=-1;cur.selHand=null;cur.highlights=new Map();
+  // uchifuzume check (pawn drop mate is illegal; checkingMoves already excludes it,
+  // but a pawn drop dest would never be highlighted then - handled in onHand message)
+  const notation=moveNotation(cur.state,mv,0);
+  const ev=evalAttackerMove(cur.state,mv,cur.pliesLeft);
+  if(!ev.mate){
+    cur.mistakes++;
+    if(save.streak>0){save.streak=0;persist()}
+    seBad();
+    const board=$('#gameBoard .board');if(board){board.classList.remove('shake');void board.offsetWidth;board.classList.add('shake')}
+    let why='その手だと玉が逃げられてしまうよ。';
+    if(ev.escape)why=`${notation}だと、玉が${moveNotation(ev.state,ev.escape,1).replace('☖','')}へ逃げられるよ。逃げ道を先に消そう！`;
+    else if(cur.pliesLeft===1)why=`${notation}は王手だけど、まだ詰んでいないよ。逃げ道が残っていないか数えてみよう。`;
+    setMsg('❌ '+why,'bad');
+    renderGame();return;
+  }
+  seMove();
+  cur.state=ev.state;cur.lastMove=mv;cur.pliesLeft-=1;
+  if(ev.dist===1){renderGame();solveProblem(notation);return}
+  setMsg(`⭕ ${notation}　いい王手！玉方の応手を待とう…`,'good');
+  cur.busy=true;renderGame();
+  setTimeout(()=>{
+    const replyNotation=moveNotation(cur.state,ev.reply,1);
+    cur.state=ev.replyState;cur.lastMove=ev.reply;cur.pliesLeft-=1;cur.busy=false;
+    seMove();
+    setMsg(`玉方は${replyNotation}。あと${cur.pliesLeft}手で詰まそう！`,'');
+    renderGame();
+  },650);
+}
+function solveProblem(lastNotation){
+  cur.done=true;game.correct++;
+  save.cleared[cur.p.id]=true;
+  let pts=cur.p.level*100-cur.mistakes*30-(cur.hintUsed?50:0);
+  pts=Math.max(30,pts);
+  if(cur.mistakes===0){
+    save.streak=(save.streak||0)+1;
+    if(save.streak>(save.bestStreak||0))save.bestStreak=save.streak;
+    pts+=Math.min(save.streak,10)*10;
+  }
+  game.score+=pts;persist();
+  seOk();
+  setMsg(`🎉 詰み！ ${lastNotation}　+${pts}点`,'good');
+  const pvText=cur.pv.map(x=>x.notation).join('　');
+  const ex=$('#gExplain');
+  ex.innerHTML=`<div class="pv">正解手順：${esc(pvText)}</div>${esc(cur.p.explain)}<div class="pts">+${pts}点${cur.mistakes===0?'　🔥ノーミス連続 '+save.streak:''}</div>`;
+  ex.className='explain on';
+  $('#gBtns').style.display='none';$('#gNextRow').style.display='flex';
+  $('#nextBtn').textContent=game.qi+1>=game.probs.length?'結果を見る 🏁':'つぎの問題 ▶';
+  renderGame();
+}
+$('#hintBtn').onclick=()=>{
+  if(cur.done||cur.busy)return;
+  if(!cur.hintUsed){cur.hintUsed=true}
+  setMsg('💡 '+cur.p.hint,'');
+};
+$('#giveupBtn').onclick=()=>{
+  if(cur.done||cur.busy)return;
+  cur.done=true;cur.busy=true;
+  if(save.streak>0){save.streak=0;persist()}
+  $('#gBtns').style.display='none';
+  setMsg('答えの手順を見てみよう…','');
+  // replay PV from initial state
+  let s=stateFromSpec(cur.p.pieces,cur.p.hand,cur.p.defHand);
+  cur.state=s;cur.lastMove=null;renderGame();
+  let i=0;
+  const stepFn=()=>{
+    if(i>=cur.pv.length){
+      cur.busy=false;
+      const pvText=cur.pv.map(x=>x.notation).join('　');
+      const ex=$('#gExplain');
+      ex.innerHTML=`<div class="pv">正解手順：${esc(pvText)}</div>${esc(cur.p.explain)}`;
+      ex.className='explain on';
+      $('#gNextRow').style.display='flex';
+      $('#nextBtn').textContent=game.qi+1>=game.probs.length?'結果を見る 🏁':'つぎの問題 ▶';
+      setMsg('詰み！手順を覚えて、つぎは自分で詰まそう。','');
+      renderGame();return;
+    }
+    const item=cur.pv[i++];
+    cur.state=applyMove(cur.state,item.mv,item.side);
+    cur.lastMove=item.mv;seMove();
+    setMsg(item.notation,'');
+    renderGame();
+    setTimeout(stepFn,750);
+  };
+  setTimeout(stepFn,500);
+};
+$('#quitBtn').onclick=()=>{if(confirm('テストをやめてタイトルへ戻る？'))goHome()};
+$('#nextBtn').onclick=()=>{
+  if(game.qi+1>=game.probs.length)finishTest();
+  else{game.qi++;startProblem()}
+};
+$('#againBtn').onclick=()=>startTest(game.mode);
+function finishTest(){
+  const bestUpdated=game.score>game.prevBest;
+  if(bestUpdated){save.bestScore=game.score;persist()}
+  $('#rMode').textContent=game.modeName+' テスト結果';
+  $('#rScore').textContent=game.score+'点';
+  $('#rDetail').textContent=`${game.probs.length}問中 ${game.correct}問 正解　🔥連続正解 ${save.streak||0}（ベスト ${save.bestStreak||0}）${bestUpdated?'　🎉自己ベスト更新！':''}`;
+  const box=$('#rankSubmit');
+  if(bestUpdated&&game.score>=200){
+    box.innerHTML=`<div style="font-weight:900;color:#ffd76a">🎉 自己ベスト更新！ランキングに載せよう</div>
+      <div class="nickRow"><input id="nickInput" maxlength="10" placeholder="ニックネーム" value="${esc(save.nick||'')}">
+      <button class="abtn" id="rankSubmitBtn" style="flex:0 0 150px">ランキングに載せる</button></div>
+      <div id="rankDone" style="font-weight:800;min-height:22px;margin-top:4px"></div>`;
+    $('#rankSubmitBtn').onclick=submitRank;
+  }else box.innerHTML='';
+  show('scr-result');
+  loadRanking($('#rankList2'));
+}
+// ---- ranking (Firebase RTDB REST, same project as megure) ----
+async function loadRanking(box){
+  if(!box)return;
+  box.textContent='読み込み中…';
+  try{
+    const res=await fetch(RANK_URL);
+    if(!res.ok)throw new Error(res.status);
+    const data=await res.json();
+    const items=data?Object.values(data).filter(v=>v&&typeof v.score==='number'):[];
+    items.sort((a,b)=>b.score-a.score);
+    if(!items.length){box.innerHTML='まだだれもいないよ。1番を目指そう！';return}
+    box.innerHTML=items.slice(0,10).map((v,i)=>{
+      const medal=['🥇','🥈','🥉'][i]||(i+1)+'位';
+      return `<div class="rankRow"><span class="rk">${medal}</span><span class="rn">${esc(String(v.name||'ななし').slice(0,12))}</span><span class="rs">${v.score}点</span></div>`;
+    }).join('');
+  }catch(e){
+    box.innerHTML='⚠️ ランキングを読み込めなかったよ。通信を確認してね。（ゲームはそのまま遊べるよ）';
+  }
+}
+async function submitRank(){
+  const input=$('#nickInput'),done=$('#rankDone'),btn=$('#rankSubmitBtn');
+  const name=(input.value.trim()||'ななし').slice(0,10);
+  save.nick=name;persist();
+  btn.disabled=true;
+  try{
+    const d=new Date(),dateStr=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    const res=await fetch(RANK_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,score:game.score,date:dateStr})});
+    if(!res.ok)throw new Error(res.status);
+    done.textContent='✅ ランキングに載せたよ！';
+    seOk();loadRanking($('#rankList2'));
+  }catch(e){
+    done.textContent='⚠️ 保存できなかったよ。通信を確認して、もう一度押してね。';
+    btn.disabled=false;
+  }
+}
+$('#toRank').onclick=()=>{show('scr-rank');loadRanking($('#rankList'))};
+renderTitle();
+
+</script>
+</body>
+</html>

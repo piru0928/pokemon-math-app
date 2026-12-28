@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>あつまれ！ことばのたからもの β1.0</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;color:#33241a;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;overflow:hidden;background:linear-gradient(180deg,#bfe8ff 0%,#e8f7d9 55%,#fdf3cf 100%)}
+#app{max-width:480px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;position:relative}
+ruby rt{font-size:.5em;color:#9a5b1e;font-weight:700}
+button{font-family:inherit;cursor:pointer;border:none;color:inherit}
+.screen{flex:1;display:none;flex-direction:column;min-height:0;padding:10px 14px 14px}
+.screen.on{display:flex}
+/* ---------- title ---------- */
+.toprow{display:flex;align-items:center;gap:8px}
+.pill{background:#fff;border:2px solid #f0d9a0;border-radius:999px;padding:9px 13px 6px;line-height:1.45;font-size:14px;font-weight:800;color:#7a5410;box-shadow:0 2px 0 #e6cf9a}
+.pill:active{transform:translateY(2px);box-shadow:none}
+.sound{margin-left:auto;width:44px;height:40px;border-radius:999px;background:#fff;border:2px solid #f0d9a0;font-size:19px;box-shadow:0 2px 0 #e6cf9a}
+h1.logo{margin:8px 0 0;text-align:center;font-size:clamp(30px,9vw,42px);line-height:1.25;color:#c2410c;text-shadow:0 3px 0 #fff,0 5px 0 #fcd9a8;letter-spacing:.01em}
+h1.logo .sub{display:block;font-size:.62em;color:#166534}
+.tagline{text-align:center;font-weight:800;color:#5b4a2a;margin:6px 0 0;font-size:15px}
+.ver{margin:8px auto 0;max-width:400px;background:#ffffffb8;border:2px dashed #e6cf9a;border-radius:12px;padding:6px 12px;font-size:12px;line-height:1.55;color:#7a6438;text-align:center}
+.hero{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;gap:2px}
+.mascot{width:min(46vw,190px);animation:bob 2.2s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-10px) rotate(1.5deg)}}
+.speech{background:#fff;border:3px solid #f59e0b;border-radius:18px;padding:8px 16px;font-weight:800;font-size:16px;color:#92400e;position:relative;box-shadow:0 3px 0 #f0d9a0;text-align:center}
+.stats{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.stat{background:#fff;border:2px solid #f0d9a0;border-radius:14px;padding:6px 12px;font-weight:800;font-size:14px;color:#7a5410}
+.bigbtn{display:block;width:100%;max-width:380px;margin:10px auto 0;padding:16px;font-size:23px;font-weight:900;color:#fff;background:linear-gradient(180deg,#fb923c,#ea580c);border-radius:999px;box-shadow:0 6px 0 #9a3412;letter-spacing:.04em}
+.bigbtn:active{transform:translateY(5px);box-shadow:0 1px 0 #9a3412}
+.subbtn{display:block;width:100%;max-width:380px;margin:10px auto 0;padding:12px;font-size:17px;font-weight:900;color:#166534;background:#fff;border:3px solid #86c98f;border-radius:999px;box-shadow:0 4px 0 #86c98f}
+.subbtn:active{transform:translateY(3px);box-shadow:none}
+/* ---------- game ---------- */
+.hud{display:flex;align-items:center;gap:7px}
+.hud .pill{padding:8px 11px 5px;font-size:13.5px;white-space:nowrap}
+.hud .spacer{flex:1}
+#map{background:#ffffffcc;border:3px solid #a7d7a0;border-radius:18px;padding:8px 10px 6px;margin-top:8px}
+#mapTitle{display:flex;justify-content:space-between;font-size:12.5px;font-weight:800;color:#3f6212;margin-bottom:4px}
+#path{position:relative;display:grid;grid-template-columns:repeat(12,1fr);gap:3px}
+.cell{aspect-ratio:1;border-radius:50%;background:#e7f0d2;border:2px solid #c4dd9e;display:flex;align-items:center;justify-content:center;font-size:11px;position:relative}
+.cell.done{background:#fde68a;border-color:#f59e0b}
+.cell.goal{background:#ffe4e6;border-color:#fb7185;font-size:13px}
+.cell .ava{position:absolute;inset:-9px -4px auto;font-size:21px;text-align:center;filter:drop-shadow(0 2px 1px #0003);z-index:2}
+.cell .ava.hop{animation:hop .45s ease}
+@keyframes hop{40%{transform:translateY(-13px) scale(1.18)}}
+#qcard{flex:1;min-height:0;display:flex;flex-direction:column;background:#fff;border:3px solid #f0d9a0;border-radius:22px;margin-top:9px;padding:12px 14px;box-shadow:0 4px 0 #ead9ae;overflow:hidden}
+#qtype{align-self:flex-start;font-size:13px;font-weight:900;color:#fff;padding:4px 13px;border-radius:999px;background:#16a34a}
+#qtype.koto{background:#9333ea}
+#qtext{font-size:clamp(19px,5.6vw,24px);font-weight:800;line-height:1.65;margin-top:9px;text-align:center}
+#qtext .sent{display:block;background:#fffbeb;border:2px solid #fde68a;border-radius:14px;padding:8px 10px;margin-bottom:7px}
+#qtext .ask{font-size:.82em;color:#b45309}
+#choices{margin-top:auto;display:flex;flex-direction:column;gap:9px;padding-top:10px}
+.choice{display:flex;align-items:center;gap:12px;text-align:left;background:#f0fdf4;border:3px solid #86c98f;border-radius:16px;padding:12px 15px;font-size:clamp(16px,4.8vw,19px);font-weight:800;line-height:1.5;box-shadow:0 3px 0 #86c98f}
+.choice .emo{font-size:27px;flex:none}
+.choice:active{transform:translateY(2px);box-shadow:none}
+.choice.wrong{background:#fff1f2;border-color:#fda4af;box-shadow:none;opacity:.55;animation:shake .4s}
+.choice.right{background:#dcfce7;border-color:#22c55e}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+#buildSlots{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;min-height:52px;background:#fffbeb;border:3px dashed #f59e0b;border-radius:16px;padding:8px;margin-top:4px}
+#buildPool{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.word{background:#e0f2fe;border:3px solid #38bdf8;border-radius:14px;padding:10px 14px;font-size:clamp(16px,4.8vw,19px);font-weight:800;box-shadow:0 3px 0 #38bdf8}
+.word:active{transform:translateY(2px);box-shadow:none}
+.word.placed{background:#fef9c3;border-color:#eab308;box-shadow:0 3px 0 #eab308}
+.word.used{visibility:hidden}
+#qdeco{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:14px;font-size:clamp(34px,10vw,52px);overflow:hidden}
+#qdeco span{animation:bob 2.4s ease-in-out infinite;display:inline-block}
+#qdeco span:nth-child(2){animation-delay:.4s;font-size:1.35em}
+#qdeco span:nth-child(3){animation-delay:.8s}
+#msg{min-height:26px;text-align:center;font-weight:900;font-size:16px;color:#dc2626;margin-top:8px}
+/* ---------- feedback ---------- */
+#feedback{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#00000038;z-index:20;padding:18px}
+#feedback.on{display:flex}
+#fbCard{background:#fff;border:4px solid #f59e0b;border-radius:26px;padding:18px 20px 16px;max-width:400px;width:100%;text-align:center;box-shadow:0 10px 30px #0004;animation:pop .35s cubic-bezier(.2,1.6,.4,1);max-height:92dvh;overflow-y:auto}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+#fbStamp{font-size:64px;line-height:1;color:#dc2626;font-weight:900;animation:stamp .4s cubic-bezier(.2,2,.4,1)}
+@keyframes stamp{from{transform:scale(2.4) rotate(-14deg);opacity:0}}
+#fbTitle{font-size:24px;font-weight:900;color:#c2410c;margin-top:2px}
+#fbBody{font-size:16.5px;font-weight:700;line-height:1.7;margin-top:8px;color:#4a3620}
+#fbBody .kotoName{font-size:21px;color:#7e22ce}
+#fbReward{margin-top:10px;font-size:17px;font-weight:900;color:#166534;background:#f0fdf4;border:2px solid #86c98f;border-radius:14px;padding:8px}
+#dice{font-size:58px;line-height:1.2}
+#dice.rolling{animation:roll .5s ease}
+@keyframes roll{25%{transform:rotate(-18deg) scale(1.2)}60%{transform:rotate(16deg)}}
+.confetti{position:absolute;top:-14px;width:10px;height:14px;z-index:30;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(105dvh) rotate(720deg)}}
+/* ---------- zukan ---------- */
+#zukanHead{display:flex;align-items:center;gap:8px}
+#zukanHead h2{margin:0;font-size:23px;color:#7e22ce}
+#zukanList{flex:1;overflow-y:auto;margin-top:10px;display:flex;flex-direction:column;gap:8px;padding-bottom:8px;-webkit-overflow-scrolling:touch}
+.zitem{background:#fff;border:3px solid #e9d5ff;border-radius:16px;padding:10px 14px}
+.zitem.locked{opacity:.55;border-color:#e5e0d5;background:#faf7ef}
+.zitem .zp{font-size:18px;font-weight:900;color:#6b21a8}
+.zitem .zm{font-size:14.5px;font-weight:700;line-height:1.6;color:#5b4a2a;margin-top:2px}
+@media (max-height:720px){
+  h1.logo{font-size:clamp(26px,8vw,34px)}
+  .mascot{width:min(34vw,130px)}
+  .bigbtn{padding:13px;font-size:20px}
+  #qtext{font-size:clamp(17px,5vw,21px);line-height:1.55}
+  .choice{padding:9px 13px}
+  .choice .emo{font-size:23px}
+  #map{padding:6px 9px 5px}
+  .cell .ava{font-size:18px;inset:-8px -4px auto}
+  #fbStamp{font-size:48px}
+}
+</style></head>
+<body><div id="app">
+
+<!-- title -->
+<section id="scrTitle" class="screen on">
+  <div class="toprow">
+    <button class="pill" id="btnZukanTop">📖 ことわざ[図鑑|ずかん]</button>
+    <button class="sound" data-sound aria-label="おと">🔊</button>
+  </div>
+  <h1 class="logo">あつまれ！<span class="sub">ことばの たからもの</span></h1>
+  <p class="tagline">[単文|たんぶん]と ことわざで [冒険|ぼうけん]しよう！</p>
+  <div class="ver">β1.0 ・ ことばの[島|しま]を すすんで「ことばのかけら」を あつめる [冒険|ぼうけん]が はじまったよ！<br>[単文|たんぶん]と ことわざが [交代|こうたい]で でてくるよ。</div>
+  <div class="hero">
+    <svg class="mascot" viewBox="0 0 200 190" aria-label="くろしば">
+      <path d="M38 62 L22 12 L74 34 Z" fill="#2b2320"/><path d="M162 62 L178 12 L126 34 Z" fill="#2b2320"/>
+      <path d="M42 52 L34 26 L62 38 Z" fill="#f4a7b9"/><path d="M158 52 L166 26 L138 38 Z" fill="#f4a7b9"/>
+      <ellipse cx="100" cy="105" rx="76" ry="70" fill="#33291f"/>
+      <ellipse cx="100" cy="132" rx="44" ry="36" fill="#fdf3e0"/>
+      <circle cx="68" cy="94" r="8" fill="#fff"/><circle cx="132" cy="94" r="8" fill="#fff"/>
+      <circle cx="70" cy="96" r="4" fill="#1a120b"/><circle cx="130" cy="96" r="4" fill="#1a120b"/>
+      <ellipse cx="66" cy="76" rx="11" ry="6" fill="#f5deb3"/><ellipse cx="134" cy="76" rx="11" ry="6" fill="#f5deb3"/>
+      <ellipse cx="100" cy="122" rx="11" ry="8" fill="#1a120b"/>
+      <path d="M100 130 Q100 142 86 142 M100 130 Q100 142 114 142" stroke="#1a120b" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <ellipse cx="100" cy="152" rx="10" ry="7" fill="#f48fb1"/>
+      <circle cx="48" cy="122" r="10" fill="#f9a8c9" opacity=".75"/><circle cx="152" cy="122" r="10" fill="#f9a8c9" opacity=".75"/>
+      <path d="M58 168 Q100 184 142 168 L142 182 Q100 196 58 182 Z" fill="#dc2626"/>
+      <circle cx="100" cy="180" r="8" fill="#fbbf24"/>
+    </svg>
+    <div class="speech" id="speech">ぼくは しちみ！<br>いっしょに たからものを さがそう🐾</div>
+    <div class="stats" id="titleStats"></div>
+  </div>
+  <button class="bigbtn" id="btnStart">▶ [冒険|ぼうけん]スタート！</button>
+  <button class="subbtn" id="btnZukanTitle">📖 あつめた ことわざ[図鑑|ずかん]</button>
+</section>
+
+<!-- game -->
+<section id="scrGame" class="screen">
+  <div class="hud">
+    <button class="pill" id="btnHome">🏠 もどる</button>
+    <span class="pill" id="hudShard">💎 0</span>
+    <span class="pill" id="hudStreak">🔥 0</span>
+    <span class="spacer"></span>
+    <button class="pill" id="btnZukanGame">📖 [図鑑|ずかん]</button>
+    <button class="sound" data-sound aria-label="おと">🔊</button>
+  </div>
+  <div id="map">
+    <div id="mapTitle"><span>🗺️ ことばの[島|しま]</span><span id="mapInfo"></span></div>
+    <div id="path"></div>
+  </div>
+  <div id="qcard">
+    <span id="qtype"></span>
+    <div id="qtext"></div>
+    <div id="qbody"></div>
+    <div id="qdeco"><span>✨</span><span>🐕</span><span>💎</span></div>
+    <div id="msg"></div>
+    <div id="choices"></div>
+  </div>
+</section>
+
+<!-- zukan -->
+<section id="scrZukan" class="screen">
+  <div id="zukanHead">
+    <button class="pill" id="btnZukanBack">◀ もどる</button>
+    <h2>📖 ことわざ[図鑑|ずかん]</h2>
+    <span class="pill" id="zukanCount"></span>
+  </div>
+  <div id="zukanList"></div>
+</section>
+
+<!-- feedback -->
+<div id="feedback"><div id="fbCard">
+  <div id="fbStamp">◎</div>
+  <div id="fbTitle"></div>
+  <div id="dice"></div>
+  <div id="fbBody"></div>
+  <div id="fbReward"></div>
+  <button class="bigbtn" id="btnNext">つぎへ ▶</button>
+</div></div>
+
+</div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const fmt=s=>String(s).replace(/\[([^|\]]+)\|([^\]]+)\]/g,"<ruby>$1<rt>$2</rt></ruby>");
+document.querySelectorAll(".screen,#feedback").forEach(el=>{el.innerHTML=fmt(el.innerHTML)});
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+
+/* ================= ことわざ 36 =================
+   p:ことわざ / mean:やさしい意味 / scene:場面 / blank:穴埋め文 / ans:答え / w:はずれ */
+const KOTOWAZA=[
+{p:"[猿|さる]も[木|き]から[落|お]ちる",mean:"じょうずな[人|ひと]でも、しっぱいすることがある",scene:"いつも[百点|ひゃくてん]の[子|こ]が、うっかりミスをしちゃった！",blank:"□も[木|き]から[落|お]ちる",ans:"[猿|さる]",w:["[犬|いぬ]","[鳥|とり]"]},
+{p:"[石|いし]の[上|うえ]にも[三年|さんねん]",mean:"がまんして[続|つづ]ければ、いつかできるようになる",scene:"[毎日|まいにち]ピアノを[練習|れんしゅう]したら、むずかしい[曲|きょく]がひけるようになった！",blank:"[石|いし]の[上|うえ]にも□",ans:"[三年|さんねん]",w:["[三日|みっか]","[三回|さんかい]"]},
+{p:"[七転|ななころ]び[八起|やお]き",mean:"[何度|なんど]しっぱいしても、あきらめずに[立|た]ち[上|あ]がる",scene:"[自転車|じてんしゃ]で[何度|なんど]もころんだけど、あきらめずに[練習|れんしゅう]してのれるようになった！",blank:"[七転|ななころ]び□",ans:"[八起|やお]き",w:["[八転|やころ]び","[七起|ななお]き"]},
+{p:"[塵|ちり]も[積|つ]もれば[山|やま]となる",mean:"[小|ちい]さなことも、[集|あつ]まると[大|おお]きくなる",scene:"[毎日|まいにち]10[円|えん]ずつ[貯金|ちょきん]したら、[大|おお]きな[お金|かね]になった！",blank:"[塵|ちり]も[積|つ]もれば□となる",ans:"[山|やま]",w:["[川|かわ]","[海|うみ]"]},
+{p:"[急|いそ]がば[回|まわ]れ",mean:"[急|いそ]ぐときほど、[安全|あんぜん]な[道|みち]をいくほうが[早|はや]く[着|つ]く",scene:"ぬかるんだ[近道|ちかみち]より、とおまわりでも[乾|かわ]いた[道|みち]のほうが[早|はや]く[着|つ]いた！",blank:"[急|いそ]がば□",ans:"[回|まわ]れ",w:["[走|はし]れ","[止|と]まれ"]},
+{p:"[二兎|にと]を[追|お]う[者|もの]は[一兎|いっと]をも[得|え]ず",mean:"よくばって[両方|りょうほう]ねらうと、[両方|りょうほう]しっぱいする",scene:"ゲームをしながら[宿題|しゅくだい]をしたら、どっちも[中途半端|ちゅうとはんぱ]になっちゃった…",blank:"□を[追|お]う[者|もの]は[一兎|いっと]をも[得|え]ず",ans:"[二兎|にと]",w:["[一兎|いっと]","[三兎|さんと]"]},
+{p:"[覆水盆|ふくすいぼん]に[返|かえ]らず",mean:"してしまったことは、[元|もと]にはもどらない",scene:"こぼしてしまったジュースは、もうコップにもどせない…",blank:"[覆水|ふくすい]□に[返|かえ]らず",ans:"[盆|ぼん]",w:["[皿|さら]","[箱|はこ]"]},
+{p:"[井|い]の[中|なか]の[蛙|かわず][大海|たいかい]を[知|し]らず",mean:"せまい[世界|せかい]しか[知|し]らないと、[広|ひろ]い[世界|せかい]のことがわからない",scene:"[自分|じぶん]のクラスだけが[一番|いちばん]だと[思|おも]っていたけど、[世界|せかい]にはもっとすごい[人|ひと]がいた！",blank:"[井|い]の[中|なか]の□[大海|たいかい]を[知|し]らず",ans:"[蛙|かわず]",w:["[魚|さかな]","[亀|かめ]"]},
+{p:"[花|はな]より[団子|だんご]",mean:"きれいなものより、[役|やく]に[立|た]つものやおいしいものが[好|す]き",scene:"[お花見|おはなみ]にきたのに、さくらより[団子|だんご]にむちゅう！",blank:"[花|はな]より□",ans:"[団子|だんご]",w:["[飴|あめ]","[餅|もち]"]},
+{p:"[猫|ねこ]に[小判|こばん]",mean:"[価値|かち]のわからない[人|ひと]に、[貴重|きちょう]なものをあげてもむだ",scene:"ねこにキラキラの[宝石|ほうせき]をあげても、ねこはよろこばないね",blank:"[猫|ねこ]に□",ans:"[小判|こばん]",w:["[魚|さかな]","[鈴|すず]"]},
+{p:"[馬|うま]の[耳|みみ]に[念仏|ねんぶつ]",mean:"いくら[言|い]っても、[聞|き]き[入|い]れてもらえない",scene:"[何度|なんど][注意|ちゅうい]しても、ぜんぜん[聞|き]いてくれない…",blank:"□の[耳|みみ]に[念仏|ねんぶつ]",ans:"[馬|うま]",w:["[牛|うし]","[豚|ぶた]"]},
+{p:"[失敗|しっぱい]は[成功|せいこう]のもと",mean:"しっぱいから[学|まな]ぶことで、[成功|せいこう]できる",scene:"[実験|じっけん]がしっぱいしたけど、[工夫|くふう]したらつぎはうまくいった！",blank:"[失敗|しっぱい]は□のもと",ans:"[成功|せいこう]",w:["[勝利|しょうり]","[天才|てんさい]"]},
+{p:"[好|す]きこそ[物|もの]の[上手|じょうず]なれ",mean:"[好|す]きなことは、[早|はや]くじょうずになる",scene:"[絵|え]が[大好|だいす]きで[毎日|まいにち]かいているうちに、とてもじょうずになった！",blank:"[好|す]きこそ[物|もの]の□なれ",ans:"[上手|じょうず]",w:["[下手|へた]","[名人|めいじん]"]},
+{p:"[備|そな]えあれば[憂|うれ]いなし",mean:"[準備|じゅんび]をしておけば、[心配|しんぱい]しなくてすむ",scene:"かさをもっていったから、[雨|あめ]がふってもへいきだった！",blank:"[備|そな]えあれば□なし",ans:"[憂|うれ]い",w:["[雨|あめ]","[風|かぜ]"]},
+{p:"[雨降|あめふ]って[地固|じかた]まる",mean:"もめごとのあと、かえって[前|まえ]よりよくなる",scene:"[友達|ともだち]とけんかしたけど、[仲直|なかなお]りしたら[前|まえ]より[仲良|なかよ]しになった！",blank:"[雨降|あめふ]って□まる",ans:"[地固|じかた]",w:["[空晴|そらは]れ","[道固|みちかた]"]},
+{p:"[嘘|うそ]も[方便|ほうべん]",mean:"[場合|ばあい]によっては、うそが[役|やく]に[立|た]つこともある",scene:"サプライズパーティーのために、ないしょにしておいた！",blank:"[嘘|うそ]も□",ans:"[方便|ほうべん]",w:["[便利|べんり]","[秘密|ひみつ]"]},
+{p:"[餅|もち]は[餅屋|もちや]",mean:"[専門家|せんもんか]にまかせるのが[一番|いちばん]",scene:"[髪|かみ]をきるのは、やっぱり[美容師|びようし]さんにまかせるのが[一番|いちばん]！",blank:"[餅|もち]は□",ans:"[餅屋|もちや]",w:["[魚屋|さかなや]","[八百屋|やおや]"]},
+{p:"[一石二鳥|いっせきにちょう]",mean:"ひとつのことで、ふたつの[得|とく]をする",scene:"さんぽしながらおつかいもできて、[運動|うんどう]にもなった！",blank:"[一石|いっせき]□",ans:"[二鳥|にちょう]",w:["[二魚|にぎょ]","[三鳥|さんちょう]"]},
+{p:"[三人寄|さんにんよ]れば[文殊|もんじゅ]の[知恵|ちえ]",mean:"みんなで[考|かんが]えると、よい[知恵|ちえ]がうまれる",scene:"ひとりではとけなかった[謎|なぞ]も、みんなで[考|かんが]えたらとけた！",blank:"[三人寄|さんにんよ]れば□の[知恵|ちえ]",ans:"[文殊|もんじゅ]",w:["[先生|せんせい]","[天才|てんさい]"]},
+{p:"[笑|わら]う[門|かど]には[福来|ふくきた]る",mean:"[明|あか]るくわらう[家|いえ]には、[幸|しあわ]せがやってくる",scene:"いつも[笑顔|えがお]の[家族|かぞく]には、よいことがたくさんおこるね",blank:"[笑|わら]う[門|かど]には□る",ans:"[福来|ふくきた]",w:["[鬼来|おにきた]","[雨来|あめきた]"]},
+{p:"[泣|な]きっ[面|つら]に[蜂|はち]",mean:"[悪|わる]いことが、つぎつぎにかさなる",scene:"ころんで[泣|な]いていたら、[雨|あめ]までふってきちゃった…",blank:"[泣|な]きっ[面|つら]に□",ans:"[蜂|はち]",w:["[蝶|ちょう]","[蚊|か]"]},
+{p:"[棚|たな]から[牡丹餅|ぼたもち]",mean:"おもいがけない[幸運|こううん]がやってくる",scene:"[応募|おうぼ]した[懸賞|けんしょう]に、まさかの[当選|とうせん]！",blank:"[棚|たな]から□",ans:"[牡丹餅|ぼたもち]",w:["[饅頭|まんじゅう]","[団子|だんご]"]},
+{p:"[鬼|おに]に[金棒|かなぼう]",mean:"[強|つよ]いものが、さらに[強|つよ]くなる",scene:"[足|あし]の[速|はや]い[子|こ]が、[新|あたら]しいシューズでもっと[速|はや]くなった！",blank:"[鬼|おに]に□",ans:"[金棒|かなぼう]",w:["[刀|かたな]","[盾|たて]"]},
+{p:"[虎|とら]の[威|い]を[借|か]る[狐|きつね]",mean:"[強|つよ]い[人|ひと]の[力|ちから]をかりて、いばる",scene:"おにいちゃんの[名前|なまえ]をだして、いばっている[子|こ]がいるよ",blank:"[虎|とら]の[威|い]を[借|か]る□",ans:"[狐|きつね]",w:["[兎|うさぎ]","[狸|たぬき]"]},
+{p:"[蛙|かえる]の[子|こ]は[蛙|かえる]",mean:"[子|こ]どもは、[親|おや]ににることが[多|おお]い",scene:"[歌|うた]のじょうずな[お母|かあ]さんの[子|こ]も、[歌|うた]がじょうず！",blank:"□の[子|こ]は□",ans:"[蛙|かえる]",w:["[亀|かめ]","[蛇|へび]"]},
+{p:"[時|とき]は[金|かね]なり",mean:"[時間|じかん]はとても[大切|たいせつ]なもの",scene:"[待|ま]ち[時間|じかん]に[本|ほん]を[読|よ]んで、[時間|じかん]をむだにしなかった！",blank:"[時|とき]は□なり",ans:"[金|かね]",w:["[宝|たから]","[夢|ゆめ]"]},
+{p:"[千里|せんり]の[道|みち]も[一歩|いっぽ]から",mean:"[大|おお]きなことも、[小|ちい]さな[一歩|いっぽ]からはじまる",scene:"マラソンの[練習|れんしゅう]も、まずは[校庭|こうてい]を1[周|しゅう]することから！",blank:"[千里|せんり]の[道|みち]も□から",ans:"[一歩|いっぽ]",w:["[一走|いっそう]","[十歩|じゅっぽ]"]},
+{p:"[情|なさ]けは[人|ひと]の[為|ため]ならず",mean:"[人|ひと]に[親切|しんせつ]にすると、[自分|じぶん]にもよいことがかえってくる",scene:"[友達|ともだち]を[助|たす]けたら、こんどは[自分|じぶん]が[助|たす]けられた！",blank:"□は[人|ひと]の[為|ため]ならず",ans:"[情|なさ]け",w:["[愛|あい]","[夢|ゆめ]"]},
+{p:"[百聞|ひゃくぶん]は[一見|いっけん]にしかず",mean:"[何度|なんど][聞|き]くより、[一度|いちど][見|み]るほうがよくわかる",scene:"[写真|しゃしん]で[何度|なんど]も[見|み]るより、[本物|ほんもの]を[一度|いちど][見|み]たらすぐわかった！",blank:"[百聞|ひゃくぶん]は□にしかず",ans:"[一見|いっけん]",w:["[一聞|いちぶん]","[十見|じっけん]"]},
+{p:"[頭隠|あたまかく]して[尻隠|しりかく]さず",mean:"[一部|いちぶ]だけかくして、ぜんぶかくれたつもりになっている",scene:"かくれんぼで[頭|あたま]はかくしたけど、[足|あし]がまる[見|み]え！",blank:"[頭隠|あたまかく]して□さず",ans:"[尻隠|しりかく]",w:["[足隠|あしかく]","[手隠|てかく]"]},
+{p:"[目|め]から[鱗|うろこ]が[落|お]ちる",mean:"[急|きゅう]に、ものごとがよくわかるようになる",scene:"[先生|せんせい]の[説明|せつめい]を[聞|き]いたら、[急|きゅう]にぜんぶわかった！",blank:"[目|め]から□が[落|お]ちる",ans:"[鱗|うろこ]",w:["[涙|なみだ]","[星|ほし]"]},
+{p:"[腹|はら]が[減|へ]っては[戦|いくさ]ができぬ",mean:"おなかがすくと、[力|ちから]がでない",scene:"[朝|あさ]ごはんを[食|た]べないと、[元気|げんき]がでないね",blank:"[腹|はら]が[減|へ]っては□ができぬ",ans:"[戦|いくさ]",w:["[勉強|べんきょう]","[運動|うんどう]"]},
+{p:"[早起|はやお]きは[三文|さんもん]の[徳|とく]",mean:"[早起|はやお]きすると、よいことがある",scene:"[朝|あさ]はやくおきてさんぽしたら、きれいな[朝日|あさひ]が[見|み]られた！",blank:"[早起|はやお]きは□の[徳|とく]",ans:"[三文|さんもん]",w:["[三円|さんえん]","[三得|さんとく]"]},
+{p:"[亀|かめ]の[甲|こう]より[年|とし]の[功|こう]",mean:"[経験|けいけん]ゆたかな[年上|としうえ]の[人|ひと]の[知恵|ちえ]はすごい",scene:"おじいちゃんは[空|そら]を[見|み]ただけで、[明日|あした]の[天気|てんき]をあてちゃう！",blank:"[亀|かめ]の[甲|こう]より□の[功|こう]",ans:"[年|とし]",w:["[夢|ゆめ]","[力|ちから]"]},
+{p:"[善|ぜん]は[急|いそ]げ",mean:"よいことは、すぐにやるほうがよい",scene:"「ありがとう」は、[思|おも]ったらすぐに[言|い]おう！",blank:"□は[急|いそ]げ",ans:"[善|ぜん]",w:["[悪|あく]","[夢|ゆめ]"]},
+{p:"[聞|き]くは[一時|いっとき]の[恥|はじ]、[聞|き]かぬは[一生|いっしょう]の[恥|はじ]",mean:"わからないときに[聞|き]くほうがよい",scene:"[授業|じゅぎょう]でわからないところを[質問|しつもん]したら、すぐわかるようになった！",blank:"[聞|き]くは[一時|いっとき]の□",ans:"[恥|はじ]",w:["[夢|ゆめ]","[力|ちから]"]}
+];
+
+/* ================= たんぶん ================= */
+const TANBUN_READ=[
+{s:"[猫|ねこ]が [魚|さかな]を [食|た]べています。",q:"[食|た]べているのは だれ？",c:[["🐱","[猫|ねこ]"],["🐶","[犬|いぬ]"],["🐰","うさぎ"]],a:0},
+{s:"[赤|あか]い [車|くるま]が [走|はし]っています。",q:"[車|くるま]の [色|いろ]は？",c:[["🔵","[青|あお]"],["🔴","[赤|あか]"],["🟡","[黄色|きいろ]"]],a:1},
+{s:"[桜|さくら]が さいて、ちょうちょが とんでいます。",q:"とんでいるのは どれ？",c:[["🐝","はち"],["🐦","とり"],["🦋","ちょうちょ"]],a:2},
+{s:"たろうさんは りんごを 3こ、みかんを 2こ [買|か]いました。",q:"[多|おお]いのは どっち？",c:[["🍎","りんご"],["🍊","みかん"],["⚖️","おなじ"]],a:0},
+{s:"[雨|あめ]が ふったので、かさを さしました。",q:"なぜ かさを さしたの？",c:[["☀️","はれたから"],["☔","[雨|あめ]が ふったから"],["❄️","[雪|ゆき]が ふったから"]],a:1},
+{s:"[犬|いぬ]は [走|はし]るのが [速|はや]く、[亀|かめ]は ゆっくり [歩|ある]きます。",q:"[速|はや]いのは どっち？",c:[["🐢","[亀|かめ]"],["🐌","かたつむり"],["🐶","[犬|いぬ]"]],a:2},
+{s:"[朝|あさ]ごはんに パンを [食|た]べ、[牛乳|ぎゅうにゅう]を [飲|の]みました。",q:"[飲|の]んだのは どれ？",c:[["🥛","[牛乳|ぎゅうにゅう]"],["🍞","パン"],["🍎","りんご"]],a:0},
+{s:"[図書館|としょかん]で [本|ほん]を かりて、[家|いえ]で [読|よ]みました。",q:"[本|ほん]を かりた [場所|ばしょ]は？",c:[["🏫","[学校|がっこう]"],["📚","[図書館|としょかん]"],["🏪","お[店|みせ]"]],a:1},
+{s:"[妹|いもうと]は [赤|あか]い ぼうし、[姉|あね]は [青|あお]い ぼうしを かぶっています。",q:"[妹|いもうと]の ぼうしの [色|いろ]は？",c:[["🔵","[青|あお]"],["🟡","[黄色|きいろ]"],["🔴","[赤|あか]"]],a:2},
+{s:"ボールは [箱|はこ]の [中|なか]に あります。",q:"ボールは どこに ある？",c:[["📦","[箱|はこ]の [中|なか]"],["⬆️","[箱|はこ]の [上|うえ]"],["⬇️","[箱|はこ]の [下|した]"]],a:0},
+{s:"[昨日|きのう][種|たね]を まいて、[今日|きょう][芽|め]が でました。",q:"さきに したのは どっち？",c:[["🌸","[花|はな]が さく"],["🌱","[種|たね]を まく"],["🌿","[芽|め]が でる"]],a:1},
+{s:"[寒|さむ]いので、コートを [着|き]ました。",q:"なぜ コートを [着|き]たの？",c:[["🥵","[暑|あつ]いから"],["😴","ねむいから"],["🥶","[寒|さむ]いから"]],a:2}
+];
+const TANBUN_BUILD=[
+["わたしは","[公園|こうえん]で","サッカーを","しました"],
+["[猫|ねこ]が","[魚|さかな]を","[食|た]べています"],
+["[明日|あした]","[友達|ともだち]と","[映画|えいが]を","[見|み]ます"],
+["おかあさんが","おいしい","カレーを","[作|つく]りました"],
+["[鳥|とり]が","[空|そら]を","とんでいます"],
+["わたしは","[毎日|まいにち]","ピアノを","[練習|れんしゅう]します"],
+["[赤|あか]い","[花|はな]が","[庭|にわ]に","さいています"],
+["[犬|いぬ]が","ボールを","おいかけています"],
+["[先生|せんせい]が","[絵本|えほん]を","[読|よ]んでくれました"],
+["うさぎは","にんじんが","[大好|だいす]きです"],
+["ぼくは","[自転車|じてんしゃ]で","[学校|がっこう]へ","[行|い]きます"],
+["[雪|ゆき]が","ふって","[町|まち]が","[白|しろ]く なりました"]
+];
+/* chunks, ask:0=主語 1=述語, a:答えのchunk番号 */
+const TANBUN_SP=[
+{c:["[猫|ねこ]が","[魚|さかな]を","[食|た]べています"],ask:0,a:0},
+{c:["[桜|さくら]が","きれいに","さいています"],ask:1,a:2},
+{c:["わたしは","[本|ほん]を","[読|よ]みます"],ask:0,a:0},
+{c:["[鳥|とり]が","[空|そら]を","とんでいます"],ask:1,a:2},
+{c:["おとうさんは","[車|くるま]を","[運転|うんてん]します"],ask:0,a:0},
+{c:["[海|うみ]は","とても","[広|ひろ]いです"],ask:1,a:2},
+{c:["[犬|いぬ]が","[速|はや]く","[走|はし]ります"],ask:0,a:0},
+{c:["[先生|せんせい]は","[黒板|こくばん]に","[書|か]きました"],ask:1,a:2},
+{c:["[雨|あめ]が","ざあざあ","ふっています"],ask:0,a:0},
+{c:["[太陽|たいよう]が","[明|あか]るく","てらしています"],ask:1,a:2},
+{c:["[子|こ]どもたちが","[公園|こうえん]で","[遊|あそ]んでいます"],ask:0,a:0},
+{c:["[星|ほし]が","きらきら","[光|ひか]っています"],ask:1,a:2}
+];
+
+/* ================= state ================= */
+const KEY="atsumare-kotoba-v1", GOAL=24;
+let S={shards:0,pos:0,lap:0,streak:0,best:0,total:0,collected:[],sound:true,turn:0};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s)S=Object.assign(S,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let cur=null, zukanFrom="scrTitle", busy=false;
+
+/* ================= audio ================= */
+let AC=null;
+function tone(f,t0,d,type,vol){if(!S.sound)return;try{
+  AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+  if(AC.state==="suspended")AC.resume();
+  const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+t0;
+  o.type=type||"sine";o.frequency.value=f;
+  g.gain.setValueAtTime(vol||.16,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
+  o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02);
+}catch(e){}}
+const seClick=()=>tone(660,0,.08,"triangle",.1);
+const seGood=()=>{[523,659,784,1047].forEach((f,i)=>tone(f,i*.09,.28,"triangle",.18))};
+const seBad=()=>{tone(220,0,.2,"sine",.12);tone(185,.14,.26,"sine",.12)};
+const seStep=i=>tone(440+i*90,0,.12,"triangle",.13);
+const seFanfare=()=>{[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,i*.13,.4,"triangle",.19))};
+function syncSound(){document.querySelectorAll("[data-sound]").forEach(b=>b.textContent=S.sound?"🔊":"🔇")}
+document.querySelectorAll("[data-sound]").forEach(b=>b.onclick=()=>{S.sound=!S.sound;save();syncSound();seClick()});
+
+/* ================= screens / hud / map ================= */
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id))}
+function renderTitle(){
+  $("titleStats").innerHTML=
+    `<span class="stat">💎 かけら ${S.shards}</span>`+
+    `<span class="stat">📖 ことわざ ${S.collected.length}／${KOTOWAZA.length}</span>`+
+    (S.lap?`<span class="stat">🏆 たからもの ${S.lap}</span>`:"")+
+    (S.best>=2?`<span class="stat">🔥 さいこう ${S.best}[連続|れんぞく]</span>`:"");
+  $("titleStats").innerHTML=fmt($("titleStats").innerHTML);
+  if(S.collected.length>=KOTOWAZA.length)$("speech").innerHTML=fmt("ことわざ[図鑑|ずかん] コンプリート！<br>すごい！🎉");
+  else if(S.shards>0)$("speech").innerHTML=fmt(`つづきから [冒険|ぼうけん]しよう！<br>かけら ${S.shards}こ あつまったね🐾`);
+}
+function renderHud(){
+  $("hudShard").textContent="💎 "+S.shards;
+  $("hudStreak").textContent="🔥 "+S.streak;
+  $("mapInfo").innerHTML=fmt(`${S.lap+1}しゅうめ ・ ゴールまで あと ${GOAL-S.pos}`);
+}
+function renderMap(hop){
+  const path=$("path");path.innerHTML="";
+  for(let i=0;i<GOAL;i++){
+    const d=document.createElement("div");
+    d.className="cell"+(i<S.pos?" done":"")+(i===GOAL-1?" goal":"");
+    d.textContent=i===GOAL-1?"🏝️":(i%6===5?"⭐":"・");
+    if(i===S.pos){const a=document.createElement("span");a.className="ava"+(hop?" hop":"");a.textContent="🐕";d.appendChild(a)}
+    path.appendChild(d);
+  }
+  renderHud();
+}
+
+/* ================= questions ================= */
+function choiceBtn(emo,html,correct,onWrong){
+  const b=document.createElement("button");b.className="choice";
+  b.innerHTML=(emo?`<span class="emo">${emo}</span>`:"")+`<span>${fmt(html)}</span>`;
+  b.onclick=()=>{if(busy||b.classList.contains("wrong"))return;
+    if(correct){b.classList.add("right");onCorrect()}
+    else{b.classList.add("wrong");onWrong&&onWrong()}};
+  return b;
+}
+function setQ(typeLabel,isKoto,qHtml){
+  const t=$("qtype");t.innerHTML=fmt(typeLabel);t.className=isKoto?"koto":"";t.id="qtype";
+  $("qtext").innerHTML=fmt(qHtml);$("qbody").innerHTML="";$("qdeco").style.display="flex";$("choices").innerHTML="";$("msg").textContent="";
+}
+function wrongHint(text){
+  S.streak=0;save();renderHud();seBad();
+  $("msg").innerHTML=fmt(text||"おしい！ もういちど かんがえてみよう💪");
+}
+function nextQuestion(){
+  busy=false;
+  const isKoto=(S.turn%2===1);
+  if(isKoto)askKotowaza();else askTanbun();
+}
+function askTanbun(){
+  const kind=pick(["read","build","sp"]);
+  if(kind==="read"){
+    const q=pick(TANBUN_READ);cur={type:"tanbun",kind,answer:q.a,q};
+    setQ("🌱 たんぶん・よみとり",false,`<span class="sent">${q.s}</span><span class="ask">${q.q}</span>`);
+    shuffle(q.c.map((c,i)=>({c,ok:i===q.a}))).forEach(({c,ok})=>{
+      cur.choices=cur.choices||[];cur.choices.push({label:c[1],ok});
+      $("choices").appendChild(choiceBtn(c[0],c[1],ok,()=>wrongHint()));
+    });
+  }else if(kind==="sp"){
+    const q=pick(TANBUN_SP);cur={type:"tanbun",kind,answer:q.a,q};
+    const ask=q.ask===0?"[主語|しゅご]（だれが・なにが）は どれ？":"[述語|じゅつご]（どうする・どんなだ）は どれ？";
+    setQ("🌱 たんぶん・"+(q.ask===0?"しゅごさがし":"じゅつごさがし"),false,
+      `<span class="sent">${q.c.join(" ")}</span><span class="ask">${ask}</span>`);
+    cur.choices=q.c.map((c,i)=>({label:c,ok:i===q.a}));
+    q.c.forEach((c,i)=>$("choices").appendChild(
+      choiceBtn(["①","②","③"][i],c,i===q.a,()=>wrongHint(q.ask===0?"「だれが・なにが」に あたる ことばだよ":"「どうする・どんなだ」に あたる ことばだよ"))));
+  }else{
+    const words=pick(TANBUN_BUILD);cur={type:"tanbun",kind,answer:words.slice(),placed:[]};
+    setQ("🌱 たんぶん・[文|ぶん]づくり",false,`<span class="ask">ことばカードを [順番|じゅんばん]に タップして、[文|ぶん]を つくろう！</span>`);
+    const slots=document.createElement("div");slots.id="buildSlots";
+    const pool=document.createElement("div");pool.id="buildPool";
+    $("qbody").append(slots,pool);
+    const drawSlots=()=>{
+      slots.innerHTML=cur.placed.length?"":'<span style="color:#b45309;font-weight:800">ここに ならぶよ</span>';
+      cur.placed.forEach((w,i)=>{
+        const b=document.createElement("button");b.className="word placed";b.innerHTML=fmt(w);
+        b.onclick=()=>{if(busy)return;seClick();cur.placed.splice(i,1);drawSlots();drawPool();$("msg").textContent=""};
+        slots.appendChild(b);
+      });
+    };
+    const drawPool=()=>{
+      pool.innerHTML="";
+      cur.pool.forEach(w=>{
+        const b=document.createElement("button");
+        b.className="word"+(cur.placed.includes(w)?" used":"");b.innerHTML=fmt(w);
+        b.onclick=()=>{if(busy||cur.placed.includes(w))return;seClick();cur.placed.push(w);drawSlots();drawPool();checkBuild()};
+        pool.appendChild(b);
+      });
+    };
+    cur.pool=shuffle(words);
+    if(cur.pool.join()===words.join())cur.pool.reverse();
+    const checkBuild=()=>{
+      if(cur.placed.length<words.length)return;
+      if(cur.placed.join()===words.join())onCorrect();
+      else{wrongHint("ならびかたが ちがうみたい。カードを タップすると もどせるよ");
+        slots.style.animation="shake .4s";setTimeout(()=>slots.style.animation="",450)}
+    };
+    drawSlots();drawPool();
+  }
+}
+function askKotowaza(){
+  const kind=pick(["mean","scene","fill"]);
+  /* まだ集めていないものを優先 */
+  const rest=KOTOWAZA.map((k,i)=>i).filter(i=>!S.collected.includes(i));
+  const idx=rest.length&&Math.random()<.8?pick(rest):Math.floor(Math.random()*KOTOWAZA.length);
+  const k=KOTOWAZA[idx];cur={type:"kotowaza",kind,idx,k};
+  if(kind==="mean"){
+    setQ("📖 ことわざ・[意味|いみ]あて",true,
+      `<span class="sent">「${k.p}」</span><span class="ask">どんな [意味|いみ]かな？</span>`);
+    const others=shuffle(KOTOWAZA.filter((_,i)=>i!==idx)).slice(0,2).map(o=>o.mean);
+    cur.choices=shuffle([{label:k.mean,ok:true},...others.map(m=>({label:m,ok:false}))]);
+    cur.choices.forEach(c=>$("choices").appendChild(choiceBtn(c.ok?"":"",c.label,c.ok,()=>wrongHint())));
+  }else if(kind==="scene"){
+    setQ("📖 ことわざ・[場面|ばめん]あて",true,
+      `<span class="sent">${k.scene}</span><span class="ask">ぴったりな ことわざは どれ？</span>`);
+    const others=shuffle(KOTOWAZA.filter((_,i)=>i!==idx)).slice(0,2).map(o=>o.p);
+    cur.choices=shuffle([{label:k.p,ok:true},...others.map(p=>({label:p,ok:false}))]);
+    cur.choices.forEach(c=>$("choices").appendChild(choiceBtn("",c.label,c.ok,()=>wrongHint())));
+  }else{
+    setQ("📖 ことわざ・[穴埋|あなう]め",true,
+      `<span class="sent">「${k.blank}」</span><span class="ask">□に はいる ことばは どれ？</span>`);
+    cur.choices=shuffle([{label:k.ans,ok:true},...k.w.map(w=>({label:w,ok:false}))]);
+    cur.choices.forEach(c=>$("choices").appendChild(choiceBtn("",c.label,c.ok,()=>wrongHint())));
+  }
+}
+
+/* ================= correct / reward ================= */
+function confetti(){
+  const colors=["#f59e0b","#22c55e","#38bdf8","#f472b6","#a78bfa","#facc15"];
+  for(let i=0;i<36;i++){
+    const d=document.createElement("div");d.className="confetti";
+    d.style.left=Math.random()*100+"%";d.style.background=pick(colors);
+    d.style.animationDuration=(1.1+Math.random())+"s";d.style.animationDelay=(Math.random()*.35)+"s";
+    d.style.borderRadius=Math.random()<.5?"50%":"2px";
+    $("app").appendChild(d);setTimeout(()=>d.remove(),2600);
+  }
+}
+function onCorrect(){
+  if(busy)return;busy=true;
+  S.streak++;S.best=Math.max(S.best,S.streak);S.total++;S.shards++;S.turn++;
+  const steps=1+Math.floor(Math.random()*3);
+  let newKoto=false,goal=false;
+  if(cur.type==="kotowaza"&&!S.collected.includes(cur.idx)){S.collected.push(cur.idx);newKoto=true}
+  save();seGood();confetti();
+  $("fbStamp").textContent=S.streak>=3?"💮":"◎";
+  $("fbTitle").innerHTML=fmt(pick(["せいかい！🎉","やったね！✨","すごい！🌟","そのちょうし！🐾"])+
+    (S.streak>=2?` ${S.streak}[連続|れんぞく]！🔥`:""));
+  if(cur.type==="kotowaza"){
+    $("fbBody").innerHTML=fmt(`<span class="kotoName">「${cur.k.p}」</span><br>${cur.k.mean}`+
+      (newKoto?`<br>📖 [図鑑|ずかん]に あたらしく のったよ！`:""));
+  }else if(cur.kind==="build"){
+    $("fbBody").innerHTML=fmt(`<span class="kotoName">「${cur.answer.join(" ")}」</span><br>きれいな [文|ぶん]が できたね！`);
+  }else if(cur.kind==="sp"){
+    const q=cur.q;
+    $("fbBody").innerHTML=fmt(`「${q.c.join(" ")}」<br>${q.ask===0?"[主語|しゅご]":"[述語|じゅつご]"}は「${q.c[q.a]}」だね！`);
+  }else{
+    $("fbBody").innerHTML=fmt(`「${cur.q.s}」<br>よく [読|よ]めたね！`);
+  }
+  const dice=$("dice");dice.textContent="🎲";dice.classList.remove("rolling");void dice.offsetWidth;dice.classList.add("rolling");
+  $("fbReward").innerHTML=fmt(`💎 ことばのかけら +1（ぜんぶで ${S.shards}こ）`);
+  $("feedback").classList.add("on");
+  /* サイコロ→すすむ */
+  const faces=["⚀","⚁","⚂","⚃","⚄","⚅"];
+  let n=0;const iv=setInterval(()=>{dice.textContent=faces[Math.floor(Math.random()*6)];if(++n>7){clearInterval(iv);
+    dice.textContent=faces[steps-1];
+    let moved=0;const mv=setInterval(()=>{
+      S.pos++;moved++;seStep(moved);
+      if(S.pos>=GOAL){S.pos=0;S.lap++;goal=true}
+      renderMap(true);
+      if(moved>=steps){clearInterval(mv);save();
+        $("fbReward").innerHTML=fmt(goal
+          ?`🏝️ ゴール！ たからものを [見|み]つけた！🏆<br>💎 かけら ${S.shards}こ ・ つぎの [島|しま]へ しゅっぱつ！`
+          :`🎲 ${steps}すすんだ！ 💎 かけら ${S.shards}こ ・ ゴールまで あと ${GOAL-S.pos}`);
+        if(goal){seFanfare();confetti()}
+      }
+    },380);
+  }},70);
+  renderHud();
+}
+$("btnNext").onclick=()=>{seClick();$("feedback").classList.remove("on");nextQuestion()};
+
+/* ================= zukan ================= */
+function renderZukan(){
+  $("zukanCount").textContent=`${S.collected.length}／${KOTOWAZA.length}`;
+  const list=$("zukanList");list.innerHTML="";
+  KOTOWAZA.forEach((k,i)=>{
+    const got=S.collected.includes(i);
+    const d=document.createElement("div");d.className="zitem"+(got?"":" locked");
+    d.innerHTML=got
+      ?fmt(`<div class="zp">⭐ ${k.p}</div><div class="zm">${k.mean}</div>`)
+      :`<div class="zp">？？？</div><div class="zm">まだ [見|み]つけていない ことわざ…</div>`.replace(/\[([^\]|]+)\|([^\]]+)\]/g,"<ruby>$1<rt>$2</rt></ruby>");
+    list.appendChild(d);
+  });
+}
+function openZukan(from){zukanFrom=from;renderZukan();show("scrZukan");seClick()}
+$("btnZukanTop").onclick=()=>openZukan("scrTitle");
+$("btnZukanTitle").onclick=()=>openZukan("scrTitle");
+$("btnZukanGame").onclick=()=>openZukan("scrGame");
+$("btnZukanBack").onclick=()=>{seClick();if(zukanFrom==="scrTitle")renderTitle();show(zukanFrom)};
+$("btnStart").onclick=()=>{seClick();show("scrGame");renderMap(false);nextQuestion()};
+$("btnHome").onclick=()=>{seClick();renderTitle();show("scrTitle")};
+
+/* init */
+syncSound();renderTitle();renderMap(false);
+window.KOTOBA={get state(){return S},get current(){return cur},KOTOWAZA,TANBUN_READ,TANBUN_BUILD,TANBUN_SP};
+</script></body></html>

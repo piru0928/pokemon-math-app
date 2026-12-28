@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>とびだせ！えいごのぼうけん β1.0</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;
+    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+  html,body{height:100%;overflow:hidden}
+  body{font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;
+    background:#7ec8f7;color:#243b53}
+  #app{height:100dvh;display:flex;flex-direction:column;max-width:560px;margin:0 auto;position:relative}
+
+  /* ---------- header ---------- */
+  #header{display:flex;align-items:center;gap:8px;padding:8px 10px 4px;z-index:5}
+  .pill{background:rgba(255,255,255,.92);border-radius:999px;padding:4px 12px;font-weight:800;
+    font-size:17px;box-shadow:0 2px 0 rgba(0,0,0,.15);display:flex;align-items:center;gap:4px;white-space:nowrap}
+  #stageName{flex:1;justify-content:center;font-size:16px;color:#0b5fa5}
+  .iconBtn{width:40px;height:40px;border:none;border-radius:50%;background:rgba(255,255,255,.92);
+    font-size:19px;box-shadow:0 2px 0 rgba(0,0,0,.15);cursor:pointer;flex:none}
+  .iconBtn:active{transform:translateY(2px);box-shadow:none}
+
+  /* ---------- map ---------- */
+  #mapWrap{flex:1;position:relative;margin:4px 10px;border-radius:26px;overflow:hidden;
+    box-shadow:inset 0 0 0 4px rgba(255,255,255,.55),0 4px 14px rgba(0,0,0,.18);min-height:0}
+  #map{position:absolute;inset:0;transition:background .6s}
+  #pathSvg{position:absolute;inset:0;width:100%;height:100%}
+  .deco{position:absolute;font-size:30px;opacity:.55;pointer-events:none;animation:sway 3.2s ease-in-out infinite}
+  @keyframes sway{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg) translateY(-4px)}}
+  .tile{position:absolute;width:clamp(46px,13.5vmin,62px);height:clamp(46px,13.5vmin,62px);
+    transform:translate(-50%,-50%);border-radius:50%;background:#fffdf4;
+    border:4px solid #ffd93d;box-shadow:0 4px 0 rgba(0,0,0,.18);
+    display:flex;align-items:center;justify-content:center;font-size:clamp(22px,6.5vmin,30px);z-index:2}
+  .tile.done{background:#ffe9a8;border-color:#ffb703}
+  .tile.goal{border-color:#ff6b9d;background:#fff0f5;width:clamp(56px,16vmin,74px);height:clamp(56px,16vmin,74px);font-size:clamp(28px,8vmin,38px)}
+  .tile.treasure{border-color:#4cc9f0}
+  .tile .num{position:absolute;bottom:-7px;right:-4px;background:#ff8fab;color:#fff;font-size:11px;
+    font-weight:800;border-radius:999px;padding:1px 6px;box-shadow:0 1px 0 rgba(0,0,0,.2)}
+  #token{position:absolute;z-index:4;font-size:clamp(40px,12vmin,56px);line-height:1;
+    transform:translate(-50%,-88%);transition:left .42s ease,top .42s ease;
+    filter:drop-shadow(0 4px 3px rgba(0,0,0,.35));pointer-events:none}
+  #token.hop{animation:hop .42s ease}
+  @keyframes hop{0%{margin-top:0}45%{margin-top:-26px}100%{margin-top:0}}
+  #token.idle{animation:bob 1.6s ease-in-out infinite}
+  @keyframes bob{0%,100%{margin-top:0}50%{margin-top:-7px}}
+
+  /* ---------- bottom panel ---------- */
+  #panel{padding:6px 12px calc(10px + env(safe-area-inset-bottom));z-index:5}
+  #msg{background:rgba(255,255,255,.95);border-radius:18px;padding:9px 14px;font-size:18px;font-weight:800;
+    text-align:center;min-height:46px;display:flex;align-items:center;justify-content:center;
+    box-shadow:0 3px 0 rgba(0,0,0,.15);margin-bottom:9px;line-height:1.35}
+  #controls{display:flex;align-items:center;justify-content:center;gap:14px}
+  #evoInfo{text-align:center;font-size:12px;white-space:nowrap;font-weight:800;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.35);width:96px}
+  #evoBar{height:10px;background:rgba(255,255,255,.45);border-radius:99px;overflow:hidden;margin-top:3px}
+  #evoFill{height:100%;background:linear-gradient(90deg,#ffd93d,#ff9f1c);border-radius:99px;transition:width .5s}
+  #diceBtn{border:none;cursor:pointer;border-radius:24px;padding:8px 26px 10px;color:#fff;
+    background:linear-gradient(180deg,#ff9f1c,#f76707);box-shadow:0 6px 0 #c24e02,0 10px 16px rgba(0,0,0,.25);
+    font-family:inherit;font-weight:900;display:flex;align-items:center;gap:10px}
+  #diceBtn:active{transform:translateY(4px);box-shadow:0 2px 0 #c24e02}
+  #diceBtn:disabled{filter:grayscale(.55);opacity:.65;transform:none}
+  #diceFace{font-size:46px;line-height:1;background:#fff;color:#243b53;border-radius:14px;width:58px;height:58px;
+    display:flex;align-items:center;justify-content:center;box-shadow:inset 0 -4px 0 rgba(0,0,0,.12)}
+  #diceFace.rolling{animation:shake .12s linear infinite}
+  @keyframes shake{0%{transform:rotate(-9deg) scale(1.06)}50%{transform:rotate(9deg)}100%{transform:rotate(-9deg) scale(1.06)}}
+  #diceLabel{font-size:21px;white-space:nowrap;text-shadow:0 2px 0 rgba(0,0,0,.18)}
+
+  /* ---------- overlays ---------- */
+  .overlay{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;padding:18px;background:rgba(20,50,90,.45);backdrop-filter:blur(2px)}
+  .hidden{display:none!important}
+  .card{background:#fffdf6;border-radius:28px;padding:20px 18px;width:100%;max-width:430px;
+    box-shadow:0 12px 32px rgba(0,0,0,.35);text-align:center;max-height:100%;overflow:hidden;
+    animation:pop .32s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes pop{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
+
+  /* title */
+  #titleOv{background:linear-gradient(180deg,#4cc9f0 0%,#90e0a8 62%,#c8f169 100%)}
+  #titleOv .clouds{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+  .cloud{position:absolute;font-size:52px;opacity:.85;animation:drift linear infinite}
+  @keyframes drift{from{transform:translateX(-90px)}to{transform:translateX(110vw)}}
+  #gameTitle{font-size:clamp(34px,10vw,48px);font-weight:900;color:#fff;line-height:1.25;z-index:2;
+    text-shadow:0 3px 0 #f76707,0 6px 0 rgba(0,0,0,.14);letter-spacing:.02em}
+  #gameTitle .en{display:block;font-size:.52em;color:#fff3bf;text-shadow:0 2px 0 #e8590c}
+  #titleChar{font-size:clamp(72px,20vw,96px);line-height:1.1;z-index:2;animation:bob 1.5s ease-in-out infinite;
+    filter:drop-shadow(0 8px 6px rgba(0,0,0,.25))}
+  #howto{display:flex;gap:8px;z-index:2;margin:4px 0 12px}
+  .how{background:rgba(255,255,255,.92);border-radius:16px;padding:7px 8px;font-size:12px;font-weight:800;
+    box-shadow:0 3px 0 rgba(0,0,0,.14);white-space:nowrap}
+  .how .big{font-size:26px;display:block}
+  #stageBtns{display:flex;gap:10px;z-index:2;width:100%;max-width:430px}
+  .stageBtn{flex:1;border:none;cursor:pointer;font-family:inherit;border-radius:20px;padding:12px 4px 10px;
+    color:#fff;font-weight:900;font-size:15px;line-height:1.35;box-shadow:0 5px 0 rgba(0,0,0,.28)}
+  .stageBtn .big{font-size:34px;display:block}
+  .stageBtn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.28)}
+  .stageBtn.locked{filter:grayscale(.85);opacity:.6}
+  .stageBtn .clearMark{display:block;font-size:12px;color:#fff3bf;min-height:16px}
+  #titleMeta{z-index:2;margin-top:14px;color:#fff;font-weight:700;font-size:13px;text-align:center;
+    text-shadow:0 1px 3px rgba(0,0,0,.35);line-height:1.6}
+  #resetBtn{border:none;background:rgba(255,255,255,.35);color:#fff;font-family:inherit;font-weight:800;
+    border-radius:999px;padding:5px 14px;font-size:12px;cursor:pointer;margin-top:6px}
+
+  /* quiz */
+  #quizCat{display:inline-block;background:#e7f5ff;color:#0b5fa5;font-weight:900;font-size:14px;
+    border-radius:999px;padding:3px 14px;margin-bottom:8px}
+  #listenBtn{border:none;cursor:pointer;font-family:inherit;width:96px;height:96px;border-radius:50%;
+    background:linear-gradient(180deg,#51cf66,#2f9e44);color:#fff;font-size:46px;
+    box-shadow:0 7px 0 #1e6b2e,0 12px 20px rgba(0,0,0,.25);margin:2px auto 6px;display:block}
+  #listenBtn:active{transform:translateY(4px);box-shadow:0 3px 0 #1e6b2e}
+  #listenBtn.speaking{animation:pulse .55s ease-in-out infinite}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}
+  #quizHint{font-size:17px;font-weight:900;margin-bottom:4px}
+  #quizText{font-size:30px;font-weight:900;color:#e8590c;min-height:0;line-height:1.2}
+  #choices{display:flex;gap:10px;margin-top:12px}
+  .choice{flex:1;border:4px solid #dee2e6;background:#fff;border-radius:22px;cursor:pointer;font-family:inherit;
+    padding:12px 2px;min-height:104px;display:flex;align-items:center;justify-content:center;
+    box-shadow:0 5px 0 rgba(0,0,0,.14);transition:transform .15s}
+  .choice:active{transform:scale(.95)}
+  .choice .pic{font-size:56px;line-height:1.15}
+  .choice .swatch{width:58px;height:58px;border-radius:50%;box-shadow:inset 0 -6px 0 rgba(0,0,0,.15),0 2px 5px rgba(0,0,0,.2)}
+  .choice .numPic{font-size:56px;font-weight:900;color:#1971c2}
+  .choice.wrong{opacity:.32;filter:grayscale(.7);animation:wob .4s}
+  @keyframes wob{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+  .choice.correct{border-color:#51cf66;background:#ebfbee;animation:jump .55s cubic-bezier(.2,1.8,.4,1)}
+  @keyframes jump{0%{transform:scale(1)}45%{transform:scale(1.14) translateY(-12px)}100%{transform:scale(1.05)}}
+  #quizResult{min-height:64px;margin-top:10px}
+  #resultWord{font-size:27px;font-weight:900;color:#2f9e44;line-height:1.3}
+  #resultWord .ja{font-size:16px;color:#868e96;font-weight:800}
+  #resultStars{font-size:24px;letter-spacing:3px}
+  .bigBtn{border:none;cursor:pointer;font-family:inherit;border-radius:999px;padding:13px 26px;white-space:nowrap;
+    font-size:20px;font-weight:900;color:#fff;background:linear-gradient(180deg,#ff9f1c,#f76707);
+    box-shadow:0 6px 0 #c24e02;margin-top:8px}
+  .bigBtn:active{transform:translateY(4px);box-shadow:0 2px 0 #c24e02}
+  .subBtn{border:none;cursor:pointer;font-family:inherit;border-radius:999px;padding:10px 24px;
+    font-size:16px;font-weight:900;color:#0b5fa5;background:#e7f5ff;box-shadow:0 4px 0 #a5d8ff;margin-top:8px}
+  .subBtn:active{transform:translateY(3px);box-shadow:none}
+  #mimicBtn{display:none}
+
+  /* clear / evolution */
+  .burst{font-size:64px;line-height:1.2;animation:jump .7s cubic-bezier(.2,1.8,.4,1)}
+  .clearTitle{font-size:32px;font-weight:900;color:#e8590c;margin:4px 0}
+  .clearSub{font-size:17px;font-weight:800;color:#495057;line-height:1.6}
+  .confetti{position:absolute;top:-16px;z-index:30;pointer-events:none;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(105dvh) rotate(720deg)}}
+  .floatStar{position:absolute;z-index:30;pointer-events:none;font-size:30px;animation:floatUp 1.1s ease-out forwards}
+  @keyframes floatUp{0%{transform:translateY(0) scale(.6);opacity:1}100%{transform:translateY(-110px) scale(1.35);opacity:0}}
+  @media (max-height:700px){
+    #msg{min-height:40px;font-size:16px;padding:6px 10px;margin-bottom:6px}
+    #diceFace{width:48px;height:48px;font-size:38px}
+    #diceBtn{padding:6px 20px 8px}#diceLabel{font-size:18px}
+    #listenBtn{width:78px;height:78px;font-size:38px}
+    .choice{min-height:88px}.choice .pic{font-size:46px}
+    #titleChar{font-size:64px}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="header">
+    <button class="iconBtn" id="homeBtn" aria-label="タイトルへ">🏠</button>
+    <div class="pill" id="stageName">🌳 もりのしま</div>
+    <div class="pill" id="starPill">⭐ <span id="starCount">0</span></div>
+    <div class="pill" id="streakPill">🔥 <span id="streakCount">0</span></div>
+    <button class="iconBtn" id="soundBtn" aria-label="おと">🔊</button>
+  </div>
+
+  <div id="mapWrap">
+    <div id="map">
+      <svg id="pathSvg" viewBox="0 0 100 100" preserveAspectRatio="none">
+        <polyline id="pathLine" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="2.6"
+          stroke-dasharray="0.1 4.2" stroke-linecap="round" vector-effect="non-scaling-stroke" style="stroke-width:7px"/>
+      </svg>
+      <div id="decos"></div>
+      <div id="tiles"></div>
+      <div id="token" class="idle">🐣</div>
+    </div>
+  </div>
+
+  <div id="panel">
+    <div id="msg">🎲 サイコロを ふって ぼうけんに でよう！</div>
+    <div id="controls">
+      <div id="evoInfo"><span id="evoLabel">🐣 ピヨ</span><div id="evoBar"><div id="evoFill" style="width:0%"></div></div><span id="evoNext"></span></div>
+      <button id="diceBtn"><span id="diceFace">🎲</span><span id="diceLabel">サイコロ！</span></button>
+      <div style="width:96px"></div>
+    </div>
+  </div>
+
+  <!-- title -->
+  <div class="overlay" id="titleOv">
+    <div class="clouds" id="clouds"></div>
+    <div id="gameTitle">とびだせ！<span class="en">えいごの ぼうけん</span></div>
+    <div id="titleChar">🐣</div>
+    <div id="howto">
+      <div class="how"><span class="big">🎲</span>サイコロ</div>
+      <div class="how"><span class="big">👂</span>えいごを きく</div>
+      <div class="how"><span class="big">🖼️</span>えを タップ</div>
+      <div class="how"><span class="big">⭐</span>あつめて しんか</div>
+    </div>
+    <div id="stageBtns"></div>
+    <div id="titleMeta">
+      β1.0 ・ 2026-12-28<br>
+      あたらしい ゲーム！ もり・うみ・そらの 3つの しまを ぼうけんしよう<br>
+      <button id="resetBtn">さいしょから やりなおす</button>
+    </div>
+  </div>
+
+  <!-- quiz -->
+  <div class="overlay hidden" id="quizOv">
+    <div class="card" id="quizCard">
+      <div><span id="quizCat">どうぶつ</span></div>
+      <button id="listenBtn" aria-label="えいごをきく">🔊</button>
+      <div id="quizHint">きいて、えを タップ！</div>
+      <div id="quizText"></div>
+      <div id="choices"></div>
+      <div id="quizResult">
+        <div id="resultStars"></div>
+        <div id="resultWord"></div>
+      </div>
+      <button class="subBtn" id="mimicBtn">🗣️ まねして いってみよう！</button><br>
+      <button class="bigBtn hidden" id="quizNextBtn">すすむ ▶</button>
+    </div>
+  </div>
+
+  <!-- clear / evolution -->
+  <div class="overlay hidden" id="eventOv">
+    <div class="card">
+      <div class="burst" id="eventEmoji">🏆</div>
+      <div class="clearTitle" id="eventTitle">ステージクリア！</div>
+      <div class="clearSub" id="eventSub"></div>
+      <button class="bigBtn" id="eventBtn">つぎへ ▶</button><br>
+      <button class="subBtn hidden" id="eventSubBtn">タイトルへ</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ================= data ================= */
+const CATS = {
+  animals:{label:"どうぶつ",icon:"🐶",items:[
+    ["dog","🐶","いぬ"],["cat","🐱","ねこ"],["bird","🐦","とり"],["fish","🐟","さかな"],
+    ["rabbit","🐰","うさぎ"],["bear","🐻","くま"],["elephant","🐘","ぞう"],["lion","🦁","ライオン"],
+    ["pig","🐷","ぶた"],["frog","🐸","かえる"],["monkey","🐵","さる"],["penguin","🐧","ペンギン"]]},
+  colors:{label:"いろ",icon:"🎨",items:[
+    ["red","#fa5252","あか"],["blue","#339af0","あお"],["yellow","#ffd43b","きいろ"],
+    ["green","#51cf66","みどり"],["pink","#f783ac","ピンク"],["orange","#fd7e14","オレンジ"],
+    ["purple","#9775fa","むらさき"],["black","#343a40","くろ"],["white","#f8f9fa","しろ"],["brown","#a9744f","ちゃいろ"]]},
+  food:{label:"たべもの",icon:"🍎",items:[
+    ["apple","🍎","りんご"],["banana","🍌","バナナ"],["bread","🍞","パン"],["milk","🥛","ぎゅうにゅう"],
+    ["egg","🥚","たまご"],["cake","🍰","ケーキ"],["strawberry","🍓","いちご"],["orange","🍊","みかん"],
+    ["cheese","🧀","チーズ"],["rice","🍚","ごはん"]]},
+  numbers:{label:"かず",icon:"🔢",items:[
+    ["one","1","いち"],["two","2","に"],["three","3","さん"],["four","4","よん"],["five","5","ご"],
+    ["six","6","ろく"],["seven","7","なな"],["eight","8","はち"],["nine","9","きゅう"],["ten","10","じゅう"]]},
+  weather:{label:"てんき",icon:"☀️",items:[
+    ["sunny","☀️","はれ"],["rainy","🌧️","あめ"],["cloudy","☁️","くもり"],["snowy","❄️","ゆき"],
+    ["rainbow","🌈","にじ"],["windy","💨","かぜ"],["thunder","⚡","かみなり"]]},
+  body:{label:"からだ",icon:"✋",items:[
+    ["eye","👁️","め"],["ear","👂","みみ"],["nose","👃","はな"],["mouth","👄","くち"],
+    ["hand","✋","て"],["foot","🦶","あし"],["tooth","🦷","は"],["leg","🦵","あし（もも）"],["arm","💪","うで"]]},
+  vehicles:{label:"のりもの",icon:"🚗",items:[
+    ["car","🚗","くるま"],["bus","🚌","バス"],["train","🚆","でんしゃ"],["airplane","✈️","ひこうき"],
+    ["ship","🚢","ふね"],["bicycle","🚲","じてんしゃ"],["helicopter","🚁","ヘリコプター"],["rocket","🚀","ロケット"]]},
+  phrases:{label:"あいさつ",icon:"💬",items:[
+    ["Hello!","👋","こんにちは"],["Good morning!","🌅","おはよう"],["Good night!","🌙","おやすみ"],
+    ["Thank you!","🙏","ありがとう"],["How are you?","😊","げんき？"],
+    ["I like cats.","🐱❤️","ねこが すき"],["Let's play!","⚽","あそぼう！"],["Happy birthday!","🎂","たんじょうび おめでとう"]]}
+};
+const STAGES = [
+  {name:"もりのしま",icon:"🌳",bg:"linear-gradient(180deg,#b2f2bb 0%,#8ce99a 55%,#69db7c 100%)",
+   decos:["🌲","🍄","🌸","🦋","🌻","🐿️"],cats:["animals","colors","food","numbers","phrases"],
+   goal:"🏰",btn:"linear-gradient(180deg,#51cf66,#2f9e44)"},
+  {name:"うみのしま",icon:"🌊",bg:"linear-gradient(180deg,#a5d8ff 0%,#74c0fc 55%,#4dabf7 100%)",
+   decos:["🐚","🏝️","🐠","⛵","🦀","🫧"],cats:["weather","body","vehicles","food","phrases"],
+   goal:"🏝️",btn:"linear-gradient(180deg,#4dabf7,#1971c2)"},
+  {name:"そらのしま",icon:"☁️",bg:"linear-gradient(180deg,#e5dbff 0%,#d0bfff 50%,#ffa8c5 100%)",
+   decos:["☁️","🌈","⭐","🎈","🪁","🌙"],cats:["animals","colors","weather","vehicles","numbers","body","phrases","food"],
+   goal:"🌈",btn:"linear-gradient(180deg,#b197fc,#7048e8)"}
+];
+const TILE_TYPES = ["start","quiz","quiz","treasure","quiz","quiz","quiz","treasure","quiz","quiz","quiz","goal"];
+const TILE_ICONS = {start:"🏠",quiz:"❓",treasure:"💎",goal:"🏁"};
+const POS = [[14,16],[38,16],[62,16],[86,16],[86,50],[62,50],[38,50],[14,50],[14,84],[38,84],[62,84],[86,84]];
+const EVOS = [{need:0,emoji:"🐣",name:"ピヨ"},{need:20,emoji:"🐥",name:"ピヨピヨ"},{need:50,emoji:"🦅",name:"ピヨキング"}];
+const SAVE_KEY = "tobidase-english-v1";
+
+/* ================= state ================= */
+let S = {stage:0,posByStage:{0:0,1:0,2:0},stars:0,streak:0,cleared:[],sound:true,totalCorrect:0,evo:0};
+try{ const raw=localStorage.getItem(SAVE_KEY); if(raw) S=Object.assign(S,JSON.parse(raw)); }catch(e){}
+let busy=false, quiz=null, pendingEvo=false, eventAction=null;
+const $=id=>document.getElementById(id);
+const pos=()=>S.posByStage[S.stage]||0;
+function save(){ try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){} }
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* ================= audio ================= */
+let AC=null;
+function ac(){ if(!AC){ try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){} }
+  if(AC&&AC.state==="suspended")AC.resume(); return AC; }
+function tone(f,t0,dur,type,vol){
+  if(!S.sound)return; const ctx=ac(); if(!ctx)return;
+  const o=ctx.createOscillator(),g=ctx.createGain();
+  o.type=type||"sine"; o.frequency.value=f;
+  g.gain.setValueAtTime(vol||.16,ctx.currentTime+t0);
+  g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+t0+dur);
+  o.connect(g).connect(ctx.destination); o.start(ctx.currentTime+t0); o.stop(ctx.currentTime+t0+dur+.02);
+}
+const SE={
+  dice(){[0,.07,.14].forEach((t,i)=>tone(300+i*140,t,.07,"square",.07));},
+  step(){tone(620,0,.09,"sine",.12);tone(880,.05,.09,"sine",.1);},
+  correct(){[523,659,784,1047].forEach((f,i)=>tone(f,i*.09,.24,"triangle",.18));},
+  wrong(){tone(220,0,.22,"sine",.1);tone(196,.14,.26,"sine",.09);},
+  treasure(){[784,988,1175,1568].forEach((f,i)=>tone(f,i*.08,.26,"triangle",.16));},
+  fanfare(){[523,523,523,659,784,1047,784,1047].forEach((f,i)=>tone(f,i*.13,.34,"triangle",.19));},
+  evo(){[392,523,659,784,1047,1319].forEach((f,i)=>tone(f,i*.11,.4,"sawtooth",.07));}
+};
+const canSpeak = ("speechSynthesis" in window) && ("SpeechSynthesisUtterance" in window);
+function speak(text){
+  if(!canSpeak||!S.sound)return false;
+  try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang="en-US"; u.rate=.82; u.pitch=1.1;
+    const v=speechSynthesis.getVoices().find(v=>/^en([-_]|$)/i.test(v.lang));
+    if(v)u.voice=v;
+    const btn=$("listenBtn");
+    u.onstart=()=>btn.classList.add("speaking");
+    u.onend=u.onerror=()=>btn.classList.remove("speaking");
+    speechSynthesis.speak(u);
+    return true;
+  }catch(e){ return false; }
+}
+if(canSpeak){ try{speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices();}catch(e){} }
+
+/* ================= rendering ================= */
+function evoIndex(){ let i=0; EVOS.forEach((e,k)=>{if(S.stars>=e.need)i=k;}); return i; }
+function renderHeader(){
+  $("starCount").textContent=S.stars;
+  $("streakCount").textContent=S.streak;
+  $("soundBtn").textContent=S.sound?"🔊":"🔇";
+  const st=STAGES[S.stage];
+  $("stageName").textContent=st.icon+" "+st.name;
+  const ei=evoIndex(),cur=EVOS[ei],next=EVOS[ei+1];
+  $("evoLabel").textContent=cur.emoji+" "+cur.name;
+  if(next){
+    const prev=cur.need;
+    $("evoFill").style.width=Math.min(100,(S.stars-prev)/(next.need-prev)*100)+"%";
+    $("evoNext").textContent="しんかまで ⭐"+(next.need-S.stars);
+  }else{ $("evoFill").style.width="100%"; $("evoNext").textContent="さいきょう！"; }
+  $("token").textContent=cur.emoji;
+  $("titleChar").textContent=cur.emoji;
+}
+function renderMap(){
+  const st=STAGES[S.stage];
+  $("map").style.background=st.bg;
+  $("pathLine").setAttribute("points",POS.map(p=>p.join(",")).join(" "));
+  const decos=$("decos"); decos.innerHTML="";
+  const spots=[[26,33],[74,33],[50,67],[26,67],[90,67],[6,33]];
+  st.decos.forEach((d,i)=>{
+    const el=document.createElement("div"); el.className="deco"; el.textContent=d;
+    el.style.left=spots[i][0]+"%"; el.style.top=spots[i][1]+"%";
+    el.style.transform="translate(-50%,-50%)"; el.style.animationDelay=(i*.4)+"s";
+    decos.appendChild(el);
+  });
+  const tiles=$("tiles"); tiles.innerHTML="";
+  TILE_TYPES.forEach((type,i)=>{
+    const el=document.createElement("div");
+    el.className="tile"+(type==="goal"?" goal":"")+(type==="treasure"?" treasure":"")+(i<pos()?" done":"");
+    el.style.left=POS[i][0]+"%"; el.style.top=POS[i][1]+"%";
+    el.innerHTML=(type==="goal"?st.goal:TILE_ICONS[type])+'<span class="num">'+(i+1)+"</span>";
+    tiles.appendChild(el);
+  });
+  placeToken(false);
+  renderHeader();
+}
+function placeToken(hop){
+  const t=$("token"),p=POS[pos()];
+  t.style.left=p[0]+"%"; t.style.top=p[1]+"%";
+  if(hop){ t.classList.remove("idle","hop"); void t.offsetWidth; t.classList.add("hop"); }
+}
+function setMsg(html){ $("msg").innerHTML=html; }
+function floatStars(n){
+  const wrap=$("mapWrap"),t=$("token");
+  for(let i=0;i<n;i++){
+    const s=document.createElement("div"); s.className="floatStar"; s.textContent="⭐";
+    s.style.left="calc("+t.style.left+" + "+(Math.random()*70-35)+"px)";
+    s.style.top="calc("+t.style.top+" - 30px)";
+    s.style.animationDelay=(i*.13)+"s";
+    wrap.appendChild(s); setTimeout(()=>s.remove(),1600);
+  }
+}
+function confetti(n){
+  const app=$("app"),em=["🎉","⭐","🎊","🌟","💛","🩷"];
+  for(let i=0;i<(n||36);i++){
+    const c=document.createElement("div"); c.className="confetti";
+    c.textContent=em[i%em.length];
+    c.style.left=Math.random()*100+"%";
+    c.style.fontSize=(18+Math.random()*22)+"px";
+    c.style.animationDuration=(1.8+Math.random()*1.6)+"s";
+    c.style.animationDelay=(Math.random()*.5)+"s";
+    app.appendChild(c); setTimeout(()=>c.remove(),4200);
+  }
+}
+function addStars(n){
+  const before=evoIndex();
+  S.stars+=n;
+  if(evoIndex()>before) pendingEvo=true;
+  renderHeader(); save();
+}
+
+/* ================= title ================= */
+function renderTitle(){
+  const box=$("stageBtns"); box.innerHTML="";
+  STAGES.forEach((st,i)=>{
+    const unlocked = i===0 || S.cleared.includes(i-1) || S.cleared.includes(i);
+    const b=document.createElement("button");
+    b.className="stageBtn"+(unlocked?"":" locked");
+    b.style.background=st.btn;
+    const started=(S.posByStage[i]||0)>0 && !S.cleared.includes(i);
+    b.innerHTML='<span class="big">'+(unlocked?st.icon:"🔒")+"</span>"+st.name+
+      '<span class="clearMark">'+(S.cleared.includes(i)?"👑 クリア！":started?"▶ つづきから":"")+"</span>";
+    b.onclick=()=>{ if(!unlocked){ setMsg(""); SE.wrong(); return; } startStage(i); };
+    box.appendChild(b);
+  });
+  renderHeader();
+}
+function showTitle(){ renderTitle(); $("titleOv").classList.remove("hidden"); }
+function startStage(i){
+  S.stage=i;
+  if(S.cleared.includes(i)) S.posByStage[i]=0; /* replay from start */
+  save();
+  $("titleOv").classList.add("hidden");
+  renderMap();
+  setMsg(STAGES[i].icon+" "+STAGES[i].name+"！ 🎲 サイコロを ふろう！");
+  $("diceBtn").disabled=false;
+  ac();
+}
+
+/* ================= movement ================= */
+async function moveSteps(n){
+  for(let k=0;k<n;k++){
+    if(pos()>=TILE_TYPES.length-1) break;
+    S.posByStage[S.stage]=pos()+1; save();
+    placeToken(true); SE.step();
+    renderMapTilesOnly();
+    await wait(480);
+  }
+  $("token").classList.add("idle");
+}
+function renderMapTilesOnly(){
+  [...$("tiles").children].forEach((el,i)=>el.classList.toggle("done",i<pos()));
+}
+function readyForDice(msg){
+  if(pendingEvo){ showEvolution(()=>{ setMsg(msg); $("diceBtn").disabled=false; busy=false; }); return; }
+  setMsg(msg); $("diceBtn").disabled=false; busy=false;
+}
+async function landOnTile(fromBonus){
+  const type=TILE_TYPES[pos()];
+  if(type==="goal"){ await stageClear(); return; }
+  if(type==="treasure"&&!fromBonus){
+    SE.treasure(); addStars(3); floatStars(3);
+    setMsg("💎 たからばこ！ ⭐+3 ゲット！");
+    await wait(1100);
+    readyForDice("🎲 もういちど サイコロを ふろう！"); return;
+  }
+  if(fromBonus){ readyForDice("🎲 サイコロを ふろう！"); return; }
+  openQuiz();
+}
+$("diceBtn").onclick=async()=>{
+  if(busy)return; busy=true;
+  $("diceBtn").disabled=true;
+  ac(); SE.dice();
+  const face=$("diceFace"),faces=["⚀","⚁","⚂"];
+  face.classList.add("rolling");
+  let roll=1;
+  for(let i=0;i<9;i++){ roll=1+Math.floor(Math.random()*3); face.textContent=faces[roll-1]; await wait(75); }
+  face.classList.remove("rolling");
+  face.textContent=faces[roll-1];
+  setMsg("🎲 <b>"+roll+"</b> が でた！ "+roll+"マス すすむよ！");
+  await wait(550);
+  await moveSteps(roll);
+  await landOnTile(false);
+};
+
+/* ================= quiz ================= */
+function pickQuiz(){
+  const st=STAGES[S.stage];
+  const catKey=st.cats[Math.floor(Math.random()*st.cats.length)];
+  const cat=CATS[catKey];
+  const items=shuffle(cat.items);
+  const answer=items[0];
+  const choices=shuffle(items.slice(0,3));
+  return {catKey,cat,answer,choices,tries:0,done:false};
+}
+function choiceHTML(catKey,item){
+  if(catKey==="colors") return '<span class="swatch" style="background:'+item[1]+'"></span>';
+  if(catKey==="numbers") return '<span class="numPic">'+item[1]+"</span>";
+  return '<span class="pic">'+item[1]+"</span>";
+}
+function openQuiz(){
+  quiz=pickQuiz();
+  $("quizCat").textContent=quiz.cat.icon+" "+quiz.cat.label;
+  $("resultStars").textContent=""; $("resultWord").innerHTML="";
+  $("quizNextBtn").classList.add("hidden");
+  $("mimicBtn").style.display="none";
+  const showText=!canSpeak||!S.sound;
+  $("quizText").textContent=showText?quiz.answer[0]:"";
+  $("quizHint").textContent=showText?"えを タップ！":"きいて、えを タップ！";
+  const box=$("choices"); box.innerHTML="";
+  quiz.choices.forEach(item=>{
+    const b=document.createElement("button");
+    b.className="choice"; b.innerHTML=choiceHTML(quiz.catKey,item);
+    b.setAttribute("aria-label",item[2]);
+    b.onclick=()=>answerQuiz(b,item);
+    box.appendChild(b);
+  });
+  $("quizOv").classList.remove("hidden");
+  setTimeout(()=>speak(quiz.answer[0]),350);
+}
+$("listenBtn").onclick=()=>{ if(quiz) speak(quiz.answer[0]); };
+$("mimicBtn").onclick=()=>{ if(quiz) speak(quiz.answer[0]); };
+
+function finishQuizUI(stars,correct){
+  quiz.done=true;
+  $("resultStars").textContent="⭐".repeat(stars);
+  $("resultWord").innerHTML=quiz.answer[0]+' <span class="ja">（'+quiz.answer[2]+"）</span>";
+  $("mimicBtn").style.display=canSpeak&&S.sound?"inline-block":"none";
+  $("quizNextBtn").textContent=correct?"ボーナスで 1マス すすむ ▶":"すすむ ▶";
+  $("quizNextBtn").classList.remove("hidden");
+  quiz.bonus=correct;
+}
+function answerQuiz(btn,item){
+  if(!quiz||quiz.done||btn.classList.contains("wrong"))return;
+  if(item[0]===quiz.answer[0]){
+    btn.classList.add("correct");
+    SE.correct(); confetti(18);
+    S.streak++; S.totalCorrect++;
+    let stars=quiz.tries===0?3:2;
+    if(S.streak>0&&S.streak%3===0) stars+=1;
+    addStars(stars);
+    $("quizHint").textContent=S.streak>=3?"🔥 "+S.streak+"れんぞく せいかい！":"🎉 せいかい！";
+    finishQuizUI(stars,true);
+    setTimeout(()=>speak(quiz.answer[0]),450);
+  }else{
+    quiz.tries++;
+    btn.classList.add("wrong");
+    SE.wrong();
+    if(quiz.tries>=2){
+      S.streak=0; renderHeader(); save();
+      [...$("choices").children].forEach((el,i)=>{
+        if(quiz.choices[i][0]===quiz.answer[0]) el.classList.add("correct");
+      });
+      addStars(1);
+      $("quizHint").textContent="こたえは これだよ！";
+      finishQuizUI(1,false);
+      setTimeout(()=>speak(quiz.answer[0]),450);
+    }else{
+      $("quizHint").textContent="おしい！ もういちど きいてみよう👂";
+      setTimeout(()=>speak(quiz.answer[0]),500);
+    }
+  }
+  save();
+}
+$("quizNextBtn").onclick=async()=>{
+  const bonus=quiz&&quiz.bonus;
+  $("quizOv").classList.add("hidden");
+  quiz=null;
+  if(bonus&&pos()<TILE_TYPES.length-1){
+    setMsg("⭐ ボーナス！ 1マス すすむ！");
+    await wait(350);
+    await moveSteps(1);
+    if(TILE_TYPES[pos()]==="goal"){ await stageClear(); return; }
+    if(TILE_TYPES[pos()]==="treasure"){
+      SE.treasure(); addStars(3); floatStars(3);
+      setMsg("💎 たからばこ！ ⭐+3 ゲット！");
+      await wait(1100);
+    }
+  }
+  readyForDice("🎲 サイコロを ふろう！");
+};
+
+/* ================= events ================= */
+function showEvent(emoji,title,sub,btnText,action,subBtnText,subAction){
+  $("eventEmoji").textContent=emoji;
+  $("eventTitle").textContent=title;
+  $("eventSub").innerHTML=sub;
+  $("eventBtn").textContent=btnText;
+  eventAction=action;
+  const sb=$("eventSubBtn");
+  if(subBtnText){ sb.textContent=subBtnText; sb.classList.remove("hidden"); sb.onclick=()=>{ $("eventOv").classList.add("hidden"); if(subAction)subAction(); }; }
+  else sb.classList.add("hidden");
+  $("eventOv").classList.remove("hidden");
+}
+$("eventBtn").onclick=()=>{ $("eventOv").classList.add("hidden"); const a=eventAction; eventAction=null; if(a)a(); };
+
+function showEvolution(after){
+  pendingEvo=false;
+  const cur=EVOS[evoIndex()];
+  SE.evo(); confetti(40);
+  showEvent(cur.emoji,"しんかした！",
+    "⭐が たまって<br><b>"+cur.emoji+" "+cur.name+"</b> に しんか！",
+    "やったー！ ▶",after);
+}
+async function stageClear(){
+  const st=STAGES[S.stage];
+  if(!S.cleared.includes(S.stage)) S.cleared.push(S.stage);
+  addStars(5); save();
+  SE.fanfare(); confetti(34); floatStars(5);
+  setMsg("🏆 "+st.name+" クリア！");
+  await wait(700);
+  const finish=()=>{
+    busy=false;
+    if(pendingEvo){ showEvolution(()=>showTitle()); return; }
+    showTitle();
+  };
+  if(S.stage<STAGES.length-1){
+    const next=STAGES[S.stage+1];
+    showEvent("🏆","ステージクリア！",
+      st.icon+" "+st.name+"を クリア！ ⭐+5<br>つぎは "+next.icon+" <b>"+next.name+"</b> だ！",
+      next.icon+" "+next.name+"へ ▶",
+      ()=>{ busy=false; startStage(S.stage+1); if(pendingEvo)showEvolution(()=>{}); },
+      "タイトルへ",finish);
+  }else{
+    showEvent("👑","ぜんぶ クリア！",
+      "3つの しまを ぜんぶ ぼうけんしたよ！<br>⭐ "+S.stars+"こ あつめた！ すごい！",
+      "タイトルへ ▶",finish);
+  }
+}
+
+/* ================= chrome ================= */
+$("soundBtn").onclick=()=>{
+  S.sound=!S.sound; save(); renderHeader();
+  if(!S.sound&&canSpeak){ try{speechSynthesis.cancel();}catch(e){} }
+  if(S.sound) SE.correct();
+};
+$("homeBtn").onclick=()=>{ if(!busy||$("quizOv").classList.contains("hidden")){ busy=false; $("quizOv").classList.add("hidden"); showTitle(); } };
+$("resetBtn").onclick=()=>{
+  if(confirm("さいしょから やりなおしますか？ ⭐も きえます。")){
+    S={stage:0,posByStage:{0:0,1:0,2:0},stars:0,streak:0,cleared:[],sound:S.sound,totalCorrect:0,evo:0};
+    save(); renderMap(); renderTitle();
+  }
+};
+document.addEventListener("gesturestart",e=>e.preventDefault());
+document.addEventListener("dblclick",e=>e.preventDefault());
+
+/* title clouds */
+(function(){
+  const box=$("clouds");
+  for(let i=0;i<5;i++){
+    const c=document.createElement("div"); c.className="cloud"; c.textContent="☁️";
+    c.style.top=(4+i*17)+"%"; c.style.animationDuration=(26+i*9)+"s";
+    c.style.animationDelay=(-i*7)+"s"; c.style.fontSize=(38+i*8)+"px";
+    box.appendChild(c);
+  }
+})();
+
+renderMap();
+showTitle();
+</script>
+</body>
+</html>

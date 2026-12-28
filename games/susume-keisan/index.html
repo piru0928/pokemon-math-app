@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>すすめ！けいさんのぼうけん</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;
+    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+  html,body{height:100%;overflow:hidden}
+  body{font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;
+    background:linear-gradient(180deg,#7ed6ff 0%,#b8ecff 45%,#e8fbff 100%);color:#234;
+    height:100dvh;display:flex;flex-direction:column}
+  button{font-family:inherit;cursor:pointer;border:none;background:none}
+  .hidden{display:none!important}
+
+  /* ---------- 共通 ---------- */
+  .topbar{display:flex;align-items:center;gap:8px;padding:8px 10px 4px;flex:0 0 auto}
+  .pill{white-space:nowrap;background:#fff;border:3px solid #ffd23f;border-radius:999px;padding:3px 12px;
+    font-weight:800;font-size:16px;color:#8a5a00;box-shadow:0 2px 0 #e8b800;display:flex;align-items:center;gap:5px}
+  .pill .coin-ic{width:18px;height:18px}
+  .pill.streak{border-color:#ff9f43;color:#b35400;box-shadow:0 2px 0 #e07f1f;position:absolute;top:7px;right:10px;z-index:6;font-size:14px}
+  .iconbtn{width:42px;height:42px;border-radius:14px;background:#fff;border:3px solid #bfe3ff;
+    font-size:20px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 0 #9fd0f5;flex:0 0 auto}
+  .iconbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #9fd0f5}
+  .spacer{flex:1}
+
+  /* ---------- タイトル ---------- */
+  #screen-title{flex:1;display:flex;flex-direction:column;align-items:center;padding:6px 14px 10px;overflow:hidden;position:relative}
+  .cloud{position:absolute;background:#fff;border-radius:999px;opacity:.85;pointer-events:none}
+  .logo{text-align:center;margin-top:2px;z-index:2}
+  .logo .l1{font-size:clamp(28px,8.5vw,40px);white-space:nowrap;font-weight:900;color:#ff6b35;letter-spacing:2px;
+    text-shadow:3px 3px 0 #fff,-2px -2px 0 #fff,2px -2px 0 #fff,-2px 2px 0 #fff,0 6px 0 rgba(0,0,0,.08)}
+  .logo .l2{font-size:clamp(30px,9.2vw,44px);white-space:nowrap;font-weight:900;color:#1565c0;letter-spacing:1px;line-height:1.05;
+    text-shadow:3px 3px 0 #fff,-2px -2px 0 #fff,2px -2px 0 #fff,-2px 2px 0 #fff,0 6px 0 rgba(0,0,0,.08)}
+  .hero-row{display:flex;align-items:flex-end;gap:10px;margin-top:2px;z-index:2}
+  #title-hero{width:clamp(96px,26vw,128px);height:auto;animation:bob 1.6s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+  .hero-info{background:rgba(255,255,255,.92);border:3px solid #ffd23f;border-radius:16px;padding:7px 12px;text-align:center}
+  .hero-info .evo{font-weight:900;font-size:17px;color:#6a3d00}
+  .hero-info .evo-sub{font-size:12px;color:#887;font-weight:700}
+  .diff-row{display:flex;gap:8px;margin:10px 0 8px;z-index:2}
+  .diff-btn{background:#fff;border:3px solid #cfd8dc;border-radius:999px;padding:6px 16px;
+    font-size:16px;font-weight:800;color:#789;box-shadow:0 3px 0 #b0bec5}
+  .diff-btn.on{border-color:#ff6b35;color:#e64a19;background:#fff3e0;box-shadow:0 3px 0 #ff6b35}
+  .stage-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:430px;z-index:2}
+  .stage-card{border-radius:20px;padding:10px 12px 8px;color:#fff;text-align:left;position:relative;
+    box-shadow:0 5px 0 rgba(0,0,0,.18);border:3px solid rgba(255,255,255,.65);min-height:86px}
+  .stage-card:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+  .stage-card.wide{grid-column:1/-1;min-height:74px}
+  .stage-card .sc-op{font-size:22px;white-space:nowrap;font-weight:900;text-shadow:2px 2px 0 rgba(0,0,0,.18);line-height:1}
+  .stage-card .sc-name{font-size:15px;white-space:nowrap;font-weight:800;margin-top:3px;text-shadow:1px 1px 0 rgba(0,0,0,.2)}
+  .stage-card .sc-sub{font-size:11px;white-space:nowrap;font-weight:700;opacity:.95}
+  .stage-card .sc-stars{position:absolute;bottom:6px;right:10px;font-size:16px;letter-spacing:2px;
+    color:#ffe082;text-shadow:1px 1px 0 rgba(0,0,0,.3)}
+  .stage-card.locked{filter:grayscale(.85);opacity:.62}
+  .stage-card .sc-lock{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-size:14.5px;font-weight:900;color:#fff;text-shadow:1px 1px 3px rgba(0,0,0,.6);
+    background:rgba(45,55,65,.74);border-radius:17px;text-align:center;line-height:1.45;padding:6px}
+  .title-foot{margin-top:auto;text-align:center;z-index:2;padding-top:8px}
+  .ver{font-size:12.5px;font-weight:800;color:#4a7a9e}
+  .memo{font-size:11.5px;color:#6b93b0;font-weight:700;margin-top:1px}
+
+  /* ---------- ゲーム ---------- */
+  #screen-game{flex:1;display:flex;flex-direction:column;min-height:0}
+  #stage-label{font-weight:900;font-size:15.5px;color:#1565c0;background:#fff;border:3px solid #bfe3ff;
+    border-radius:999px;padding:3px 14px;box-shadow:0 2px 0 #9fd0f5;white-space:nowrap}
+  #map-wrap{flex:1 1 auto;min-height:170px;margin:4px 10px 0;border-radius:22px;position:relative;overflow:hidden;
+    border:4px solid #fff;box-shadow:0 4px 14px rgba(30,90,140,.25)}
+  #map-svg{position:absolute;inset:0;width:100%;height:100%}
+  .cell{position:absolute;transform:translate(-50%,-50%);border-radius:50%;background:#fff;
+    border:3px solid rgba(0,0,0,.14);display:flex;align-items:center;justify-content:center;
+    font-weight:900;color:#90a4ae;box-shadow:0 3px 0 rgba(0,0,0,.15);z-index:2}
+  .cell.done{background:#c8f7c5;border-color:#66bb6a;color:#2e7d32}
+  .cell.next{border-color:#ff6b35;color:#ff6b35;animation:pulse 1s ease-in-out infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,107,53,.55)}50%{box-shadow:0 0 0 9px rgba(255,107,53,0)}}
+  .cell svg{width:72%;height:72%}
+  #token{position:absolute;transform:translate(-50%,-88%);z-index:5;pointer-events:none;
+    transition:left .65s ease-in-out,top .65s ease-in-out;filter:drop-shadow(0 4px 3px rgba(0,0,0,.3))}
+  #token-inner{animation:bob 1.4s ease-in-out infinite}
+  #token.hopping #token-inner{animation:hop .65s ease-in-out}
+  @keyframes hop{0%{transform:translateY(0) scale(1,1)}30%{transform:translateY(-26px) scale(.94,1.08)}
+    60%{transform:translateY(0) scale(1.1,.86)}80%{transform:translateY(-7px)}100%{transform:translateY(0)}}
+  #progress-label{position:absolute;top:7px;left:10px;z-index:6;background:rgba(255,255,255,.92);
+    border-radius:999px;padding:2px 12px;font-weight:900;font-size:14px;color:#33691e;border:2.5px solid #aed581}
+
+  #panel{flex:0 0 auto;margin:8px 10px 10px;background:#fff;border-radius:24px;border:4px solid #ffe082;
+    box-shadow:0 5px 0 #f2c94c,0 8px 18px rgba(0,0,0,.12);padding:10px 14px 12px;position:relative}
+  #event-row{display:flex;align-items:center;gap:12px;min-height:76px}
+  #event-art{width:78px;height:78px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;position:relative}
+  #event-art svg{width:100%;height:100%}
+  #event-art.hit{animation:hitShake .55s ease}
+  #event-art.defeated{animation:defeat .7s ease forwards}
+  @keyframes hitShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px) rotate(-5deg)}
+    45%{transform:translateX(6px) rotate(4deg)}70%{transform:translateX(-4px)}}
+  @keyframes defeat{0%{transform:scale(1) rotate(0);opacity:1}40%{transform:scale(1.15) rotate(-8deg)}
+    100%{transform:scale(.2) rotate(24deg) translateY(26px);opacity:0}}
+  #slash{position:absolute;inset:-6px;pointer-events:none;opacity:0;z-index:3}
+  #slash.go{animation:slashGo .45s ease}
+  @keyframes slashGo{0%{opacity:0;transform:scale(.6) rotate(-14deg)}30%{opacity:1}
+    100%{opacity:0;transform:scale(1.25) rotate(8deg)}}
+  #speech{flex:1;background:#f1f8ff;border:3px solid #bfe3ff;border-radius:16px;padding:7px 12px;
+    font-weight:800;font-size:16.5px;color:#274b63;line-height:1.35;position:relative}
+  #speech:before{content:"";position:absolute;left:-11px;top:50%;transform:translateY(-50%);
+    border:6px solid transparent;border-right-color:#bfe3ff;border-left:none}
+  #question{text-align:center;font-size:clamp(40px,12vw,56px);font-weight:900;color:#1a3a52;
+    letter-spacing:2px;line-height:1.15;margin:2px 0 0;font-variant-numeric:tabular-nums}
+  #question .qmark{color:#ff6b35}
+  #hint{min-height:24px;text-align:center;font-size:15px;font-weight:800;color:#e67e22;margin-top:1px}
+  #choices{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:6px}
+  .choice{background:linear-gradient(180deg,#4fc3f7,#2196f3);color:#fff;border-radius:18px;
+    font-size:clamp(28px,8.5vw,38px);font-weight:900;padding:10px 0 12px;
+    box-shadow:0 5px 0 #1565c0;text-shadow:2px 2px 0 rgba(0,0,0,.15);font-variant-numeric:tabular-nums}
+  .choice:active{transform:translateY(3px);box-shadow:0 2px 0 #1565c0}
+  .choice.good{background:linear-gradient(180deg,#9be15d,#43a047);box-shadow:0 5px 0 #2e7d32;animation:pop .45s ease}
+  .choice.bad{background:linear-gradient(180deg,#cfd8dc,#90a4ae);box-shadow:0 5px 0 #607d8b;opacity:.55;animation:shake .4s ease}
+  @keyframes pop{0%{transform:scale(1)}45%{transform:scale(1.16)}100%{transform:scale(1.06)}}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  #mode-row{display:flex;justify-content:center;margin-top:8px}
+  #mode-btn{font-size:13.5px;font-weight:800;color:#5b8db8;background:#eef6fd;border:2.5px solid #cfe8fa;
+    border-radius:999px;padding:4px 16px}
+  /* キーパッド */
+  #keypad{margin-top:4px}
+  #kp-display{text-align:center;font-size:34px;font-weight:900;color:#1565c0;min-height:46px;
+    background:#f1f8ff;border:3px dashed #90caf9;border-radius:14px;line-height:46px;font-variant-numeric:tabular-nums}
+  #kp-keys{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin-top:7px}
+  .kp{background:#e3f2fd;border-radius:13px;font-size:23px;font-weight:900;color:#1565c0;padding:8px 0;
+    box-shadow:0 3px 0 #90caf9}
+  .kp:active{transform:translateY(2px);box-shadow:0 1px 0 #90caf9}
+  .kp.ok{background:linear-gradient(180deg,#9be15d,#43a047);color:#fff;box-shadow:0 3px 0 #2e7d32;font-size:17px}
+  .kp.del{background:#ffe0b2;color:#e65100;box-shadow:0 3px 0 #ffb74d}
+
+  #feedback{position:absolute;left:50%;top:-26px;transform:translateX(-50%) scale(.5);z-index:20;
+    background:#ff6b35;color:#fff;font-size:25px;font-weight:900;border-radius:999px;padding:5px 26px;
+    border:4px solid #fff;box-shadow:0 5px 14px rgba(0,0,0,.25);opacity:0;pointer-events:none;white-space:nowrap}
+  #feedback.show{animation:fbPop 1.05s ease forwards}
+  @keyframes fbPop{0%{opacity:0;transform:translateX(-50%) scale(.5) rotate(-4deg)}
+    22%{opacity:1;transform:translateX(-50%) scale(1.12) rotate(2deg)}
+    38%{transform:translateX(-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translateX(-50%) translateY(-16px) scale(1)}}
+  .fly-coin{position:fixed;z-index:60;pointer-events:none;width:26px;height:26px;
+    transition:all .75s cubic-bezier(.3,-0.2,.4,1)}
+  .confetti{position:fixed;top:-14px;z-index:70;pointer-events:none;border-radius:3px;
+    animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(105dvh) rotate(720deg)}}
+
+  /* ---------- クリア ---------- */
+  #overlay-clear{position:fixed;inset:0;background:rgba(20,50,80,.45);z-index:50;
+    display:flex;align-items:center;justify-content:center;padding:18px}
+  .clear-card{background:#fff;border-radius:28px;border:5px solid #ffd23f;padding:20px 22px 18px;
+    text-align:center;width:100%;max-width:380px;box-shadow:0 12px 34px rgba(0,0,0,.3);
+    animation:cardIn .5s cubic-bezier(.2,1.4,.4,1)}
+  @keyframes cardIn{from{transform:scale(.6) translateY(50px);opacity:0}to{transform:scale(1);opacity:1}}
+  .clear-title{font-size:31px;font-weight:900;color:#ff6b35}
+  #clear-stars{font-size:52px;letter-spacing:8px;line-height:1.25;color:#e0e0e0}
+  #clear-stars .on{color:#ffc107;text-shadow:2px 2px 0 #ff8f00;display:inline-block;animation:starPop .6s cubic-bezier(.2,1.8,.4,1) backwards}
+  @keyframes starPop{from{transform:scale(0) rotate(-60deg)}to{transform:scale(1) rotate(0)}}
+  #clear-hero{width:104px;margin:2px auto 0;animation:bob 1.4s ease-in-out infinite}
+  #clear-msg{font-weight:800;font-size:16px;color:#456;line-height:1.5;min-height:48px}
+  .clear-btns{display:flex;flex-direction:column;gap:9px;margin-top:12px}
+  .big-btn{border-radius:999px;font-size:19px;font-weight:900;color:#fff;padding:12px 0;
+    background:linear-gradient(180deg,#ffb74d,#ff6b35);box-shadow:0 5px 0 #d84315}
+  .big-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #d84315}
+  .big-btn.sub{background:linear-gradient(180deg,#4fc3f7,#2196f3);box-shadow:0 5px 0 #1565c0}
+  .big-btn.ghost{background:#eceff1;color:#546e7a;box-shadow:0 5px 0 #b0bec5}
+
+  @media (max-height:720px){
+    #event-row{min-height:58px}#event-art{width:58px;height:58px}
+    #question{font-size:clamp(34px,10vw,44px)}
+    .choice{padding:7px 0 9px}
+    #speech{font-size:15px}
+    .stage-card{min-height:66px;padding:8px 11px 6px}.stage-card.wide{min-height:58px}
+    #title-hero{width:72px}
+    .logo .l1{font-size:25px}.logo .l2{font-size:31px}
+    .diff-row{margin:6px 0 6px}.stage-grid{gap:8px}
+    .memo{font-size:10.5px}
+    #kp-display{min-height:38px;line-height:38px;font-size:28px}.kp{padding:5px 0;font-size:20px}
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ タイトル ============ -->
+<div id="screen-title">
+  <div class="topbar" style="width:100%;padding:0">
+    <div class="pill" id="title-coins"></div>
+    <div class="pill" id="title-stars" style="border-color:#ffc107;color:#a86e00;box-shadow:0 2px 0 #e8a800"></div>
+    <div class="spacer"></div>
+    <button class="iconbtn sound-btn" aria-label="おと"></button>
+  </div>
+  <div class="cloud" style="width:110px;height:34px;top:70px;left:-30px"></div>
+  <div class="cloud" style="width:90px;height:28px;top:120px;right:-24px"></div>
+  <div class="cloud" style="width:70px;height:24px;top:44px;right:52px"></div>
+  <div class="logo">
+    <div class="l1">すすめ！</div>
+    <div class="l2">けいさんのぼうけん</div>
+  </div>
+  <div class="hero-row">
+    <div id="title-hero"></div>
+    <div class="hero-info">
+      <div class="evo" id="evo-label"></div>
+      <div class="evo-sub" id="evo-sub"></div>
+    </div>
+  </div>
+  <div class="diff-row" id="diff-row">
+    <button class="diff-btn" data-diff="0">やさしい</button>
+    <button class="diff-btn" data-diff="1">ふつう</button>
+    <button class="diff-btn" data-diff="2">チャレンジ</button>
+  </div>
+  <div class="stage-grid" id="stage-grid"></div>
+  <div class="title-foot">
+    <div class="ver">β1.0</div>
+    <div class="memo">けいさんで すすんで、おしろを めざそう！</div>
+  </div>
+</div>
+
+<!-- ============ ゲーム ============ -->
+<div id="screen-game" class="hidden">
+  <div class="topbar">
+    <button class="iconbtn" id="home-btn" aria-label="タイトルへ">⌂</button>
+    <div id="stage-label"></div>
+    <div class="spacer"></div>
+    <div class="pill" id="game-coins"></div>
+    <button class="iconbtn sound-btn" aria-label="おと"></button>
+  </div>
+  <div id="map-wrap">
+    <svg id="map-svg" viewBox="0 0 360 300" preserveAspectRatio="none"></svg>
+    <div id="progress-label"></div>
+    <div class="pill streak hidden" id="streak-pill"></div>
+    <div id="token"><div id="token-inner"></div></div>
+  </div>
+  <div id="panel">
+    <div id="feedback"></div>
+    <div id="event-row">
+      <div id="event-art"></div>
+      <div id="speech"></div>
+    </div>
+    <div id="question"></div>
+    <div id="hint"></div>
+    <div id="choices"></div>
+    <div id="keypad" class="hidden">
+      <div id="kp-display">？</div>
+      <div id="kp-keys"></div>
+    </div>
+    <div id="mode-row"><button id="mode-btn"></button></div>
+  </div>
+</div>
+
+<!-- ============ クリア ============ -->
+<div id="overlay-clear" class="hidden">
+  <div class="clear-card">
+    <div class="clear-title">ゴール！やったね！</div>
+    <div id="clear-stars"></div>
+    <div id="clear-hero"></div>
+    <div id="clear-msg"></div>
+    <div class="clear-btns">
+      <button class="big-btn" id="btn-next"></button>
+      <button class="big-btn sub" id="btn-retry">もういちど あそぶ</button>
+      <button class="big-btn ghost" id="btn-title">タイトルへ もどる</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ================= 保存 ================= */
+const SAVE_KEY = "susume-keisan-v1";
+let save = {unlocked:1, stars:{}, coins:0, sound:true, diff:1};
+try{ const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if(s) save = Object.assign(save, s); }catch(e){}
+function persist(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(save)); }catch(e){} }
+const totalStars = () => Object.values(save.stars).reduce((a,b)=>a+b,0);
+
+/* ================= おと ================= */
+let AC = null;
+function audio(){ if(!AC){ try{ AC = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} }
+  if(AC && AC.state === "suspended") AC.resume(); return AC; }
+function tone(f, t0, dur, type, vol){
+  if(!save.sound) return; const ac = audio(); if(!ac) return;
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = type||"triangle"; o.frequency.value = f;
+  const t = ac.currentTime + (t0||0);
+  g.gain.setValueAtTime(vol||0.16, t); g.gain.exponentialRampToValueAtTime(0.001, t+dur);
+  o.connect(g).connect(ac.destination); o.start(t); o.stop(t+dur+0.02);
+}
+const SE = {
+  tap:   ()=> tone(660,0,.09,"triangle",.1),
+  good:  ()=> [523,659,784,1047].forEach((f,i)=>tone(f,i*.07,.22,"triangle",.16)),
+  coin:  ()=>{ tone(1319,0,.1,"square",.07); tone(1760,.08,.24,"square",.07); },
+  hit:   ()=>{ tone(220,0,.14,"sawtooth",.09); tone(880,.05,.16,"triangle",.14); },
+  hop:   ()=>{ tone(392,0,.1,"sine",.13); tone(587,.09,.14,"sine",.13); },
+  wrong: ()=> tone(196,0,.25,"sine",.1),
+  fanfare:()=> [523,523,523,659,784,1047,784,1047].forEach((f,i)=>tone(f,i*.13,.3,"triangle",.17)),
+  evo:   ()=> [392,523,659,784,1047,1319].forEach((f,i)=>tone(f,i*.1,.3,"triangle",.16)),
+};
+
+/* ================= キャラSVG ================= */
+function heroSVG(evo, size){
+  // 黒柴しちみ。evo 0:こいぬ 1:ぼうけんか(帽子+スカーフ) 2:ヒーロー(マント) 3:でんせつ(王冠+マント)
+  const cape = evo>=2 ? `<path d="M28 78 Q6 108 14 138 L46 128 Q34 100 40 82 Z" fill="#e53935"/>
+                         <path d="M92 78 Q114 108 106 138 L74 128 Q86 100 80 82 Z" fill="#c62828"/>` : "";
+  const hat = evo===1 ? `<path d="M34 34 Q60 8 86 34 L92 40 Q60 30 28 40 Z" fill="#8d6e63"/>
+                         <rect x="26" y="38" width="68" height="7" rx="3.5" fill="#6d4c41"/>` : "";
+  const crown = evo>=3 ? `<path d="M38 30 L42 10 L54 24 L60 6 L66 24 L78 10 L82 30 Z" fill="#ffd23f" stroke="#e8a800" stroke-width="2.5"/>
+                          <circle cx="60" cy="21" r="3.4" fill="#ef5350"/>` : "";
+  const scarf = evo>=1 ? `<path d="M38 84 Q60 96 82 84 L84 96 Q60 108 36 96 Z" fill="#29b6f6"/>
+                          <path d="M78 92 L92 112 L80 116 L70 98 Z" fill="#039be5"/>` : "";
+  return `<svg viewBox="0 0 120 145" ${size?`width="${size}" height="${size*145/120}"`:'width="100%"'} xmlns="http://www.w3.org/2000/svg">
+    ${cape}
+    <path d="M92 108 Q114 100 110 80 Q122 96 108 116 Q98 124 90 118 Z" fill="#333"/>
+    <ellipse cx="60" cy="112" rx="27" ry="24" fill="#3a3a3a"/>
+    <ellipse cx="60" cy="118" rx="15" ry="16" fill="#f5e6d3"/>
+    <ellipse cx="42" cy="134" rx="10" ry="6" fill="#3a3a3a"/><ellipse cx="78" cy="134" rx="10" ry="6" fill="#3a3a3a"/>
+    <path d="M30 44 L24 12 L50 30 Z" fill="#3a3a3a"/><path d="M90 44 L96 12 L70 30 Z" fill="#3a3a3a"/>
+    <path d="M32 38 L29 20 L44 30 Z" fill="#f8bbd0"/><path d="M88 38 L91 20 L76 30 Z" fill="#f8bbd0"/>
+    <circle cx="60" cy="58" r="34" fill="#3a3a3a"/>
+    <ellipse cx="60" cy="74" rx="19" ry="15" fill="#f5e6d3"/>
+    <ellipse cx="45" cy="50" rx="6" ry="4.4" fill="#f5e6d3"/><ellipse cx="75" cy="50" rx="6" ry="4.4" fill="#f5e6d3"/>
+    <circle cx="46" cy="60" r="4.6" fill="#111"/><circle cx="74" cy="60" r="4.6" fill="#111"/>
+    <circle cx="47.6" cy="58.4" r="1.6" fill="#fff"/><circle cx="75.6" cy="58.4" r="1.6" fill="#fff"/>
+    <ellipse cx="60" cy="70" rx="5.4" ry="4" fill="#111"/>
+    <path d="M60 74 Q60 80 53 80 M60 74 Q60 80 67 80" stroke="#111" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <circle cx="36" cy="70" r="5" fill="#ffab91" opacity=".8"/><circle cx="84" cy="70" r="5" fill="#ffab91" opacity=".8"/>
+    ${scarf}${hat}${crown}
+  </svg>`;
+}
+const EVO = [
+  {name:"こいぬ しちみ", need:0},
+  {name:"ぼうけんか しちみ", need:3},
+  {name:"ヒーロー しちみ", need:6},
+  {name:"でんせつ しちみ", need:10},
+];
+function evoLevel(){ const t = totalStars(); let lv = 0;
+  EVO.forEach((e,i)=>{ if(t >= e.need) lv = i; }); return lv; }
+
+function monsterSVG(color, kind){
+  const horns = kind==="boss" ? `<path d="M22 26 L14 4 L34 16 Z" fill="#5d4037"/><path d="M78 26 L86 4 L66 16 Z" fill="#5d4037"/>`
+    : kind==="bat" ? `<path d="M14 46 Q-4 30 4 16 Q16 28 24 34 Z" fill="${color}"/><path d="M86 46 Q104 30 96 16 Q84 28 76 34 Z" fill="${color}"/>` : "";
+  const eye = kind==="boss"
+    ? `<circle cx="38" cy="46" r="7" fill="#fff"/><circle cx="62" cy="46" r="7" fill="#fff"/>
+       <circle cx="38" cy="47" r="3.6" fill="#c62828"/><circle cx="62" cy="47" r="3.6" fill="#c62828"/>
+       <path d="M30 36 L45 41 M70 36 L55 41" stroke="#333" stroke-width="3.4" stroke-linecap="round"/>`
+    : `<circle cx="38" cy="48" r="7.5" fill="#fff"/><circle cx="62" cy="48" r="7.5" fill="#fff"/>
+       <circle cx="38" cy="49" r="3.8" fill="#263238"/><circle cx="62" cy="49" r="3.8" fill="#263238"/>
+       <circle cx="39.4" cy="47.4" r="1.4" fill="#fff"/><circle cx="63.4" cy="47.4" r="1.4" fill="#fff"/>`;
+  const mouth = kind==="boss"
+    ? `<path d="M36 70 Q50 62 64 70 L60 78 L54 71 L50 78 L45 71 L40 78 Z" fill="#fff" stroke="#333" stroke-width="2"/>`
+    : `<ellipse cx="50" cy="68" rx="8" ry="6" fill="#7b1f3d"/><ellipse cx="50" cy="70.5" rx="4.6" ry="2.8" fill="#ff8fab"/>`;
+  return `<svg viewBox="0 0 100 96" xmlns="http://www.w3.org/2000/svg">${horns}
+    <path d="M50 12 Q84 12 86 52 Q87 86 50 86 Q13 86 14 52 Q16 12 50 12Z" fill="${color}"/>
+    <ellipse cx="50" cy="72" rx="21" ry="13" fill="rgba(255,255,255,.55)"/>
+    <circle cx="27" cy="62" r="5.4" fill="#ffab91" opacity=".85"/><circle cx="73" cy="62" r="5.4" fill="#ffab91" opacity=".85"/>
+    ${eye}${mouth}</svg>`;
+}
+const coinSVG = `<svg class="coin-ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffd23f" stroke="#e8a800" stroke-width="2.4"/><text x="12" y="16.5" text-anchor="middle" font-size="12" font-weight="900" fill="#a86e00">★</text></svg>`;
+const chestSVG = open => `<svg viewBox="0 0 100 96" xmlns="http://www.w3.org/2000/svg">
+  ${open?`<g fill="#ffd23f"><circle cx="30" cy="26" r="8"/><circle cx="50" cy="16" r="9"/><circle cx="70" cy="26" r="8"/></g>
+          <path d="M14 40 Q50 18 86 40 L86 30 Q50 8 14 30Z" fill="#8d6e63" transform="rotate(-16 14 40)"/>`
+        :`<path d="M14 44 Q14 20 50 20 Q86 20 86 44Z" fill="#a1887f"/><rect x="14" y="40" width="72" height="8" fill="#6d4c41"/>`}
+  <rect x="14" y="46" width="72" height="38" rx="5" fill="#8d6e63"/>
+  <rect x="44" y="40" width="12" height="20" rx="3" fill="#ffd23f" stroke="#e8a800" stroke-width="2"/>
+  <circle cx="50" cy="50" r="3.4" fill="#a86e00"/></svg>`;
+const bridgeSVG = built => `<svg viewBox="0 0 100 96" xmlns="http://www.w3.org/2000/svg">
+  <path d="M0 78 Q25 68 50 78 Q75 88 100 78 L100 96 L0 96Z" fill="#4fc3f7"/>
+  ${built?`<path d="M6 66 Q50 40 94 66" stroke="#8d6e63" stroke-width="9" fill="none" stroke-linecap="round"/>
+           <path d="M16 60 L16 46 M38 51 L38 37 M62 51 L62 37 M84 60 L84 46" stroke="#6d4c41" stroke-width="5" stroke-linecap="round"/>
+           <path d="M10 48 Q50 26 90 48" stroke="#a1887f" stroke-width="5" fill="none"/>`
+         :`<path d="M6 66 Q26 54 40 58" stroke="#8d6e63" stroke-width="9" fill="none" stroke-linecap="round"/>
+           <path d="M94 66 Q74 54 60 58" stroke="#8d6e63" stroke-width="9" fill="none" stroke-linecap="round"/>
+           <text x="50" y="46" text-anchor="middle" font-size="26" font-weight="900" fill="#ff6b35">？</text>`}
+  </svg>`;
+const starSVG = `<svg viewBox="0 0 100 96" xmlns="http://www.w3.org/2000/svg">
+  <path d="M50 8 L61 38 L93 39 L67 59 L76 90 L50 71 L24 90 L33 59 L7 39 L39 38Z" fill="#ffd23f" stroke="#e8a800" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="42" cy="50" r="3.6" fill="#6a3d00"/><circle cx="58" cy="50" r="3.6" fill="#6a3d00"/>
+  <path d="M43 60 Q50 66 57 60" stroke="#6a3d00" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
+const castleSVG = `<svg viewBox="0 0 100 96" xmlns="http://www.w3.org/2000/svg">
+  <rect x="18" y="38" width="64" height="50" fill="#b0bec5"/><rect x="38" y="20" width="24" height="68" fill="#cfd8dc"/>
+  <path d="M14 40 L26 18 L38 40Z" fill="#ef5350"/><path d="M62 40 L74 18 L86 40Z" fill="#ef5350"/>
+  <path d="M34 22 L50 2 L66 22Z" fill="#e53935"/>
+  <path d="M42 88 L42 66 Q50 58 58 66 L58 88Z" fill="#5d4037"/>
+  <rect x="46" y="34" width="8" height="12" rx="4" fill="#37474f"/></svg>`;
+
+/* ================= ステージ定義 ================= */
+const STAGES = [
+  {op:"add", opLabel:"＋ たしざん", name:"たしざんの くさはら", sub:"1けた→くり上がり→2けた",
+   grad:"linear-gradient(180deg,#a5d6a7,#66bb6a)", mapBg:["#c8f0c0","#8fd07e"], deco:"🌳", monsters:["#66bb6a","#26a69a","#9ccc65"],
+   names:["スライム","カエルン","モリモリ"], boss:"スライムキング"},
+  {op:"sub", opLabel:"− ひきざん", name:"ひきざんの かわ", sub:"10まで→くり下がり→2けた",
+   grad:"linear-gradient(180deg,#4fc3f7,#1e88e5)", mapBg:["#cdeffd","#7cc7ee"], deco:"🌊", monsters:["#42a5f5","#26c6da","#5c6bc0"],
+   names:["ミズクラゲ","カニっち","アワアワ"], boss:"カニキング"},
+  {op:"mul", opLabel:"× かけざん", name:"かけざんの やま", sub:"2〜5のだん→九九ぜんぶ",
+   grad:"linear-gradient(180deg,#ffb74d,#f4511e)", mapBg:["#ffe3c2","#f2b880"], deco:"⛰️", monsters:["#ff7043","#ab47bc","#ef5350"],
+   names:["イワゴロ","コウモリン","マグマん"], boss:"イワキング"},
+  {op:"div", opLabel:"÷ わりざん", name:"わりざんの うみ", sub:"九九のわりざん→大きい数",
+   grad:"linear-gradient(180deg,#26c6da,#00838f)", mapBg:["#c2f2f7","#63c7d6"], deco:"🐚", monsters:["#26a69a","#29b6f6","#7e57c2"],
+   names:["タコすけ","イカりん","クラゲ姫"], boss:"タコキング"},
+  {op:"mix", opLabel:"＋−×÷ まぜまぜ", name:"まぜまぜ だいぼうけん", sub:"四則ぜんぶミックス！",
+   grad:"linear-gradient(90deg,#ef5350,#ff9800,#43a047,#1e88e5,#8e24aa)", mapBg:["#f3e5f5","#ce93d8"], deco:"🏰", monsters:["#ef5350","#ff9800","#8e24aa"],
+   names:["まぜまぜ団","ナゾナゾ","ドキドキ"], boss:"まぜまぜ大魔王"},
+];
+const STEPS = 12;
+/* マスごとのイベント: enemy / chest / bridge / star / boss */
+const EVENTS = ["enemy","chest","enemy","bridge","enemy","star","enemy","chest","enemy","bridge","enemy","boss"];
+const EVENT_REWARD = {enemy:3, chest:6, bridge:4, star:5, boss:10};
+
+/* ================= 問題生成 ================= */
+const rnd = (lo,hi)=> lo + Math.floor(Math.random()*(hi-lo+1));
+const pick = arr => arr[Math.floor(Math.random()*arr.length)];
+
+function genAdd(lv){
+  let a,b;
+  if(lv===0){ a=rnd(1,8); b=rnd(1,Math.min(9-a,8)); }
+  else if(lv===1){ a=rnd(3,9); b=rnd(3,9); if(a+b<=10) b=11-a; }
+  else if(lv===2){ a=rnd(11,49); b=rnd(3,9); }
+  else if(lv===3){ a=rnd(12,69); b=rnd(11,39); if((a%10)+(b%10)>9) b-= (a%10)+(b%10)-9; }
+  else { a=rnd(19,89); b=rnd(14,69); if((a%10)+(b%10)<=9) b+= 10-((a%10)+(b%10)); }
+  const ans=a+b; let hint;
+  if(a<10 && ans>10) hint=`ヒント: ${a}に あと${10-a}で 10。${b}を ${10-a}と ${b-(10-a)}に わけよう`;
+  else if((a%10)+(b%10)>=10 && a>=10) hint=`ヒント: 1のくらい ${a%10}＋${b%10}＝${(a%10)+(b%10)}。10が 1こ くり上がるよ`;
+  else hint=`ヒント: ${a}から ${b}つ すすんで かぞえよう`;
+  return {a,b,sym:"＋",ans,hint};
+}
+function genSub(lv){
+  let a,b;
+  if(lv===0){ a=rnd(3,10); b=rnd(1,a-1); }
+  else if(lv===1){ a=rnd(11,18); b=rnd(a-9,9); }
+  else if(lv===2){ a=rnd(21,59); b=rnd((a%10)+1,9); }
+  else if(lv===3){ a=rnd(32,89); b=rnd(11,Math.min(48,a-11)); if(b%10>a%10) b-= (b%10)-(a%10); }
+  else { a=rnd(33,95); b=rnd(14,58); if(b>=a) b=a-rnd(11,25);
+         if(b%10<=a%10){ b+= (a%10)-(b%10)+rnd(1,3); if(b>=a) b-=10; } }
+  const ans=a-b; let hint;
+  if(a>10 && (a%10)<b%10 && b<10) hint=`ヒント: ${a}を 10と ${a-10}に わけて、10−${b}＝${10-b}、それに ${a-10}を たそう`;
+  else if((a%10)<(b%10)) hint=`ヒント: 1のくらいが たりないね。10を かりて ${10+(a%10)}−${b%10} から けいさんしよう`;
+  else hint=`ヒント: ${a}から ${b}つ もどって かぞえよう`;
+  return {a,b,sym:"−",ans,hint};
+}
+function genMul(lv){
+  let a,b;
+  if(lv===0){ a=rnd(2,5); b=rnd(2,5); }
+  else if(lv===1){ a=rnd(2,9); b=rnd(2,5); if(Math.random()<.5)[a,b]=[b,a]; }
+  else if(lv===2){ a=rnd(3,9); b=rnd(3,9); }
+  else if(lv===3){ a=rnd(11,19); b=rnd(2,5); }
+  else { a=rnd(13,39); b=rnd(3,9); }
+  const ans=a*b;
+  const hint = b>=3 && b<=9
+    ? `ヒント: ${a}×${b-1}＝${a*(b-1)}。それに ${a}を もう1こ たすと？`
+    : `ヒント: ${a}が ${b}こ あるよ。${a}＋${a}…と たしていこう`;
+  return {a,b,sym:"×",ans,hint};
+}
+function genDiv(lv){
+  let d,q;
+  if(lv===0){ d=rnd(2,5); q=rnd(2,5); }
+  else if(lv===1){ d=rnd(2,9); q=rnd(2,5); }
+  else if(lv===2){ d=rnd(3,9); q=rnd(3,9); }
+  else if(lv===3){ d=rnd(3,9); q=rnd(11,15); }
+  else { d=rnd(3,9); q=rnd(12,25); }
+  const a=d*q;
+  const hint = q<=9 ? `ヒント: □×${d}＝${a} の □を 九九で さがそう`
+                    : `ヒント: ${d}×10＝${d*10}。${a}まで あと いくつ ${d}が いるかな`;
+  return {a,b:d,sym:"÷",ans:q,hint};
+}
+function genQuestion(op, step){
+  const tier = step<=4 ? 0 : step<=8 ? 1 : 2;         // マスが進むほど難しく
+  const lv = Math.min(4, tier + save.diff);            // 難易度選択で底上げ
+  const useOp = op==="mix" ? pick(["add","sub","mul","div"]) : op;
+  const q = {add:genAdd, sub:genSub, mul:genMul, div:genDiv}[useOp](lv);
+  q.op = useOp;
+  // 選択肢（まちがいやすい数を混ぜる）
+  const cand = new Set();
+  const tries = [q.ans+1,q.ans-1,q.ans+2,q.ans-2,q.ans+10,(q.ans>20?q.ans-10:0),
+    useOp==="mul"? q.a*(q.b+1):0, useOp==="mul"? q.a*(q.b-1):0,
+    useOp==="div"? q.ans+1:0, useOp==="add"? q.ans+ (q.a%10):0];
+  for(const c of tries){ if(c>0 && c!==q.ans && cand.size<6) cand.add(c); }
+  let guard=0;
+  while(cand.size<2 && guard++<50){ const c=q.ans+rnd(-9,9); if(c>0&&c!==q.ans) cand.add(c); }
+  const wrongs=[...cand].sort(()=>Math.random()-.5).slice(0,2);
+  q.choices=[q.ans,...wrongs].sort(()=>Math.random()-.5);
+  return q;
+}
+
+/* ================= 画面共通 ================= */
+const $ = id => document.getElementById(id);
+function renderCoins(){
+  $("title-coins").innerHTML = coinSVG + save.coins;
+  $("game-coins").innerHTML = coinSVG + save.coins;
+  $("title-stars").textContent = "★ " + totalStars();
+}
+const speakerSVG = on => `<svg viewBox="0 0 24 24" width="23" height="23">
+  <path d="M4 9v6h4l5 4V5L8 9H4z" fill="#1565c0"/>
+  ${on?'<path d="M16 9q2.4 3 0 6M18.6 6.8q3.6 5.2 0 10.4" stroke="#1565c0" stroke-width="2" fill="none" stroke-linecap="round"/>'
+      :'<path d="M16 9l6 6M22 9l-6 6" stroke="#e53935" stroke-width="2.4" stroke-linecap="round"/>'}</svg>`;
+function renderSound(){
+  document.querySelectorAll(".sound-btn").forEach(b=> b.innerHTML = speakerSVG(save.sound));
+}
+document.querySelectorAll(".sound-btn").forEach(b=> b.addEventListener("click", ()=>{
+  save.sound = !save.sound; persist(); renderSound(); if(save.sound) SE.tap();
+}));
+
+/* ================= タイトル ================= */
+function renderTitle(){
+  renderCoins(); renderSound();
+  const lv = evoLevel();
+  $("title-hero").innerHTML = heroSVG(lv);
+  $("evo-label").textContent = EVO[lv].name;
+  $("evo-sub").textContent = lv<3
+    ? `★あと${EVO[lv+1].need - totalStars()}こで しんかするよ！`
+    : "さいきょうの すがただよ！";
+  document.querySelectorAll(".diff-btn").forEach(b=>
+    b.classList.toggle("on", +b.dataset.diff === save.diff));
+  const grid = $("stage-grid"); grid.innerHTML = "";
+  STAGES.forEach((st,i)=>{
+    const locked = i+1 > save.unlocked;
+    const stars = save.stars[i]||0;
+    const card = document.createElement("button");
+    card.className = "stage-card" + (i===4?" wide":"") + (locked?" locked":"");
+    card.style.background = st.grad;
+    card.innerHTML = `
+      <div class="sc-op">${st.opLabel}</div>
+      <div class="sc-name">${st.name}</div>
+      <div class="sc-sub">${st.sub}</div>
+      <div class="sc-stars">${"★".repeat(stars)}${"☆".repeat(3-stars)}</div>
+      ${locked?`<div class="sc-lock"><span>まえのステージを<br>クリアしよう</span></div>`:""}`;
+    card.addEventListener("click", ()=>{
+      if(locked){ SE.wrong(); return; }
+      audio(); SE.tap(); startStage(i);
+    });
+    grid.appendChild(card);
+  });
+}
+document.querySelectorAll(".diff-btn").forEach(b=> b.addEventListener("click", ()=>{
+  save.diff = +b.dataset.diff; persist(); SE.tap(); renderTitle();
+}));
+
+/* ================= マップ ================= */
+/* 13マス（スタート+12）を蛇行配置。座標は% */
+function cellPos(i){
+  const cols=[13,38,63,88], rows=[86,61,36,13];
+  const row=Math.floor(i/4), col=i%4;
+  const x = row%2===0 ? cols[col] : cols[3-col];
+  return {x, y:rows[row]};
+}
+function buildMap(stage){
+  const wrap=$("map-wrap");
+  wrap.style.background=`linear-gradient(180deg,${stage.mapBg[0]},${stage.mapBg[1]})`;
+  wrap.querySelectorAll(".cell").forEach(e=>e.remove());
+  const svg=$("map-svg");
+  let pts=""; for(let i=0;i<=STEPS;i++){ const p=cellPos(i); pts+=`${p.x*3.6},${p.y*3} `; }
+  let deco="";
+  const decoPos=[[6,18],[94,30],[6,48],[94,72],[50,50],[30,8],[72,90]];
+  decoPos.forEach(([x,y],i)=>{ deco+=`<text x="${x*3.6}" y="${y*3}" font-size="${i%2?20:26}" text-anchor="middle" opacity=".55">${stage.deco}</text>`; });
+  svg.innerHTML = `${deco}<polyline points="${pts}" fill="none" stroke="rgba(255,255,255,.85)"
+    stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+    <polyline points="${pts}" fill="none" stroke="rgba(120,85,40,.35)" stroke-width="13"
+    stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 17"/>`;
+  const size = Math.max(40, Math.min(56, wrap.clientWidth/7.2));
+  for(let i=0;i<=STEPS;i++){
+    const p=cellPos(i), cell=document.createElement("div");
+    cell.className="cell"; cell.id="cell-"+i;
+    cell.style.cssText=`left:${p.x}%;top:${p.y}%;width:${i===STEPS?size*1.35:size}px;height:${i===STEPS?size*1.35:size}px;font-size:${size*.42}px`;
+    cell.innerHTML = i===0 ? "S" : i===STEPS ? castleSVG : i;
+    wrap.appendChild(cell);
+  }
+  const tok=$("token");
+  tok.style.width=(size*1.05)+"px";
+  $("token-inner").innerHTML=heroSVG(evoLevel());
+  moveToken(0,true);
+}
+function moveToken(i, instant){
+  const p=cellPos(i), tok=$("token");
+  if(instant) tok.style.transition="none";
+  tok.style.left=p.x+"%"; tok.style.top=p.y+"%";
+  if(instant) requestAnimationFrame(()=> tok.style.transition="");
+}
+function paintCells(pos){
+  for(let i=0;i<=STEPS;i++){
+    const c=$("cell-"+i); if(!c) continue;
+    c.classList.toggle("done", i<pos || (i===0&&pos>0));
+    c.classList.toggle("next", i===pos+1);
+    if(i>0 && i<STEPS) c.innerHTML = i<=pos ? "✓" : i;
+  }
+  $("progress-label").textContent = pos>=STEPS ? "ゴール！" : `あと ${STEPS-pos}マス`;
+}
+
+/* ================= ゲーム進行 ================= */
+let G = null; // {stage, pos, mistakes, streak, q, ev, firstTry, locked, keypad, kpVal, coinsEarned}
+const PRAISE = ["やったね！","すごい！","ピンポーン！","そのちょうし！","かんぺき！"];
+const ENCOURAGE = ["おしい！もういちど","だいじょうぶ、ゆっくり","ちがうみたい。ヒントを みてね"];
+
+function startStage(idx){
+  const stage=STAGES[idx];
+  G={stage:idx, pos:0, mistakes:0, streak:0, q:null, ev:null, firstTry:true,
+     locked:false, keypad:false, kpVal:"", coinsEarned:0, evoBefore:evoLevel()};
+  $("screen-title").classList.add("hidden");
+  $("overlay-clear").classList.add("hidden");
+  $("screen-game").classList.remove("hidden");
+  $("stage-label").textContent=stage.name;
+  renderCoins(); renderSound(); updateStreak();
+  requestAnimationFrame(()=>{ buildMap(stage); paintCells(0); nextQuestion(); });
+}
+function updateStreak(){
+  const p=$("streak-pill");
+  if(G && G.streak>=2){ p.classList.remove("hidden"); p.textContent=`🔥 ${G.streak}れんぞく`; }
+  else p.classList.add("hidden");
+}
+function eventArt(ev, stage, done){
+  if(ev==="chest") return chestSVG(done);
+  if(ev==="bridge") return bridgeSVG(done);
+  if(ev==="star") return starSVG;
+  const kind = ev==="boss" ? "boss" : (G.pos%3===1 ? "bat" : "slime");
+  const color = stage.monsters[G.pos % stage.monsters.length];
+  return monsterSVG(ev==="boss" ? "#7b1fa2" : color, kind);
+}
+function eventSpeech(ev, stage){
+  const name = stage.names[G.pos % stage.names.length];
+  switch(ev){
+    case "enemy": return `${name}が あらわれた！<br>けいさんこうげきで たおそう！`;
+    case "boss":  return `${stage.boss}だ！<br>さいごの けいさんバトル！`;
+    case "chest": return `たからばこだ！<br>けいさんが あたると あくよ`;
+    case "bridge":return `はしが こわれてる…<br>けいさんで はしを かけよう！`;
+    case "star":  return `キラキラ ほしだ！<br>けいさんで ゲットしよう`;
+  }
+}
+function nextQuestion(){
+  const stage=STAGES[G.stage];
+  G.ev = EVENTS[G.pos];
+  G.q = genQuestion(stage.op, G.pos+1);
+  G.firstTry = true; G.locked = false; G.kpVal = "";
+  const art=$("event-art");
+  art.className=""; art.innerHTML = eventArt(G.ev, stage, false)
+    + `<svg id="slash" viewBox="0 0 100 100"><path d="M14 84 L86 16" stroke="#fff" stroke-width="9" stroke-linecap="round"/><path d="M14 84 L86 16" stroke="#ffd23f" stroke-width="4.5" stroke-linecap="round"/></svg>`;
+  if(G.ev==="boss") art.style.transform="scale(1.18)"; else art.style.transform="";
+  $("speech").innerHTML = eventSpeech(G.ev, stage);
+  $("question").innerHTML = `${G.q.a} ${G.q.sym} ${G.q.b} <span class="qmark">= ？</span>`;
+  $("question").dataset.answer = G.q.ans;
+  $("hint").textContent = "";
+  renderAnswerUI();
+  paintCells(G.pos);
+}
+function renderAnswerUI(){
+  $("choices").classList.toggle("hidden", G.keypad);
+  $("keypad").classList.toggle("hidden", !G.keypad);
+  $("mode-btn").textContent = G.keypad ? "３つの 中から えらぶ" : "すうじを おして こたえる";
+  if(!G.keypad){
+    const box=$("choices"); box.innerHTML="";
+    G.q.choices.forEach(v=>{
+      const b=document.createElement("button");
+      b.className="choice"; b.textContent=v; b.dataset.val=v;
+      b.addEventListener("click", ()=> answer(v,b));
+      box.appendChild(b);
+    });
+  }else{
+    $("kp-display").textContent = G.kpVal || "？";
+    const keys=$("kp-keys"); keys.innerHTML="";
+    [1,2,3,4,5,6,7,8,9,0].forEach(n=>{
+      const b=document.createElement("button"); b.className="kp"; b.textContent=n;
+      b.addEventListener("click", ()=>{ if(G.locked) return; SE.tap();
+        if(G.kpVal.length<4) G.kpVal+=n; $("kp-display").textContent=G.kpVal||"？"; });
+      keys.appendChild(b);
+    });
+    const del=document.createElement("button"); del.className="kp del"; del.textContent="←";
+    del.addEventListener("click", ()=>{ if(G.locked) return; SE.tap();
+      G.kpVal=G.kpVal.slice(0,-1); $("kp-display").textContent=G.kpVal||"？"; });
+    keys.appendChild(del);
+    const ok=document.createElement("button"); ok.className="kp ok"; ok.textContent="こたえる";
+    ok.addEventListener("click", ()=>{ if(G.kpVal!=="") answer(+G.kpVal,null); });
+    keys.appendChild(ok);
+  }
+}
+$("mode-btn").addEventListener("click", ()=>{ if(!G||G.locked) return; SE.tap(); G.keypad=!G.keypad; renderAnswerUI(); });
+document.addEventListener("keydown", e=>{
+  if(!G || G.locked || $("screen-game").classList.contains("hidden")) return;
+  if(G.keypad){
+    if(/^[0-9]$/.test(e.key) && G.kpVal.length<4){ G.kpVal+=e.key; $("kp-display").textContent=G.kpVal; }
+    else if(e.key==="Backspace"){ G.kpVal=G.kpVal.slice(0,-1); $("kp-display").textContent=G.kpVal||"？"; }
+    else if(e.key==="Enter" && G.kpVal!=="") answer(+G.kpVal,null);
+  }else if(["1","2","3"].includes(e.key)){
+    const btn=$("choices").children[+e.key-1];
+    if(btn && !btn.disabled) answer(+btn.dataset.val, btn);
+  }
+});
+
+function showFeedback(text){
+  const f=$("feedback"); f.textContent=text;
+  f.classList.remove("show"); void f.offsetWidth; f.classList.add("show");
+}
+function flyCoins(n){
+  const from=$("event-art").getBoundingClientRect();
+  const to=$("game-coins").getBoundingClientRect();
+  for(let i=0;i<Math.min(n,6);i++){
+    const c=document.createElement("div");
+    c.className="fly-coin"; c.innerHTML=coinSVG.replace('class="coin-ic"','width="26" height="26"');
+    c.style.left=(from.left+from.width/2-13+(Math.random()*36-18))+"px";
+    c.style.top=(from.top+from.height/2-13+(Math.random()*24-12))+"px";
+    document.body.appendChild(c);
+    requestAnimationFrame(()=>{ c.style.left=(to.left+8)+"px"; c.style.top=(to.top+4)+"px"; c.style.opacity="0.25"; });
+    setTimeout(()=>c.remove(), 820);
+  }
+}
+function confetti(){
+  const colors=["#ef5350","#ffd23f","#43a047","#29b6f6","#ab47bc","#ff9800"];
+  for(let i=0;i<70;i++){
+    const d=document.createElement("div"); d.className="confetti";
+    const s=6+Math.random()*7;
+    d.style.cssText=`left:${Math.random()*100}vw;width:${s}px;height:${s*0.6}px;background:${pick(colors)};
+      animation-duration:${1.8+Math.random()*1.6}s;animation-delay:${Math.random()*0.7}s`;
+    document.body.appendChild(d); setTimeout(()=>d.remove(), 4200);
+  }
+}
+
+function answer(val, btn){
+  if(!G || G.locked) return;
+  if(val === G.q.ans){
+    G.locked = true;
+    if(btn) btn.classList.add("good");
+    if(G.keypad) $("kp-display").textContent = val + " ○";
+    const stage=STAGES[G.stage];
+    const art=$("event-art");
+    // イベント演出
+    if(G.ev==="enemy"||G.ev==="boss"){
+      SE.hit(); const s=$("slash"); if(s) s.classList.add("go");
+      art.classList.add("hit");
+      setTimeout(()=> art.classList.add("defeated"), 300);
+      $("speech").innerHTML = G.ev==="boss" ? "やった！<br>ボスを たおした！" : "こうげきが あたった！<br>たおしたよ！";
+    }else if(G.ev==="chest"){
+      art.innerHTML = chestSVG(true); $("speech").textContent="パカッ！ たからもの ゲット！";
+    }else if(G.ev==="bridge"){
+      art.innerHTML = bridgeSVG(true); $("speech").textContent="はしが かかった！ わたれるよ！";
+    }else if(G.ev==="star"){
+      art.classList.add("hit"); $("speech").textContent="ほしを ゲットしたよ！";
+    }
+    SE.good();
+    // れんぞく・コイン
+    if(G.firstTry) G.streak++; else G.streak=0;
+    updateStreak();
+    let gain = EVENT_REWARD[G.ev] + (G.streak>0 && G.streak%3===0 ? 3 : 0);
+    G.coinsEarned += gain; save.coins += gain; persist(); renderCoins();
+    setTimeout(()=>{ SE.coin(); flyCoins(gain); }, 260);
+    showFeedback(pick(PRAISE) + (G.streak>=3 ? ` 🔥${G.streak}れんぞく` : ""));
+    // すすむ
+    setTimeout(()=>{
+      G.pos++; SE.hop();
+      const tok=$("token"); tok.classList.remove("hopping"); void tok.offsetWidth; tok.classList.add("hopping");
+      moveToken(G.pos,false); paintCells(G.pos);
+      setTimeout(()=>{ if(G.pos>=STEPS) stageClear(); else nextQuestion(); }, 720);
+    }, 980);
+  }else{
+    G.mistakes++; G.firstTry=false; G.streak=0; updateStreak();
+    SE.wrong();
+    if(btn){ btn.classList.add("bad"); btn.disabled=true; }
+    if(G.keypad){ G.kpVal=""; $("kp-display").textContent="？"; }
+    $("hint").textContent = G.q.hint;
+    $("speech").textContent = pick(ENCOURAGE);
+  }
+}
+
+function stageClear(){
+  const stars = G.mistakes===0 ? 3 : G.mistakes<=2 ? 2 : 1;
+  const prev = save.stars[G.stage]||0;
+  if(stars>prev) save.stars[G.stage]=stars;
+  if(G.stage+2 > save.unlocked && G.stage+1 < STAGES.length) save.unlocked = G.stage+2;
+  persist();
+  SE.fanfare(); confetti();
+  $("clear-stars").innerHTML = [1,2,3].map(i=>
+    i<=stars ? `<span class="on" style="animation-delay:${0.25+i*0.3}s">★</span>` : "☆").join("");
+  const lv=evoLevel();
+  $("clear-hero").innerHTML = heroSVG(lv);
+  let msg = `${STAGES[G.stage].name} クリア！<br>コインを ${G.coinsEarned}こ あつめたよ`;
+  if(lv>G.evoBefore){ msg += `<br><b style="color:#e65100">しちみが 「${EVO[lv].name}」に しんかした！</b>`;
+    setTimeout(()=>SE.evo(), 900); }
+  else if(G.mistakes===0) msg += `<br>ノーミス！ かんぺきな ぼうけんだったね`;
+  $("clear-msg").innerHTML = msg;
+  const next=$("btn-next");
+  if(G.stage+1 < STAGES.length){ next.classList.remove("hidden");
+    next.textContent = `つぎは ${STAGES[G.stage+1].name} へ！`; }
+  else { next.classList.add("hidden");
+    $("clear-msg").innerHTML += `<br><b>ぜんぶの ステージを クリア！ けいさんマスターだ！</b>`; }
+  $("overlay-clear").classList.remove("hidden");
+}
+$("btn-next").addEventListener("click", ()=>{ SE.tap(); startStage(G.stage+1); });
+$("btn-retry").addEventListener("click", ()=>{ SE.tap(); startStage(G.stage); });
+$("btn-title").addEventListener("click", ()=>{ SE.tap(); goTitle(); });
+$("home-btn").addEventListener("click", ()=>{ SE.tap(); goTitle(); });
+function goTitle(){
+  G=null;
+  $("screen-game").classList.add("hidden");
+  $("overlay-clear").classList.add("hidden");
+  $("screen-title").classList.remove("hidden");
+  renderTitle();
+}
+window.addEventListener("resize", ()=>{
+  if(G && !$("screen-game").classList.contains("hidden")){
+    buildMap(STAGES[G.stage]); paintCells(G.pos);
+  }
+});
+document.addEventListener("gesturestart", e=>e.preventDefault());
+document.addEventListener("dblclick", e=>e.preventDefault());
+
+renderTitle();
+</script>
+</body>
+</html>

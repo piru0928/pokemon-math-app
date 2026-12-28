@@ -204,3 +204,16 @@ a.tsunore-wordmark small{font-size:12px;font-weight:700;color:#5b2d00}
 a.tsunore-wordmark .shogi-logo .shogi-main{font-size:34px}
 a.tsunore-wordmark .shogi-logo .shogi-lead{font-size:21px}
 a.tsunore-wordmark .shogi-logo .shogi-piece{font-size:26px;width:34px;height:39px}
+.hist-logo{position:relative;display:inline-flex;align-items:center;gap:.14em;font:900 clamp(24px,7.2vw,38px)/1.16 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",system-ui,sans-serif;letter-spacing:-.03em;white-space:nowrap;transform:rotate(-2deg)}
+.hist-logo .hist-icon{flex:none;font-size:.95em;line-height:1}
+.hist-logo .hist-name{display:inline-grid;justify-items:start;line-height:1.05}
+.hist-logo .hist-lead{color:#ffe066;font-size:.62em;font-weight:900;text-shadow:.04em 0 #7a4a12,-.04em 0 #7a4a12,0 .04em #7a4a12,0 -.04em #7a4a12,0 .07em #a85a10}
+.hist-logo .hist-main{color:#fff;font-size:.92em;font-weight:900;text-shadow:.04em 0 var(--ink,#333),-.04em 0 var(--ink,#333),0 .04em var(--ink,#333),0 -.04em var(--ink,#333),0 .09em var(--ink,#333)}
+a.game-wordmark .hist-logo{font-size:clamp(26px,7.6vw,38px)}
+a.nihonshi-wordmark{--rim:#f2b8c6;--ink:#8e2434;--scene:linear-gradient(145deg,#ffe3e3,#ffb3ab 55%,#e56b6f)}
+a.sekaishi-wordmark{--rim:#a8d8ff;--ink:#174a7c;--scene:linear-gradient(145deg,#dff3ff,#9fd0ff 55%,#5f8fe0)}
+a.english-wordmark{--rim:#ffe29a;--ink:#8a5a00;--scene:linear-gradient(145deg,#fff3c4,#ffd66e 55%,#ff9f43)}
+a.kotoba-wordmark{--rim:#d9b8ff;--ink:#5b2a86;--scene:linear-gradient(145deg,#f0e3ff,#cfa8ff 55%,#9b6fe0)}
+a.keisan-wordmark{--rim:#b8f2c6;--ink:#14663a;--scene:linear-gradient(145deg,#e0ffe8,#a8ecb8 55%,#4fc96f)}
+a.tsume-wordmark{--rim:#e8d5a8;--ink:#6b4a12;--scene:linear-gradient(145deg,#fff2d9,#f0d49a 55%,#c99a4a)}
+a.piano-wordmark{--rim:#ffc7e3;--ink:#7c2450;--scene:linear-gradient(145deg,#ffe6f3,#ffb8d9 55%,#e56ba8)}
