@@ -216,7 +216,7 @@ nav button{line-height:1.8}
 #lifeCv{flex:1 1 0;min-height:0;height:0}
 .face{overflow:hidden}
 /* quiz */
-#scr-quiz .card{flex:1;min-height:0;overflow:hidden;padding:10px 14px 12px}
+#scr-quiz .card{flex:1;min-height:0;overflow-y:auto;padding:10px 14px 12px}
 #quizTitle{flex:none;line-height:1.8}
 #quizFlag{height:min(165px,22svh);width:auto;max-width:86vw}
 #choices{flex:none}
@@ -406,7 +406,7 @@ body:has(#scr-country.on #panel-country-quiz.on) .ver-notes{display:none}
 <section id="scr-quiz" class="screen">
  <div class="card" style="text-align:center"><b id="quizTitle">この旗はどこの国？</b>
  <div><canvas id="quizFlag" width="300" height="200" style="width:min(300px,86vw)"></canvas></div>
- <div id="choices"></div><p id="quizMsg" style="font-weight:900;min-height:24px"></p>
+ <div id="choices"></div><p id="quizMsg" role="status" style="font-weight:900;min-height:24px"></p>
  <button class="btn" id="quizNext">つぎの問題</button></div>
 </section>
 </main>
@@ -1244,13 +1244,26 @@ function newQuiz(){
  }[mode];
  $("#quizTitle").innerHTML=rubyfy(prompt);
  $("#choices").innerHTML=quizChoices(answer,wrong).map((label,i)=>`<button class="choice" data-id="${label===answer?id:'wrong-'+i}">${rubyfy(label)}</button>`).join("");
- document.querySelectorAll(".choice").forEach(b=>b.onclick=()=>{
-   if(quizLock)return;quizLock=true;
-   if(b.dataset.id===quizAns[0]){b.classList.add("good");save.quiz++;persist();chime();burst(innerWidth/2,300);
-     $("#quizMsg").innerHTML=`⭕ せいかい！ ${rubyfy(quizAns[1])}の${rubyfy("首都")}は${rubyfy(quizAns[2])}（${rubyfy("正解")} ${save.quiz}${rubyfy("回")}）`}
-   else{b.classList.add("bad");beep(220,.25,"sawtooth",.08);
-     document.querySelector(`.choice[data-id="${quizAns[0]}"]`).classList.add("good");
-     $("#quizMsg").innerHTML=rubyfy("こたえは「"+answer+"」だよ。")}
+ const explanation={
+  flag:"これは「"+name+"」の旗だよ。"+quizAns[11][0][1],
+  capital:name+"の首都は「"+capital+"」だよ。",
+  region:name+"は「"+CONT[region]+"」にあるよ。"+quizAns[8],
+  reverse:"「"+capital+"」は「"+name+"」の首都だよ。",
+  meaning:"旗の「"+quizAns[11][0][0]+"」は「"+answer+"」を表すよ。"
+ }[mode];
+ const choices=[...$("#choices").querySelectorAll(".choice")];
+ choices.forEach(button=>button.onclick=()=>{
+  if(quizLock)return;
+  quizLock=true;
+  const correct=button.dataset.id===id;
+  for(const choice of choices)choice.disabled=true;
+  choices.find(choice=>choice.dataset.id===id).classList.add("good");
+  if(correct){
+   save.quiz++;persist();chime();burst(innerWidth/2,300);
+  }else{
+   button.classList.add("bad");beep(220,.25,"sawtooth",.08);
+  }
+  $("#quizMsg").innerHTML=(correct?"⭕ ":"")+"<span>"+rubyfy(explanation+(correct?"（正解 "+save.quiz+"回）":""))+"</span>";
  });
 }
 $("#quizNext").onclick=newQuiz;
