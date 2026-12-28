@@ -8,7 +8,7 @@
 | それゆけ、スカンプーのぼうけん | β1.4.0 | games/skunkpoo/ |
 | とびだせ しんじゅのうみ | β1.9 | games/pearl-sea-sim/ |
 | はためけ！世界のこっき | β1.21 | games/hatameke-kokki/ |
-| めぐれ！にほんの都道府県 | β1.4 | games/megure-nippon/ |
+| めぐれ！にほんの都道府県 | β1.5 | games/megure-nippon/ |
 | でんき設計ラボ | β1.0 | simulator/ |
 | かんじチェック | β1.7 | kanji-check/ |
 | ひらがなチェック | β1.7 | hiragana-check/ |
@@ -18,6 +18,6 @@
 | つめろ！わくわく将棋 | β1.0 | games/tsumero-shogi/ |
 | ぶんしょうだい（1年生） | β1.0 | bunshodai.html, bunshodai-g1.js |
 | たたけ！ドラム | β1.5 | drum-test.html |
-| サイト全体 | Ver 3.9.6 | index.html |
+| サイト全体 | Ver 3.9.7 | index.html |
 
 表示ルール：トップの各カードに小さくバージョン、タイトル画面に「バージョン · 日付 更新」と数行の更新内容を小さく出す（そよぽぽの release-notes 方式）。

@@ -123,6 +123,12 @@ ruby rt{font-size:.52em;color:#567}
 #panel.lifeMode .sec{margin:2px 0 4px;font-size:17px}
 #panel.lifeMode .photoCap{font-size:12px;margin-top:4px}
 #panel.lifeMode .photoCredit{font-size:9.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#panel.histMode{overflow:hidden;display:flex;flex-direction:column}
+#panel.histMode .photoWrap{height:clamp(70px,19svh,200px);aspect-ratio:auto;max-height:none}
+#panel.histMode .body{font-size:clamp(13px,2svh,15.5px);line-height:1.72}
+#panel.histMode .sec{margin:2px 0 4px;font-size:17px}
+#panel.histMode .photoCap{font-size:12px;margin-top:9px;line-height:1.6}
+#panel.histMode .photoCredit{font-size:9.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .qFoodPhoto{width:min(72vw,300px);height:min(26svh,210px);object-fit:cover;border:3px solid #dde;border-radius:14px;background:#e8f2f8}
 .qFoodCredit{font-size:10px;color:#99a;margin-top:2px}
 .streakLine{font-weight:900;color:#d35400;font-size:15px;margin:2px}
@@ -202,7 +208,7 @@ ruby rt{font-size:.52em;color:#567}
   <button class="bigBtn btnQuiz" onclick="go('quizmenu')">❓ クイズに<ruby>挑戦<rt>ちょうせん</rt></ruby></button>
   <button class="bigBtn btnZukan" onclick="go('zukan')">📖 <ruby>県図鑑<rt>けんずかん</rt></ruby></button>
   <div class="collectLine" id="collectLine"></div>
-  <div class="verNotes"><b>β1.4 · 2026-12-28</b><br>クイズをスクロールなしの1<ruby>画面<rt>がめん</rt></ruby>に<ruby>収<rt>おさ</rt></ruby>まるよう<ruby>直<rt>なお</rt></ruby>したよ。<ruby>県別<rt>けんべつ</rt></ruby>クイズ<ruby>全問正解<rt>ぜんもんせいかい</rt></ruby>で「◯◯<ruby>県<rt>けん</rt></ruby>マスター」をゲット！<br><span style="font-size:10px">地図データ: 地球地図日本（国土地理院）／県旗・写真: Wikimedia Commons（香川県旗 CC BY-SA 3.0）</span></div>
+  <div class="verNotes"><b>β1.5 · 2026-12-28</b><br><ruby>歴史<rt>れきし</rt></ruby>タブに47<ruby>県<rt>けん</rt></ruby>ぜんぶ<ruby>写真<rt>しゃしん</rt></ruby>がついたよ。<ruby>県別<rt>けんべつ</rt></ruby>クイズは<ruby>答<rt>こた</rt></ruby>えがその<ruby>県<rt>けん</rt></ruby>になる<ruby>問題<rt>もんだい</rt></ruby>をなくして、<ruby>県<rt>けん</rt></ruby>の<ruby>中身<rt>なかみ</rt></ruby>を<ruby>聞<rt>き</rt></ruby>く<ruby>問題<rt>もんだい</rt></ruby>にしたよ。<ruby>県別<rt>けんべつ</rt></ruby>クイズはマスターを<ruby>取<rt>と</rt></ruby>れるかだけの<ruby>判定<rt>はんてい</rt></ruby>にしたよ。<br><span style="font-size:10px">地図データ: 地球地図日本（国土地理院）／県旗・写真: Wikimedia Commons（香川県旗 CC BY-SA 3.0）</span></div>
   <button class="iconBtn" id="soundBtnT" onclick="toggleSound()">🔊</button>
   <button class="iconBtn" id="gearBtn" onclick="go('settings')" title="せってい">⚙️</button>
 </section>
@@ -435,7 +441,7 @@ function loadPhotos(kind){
   if(photoCache[kind])return Promise.resolve(photoCache[kind]);
   return new Promise(res=>{
     const s=document.createElement("script");
-    s.src=`photos-${kind}.js?v=140`;
+    s.src=`photos-${kind}.js?v=150`;
     s.onload=()=>{photoCache[kind]=window["PHOTOS_"+kind.toUpperCase()]||{};res(photoCache[kind])};
     s.onerror=()=>{photoCache[kind]={};res({})};
     document.head.appendChild(s);
@@ -469,7 +475,7 @@ function zoomPhoto(img){
 async function showTab(tab){
   curTab=tab;
   document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.dataset.tab===tab));
-  const p=cur,panel=$("#panel");panel.scrollTop=0;panel.classList.toggle("lifeMode",tab==="life");panel.classList.toggle("quizMode",tab==="master");$("#scr-detail").classList.toggle("quizMode",tab==="master");
+  const p=cur,panel=$("#panel");panel.scrollTop=0;panel.classList.toggle("lifeMode",tab==="life");panel.classList.toggle("histMode",tab==="hist");panel.classList.toggle("quizMode",tab==="master");$("#scr-detail").classList.toggle("quizMode",tab==="master");
   if(tab==="intro"){
     panel.innerHTML=`
       <div class="sec">📷 ${ruby("{"+p.name+"|"+p.yomi+"}")}の${ruby("{写真|しゃしん}")}</div><div id="ph"></div>
@@ -487,7 +493,9 @@ async function showTab(tab){
     const photos=await loadPhotos("life");
     if(cur===p&&curTab==="life")$("#ph").innerHTML=photoHtml(photos[p.code]);
   }else if(tab==="hist"){
-    panel.innerHTML=`<div class="sec">📜 ${ruby("{"+p.name+"|"+p.yomi+"}")}の${ruby("{歴史|れきし}")}</div><div class="body">${ruby(p.history)}</div>`;
+    panel.innerHTML=`<div class="sec">📜 ${ruby("{"+p.name+"|"+p.yomi+"}")}の${ruby("{歴史|れきし}")}</div><div id="ph"></div><div class="body" style="margin-top:8px">${ruby(p.history)}</div>`;
+    const photos=await loadPhotos("hist");
+    if(cur===p&&curTab==="hist")$("#ph").innerHTML=photoHtml(photos[p.code]);
   }else if(tab==="trip"){
     panel.innerHTML=`<div class="sec">${travelInfo(p).icon} ${ruby(homeName())}から${ruby("{行|い}")}くには</div><div class="body">${ruby(accessText(p))}</div>
       <div class="sec">📍 ${ruby("{旅|たび}")}の${ruby("{写真|しゃしん}")}</div><div id="ph"></div>
@@ -510,7 +518,6 @@ function masterStarsHtml(p){
 function masterBoxHtml(p){
   return `<div class="masterBox"><div style="font-size:19px;font-weight:900">🏆 ${ruby("{"+p.name+"|"+p.yomi+"}")}マスターに${ruby("{挑戦|ちょうせん}")}</div>
     ${masterStarsHtml(p)}
-    <div class="streakLine">${streakText()}</div>
     <div class="body" style="font-size:14.5px">この${ruby("{県|けん}")}のページを${ruby("{読|よ}")}んで5${ruby("{問|もん}")}にチャレンジ。${ruby("{全部|ぜんぶ}")}${ruby("{正解|せいかい}")}するとマスター！</div>
     <button class="masterBtn" onclick="startMaster()">${ruby("{始|はじ}")}める</button></div>`;
 }
@@ -518,6 +525,7 @@ function prefChoices(answer,alts){
   const uniq=[...new Set(alts)].filter(v=>v&&v!==answer);
   return shuffle([answer,...shuffle(uniq).slice(0,2)]);
 }
+function flagFirst(p){return p.flagNote.split("。")[0]+"。"}
 function masterQuestions(p){
   const others=shuffle(PREFS.filter(o=>o.code!==p.code));
   const spot=p.spots[Math.floor(Math.random()*p.spots.length)];
@@ -526,8 +534,8 @@ function masterQuestions(p){
     {topic:"県庁所在地",prompt:`${ruby("{"+p.name+"|"+p.yomi+"}")}の${ruby("{県庁所在地|けんちょうしょざいち}")}はどこ？`,answer:"{"+p.capital+"|"+p.capitalYomi+"}",choices:prefChoices("{"+p.capital+"|"+p.capitalYomi+"}",others.map(o=>"{"+o.capital+"|"+o.capitalYomi+"}"))},
     {topic:"地方",prompt:`${ruby("{"+p.name+"|"+p.yomi+"}")}はどの${ruby("{地方|ちほう}")}にある？`,answer:"{"+p.region+"地方|"+REGION_YOMI[p.region]+"ちほう}",choices:prefChoices("{"+p.region+"地方|"+REGION_YOMI[p.region]+"ちほう}",others.map(o=>"{"+o.region+"地方|"+REGION_YOMI[o.region]+"ちほう}"))},
     {topic:"有名な場所",prompt:`「${ruby(spot.desc)}」これはどの${ruby("{場所|ばしょ}")}？`,answer:"{"+spot.name+"|"+spot.yomi+"}",choices:prefChoices("{"+spot.name+"|"+spot.yomi+"}",others.flatMap(o=>o.spots.map(x=>"{"+x.name+"|"+x.yomi+"}")))},
-    {topic:"名物",prompt:`「${ruby(food)}」が${ruby("{名物|めいぶつ}")}の${ruby("{県|けん}")}は？`,answer:"{"+p.name+"|"+p.yomi+"}",choices:prefChoices("{"+p.name+"|"+p.yomi+"}",others.map(o=>"{"+o.name+"|"+o.yomi+"}"))},
-    {topic:"県旗",prompt:`この${ruby("{旗|はた}")}はどの${ruby("{県|けん}")}？`,flag:p.code,answer:"{"+p.name+"|"+p.yomi+"}",choices:prefChoices("{"+p.name+"|"+p.yomi+"}",others.map(o=>"{"+o.name+"|"+o.yomi+"}"))}
+    {topic:"名物",prompt:`${ruby("{"+p.name+"|"+p.yomi+"}")}の${ruby("{名物|めいぶつ}")}・${ruby("{特産|とくさん}")}はどれ？`,answer:food,choices:prefChoices(food,others.flatMap(o=>o.foods))},
+    {topic:"県旗",prompt:`${ruby("{"+p.name+"|"+p.yomi+"}")}の${ruby("{県旗|けんき}")}・${ruby("{県章|けんしょう}")}の${ruby("{説明|せつめい}")}はどれ？`,answer:flagFirst(p),choices:prefChoices(flagFirst(p),others.map(o=>flagFirst(o))),long:true}
   ];
   return shuffle(qs);
 }
@@ -546,29 +554,25 @@ function renderMaster(){
     panel.innerHTML=`<div style="text-align:center;padding-top:8px">
       <div class="qText">${a.score===5?"🏆 "+ruby("{"+p.name+"|"+p.yomi+"}")+"マスター！":a.score+" / 5"+ruby("{問|もん}")+" "+ruby("{正解|せいかい}")+"！"}</div>
       ${masterStarsHtml(p)}
-      <div class="streakLine">${streakText()}</div>
       <div class="body">${a.score===5?"5"+ruby("{問|もん}")+" "+ruby("{全部|ぜんぶ}")+" "+ruby("{正解|せいかい}")+"！ マスターをゲット！":"ページを"+ruby("{読|よ}")+"みかえして、またチャレンジ！"}</div>
-      <div id="rankSubmit"></div>
       <button class="masterBtn" onclick="startMaster()">もう${ruby("{一度|いちど}")}</button>
       <button class="masterBtn" style="background:linear-gradient(135deg,#22b573,#0a9ebd)" onclick="showTab('intro')">${ruby("{紹介|しょうかい}")}に${ruby("{戻|もど}")}る</button></div>`;
-    maybeRankSubmit();
     return;
   }
   const q=a.qs[a.i],answered=a.selected!==null;
   panel.innerHTML=`<div style="text-align:center">
     <div class="qProg">${a.i+1} / 5 · ${ruby(TOPIC_RUBY[q.topic]||q.topic)}</div>
-    <div class="streakLine">${streakText()}</div>
     <div class="qText">${q.prompt}</div>
     ${q.flag?`<img class="qFlag" src="${FLAGS[q.flag]||""}" alt="けんき">`:""}
     <div id="mFeed" style="font-size:18px;font-weight:900;min-height:28px;margin:4px">${answered?(a.selected===q.answer?"⭕ "+ruby("{正解|せいかい}")+"！":ruby("{答|こた}")+"えは「"+ruby(q.answer)+"」だよ。"):""}</div>
-    ${q.choices.map(c=>`<button class="choice ${answered&&c===q.answer?"ok":answered&&c===a.selected?"ng":""}" ${answered?"disabled":""} onclick="answerMaster(this)" data-v="${c.replace(/"/g,"&quot;")}">${ruby(c)}</button>`).join("")}
+    ${q.choices.map(c=>`<button class="choice ${answered&&c===q.answer?"ok":answered&&c===a.selected?"ng":""}" ${q.long?'style="font-size:clamp(12.5px,1.9svh,15px);line-height:1.55;text-align:left"':""} ${answered?"disabled":""} onclick="answerMaster(this)" data-v="${c.replace(/"/g,"&quot;")}">${ruby(c)}</button>`).join("")}
     ${answered?`<button class="masterBtn" onclick="nextMaster()">${a.i===4?ruby("{結果|けっか}")+"を"+ruby("{見|み}")+"る":ruby("{次|つぎ}")+"の"+ruby("{問題|もんだい}")}</button>`:""}
   </div>`;
 }
 function answerMaster(btn){
   const a=masterAttempt;if(!a||a.selected!==null)return;
   const q=a.qs[a.i];a.selected=btn.dataset.v;
-  if(a.selected===q.answer){a.score++;seOk();confetti(24);bumpStreak(true)}else{seNg();bumpStreak(false)}
+  if(a.selected===q.answer){a.score++;seOk();confetti(24)}else{seNg()}
   if(a.i===a.qs.length-1){
     save.master=save.master||{};
     save.master[a.code]=Math.max(masterBest(a.code)??0,a.score);
