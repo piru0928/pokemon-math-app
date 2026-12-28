@@ -529,6 +529,7 @@ function startGame({scene,draw,project,portrait}) {
         if(trial.type==='studyRoute'){
           const wrong=value.findIndex((tile,i)=>tile!==trial.solution[i])
           answerFeedback=wrong===0?'手がかりを 読んで、出発する マスを たしかめよう。':
+            wrong===trial.solution.length?'ゴールまでの 道は あっているよ。ゴールの あとの マスを もどそう。':
             wrong>0?wrong+'ばんめの 次に、どちらへ 進むか たしかめよう。':
             'ここまでの 道は あっているよ。手がかりを 読んで、つづきを えらぼう。'
           render()
