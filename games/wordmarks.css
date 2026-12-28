@@ -197,3 +197,10 @@ a.menu-item.game-wordmark.megure-wordmark .megure-logo{font-size:32px}
 a.menu-item.game-wordmark.megure-wordmark .megure-logo .megure-name{font-size:32px}
 a.menu-item.game-wordmark.megure-wordmark .megure-logo .megure-main{font-size:30px;color:#fff}
 a.menu-item.game-wordmark.megure-wordmark .megure-logo .megure-lead{font-size:20px;color:#ffe066}
+
+a.tsunore-wordmark{--rim:#8a5a2b;--ink:#4a2400;--scene:radial-gradient(circle at 12% 18%,#fff3c4 0 10px,transparent 11px),linear-gradient(145deg,#f6d9a0,#e8b36a 55%,#c97e3f)}
+a.tsunore-wordmark .shogi-logo{font-size:clamp(30px,9vw,42px)}
+a.tsunore-wordmark small{font-size:12px;font-weight:700;color:#5b2d00}
+a.tsunore-wordmark .shogi-logo .shogi-main{font-size:34px}
+a.tsunore-wordmark .shogi-logo .shogi-lead{font-size:21px}
+a.tsunore-wordmark .shogi-logo .shogi-piece{font-size:26px;width:34px;height:39px}
