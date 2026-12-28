@@ -165,7 +165,7 @@
     position:relative;display:grid;grid-template-columns:repeat(11,1fr);grid-template-rows:repeat(11,1fr);
     width:min(calc(100vw - 46px),58dvh,600px);aspect-ratio:1;
     background:
-      repeating-linear-gradient(91deg,rgba(150,100,40,.13) 0 1px,transparent 1px 6px),
+      repeating-linear-gradient(91deg,rgba(146,94,34,.20) 0 1px,transparent 1px 6px),
       repeating-linear-gradient(89deg,rgba(255,246,214,.16) 0 2px,transparent 2px 13px),
       linear-gradient(155deg,#f0cd8b,#e6ba6d 45%,#dbab58 75%,#cfa14f);
     border:2.5px solid #3d2708;
@@ -261,26 +261,34 @@
   .vol-row input[type=range]{flex:1;accent-color:#e8b93e;height:36px}
   .toggle-row{display:flex;align-items:center;justify-content:space-between;margin:14px 0;gap:10px}
   ruby rt{font-size:.55em;color:#e8d5a8}
-  /* Y字盤（3人戦） */
-  .board.y3{display:block;width:min(calc(100vw - 30px),58dvh,640px);background:radial-gradient(circle at 50% 50%,rgba(255,240,200,.35),transparent 42%),repeating-linear-gradient(91deg,rgba(150,100,40,.13) 0 1px,transparent 1px 6px),linear-gradient(155deg,#f0cd8b,#e6ba6d 45%,#dbab58 75%,#cfa14f)}
-  .board.y3 .cell{position:absolute;border:none;background:transparent;transform:translate(-50%,-50%)}
-  .board.y3 .cell svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
-  .board.y3 .cell svg polygon{fill:rgba(255,246,214,.42);stroke:rgba(61,39,8,.8);stroke-width:.05;stroke-linejoin:round}
-  .board.y3 .cell.promo svg polygon{fill:var(--promo-fill,rgba(220,80,60,.22))}
-  .board.y3 .cell.last svg polygon{fill:rgba(255,120,40,.5)}
-  .board.y3 .cell.sel svg polygon{fill:rgba(255,215,80,.7)}
-  .board.y3 .cell.king-check svg polygon{fill:rgba(230,40,25,.55)}
-  .board.y3 .cell .koma{width:78%;height:82%;z-index:2}
-  .board.y3 .cell.tri .koma{width:60%;height:64%}
-  .board.y3 .cell .koma .glyph{font-size:clamp(11px,3.4vw,20px)}
-  .board.y3 .cell.tri .koma .glyph{font-size:clamp(9px,2.8vw,16px)}
+  /* Y字盤（3人戦）β1.2: マス同士が辺を共有して隙間なくつながる一枚の木の盤 */
+  .board-frame.y3frame{padding:0;background:none;box-shadow:none}
+  .board.y3{display:block;width:min(calc(100vw - 18px),68dvh,720px);aspect-ratio:16.18/14.09;
+    background:transparent;border:none;box-shadow:none}
+  .board.y3 .yboard-svg{position:absolute;inset:0;width:100%;height:100%;display:block;
+    filter:drop-shadow(0 14px 18px rgba(0,0,0,.55))}
+  .board.y3 .ycell{fill:transparent;stroke:rgba(61,39,8,.88);stroke-width:.042;stroke-linejoin:round;cursor:pointer}
+  .board.y3 .ycell.promo{fill:var(--promo-fill,rgba(220,80,60,.16))}
+  .board.y3 .ycell.last{fill:rgba(255,120,40,.42)}
+  .board.y3 .ycell.sel{fill:rgba(255,215,80,.62)}
+  .board.y3 .ycell.king-check{fill:rgba(230,40,25,.5)}
+  .board.y3 .ycell.cap{stroke:rgba(200,40,25,.95);stroke-width:.085}
+  .board.y3 .ydest{fill:rgba(38,110,52,.6);stroke:rgba(255,255,255,.55);stroke-width:.03;pointer-events:none}
+  .board.y3 .cell{position:absolute;border:none;background:transparent;transform:translate(-50%,-50%);
+    pointer-events:none;z-index:2}
+  .board.y3 .cell.dest::after{display:none}
+  .board.y3 .cell .koma{width:88%;height:94%;z-index:2}
+  .board.y3 .cell.tri .koma{width:80%;height:86%}
+  .board.y3 .cell.hex .koma{width:82%;height:88%}
+  .board.y3 .cell .koma .glyph{font-size:clamp(13px,4.9vw,23px)}
+  .board.y3 .cell.tri .koma .glyph{font-size:clamp(11px,4.2vw,20px)}
   .eval-row{display:flex;align-items:center;gap:4px;margin-top:3px;font-size:.72rem;color:#e8d5a8;white-space:nowrap}
   .eval-bar{flex:1;height:7px;border-radius:4px;background:rgba(0,0,0,.45);overflow:hidden;position:relative}
   .eval-fill{position:absolute;top:0;bottom:0;left:50%;background:linear-gradient(90deg,#7fd08a,#ffd76e);border-radius:4px}
   .eval-fill.neg{left:auto;right:50%;background:linear-gradient(90deg,#e2705a,#c8452c)}
   .eval-num{font-variant-numeric:tabular-nums;min-width:3.2em;text-align:right}
   .badge.adv{background:#2e7d46;color:#eaffea}
-  @media (max-height:700px){.board.y3{width:min(calc(100vw - 30px),45dvh,640px)}}
+  @media (max-height:700px){.board.y3{width:min(calc(100vw - 18px),62dvh,720px)}}
   @media (prefers-reduced-motion:reduce){
     #banner .btext{animation-duration:.4s}
     .cell.king-check .koma,.badge.chk{animation:none}
@@ -306,7 +314,7 @@
       <button class="btn primary" id="toSetupBtn">対局をはじめる</button>
       <button class="btn" id="titleRulesBtn">あそびかた</button>
     </div>
-    <p class="ver-note">β1.1 ― 3人戦の盤を作り直し：陣地は四角マス、中央の交わりは三角マス＋六角形。歩は中央を越えて進め、角は斜めだけ、成りは相手陣地に入ってから</p>
+    <p class="ver-note">β1.2 ― 3人戦の盤を大きく表示：マス同士が隙間なくつながる木目調の盤に（ルールはβ1.1と同じ）</p>
   </section>
 
   <!-- ===== 設定 ===== -->
@@ -395,7 +403,7 @@
       <h3>盤と駒</h3>
       <ul>
         <li>4人戦は11×11の四角盤に四方から対戦します。駒の向きと色帯が持ち主の印です。</li>
-        <li><b>3人戦の盤（β1.1で作り直し）</b>：各プレイヤーの陣地は<b>四角マス</b>のグリッド（5列×7段）で、120度ずつ3方向に並びます。3方向が交わる中央部は<b>三角マス</b>（頂点が中央を向いたマス）と四角マスが混ざり、真ん中は<b>六角形マス</b>1つです。回転対称なので公平です。</li>
+        <li><b>3人戦の盤</b>：各プレイヤーの陣地は<b>四角マス</b>のグリッド（5列×7段）で、120度ずつ3方向に並びます。3方向が交わる中央部は<b>三角マス</b>が扇形に並び、真ん中は<b>六角形マス</b>1つです。マス同士は辺を共有して隙間なくつながっています。回転対称なので公平です。</li>
         <li>中央の交わりでは筋が相手陣へつながります。真ん中の筋（王将の正面）を通ると、六角形マスで<b>どちらの相手陣へ進むか選べます</b>。左右の筋は、それぞれ近い側の相手陣へつながります。歩はどの筋からでも中央を越えて相手陣地まで進み続けられます（行き止まりはありません）。</li>
         <li>駒の動きは将棋どおりです。<b>角は斜めだけ、飛車は縦横だけ</b>に進みます。飛車は王将の正面の筋にいて、中央で分岐して両方の相手の王将を狙えます。</li>
         <li>各陣地の奥3段は持ち主の色で薄く塗ってあります。そこがその人の「陣地」です。</li>
@@ -491,7 +499,7 @@
 <script>
 "use strict";
 /* ============================================================
-   つのれ！ドキドキ将棋 β1.1
+   つのれ！ドキドキ将棋 β1.2
    麻雀式（局・親・持ち点・王手宣言・ツモ/ロン）3〜4人将棋
    ============================================================ */
 const N = 11;                 // 盤 11x11
@@ -523,6 +531,7 @@ const WINDS = ["東","南","西","北"];
    中央の交わりでは筋が相手陣へつながる（中央筋は2つの相手陣へ分岐）。
    歩はどの筋からでも中央を越えて相手陣地まで進み続けられる。 */
 const Y_SIZE=21; // 盤配列の大きさ（3人戦判定用）
+const Y_INNER=1.55; // 中央部と四角マス陣地の境目までの距離（描画用）
 const Y_ARMS=[0,1,2].map(i=>{
   const ang=(90-i*120)*Math.PI/180;               // 腕の外向き（自陣方向）
   const o=[Math.cos(ang),Math.sin(ang)], f=[-o[0],-o[1]], r=[-f[1],f[0]];
@@ -533,11 +542,13 @@ const Y_NODES=[]; const Y_INFO={};
   const add=(arm,t,a)=>{
     let px,py;
     if(arm<0){ px=0; py=0; }
-    else{
-      const dist=t===1?1.05:t===2?1.95:t*0.9;         // 中央寄りは詰めて描く
-      const wsc=t===1?0.52:t===2?0.78:1;              // 中央寄りは幅を絞る（扇形）
-      px=Y_ARMS[arm].o[0]*dist+Y_ARMS[arm].r[0]*a*wsc;
-      py=Y_ARMS[arm].o[1]*dist+Y_ARMS[arm].r[1]*a*wsc;
+    else if(t===1){ /* 三角マスの駒位置（扇の中央寄り） */
+      px=Y_ARMS[arm].o[0]*1.08+Y_ARMS[arm].r[0]*a*0.75;
+      py=Y_ARMS[arm].o[1]*1.08+Y_ARMS[arm].r[1]*a*0.75;
+    }else{ /* 四角マスは辺を共有して敷き詰める（1マス=1単位） */
+      const dist=Y_INNER+t-1.5;
+      px=Y_ARMS[arm].o[0]*dist+Y_ARMS[arm].r[0]*a;
+      py=Y_ARMS[arm].o[1]*dist+Y_ARMS[arm].r[1]*a;
     }
     const x=arm<0?2:(arm+1)*5+(a+2), y=t;
     const shape=arm<0?"hex":t===1?"tri":"sq";
@@ -1099,24 +1110,85 @@ function renderPlayers(){
       <div class="eval-row"><span>形勢</span><span class="eval-bar"><span class="eval-fill${ev[i]<0?" neg":""}" style="width:${Math.min(50,Math.abs(ev[i])/40)}%"></span></span><span class="eval-num">${ev[i]>0?"+":""}${ev[i]}</span>${ev[i]===best&&best>=150?'<span class="badge adv">有利</span>':""}</div>
     </div>`).join("");
 }
-/* マスの形: 陣地=四角、交わり=三角（頂点が中央向き）、真ん中=六角形 */
-function yShapePoints(n){
+/* マスの形（β1.2）: 四角・三角・六角形が辺を共有して隙間なくつながる。
+   陣地は四角マスの敷き詰め、中央は扇形に並ぶ三角マス＋六角形マスで、
+   盤全体が一枚の木の盤として描かれる（メモの図の形）。 */
+function yLocal(arm,u,v){ const {o,r}=Y_ARMS[arm]; return [r[0]*u+o[0]*v, r[1]*u+o[1]*v]; }
+function yPolyPoints(n){
   let pts;
   if(n.shape==="hex"){
-    pts=Array.from({length:6},(_,i)=>{const a=Math.PI/6+i*Math.PI/3;
-      return [Math.cos(a)*0.72,Math.sin(a)*0.72];});
+    pts=[0,1,2].flatMap(i=>{ const {o,r}=Y_ARMS[i];
+      return [[-0.289,0.5],[0.289,0.5]].map(([u,v])=>[r[0]*u+o[0]*v,r[1]*u+o[1]*v]); });
+    /* 頂点を角度順に並べる */
+    pts.sort((p,q)=>Math.atan2(p[1],p[0])-Math.atan2(q[1],q[0]));
+  }else if(n.shape==="tri"){
+    const a=n.a, S=Y_INNER;
+    /* 外側の辺は四角マス列と共有、内側は六角形マスの辺・頂点へ扇状に集まる */
+    const inner={ "-2":[[-0.433,0.25],[-0.361,0.375]], "-1":[[-0.361,0.375],[-0.289,0.5]],
+      "0":[[-0.289,0.5],[0.289,0.5]], "1":[[0.289,0.5],[0.361,0.375]], "2":[[0.361,0.375],[0.433,0.25]] }[a];
+    let local=[[a-0.5,S],[a+0.5,S],inner[1],inner[0]];
+    if(a===-2) local=[[-2.5,S],[-1.5,S],inner[1],inner[0],[-2.546,1.47]];
+    if(a===2) local=[[1.5,S],[2.5,S],[2.546,1.47],inner[1],inner[0]];
+    pts=local.map(([u,v])=>yLocal(n.arm,u,v));
   }else{
-    const {o,r}=Y_ARMS[n.arm];
-    const local=n.shape==="tri"
-      ? [[0,-0.78],[0.66,0.5],[-0.66,0.5]]                 /* 頂点は中央向き */
-      : [[-0.47,-0.47],[0.47,-0.47],[0.47,0.47],[-0.47,0.47]];
-    pts=local.map(([cx,cy])=>[r[0]*cx+o[0]*cy, r[1]*cx+o[1]*cy]);
+    const v0=Y_INNER+n.t-2, v1=v0+1;
+    pts=[[n.a-0.5,v0],[n.a+0.5,v0],[n.a+0.5,v1],[n.a-0.5,v1]].map(([u,v])=>yLocal(n.arm,u,v));
   }
-  return pts.map(([a,b])=>a.toFixed(3)+","+b.toFixed(3)).join(" ");
+  return pts;
+}
+const yPtsStr=pts=>pts.map(([a,b])=>a.toFixed(3)+","+b.toFixed(3)).join(" ");
+/* 盤全体の外形（3つの陣地＋中央部） */
+function yOutlinePoints(){
+  const pts=[];
+  for(let arm=0;arm<3;arm++){
+    const outer=Y_INNER+6;
+    pts.push(yLocal(arm,-2.5,outer), yLocal(arm,2.5,outer), yLocal(arm,2.5,Y_INNER));
+    /* 隣の陣地との境目（中央部の短い辺）の中点 */
+    const next=(arm+1)%3;
+    const c1=yLocal(arm,2.5,Y_INNER), c2=yLocal(next,-2.5,Y_INNER);
+    pts.push([(c1[0]+c2[0])/2,(c1[1]+c2[1])/2]);
+  }
+  return pts;
+}
+const Y_VIEW={x:-8.09,y:-6.24,w:16.18,h:14.09}; /* 外形＋余白 */
+function yBoardSvg(destMap){
+  let cellsSvg="";
+  for(const n of Y_NODES){
+    const x=n.x,y=n.y,p=G.board[y][x];
+    const cls=["ycell"];
+    if(n.arm>=0&&n.t>=5) cls.push("promo");
+    if(G.lastMove && ((G.lastMove.from&&G.lastMove.from[0]===x&&G.lastMove.from[1]===y)||(G.lastMove.to[0]===x&&G.lastMove.to[1]===y))) cls.push("last");
+    if(sel&&sel.kind==="board"&&sel.x===x&&sel.y===y) cls.push("sel");
+    const dm=destMap.get(x+","+y);
+    if(dm&&dm.capture) cls.push("cap");
+    if(p&&p.type==="ou"&&G.checkedBy[p.owner]&&G.checkedBy[p.owner].length) cls.push("king-check");
+    const style=n.arm>=0&&n.t>=5?` style="--promo-fill:${SEAT_DEFS[n.arm].color}30"`:"";
+    cellsSvg+=`<polygon class="${cls.join(" ")}" data-x="${x}" data-y="${y}" points="${yPtsStr(yPolyPoints(n))}"${style}/>`;
+    if(dm&&!dm.capture) cellsSvg+=`<circle class="ydest" cx="${n.px.toFixed(3)}" cy="${n.py.toFixed(3)}" r="0.17"/>`;
+  }
+  return `<svg class="yboard-svg" viewBox="${Y_VIEW.x} ${Y_VIEW.y} ${Y_VIEW.w} ${Y_VIEW.h}" aria-hidden="true">
+    <defs>
+      <linearGradient id="yWood" x1="0" y1="0" x2="0.7" y2="1">
+        <stop offset="0" stop-color="#f2d18f"/><stop offset="0.45" stop-color="#e8bd71"/>
+        <stop offset="0.78" stop-color="#dcb05e"/><stop offset="1" stop-color="#cfa14f"/>
+      </linearGradient>
+      <pattern id="yGrain" width="1.7" height="1.7" patternUnits="userSpaceOnUse" patternTransform="rotate(4)">
+        <path d="M0.15,-0.2 C0.05,0.5 0.28,1.1 0.15,1.9" fill="none" stroke="rgba(146,94,34,.32)" stroke-width="0.035"/>
+        <path d="M0.62,-0.2 C0.55,0.6 0.75,1.2 0.62,1.9" fill="none" stroke="rgba(112,68,22,.24)" stroke-width="0.025"/>
+        <path d="M1.1,-0.2 C1.02,0.5 1.25,1.1 1.1,1.9" fill="none" stroke="rgba(255,246,214,.30)" stroke-width="0.05"/>
+        <path d="M1.52,-0.2 C1.45,0.6 1.62,1.2 1.52,1.9" fill="none" stroke="rgba(146,94,34,.20)" stroke-width="0.02"/>
+      </pattern>
+    </defs>
+    <polygon points="${yPtsStr(yOutlinePoints())}" fill="url(#yWood)" stroke="#3d2708" stroke-width="0.11" stroke-linejoin="round"/>
+    <polygon points="${yPtsStr(yOutlinePoints())}" fill="url(#yGrain)" pointer-events="none"/>
+    ${cellsSvg}
+    <polygon points="${yPtsStr(yOutlinePoints())}" fill="none" stroke="rgba(61,39,8,.9)" stroke-width="0.055" stroke-linejoin="round" pointer-events="none"/>
+  </svg>`;
 }
 function renderBoard(){
   const boardEl=$("board");
   boardEl.classList.toggle("y3",G.count===3);
+  boardEl.parentElement.classList.toggle("y3frame",G.count===3);
   document.querySelector(".coord-top").style.display=G.count===3?"none":"";
   document.querySelector(".coord-right").style.display=G.count===3?"none":"";
   const destMap=new Map();
@@ -1131,18 +1203,16 @@ function renderBoard(){
     const dm=destMap.get(x+","+y);
     if(dm){ cls.push("dest"); if(dm.capture) cls.push("cap"); }
     if(p&&p.type==="ou"&&G.checkedBy[p.owner]&&G.checkedBy[p.owner].length) cls.push("king-check");
-    let style="", shapeSvg="";
+    let style="";
     if(G.count===3){ const n=yInfo(x,y);
       if(n.shape==="tri") cls.push("tri");
-      if(n.arm>=0&&n.t>=5){ cls.push("promo");
-        style=`--promo-fill:${SEAT_DEFS[n.arm].color}45;`; }
-      style+=`left:${(n.px+7.6)/15.2*100}%;top:${(n.py+7.6)/15.2*100}%;width:8.2%;height:8.2%`;
-      style=` style="${style}"`;
-      shapeSvg=`<svg viewBox="-1 -1 2 2" aria-hidden="true"><polygon points="${yShapePoints(n)}"/></svg>`;
+      if(n.shape==="hex") cls.push("hex");
+      const wu=n.shape==="hex"?1.05:0.98, hu=n.shape==="tri"?1.0:0.98;
+      style=` style="left:${(n.px-Y_VIEW.x)/Y_VIEW.w*100}%;top:${(n.py-Y_VIEW.y)/Y_VIEW.h*100}%;width:${wu/Y_VIEW.w*100}%;height:${hu/Y_VIEW.h*100}%"`;
     }
-    html+=`<div class="${cls.join(" ")}" data-x="${x}" data-y="${y}"${style} role="button" aria-label="マス">${shapeSvg}${p?komaHTML(p.owner,p.type,p.promoted):""}</div>`;
+    html+=`<div class="${cls.join(" ")}" data-x="${x}" data-y="${y}"${style} role="button" aria-label="マス">${p?komaHTML(p.owner,p.type,p.promoted):""}</div>`;
   }
-  boardEl.innerHTML=html;
+  boardEl.innerHTML=(G.count===3?yBoardSvg(destMap):"")+html;
 }
 function renderBottom(){
   const p=G.players[G.turn];
@@ -1645,7 +1715,7 @@ function init(){
     .map(c=>`<span>${c}</span>`).join("");
   /* 盤タップ */
   $("board").addEventListener("click",e=>{
-    const cell=e.target.closest(".cell");
+    const cell=e.target.closest(".cell,.ycell");
     if(cell) onCellTap(+cell.dataset.x,+cell.dataset.y);
   });
   /* 宣言ボタン */
