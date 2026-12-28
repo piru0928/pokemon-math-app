@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>独自ボードゲーム盤面＆駒レンダリング確認用</title>
+<style>
+  button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+  body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+</style>
+<style>
+  :root{
+    color-scheme: light dark;
+    --bg:#eceee9; --panel:#fbfbf8; --panel2:#f1f2ec; --ink:#1d2320; --muted:#5c665f;
+    --line:#c9cec2; --accent:#175e63; --accent-ink:#fff; --todo:#9a4a00; --todo-bg:#fdeeda;
+    --code-bg:#17201e; --code-ink:#dce8df; --chip:#e4e8dd;
+    --p1:#2563c9; --p2:#c93a2e; --p3:#1e8a4c; --unconf:#e07b12; --ok:#1e8a4c; --bad:#c93a2e;
+    --shadow:0 1px 2px rgba(20,30,25,.08),0 8px 24px rgba(20,30,25,.07);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#121613; --panel:#1b201c; --panel2:#222822; --ink:#e8ece5; --muted:#a7b0a4;
+      --line:#39423a; --accent:#3fa7ad; --accent-ink:#0c1a1b; --todo:#ffb26b; --todo-bg:#3a2a17;
+      --code-bg:#0d1210; --code-ink:#cfe0d2; --chip:#2a322b; --shadow:none; }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{transition:none!important} }
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Yu Gothic",Meiryo,system-ui,sans-serif;
+    line-height:1.65;font-size:15.5px}
+  .wrap{max-width:1060px;margin:0 auto;padding:18px 16px 64px}
+  .status{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 14px}
+  .status .tag{font-size:12.5px;font-weight:700;padding:5px 11px;border-radius:999px;background:var(--todo-bg);color:var(--todo);border:1px solid currentColor}
+  .status .tag.plain{background:var(--chip);color:var(--ink);border-color:var(--line)}
+  .lead{margin:0 0 18px;color:var(--muted);max-width:46em}
+  nav.toc{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 26px}
+  nav.toc a{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border:1px solid var(--line);
+    border-radius:999px;background:var(--panel);color:var(--ink);text-decoration:none;font-weight:700;font-size:13.5px}
+  nav.toc a b{color:var(--accent);margin-right:6px;font-family:ui-monospace,Menlo,Consolas,monospace}
+  section{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);
+    padding:22px 20px 24px;margin:0 0 22px}
+  @media (max-width:560px){ section{padding:18px 14px 20px;border-radius:14px} .wrap{padding:14px 10px 56px} }
+  h2{margin:0 0 6px;font-size:21px;line-height:1.35;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+  h2 .no{font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--accent);font-size:17px}
+  h3{margin:20px 0 8px;font-size:15.5px}
+  .sub{margin:0 0 16px;color:var(--muted);font-size:14px}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+    background:var(--chip);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+  ol.qs{margin:0;padding:0;list-style:none;counter-reset:q;display:grid;gap:12px}
+  ol.qs li{counter-increment:q;display:flex;gap:12px;background:var(--panel2);border:1px solid var(--line);
+    border-radius:12px;padding:14px 16px}
+  ol.qs li::before{content:counter(q);flex:none;width:28px;height:28px;border-radius:50%;background:var(--accent);
+    color:var(--accent-ink);font-weight:800;display:grid;place-items:center;font-size:14px;margin-top:2px}
+  ol.qs p{margin:0}
+  .todo{display:inline-block;vertical-align:2px;margin-left:8px;font-size:11.5px;font-weight:800;letter-spacing:.02em;
+    color:var(--todo);background:var(--todo-bg);border:1px solid currentColor;border-radius:6px;padding:1px 7px;white-space:nowrap}
+  pre{background:var(--code-bg);color:var(--code-ink);border-radius:12px;padding:16px;overflow-wrap:anywhere;
+    white-space:pre-wrap;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.8px;line-height:1.6;margin:0}
+  .arch{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:8px;align-items:stretch;margin:4px 0 18px}
+  .arch .box{border:1.5px solid var(--line);border-radius:12px;padding:12px 13px;background:var(--panel2)}
+  .arch .box b{display:block;font-size:14px;margin-bottom:3px}
+  .arch .box span{font-size:12.5px;color:var(--muted);display:block;line-height:1.55}
+  .arch .arr{align-self:center;color:var(--accent);font-weight:800;font-size:18px}
+  @media (max-width:680px){ .arch{grid-template-columns:1fr} .arch .arr{transform:rotate(90deg);justify-self:center} }
+  .note{font-size:13.5px;color:var(--muted);margin:12px 0 0}
+  .note strong{color:var(--ink)}
+  /* debug view */
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+  .toolbar .spacer{flex:1}
+  button{font:inherit;font-weight:700;font-size:13.5px;border:1.5px solid var(--line);background:var(--panel2);
+    color:var(--ink);border-radius:999px;padding:7px 15px;cursor:pointer;min-height:40px}
+  button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  button.swap{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  button:active{transform:translateY(1px)}
+  .boardmeta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px;font-size:13.5px}
+  .boardmeta .name{font-weight:800;font-size:16px}
+  .boardmeta .pill{background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:2px 11px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
+  .boardframe{border-radius:14px;padding:10px;background:linear-gradient(160deg,#8a5a33,#6f4423 55%,#7d5029);
+    box-shadow:inset 0 1px 0 rgba(255,235,200,.35),var(--shadow)}
+  .boardframe svg{display:block;width:100%;height:auto;border-radius:6px}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:12px 2px 0;font-size:12.8px;color:var(--muted)}
+  .legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:5px;border:1.5px solid rgba(60,40,20,.55)}
+  .legend .ln{display:inline-block;width:22px;border-top:3px solid var(--unconf);vertical-align:middle;margin-right:5px}
+  .legend .ln.prov{border-top:3px dashed var(--bad)}
+  .info{margin-top:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);padding:14px 16px}
+  .info h3{margin:0 0 6px;font-size:14px}
+  .info .id{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800;font-size:16px;overflow-wrap:anywhere}
+  .info dl{display:flex;flex-wrap:wrap;gap:4px 22px;margin:6px 0 10px;font-size:13.5px}
+  .info dt{color:var(--muted);display:inline}
+  .info dd{display:inline;margin:0 0 0 6px;font-weight:700}
+  .nb{display:flex;flex-wrap:wrap;gap:7px}
+  .nb button{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:600;font-size:12.3px;padding:5px 11px;min-height:36px;border-radius:9px}
+  .nb button small{color:var(--unconf);font-weight:800}
+  .hint{font-size:13px;color:var(--muted);margin:10px 2px 0}
+  /* piece preview */
+  .pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  @media (min-width:760px){ .pgrid{grid-template-columns:repeat(6,1fr)} }
+  .pcell{border:1px solid var(--line);border-radius:12px;background:
+      repeating-linear-gradient(90deg,rgba(160,110,55,.10) 0 2px,transparent 2px 9px),var(--panel2);
+    padding:12px 6px 9px;text-align:center}
+  .pcell svg{display:block;margin:0 auto}
+  .pcell .cap{font-size:12px;color:var(--muted);margin-top:7px;line-height:1.45}
+  .pcell .cap b{color:var(--ink);font-size:13px}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:-1px;margin-right:4px}
+  .owners{display:flex;flex-wrap:wrap;gap:8px 20px;margin:0 0 14px;font-size:13.5px}
+  footer{color:var(--muted);font-size:12.8px;text-align:center;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="status">
+    <span class="tag">仮置きデータで描画検証中</span>
+    <span class="tag plain">ルール未確定：全接続 unconfirmed</span>
+    <span class="tag plain">既存の将棋UIは不使用</span>
+  </div>
+  <p class="lead">確認質問1〜5への回答を反映しました。下部矩形はメモ上8行×5列、3陣営120°完全対称ではなく下部矩形＋中央トラス＋左右領域の複合構成です。未定事項は推測で補完せず [TODO: 要確認] のまま残し、盤面は差し替え可能な仮置きJSONで描画だけを検証します。</p>
+
+  <nav class="toc" aria-label="成果物">
+    <a href="#s1"><b>1</b>確認質問リスト</a>
+    <a href="#s2"><b>2</b>盤面スキーマ案</a>
+    <a href="#s3"><b>3</b>デバッグ描画ビュー</a>
+    <a href="#s4"><b>4</b>駒コンポーネント単体プレビュー</a>
+  </nav>
+
+  <!-- ============ 1. 確認質問リスト ============ -->
+  <section id="s1">
+    <h2><span class="no">1</span>確認質問リスト</h2>
+    <p class="sub">回答反映版。確定したことと、未定のまま残ることを分けて明記します。</p>
+    <h3>確定したこと</h3>
+    <ol class="qs">
+      <li><p>下部矩形はメモ上 <b>縦8行×横5列</b>。左右上部は傾いた矩形領域。<b>3陣営120°完全対称ではなく</b>、下部矩形＋中央トラス＋左右領域の複合構成。</p></li>
+      <li><p>中央は上下に広がる三角格子。右上小図は中央コアまたは特殊領域の拡大図／別表示として扱う（仮置き）。</p></li>
+      <li><p>「上・下・左・右」と「+×」はローカル方向基準での移動可否・接続条件（仮置き）。A系は矩形系、B系は三角・分岐系の検証図で、B-3は左右対称。</p></li>
+      <li><p>A／B／Cは四角・上向き三角・下向き三角の形状分類メモ。</p></li>
+      <li><p>出力例の仮配置は3人将棋風であり流用しない。駒種・枚数・初期配置は別定義。</p></li>
+    </ol>
+    <h3>未定のまま残ること</h3>
+    <ul class="qs">
+      <li><p>下部矩形の縦の区切り線のズレの精査 <span class="todo">[TODO: 要確認]</span></p></li>
+      <li><p>左右上部領域の傾斜角度・各辺のマス数 <span class="todo">[TODO: 要確認]</span></p></li>
+      <li><p>中央トラスの段数、点接触（頂点共有）移動の可否 <span class="todo">[TODO: 要確認]</span></p></li>
+      <li><p>右上小図の正式な意味、六角形マス（hex_core）の有無（正式仕様として未確定。スキーマ上は任意扱い） <span class="todo">[TODO: 要確認]</span></p></li>
+      <li><p>斜線マスの意味（制限／占有／特殊判定マス、未定） <span class="todo">[TODO: 要確認]</span></p></li>
+      <li><p>三角マスの占有単位・駒の向き・成り条件 <span class="todo">[TODO: 要確認]</span></p></li>
+      <li><p>駒種構成・成駒の有無・各陣営の枚数・初期配置 <span class="todo">[TODO: 要確認]</span></p></li>
+    </ul>
+  </section>
+
+  <!-- ============ 2. 盤面スキーマ案 ============ -->
+  <section id="s2">
+    <h2><span class="no">2</span>盤面スキーマ案</h2>
+    <p class="sub">「盤面データ」「ルール定義」「駒描画」を分離し、盤面JSONを差し替えても駒SVGと配置ロジックは無変更で描画できる形にしています。</p>
+
+    <div class="arch" aria-label="分離設計">
+      <div class="box"><b>盤面データ</b><span><code>BoardData</code>（tiles / adjacency / initialPlacement）。仮置きA・Bの2JSONを用意。</span></div>
+      <div class="arr" aria-hidden="true">→</div>
+      <div class="box"><b>ルール定義</b><span><code>NeighborEdge.ruleStatus</code> と <code>ruleRef</code>（A-1〜B-4）。未確定のため現状は全て <code>unconfirmed</code>。</span></div>
+      <div class="arr" aria-hidden="true">→</div>
+      <div class="box"><b>駒描画</b><span><code>createPieceSVG({pieceType, owner, size})</code>。盤面データに依存しない独立SVG生成関数。</span></div>
+    </div>
+
+    <h3>TypeScript型</h3>
+    <pre>type TileKind = "square" | "tri_up" | "tri_down" | "hex_core"; // hex_core は任意（正式仕様未確定）
+type PieceType = "王将" | "飛車" | "角行" | "金将" | "銀将" | "桂馬" | "香車" | "歩兵"; // 仮置き（質問5）
+interface Tile { tileId: string; kind: TileKind; region: string; polygon: [number,number][]; center: [number,number]; slotSize: number; }
+interface NeighborEdge { to: string; via: "shared_edge"|"shared_vertex"|"provisional_link"; ruleStatus: "allowed"|"blocked"|"unconfirmed"; ruleRef?: string; }
+interface Placement { slotId: string; owner: "P1"|"P2"|"P3"; pieceType: PieceType; }
+interface BoardData { meta: { name: string; provisional: true; viewBox: [number,number,number,number] }; tiles: Tile[]; adjacency: Record&lt;string, NeighborEdge[]&gt;; initialPlacement: Placement[]; }</pre>
+
+    <h3>サンプルJSON（抜粋）</h3>
+    <pre>{
+  "meta": { "name": "仮置きA", "provisional": true, "viewBox": [0, 0, 600, 760] },
+  "tiles": [
+    { "tileId": "sq-b-0-0", "kind": "square", "region": "bottom",
+      "polygon": [[210,440],[246,440],[246,476],[210,476]],
+      "center": [228,458], "slotSize": 30 },
+    { "tileId": "hex-core", "kind": "hex_core", "region": "core",
+      "polygon": [[338,340],[319,372.9],[281,372.9],[262,340],[281,307.1],[319,307.1]],
+      "center": [300,340], "slotSize": 40 }
+    // … 全82マス（下部矩形は8行×5列。仮置きBは68マス）
+  ],
+  "adjacency": {
+    "sq-b-0-0": [
+      { "to": "sq-b-0-1", "via": "shared_edge", "ruleStatus": "unconfirmed" }
+      // 接続は座標の近さではなく、この adjacency のみで定義
+    ]
+  },
+  "initialPlacement": [
+    { "slotId": "sq-b-7-2", "owner": "P1", "pieceType": "王将" } // 仮配置・流用しない
+    // 座標直書きではなく slotId 参照
+  ]
+}</pre>
+    <p class="note"><strong>サンプルJSONは仮置きです。</strong>下部矩形は回答を反映して8行×5列（区切り線のズレは要精査）、全体は120°完全対称ではない複合構成です。左右領域の角度・マス数、中央トラスの段数、接続、初期配置は未確定の仮置きです。六角形マス（hex_core）は正式仕様未確定のため任意扱いです。全文（仮置きA＝82マス／仮置きB＝68マス）は下のデバッグ描画ビューに埋め込み済みで、ボタンで差し替えて検証できます。接続判定は座標の近さを使わず <code>adjacency</code> のみを参照し、<code>ruleStatus</code> は全て <code>"unconfirmed"</code>（許可／禁止を勝手に決めない）です。初期配置は仮配置であり、流用しません。</p>
+  </section>
+
+  <!-- ============ 3. デバッグ描画ビュー ============ -->
+  <section id="s3">
+    <h2><span class="no">3</span>デバッグ描画ビュー</h2>
+    <p class="sub">マスをタップすると <code>adjacency</code> の隣接マスだけをハイライトします。盤面JSONを差し替えても、駒SVGと配置ロジックは変更しません。</p>
+
+    <div class="boardmeta" id="boardMeta" aria-live="polite"></div>
+
+    <div class="toolbar" role="group" aria-label="表示トグル">
+      <button type="button" id="tgId" aria-pressed="true">tileId表示</button>
+      <button type="button" id="tgAdj" aria-pressed="false">隣接線（ルール検証オーバーレイ）</button>
+      <button type="button" id="tgSlot" aria-pressed="true">駒スロット枠</button>
+      <button type="button" id="tgPiece" aria-pressed="true">駒表示</button>
+      <span class="spacer"></span>
+      <button type="button" class="swap" id="swapBtn">盤面JSONを差し替える（A⇄B）</button>
+    </div>
+
+    <div class="boardframe"><div id="boardHost"></div></div>
+
+    <div class="legend" aria-label="凡例">
+      <span><i style="background:#f0d9a8"></i>square（四角）</span>
+      <span><i style="background:#bfe0d8"></i>tri_up（上向き三角）</span>
+      <span><i style="background:#f6cf9e"></i>tri_down（下向き三角）</span>
+      <span><i style="background:#f3b8c6"></i>hex_core（六角形・任意／正式仕様未確定）</span>
+      <span><span class="ln"></span>隣接：unconfirmed＝橙</span>
+      <span><span class="ln" style="border-color:var(--ok)"></span>allowed＝緑</span>
+      <span><span class="ln" style="border-color:var(--bad)"></span>blocked＝赤</span>
+      <span><span class="ln prov"></span>provisional_link＝赤破線</span>
+    </div>
+
+    <div class="info" id="tileInfo" aria-live="polite"></div>
+    <p class="hint">駒は <code>initialPlacement</code> からスロット中心へスナップ配置し、大きさは各マスの <code>slotSize</code> 以内に収めています（はみ出し・重なりなし）。<strong>初期配置は描画検証用の仮配置であり、流用しません。</strong>三角マスの占有単位・駒の向き・成り条件は未定です <span class="todo">[TODO: 要確認]</span>。</p>
+  </section>
+
+  <!-- ============ 4. 駒コンポーネント単体プレビュー ============ -->
+  <section id="s4">
+    <h2><span class="no">4</span>駒コンポーネント単体プレビュー</h2>
+    <p class="sub">全駒種8種 × 全陣営向き。盤面データに依存しない独立SVG生成関数 <code>createPieceSVG({pieceType, owner, size})</code> で生成しています。</p>
+    <div class="owners">
+      <span><span class="dot" style="background:var(--p1)"></span>P1（青帯）<label>角度 <input type="number" id="angleP1" value="0" step="5" style="width:64px">°</label></span>
+      <span><span class="dot" style="background:var(--p2)"></span>P2（赤帯）<label>角度 <input type="number" id="angleP2" value="120" step="5" style="width:64px">°</label></span>
+      <span><span class="dot" style="background:var(--p3)"></span>P3（緑帯）<label>角度 <input type="number" id="angleP3" value="-120" step="5" style="width:64px">°</label></span>
+      <span>向きは仮置きです（120°対称前提ではありません。数値を変えると盤面・プレビュー両方に反映されます）</span>
+    </div>
+    <div class="pgrid" id="pieceGrid"></div>
+    <p class="note">五角形パス（わずかな左右非対称）＋木目グラデーション＋エッジハイライト＋接地ドロップシャドウ＋彫り込み風文字（暗い文字＋明るいオフセット）＋陣営カラーの帯。成駒の有無は<span class="todo">[TODO: 要確認]</span>（質問5）。</p>
+  </section>
+
+  <footer>仮置きA：82マス／仮置きB：68マス（差し替え検証用、下部矩形は8行×5列）・全接続 ruleStatus = "unconfirmed"</footer>
+</div>
+
+<script>
+"use strict";
+/* ================================================================
+   分離設計
+   [A] 盤面データ   : BOARD_A / BOARD_B（BoardData JSON、仮置き）
+   [B] ルール定義   : adjacency[].ruleStatus / ruleRef（全て unconfirmed）
+   [C] 駒描画       : createPieceSVG()（盤面データに依存しない）
+   [D] レンダラー   : renderBoard() が [A][B][C] を組み合わせるだけ
+   ================================================================ */
+
+/* ---------- [A] 盤面データ（仮置きJSONをそのまま埋め込み） ---------- */
+var BOARD_A = {"meta":{"name":"仮置きA","provisional":true,"viewBox":[0,0,600,760]},"tiles":[{"tileId":"sq-b-0-0","kind":"square","region":"bottom","polygon":[[210.0,440.0],[246.0,440.0],[246.0,476.0],[210.0,476.0]],"center":[228.0,458.0],"slotSize":30},{"tileId":"sq-b-0-1","kind":"square","region":"bottom","polygon":[[246.0,440.0],[282.0,440.0],[282.0,476.0],[246.0,476.0]],"center":[264.0,458.0],"slotSize":30},{"tileId":"sq-b-0-2","kind":"square","region":"bottom","polygon":[[282.0,440.0],[318.0,440.0],[318.0,476.0],[282.0,476.0]],"center":[300.0,458.0],"slotSize":30},{"tileId":"sq-b-0-3","kind":"square","region":"bottom","polygon":[[318.0,440.0],[354.0,440.0],[354.0,476.0],[318.0,476.0]],"center":[336.0,458.0],"slotSize":30},{"tileId":"sq-b-0-4","kind":"square","region":"bottom","polygon":[[354.0,440.0],[390.0,440.0],[390.0,476.0],[354.0,476.0]],"center":[372.0,458.0],"slotSize":30},{"tileId":"sq-b-1-0","kind":"square","region":"bottom","polygon":[[210.0,476.0],[246.0,476.0],[246.0,512.0],[210.0,512.0]],"center":[228.0,494.0],"slotSize":30},{"tileId":"sq-b-1-1","kind":"square","region":"bottom","polygon":[[246.0,476.0],[282.0,476.0],[282.0,512.0],[246.0,512.0]],"center":[264.0,494.0],"slotSize":30},{"tileId":"sq-b-1-2","kind":"square","region":"bottom","polygon":[[282.0,476.0],[318.0,476.0],[318.0,512.0],[282.0,512.0]],"center":[300.0,494.0],"slotSize":30},{"tileId":"sq-b-1-3","kind":"square","region":"bottom","polygon":[[318.0,476.0],[354.0,476.0],[354.0,512.0],[318.0,512.0]],"center":[336.0,494.0],"slotSize":30},{"tileId":"sq-b-1-4","kind":"square","region":"bottom","polygon":[[354.0,476.0],[390.0,476.0],[390.0,512.0],[354.0,512.0]],"center":[372.0,494.0],"slotSize":30},{"tileId":"sq-b-2-0","kind":"square","region":"bottom","polygon":[[210.0,512.0],[246.0,512.0],[246.0,548.0],[210.0,548.0]],"center":[228.0,530.0],"slotSize":30},{"tileId":"sq-b-2-1","kind":"square","region":"bottom","polygon":[[246.0,512.0],[282.0,512.0],[282.0,548.0],[246.0,548.0]],"center":[264.0,530.0],"slotSize":30},{"tileId":"sq-b-2-2","kind":"square","region":"bottom","polygon":[[282.0,512.0],[318.0,512.0],[318.0,548.0],[282.0,548.0]],"center":[300.0,530.0],"slotSize":30},{"tileId":"sq-b-2-3","kind":"square","region":"bottom","polygon":[[318.0,512.0],[354.0,512.0],[354.0,548.0],[318.0,548.0]],"center":[336.0,530.0],"slotSize":30},{"tileId":"sq-b-2-4","kind":"square","region":"bottom","polygon":[[354.0,512.0],[390.0,512.0],[390.0,548.0],[354.0,548.0]],"center":[372.0,530.0],"slotSize":30},{"tileId":"sq-b-3-0","kind":"square","region":"bottom","polygon":[[210.0,548.0],[246.0,548.0],[246.0,584.0],[210.0,584.0]],"center":[228.0,566.0],"slotSize":30},{"tileId":"sq-b-3-1","kind":"square","region":"bottom","polygon":[[246.0,548.0],[282.0,548.0],[282.0,584.0],[246.0,584.0]],"center":[264.0,566.0],"slotSize":30},{"tileId":"sq-b-3-2","kind":"square","region":"bottom","polygon":[[282.0,548.0],[318.0,548.0],[318.0,584.0],[282.0,584.0]],"center":[300.0,566.0],"slotSize":30},{"tileId":"sq-b-3-3","kind":"square","region":"bottom","polygon":[[318.0,548.0],[354.0,548.0],[354.0,584.0],[318.0,584.0]],"center":[336.0,566.0],"slotSize":30},{"tileId":"sq-b-3-4","kind":"square","region":"bottom","polygon":[[354.0,548.0],[390.0,548.0],[390.0,584.0],[354.0,584.0]],"center":[372.0,566.0],"slotSize":30},{"tileId":"sq-b-4-0","kind":"square","region":"bottom","polygon":[[210.0,584.0],[246.0,584.0],[246.0,620.0],[210.0,620.0]],"center":[228.0,602.0],"slotSize":30},{"tileId":"sq-b-4-1","kind":"square","region":"bottom","polygon":[[246.0,584.0],[282.0,584.0],[282.0,620.0],[246.0,620.0]],"center":[264.0,602.0],"slotSize":30},{"tileId":"sq-b-4-2","kind":"square","region":"bottom","polygon":[[282.0,584.0],[318.0,584.0],[318.0,620.0],[282.0,620.0]],"center":[300.0,602.0],"slotSize":30},{"tileId":"sq-b-4-3","kind":"square","region":"bottom","polygon":[[318.0,584.0],[354.0,584.0],[354.0,620.0],[318.0,620.0]],"center":[336.0,602.0],"slotSize":30},{"tileId":"sq-b-4-4","kind":"square","region":"bottom","polygon":[[354.0,584.0],[390.0,584.0],[390.0,620.0],[354.0,620.0]],"center":[372.0,602.0],"slotSize":30},{"tileId":"sq-b-5-0","kind":"square","region":"bottom","polygon":[[210.0,620.0],[246.0,620.0],[246.0,656.0],[210.0,656.0]],"center":[228.0,638.0],"slotSize":30},{"tileId":"sq-b-5-1","kind":"square","region":"bottom","polygon":[[246.0,620.0],[282.0,620.0],[282.0,656.0],[246.0,656.0]],"center":[264.0,638.0],"slotSize":30},{"tileId":"sq-b-5-2","kind":"square","region":"bottom","polygon":[[282.0,620.0],[318.0,620.0],[318.0,656.0],[282.0,656.0]],"center":[300.0,638.0],"slotSize":30},{"tileId":"sq-b-5-3","kind":"square","region":"bottom","polygon":[[318.0,620.0],[354.0,620.0],[354.0,656.0],[318.0,656.0]],"center":[336.0,638.0],"slotSize":30},{"tileId":"sq-b-5-4","kind":"square","region":"bottom","polygon":[[354.0,620.0],[390.0,620.0],[390.0,656.0],[354.0,656.0]],"center":[372.0,638.0],"slotSize":30},{"tileId":"sq-b-6-0","kind":"square","region":"bottom","polygon":[[210.0,656.0],[246.0,656.0],[246.0,692.0],[210.0,692.0]],"center":[228.0,674.0],"slotSize":30},{"tileId":"sq-b-6-1","kind":"square","region":"bottom","polygon":[[246.0,656.0],[282.0,656.0],[282.0,692.0],[246.0,692.0]],"center":[264.0,674.0],"slotSize":30},{"tileId":"sq-b-6-2","kind":"square","region":"bottom","polygon":[[282.0,656.0],[318.0,656.0],[318.0,692.0],[282.0,692.0]],"center":[300.0,674.0],"slotSize":30},{"tileId":"sq-b-6-3","kind":"square","region":"bottom","polygon":[[318.0,656.0],[354.0,656.0],[354.0,692.0],[318.0,692.0]],"center":[336.0,674.0],"slotSize":30},{"tileId":"sq-b-6-4","kind":"square","region":"bottom","polygon":[[354.0,656.0],[390.0,656.0],[390.0,692.0],[354.0,692.0]],"center":[372.0,674.0],"slotSize":30},{"tileId":"sq-b-7-0","kind":"square","region":"bottom","polygon":[[210.0,692.0],[246.0,692.0],[246.0,728.0],[210.0,728.0]],"center":[228.0,710.0],"slotSize":30},{"tileId":"sq-b-7-1","kind":"square","region":"bottom","polygon":[[246.0,692.0],[282.0,692.0],[282.0,728.0],[246.0,728.0]],"center":[264.0,710.0],"slotSize":30},{"tileId":"sq-b-7-2","kind":"square","region":"bottom","polygon":[[282.0,692.0],[318.0,692.0],[318.0,728.0],[282.0,728.0]],"center":[300.0,710.0],"slotSize":30},{"tileId":"sq-b-7-3","kind":"square","region":"bottom","polygon":[[318.0,692.0],[354.0,692.0],[354.0,728.0],[318.0,728.0]],"center":[336.0,710.0],"slotSize":30},{"tileId":"sq-b-7-4","kind":"square","region":"bottom","polygon":[[354.0,692.0],[390.0,692.0],[390.0,728.0],[354.0,728.0]],"center":[372.0,710.0],"slotSize":30},{"tileId":"tri-t-up-0","kind":"tri_up","region":"truss","polygon":[[200,440],[240,440],[220.0,400]],"center":[220.0,426.7],"slotSize":24},{"tileId":"tri-t-up-1","kind":"tri_up","region":"truss","polygon":[[240,440],[280,440],[260.0,400]],"center":[260.0,426.7],"slotSize":24},{"tileId":"tri-t-up-2","kind":"tri_up","region":"truss","polygon":[[280,440],[320,440],[300.0,400]],"center":[300.0,426.7],"slotSize":24},{"tileId":"tri-t-up-3","kind":"tri_up","region":"truss","polygon":[[320,440],[360,440],[340.0,400]],"center":[340.0,426.7],"slotSize":24},{"tileId":"tri-t-up-4","kind":"tri_up","region":"truss","polygon":[[360,440],[400,440],[380.0,400]],"center":[380.0,426.7],"slotSize":24},{"tileId":"tri-t-down-0","kind":"tri_down","region":"truss","polygon":[[220.0,400],[260.0,400],[240,440]],"center":[240.0,413.3],"slotSize":24},{"tileId":"tri-t-down-1","kind":"tri_down","region":"truss","polygon":[[260.0,400],[300.0,400],[280,440]],"center":[280.0,413.3],"slotSize":24},{"tileId":"tri-t-down-2","kind":"tri_down","region":"truss","polygon":[[300.0,400],[340.0,400],[320,440]],"center":[320.0,413.3],"slotSize":24},{"tileId":"tri-t-down-3","kind":"tri_down","region":"truss","polygon":[[340.0,400],[380.0,400],[360,440]],"center":[360.0,413.3],"slotSize":24},{"tileId":"tri-t-edge-l","kind":"tri_down","region":"truss","polygon":[[200,440],[220.0,400],[200,400]],"center":[206.7,413.3],"slotSize":18},{"tileId":"tri-t-edge-r","kind":"tri_down","region":"truss","polygon":[[400,440],[400,400],[380.0,400]],"center":[393.3,413.3],"slotSize":18},{"tileId":"hex-core","kind":"hex_core","region":"core","polygon":[[338.0,340.0],[319.0,372.9],[281.0,372.9],[262.0,340.0],[281.0,307.1],[319.0,307.1]],"center":[300.0,340.0],"slotSize":40},{"tileId":"tri-core-0","kind":"tri_down","region":"core","polygon":[[338.0,340.0],[319.0,372.9],[350.9,369.4]],"center":[336.0,360.8],"slotSize":22},{"tileId":"tri-core-1","kind":"tri_down","region":"core","polygon":[[319.0,372.9],[281.0,372.9],[300.0,398.7]],"center":[300.0,381.5],"slotSize":22},{"tileId":"tri-core-2","kind":"tri_down","region":"core","polygon":[[281.0,372.9],[262.0,340.0],[249.1,369.4]],"center":[264.0,360.8],"slotSize":22},{"tileId":"tri-core-3","kind":"tri_up","region":"core","polygon":[[262.0,340.0],[281.0,307.1],[249.1,310.6]],"center":[264.0,319.2],"slotSize":22},{"tileId":"tri-core-4","kind":"tri_up","region":"core","polygon":[[281.0,307.1],[319.0,307.1],[300.0,281.3]],"center":[300.0,298.5],"slotSize":22},{"tileId":"tri-core-5","kind":"tri_up","region":"core","polygon":[[319.0,307.1],[338.0,340.0],[350.9,310.6]],"center":[336.0,319.2],"slotSize":22},{"tileId":"sq-l-0-0","kind":"square","region":"upper_left","polygon":[[52.6,207.7],[78.3,177.1],[109.0,202.8],[83.3,233.4]],"center":[80.8,205.3],"slotSize":33},{"tileId":"sq-l-0-1","kind":"square","region":"upper_left","polygon":[[78.3,177.1],[104.0,146.4],[134.7,172.1],[109.0,202.8]],"center":[106.5,174.6],"slotSize":33},{"tileId":"sq-l-0-2","kind":"square","region":"upper_left","polygon":[[104.0,146.4],[129.7,115.8],[160.4,141.5],[134.7,172.1]],"center":[132.2,144.0],"slotSize":33},{"tileId":"sq-l-0-3","kind":"square","region":"upper_left","polygon":[[129.7,115.8],[155.5,85.1],[186.1,110.9],[160.4,141.5]],"center":[157.9,113.3],"slotSize":33},{"tileId":"sq-l-1-0","kind":"square","region":"upper_left","polygon":[[83.3,233.4],[109.0,202.8],[139.6,228.5],[113.9,259.1]],"center":[111.4,231.0],"slotSize":33},{"tileId":"sq-l-1-1","kind":"square","region":"upper_left","polygon":[[109.0,202.8],[134.7,172.1],[165.3,197.9],[139.6,228.5]],"center":[137.1,200.3],"slotSize":33},{"tileId":"sq-l-1-2","kind":"square","region":"upper_left","polygon":[[134.7,172.1],[160.4,141.5],[191.0,167.2],[165.3,197.9]],"center":[162.9,169.7],"slotSize":33},{"tileId":"sq-l-1-3","kind":"square","region":"upper_left","polygon":[[160.4,141.5],[186.1,110.9],[216.7,136.6],[191.0,167.2]],"center":[188.6,139.0],"slotSize":33},{"tileId":"sq-l-2-0","kind":"square","region":"upper_left","polygon":[[113.9,259.1],[139.6,228.5],[170.3,254.2],[144.5,284.9]],"center":[142.1,256.7],"slotSize":33},{"tileId":"sq-l-2-1","kind":"square","region":"upper_left","polygon":[[139.6,228.5],[165.3,197.9],[196.0,223.6],[170.3,254.2]],"center":[167.8,226.0],"slotSize":33},{"tileId":"sq-l-2-2","kind":"square","region":"upper_left","polygon":[[165.3,197.9],[191.0,167.2],[221.7,192.9],[196.0,223.6]],"center":[193.5,195.4],"slotSize":33},{"tileId":"sq-l-2-3","kind":"square","region":"upper_left","polygon":[[191.0,167.2],[216.7,136.6],[247.4,162.3],[221.7,192.9]],"center":[219.2,164.7],"slotSize":33},{"tileId":"sq-r-0-0","kind":"square","region":"upper_right","polygon":[[444.5,85.1],[470.3,115.8],[439.6,141.5],[413.9,110.9]],"center":[442.1,113.3],"slotSize":33},{"tileId":"sq-r-0-1","kind":"square","region":"upper_right","polygon":[[470.3,115.8],[496.0,146.4],[465.3,172.1],[439.6,141.5]],"center":[467.8,144.0],"slotSize":33},{"tileId":"sq-r-0-2","kind":"square","region":"upper_right","polygon":[[496.0,146.4],[521.7,177.1],[491.0,202.8],[465.3,172.1]],"center":[493.5,174.6],"slotSize":33},{"tileId":"sq-r-0-3","kind":"square","region":"upper_right","polygon":[[521.7,177.1],[547.4,207.7],[516.7,233.4],[491.0,202.8]],"center":[519.2,205.3],"slotSize":33},{"tileId":"sq-r-1-0","kind":"square","region":"upper_right","polygon":[[413.9,110.9],[439.6,141.5],[409.0,167.2],[383.3,136.6]],"center":[411.4,139.0],"slotSize":33},{"tileId":"sq-r-1-1","kind":"square","region":"upper_right","polygon":[[439.6,141.5],[465.3,172.1],[434.7,197.9],[409.0,167.2]],"center":[437.1,169.7],"slotSize":33},{"tileId":"sq-r-1-2","kind":"square","region":"upper_right","polygon":[[465.3,172.1],[491.0,202.8],[460.4,228.5],[434.7,197.9]],"center":[462.9,200.3],"slotSize":33},{"tileId":"sq-r-1-3","kind":"square","region":"upper_right","polygon":[[491.0,202.8],[516.7,233.4],[486.1,259.1],[460.4,228.5]],"center":[488.6,231.0],"slotSize":33},{"tileId":"sq-r-2-0","kind":"square","region":"upper_right","polygon":[[383.3,136.6],[409.0,167.2],[378.3,192.9],[352.6,162.3]],"center":[380.8,164.7],"slotSize":33},{"tileId":"sq-r-2-1","kind":"square","region":"upper_right","polygon":[[409.0,167.2],[434.7,197.9],[404.0,223.6],[378.3,192.9]],"center":[406.5,195.4],"slotSize":33},{"tileId":"sq-r-2-2","kind":"square","region":"upper_right","polygon":[[434.7,197.9],[460.4,228.5],[429.7,254.2],[404.0,223.6]],"center":[432.2,226.0],"slotSize":33},{"tileId":"sq-r-2-3","kind":"square","region":"upper_right","polygon":[[460.4,228.5],[486.1,259.1],[455.5,284.9],[429.7,254.2]],"center":[457.9,256.7],"slotSize":33}],"adjacency":{"sq-b-0-0":[{"to":"sq-b-0-1","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-1-0","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-0-1":[{"to":"sq-b-0-0","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-0-2","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-1-1","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-0-2":[{"to":"sq-b-0-1","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-0-3","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-1-2","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-0-3":[{"to":"sq-b-0-2","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-0-4","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-1-3","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-0-4":[{"to":"sq-b-0-3","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-1-4","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-1-0":[{"to":"sq-b-0-0","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-1-1","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-2-0","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-1-1":[{"to":"sq-b-0-1","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-1-0","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-1-2","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-2-1","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-1-2":[{"to":"sq-b-0-2","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-1-1","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-1-3","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-2-2","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-1-3":[{"to":"sq-b-0-3","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-1-2","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-1-4","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-2-3","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-1-4":[{"to":"sq-b-0-4","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-1-3","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-2-4","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-2-0":[{"to":"sq-b-1-0","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-2-1","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-3-0","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-2-1":[{"to":"sq-b-1-1","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-2-0","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-2-2","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-3-1","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-2-2":[{"to":"sq-b-1-2","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-2-1","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-2-3","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-3-2","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-2-3":[{"to":"sq-b-1-3","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-2-2","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-2-4","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-3-3","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-2-4":[{"to":"sq-b-1-4","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-2-3","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-3-4","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-3-0":[{"to":"sq-b-2-0","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-3-1","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-4-0","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-3-1":[{"to":"sq-b-2-1","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-3-0","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-3-2","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-4-1","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-3-2":[{"to":"sq-b-2-2","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-3-1","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-3-3","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-4-2","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-3-3":[{"to":"sq-b-2-3","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-3-2","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-3-4","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-4-3","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-3-4":[{"to":"sq-b-2-4","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-3-3","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-4-4","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-4-0":[{"to":"sq-b-3-0","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-4-1","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-5-0","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-4-1":[{"to":"sq-b-3-1","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-4-0","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-4-2","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-5-1","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-4-2":[{"to":"sq-b-3-2","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-4-1","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-4-3","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-5-2","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-4-3":[{"to":"sq-b-3-3","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-4-2","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-4-4","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-5-3","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-4-4":[{"to":"sq-b-3-4","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-4-3","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-5-4","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-5-0":[{"to":"sq-b-4-0","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-5-1","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-6-0","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-5-1":[{"to":"sq-b-4-1","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-5-0","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-5-2","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-6-1","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-5-2":[{"to":"sq-b-4-2","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-5-1","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-5-3","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-6-2","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-5-3":[{"to":"sq-b-4-3","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-5-2","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-5-4","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-6-3","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-5-4":[{"to":"sq-b-4-4","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-5-3","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-6-4","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-6-0":[{"to":"sq-b-5-0","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-6-1","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-7-0","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-6-1":[{"to":"sq-b-5-1","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-6-0","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-6-2","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-7-1","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-6-2":[{"to":"sq-b-5-2","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-6-1","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-6-3","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-7-2","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-6-3":[{"to":"sq-b-5-3","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-6-2","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-6-4","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-7-3","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-6-4":[{"to":"sq-b-5-4","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-6-3","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-7-4","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-7-0":[{"to":"sq-b-6-0","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-7-1","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-7-1":[{"to":"sq-b-6-1","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-7-0","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-7-2","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-7-2":[{"to":"sq-b-6-2","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-7-1","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-7-3","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-7-3":[{"to":"sq-b-6-3","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-7-2","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-7-4","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-7-4":[{"to":"sq-b-6-4","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-7-3","via":"shared_edge","ruleStatus":"unconfirmed"}],"tri-t-up-0":[{"to":"tri-t-down-0","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"tri-t-edge-l","via":"shared_edge","ruleStatus":"unconfirmed"}],"tri-t-up-1":[{"to":"tri-t-down-0","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"tri-t-down-1","via":"shared_edge","ruleStatus":"unconfirmed"}],"tri-t-up-2":[{"to":"tri-t-down-1","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"tri-t-down-2","via":"shared_edge","ruleStatus":"unconfirmed"}],"tri-t-up-3":[{"to":"tri-t-down-2","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"tri-t-down-3","via":"shared_edge","ruleStatus":"unconfirmed"}],"tri-t-up-4":[{"to":"tri-t-down-3","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"tri-t-edge-r","via":"shared_edge","ruleStatus":"unconfirmed"}],"tri-t-down-0":[{"to":"tri-t-up-0","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"tri-t-up-1","via":"shared_edge","ruleStatus":"unconfirmed"}],"tri-t-down-1":[{"to":"tri-t-up-1","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"tri-t-up-2","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"tri-core-1","via":"provisional_link","ruleStatus":"unconfirmed"}],"tri-t-down-2":[{"to":"tri-t-up-2","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"tri-t-up-3","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"tri-core-1","via":"provisional_link","ruleStatus":"unconfirmed"}],"tri-t-down-3":[{"to":"tri-t-up-3","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"tri-t-up-4","via":"shared_edge","ruleStatus":"unconfirmed"}],"tri-t-edge-l":[{"to":"tri-t-up-0","via":"shared_edge","ruleStatus":"unconfirmed"}],"tri-t-edge-r":[{"to":"tri-t-up-4","via":"shared_edge","ruleStatus":"unconfirmed"}],"hex-core":[{"to":"tri-core-0","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"tri-core-1","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"tri-core-2","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"tri-core-3","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"tri-core-4","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"tri-core-5","via":"shared_edge","ruleStatus":"unconfirmed"}],"tri-core-0":[{"to":"hex-core","via":"shared_edge","ruleStatus":"unconfirmed"}],"tri-core-1":[{"to":"hex-core","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"tri-t-down-1","via":"provisional_link","ruleStatus":"unconfirmed"},{"to":"tri-t-down-2","via":"provisional_link","ruleStatus":"unconfirmed"}],"tri-core-2":[{"to":"hex-core","via":"shared_edge","ruleStatus":"unconfirmed"}],"tri-core-3":[{"to":"hex-core","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-l-2-3","via":"provisional_link","ruleStatus":"unconfirmed"}],"tri-core-4":[{"to":"hex-core","via":"shared_edge","ruleStatus":"unconfirmed"}],"tri-core-5":[{"to":"hex-core","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-r-2-0","via":"provisional_link","ruleStatus":"unconfirmed"}],"sq-l-0-0":[{"to":"sq-l-0-1","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-l-1-0","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-l-0-1":[{"to":"sq-l-0-0","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-l-0-2","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-l-1-1","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-l-0-2":[{"to":"sq-l-0-1","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-l-0-3","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-l-1-2","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-l-0-3":[{"to":"sq-l-0-2","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-l-1-3","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-l-1-0":[{"to":"sq-l-0-0","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-l-1-1","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-l-2-0","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-l-1-1":[{"to":"sq-l-0-1","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-l-1-0","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-l-1-2","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-l-2-1","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-l-1-2":[{"to":"sq-l-0-2","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-l-1-1","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-l-1-3","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-l-2-2","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-l-1-3":[{"to":"sq-l-0-3","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-l-1-2","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-l-2-3","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-l-2-0":[{"to":"sq-l-1-0","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-l-2-1","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-l-2-1":[{"to":"sq-l-1-1","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-l-2-0","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-l-2-2","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-l-2-2":[{"to":"sq-l-1-2","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-l-2-1","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-l-2-3","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-l-2-3":[{"to":"sq-l-1-3","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-l-2-2","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"tri-core-3","via":"provisional_link","ruleStatus":"unconfirmed"}],"sq-r-0-0":[{"to":"sq-r-0-1","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-r-1-0","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-r-0-1":[{"to":"sq-r-0-0","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-r-0-2","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-r-1-1","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-r-0-2":[{"to":"sq-r-0-1","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-r-0-3","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-r-1-2","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-r-0-3":[{"to":"sq-r-0-2","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-r-1-3","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-r-1-0":[{"to":"sq-r-0-0","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-r-1-1","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-r-2-0","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-r-1-1":[{"to":"sq-r-0-1","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-r-1-0","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-r-1-2","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-r-2-1","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-r-1-2":[{"to":"sq-r-0-2","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-r-1-1","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-r-1-3","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-r-2-2","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-r-1-3":[{"to":"sq-r-0-3","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-r-1-2","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-r-2-3","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-r-2-0":[{"to":"sq-r-1-0","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-r-2-1","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"tri-core-5","via":"provisional_link","ruleStatus":"unconfirmed"}],"sq-r-2-1":[{"to":"sq-r-1-1","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-r-2-0","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-r-2-2","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-r-2-2":[{"to":"sq-r-1-2","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-r-2-1","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-r-2-3","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-r-2-3":[{"to":"sq-r-1-3","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-r-2-2","via":"shared_edge","ruleStatus":"unconfirmed"}]},"initialPlacement":[{"slotId":"sq-b-7-2","owner":"P1","pieceType":"王将"},{"slotId":"sq-b-7-1","owner":"P1","pieceType":"金将"},{"slotId":"sq-b-7-3","owner":"P1","pieceType":"銀将"},{"slotId":"sq-b-7-0","owner":"P1","pieceType":"香車"},{"slotId":"sq-b-7-4","owner":"P1","pieceType":"桂馬"},{"slotId":"sq-b-6-2","owner":"P1","pieceType":"歩兵"},{"slotId":"tri-t-up-2","owner":"P1","pieceType":"歩兵"},{"slotId":"sq-l-0-1","owner":"P2","pieceType":"王将"},{"slotId":"sq-l-0-2","owner":"P2","pieceType":"金将"},{"slotId":"sq-l-1-1","owner":"P2","pieceType":"歩兵"},{"slotId":"sq-r-0-2","owner":"P3","pieceType":"王将"},{"slotId":"sq-r-0-1","owner":"P3","pieceType":"金将"},{"slotId":"sq-r-1-2","owner":"P3","pieceType":"歩兵"}]};
+var BOARD_B = {"meta":{"name":"仮置きB（差し替え検証用）","provisional":true,"viewBox":[0,0,600,760]},"tiles":[{"tileId":"sq-b-0-0","kind":"square","region":"bottom","polygon":[[225.0,480.0],[255.0,480.0],[255.0,510.0],[225.0,510.0]],"center":[240.0,495.0],"slotSize":25},{"tileId":"sq-b-0-1","kind":"square","region":"bottom","polygon":[[255.0,480.0],[285.0,480.0],[285.0,510.0],[255.0,510.0]],"center":[270.0,495.0],"slotSize":25},{"tileId":"sq-b-0-2","kind":"square","region":"bottom","polygon":[[285.0,480.0],[315.0,480.0],[315.0,510.0],[285.0,510.0]],"center":[300.0,495.0],"slotSize":25},{"tileId":"sq-b-0-3","kind":"square","region":"bottom","polygon":[[315.0,480.0],[345.0,480.0],[345.0,510.0],[315.0,510.0]],"center":[330.0,495.0],"slotSize":25},{"tileId":"sq-b-0-4","kind":"square","region":"bottom","polygon":[[345.0,480.0],[375.0,480.0],[375.0,510.0],[345.0,510.0]],"center":[360.0,495.0],"slotSize":25},{"tileId":"sq-b-1-0","kind":"square","region":"bottom","polygon":[[225.0,510.0],[255.0,510.0],[255.0,540.0],[225.0,540.0]],"center":[240.0,525.0],"slotSize":25},{"tileId":"sq-b-1-1","kind":"square","region":"bottom","polygon":[[255.0,510.0],[285.0,510.0],[285.0,540.0],[255.0,540.0]],"center":[270.0,525.0],"slotSize":25},{"tileId":"sq-b-1-2","kind":"square","region":"bottom","polygon":[[285.0,510.0],[315.0,510.0],[315.0,540.0],[285.0,540.0]],"center":[300.0,525.0],"slotSize":25},{"tileId":"sq-b-1-3","kind":"square","region":"bottom","polygon":[[315.0,510.0],[345.0,510.0],[345.0,540.0],[315.0,540.0]],"center":[330.0,525.0],"slotSize":25},{"tileId":"sq-b-1-4","kind":"square","region":"bottom","polygon":[[345.0,510.0],[375.0,510.0],[375.0,540.0],[345.0,540.0]],"center":[360.0,525.0],"slotSize":25},{"tileId":"sq-b-2-0","kind":"square","region":"bottom","polygon":[[225.0,540.0],[255.0,540.0],[255.0,570.0],[225.0,570.0]],"center":[240.0,555.0],"slotSize":25},{"tileId":"sq-b-2-1","kind":"square","region":"bottom","polygon":[[255.0,540.0],[285.0,540.0],[285.0,570.0],[255.0,570.0]],"center":[270.0,555.0],"slotSize":25},{"tileId":"sq-b-2-2","kind":"square","region":"bottom","polygon":[[285.0,540.0],[315.0,540.0],[315.0,570.0],[285.0,570.0]],"center":[300.0,555.0],"slotSize":25},{"tileId":"sq-b-2-3","kind":"square","region":"bottom","polygon":[[315.0,540.0],[345.0,540.0],[345.0,570.0],[315.0,570.0]],"center":[330.0,555.0],"slotSize":25},{"tileId":"sq-b-2-4","kind":"square","region":"bottom","polygon":[[345.0,540.0],[375.0,540.0],[375.0,570.0],[345.0,570.0]],"center":[360.0,555.0],"slotSize":25},{"tileId":"sq-b-3-0","kind":"square","region":"bottom","polygon":[[225.0,570.0],[255.0,570.0],[255.0,600.0],[225.0,600.0]],"center":[240.0,585.0],"slotSize":25},{"tileId":"sq-b-3-1","kind":"square","region":"bottom","polygon":[[255.0,570.0],[285.0,570.0],[285.0,600.0],[255.0,600.0]],"center":[270.0,585.0],"slotSize":25},{"tileId":"sq-b-3-2","kind":"square","region":"bottom","polygon":[[285.0,570.0],[315.0,570.0],[315.0,600.0],[285.0,600.0]],"center":[300.0,585.0],"slotSize":25},{"tileId":"sq-b-3-3","kind":"square","region":"bottom","polygon":[[315.0,570.0],[345.0,570.0],[345.0,600.0],[315.0,600.0]],"center":[330.0,585.0],"slotSize":25},{"tileId":"sq-b-3-4","kind":"square","region":"bottom","polygon":[[345.0,570.0],[375.0,570.0],[375.0,600.0],[345.0,600.0]],"center":[360.0,585.0],"slotSize":25},{"tileId":"sq-b-4-0","kind":"square","region":"bottom","polygon":[[225.0,600.0],[255.0,600.0],[255.0,630.0],[225.0,630.0]],"center":[240.0,615.0],"slotSize":25},{"tileId":"sq-b-4-1","kind":"square","region":"bottom","polygon":[[255.0,600.0],[285.0,600.0],[285.0,630.0],[255.0,630.0]],"center":[270.0,615.0],"slotSize":25},{"tileId":"sq-b-4-2","kind":"square","region":"bottom","polygon":[[285.0,600.0],[315.0,600.0],[315.0,630.0],[285.0,630.0]],"center":[300.0,615.0],"slotSize":25},{"tileId":"sq-b-4-3","kind":"square","region":"bottom","polygon":[[315.0,600.0],[345.0,600.0],[345.0,630.0],[315.0,630.0]],"center":[330.0,615.0],"slotSize":25},{"tileId":"sq-b-4-4","kind":"square","region":"bottom","polygon":[[345.0,600.0],[375.0,600.0],[375.0,630.0],[345.0,630.0]],"center":[360.0,615.0],"slotSize":25},{"tileId":"sq-b-5-0","kind":"square","region":"bottom","polygon":[[225.0,630.0],[255.0,630.0],[255.0,660.0],[225.0,660.0]],"center":[240.0,645.0],"slotSize":25},{"tileId":"sq-b-5-1","kind":"square","region":"bottom","polygon":[[255.0,630.0],[285.0,630.0],[285.0,660.0],[255.0,660.0]],"center":[270.0,645.0],"slotSize":25},{"tileId":"sq-b-5-2","kind":"square","region":"bottom","polygon":[[285.0,630.0],[315.0,630.0],[315.0,660.0],[285.0,660.0]],"center":[300.0,645.0],"slotSize":25},{"tileId":"sq-b-5-3","kind":"square","region":"bottom","polygon":[[315.0,630.0],[345.0,630.0],[345.0,660.0],[315.0,660.0]],"center":[330.0,645.0],"slotSize":25},{"tileId":"sq-b-5-4","kind":"square","region":"bottom","polygon":[[345.0,630.0],[375.0,630.0],[375.0,660.0],[345.0,660.0]],"center":[360.0,645.0],"slotSize":25},{"tileId":"sq-b-6-0","kind":"square","region":"bottom","polygon":[[225.0,660.0],[255.0,660.0],[255.0,690.0],[225.0,690.0]],"center":[240.0,675.0],"slotSize":25},{"tileId":"sq-b-6-1","kind":"square","region":"bottom","polygon":[[255.0,660.0],[285.0,660.0],[285.0,690.0],[255.0,690.0]],"center":[270.0,675.0],"slotSize":25},{"tileId":"sq-b-6-2","kind":"square","region":"bottom","polygon":[[285.0,660.0],[315.0,660.0],[315.0,690.0],[285.0,690.0]],"center":[300.0,675.0],"slotSize":25},{"tileId":"sq-b-6-3","kind":"square","region":"bottom","polygon":[[315.0,660.0],[345.0,660.0],[345.0,690.0],[315.0,690.0]],"center":[330.0,675.0],"slotSize":25},{"tileId":"sq-b-6-4","kind":"square","region":"bottom","polygon":[[345.0,660.0],[375.0,660.0],[375.0,690.0],[345.0,690.0]],"center":[360.0,675.0],"slotSize":25},{"tileId":"sq-b-7-0","kind":"square","region":"bottom","polygon":[[225.0,690.0],[255.0,690.0],[255.0,720.0],[225.0,720.0]],"center":[240.0,705.0],"slotSize":25},{"tileId":"sq-b-7-1","kind":"square","region":"bottom","polygon":[[255.0,690.0],[285.0,690.0],[285.0,720.0],[255.0,720.0]],"center":[270.0,705.0],"slotSize":25},{"tileId":"sq-b-7-2","kind":"square","region":"bottom","polygon":[[285.0,690.0],[315.0,690.0],[315.0,720.0],[285.0,720.0]],"center":[300.0,705.0],"slotSize":25},{"tileId":"sq-b-7-3","kind":"square","region":"bottom","polygon":[[315.0,690.0],[345.0,690.0],[345.0,720.0],[315.0,720.0]],"center":[330.0,705.0],"slotSize":25},{"tileId":"sq-b-7-4","kind":"square","region":"bottom","polygon":[[345.0,690.0],[375.0,690.0],[375.0,720.0],[345.0,720.0]],"center":[360.0,705.0],"slotSize":25},{"tileId":"tri-t-up-0","kind":"tri_up","region":"truss","polygon":[[220,480],[260,480],[240.0,440]],"center":[240.0,466.7],"slotSize":24},{"tileId":"tri-t-up-1","kind":"tri_up","region":"truss","polygon":[[260,480],[300,480],[280.0,440]],"center":[280.0,466.7],"slotSize":24},{"tileId":"tri-t-up-2","kind":"tri_up","region":"truss","polygon":[[300,480],[340,480],[320.0,440]],"center":[320.0,466.7],"slotSize":24},{"tileId":"tri-t-up-3","kind":"tri_up","region":"truss","polygon":[[340,480],[380,480],[360.0,440]],"center":[360.0,466.7],"slotSize":24},{"tileId":"tri-t-down-0","kind":"tri_down","region":"truss","polygon":[[240.0,440],[280.0,440],[260,480]],"center":[260.0,453.3],"slotSize":24},{"tileId":"tri-t-down-1","kind":"tri_down","region":"truss","polygon":[[280.0,440],[320.0,440],[300,480]],"center":[300.0,453.3],"slotSize":24},{"tileId":"tri-t-down-2","kind":"tri_down","region":"truss","polygon":[[320.0,440],[360.0,440],[340,480]],"center":[340.0,453.3],"slotSize":24},{"tileId":"tri-t-edge-l","kind":"tri_down","region":"truss","polygon":[[220,480],[240.0,440],[220,440]],"center":[226.7,453.3],"slotSize":18},{"tileId":"tri-t-edge-r","kind":"tri_down","region":"truss","polygon":[[380,480],[380,440],[360.0,440]],"center":[373.3,453.3],"slotSize":18},{"tileId":"hex-core","kind":"hex_core","region":"core","polygon":[[332.0,378.0],[316.0,405.7],[284.0,405.7],[268.0,378.0],[284.0,350.3],[316.0,350.3]],"center":[300.0,378.0],"slotSize":34},{"tileId":"tri-core-0","kind":"tri_down","region":"core","polygon":[[332.0,378.0],[316.0,405.7],[342.8,402.7]],"center":[330.3,395.5],"slotSize":22},{"tileId":"tri-core-1","kind":"tri_down","region":"core","polygon":[[316.0,405.7],[284.0,405.7],[300.0,427.5]],"center":[300.0,413.0],"slotSize":22},{"tileId":"tri-core-2","kind":"tri_down","region":"core","polygon":[[284.0,405.7],[268.0,378.0],[257.2,402.7]],"center":[269.7,395.5],"slotSize":22},{"tileId":"tri-core-3","kind":"tri_up","region":"core","polygon":[[268.0,378.0],[284.0,350.3],[257.2,353.3]],"center":[269.7,360.5],"slotSize":22},{"tileId":"tri-core-4","kind":"tri_up","region":"core","polygon":[[284.0,350.3],[316.0,350.3],[300.0,328.5]],"center":[300.0,343.0],"slotSize":22},{"tileId":"tri-core-5","kind":"tri_up","region":"core","polygon":[[316.0,350.3],[332.0,378.0],[342.8,353.3]],"center":[330.3,360.5],"slotSize":22},{"tileId":"sq-l-0-0","kind":"square","region":"upper_left","polygon":[[95.8,220.3],[121.5,189.6],[152.1,215.3],[126.4,246.0]],"center":[124.0,217.8],"slotSize":33},{"tileId":"sq-l-0-1","kind":"square","region":"upper_left","polygon":[[121.5,189.6],[147.2,159.0],[177.9,184.7],[152.1,215.3]],"center":[149.7,187.1],"slotSize":33},{"tileId":"sq-l-0-2","kind":"square","region":"upper_left","polygon":[[147.2,159.0],[172.9,128.3],[203.6,154.0],[177.9,184.7]],"center":[175.4,156.5],"slotSize":33},{"tileId":"sq-l-1-0","kind":"square","region":"upper_left","polygon":[[126.4,246.0],[152.1,215.3],[182.8,241.0],[157.1,271.7]],"center":[154.6,243.5],"slotSize":33},{"tileId":"sq-l-1-1","kind":"square","region":"upper_left","polygon":[[152.1,215.3],[177.9,184.7],[208.5,210.4],[182.8,241.0]],"center":[180.3,212.9],"slotSize":33},{"tileId":"sq-l-1-2","kind":"square","region":"upper_left","polygon":[[177.9,184.7],[203.6,154.0],[234.2,179.7],[208.5,210.4]],"center":[206.0,182.2],"slotSize":33},{"tileId":"sq-r-0-0","kind":"square","region":"upper_right","polygon":[[427.1,128.3],[452.8,159.0],[422.1,184.7],[396.4,154.0]],"center":[424.6,156.5],"slotSize":33},{"tileId":"sq-r-0-1","kind":"square","region":"upper_right","polygon":[[452.8,159.0],[478.5,189.6],[447.9,215.3],[422.1,184.7]],"center":[450.3,187.1],"slotSize":33},{"tileId":"sq-r-0-2","kind":"square","region":"upper_right","polygon":[[478.5,189.6],[504.2,220.3],[473.6,246.0],[447.9,215.3]],"center":[476.0,217.8],"slotSize":33},{"tileId":"sq-r-1-0","kind":"square","region":"upper_right","polygon":[[396.4,154.0],[422.1,184.7],[391.5,210.4],[365.8,179.7]],"center":[394.0,182.2],"slotSize":33},{"tileId":"sq-r-1-1","kind":"square","region":"upper_right","polygon":[[422.1,184.7],[447.9,215.3],[417.2,241.0],[391.5,210.4]],"center":[419.7,212.9],"slotSize":33},{"tileId":"sq-r-1-2","kind":"square","region":"upper_right","polygon":[[447.9,215.3],[473.6,246.0],[442.9,271.7],[417.2,241.0]],"center":[445.4,243.5],"slotSize":33}],"adjacency":{"sq-b-0-0":[{"to":"sq-b-0-1","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-1-0","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-0-1":[{"to":"sq-b-0-0","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-0-2","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-1-1","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-0-2":[{"to":"sq-b-0-1","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-0-3","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-1-2","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-0-3":[{"to":"sq-b-0-2","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-0-4","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-1-3","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-0-4":[{"to":"sq-b-0-3","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-1-4","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-1-0":[{"to":"sq-b-0-0","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-1-1","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-2-0","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-1-1":[{"to":"sq-b-0-1","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-1-0","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-1-2","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-2-1","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-1-2":[{"to":"sq-b-0-2","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-1-1","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-1-3","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-2-2","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-1-3":[{"to":"sq-b-0-3","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-1-2","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-1-4","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-2-3","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-1-4":[{"to":"sq-b-0-4","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-1-3","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-2-4","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-2-0":[{"to":"sq-b-1-0","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-2-1","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-3-0","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-2-1":[{"to":"sq-b-1-1","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-2-0","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-2-2","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-3-1","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-2-2":[{"to":"sq-b-1-2","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-2-1","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-2-3","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-3-2","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-2-3":[{"to":"sq-b-1-3","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-2-2","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-2-4","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-3-3","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-2-4":[{"to":"sq-b-1-4","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-2-3","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-3-4","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-3-0":[{"to":"sq-b-2-0","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-3-1","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-4-0","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-3-1":[{"to":"sq-b-2-1","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-3-0","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-3-2","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-4-1","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-3-2":[{"to":"sq-b-2-2","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-3-1","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-3-3","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-4-2","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-3-3":[{"to":"sq-b-2-3","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-3-2","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-3-4","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-4-3","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-3-4":[{"to":"sq-b-2-4","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-3-3","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-4-4","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-4-0":[{"to":"sq-b-3-0","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-4-1","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-5-0","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-4-1":[{"to":"sq-b-3-1","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-4-0","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-4-2","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-5-1","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-4-2":[{"to":"sq-b-3-2","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-4-1","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-4-3","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-5-2","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-4-3":[{"to":"sq-b-3-3","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-4-2","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-4-4","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-5-3","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-4-4":[{"to":"sq-b-3-4","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-4-3","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-5-4","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-5-0":[{"to":"sq-b-4-0","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-5-1","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-6-0","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-5-1":[{"to":"sq-b-4-1","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-5-0","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-5-2","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-6-1","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-5-2":[{"to":"sq-b-4-2","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-5-1","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-5-3","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-6-2","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-5-3":[{"to":"sq-b-4-3","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-5-2","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-5-4","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-6-3","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-5-4":[{"to":"sq-b-4-4","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-5-3","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-6-4","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-6-0":[{"to":"sq-b-5-0","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-6-1","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-7-0","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-6-1":[{"to":"sq-b-5-1","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-6-0","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-6-2","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-7-1","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-6-2":[{"to":"sq-b-5-2","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-6-1","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-6-3","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-7-2","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-6-3":[{"to":"sq-b-5-3","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-6-2","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-6-4","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-7-3","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-6-4":[{"to":"sq-b-5-4","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-6-3","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-7-4","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-7-0":[{"to":"sq-b-6-0","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-7-1","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-7-1":[{"to":"sq-b-6-1","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-7-0","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-7-2","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-7-2":[{"to":"sq-b-6-2","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-7-1","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-7-3","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-7-3":[{"to":"sq-b-6-3","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-7-2","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-7-4","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-b-7-4":[{"to":"sq-b-6-4","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-b-7-3","via":"shared_edge","ruleStatus":"unconfirmed"}],"tri-t-up-0":[{"to":"tri-t-down-0","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"tri-t-edge-l","via":"shared_edge","ruleStatus":"unconfirmed"}],"tri-t-up-1":[{"to":"tri-t-down-0","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"tri-t-down-1","via":"shared_edge","ruleStatus":"unconfirmed"}],"tri-t-up-2":[{"to":"tri-t-down-1","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"tri-t-down-2","via":"shared_edge","ruleStatus":"unconfirmed"}],"tri-t-up-3":[{"to":"tri-t-down-2","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"tri-t-edge-r","via":"shared_edge","ruleStatus":"unconfirmed"}],"tri-t-down-0":[{"to":"tri-t-up-0","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"tri-t-up-1","via":"shared_edge","ruleStatus":"unconfirmed"}],"tri-t-down-1":[{"to":"tri-t-up-1","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"tri-t-up-2","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"tri-core-1","via":"provisional_link","ruleStatus":"unconfirmed"}],"tri-t-down-2":[{"to":"tri-t-up-2","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"tri-t-up-3","via":"shared_edge","ruleStatus":"unconfirmed"}],"tri-t-edge-l":[{"to":"tri-t-up-0","via":"shared_edge","ruleStatus":"unconfirmed"}],"tri-t-edge-r":[{"to":"tri-t-up-3","via":"shared_edge","ruleStatus":"unconfirmed"}],"hex-core":[{"to":"tri-core-0","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"tri-core-1","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"tri-core-2","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"tri-core-3","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"tri-core-4","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"tri-core-5","via":"shared_edge","ruleStatus":"unconfirmed"}],"tri-core-0":[{"to":"hex-core","via":"shared_edge","ruleStatus":"unconfirmed"}],"tri-core-1":[{"to":"hex-core","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"tri-t-down-1","via":"provisional_link","ruleStatus":"unconfirmed"}],"tri-core-2":[{"to":"hex-core","via":"shared_edge","ruleStatus":"unconfirmed"}],"tri-core-3":[{"to":"hex-core","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-l-1-2","via":"provisional_link","ruleStatus":"unconfirmed"}],"tri-core-4":[{"to":"hex-core","via":"shared_edge","ruleStatus":"unconfirmed"}],"tri-core-5":[{"to":"hex-core","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-r-1-0","via":"provisional_link","ruleStatus":"unconfirmed"}],"sq-l-0-0":[{"to":"sq-l-0-1","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-l-1-0","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-l-0-1":[{"to":"sq-l-0-0","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-l-0-2","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-l-1-1","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-l-0-2":[{"to":"sq-l-0-1","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-l-1-2","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-l-1-0":[{"to":"sq-l-0-0","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-l-1-1","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-l-1-1":[{"to":"sq-l-0-1","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-l-1-0","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-l-1-2","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-l-1-2":[{"to":"sq-l-0-2","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-l-1-1","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"tri-core-3","via":"provisional_link","ruleStatus":"unconfirmed"}],"sq-r-0-0":[{"to":"sq-r-0-1","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-r-1-0","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-r-0-1":[{"to":"sq-r-0-0","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-r-0-2","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-r-1-1","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-r-0-2":[{"to":"sq-r-0-1","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-r-1-2","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-r-1-0":[{"to":"sq-r-0-0","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-r-1-1","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"tri-core-5","via":"provisional_link","ruleStatus":"unconfirmed"}],"sq-r-1-1":[{"to":"sq-r-0-1","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-r-1-0","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-r-1-2","via":"shared_edge","ruleStatus":"unconfirmed"}],"sq-r-1-2":[{"to":"sq-r-0-2","via":"shared_edge","ruleStatus":"unconfirmed"},{"to":"sq-r-1-1","via":"shared_edge","ruleStatus":"unconfirmed"}]},"initialPlacement":[{"slotId":"sq-b-7-1","owner":"P1","pieceType":"王将"},{"slotId":"sq-b-7-2","owner":"P1","pieceType":"金将"},{"slotId":"sq-l-0-1","owner":"P2","pieceType":"王将"},{"slotId":"sq-r-0-1","owner":"P3","pieceType":"王将"}]};
+
+/* ---------- [C] 駒描画コンポーネント（独立） ---------- */
+var OWNER_ANGLE = { P1: 0, P2: 120, P3: -120 };          /* 仮置き・設定で変更可。120°対称前提ではない */
+var OWNER_COLOR = { P1: "#2563c9", P2: "#c93a2e", P3: "#1e8a4c" };
+var PIECE_TYPES = ["王将","飛車","角行","金将","銀将","桂馬","香車","歩兵"];
+var _pieceSeq = 0;
+
+/* pieceType / owner / size(高さ) から単体SVG文字列を生成する。
+   盤面の座標・tileId・ルールには一切依存しない。 */
+function createPieceSVG(opts) {
+  var pieceType = opts.pieceType, owner = opts.owner, size = opts.size || 72;
+  var w = Math.round(size * 0.86 * 10) / 10, h = size;
+  var uid = "pc" + (++_pieceSeq);
+  var band = OWNER_COLOR[owner] || "#666";
+  var chars = String(pieceType).split("");
+  /* 五角形パス：わずかな左右非対称（左肩が少し低く、頂点が僅かに右） */
+  var path = "M51.5,3 L86,35.5 L77.5,104 Q77,108 72.5,108 L27.5,108 Q23,108 22.5,103.5 L14.5,37.5 Z";
+  var grain = "";
+  var grainX = [30, 40, 50, 60, 70];
+  for (var i = 0; i < grainX.length; i++) {
+    var gx = grainX[i], bend = (i % 2 === 0 ? 2.2 : -2.2);
+    grain += '<path d="M' + gx + ',14 Q' + (gx + bend) + ',58 ' + (gx - bend) + ',106" fill="none" stroke="rgba(146,94,40,.28)" stroke-width="1.6"/>';
+  }
+  var text = "";
+  var fontSize = chars.length > 1 ? 34 : 40;
+  for (var c = 0; c < chars.length; c++) {
+    var ty = chars.length > 1 ? (52 + c * 38) : 72;
+    /* 彫り込み風：明るいオフセットを下に、暗い文字を上に */
+    text += '<text x="50.8" y="' + (ty + 1.4) + '" text-anchor="middle" font-size="' + fontSize + '" font-weight="700" fill="rgba(255,244,214,.85)" font-family="\'Hiragino Mincho ProN\',\'Yu Mincho\',serif">' + chars[c] + '</text>';
+    text += '<text x="50" y="' + ty + '" text-anchor="middle" font-size="' + fontSize + '" font-weight="700" fill="#2b1c0e" font-family="\'Hiragino Mincho ProN\',\'Yu Mincho\',serif">' + chars[c] + '</text>';
+  }
+  return '<svg width="' + w + '" height="' + h + '" viewBox="-7 -5 114 122" role="img" aria-label="' + owner + ' ' + pieceType + '">'
+    + '<defs>'
+    +   '<linearGradient id="' + uid + 'g" x1="0" y1="0" x2="1" y2="1">'
+    +     '<stop offset="0" stop-color="#f7e3b2"/><stop offset=".45" stop-color="#eec987"/>'
+    +     '<stop offset=".78" stop-color="#dfae5e"/><stop offset="1" stop-color="#c98f3f"/>'
+    +   '</linearGradient>'
+    +   '<clipPath id="' + uid + 'c"><path d="' + path + '"/></clipPath>'
+    + '</defs>'
+    + '<ellipse cx="50" cy="112" rx="34" ry="5.5" fill="rgba(40,22,5,.35)"/>'
+    + '<path d="' + path + '" fill="url(#' + uid + 'g)" stroke="#7a4d1c" stroke-width="2.4" stroke-linejoin="round"/>'
+    + '<g clip-path="url(#' + uid + 'c)">' + grain
+    +   '<rect x="10" y="94" width="80" height="15" fill="' + band + '"/>'
+    +   '<rect x="10" y="94" width="80" height="2.6" fill="rgba(255,255,255,.45)"/>'
+    +   '<path d="M51.5,3 L86,35.5 L77.5,104" fill="none" stroke="rgba(255,250,230,.75)" stroke-width="2"/>'
+    + '</g>'
+    + '<path d="' + path + '" fill="none" stroke="rgba(90,55,18,.55)" stroke-width="1" transform="translate(0,1.6)"/>'
+    + text
+    + '</svg>';
+}
+
+/* ---------- [D] デバッグ描画ビュー ---------- */
+var KIND_FILL = { square: "#f0d9a8", tri_up: "#bfe0d8", tri_down: "#f6cf9e", hex_core: "#f3b8c6" };
+var STATUS_COLOR = { unconfirmed: "#e07b12", allowed: "#1e8a4c", blocked: "#c93a2e" };
+var state = { key: "A", showId: true, showAdj: false, showSlot: true, showPieces: true, selected: null };
+
+function board() { return state.key === "A" ? BOARD_A : BOARD_B; }
+function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+
+function renderBoard() {
+  var b = board();
+  var byId = {};
+  b.tiles.forEach(function (t) { byId[t.tileId] = t; });
+  if (!state.selected || !byId[state.selected]) {
+    var hex = b.tiles.filter(function (t) { return t.kind === "hex_core"; })[0];
+    state.selected = hex ? hex.tileId : b.tiles[0].tileId;
+  }
+  var neighbors = {};
+  (b.adjacency[state.selected] || []).forEach(function (e) { neighbors[e.to] = e; });
+
+  /* 表示用にマスの外接矩形へ切り詰める（盤面JSON自体は変更しない） */
+  var xs = [], ys = [];
+  b.tiles.forEach(function (t) { t.polygon.forEach(function (p) { xs.push(p[0]); ys.push(p[1]); }); });
+  var pad = 26, minX = Math.min.apply(null, xs) - pad, minY = Math.min.apply(null, ys) - pad;
+  var vb = [minX, minY, Math.max.apply(null, xs) + pad - minX, Math.max.apply(null, ys) + pad - minY];
+  var s = '<svg viewBox="' + vb.join(" ") + '" role="img" aria-label="盤面デバッグ描画 ' + esc(b.meta.name) + '">';
+  /* 木目調の盤背景 */
+  s += '<defs>'
+    + '<linearGradient id="wood" x1="0" y1="0" x2="1" y2="0">'
+    + '<stop offset="0" stop-color="#e3bd7d"/><stop offset=".5" stop-color="#ecc98c"/><stop offset="1" stop-color="#dbb26e"/>'
+    + '</linearGradient>'
+    + '<pattern id="grain" width="13" height="40" patternUnits="userSpaceOnUse">'
+    + '<path d="M3,0 Q5,20 3,40" fill="none" stroke="rgba(150,100,45,.20)" stroke-width="1.4"/>'
+    + '<path d="M9,0 Q7,20 9,40" fill="none" stroke="rgba(150,100,45,.13)" stroke-width="1.1"/>'
+    + '</pattern></defs>';
+  s += '<rect x="' + vb[0] + '" y="' + vb[1] + '" width="' + vb[2] + '" height="' + vb[3] + '" fill="url(#wood)"/>';
+  s += '<rect x="' + vb[0] + '" y="' + vb[1] + '" width="' + vb[2] + '" height="' + vb[3] + '" fill="url(#grain)"/>';
+
+  /* マス（種別で色分け、辺を共有して敷き詰め） */
+  b.tiles.forEach(function (t) {
+    var pts = t.polygon.map(function (p) { return p[0] + "," + p[1]; }).join(" ");
+    var isSel = t.tileId === state.selected;
+    var nb = neighbors[t.tileId];
+    var fill = KIND_FILL[t.kind] || "#ddd";
+    var stroke = "#5d3d1a", sw = 1.7, opacity = 0.92;
+    if (nb) { stroke = STATUS_COLOR[nb.ruleStatus] || "#e07b12"; sw = 4; opacity = 1; }
+    if (isSel) { stroke = "#17201e"; sw = 4.5; opacity = 1; }
+    s += '<polygon points="' + pts + '" fill="' + fill + '" fill-opacity="' + opacity
+      + '" stroke="' + stroke + '" stroke-width="' + sw + '" stroke-linejoin="round"'
+      + ' data-tile="' + esc(t.tileId) + '" style="cursor:pointer"><title>' + esc(t.tileId) + '</title></polygon>';
+    if (isSel) {
+      s += '<polygon points="' + pts + '" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="5 4" pointer-events="none"/>';
+    }
+  });
+
+  /* 隣接線（ルール検証オーバーレイ）：adjacency のみ参照、重複辺は1回だけ */
+  if (state.showAdj) {
+    var drawn = {};
+    Object.keys(b.adjacency).forEach(function (from) {
+      b.adjacency[from].forEach(function (e) {
+        var k = [from, e.to].sort().join("|");
+        if (drawn[k] || !byId[from] || !byId[e.to]) return;
+        drawn[k] = 1;
+        var a = byId[from].center, c = byId[e.to].center;
+        var prov = e.via === "provisional_link";
+        s += '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + c[0] + '" y2="' + c[1] + '" stroke="'
+          + (prov ? "#c93a2e" : "rgba(23,32,30,.45)") + '" stroke-width="' + (prov ? 2.2 : 1.3) + '"'
+          + (prov ? ' stroke-dasharray="6 4"' : '') + ' pointer-events="none"/>';
+      });
+    });
+  }
+
+  /* 駒スロット枠（マス内側の破線枠） */
+  if (state.showSlot) {
+    b.tiles.forEach(function (t) {
+      var w = t.slotSize * 0.86, h = t.slotSize;
+      s += '<rect x="' + (t.center[0] - w / 2) + '" y="' + (t.center[1] - h / 2) + '" width="' + w + '" height="' + h
+        + '" fill="none" stroke="rgba(23,94,99,.65)" stroke-width="1.2" stroke-dasharray="4 3" pointer-events="none"/>';
+    });
+  }
+
+  /* 駒：initialPlacement → スロット中心へスナップ、slotSize 以内 */
+  if (state.showPieces) {
+    b.initialPlacement.forEach(function (p) {
+      var t = byId[p.slotId];
+      if (!t) return;
+      var size = t.slotSize, w = size * 0.86;
+      s += '<g transform="translate(' + t.center[0] + ' ' + t.center[1] + ') rotate(' + (OWNER_ANGLE[p.owner] || 0)
+        + ') translate(' + (-w / 2) + ' ' + (-size / 2) + ')" pointer-events="none">'
+        + createPieceSVG({ pieceType: p.pieceType, owner: p.owner, size: size }) + '</g>';
+    });
+  }
+
+  /* tileId ラベル */
+  if (state.showId) {
+    b.tiles.forEach(function (t) {
+      s += '<text x="' + t.center[0] + '" y="' + (t.center[1] + t.slotSize / 2 + 9) + '" text-anchor="middle"'
+        + ' font-size="8" font-family="ui-monospace,Menlo,Consolas,monospace" fill="rgba(45,30,12,.85)" pointer-events="none">'
+        + esc(t.tileId) + '</text>';
+    });
+  }
+  s += '</svg>';
+  document.getElementById("boardHost").innerHTML = s;
+
+  /* 盤面メタ表示 */
+  var counts = {};
+  b.tiles.forEach(function (t) { counts[t.kind] = (counts[t.kind] || 0) + 1; });
+  document.getElementById("boardMeta").innerHTML =
+    '<span class="name">' + esc(b.meta.name) + '</span>'
+    + '<span class="pill">' + b.tiles.length + ' マス</span>'
+    + '<span class="pill">square ' + (counts.square || 0) + ' / tri_up ' + (counts.tri_up || 0)
+    + ' / tri_down ' + (counts.tri_down || 0) + ' / hex_core ' + (counts.hex_core || 0) + '</span>'
+    + '<span class="pill">初期配置 ' + b.initialPlacement.length + ' 駒</span>'
+    + '<span class="pill">provisional: true</span>';
+
+  renderInfo(byId);
+}
+
+function renderInfo(byId) {
+  var b = board(), t = byId[state.selected];
+  var edges = b.adjacency[state.selected] || [];
+  var html = '<h3>選択中のマス</h3><div class="id">' + esc(t.tileId) + '</div>'
+    + '<dl><span><dt>種別</dt><dd>' + esc(t.kind) + '</dd></span>'
+    + '<span><dt>領域</dt><dd>' + esc(t.region) + '</dd></span>'
+    + '<span><dt>中心</dt><dd>[' + t.center.join(", ") + ']</dd></span>'
+    + '<span><dt>slotSize</dt><dd>' + t.slotSize + '</dd></span>'
+    + '<span><dt>隣接</dt><dd>' + edges.length + ' 件（adjacency）</dd></span></dl>';
+  if (edges.length) {
+    html += '<div class="nb">' + edges.map(function (e) {
+      return '<button type="button" data-goto="' + esc(e.to) + '">' + esc(e.to)
+        + ' <small>' + esc(e.ruleStatus) + '</small><br>' + esc(e.via)
+        + (e.ruleRef ? ' / ' + esc(e.ruleRef) : '') + '</button>';
+    }).join("") + '</div>';
+  } else {
+    html += '<p class="hint">adjacency に隣接が登録されていません。</p>';
+  }
+  document.getElementById("tileInfo").innerHTML = html;
+}
+
+/* トグル・差し替え・マスタップ */
+function bindToggle(id, key) {
+  var el = document.getElementById(id);
+  el.addEventListener("click", function () {
+    state[key] = !state[key];
+    el.setAttribute("aria-pressed", String(state[key]));
+    renderBoard();
+  });
+}
+bindToggle("tgId", "showId");
+bindToggle("tgAdj", "showAdj");
+bindToggle("tgSlot", "showSlot");
+bindToggle("tgPiece", "showPieces");
+document.getElementById("swapBtn").addEventListener("click", function () {
+  state.key = state.key === "A" ? "B" : "A";
+  state.selected = null;
+  renderBoard();
+});
+document.getElementById("boardHost").addEventListener("click", function (ev) {
+  var el = ev.target.closest ? ev.target.closest("[data-tile]") : null;
+  if (el) { state.selected = el.getAttribute("data-tile"); renderBoard(); }
+});
+document.getElementById("tileInfo").addEventListener("click", function (ev) {
+  var el = ev.target.closest ? ev.target.closest("[data-goto]") : null;
+  if (el) { state.selected = el.getAttribute("data-goto"); renderBoard(); }
+});
+
+/* ---------- [C] 駒単体プレビュー：全駒種 × 全陣営向き ---------- */
+function renderPieceGrid() {
+  var owners = ["P1", "P2", "P3"];
+  var html = "";
+  PIECE_TYPES.forEach(function (pt) {
+    owners.forEach(function (owner) {
+      var angle = OWNER_ANGLE[owner];
+      html += '<div class="pcell"><div style="display:grid;place-items:center;min-height:96px">'
+        + '<div style="transform:rotate(' + angle + 'deg)">'
+        + createPieceSVG({ pieceType: pt, owner: owner, size: 84 })
+        + '</div></div><div class="cap"><b>' + pt + '</b><br>'
+        + '<span class="dot" style="background:' + OWNER_COLOR[owner] + '"></span>'
+        + owner + ' / ' + (angle > 0 ? "+" + angle : angle) + '°</div></div>';
+    });
+  });
+  document.getElementById("pieceGrid").innerHTML = html;
+}
+["P1","P2","P3"].forEach(function (owner) {
+  document.getElementById("angle" + owner).addEventListener("input", function (ev) {
+    var v = parseFloat(ev.target.value);
+    OWNER_ANGLE[owner] = isNaN(v) ? 0 : v;
+    renderPieceGrid();
+    renderBoard();
+  });
+});
+renderPieceGrid();
+renderBoard();
+</script>
+</body>
+</html>
