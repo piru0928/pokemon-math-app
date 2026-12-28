@@ -54,8 +54,6 @@ ruby rt{font-size:.52em;color:#567}
 #dFlag{width:92px;height:60px;object-fit:contain;border:2px solid #dde;border-radius:8px;background:#fff;box-shadow:0 2px 6px #0002}
 #dName{font-size:27px;font-weight:900;line-height:1.1}
 #dSub{font-size:14px;font-weight:700;color:#567}
-#stampBtn{margin-left:auto;border:3px dashed #f0a;border-radius:50%;width:66px;height:66px;background:#fff;font-weight:900;color:#d06;font-size:13px;cursor:pointer;font-family:inherit;flex:0 0 auto;transform:rotate(-8deg)}
-#stampBtn.got{background:#ffe3f0;border-style:solid}
 .tabs{flex:0 0 auto;display:flex;gap:6px;padding:0 10px}
 .tab{flex:1;border:none;border-radius:14px 14px 0 0;padding:7px 1px 9px;font-size:15px;line-height:1.5;white-space:nowrap;font-weight:900;background:#d9ecf7;color:#467;cursor:pointer;font-family:inherit}
 .tab.on{background:#fff;color:#d35400;box-shadow:0 -2px 6px #0001}
@@ -152,9 +150,43 @@ ruby rt{font-size:.52em;color:#567}
 #streakMenu{font-size:12.5px;text-align:right;line-height:1.7}
 .collectLine{line-height:1.8}
 .setRow label{line-height:1.8}
-#stampBtn{font-size:12px;line-height:1.55}
 #travelLabel{top:54px}
 .qText{line-height:1.75}
+
+/* v1.4: quiz one-screen, centering, no stamp */
+.streakLine{white-space:nowrap}
+.streakPart{white-space:nowrap;display:inline-block}
+.streakPart+.streakPart{margin-left:.7em}
+#streakMenu{font-size:11.5px;line-height:1.6;flex:0 0 auto}
+#scr-quizmenu .topbar{gap:6px;padding:8px 8px}
+#quizBody2{justify-content:flex-start;justify-content:safe center;padding:2px 14px 8px}
+#quizBody2 .qProg{margin:0;line-height:1.5}
+#quizBody2 .streakLine{font-size:clamp(13px,2svh,15px);margin:0}
+#quizBody2 .qText{font-size:clamp(16px,2.4svh,21px);margin:2px 0;line-height:1.65}
+.qFlag{display:block;margin:2px auto;height:clamp(84px,19svh,180px)}
+.qMap{display:block;margin:2px auto;height:clamp(140px,33svh,330px);width:auto;max-width:88vw}
+.qFoodPhoto{display:block;margin:2px auto;height:clamp(96px,21svh,210px)}
+.qFoodCredit{text-align:center}
+#qFeed{min-height:24px;margin:2px;font-size:clamp(15px,2.2svh,18px);line-height:1.5}
+.choice{margin:4px auto;padding:clamp(6px,1.25svh,13px);font-size:clamp(15px,2.3svh,19px);line-height:1.55}
+#masterBadge{margin-left:auto;flex:0 0 auto;font-weight:900;color:#d35400;background:#fff7e8;border:3px solid #ffd166;border-radius:999px;padding:8px 12px;font-size:14px;white-space:nowrap;display:none}
+#masterBadge.on{display:block}
+/* prefecture quiz tab: fit choices without scroll */
+#panel.quizMode{overflow:hidden;display:flex;flex-direction:column;justify-content:flex-start;justify-content:safe center;padding:8px 14px 10px}
+#panel.quizMode .qProg{margin:0;line-height:1.5}
+#panel.quizMode .streakLine{font-size:clamp(12.5px,1.9svh,15px);margin:0}
+#panel.quizMode .qText{font-size:clamp(15px,2.2svh,20px);margin:2px 0;line-height:1.6}
+#panel.quizMode .qFlag{height:clamp(64px,13.5svh,150px)}
+#panel.quizMode .choice{margin:3px auto;padding:clamp(5px,1.1svh,11px);font-size:clamp(14.5px,2.1svh,18px)}
+#panel.quizMode #mFeed{min-height:24px!important;margin:2px!important;font-size:clamp(14px,2svh,18px)!important;line-height:1.5}
+#panel.quizMode .masterBox{margin-top:6px;padding:10px}
+#panel.quizMode .masterBtn{margin:7px auto 2px;padding:clamp(9px,1.6svh,14px)}
+#panel.quizMode .sec{margin:2px 0 4px}
+#scr-detail.quizMode #detailHead{padding:2px 14px 4px}
+#scr-detail.quizMode #dFlag{width:64px;height:42px}
+#scr-detail.quizMode #dName{font-size:21px}
+#scr-detail.quizMode #dSub{display:none}
+#scr-detail.quizMode .tab{padding:5px 1px 7px}
 </style>
 </head>
 <body>
@@ -170,7 +202,7 @@ ruby rt{font-size:.52em;color:#567}
   <button class="bigBtn btnQuiz" onclick="go('quizmenu')">❓ クイズに<ruby>挑戦<rt>ちょうせん</rt></ruby></button>
   <button class="bigBtn btnZukan" onclick="go('zukan')">📖 <ruby>県図鑑<rt>けんずかん</rt></ruby></button>
   <div class="collectLine" id="collectLine"></div>
-  <div class="verNotes"><b>β1.3 · 2026-12-28</b><br><ruby>出発地<rt>しゅっぱつち</rt></ruby>の<ruby>設定<rt>せってい</rt></ruby>・<ruby>移動<rt>いどう</rt></ruby>アニメーション・<ruby>連続正解<rt>れんぞくせいかい</rt></ruby>ランキング・<ruby>名物<rt>めいぶつ</rt></ruby>クイズの<ruby>写真<rt>しゃしん</rt></ruby>を<ruby>追加<rt>ついか</rt></ruby>！<br><span style="font-size:10px">地図データ: 地球地図日本（国土地理院）／県旗・写真: Wikimedia Commons（香川県旗 CC BY-SA 3.0）</span></div>
+  <div class="verNotes"><b>β1.4 · 2026-12-28</b><br>クイズをスクロールなしの1<ruby>画面<rt>がめん</rt></ruby>に<ruby>収<rt>おさ</rt></ruby>まるよう<ruby>直<rt>なお</rt></ruby>したよ。<ruby>県別<rt>けんべつ</rt></ruby>クイズ<ruby>全問正解<rt>ぜんもんせいかい</rt></ruby>で「◯◯<ruby>県<rt>けん</rt></ruby>マスター」をゲット！<br><span style="font-size:10px">地図データ: 地球地図日本（国土地理院）／県旗・写真: Wikimedia Commons（香川県旗 CC BY-SA 3.0）</span></div>
   <button class="iconBtn" id="soundBtnT" onclick="toggleSound()">🔊</button>
   <button class="iconBtn" id="gearBtn" onclick="go('settings')" title="せってい">⚙️</button>
 </section>
@@ -194,7 +226,7 @@ ruby rt{font-size:.52em;color:#567}
   <div id="detailHead">
     <img id="dFlag" alt="けんき">
     <div><div id="dName"></div><div id="dSub"></div></div>
-    <button id="stampBtn" onclick="stamp()"></button>
+    <div id="masterBadge"></div>
   </div>
   <div class="tabs">
     <button class="tab" data-tab="intro" onclick="showTab('intro')"><ruby>紹介<rt>しょうかい</rt></ruby></button>
@@ -247,9 +279,9 @@ ruby rt{font-size:.52em;color:#567}
 <div id="zoom" onclick="this.classList.remove('on')"><img id="zoomImg"><div id="zoomCap"></div></div>
 <div id="confetti"></div>
 
-<script src="data.js?v=130"></script>
-<script src="map.js?v=130"></script>
-<script src="flags.js?v=130"></script>
+<script src="data.js?v=140"></script>
+<script src="map.js?v=140"></script>
+<script src="flags.js?v=140"></script>
 <script>
 "use strict";
 const $=s=>document.querySelector(s);
@@ -308,7 +340,7 @@ function go(name){
   if(name==="quizmenu"){renderStreakMenu();loadRanking();}
 }
 function renderTitle(){
-  $("#collectLine").innerHTML=`⭐ <ruby>集<rt>あつ</rt></ruby>めた<ruby>県<rt>けん</rt></ruby> ${save.collected.length} / 47　🏆 マスター ${Object.values(save.master||{}).filter(n=>n>=5).length} / 47`;
+  $("#collectLine").innerHTML=`🏆 <ruby>県<rt>けん</rt></ruby>マスター ${Object.values(save.master||{}).filter(n=>n>=5).length} / 47`;
   syncSoundBtns();
 }
 
@@ -384,10 +416,9 @@ function selectPref(code,fromMap){
 function renderSelCard(){
   const c=$("#selCard");
   if(!cur){c.innerHTML=`<div style="font-weight:800;color:#678"><ruby>地図<rt>ちず</rt></ruby>の<ruby>県<rt>けん</rt></ruby>をタップするか、🎲で<ruby>決<rt>き</rt></ruby>めよう！</div>`;return}
-  const got=save.collected.includes(cur.code);
   const isMaster=masterBest(cur.code)===5;
   c.innerHTML=`<img id="selFlag" src="${FLAGS[cur.code]||""}" alt="">
-    <div style="flex:1;min-width:0"><div id="selName">${ruby("{"+cur.name+"|"+cur.yomi+"}")} ${isMaster?"🏆":got?"⭐":""}</div>
+    <div style="flex:1;min-width:0"><div id="selName">${ruby("{"+cur.name+"|"+cur.yomi+"}")} ${isMaster?"🏆":""}</div>
     <div id="selSub">${cur.region} · ${ruby("{"+cur.capital+"|"+cur.capitalYomi+"}")}</div></div>
     <button class="goBtn" onclick="travelTo(cur.code)"><ruby>行<rt>い</rt></ruby>く！</button>`;
 }
@@ -404,7 +435,7 @@ function loadPhotos(kind){
   if(photoCache[kind])return Promise.resolve(photoCache[kind]);
   return new Promise(res=>{
     const s=document.createElement("script");
-    s.src=`photos-${kind}.js?v=130`;
+    s.src=`photos-${kind}.js?v=140`;
     s.onload=()=>{photoCache[kind]=window["PHOTOS_"+kind.toUpperCase()]||{};res(photoCache[kind])};
     s.onerror=()=>{photoCache[kind]={};res({})};
     document.head.appendChild(s);
@@ -416,20 +447,13 @@ function openDetail(code,from){
   $("#dName").innerHTML=ruby("{"+cur.name+"|"+cur.yomi+"}");
   $("#dSub").innerHTML=`${ruby("{"+cur.region+"地方|"+REGION_YOMI[cur.region]+"ちほう}")} · ${ruby("{県庁所在地|けんちょうしょざいち}")} ${ruby("{"+cur.capital+"|"+cur.capitalYomi+"}")}`;
   $("#dRegion").innerHTML=ruby("{"+cur.region+"地方|"+REGION_YOMI[cur.region]+"ちほう}");
-  syncStamp();syncSoundBtns();
+  syncMasterBadge();syncSoundBtns();
   go("detail");showTab("intro");
 }
-function syncStamp(){
-  const got=save.collected.includes(cur.code),b=$("#stampBtn");
-  b.classList.toggle("got",got);
-  b.innerHTML=got?"⭐<br><ruby>集<rt>あつ</rt></ruby>めた！":"スタンプ<br><ruby>押<rt>お</rt></ruby>す";
-}
-function stamp(){
-  if(!save.collected.includes(cur.code)){
-    save.collected.push(cur.code);persist();seStamp();confetti();
-    $("#stampBtn").classList.remove("pop");void $("#stampBtn").offsetWidth;$("#stampBtn").classList.add("pop");
-  }else seTap();
-  syncStamp();
+function syncMasterBadge(){
+  const b=$("#masterBadge"),isMaster=masterBest(cur.code)===5;
+  b.classList.toggle("on",isMaster);
+  b.innerHTML=isMaster?"🏆 マスター":"";
 }
 function photoHtml(entry){
   if(!entry)return "";
@@ -445,7 +469,7 @@ function zoomPhoto(img){
 async function showTab(tab){
   curTab=tab;
   document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.dataset.tab===tab));
-  const p=cur,panel=$("#panel");panel.scrollTop=0;panel.classList.toggle("lifeMode",tab==="life");
+  const p=cur,panel=$("#panel");panel.scrollTop=0;panel.classList.toggle("lifeMode",tab==="life");panel.classList.toggle("quizMode",tab==="master");$("#scr-detail").classList.toggle("quizMode",tab==="master");
   if(tab==="intro"){
     panel.innerHTML=`
       <div class="sec">📷 ${ruby("{"+p.name+"|"+p.yomi+"}")}の${ruby("{写真|しゃしん}")}</div><div id="ph"></div>
@@ -548,8 +572,7 @@ function answerMaster(btn){
   if(a.i===a.qs.length-1){
     save.master=save.master||{};
     save.master[a.code]=Math.max(masterBest(a.code)??0,a.score);
-    if(a.score===5&&!save.collected.includes(a.code))save.collected.push(a.code);
-    persist();syncStamp();
+    persist();syncMasterBadge();
   }
   renderMaster();
 }
@@ -612,8 +635,7 @@ function answerQ(btn,code){
   const ans=quiz.qs[quiz.i],feed=$("#qFeed");
   if(code===ans.code){
     btn.classList.add("ok");quiz.score++;seOk();confetti(24);bumpStreak(true);
-    if(!save.collected.includes(ans.code)){save.collected.push(ans.code);persist()}
-    feed.innerHTML=`⭕ ${ruby("{正解|せいかい}")}！ ${ruby("{"+ans.name+"|"+ans.yomi+"}")} ⭐`;
+    feed.innerHTML=`⭕ ${ruby("{正解|せいかい}")}！ ${ruby("{"+ans.name+"|"+ans.yomi+"}")}`;
   }else{
     btn.classList.add("ng");seNg();bumpStreak(false);
     document.querySelectorAll(".choice").forEach(b=>{if(b.dataset.code===ans.code)b.classList.add("ok")});
@@ -624,13 +646,12 @@ function answerQ(btn,code){
 
 /* zukan */
 function renderZukan(){
-  $("#zCount").textContent=`⭐ ${save.collected.length}/47 🏆 ${Object.values(save.master||{}).filter(n=>n>=5).length}/47`;
+  $("#zCount").textContent=`🏆 ${Object.values(save.master||{}).filter(n=>n>=5).length}/47`;
   $("#zukanGrid").innerHTML=PREFS.map(p=>{
-    const got=save.collected.includes(p.code);
     const isMaster=masterBest(p.code)===5;
-    return `<div class="zCard ${got?"got":"notgot"}" onclick="openDetail('${p.code}','zukan')">
+    return `<div class="zCard ${isMaster?"got":"notgot"}" onclick="openDetail('${p.code}','zukan')">
       <img src="${FLAGS[p.code]||""}" alt="" loading="lazy">
-      <div class="zn">${ruby("{"+p.name+"|"+p.yomi+"}")} ${isMaster?"🏆":got?"⭐":""}</div>
+      <div class="zn">${ruby("{"+p.name+"|"+p.yomi+"}")} ${isMaster?"🏆":""}</div>
       <div class="zr">${ruby("{"+p.region+"|"+REGION_YOMI[p.region]+"}")}</div></div>`;
   }).join("");
 }
@@ -763,7 +784,7 @@ function skipTravel(){if(travelDest)finishTravel()}
 /* streak + ranking (Firebase RTDB, same project as formality-ranking) */
 let bestUpdated=false,rankSubmittedFor=-1;
 function streakText(){
-  return "🔥 "+ruby("{連続正解|れんぞくせいかい}")+" "+(save.streak||0)+"　🏅 "+ruby("{自己|じこ}")+"ベスト "+(save.bestStreak||0);
+  return `<span class="streakPart">🔥 ${ruby("{連続正解|れんぞくせいかい}")} ${save.streak||0}</span><span class="streakPart">🏅 ${ruby("{自己|じこ}")}ベスト ${save.bestStreak||0}</span>`;
 }
 function renderStreakMenu(){$("#streakMenu").innerHTML=streakText()}
 function bumpStreak(ok){
