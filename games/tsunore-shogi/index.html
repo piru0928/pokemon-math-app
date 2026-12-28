@@ -262,19 +262,25 @@
   .toggle-row{display:flex;align-items:center;justify-content:space-between;margin:14px 0;gap:10px}
   ruby rt{font-size:.55em;color:#e8d5a8}
   /* Y字盤（3人戦） */
-  .board.y3{display:block;width:min(calc(100vw - 30px),62dvh,640px);background:radial-gradient(circle at 50% 50%,rgba(255,240,200,.35),transparent 42%),repeating-linear-gradient(91deg,rgba(150,100,40,.13) 0 1px,transparent 1px 6px),linear-gradient(155deg,#f0cd8b,#e6ba6d 45%,#dbab58 75%,#cfa14f)}
-  .board.y3 .cell{position:absolute;border:none;border-radius:0;background:rgba(255,246,214,.34);clip-path:polygon(50% 0,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%);transform:translate(-50%,-50%)}
-  .board.y3 .cell.last{background:rgba(255,120,40,.45)}
-  .board.y3 .cell.sel{background:rgba(255,215,80,.65)}
-  .board.y3 .cell.king-check{background:rgba(230,40,25,.5)}
-  .board.y3 .cell .koma{width:92%;height:96%}
+  .board.y3{display:block;width:min(calc(100vw - 30px),58dvh,640px);background:radial-gradient(circle at 50% 50%,rgba(255,240,200,.35),transparent 42%),repeating-linear-gradient(91deg,rgba(150,100,40,.13) 0 1px,transparent 1px 6px),linear-gradient(155deg,#f0cd8b,#e6ba6d 45%,#dbab58 75%,#cfa14f)}
+  .board.y3 .cell{position:absolute;border:none;background:transparent;transform:translate(-50%,-50%)}
+  .board.y3 .cell svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+  .board.y3 .cell svg polygon{fill:rgba(255,246,214,.42);stroke:rgba(61,39,8,.8);stroke-width:.05;stroke-linejoin:round}
+  .board.y3 .cell.promo svg polygon{fill:var(--promo-fill,rgba(220,80,60,.22))}
+  .board.y3 .cell.last svg polygon{fill:rgba(255,120,40,.5)}
+  .board.y3 .cell.sel svg polygon{fill:rgba(255,215,80,.7)}
+  .board.y3 .cell.king-check svg polygon{fill:rgba(230,40,25,.55)}
+  .board.y3 .cell .koma{width:78%;height:82%;z-index:2}
+  .board.y3 .cell.tri .koma{width:60%;height:64%}
   .board.y3 .cell .koma .glyph{font-size:clamp(11px,3.4vw,20px)}
+  .board.y3 .cell.tri .koma .glyph{font-size:clamp(9px,2.8vw,16px)}
   .eval-row{display:flex;align-items:center;gap:4px;margin-top:3px;font-size:.72rem;color:#e8d5a8;white-space:nowrap}
   .eval-bar{flex:1;height:7px;border-radius:4px;background:rgba(0,0,0,.45);overflow:hidden;position:relative}
   .eval-fill{position:absolute;top:0;bottom:0;left:50%;background:linear-gradient(90deg,#7fd08a,#ffd76e);border-radius:4px}
   .eval-fill.neg{left:auto;right:50%;background:linear-gradient(90deg,#e2705a,#c8452c)}
   .eval-num{font-variant-numeric:tabular-nums;min-width:3.2em;text-align:right}
   .badge.adv{background:#2e7d46;color:#eaffea}
+  @media (max-height:700px){.board.y3{width:min(calc(100vw - 30px),45dvh,640px)}}
   @media (prefers-reduced-motion:reduce){
     #banner .btext{animation-duration:.4s}
     .cell.king-check .koma,.badge.chk{animation:none}
@@ -300,7 +306,7 @@
       <button class="btn primary" id="toSetupBtn">対局をはじめる</button>
       <button class="btn" id="titleRulesBtn">あそびかた</button>
     </div>
-    <p class="ver-note">β1.0 ― サイト公開：家族で3〜4人、麻雀式の局制・持ち点・ロン/ツモ・王手宣言。3人戦はY字盤、形勢表示つき</p>
+    <p class="ver-note">β1.1 ― 3人戦の盤を作り直し：陣地は四角マス、中央の交わりは三角マス＋六角形。歩は中央を越えて進め、角は斜めだけ、成りは相手陣地に入ってから</p>
   </section>
 
   <!-- ===== 設定 ===== -->
@@ -310,7 +316,7 @@
       <div class="field">
         <label>人数</label>
         <div class="seg" id="countSeg">
-          <button data-count="3">3人戦<small>Y字盤で対戦</small></button>
+          <button data-count="3">3人戦<small>三角マスのY字盤</small></button>
           <button data-count="4" class="on">4人戦<small>四方から対戦</small></button>
         </div>
       </div>
@@ -388,11 +394,14 @@
       </table>
       <h3>盤と駒</h3>
       <ul>
-        <li>4人戦は11×11の四角盤に四方から、<b>3人戦は120度ずつ3方向に腕が伸びるY字盤</b>で対戦します（回転対称なので公平です）。駒の向きと色帯が持ち主の印です。</li>
-        <li>Y字盤では中央で筋が2つの相手陣へ分岐します。飛車は王将の正面に配置され、中央筋を通って相手の王将を狙えます。角は斜めに加えて前にも進めます（Y字盤用の特別ルール）。</li>
+        <li>4人戦は11×11の四角盤に四方から対戦します。駒の向きと色帯が持ち主の印です。</li>
+        <li><b>3人戦の盤（β1.1で作り直し）</b>：各プレイヤーの陣地は<b>四角マス</b>のグリッド（5列×7段）で、120度ずつ3方向に並びます。3方向が交わる中央部は<b>三角マス</b>（頂点が中央を向いたマス）と四角マスが混ざり、真ん中は<b>六角形マス</b>1つです。回転対称なので公平です。</li>
+        <li>中央の交わりでは筋が相手陣へつながります。真ん中の筋（王将の正面）を通ると、六角形マスで<b>どちらの相手陣へ進むか選べます</b>。左右の筋は、それぞれ近い側の相手陣へつながります。歩はどの筋からでも中央を越えて相手陣地まで進み続けられます（行き止まりはありません）。</li>
+        <li>駒の動きは将棋どおりです。<b>角は斜めだけ、飛車は縦横だけ</b>に進みます。飛車は王将の正面の筋にいて、中央で分岐して両方の相手の王将を狙えます。</li>
+        <li>各陣地の奥3段は持ち主の色で薄く塗ってあります。そこがその人の「陣地」です。</li>
         <li>各軍は15枚：王・金・銀×2・桂×2・香×2・角・飛・歩×5。動きは通常の将棋と同じで、駒の向いている方向が「前」です。</li>
         <li>取った駒は自分の持ち駒になり、空きマスに打てます（成りは解けて元の駒に戻ります）。</li>
-        <li>成り：相手陣地3段目以内（いずれかの相手の陣地）に入る／出る手で成れます。行き場のない歩・香・桂は自動で成ります。成り駒は赤字です。</li>
+        <li>成り：<b>相手の陣地（色のついた奥3段）に入ってから</b>成れます。中央や自分の陣地では成れません。相手陣地の中で動く手・出る手でも成れます。行き場のない歩・香・桂は自動で成ります。成り駒は赤字です。</li>
         <li>二歩（同じ筋に自分の歩を2枚打つ）は禁止です。打ち歩詰めの禁止はありません。</li>
       </ul>
       <h3>上がり（勝ち方）</h3>
@@ -482,7 +491,7 @@
 <script>
 "use strict";
 /* ============================================================
-   つのれ！ドキドキ将棋 β1.0
+   つのれ！ドキドキ将棋 β1.1
    麻雀式（局・親・持ち点・王手宣言・ツモ/ロン）3〜4人将棋
    ============================================================ */
 const N = 11;                 // 盤 11x11
@@ -507,8 +516,13 @@ const SEAT_DEFS = [
   {pos:"left",   label:"左の席", color:"#7a3d99", rot:90,   f:[1,0],  r:[0,1],  center:[0,5]},
 ];
 const WINDS = ["東","南","西","北"];
-/* ===== Y字盤（3人戦）: 120度ずつ3方向の腕＋中央。回転対称で公平 ===== */
-const Y_SIZE=29, Y_C=14;
+/* ===== Y字盤（3人戦）再設計 β1.1 =====
+   メモ解釈: 各プレイヤーの陣地は四角マスのグリッド（5列×7段）。
+   3方向が交わる中央部は、三角マス（t=1）と四角マス（t=2）が混ざり、
+   真ん中は六角形マス1つ。移動は各プレイヤーの「前・右」基準で定義し、
+   中央の交わりでは筋が相手陣へつながる（中央筋は2つの相手陣へ分岐）。
+   歩はどの筋からでも中央を越えて相手陣地まで進み続けられる。 */
+const Y_SIZE=21; // 盤配列の大きさ（3人戦判定用）
 const Y_ARMS=[0,1,2].map(i=>{
   const ang=(90-i*120)*Math.PI/180;               // 腕の外向き（自陣方向）
   const o=[Math.cos(ang),Math.sin(ang)], f=[-o[0],-o[1]], r=[-f[1],f[0]];
@@ -517,86 +531,95 @@ const Y_ARMS=[0,1,2].map(i=>{
 const Y_NODES=[]; const Y_INFO={};
 (function(){
   const add=(arm,t,a)=>{
-    const px=arm<0?0:Y_ARMS[arm].o[0]*t+Y_ARMS[arm].r[0]*a;
-    const py=arm<0?0:Y_ARMS[arm].o[1]*t+Y_ARMS[arm].r[1]*a;
-    const x=Y_C+Math.round(2*px), y=Y_C+Math.round(2*py);
-    const node={arm,t,a,x,y,px,py}; Y_NODES.push(node); Y_INFO[x+","+y]=node;
+    let px,py;
+    if(arm<0){ px=0; py=0; }
+    else{
+      const dist=t===1?1.05:t===2?1.95:t*0.9;         // 中央寄りは詰めて描く
+      const wsc=t===1?0.52:t===2?0.78:1;              // 中央寄りは幅を絞る（扇形）
+      px=Y_ARMS[arm].o[0]*dist+Y_ARMS[arm].r[0]*a*wsc;
+      py=Y_ARMS[arm].o[1]*dist+Y_ARMS[arm].r[1]*a*wsc;
+    }
+    const x=arm<0?2:(arm+1)*5+(a+2), y=t;
+    const shape=arm<0?"hex":t===1?"tri":"sq";
+    const node={arm,t,a,x,y,px,py,shape}; Y_NODES.push(node); Y_INFO[x+","+y]=node;
   };
   add(-1,0,0);
-  for(let arm=0;arm<3;arm++) for(let t=1;t<=7;t++){
-    const amax=t<=2?1:2;
-    for(let a=-amax;a<=amax;a++) add(arm,t,a);
-  }
+  for(let arm=0;arm<3;arm++) for(let t=1;t<=7;t++)
+    for(let a=-2;a<=2;a++) add(arm,t,a);
 })();
 const yInfo=(x,y)=>Y_INFO[x+","+y]||null;
 const yNode=(arm,t,a)=>Y_NODES.find(n=>n.arm===arm&&n.t===t&&n.a===a)||null;
-function yStepTargets(owner,x,y,dx,dy){
-  /* 1マス移動: 幾何学的に最も近いマス（中央で左右対称なら両方） */
-  const info=yInfo(x,y); if(!info) return [];
-  const {f,r}=Y_ARMS[owner];
-  const tx=info.px+r[0]*dx+f[0]*dy, ty=info.py+r[1]*dx+f[1]*dy;
-  let best=1e9; const cand=[];
-  for(const n of Y_NODES){
-    if(n.x===x&&n.y===y) continue;
-    const d=Math.hypot(tx-n.px,ty-n.py);
-    if(d<best-0.05){best=d;cand.length=0;cand.push(n);}
-    else if(d<=best+0.05) cand.push(n);
+/* 中央を越える接続: 腕armの筋a2（t=0の位置）から先のマス。
+   a2=0は六角形、a2>0は右隣の相手陣、a2<0は左隣の相手陣へつながる */
+function yCross(arm,a2){
+  if(a2===0) return [yNode(-1,0,0)];
+  if(a2>0&&a2<=3) return [yNode((arm+1)%3,1,1-a2)];
+  if(a2<0&&a2>=-3) return [yNode((arm+2)%3,1,-1-a2)];
+  return [];
+}
+/* 中央を跳び越える接続（桂馬がt=1から跳ぶ場合） */
+function yCross2(arm,a2){
+  if(a2===0) return [0,1,2].filter(k=>k!==arm).map(k=>yNode(k,1,0));
+  if(a2===1) return [yNode((arm+1)%3,1,0)];
+  if(a2===-1) return [yNode((arm+2)%3,1,0)];
+  if(a2>=2&&a2<=3) return [yNode((arm+1)%3,2,2-a2)];
+  if(a2<=-2&&a2>=-3) return [yNode((arm+2)%3,2,-2-a2)];
+  return [];
+}
+/* 1手分の遷移: ownerの前=dy、右=dx。分岐する場合は複数返す。
+   allowWrap=false のとき横方向の腕の乗り換えはしない（走り駒用） */
+function yTrans(owner,node,dx,dy,allowWrap=true){
+  if(node.arm<0){ /* 六角形マスから */
+    if(dy===1&&dx===0) return [0,1,2].filter(k=>k!==owner).map(k=>yNode(k,1,0));
+    if(dy===1&&dx===1) return [yNode((owner+1)%3,1,-1)];
+    if(dy===1&&dx===-1) return [yNode((owner+2)%3,1,1)];
+    if(dy===0&&dx===1) return [yNode((owner+1)%3,1,-2)];
+    if(dy===0&&dx===-1) return [yNode((owner+2)%3,1,2)];
+    if(dy===-1&&dx===0) return [yNode(owner,1,0)];
+    if(dy===-1&&dx===1) return [yNode(owner,1,1)];
+    if(dy===-1&&dx===-1) return [yNode(owner,1,-1)];
+    if(dy===2&&dx===1) return [yNode((owner+1)%3,2,0)];
+    if(dy===2&&dx===-1) return [yNode((owner+2)%3,2,0)];
+    return [];
   }
-  return best<=0.68?cand:[];
+  const {arm,t,a}=node;
+  let a2,t2;
+  if(arm===owner){ a2=a+dx; t2=t-dy; }        /* 自陣: 前は中央へ */
+  else{ a2=a-dx; t2=t+dy; }                   /* 相手陣: 前は奥（王将方向）へ、右は逆 */
+  if(t2>7) return [];
+  if(t2===0) return yCross(arm,a2);
+  if(t2===-1) return yCross2(arm,a2);
+  if(t2<-1) return [];
+  if(Math.abs(a2)<=2) return [yNode(arm,t2,a2)];
+  /* 中央寄りの段で横に外れたら、隣の腕の端の三角マスへ乗り換える（1マス移動のみ） */
+  if(allowWrap&&t2===1&&a2===3) return [yNode((arm+1)%3,1,-2)];
+  if(allowWrap&&t2===1&&a2===-3) return [yNode((arm+2)%3,1,2)];
+  return [];
+}
+function yStepTargets(owner,x,y,dx,dy){
+  const info=yInfo(x,y); if(!info) return [];
+  return yTrans(owner,info,dx,dy,true).filter(Boolean);
 }
 function ySlideTargets(board,owner,x,y,dx,dy){
-  /* 走り駒: 腕の中は直進、中央で他2つの腕へ分岐、腕を抜けたら相手の腕の筋へ乗り換える */
+  /* 走り駒: 方向（前後左右・斜め）を保ったまま進み、中央で分岐する */
   const start=yInfo(x,y); if(!start) return [];
-  const out=[]; const seen=new Set();
-  // state: {arm,t,a,dx,dy,center} dy>0=前進（自陣ではt減、相手陣ではt増）
-  const queue=[{arm:start.arm,t:start.t,a:start.a,dx,dy,center:start.arm<0,entered:start.arm!==owner&&start.arm>=0}];
-  let guard=0;
-  while(queue.length&&guard++<80){
-    const st=queue.shift();
-    let nx,ny,nst=null;
-    if(st.center){
-      if(st.dy>0){ // 中央から前進: 他2腕の中央筋へ分岐（飛車・角が王将を狙える）
-        for(let arm=0;arm<3;arm++){
-          if(arm===owner) continue;
-          const n=yNode(arm,1,st.dx===0?0:Math.sign(st.dx));
-          if(n) queue.push({arm,t:1,a:n.a,dx:st.dx,dy:st.dy,center:false,entered:true,at:n});
-        }
-        continue;
-      }
-      const targets=yStepTargets(owner,x,y,st.dx,st.dy);
-      // 中央から後ろ/横は幾何学ステップで1マスだけ（走りは止まる）
-      for(const n of targets){ if(!seen.has(n.x+","+n.y)){seen.add(n.x+","+n.y);out.push([n.x,n.y]);} }
-      continue;
-    }
-    if(st.at){ nx=st.at.x; ny=st.at.y; nst={...st,at:null}; }
-    else{
-      const nt=st.entered? st.t+st.dy : st.t-st.dy;
-      const na=st.a+st.dx;
-      if(nt<1){
-        if(na===0){ // 中央へ
-          const c=yNode(-1,0,0); nx=c.x; ny=c.y;
-          nst={arm:-1,t:0,a:0,dx:st.dx,dy:st.dy,center:true,entered:false};
-        }else{ // 横の腕へ乗り換え: 相手の腕の端の筋に入り、王将方向へ進む
-          const arm=(st.arm+(na>0?1:2))%3;
-          const n=yNode(arm,1,-Math.sign(na));
-          if(!n) continue;
-          nx=n.x; ny=n.y;
-          nst={arm,t:1,a:n.a,dx:-st.dx,dy:st.dy,center:false,entered:true};
-        }
-      }else{
-        const n=yNode(st.arm,nt,na);
+  const out=[]; const seen=new Set([x+","+y]);
+  let frontier=[start], guard=0;
+  while(frontier.length&&guard++<40){
+    const next=[];
+    for(const node of frontier){
+      for(const n of yTrans(owner,node,dx,dy,false)){
         if(!n) continue;
-        nx=n.x; ny=n.y; nst={...st,t:nt,a:na};
+        const key=n.x+","+n.y;
+        if(seen.has(key)) continue;
+        seen.add(key);
+        const q=board[n.y][n.x];
+        if(q&&q.owner===owner) continue;
+        out.push([n.x,n.y]);
+        if(!q) next.push(n);
       }
     }
-    const key=nx+","+ny;
-    if(seen.has(key)) continue;
-    seen.add(key);
-    const q=board[ny][nx];
-    if(q&&q.owner===owner) continue;
-    out.push([nx,ny]);
-    if(q) continue;
-    if(nst) queue.push(nst);
+    frontier=next;
   }
   return out;
 }
@@ -757,8 +780,8 @@ function pieceDests(board, x, y){
   const p = board[y][x]; if(!p) return [];
   const pat = movePattern(p.type, p.promoted), out = [];
   if(board.length===Y_SIZE){
-    // Y字盤: 角は斜めに加えて前にも進める（中央で分岐して王将を狙えるように）
-    const slide=p.type==="kaku"&&!p.promoted?[...pat.slide,[0,1]]:pat.slide;
+    // Y字盤でも角は斜めだけ、飛車は縦横だけ（中央で筋が分岐する）
+    const slide=pat.slide;
     for(const [dx,dy] of pat.step)
       for(const n of yStepTargets(p.owner,x,y,dx,dy))
         if(!(board[n.y][n.x]&&board[n.y][n.x].owner===p.owner)) out.push([n.x,n.y]);
@@ -811,8 +834,8 @@ function checkingOwners(board, owner, count){
 function progress(owner, x, y){
   const yi=yInfo(x,y);
   if(yi&&typeof G!=="undefined"&&G&&G.count===3){
-    if(yi.arm<0) return 7;
-    return yi.arm===owner? 7-yi.t : 7+yi.t;
+    if(yi.arm<0) return 8;
+    return yi.arm===owner? 8-yi.t : 8+yi.t;
   }
   switch(SEAT_DEFS[owner].pos){
     case "bottom": return 10-y;
@@ -822,7 +845,7 @@ function progress(owner, x, y){
   }
 }
 function inPromoZone(owner, x, y, count){
-  if(count===3){ const yi=yInfo(x,y); return !!yi&&(yi.arm<0||(yi.arm!==owner&&yi.t>=4)); }
+  if(count===3){ const yi=yInfo(x,y); return !!yi&&yi.arm>=0&&yi.arm!==owner&&yi.t>=5; } /* 相手陣地の3段だけ */
   for(let i=0;i<count;i++){
     if(i===owner) continue;
     const pos = SEAT_DEFS[i].pos;
@@ -839,21 +862,21 @@ function canPromoteMove(owner, type, from, to, count){
 }
 function mustPromote(owner, type, to){
   const pr = progress(owner,to[0],to[1]);
-  const lim=(typeof G!=="undefined"&&G&&G.count===3)?14:10;
+  const lim=(typeof G!=="undefined"&&G&&G.count===3)?15:10;
   if((type==="fu"||type==="kyo") && pr>=lim) return true;
   if(type==="kei" && pr>=lim-1) return true;
   return false;
 }
 function dropForbidden(owner, type, x, y, board){
   const pr = progress(owner,x,y);
-  const lim=(typeof G!=="undefined"&&G&&G.count===3)?14:10;
+  const lim=(typeof G!=="undefined"&&G&&G.count===3)?15:10;
   if((type==="fu"||type==="kyo") && pr>=lim) return true;
   if(type==="kei" && pr>=lim-1) return true;
   if(type==="fu"){ /* 二歩 */
     if(typeof G!=="undefined"&&G&&G.count===3){
       const yi=yInfo(x,y);
       for(const n of Y_NODES){
-        if(yi&&n.arm===yi.arm&&n.a===yi.a){
+        if(yi&&((n.arm===yi.arm&&n.a===yi.a)||(yi.a===0&&n.arm<0)||(yi.arm<0&&n.a===0))){
           const p=board[n.y][n.x];
           if(p&&p.owner===owner&&p.type==="fu"&&!p.promoted) return true;
         }
@@ -898,11 +921,14 @@ function allMoves(board, owner, hand, count, dropsAll=true){
 function dropNearAction(board, owner, x, y, count){
   /* AI用: 王の近く・成り圏・中央付近だけ候補にする */
   if(inPromoZone(owner,x,y,count)) return true;
+  const here=yInfo(x,y);
   for(let i=0;i<count;i++){
     const kp=kingPos(board,i); if(!kp) continue;
-    if(Math.max(Math.abs(kp[0]-x),Math.abs(kp[1]-y))<=3) return true;
+    const kn=yInfo(kp[0],kp[1]);
+    if(here&&kn){ if(Math.hypot(kn.px-here.px,kn.py-here.py)<=3.2) return true; }
+    else if(Math.max(Math.abs(kp[0]-x),Math.abs(kp[1]-y))<=3) return true;
   }
-  return board.length===Y_SIZE? (yInfo(x,y)&&yInfo(x,y).t<=3) : Math.abs(x-5)<=2 && Math.abs(y-5)<=2;
+  return board.length===Y_SIZE? (here&&(here.arm<0||here.t<=3)) : Math.abs(x-5)<=2 && Math.abs(y-5)<=2;
 }
 function applyToBoard(board, move, promote){
   const b = board.map(row=>row.slice());
@@ -1073,6 +1099,21 @@ function renderPlayers(){
       <div class="eval-row"><span>形勢</span><span class="eval-bar"><span class="eval-fill${ev[i]<0?" neg":""}" style="width:${Math.min(50,Math.abs(ev[i])/40)}%"></span></span><span class="eval-num">${ev[i]>0?"+":""}${ev[i]}</span>${ev[i]===best&&best>=150?'<span class="badge adv">有利</span>':""}</div>
     </div>`).join("");
 }
+/* マスの形: 陣地=四角、交わり=三角（頂点が中央向き）、真ん中=六角形 */
+function yShapePoints(n){
+  let pts;
+  if(n.shape==="hex"){
+    pts=Array.from({length:6},(_,i)=>{const a=Math.PI/6+i*Math.PI/3;
+      return [Math.cos(a)*0.72,Math.sin(a)*0.72];});
+  }else{
+    const {o,r}=Y_ARMS[n.arm];
+    const local=n.shape==="tri"
+      ? [[0,-0.78],[0.66,0.5],[-0.66,0.5]]                 /* 頂点は中央向き */
+      : [[-0.47,-0.47],[0.47,-0.47],[0.47,0.47],[-0.47,0.47]];
+    pts=local.map(([cx,cy])=>[r[0]*cx+o[0]*cy, r[1]*cx+o[1]*cy]);
+  }
+  return pts.map(([a,b])=>a.toFixed(3)+","+b.toFixed(3)).join(" ");
+}
 function renderBoard(){
   const boardEl=$("board");
   boardEl.classList.toggle("y3",G.count===3);
@@ -1090,10 +1131,16 @@ function renderBoard(){
     const dm=destMap.get(x+","+y);
     if(dm){ cls.push("dest"); if(dm.capture) cls.push("cap"); }
     if(p&&p.type==="ou"&&G.checkedBy[p.owner]&&G.checkedBy[p.owner].length) cls.push("king-check");
-    let style="";
+    let style="", shapeSvg="";
     if(G.count===3){ const n=yInfo(x,y);
-      style=` style="left:${(n.px+7.6)/15.2*100}%;top:${(n.py+7.6)/15.2*100}%;width:7.4%;height:7.4%"`; }
-    html+=`<div class="${cls.join(" ")}" data-x="${x}" data-y="${y}"${style} role="button" aria-label="マス">${p?komaHTML(p.owner,p.type,p.promoted):""}</div>`;
+      if(n.shape==="tri") cls.push("tri");
+      if(n.arm>=0&&n.t>=5){ cls.push("promo");
+        style=`--promo-fill:${SEAT_DEFS[n.arm].color}45;`; }
+      style+=`left:${(n.px+7.6)/15.2*100}%;top:${(n.py+7.6)/15.2*100}%;width:8.2%;height:8.2%`;
+      style=` style="${style}"`;
+      shapeSvg=`<svg viewBox="-1 -1 2 2" aria-hidden="true"><polygon points="${yShapePoints(n)}"/></svg>`;
+    }
+    html+=`<div class="${cls.join(" ")}" data-x="${x}" data-y="${y}"${style} role="button" aria-label="マス">${shapeSvg}${p?komaHTML(p.owner,p.type,p.promoted):""}</div>`;
   }
   boardEl.innerHTML=html;
 }
@@ -1327,14 +1374,18 @@ function evalMove(board, move, count, level){
   if(destDanger) s-=pieceValue(move.type,move.promoted||promote)*(defended?0.28:0.6);
   /* 敵王へ接近 */
   let nearest=99;
+  const toNode=yInfo(move.to[0],move.to[1]);
   for(let i=0;i<count;i++){
     if(i===owner) continue;
     const kp=kingPos(b,i); if(!kp) continue;
-    nearest=Math.min(nearest,Math.abs(kp[0]-move.to[0])+Math.abs(kp[1]-move.to[1]));
+    const kn=yInfo(kp[0],kp[1]);
+    const d=(toNode&&kn)?Math.hypot(kn.px-toNode.px,kn.py-toNode.py)
+                        :Math.abs(kp[0]-move.to[0])+Math.abs(kp[1]-move.to[1]);
+    nearest=Math.min(nearest,d);
   }
   s+=(14-nearest)*11;
   /* 中央寄せ */
-  s+=count===3? (yInfo(move.to[0],move.to[1])? (7-yInfo(move.to[0],move.to[1]).t)*2:0) : (5-Math.abs(move.to[0]-5))+(5-Math.abs(move.to[1]-5));
+  s+=count===3? (toNode? (toNode.arm<0?16:(7-toNode.t)*2):0) : (5-Math.abs(move.to[0]-5))+(5-Math.abs(move.to[1]-5));
   /* ランダム（弱いほど大きい） */
   s+=(Math.random()*2-1)*[300,80,18][level];
   return s;
@@ -1658,7 +1709,7 @@ function init(){
 init();
 
 /* 検証用フック（画面には出ない） */
-window.FamShogi={get G(){return G;},config,newMatch,allMoves,canGiveCheck,chooseAiMove,executeMove,initialBoard};
+window.FamShogi={get G(){return G;},config,newMatch,allMoves,canGiveCheck,chooseAiMove,executeMove,initialBoard,pieceDests,yNode,yInfo,inPromoZone,canPromoteMove,mustPromote,evalRelative};
 </script>
 </body>
 </html>
