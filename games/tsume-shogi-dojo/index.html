@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>つめろ！詰め将棋道場 β1.2</title>
+<title>つめろ！詰め将棋道場 β1.3</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;height:100%;overscroll-behavior:none}
@@ -119,12 +119,19 @@ h2.scr{font-size:21px;margin:6px 2px 8px;text-shadow:0 2px 0 rgba(0,0,0,.35)}
  .msg{min-height:38px;font-size:13.5px}
  .steptext{min-height:64px;font-size:14px}
 }
+
+@media (max-height:700px){
+ .biglogo .l1{font-size:19px}.biglogo .l2{font-size:28px}.biglogo .sub{font-size:12px}
+ .mbtn{padding:8px 12px;font-size:15.5px}
+ .stats{gap:6px}.stat{padding:5px 8px;font-size:13px}
+}
+
 </style>
 </head>
 <body>
 <div id="app">
 <header>
- <span class="ttl">つめろ！詰め将棋道場</span><span class="ver">β1.2</span><span class="sp"></span>
+ <span class="ttl">つめろ！詰め将棋道場</span><span class="ver">β1.3</span><span class="sp"></span>
  <button class="hbtn" id="soundBtn">🔊 音</button>
  <button class="hbtn" id="homeBtn">🏠</button>
 </header>
@@ -135,7 +142,7 @@ h2.scr{font-size:21px;margin:6px 2px 8px;text-shadow:0 2px 0 rgba(0,0,0,.35)}
   <div class="l1">つめろ！</div><div class="l2">詰め将棋道場</div>
   <div class="sub">基本の考え方から学んで、テストで腕試し！</div>
  </div>
- <details class="upd"><summary style="cursor:pointer;list-style:none;font-weight:900">β1.2 ▾</summary><div>β1.2（2026-12-29）バージョン表示を最小化。<br>β1.1：レッスン6つ（王手の連続・逃げ道・持ち駒・合駒・3手詰め・5手詰めと捨て駒）と、1手／3手／5手詰め各6問のテスト、ランキングが登場！</div></details>
+ <details class="upd"><summary style="cursor:pointer;list-style:none;font-weight:900">β1.3 ▾</summary><div>β1.3（2026-12-29）タイトル見切れを修正。<br>β1.3（2026-12-29）バージョン表示を最小化。<br>β1.1：レッスン6つ（王手の連続・逃げ道・持ち駒・合駒・3手詰め・5手詰めと捨て駒）と、1手／3手／5手詰め各6問のテスト、ランキングが登場！</div></details>
  <div class="stats">
   <div class="stat">🔥 連続正解<b id="stStreak">0</b></div>
   <div class="stat">🏅 連続ベスト<b id="stBestStreak">0</b></div>

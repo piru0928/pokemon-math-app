@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>☖</text></svg>">
-<title>つめろ！わくわく将棋 β1.1</title>
+<title>つめろ！わくわく将棋 β1.2</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;height:100%}
@@ -191,6 +191,21 @@ ruby rt{font-size:.42em;font-weight:700}
   #kifubar{min-height:32px}#kifutext{font-size:14px;padding:3px 8px}
   .controls .smallbtn{padding:6px 10px;font-size:12.5px}
 }
+
+@media (max-height:720px){
+ .logo .lead{font-size:20px!important}.logo .main{font-size:32px!important}
+ .title-pieces{margin:2px 0}.mini-piece{width:34px;height:38px;font-size:19px}
+ .rival-card,.rival{padding:7px 9px}
+}
+
+
+@media (max-height:720px){
+ .bigbtn{padding:9px 10px!important;font-size:19px!important}.smallbtn{padding:6px 10px!important;font-size:13px!important}.rivals{margin:7px 0 2px;gap:6px}.rival .face{font-size:26px}
+ #scr-title{gap:7px!important;padding-top:6px!important;padding-bottom:8px!important}
+ .rival-row{gap:7px}
+}
+
+@media (max-height:720px){.soundrow{flex-wrap:nowrap;gap:4px;margin-top:6px}.soundrow .smallbtn{font-size:11px!important;padding:5px 7px!important;white-space:nowrap}.rankline{font-size:15px}}
 </style>
 <script src="../../wide.js?v=2"></script>
 </head>
@@ -203,9 +218,9 @@ ruby rt{font-size:.42em;font-weight:700}
       <span class="lead">つめろ！</span>
       <span class="main"><span class="waku">わくわく</span><ruby>将棋<rt>しょうぎ</rt></ruby></span>
     </div>
-    <div class="verline">β1.1 ▾
+    <div class="verline">β1.2 ▾
       <details><summary>（更新内容）</summary>
-        <div class="notes">・<ruby>将棋<rt>しょうぎ</rt></ruby>ゲームが新登場！<br>
+        <div class="notes">β1.2（2026-12-29）タイトル見切れを修正。<br>・<ruby>将棋<rt>しょうぎ</rt></ruby>ゲームが新登場！<br>
         ・ライバル3人と<ruby>対局<rt>たいきょく</rt></ruby>、<ruby>詰<rt>つ</rt></ruby>め<ruby>将棋<rt>しょうぎ</rt></ruby>、<ruby>駒<rt>こま</rt></ruby>とルールの<ruby>図鑑<rt>ずかん</rt></ruby><br>
         ・<ruby>棋譜<rt>きふ</rt></ruby>の<ruby>読<rt>よ</rt></ruby>み<ruby>上<rt>あ</rt></ruby>げと、<ruby>対局<rt>たいきょく</rt></ruby>の<ruby>振<rt>ふ</rt></ruby>り<ruby>返<rt>かえ</rt></ruby>りつき</div>
       </details>

@@ -76,7 +76,7 @@
   .cell.next{border-color:#ff6b35;color:#ff6b35;animation:pulse 1s ease-in-out infinite}
   @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,107,53,.55)}50%{box-shadow:0 0 0 9px rgba(255,107,53,0)}}
   .cell svg{width:72%;height:72%}
-  #token{position:absolute;transform:translate(-50%,-88%);z-index:5;pointer-events:none;
+  #token{position:absolute;transform:translate(-50%,-88%);z-index:20;pointer-events:none;
     transition:left .65s ease-in-out,top .65s ease-in-out;filter:drop-shadow(0 4px 3px rgba(0,0,0,.3))}
   #token-inner{animation:bob 1.4s ease-in-out infinite}
   #token.hopping #token-inner{animation:hop .65s ease-in-out}
@@ -176,6 +176,29 @@
     .memo{font-size:10.5px}
     #kp-display{min-height:38px;line-height:38px;font-size:28px}.kp{padding:5px 0;font-size:20px}
   }
+
+.stage-card .sc-sub{max-width:100%}
+.stage-card .sc-stars{position:static;display:block;text-align:right;margin-top:1px;font-size:14px;line-height:1}
+#question,.choice{word-break:keep-all}
+@media (max-height:720px){
+ .stage-card{min-height:0;padding:7px 11px 5px}.stage-card.wide{min-height:0}
+ #title-hero{width:58px}
+ .logo .l1{font-size:21px}.logo .l2{font-size:27px}
+ .memo{font-size:10px}
+}
+
+
+@media (max-height:720px){
+ .diff-row{margin:5px 0}.stage-grid{gap:7px}
+ .title-foot{padding-top:4px}
+}
+
+
+@media (max-height:720px){
+ #title-hero{width:50px}.logo .l1{font-size:19px}.logo .l2{font-size:25px}
+ .stage-card .sc-op{font-size:19px}
+}
+
 </style>
 </head>
 <body>
@@ -209,7 +232,7 @@
   </div>
   <div class="stage-grid" id="stage-grid"></div>
   <div class="title-foot">
-    <details class="ver" style="display:inline-block;text-align:center"><summary style="cursor:pointer;list-style:none;font-weight:900">β1.3 ▾</summary><div>β1.3（2026-12-29）バージョン表示を最小化。β1.2：1問1回答！まちがえたら1マスもどるよ。ヒントは回答前ボタン（コイン減）。</div></details>
+    <details class="ver" style="display:inline-block;text-align:center"><summary style="cursor:pointer;list-style:none;font-weight:900">β1.4 ▾</summary><div>β1.4（2026-12-29）星と説明文の重なり・タイトル見切れを修正。<br>β1.4（2026-12-29）バージョン表示を最小化。β1.2：1問1回答！まちがえたら1マスもどるよ。ヒントは回答前ボタン（コイン減）。</div></details>
     <div class="memo">けいさんで すすんで、おしろを めざそう！</div>
   </div>
 </div>

@@ -315,6 +315,15 @@
     #banner .btext{animation-duration:.4s}
     .cell.king-check .koma,.badge.chk{animation:none}
   }
+
+@media (max-height:720px){
+ #titleScreen{gap:9px;padding-top:2dvh;overflow-y:auto}
+ .title-board{padding:14px 18px 12px}
+ h1.game-title{font-size:30px}.subtitle{margin-top:5px;font-size:13px}
+ .title-desc{margin-top:7px;font-size:13px;line-height:1.55}
+ .title-btns{gap:8px}
+}
+
 </style>
 </head>
 <body>
@@ -336,7 +345,7 @@
       <button class="btn primary" id="toSetupBtn">対局をはじめる</button>
       <button class="btn" id="titleRulesBtn">あそびかた</button>
     </div>
-    <details class="ver-note" style="display:inline-block;text-align:center"><summary style="cursor:pointer;list-style:none;font-weight:900">β1.4 ▾</summary><div>β1.4（2026-12-29）バージョン表示を最小化。<br>β1.3 ― イメージ画像の盤に：3人戦は自陣9×4＋中央正三角形81マス、4人戦は十字盤（中央9×9＋自陣9×5）。人数を選ぶと盤のイメージ画像が出ます</div></details>
+    <details class="ver-note" style="display:inline-block;text-align:center"><summary style="cursor:pointer;list-style:none;font-weight:900">β1.5 ▾</summary><div>β1.5（2026-12-29）タイトル見切れを修正。<br>β1.5（2026-12-29）バージョン表示を最小化。<br>β1.3 ― イメージ画像の盤に：3人戦は自陣9×4＋中央正三角形81マス、4人戦は十字盤（中央9×9＋自陣9×5）。人数を選ぶと盤のイメージ画像が出ます</div></details>
   </section>
 
   <!-- ===== 設定 ===== -->
@@ -536,7 +545,7 @@
 <script>
 "use strict";
 /* ============================================================
-   つのれ！ドキドキ将棋 β1.4
+   つのれ！ドキドキ将棋 β1.5
    麻雀式（局・親・持ち点・王手宣言・ツモ/ロン）3〜4人将棋
    ============================================================ */
 const N = 19;                 // 4人戦盤 19x19（十字型の有効マスのみ）
