@@ -113,6 +113,18 @@ h2.unit-title{font-size:24px;font-weight:900;margin:2px 0 10px;line-height:1.65;
 @media (max-height:820px){.lesson p{line-height:1.9}.lesson .fig svg{max-height:88px}}
 @media (max-height:620px){.lesson p{line-height:1.85;font-size:14px}.lesson .fig svg{max-height:58px}.example{line-height:1.7}.btn-row .big-btn{font-size:16px;padding:9px 4px}}
 @media (max-height:620px){.lesson p{font-size:13.5px;line-height:1.8}.lesson .fig svg{max-height:42px}.fig{font-size:15px}.example{font-size:13.5px}.topbar{padding:2px 10px 0}.iconbtn{height:36px;min-height:36px}}
+
+/* fig-large: 図解を大きく＋タップ拡大 */
+.fig{cursor:zoom-in;position:relative}
+.fig svg{max-height:min(300px,36dvh)!important;width:auto!important;max-width:96%!important}
+.lesson .fig svg{max-height:min(118px,15dvh)!important}
+@media (max-height:820px){.fig svg{max-height:190px!important}.lesson .fig svg{max-height:92px!important}}
+@media (max-height:620px){.fig svg{max-height:118px!important}.lesson .fig svg{max-height:56px!important}}
+#fig-zoom{position:fixed;inset:0;background:rgba(20,24,32,.92);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;box-sizing:border-box}
+#fig-zoom .fz-box{background:#fff;border-radius:18px;padding:18px;width:100%;max-width:560px;max-height:82dvh;overflow:auto;text-align:center;box-sizing:border-box}
+#fig-zoom svg{width:100%!important;height:auto!important;max-height:68dvh!important}
+#fig-zoom .fz-close{margin-top:14px;font-size:19px;font-weight:900;padding:12px 34px;border-radius:999px;border:0;background:#ff8a00;color:#fff}
+#fig-zoom .fz-hint{color:#fff;font-weight:800;margin-top:10px;font-size:15px}
 </style></head>
 <body><div id="app">
 <div class="topbar">
@@ -185,12 +197,12 @@ function showTitle(){
  main.innerHTML='<div class="logo"><div class="l1">'+R("わけよう！")+'</div><div class="l2">'+R("[分数|ぶんすう]・[小数|しょうすう]")+'</div></div>'
   +'<p class="sub">'+R("[分数|ぶんすう]と[小数|しょうすう]を マスターしよう！")+'</p>'
   +'<div class="unit-grid">'+cards+'</div>'
-  +'<div class="ver-wrap"><button id="ver-btn">β1.2 ▾</button><div id="ver-note" class="hidden">'+R("β1.2：4[単元|たんげん]（[分数|ぶんすう]の[意味|いみ]／大きさ[比|くら]べ／たし[算|ざん]・ひき[算|ざん]／[小数|しょうすう]）。[単元|たんげん][説明|せつめい]→[練習|れんしゅう]5[問|もん]、[全問正解|ぜんもんせいかい]で[単元|たんげん]マスター。")+'</div></div>';
+  +'<div class="ver-wrap"><button id="ver-btn">β1.3 ▾</button><div id="ver-note" class="hidden">'+R("β1.3：4[単元|たんげん]（[分数|ぶんすう]の[意味|いみ]／大きさ[比|くら]べ／たし[算|ざん]・ひき[算|ざん]／[小数|しょうすう]）。[単元|たんげん][説明|せつめい]→[練習|れんしゅう]5[問|もん]、[全問正解|ぜんもんせいかい]で[単元|たんげん]マスター。")+'</div></div>';
  main.scrollTop=0;
  main.querySelectorAll(".unit-card").forEach(c=>c.addEventListener("click",()=>{SE.tap();showLesson(+c.dataset.unit);}));
  document.getElementById("ver-btn").addEventListener("click",e=>{
   const n=document.getElementById("ver-note");const open=n.classList.toggle("hidden")===false;
-  e.currentTarget.textContent=open?"β1.2 ▴":"β1.2 ▾";SE.tap();});
+  e.currentTarget.textContent=open?"β1.3 ▴":"β1.3 ▾";SE.tap();});
 }
 function showLesson(i){
  curUnit=i;const u=UNITS[i];
@@ -397,4 +409,17 @@ const UNITS=[
 ];
 
 applyBgm();showTitle();
-</script></body></html>
+</script>
+<script>
+document.addEventListener('click',function(e){
+ var fig=e.target.closest&&e.target.closest('.fig');
+ if(!fig||document.getElementById('fig-zoom'))return;
+ var svg=fig.querySelector('svg'); if(!svg)return;
+ var ov=document.createElement('div');ov.id='fig-zoom';
+ ov.innerHTML='<div class="fz-box"></div><button class="fz-close" type="button">とじる</button><div class="fz-hint">タップで とじるよ</div>';
+ ov.querySelector('.fz-box').appendChild(svg.cloneNode(true));
+ ov.addEventListener('click',function(){ov.remove();});
+ document.body.appendChild(ov);
+});
+</script>
+</body></html>
