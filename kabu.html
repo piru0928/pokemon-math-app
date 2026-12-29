@@ -134,7 +134,7 @@ input[type=range]{width:100%;accent-color:var(--purple);height:34px}
 
 <!-- タイトル -->
 <section id="screen-home" class="screen active">
-  <div class="beta-row"><button class="beta-btn" onclick="toggleBeta()">β2.0 ▾</button></div>
+  <div class="beta-row"><button class="beta-btn" onclick="toggleBeta()">β2.1 ▾</button></div>
   <div class="beta-note" id="beta-note"></div>
   <div class="logo-card">
     <canvas id="logo-chart" width="700" height="128"></canvas>
@@ -457,7 +457,7 @@ const RUBY={
 'どちらも小さい':'どちらもちいさい','増える力だけが大きい':'ふえるちからだけがおおきい','利益とは':'りえきとは','売ったお金から費用を引いて残った分':'うったおかねからひようをひいてのこったぶん',
 '売ったお金の全部':'うったおかねのぜんぶ','株価そのもの':'かぶかそのもの','未来の予測で大事なのは':'みらいのよそくでだいじなのは',
 '一つの点ではなく幅で考えること':'ひとつのてんではなくはばでかんがえること','当たる予想を一つ選ぶこと':'あたるよそうをひとつえらぶこと',
-'会社名だけで決めること':'かいしゃめいできめること','モンテカルロで見るのは':'もんてかるろでみるのは','1000通り試した結果の集まり':'1000とおりためしたけっかのあつまり',
+'会社名だけで決めること':'かいしゃめいだけできめること','モンテカルロで見るのは':'もんてかるろでみるのは','1000通り試した結果の集まり':'1000とおりためしたけっかのあつまり',
 '真ん中の結果だけ':'まんなかのけっかだけ','当たる未来':'あたるみらい','正解':'せいかい','もう一歩':'もういっぽ',
 '株は会社の一部':'かぶはかいしゃのいちぶ','買いたい人が多いと値段は上がりやすい':'かいたいひとがおおいとねだんはあがりやすい',
 '右は新しい日、上は高い値段':'みぎはあたらしいひ、うえはたかいねだん','分けて入れるのが分散':'わけていれるのがぶんさん',
@@ -477,7 +477,7 @@ const RUBY={
 '卵':'たまご','籠':'かご','言葉':'ことば','道具':'どうぐ','魔法':'まほう','端':'はし','集まり':'あつまり','場面':'ばめん','予想':'よそう','予測':'よそく',
 '投資':'とうし','判断':'はんだん','保証':'ほしょう','将来':'しょうらい','架空':'かくう','実際':'じっさい','株価':'かぶか','価格':'かかく','値動き':'ねうごき','値段':'ねだん',
 '仮想資金':'かそうしきん','資産':'しさん','評価':'ひょうか','開始':'かいし','保存':'ほぞん','提案':'ていあん','自動':'じどう','合計':'ごうけい',
-'学ぶ':'まなぶ','学べる':'まなべる','覚える':'おぼえる','考える':'かんがえる','選ぶ':'えらぶ','決める':'きめる','分ける':'わける','比べる':'くらべる','試す':'ためす','見る':'みる','戻る':'もどる','進む':'すすむ','答える':'こたえる',
+'学ぶ':'まなぶ','学べる':'まなべる','覚える':'おぼえる','考える':'かんがえる','選ぶ':'えらぶ','決める':'きめる','分ける':'わける','比べる':'くらべる','試す':'ためす','試せる':'ためせる','見る':'みる','戻る':'もどる','進む':'すすむ','答える':'こたえる',
 '正解':'せいかい','問題':'もんだい','単元':'たんげん','制覇':'せいは','星':'ほし','全部':'ぜんぶ','一つ':'ひとつ','二つ':'ふたつ','三つ':'みっつ','何社':'なんしゃ','何回':'なんかい',
 '万円':'まんえん','円':'えん','月':'つき','日':'ひ','年':'ねん','回':'かい','個':'こ','点':'てん','型':'がた','中心':'ちゅうしん','全体':'ぜんたい','一部':'いちぶ','両方':'りょうほう',
 '右':'みぎ','左':'ひだり','上':'うえ','下':'した','前':'まえ','次':'つぎ','山':'やま','谷':'たに','波':'なみ','線':'せん','帯':'おび',
@@ -493,12 +493,42 @@ const RUBY={
 };
 const RUBY_KEYS=Object.keys(RUBY).sort((a,b)=>b.length-a.length);
 function esc(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+/* ルビは漢字の部分だけに付け、送り仮名・ひらがな・カタカナには付けない。
+   辞書の語句を漢字／かなの区切りに分け、読みをかな部分で照合して
+   漢字部分の読みだけを割り当てる（例: 分けて入れる → 分(わ)けて入(い)れる）。 */
+const RUBY_HTML={
+ '三菱UFJ':'<ruby>三菱<rt>みつびし</rt></ruby>UFJ',
+ '食べ物の会社':'<ruby>食<rt>た</rt></ruby>べ<ruby>物<rt>もの</rt></ruby>の<ruby>会社<rt>かいしゃ</rt></ruby>',
+ '車の会社と食べ物の会社':'<ruby>車<rt>くるま</rt></ruby>の<ruby>会社<rt>かいしゃ</rt></ruby>と<ruby>食<rt>た</rt></ruby>べ<ruby>物<rt>もの</rt></ruby>の<ruby>会社<rt>かいしゃ</rt></ruby>'
+};
+function isKanjiChar(c){const n=c.codePointAt(0);return (n>=0x4e00&&n<=0x9fff)||c==='々'}
+function kanaNorm(s){return [...s].map(c=>{const n=c.codePointAt(0);return (n>=0x30a1&&n<=0x30f6)?String.fromCodePoint(n-0x60):c}).join('')}
+function rubyWord(key,reading){
+  if(RUBY_HTML[key])return RUBY_HTML[key];
+  const segs=[];
+  for(const c of key){const t=isKanjiChar(c)?'K':'N';
+    if(segs.length&&segs[segs.length-1][0]===t)segs[segs.length-1][1]+=c;else segs.push([t,c]);}
+  if(!segs.some(([t])=>t==='K'))return esc(key);
+  function rec(i,pos){
+    if(i===segs.length)return pos===reading.length?'':null;
+    const [t,seg]=segs[i];
+    if(t==='N'){const ns=kanaNorm(seg);
+      if(reading.startsWith(ns,pos)){const r=rec(i+1,pos+ns.length);if(r!==null)return esc(seg)+r;}
+      return null;}
+    for(let end=pos+1;end<=reading.length;end++){
+      const r=rec(i+1,end);
+      if(r!==null)return '<ruby>'+esc(seg)+'<rt>'+esc(reading.slice(pos,end))+'</rt></ruby>'+r;}
+    return null;
+  }
+  const out=rec(0,0);
+  return out===null?esc(key):out;
+}
 function rubyize(text){
   const src=String(text??'');let out='',i=0;
   while(i<src.length){
     let found='';
     for(const k of RUBY_KEYS){if(src.startsWith(k,i)){found=k;break}}
-    if(found){out+='<ruby>'+esc(found)+'<rt>'+esc(RUBY[found])+'</rt></ruby>';i+=found.length}
+    if(found){out+=rubyWord(found,RUBY[found]);i+=found.length}
     else{out+=esc(src[i]);i++}
   }
   return out;
@@ -506,7 +536,7 @@ function rubyize(text){
 function setRuby(id,text){const el=document.getElementById(id);if(el)el.innerHTML=rubyize(text)}
 document.querySelectorAll('[data-ruby]').forEach(el=>{el.innerHTML=rubyize(el.dataset.ruby)});
 setRuby('logo-tag','会社を選んで、配分を決めて、未来を1000通り試そう！');
-setRuby('beta-note','β2.0：株価シミュレーターゲームを移植し、学べるモードを追加しました。価格・値動き・予測はすべてゲーム用の架空の計算です。');
+setRuby('beta-note','β2.1：ルビを漢字の部分だけに付け、送り仮名やひらがなには付けないよう直しました。価格・値動き・予測はすべてゲーム用の架空の計算です。');
 
 /* ===== データ（実在の会社名・コード／価格と値動きは架空パラメーター） =====
    drift=1年の平均的な増え方(架空), vol=波の大きさ(架空), price=架空コイン */
