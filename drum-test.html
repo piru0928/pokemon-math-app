@@ -11,44 +11,50 @@
   body {
     font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", sans-serif;
     margin: 0; overflow: hidden; color: #333;
-    background: linear-gradient(180deg, #2b1055 0%, #7597de 55%, #ffd9a0 100%);
+    background: linear-gradient(180deg,#7ed6ff 0%,#b8ecff 45%,#e8fbff 100%);
     user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
     touch-action: none; overscroll-behavior: none;
   }
-  .screen { position: fixed; inset: 0; height: 100svh; display: none; flex-direction: column; align-items: center; padding: calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 12px); }
+  body::before { content:""; position:fixed; inset:0; pointer-events:none; opacity:.85;
+    background:
+      radial-gradient(90px 26px at 12% 12%, #fff 98%, transparent),
+      radial-gradient(120px 30px at 88% 20%, #fff 98%, transparent),
+      radial-gradient(80px 22px at 78% 68%, #fff 98%, transparent),
+      radial-gradient(100px 26px at 8% 82%, #fff 98%, transparent); }
+  .screen { z-index:1; position: fixed; inset: 0; height: 100svh; display: none; flex-direction: column; align-items: center; padding: calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 12px); }
   .screen.on { display: flex; }
   .topbar { width: 100%; max-width: 560px; display: flex; align-items: center; gap: 10px; }
-  .backbtn { font: inherit; font-weight: bold; color: #5b3a00; background: #fff; border: 3px solid #ffb74d; border-radius: 999px; padding: 7px 16px; font-size: 15px; cursor: pointer; }
+  .backbtn { font: inherit; font-weight: 800; color: #8a5a00; background: #fff; border: 3px solid #ffd23f; border-radius: 999px; padding: 7px 16px; font-size: 16px; cursor: pointer; box-shadow: 0 2px 0 #e8b800; }
   .backbtn:active { transform: scale(.94); }
   h1.logo {
-    margin: 4svh 0 0; font-size: clamp(38px, 11.5vw, 72px); white-space: nowrap; line-height: 1.15; text-align: center; color: #fff;
-    text-shadow: 0 3px 0 #ff8f00, 0 6px 0 #e65100, 0 10px 22px rgba(0,0,0,.35);
+    margin: 4svh 0 0; font-size: clamp(34px, 10vw, 64px); white-space: nowrap; line-height: 1.15; text-align: center; color: #fff;
+    color:#ff6b35; text-shadow: 3px 3px 0 #fff,-2px -2px 0 #fff,2px -2px 0 #fff,-2px 2px 0 #fff,0 6px 0 rgba(0,0,0,.08); font-weight:900;
     letter-spacing: .02em;
   }
-  .logo .sub { display: block; font-size: clamp(15px, 4.4vw, 22px); color: #fffde7; text-shadow: 0 2px 6px rgba(0,0,0,.45); margin-top: 8px; }
+  .logo .sub { display: block; font-size: clamp(15px, 4.4vw, 22px); color: #1565c0; text-shadow: 2px 2px 0 #fff,-1px -1px 0 #fff,1px -1px 0 #fff,-1px 1px 0 #fff; margin-top: 8px; }
   .bigbtn {
     font: inherit; font-weight: bold; border: 0; cursor: pointer; color: #fff;
     border-radius: 999px; padding: 18px 34px; font-size: clamp(22px, 6vw, 30px);
-    background: linear-gradient(180deg, #ffb74d, #f57c00); box-shadow: 0 6px 0 #bf360c, 0 12px 24px rgba(0,0,0,.3);
+    background: linear-gradient(180deg,#ffb74d,#ff6b35); border:3px solid #fff; box-shadow: 0 6px 0 #d84315, 0 12px 24px rgba(30,90,140,.25); text-shadow:2px 2px 0 rgba(0,0,0,.15);
   }
-  .bigbtn:active { transform: translateY(4px); box-shadow: 0 2px 0 #bf360c; }
+  .bigbtn:active { transform: translateY(4px); box-shadow: 0 2px 0 #d84315; }
   .subbtn {
     font: inherit; font-weight: bold; cursor: pointer; color: #4a2c00;
-    border: 3px solid #ffb74d; background: rgba(255,255,255,.94); border-radius: 999px;
+    border: 3px solid #bfe3ff; background: #fff; border-radius: 999px; box-shadow: 0 3px 0 #9fd0f5; color:#274b63;
     padding: 12px 24px; font-size: clamp(16px, 4.6vw, 20px);
   }
   .subbtn:active { transform: scale(.95); }
   .menu { margin-top: auto; margin-bottom: auto; display: flex; flex-direction: column; gap: 16px; align-items: center; }
-  .ver { font-size: 11px; color: rgba(255,255,255,.9); text-align: center; text-shadow: 0 1px 4px rgba(0,0,0,.5); line-height: 1.6; }
-  h2.ptitle { color: #fff; font-size: clamp(26px, 7vw, 36px); margin: 14px 0 6px; text-shadow: 0 3px 0 rgba(230,81,0,.8), 0 6px 14px rgba(0,0,0,.35); }
+  .ver { font-size: 12.5px; font-weight:800; color: #4a7a9e; text-align: center; line-height: 1.6; }
+  h2.ptitle { color: #1565c0; font-weight:900; font-size: clamp(26px, 7vw, 36px); margin: 10px 0 4px; text-shadow: 3px 3px 0 #fff,-2px -2px 0 #fff,2px -2px 0 #fff,-2px 2px 0 #fff,0 6px 0 rgba(0,0,0,.08); }
   .cards { width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 14px; margin-top: 14px; }
   .card {
     font: inherit; text-align: left; cursor: pointer; border: 0; border-radius: 22px; padding: 18px 20px;
-    background: rgba(255,255,255,.96); box-shadow: 0 6px 18px rgba(0,0,0,.25); display: flex; align-items: center; gap: 16px;
+    background: #fff; border:3px solid #ffe082; box-shadow: 0 5px 0 #f2c94c,0 8px 18px rgba(30,90,140,.15); display: flex; align-items: center; gap: 16px;
   }
   .card:active { transform: scale(.97); }
   .card .icon { font-size: 44px; }
-  .card .name { font-size: clamp(22px, 6vw, 28px); font-weight: bold; color: #e65100; }
+  .card .name { font-size: clamp(22px, 6vw, 28px); font-weight: 900; color: #1565c0; }
   .card .desc { font-size: 14px; color: #666; margin-top: 2px; }
   .card.soon { opacity: .55; }
   .diffbtn { justify-content: space-between; }
@@ -66,52 +72,53 @@
   /* ── プレイ画面 ── */
   #play { padding-left: 0; padding-right: 0; }
   #hud { width: 100%; max-width: min(94vw, 880px); padding: 0 14px; display: flex; align-items: center; gap: 10px; color: #fff; }
-  #score { font-size: 22px; font-weight: bold; text-shadow: 0 2px 6px rgba(0,0,0,.5); min-width: 96px; }
-  #gaugeWrap { flex: 1; height: 16px; background: rgba(0,0,0,.35); border-radius: 999px; overflow: hidden; border: 2px solid rgba(255,255,255,.7); }
+  #score { font-size: 22px; font-weight: 900; color:#1565c0; text-shadow:2px 2px 0 #fff; min-width: 96px; }
+  #gaugeWrap { flex: 1; height: 16px; background: rgba(255,255,255,.7); border-radius: 999px; overflow: hidden; border: 2px solid rgba(255,255,255,.7); }
   #gauge { height: 100%; width: 50%; background: linear-gradient(90deg, #ffd54f, #ff8f00); border-radius: 999px; transition: width .2s; }
-  #pauseBtn { font: inherit; font-weight: bold; border: 0; border-radius: 999px; background: rgba(255,255,255,.92); color: #5b3a00; padding: 7px 16px; font-size: 15px; cursor: pointer; }
+  #pauseBtn { font: inherit; font-weight: 800; border: 3px solid #ffd23f; border-radius: 999px; background: #fff; color: #8a5a00; box-shadow:0 2px 0 #e8b800; padding: 7px 16px; font-size: 15px; cursor: pointer; }
   #stage { position: relative; flex: 1; width: 100%; max-width: min(94vw, 880px); }
   #cv { position: absolute; inset: 0; width: 100%; height: 100%; }
   #judge {
     position: absolute; left: 0; right: 0; top: 16%; text-align: center; pointer-events: none;
     font-size: clamp(34px, 10vw, 52px); font-weight: bold; color: #fff;
-    text-shadow: 0 3px 0 rgba(230,81,0,.85), 0 6px 16px rgba(0,0,0,.4); opacity: 0;
+    text-shadow: 3px 3px 0 #fff,-2px -2px 0 #fff,2px -2px 0 #fff,-2px 2px 0 #fff; opacity: 0;
   }
   #combo {
     position: absolute; left: 0; right: 0; top: 30%; text-align: center; pointer-events: none;
-    font-size: clamp(20px, 6vw, 28px); font-weight: bold; color: #fffde7;
-    text-shadow: 0 2px 8px rgba(0,0,0,.55); opacity: 0;
+    font-size: clamp(20px, 6vw, 28px); font-weight: 900; color: #1565c0;
+    text-shadow: 2px 2px 0 #fff; opacity: 0;
   }
   #count {
     position: absolute; inset: 0; display: none; align-items: center; justify-content: center; pointer-events: none;
-    font-size: clamp(90px, 28vw, 150px); font-weight: bold; color: #fff;
-    text-shadow: 0 5px 0 #e65100, 0 12px 30px rgba(0,0,0,.45);
+    font-size: clamp(90px, 28vw, 150px); font-weight: 900; color: #ff6b35;
+    text-shadow: 4px 4px 0 #fff,-3px -3px 0 #fff,3px -3px 0 #fff,-3px 3px 0 #fff,0 10px 24px rgba(30,90,140,.35);
   }
   #pads { width: 100%; max-width: min(94vw, 880px); display: flex; gap: 8px; padding: 8px 10px 2px; }
   .lanePad {
     flex: 1; border: 0; border-radius: 20px; color: #fff; font: inherit; font-weight: bold; cursor: pointer;
-    height: clamp(76px, 14svh, 118px); font-size: clamp(11px, 3.3vw, 16px); padding: 4px 2px;
+    height: clamp(76px, 14svh, 118px); font-size: clamp(10px, 3vw, 16px); white-space: nowrap; padding: 4px 2px;
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-    box-shadow: 0 6px 0 rgba(0,0,0,.28); touch-action: none;
+    box-shadow: 0 5px 0 rgba(0,0,0,.2); border:3px solid rgba(255,255,255,.85); touch-action: none; text-shadow:1px 1px 0 rgba(0,0,0,.2);
   }
   .lanePad .emo { font-size: clamp(22px, 7vw, 34px); line-height: 1; }
   .lanePad .key { font-size: 11px; opacity: .85; font-weight: normal; }
-  #songCards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  #songCards .card { flex-direction: column; text-align: center; gap: 4px; padding: 14px 8px; }
-  #songCards .card .icon { font-size: 38px; }
-  #songCards .card .name { font-size: clamp(16px, 4.9vw, 22px); white-space: nowrap; }
+  #songCards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  #songCards .card { flex-direction: column; text-align: center; gap: 2px; padding: 10px 6px; }
+  #songCards .card .icon { font-size: 30px; line-height:1.1; }
+  #songCards .card .name { font-size: clamp(15px, 4.6vw, 21px); white-space: nowrap; }
+  #songCards .card .desc { font-size: 11.5px; white-space: nowrap; }
   .lanePad.hit { transform: translateY(4px) scale(.96); filter: brightness(1.55); }
   /* ── 結果 ── */
   #resultStars { font-size: clamp(56px, 17vw, 88px); letter-spacing: 6px; margin-top: 2svh; }
-  #resultMsg { color: #fff; font-size: clamp(26px, 7.5vw, 38px); font-weight: bold; text-shadow: 0 3px 0 rgba(230,81,0,.8), 0 6px 14px rgba(0,0,0,.35); text-align: center; }
-  .resultBox { background: rgba(255,255,255,.96); border-radius: 24px; padding: 18px 26px; margin-top: 18px; width: 100%; max-width: 440px; box-shadow: 0 8px 22px rgba(0,0,0,.25); }
+  #resultMsg { color: #1565c0; font-size: clamp(26px, 7.5vw, 38px); font-weight: bold; text-shadow: 3px 3px 0 #fff,-2px -2px 0 #fff,2px -2px 0 #fff,-2px 2px 0 #fff; text-align: center; }
+  .resultBox { background: #fff; border:4px solid #ffe082; border-radius: 24px; padding: 18px 26px; margin-top: 18px; width: 100%; max-width: 440px; box-shadow: 0 8px 22px rgba(0,0,0,.25); }
   .resultBox .row { display: flex; justify-content: space-between; font-size: 19px; padding: 5px 0; }
   .resultBox .row b { color: #e65100; }
   /* ── あそびかた / ポーズ ── */
   .overlay { position: fixed; inset: 0; height: 100svh; display: none; align-items: center; justify-content: center; background: rgba(20,10,40,.55); z-index: 20; padding: 18px; }
   .overlay.on { display: flex; }
-  .sheet { background: #fffdf5; border-radius: 26px; padding: 24px 22px; max-width: 460px; width: 100%; text-align: center; box-shadow: 0 14px 40px rgba(0,0,0,.4); }
-  .sheet h3 { margin: 0 0 12px; font-size: 26px; color: #e65100; }
+  .sheet { background: #fff; border:4px solid #ffe082; border-radius: 26px; padding: 24px 22px; max-width: 460px; width: 100%; text-align: center; box-shadow: 0 14px 40px rgba(0,0,0,.4); }
+  .sheet h3 { margin: 0 0 12px; font-size: 26px; color: #1565c0; font-weight:900; }
   .sheet p { font-size: 17px; line-height: 1.75; margin: 8px 0; text-align: left; }
   .sheet .rowbtns { display: flex; flex-direction: column; gap: 12px; margin-top: 18px; align-items: center; }
   /* ── おためし（接続テスト） ── */
@@ -134,8 +141,8 @@
   #modeBar { width: 100%; max-width: 520px; display: flex; gap: 10px; margin-top: 12px; }
   .modebtn { flex: 1; font: inherit; font-weight: bold; cursor: pointer; border-radius: 18px; padding: 12px 6px;
     font-size: clamp(15px, 4.4vw, 19px); border: 3px solid rgba(255,255,255,.85);
-    background: rgba(255,255,255,.35); color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.4); }
-  .modebtn.on { background: #fff; color: #e65100; text-shadow: none; border-color: #ffb74d; box-shadow: 0 5px 14px rgba(0,0,0,.25); }
+    background: #fff; color: #78909c; border-color:#cfd8dc; box-shadow: 0 3px 0 #b0bec5; }
+  .modebtn.on { background: #fff3e0; color: #e64a19; border-color: #ff6b35; box-shadow: 0 3px 0 #ff6b35; }
   .modebtn small { display: block; font-size: 12px; font-weight: normal; margin-top: 2px; }
   #micAdjustBtn { margin-top: 10px; display: none; }
   .meterFloor { position:absolute; top:0; bottom:0; width:3px; background:#1e88e5; }
@@ -172,13 +179,13 @@
 
 <!-- タイトル -->
 <section class="screen on" id="title">
-  <h1 class="logo">🥁 たたけ！ドラム<span class="sub">うえから ながれてくる ノーツを<br>ラインで たたこう！</span></h1>
+  <h1 class="logo">🥁 たたけ！<span style="color:#1565c0">ドラム</span><span class="sub">うえから ながれてくる ノーツを<br>ラインで たたこう！</span></h1>
   <div class="menu">
     <button class="bigbtn" id="toSongs">▶ あそぶ</button>
     <button class="subbtn" id="toHow">あそびかた</button>
     <button class="subbtn" id="toTest">おためし（<ruby>設定<rt>せってい</rt></ruby>）</button>
   </div>
-  <div class="ver">β1.5 · 2026-12-26 更新<br>🎤 まわりの会話や映像の音を へらして<br>バスドラも 聞き分けやすく したよ</div>
+  <div class="ver">β1.6 · 2026-12-29 更新<br>🎸 アイラブ言う・涙がこぼれそう・<br>エンジェルベイビーを追加！<br>ボタンも他のゲームと同じデザインにしたよ</div>
 </section>
 
 <!-- 選曲 -->
@@ -267,7 +274,7 @@
       <div id="video"><div id="player"></div></div>
       <div id="ytState">どうがを <ruby>再生<rt>さいせい</rt></ruby>しながら パッドを たたいてみてね</div>
     </div>
-    <div class="ver" style="color:#999;text-shadow:none;margin-top:10px">β1.5 · おためしモード</div>
+    <div class="ver" style="color:#999;text-shadow:none;margin-top:10px">β1.6 · おためしモード</div>
   </div>
 </section>
 
@@ -437,11 +444,60 @@ const SONGS = [
     ],
     chart: drumChart({ rideEvery: 2, fillEvery: 4 }),
   },
+  {
+    id: "ailove", title: "アイラブ言う", icon: "🎸", desc: "忘れらんねぇよ・サビ中心",
+    bpm: { easy: 104, practice: 132, normal: 132, hard: 146 },
+    chords: ["F","C","Dm","Bb","F","C","Bb","C","F","C","Dm","Bb","Gm","Bb","C","F"],
+    melody: [
+      [[65,1],[69,1],[72,1],[69,1]], [[67,1],[64,1],[65,2]],
+      [[65,1],[69,1],[74,1],[72,1]], [[70,1],[69,1],[67,2]],
+      [[65,1],[69,1],[72,1],[69,1]], [[67,1],[64,1],[65,2]],
+      [[70,1],[72,1],[74,1],[72,1]], [[72,4]],
+      [[65,1],[69,1],[72,1],[74,1]], [[72,1],[69,1],[67,2]],
+      [[65,1],[69,1],[72,1],[69,1]], [[70,1],[69,1],[65,2]],
+      [[67,1],[70,1],[72,1],[70,1]], [[70,1],[69,1],[67,1],[65,1]],
+      [[64,1],[67,1],[72,2]], [[65,4]],
+    ],
+    chart: drumChart({ rideEvery: 4, fillEvery: 4 }),
+  },
+  {
+    id: "namida", title: "涙がこぼれそう", icon: "🌙", desc: "The Birthday・サビ中心",
+    bpm: { easy: 96, practice: 124, normal: 124, hard: 138 },
+    chords: ["E","G#m","C#m","A","E","G#m","C#m","B","E","C#m","G#m","B","E","G#m","C#m","E"],
+    melody: [
+      [[64,1],[68,1],[71,1],[68,1]], [[68,1],[66,1],[64,2]],
+      [[64,1],[68,1],[73,1],[71,1]], [[69,1],[68,1],[66,2]],
+      [[64,1],[68,1],[71,1],[68,1]], [[68,1],[66,1],[64,2]],
+      [[73,1],[71,1],[68,1],[66,1]], [[71,4]],
+      [[64,1],[68,1],[71,1],[73,1]], [[71,1],[68,1],[66,2]],
+      [[64,1],[68,1],[71,1],[68,1]], [[66,1],[68,1],[71,2]],
+      [[76,1],[73,1],[71,1],[68,1]], [[68,1],[66,1],[64,2]],
+      [[64,1],[66,1],[68,1],[71,1]], [[64,4]],
+    ],
+    chart: drumChart({ rideEvery: 2, fillEvery: 8 }),
+  },
+  {
+    id: "angel", title: "エンジェルベイビー", icon: "👼", desc: "銀杏BOYZ・サビ中心",
+    bpm: { easy: 112, practice: 152, normal: 152, hard: 168 },
+    chords: ["Ab","Eb","Fm","Db","Ab","Eb","Db","Eb","Ab","Eb","Fm","Db","Bbm","Db","Eb","Ab"],
+    melody: [
+      [[68,1],[72,1],[75,1],[72,1]], [[70,1],[67,1],[68,2]],
+      [[68,1],[72,1],[77,1],[75,1]], [[73,1],[72,1],[70,2]],
+      [[68,1],[72,1],[75,1],[72,1]], [[70,1],[67,1],[68,2]],
+      [[73,1],[75,1],[77,1],[75,1]], [[75,4]],
+      [[68,1],[72,1],[75,1],[77,1]], [[75,1],[72,1],[70,2]],
+      [[68,1],[72,1],[75,1],[72,1]], [[73,1],[72,1],[68,2]],
+      [[70,1],[73,1],[75,1],[73,1]], [[73,1],[72,1],[70,1],[68,1]],
+      [[67,1],[70,1],[75,2]], [[68,4]],
+    ],
+    chart: drumChart({ rideEvery: 8, fillEvery: 2 }),
+  },
 ];
+
 const LANES = ["hat", "snare", "tom", "ride", "kick"]; // ドラマニ標準の5レーン（左から）
 const DIFFS = [
-  { id: "easy",     name: "やさしい",   stars: "★☆☆☆", desc: "バスドラとスネアだけ・ゆっくり", lanes: LANES, fall: 2.6, perfect: .20, good: .36 },
-  { id: "practice", name: "れんしゅう", stars: "★★☆☆", desc: "8ビートの きほん（ふつうの速さ）", lanes: LANES, fall: 2.3, perfect: .16, good: .30 },
+  { id: "easy",     name: "やさしい",   stars: "★☆☆☆", desc: "バスドラとスネアだけ", lanes: LANES, fall: 2.6, perfect: .20, good: .36 },
+  { id: "practice", name: "れんしゅう", stars: "★★☆☆", desc: "8ビートの きほん", lanes: LANES, fall: 2.3, perfect: .16, good: .30 },
   { id: "normal",   name: "ふつう",     stars: "★★★☆", desc: "ハイハットも つかうよ",           lanes: LANES, fall: 2.0, perfect: .13, good: .26 },
   { id: "hard",     name: "むずかしい", stars: "★★★★", desc: "タムとライドも・はやい",           lanes: LANES, fall: 1.55, perfect: .10, good: .20 },
 ];
@@ -524,7 +580,7 @@ function playTone(midi, when, dur, vol, type = "triangle") {
   g.gain.linearRampToValueAtTime(0, when + dur);
   o.connect(g); g.connect(musicGain || master); o.start(when); o.stop(when + dur + .02);
 }
-const CHORD_TONES = { C: [48, 52, 55], F: [53, 57, 60], G: [55, 59, 62], Am: [57, 60, 64], Dm: [50, 53, 57] };
+const CHORD_TONES = { C:[48,52,55], F:[53,57,60], G:[55,59,62], Am:[57,60,64], Dm:[50,53,57], Bb:[46,50,53], Gm:[55,58,62], Eb:[51,55,58], Ab:[56,60,63], E:[52,56,59], B:[47,51,54], A:[57,61,64], D:[50,54,57], Em:[52,55,59], Bm:[59,62,66], "C#m":[49,52,56], "G#m":[56,59,63], "F#m":[54,57,61], Fm:[53,56,60], Db:[49,53,56], Bbm:[58,61,65] };
 
 /* ══════════ 画面遷移 ══════════ */
 function show(id) {
@@ -545,9 +601,6 @@ SONGS.forEach(song => {
   b.onclick = () => { curSong = song; $("diffTitle").textContent = song.title; show("diffs"); };
   $("songCards").append(b);
 });
-const soon = document.createElement("div"); soon.className = "card soon";
-soon.innerHTML = `<span class="icon">🎵</span><span><span class="name">つぎの きょく</span><div class="desc">じゅんびちゅう… おたのしみに！</div></span>`;
-$("songCards").append(soon);
 DIFFS.forEach(diff => {
   const b = document.createElement("button"); b.className = "card diffbtn";
   b.innerHTML = `<span><span class="name">${diff.name}</span><div class="desc">${diff.desc}</div></span><span class="stars">${diff.stars}</span>`;
@@ -673,9 +726,9 @@ function tapLane(part, power = .9) {
 }
 function judge(kind, part) {
   const j = $("judge");
-  if (kind === "perfect") { game.counts.perfect++; game.score += 300 + game.combo * 5; game.gauge = Math.min(100, game.gauge + 3); j.textContent = "⭐ ぴったり！"; j.style.color = "#ffe082"; }
-  else if (kind === "good") { game.counts.good++; game.score += 100; game.gauge = Math.min(100, game.gauge + 1.5); j.textContent = "👍 いいね！"; j.style.color = "#fff"; }
-  else { game.counts.miss++; game.gauge = Math.max(5, game.gauge - 4); j.textContent = "おしい…"; j.style.color = "#cfd8dc"; }
+  if (kind === "perfect") { game.counts.perfect++; game.score += 300 + game.combo * 5; game.gauge = Math.min(100, game.gauge + 3); j.textContent = "⭐ ぴったり！"; j.style.color = "#f57c00"; }
+  else if (kind === "good") { game.counts.good++; game.score += 100; game.gauge = Math.min(100, game.gauge + 1.5); j.textContent = "👍 いいね！"; j.style.color = "#1565c0"; }
+  else { game.counts.miss++; game.gauge = Math.max(5, game.gauge - 4); j.textContent = "おしい…"; j.style.color = "#78909c"; }
   if (kind === "miss") game.combo = 0;
   else {
     game.combo++; game.maxCombo = Math.max(game.maxCombo, game.combo);
