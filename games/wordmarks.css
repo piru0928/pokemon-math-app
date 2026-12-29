@@ -217,6 +217,7 @@ a.kotoba-wordmark{--rim:#d9b8ff;--ink:#5b2a86;--scene:linear-gradient(145deg,#f0
 a.keisan-wordmark{--rim:#b8f2c6;--ink:#14663a;--scene:linear-gradient(145deg,#e0ffe8,#a8ecb8 55%,#4fc96f)}
 a.tsume-wordmark{--rim:#e8d5a8;--ink:#6b4a12;--scene:linear-gradient(145deg,#fff2d9,#f0d49a 55%,#c99a4a)}
 a.piano-wordmark{--rim:#ffc7e3;--ink:#7c2450;--scene:linear-gradient(145deg,#ffe6f3,#ffb8d9 55%,#e56ba8)}
+a.drum-wordmark{--rim:#ffb59a;--ink:#8e2b12;--scene:linear-gradient(145deg,#ffe9d6,#ffb27a 55%,#f2603c)}
 /* 新規7カード: 既存カード（こっき34px/めぐれ30px）と同等のロゴサイズ。
    .menu-item span{font-size:14px} の影響を受けないようpxで明示する */
 a.menu-item.game-wordmark .hist-logo{font-size:34px}
