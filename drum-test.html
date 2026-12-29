@@ -185,7 +185,7 @@
     <button class="subbtn" id="toHow">あそびかた</button>
     <button class="subbtn" id="toTest">おためし（<ruby>設定<rt>せってい</rt></ruby>）</button>
   </div>
-  <div class="ver">β1.6 · 2026-12-29 更新<br>🎸 アイラブ言う・涙がこぼれそう・<br>エンジェルベイビーを追加！<br>ボタンも他のゲームと同じデザインにしたよ</div>
+  <div class="ver">β1.7 · 2026-12-29 更新<br>🎸 アイラブ言う・涙がこぼれそう・<br>エンジェルベイビーの伴奏を<br>原曲に近く作り直したよ！</div>
 </section>
 
 <!-- 選曲 -->
@@ -375,6 +375,34 @@ function drumChart(style = {}) {
     return n;
   };
 }
+
+/* ロック3曲用ドラム譜面: 駆動8ビート / シャッフル / オカズ多め */
+function rockChart(style) {
+  return (diff, bar, last) => {
+    if (diff === "easy") return last ? [[0,"kick"],[2,"snare"],[3,"kick"]] : [[0,"kick"],[2,"snare"]];
+    if (style === "shuffle") {
+      const hat = [0,.66,1,1.66,2,2.66,3,3.66].map(b=>[b,"hat"]);
+      if (diff === "practice") return [...hat,[0,"kick"],[1,"snare"],[2,"kick"],[3,"snare"]];
+      if (diff === "normal") return [...hat,[0,"kick"],[1,"snare"],[1.66,"kick"],[2,"kick"],[3,"snare"]];
+      return [...hat,[0,"kick"],[0,"ride"],[1,"snare"],[1.66,"kick"],[2,"kick"],[2.66,"tom"],[3,"snare"],[3.66,"tom"]];
+    }
+    const hat8 = [0,.5,1,1.5,2,2.5,3,3.5].map(b=>[b,"hat"]);
+    if (diff === "practice") return [...hat8,[0,"kick"],[1,"snare"],[2,"kick"],[3,"snare"]];
+    if (style === "drive") { // アイラブ言う: 4つ打ち気味の疾走8ビート
+      if (diff === "normal") return [...hat8,[0,"kick"],[1,"kick"],[1,"snare"],[2,"kick"],[3,"kick"],[3,"snare"]];
+      return [...hat8,[0,"kick"],[0,"ride"],[1,"kick"],[1,"snare"],[1.5,"kick"],[2,"kick"],[2,"ride"],[3,"kick"],[3,"snare"],[3.5,"tom"]];
+    }
+    // angel: オカズ（フィル）多め
+    if (diff === "normal") {
+      const n=[...hat8,[0,"kick"],[1,"snare"],[2,"kick"],[2.5,"kick"],[3,"snare"]];
+      if (bar%2===1) n.push([3.5,"tom"]);
+      return n;
+    }
+    const n=[...hat8,[0,"kick"],[0,"ride"],[1,"snare"],[1.5,"tom"],[2,"kick"],[2.5,"kick"],[3,"snare"],[3.5,"tom"]];
+    if (last) n.push([3,"tom"]);
+    return n;
+  };
+}
 const SONGS = [
   {
     id: "jingle", title: "ジングルベル", icon: "🎄", desc: "クリスマスの きょく",
@@ -446,51 +474,64 @@ const SONGS = [
   },
   {
     id: "ailove", title: "アイラブ言う", icon: "🎸", desc: "忘れらんねぇよ・サビ中心",
-    bpm: { easy: 104, practice: 132, normal: 132, hard: 146 },
-    chords: ["F","C","Dm","Bb","F","C","Bb","C","F","C","Dm","Bb","Gm","Bb","C","F"],
+    bpm: { easy: 144, practice: 185, normal: 185, hard: 196 },
+    rock: "drive",
+    prog: [["Bbm",2],["Cm",2],["Db",2],["Eb",2],
+           ["F",1],["C",1],["Dm",1],["A",1],["Bb",1],["Am",1],["Gm",1],["C",1],
+           ["F",1],["C",1],["Dm",1],["A",1],["Bb",1],["Am",1],["Gm",1],["C",1],
+           ["Dm",2],["G",2],["Bb",2],["C",2],["F",4],
+           ["F",1],["C",1],["Dm",1],["A",1],["Bb",1],["Am",1],["Gm",1],["C",1],
+           ["Dm",2],["G",2],["Bb",2],["C",2],["F",4]],
     melody: [
-      [[65,1],[69,1],[72,1],[69,1]], [[67,1],[64,1],[65,2]],
-      [[65,1],[69,1],[74,1],[72,1]], [[70,1],[69,1],[67,2]],
-      [[65,1],[69,1],[72,1],[69,1]], [[67,1],[64,1],[65,2]],
-      [[70,1],[72,1],[74,1],[72,1]], [[72,4]],
-      [[65,1],[69,1],[72,1],[74,1]], [[72,1],[69,1],[67,2]],
-      [[65,1],[69,1],[72,1],[69,1]], [[70,1],[69,1],[65,2]],
-      [[67,1],[70,1],[72,1],[70,1]], [[70,1],[69,1],[67,1],[65,1]],
-      [[64,1],[67,1],[72,2]], [[65,4]],
+      [[0,4]], [[0,4]],
+      [[69,.5],[67,.5],[65,1],[69,.5],[70,.5],[69,1]], [[69,.5],[70,.5],[72,1.5],[69,.5],[67,1]],
+      [[69,.5],[67,.5],[65,1],[69,.5],[70,.5],[69,1]], [[69,.5],[70,.5],[72,1.5],[69,.5],[67,1]],
+      [[69,1],[67,1],[69,1],[72,1]], [[70,1],[69,1],[65,2]],
+      [[69,.5],[67,.5],[65,1],[69,.5],[70,.5],[69,1]], [[69,.5],[70,.5],[72,1.5],[69,.5],[67,1]],
+      [[69,1],[67,1],[69,1],[72,1]], [[70,1],[69,1],[65,2]],
+      [[69,.5],[67,.5],[65,2],[0,1]], [[65,4]],
     ],
-    chart: drumChart({ rideEvery: 4, fillEvery: 4 }),
+    chart: rockChart("drive"),
   },
   {
-    id: "namida", title: "涙がこぼれそう", icon: "🌙", desc: "The Birthday・サビ中心",
-    bpm: { easy: 96, practice: 124, normal: 124, hard: 138 },
-    chords: ["E","G#m","C#m","A","E","G#m","C#m","B","E","C#m","G#m","B","E","G#m","C#m","E"],
+    id: "namida", title: "涙がこぼれそう", icon: "🌙", desc: "The Birthday・イントロ〜サビ",
+    bpm: { easy: 118, practice: 154, normal: 154, hard: 164 },
+    rock: "shuffle",
+    prog: [["E",2],["G#",1],["C#m",1],["E",2],["G#",1],["C#m",1],
+           ["E",2],["G#",1],["C#m",1],["E",2],["G#",1],["C#m",1],
+           ["E",2],["G#",1],["C#m",1],["E",2],["G#",1],["C#m",1],
+           ["E",2],["C#m",1],["G#",1],["B",4],
+           ["E",2],["G#",1],["C#m",1],["E",2],["G#",1],["C#m",1],
+           ["E",2],["G#",1],["C#m",1],["E",4]],
     melody: [
-      [[64,1],[68,1],[71,1],[68,1]], [[68,1],[66,1],[64,2]],
-      [[64,1],[68,1],[73,1],[71,1]], [[69,1],[68,1],[66,2]],
-      [[64,1],[68,1],[71,1],[68,1]], [[68,1],[66,1],[64,2]],
-      [[73,1],[71,1],[68,1],[66,1]], [[71,4]],
-      [[64,1],[68,1],[71,1],[73,1]], [[71,1],[68,1],[66,2]],
-      [[64,1],[68,1],[71,1],[68,1]], [[66,1],[68,1],[71,2]],
-      [[76,1],[73,1],[71,1],[68,1]], [[68,1],[66,1],[64,2]],
-      [[64,1],[66,1],[68,1],[71,1]], [[64,4]],
+      [[64,.66],[68,.66],[71,.68],[76,1],[71,1]], [[73,.66],[71,.66],[68,.68],[64,2]],
+      [[64,.66],[68,.66],[71,.68],[76,1],[71,1]], [[73,.66],[71,.66],[68,.68],[66,2]],
+      [[68,1],[71,1],[73,1],[71,1]], [[68,1],[66,1],[64,2]],
+      [[68,1],[71,1],[73,1],[76,1]], [[73,2],[71,2]],
+      [[68,1],[71,1],[73,1],[71,1]], [[68,1],[66,1],[64,2]],
+      [[64,.66],[68,.66],[71,.68],[76,1],[71,1]], [[64,4]],
     ],
-    chart: drumChart({ rideEvery: 2, fillEvery: 8 }),
+    chart: rockChart("shuffle"),
   },
   {
     id: "angel", title: "エンジェルベイビー", icon: "👼", desc: "銀杏BOYZ・サビ中心",
-    bpm: { easy: 112, practice: 152, normal: 152, hard: 168 },
-    chords: ["Ab","Eb","Fm","Db","Ab","Eb","Db","Eb","Ab","Eb","Fm","Db","Bbm","Db","Eb","Ab"],
+    bpm: { easy: 124, practice: 160, normal: 160, hard: 172 },
+    rock: "angel",
+    prog: [["Ab",1],["Eb",1],["Fm",1],["C",1],["Db",1],["Eb",1],["Ab",2],
+           ["Ab",1],["Eb",1],["Fm",1],["Cm",1],["Db",1],["Eb",1],["Ab",1],["Eb",1],
+           ["Ab",1],["Eb",1],["Fm",1],["Cm",1],["Db",1],["Eb",1],["Ab",2],
+           ["Fm",2],["Cm",2],["Db",2],["Ab",2],
+           ["Ab",1],["Eb",1],["Fm",1],["Cm",1],["Db",1],["Eb",1],["Ab",2],
+           ["Db",2],["Eb",2],["Ab",4]],
     melody: [
-      [[68,1],[72,1],[75,1],[72,1]], [[70,1],[67,1],[68,2]],
-      [[68,1],[72,1],[77,1],[75,1]], [[73,1],[72,1],[70,2]],
-      [[68,1],[72,1],[75,1],[72,1]], [[70,1],[67,1],[68,2]],
-      [[73,1],[75,1],[77,1],[75,1]], [[75,4]],
-      [[68,1],[72,1],[75,1],[77,1]], [[75,1],[72,1],[70,2]],
-      [[68,1],[72,1],[75,1],[72,1]], [[73,1],[72,1],[68,2]],
-      [[70,1],[73,1],[75,1],[73,1]], [[73,1],[72,1],[70,1],[68,1]],
-      [[67,1],[70,1],[75,2]], [[68,4]],
+      [[0,4]], [[0,4]],
+      [[75,.5],[75,.5],[73,.5],[72,.5],[70,1],[68,1]], [[70,1],[72,1],[75,2]],
+      [[75,.5],[75,.5],[73,.5],[72,.5],[70,1],[68,1]], [[72,1],[70,1],[68,2]],
+      [[68,1],[70,1],[72,1],[73,1]], [[75,2],[73,2]],
+      [[75,.5],[75,.5],[73,.5],[72,.5],[70,1],[68,1]], [[70,1],[72,1],[75,2]],
+      [[73,1],[72,1],[70,1],[68,1]], [[68,4]],
     ],
-    chart: drumChart({ rideEvery: 8, fillEvery: 2 }),
+    chart: rockChart("angel"),
   },
 ];
 
@@ -580,7 +621,7 @@ function playTone(midi, when, dur, vol, type = "triangle") {
   g.gain.linearRampToValueAtTime(0, when + dur);
   o.connect(g); g.connect(musicGain || master); o.start(when); o.stop(when + dur + .02);
 }
-const CHORD_TONES = { C:[48,52,55], F:[53,57,60], G:[55,59,62], Am:[57,60,64], Dm:[50,53,57], Bb:[46,50,53], Gm:[55,58,62], Eb:[51,55,58], Ab:[56,60,63], E:[52,56,59], B:[47,51,54], A:[57,61,64], D:[50,54,57], Em:[52,55,59], Bm:[59,62,66], "C#m":[49,52,56], "G#m":[56,59,63], "F#m":[54,57,61], Fm:[53,56,60], Db:[49,53,56], Bbm:[58,61,65] };
+const CHORD_TONES = { C:[48,52,55], F:[53,57,60], G:[55,59,62], Am:[57,60,64], Dm:[50,53,57], Bb:[46,50,53], Gm:[55,58,62], Eb:[51,55,58], Ab:[56,60,63], E:[52,56,59], B:[47,51,54], A:[57,61,64], D:[50,54,57], Em:[52,55,59], Bm:[59,62,66], "C#m":[49,52,56], "G#m":[56,59,63], "F#m":[54,57,61], Fm:[53,56,60], Db:[49,53,56], Bbm:[58,61,65], Bbm2:[46,49,53], Cm:[48,51,55], "G#":[56,60,63], A:[57,61,64], G:[55,59,62] };
 
 /* ══════════ 画面遷移 ══════════ */
 function show(id) {
@@ -626,7 +667,75 @@ function buildChart(song, diff) {
   });
   return notes.sort((a, b) => a.time - b.time);
 }
+
+/* ロック伴奏: 歪みギター（パワーコード刻み）＋ベース8分＋リードメロディ */
+let distCurve;
+function playGuitar(midis, when, dur, vol) {
+  if (!distCurve) { distCurve = new Float32Array(256);
+    for (let i=0;i<256;i++){ const x=i/128-1; distCurve[i]=Math.tanh(3.2*x); } }
+  const shaper = audio.createWaveShaper(); shaper.curve = distCurve;
+  const lp = audio.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=3400;
+  const g = audio.createGain();
+  g.gain.setValueAtTime(vol, when);
+  g.gain.exponentialRampToValueAtTime(.001, when+dur);
+  shaper.connect(lp); lp.connect(g); g.connect(musicGain || master);
+  midis.forEach(m=>{
+    const o=audio.createOscillator(); o.type="sawtooth";
+    o.frequency.value=440*Math.pow(2,(m-69)/12);
+    o.connect(shaper); o.start(when); o.stop(when+dur+.02);
+  });
+}
+function playBass(midi, when, dur, vol) {
+  const o=audio.createOscillator(), o2=audio.createOscillator(), g=audio.createGain(), lp=audio.createBiquadFilter();
+  o.type="triangle"; o2.type="sawtooth";
+  const f=440*Math.pow(2,(midi-69)/12); o.frequency.value=f; o2.frequency.value=f;
+  lp.type="lowpass"; lp.frequency.value=900;
+  g.gain.setValueAtTime(vol, when);
+  g.gain.exponentialRampToValueAtTime(.001, when+dur);
+  o.connect(lp); o2.connect(lp); lp.connect(g); g.connect(musicGain || master);
+  o.start(when); o.stop(when+dur+.02); o2.start(when); o2.stop(when+dur+.02);
+}
+function playLead(midi, when, dur, vol) {
+  const o=audio.createOscillator(), g=audio.createGain(), vib=audio.createOscillator(), vg=audio.createGain();
+  o.type="square"; o.frequency.value=440*Math.pow(2,(midi-69)/12);
+  vib.frequency.value=5.5; vg.gain.value=4; vib.connect(vg); vg.connect(o.frequency);
+  const lp=audio.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=2600;
+  g.gain.setValueAtTime(0,when);
+  g.gain.linearRampToValueAtTime(vol,when+.03);
+  g.gain.setValueAtTime(vol,when+Math.max(.03,dur-.05));
+  g.gain.linearRampToValueAtTime(0,when+dur);
+  o.connect(lp); lp.connect(g); g.connect(musicGain || master);
+  o.start(when); o.stop(when+dur+.02); vib.start(when); vib.stop(when+dur+.02);
+}
+function buildRockEvents(song, diff) {
+  const spb = 60 / song.bpm[diff.id], ev = [], swing = song.rock === "shuffle";
+  const at = beat => (swing && Math.abs(beat % 1 - .5) < .01 ? beat + .166 : beat) * spb;
+  // コード進行: ギター刻み＋ベース
+  let beat = 0;
+  song.prog.forEach(([name, beats]) => {
+    const tones = CHORD_TONES[name] || CHORD_TONES.C;
+    const root = tones[0] - 12, fifth = root + 7;
+    const steps = Math.round(beats * 2);
+    for (let i = 0; i < steps; i++) {
+      const b = beat + i * .5, accent = i % 2 === 0;
+      ev.push({ time: at(b), fn: t => playGuitar([root + 12, fifth + 12, root + 24], t, spb * .46, accent ? .16 : .11) });
+      const bassNote = [root, root, fifth, root, root, fifth, root + 12, fifth][i % 8];
+      ev.push({ time: at(b), fn: t => playBass(bassNote, t, spb * .48, .30) });
+    }
+    beat += beats;
+  });
+  // メロディ（リード）
+  song.melody.forEach((barNotes, bar) => {
+    let b = bar * 4;
+    barNotes.forEach(([midi, dur]) => {
+      if (midi > 0) ev.push({ time: at(b), fn: t => playLead(midi + 12, t, dur * spb * .96, .13) });
+      b += dur;
+    });
+  });
+  return ev.sort((a, b) => a.time - b.time);
+}
 function buildEvents(song, diff) {
+  if (song.rock) return buildRockEvents(song, diff);
   const spb = 60 / song.bpm[diff.id], ev = [];
   song.melody.forEach((barNotes, bar) => {
     let beat = 0;
