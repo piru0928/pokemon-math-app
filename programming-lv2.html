@@ -125,8 +125,8 @@ canvas.game-canvas{width:100%;height:100%;display:block;touch-action:none}
   <div id="progress-line"></div>
   <div class="unit-grid" id="unit-grid"></div>
   <div class="title-foot">
-    <button class="ver-btn" id="ver-btn">β1.0 ▾</button>
-    <div id="ver-note" class="hidden">β1.0：<ruby>最初<rt>さいしょ</rt></ruby>の バージョン（4<ruby>単元<rt>たんげん</rt></ruby>）</div>
+    <button class="ver-btn" id="ver-btn">β1.1 ▾</button>
+    <div id="ver-note" class="hidden">β1.1：<ruby>各単元<rt>かくたんげん</rt></ruby>に<ruby>目的<rt>もくてき</rt></ruby>を<ruby>明示<rt>めいじ</rt></ruby><br>β1.0：<ruby>最初<rt>さいしょ</rt></ruby>の バージョン（4<ruby>単元<rt>たんげん</rt></ruby>）</div>
   </div>
 </div>
 
@@ -245,7 +245,7 @@ function sliderRow(label,min,max,val,oninput){
 
 /* ---------- 1 game maker ---------- */
 function renderGame(){
-  $("mission").innerHTML="ルールブロックを ONにして ゲームを <ruby>作<rt>つく</rt></ruby>ろう。⭐を あつめて 30<ruby>点<rt>てん</rt></ruby>で クリア！";
+  $("mission").innerHTML="🎯 <ruby>目的<rt>もくてき</rt></ruby>：ルールを <ruby>決<rt>き</rt></ruby>めると ゲームの <ruby>動<rt>うご</rt></ruby>きが <ruby>変<rt>か</rt></ruby>わるよ。ON/OFFを かえて ゲームを <ruby>作<rt>つく</rt></ruby>ろう。⭐30<ruby>点<rt>てん</rt></ruby>で クリア！";
   const stage=$("stage");
   const hud=document.createElement("div");hud.className="hud";
   hud.innerHTML='<span id="hud-score">⭐ 0<ruby>点<rt>てん</rt></ruby></span><span id="hud-life">❤❤❤</span>';
@@ -351,7 +351,7 @@ function renderGame(){
 
 /* ---------- 2 drawing ---------- */
 function renderDraw(){
-  $("mission").innerHTML="<ruby>命令<rt>めいれい</rt></ruby>ブロックを 6こ <ruby>以上<rt>いじょう</rt></ruby>・3<ruby>種類<rt>しゅるい</rt></ruby> <ruby>以上<rt>いじょう</rt></ruby> ならべて、<ruby>花火<rt>はなび</rt></ruby>を あげよう！";
+  $("mission").innerHTML="🎯 <ruby>目的<rt>もくてき</rt></ruby>：<ruby>命令<rt>めいれい</rt></ruby>は ならべた <ruby>順番<rt>じゅんばん</rt></ruby>に <ruby>実行<rt>じっこう</rt></ruby>されるよ。ブロックを 6こ<ruby>以上<rt>いじょう</rt></ruby>・3<ruby>種類<rt>しゅるい</rt></ruby><ruby>以上<rt>いじょう</rt></ruby> ならべて <ruby>花火<rt>はなび</rt></ruby>を あげよう！";
   const stage=$("stage");const sc=setupCanvas(stage);
   const SHAPES={
     circle:{ic:"🔵",label:"まる",color:"#42a5f5"},
@@ -447,7 +447,7 @@ function renderDraw(){
 
 /* ---------- 3 music ---------- */
 function renderMusic(){
-  $("mission").innerHTML="<ruby>音<rt>おと</rt></ruby>ブロックを 8こ <ruby>以上<rt>いじょう</rt></ruby> ならべて、さいごまで えんそうしよう！";
+  $("mission").innerHTML="🎯 <ruby>目的<rt>もくてき</rt></ruby>：<ruby>音<rt>おと</rt></ruby>の <ruby>命令<rt>めいれい</rt></ruby>を <ruby>順番<rt>じゅんばん</rt></ruby>に <ruby>実行<rt>じっこう</rt></ruby>して <ruby>曲<rt>きょく</rt></ruby>にしよう。ブロックを 8こ<ruby>以上<rt>いじょう</rt></ruby> ならべて <ruby>最後<rt>さいご</rt></ruby>まで <ruby>演奏<rt>えんそう</rt></ruby>しよう！";
   const stage=$("stage");stage.classList.add("light");
   stage.innerHTML='<div style="text-align:center;padding:8px"><div id="music-face" style="font-size:52px;line-height:1.15">🎼</div>'+
     '<div id="music-note" style="font-size:30px;font-weight:900;color:#6a1b9a;min-height:42px">♪</div>'+
@@ -507,7 +507,7 @@ function renderMusic(){
 
 /* ---------- 4 variables ---------- */
 function renderVar(){
-  $("mission").innerHTML="<ruby>箱<rt>はこ</rt></ruby>の <ruby>数<rt>かず</rt></ruby>を かえて、<ruby>答<rt>こた</rt></ruby>えを <ruby>目標<rt>もくひょう</rt></ruby>に しよう！（2もん）";
+  $("mission").innerHTML="🎯 <ruby>目的<rt>もくてき</rt></ruby>：<ruby>変数<rt>へんすう</rt></ruby>は <ruby>数<rt>かず</rt></ruby>を <ruby>入<rt>い</rt></ruby>れる <ruby>箱<rt>はこ</rt></ruby>だよ。<ruby>箱<rt>はこ</rt></ruby>の <ruby>数<rt>かず</rt></ruby>を かえて <ruby>答<rt>こた</rt></ruby>えを <ruby>目標<rt>もくひょう</rt></ruby>に しよう！（2もん）";
   const stage=$("stage");stage.classList.add("light");
   let A=3,B=2,op="+",qIndex=0;
   const QUESTIONS=[12,20];

@@ -60,7 +60,7 @@
   .card{background:#fff;border-radius:20px;border:3px solid rgba(255,255,255,.8);box-shadow:0 5px 0 rgba(0,0,0,.22);
     padding:13px 14px;max-width:640px;margin:0 auto 12px}
   .card h3{font-size:16.5px;font-weight:900;color:#1565c0;margin-bottom:6px;line-height:1.4}
-  .card p{font-size:14.5px;font-weight:700;line-height:1.65;color:#345}
+  .card p{font-size:14.5px;font-weight:700;line-height:1.8;color:#345;padding-top:3px}
   .mission{background:#fff8e1;border:3px solid #ffd23f}
   .mission h3{color:#8a5a00}
   .mission li{list-style:none;font-size:14.5px;font-weight:800;color:#665;padding:3px 0 3px 30px;position:relative;line-height:1.5}
@@ -106,7 +106,7 @@
   pre.codeview{background:#10222e;color:#b3e5fc;border-radius:14px;padding:11px 13px;font-family:ui-monospace,Menlo,monospace;
     font-size:13.5px;line-height:1.6;overflow-x:auto;margin-top:10px;white-space:pre}
   /* sort / flow */
-  #sort-bars{display:flex;align-items:flex-end;gap:6px;height:190px;background:#eceff1;border-radius:14px;padding:12px 10px 8px}
+  #sort-bars{display:flex;align-items:flex-end;gap:6px;height:160px;background:#eceff1;border-radius:14px;padding:12px 10px 8px}
   .bar{flex:1;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,#42a5f5,#1565c0);color:#fff;font-weight:900;
     display:flex;align-items:flex-start;justify-content:center;padding-top:4px;font-size:15px;transition:height .35s,background .2s;min-width:0}
   .bar.cmp{background:linear-gradient(180deg,#ffa726,#ef6c00)}
@@ -115,15 +115,44 @@
   .stat{flex:1;min-width:90px;background:#e3f2fd;border-radius:13px;padding:7px 6px;text-align:center;font-weight:900;color:#1565c0;font-size:14px;line-height:1.4}
   .stat b{font-size:20px;display:block}
   .flow{display:flex;flex-direction:column;align-items:center;gap:0;padding:4px 0}
-  .fnode{border:3px solid #90caf9;background:#e3f2fd;border-radius:15px;padding:9px 16px;font-weight:900;font-size:15px;
+  .fnode{border:3px solid #90caf9;background:#e3f2fd;border-radius:15px;padding:5px 14px;font-weight:900;font-size:14.5px;
     color:#345;text-align:center;max-width:92%;line-height:1.45;opacity:.45;transition:all .25s}
   .fnode.dia{background:#fff8e1;border-color:#ffd23f;border-radius:15px}
   .fnode.goal{background:#e8f5e9;border-color:#66bb6a}
   .fnode.on{opacity:1;transform:scale(1.05);box-shadow:0 4px 0 rgba(0,0,0,.2);border-color:#ef6c00}
   .fnode.passed{opacity:1}
-  .farrow{font-size:19px;color:#fff;font-weight:900;line-height:1.25;text-shadow:1px 1px 0 rgba(0,0,0,.4)}
+  .farrow{font-size:13px;color:#fff;font-weight:900;line-height:1.25;text-shadow:1px 1px 0 rgba(0,0,0,.4)}
   .card .farrow{color:#90a4ae;text-shadow:none}
   #flow-msg{font-size:15px;font-weight:900;color:#e65100;text-align:center;min-height:26px;line-height:1.5;margin-top:6px}
+  .purpose{word-break:keep-all;overflow-wrap:anywhere;background:#fff8e1;border:3px solid #ffd23f;border-radius:16px;padding:8px 12px;font-size:14.5px;
+    font-weight:900;color:#6a3d00;line-height:1.55;max-width:640px;margin:0 auto 8px;text-align:center}
+  .algo-tabs{display:flex;gap:8px;max-width:640px;margin:0 auto 8px}
+  .algo-tab{flex:1;min-height:46px;border-radius:14px;background:rgba(255,255,255,.25);color:#fff;font-size:15px;
+    font-weight:900;border:3px solid rgba(255,255,255,.6);line-height:1.3;padding:4px 6px}
+  .algo-tab.on{background:#ffd23f;color:#6a3d00;border-color:#fff}
+  .flow-status{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:2px 0 6px}
+  .fchip{background:#eceff1;color:#90a4ae;border-radius:999px;padding:3px 11px;font-size:13.5px;font-weight:900;border:2px solid #cfd8dc;line-height:1.4}
+  .fchip.got{background:#e8f5e9;color:#2e7d32;border-color:#66bb6a}
+  .fbranch{display:flex;gap:8px;width:100%;justify-content:center}
+  .fbranch .fnode{flex:1;max-width:49%;white-space:nowrap}
+  .fnode.chosen{opacity:1;background:#e8f5e9;border-color:#2e7d32;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+  .fnode.notchosen{opacity:.32}
+  @media (max-height:700px){
+    .topbar{padding:4px 10px 2px}.pill{min-height:36px}.iconbtn{min-height:38px;height:38px}
+    .unit-head{margin-bottom:4px}.unit-head h2{font-size:17px}
+    .purpose{font-size:13px;padding:6px 10px;margin-bottom:6px;line-height:1.45}
+    .algo-tabs{margin-bottom:6px}.algo-tab{min-height:38px;font-size:14px}
+    .card{padding:9px 11px;margin-bottom:8px}
+    .fnode{padding:3px 10px;font-size:13.5px;line-height:1.35}
+    .farrow{font-size:11px;line-height:1}
+    .flow-status{margin-bottom:4px}.fchip{font-size:12px;padding:2px 9px}
+    #flow-msg{font-size:14px;min-height:22px;margin-top:3px}
+    .bigbtn{min-height:46px;font-size:16px}
+    #sort-bars{height:130px}
+    #unit-scroll{padding-bottom:8px}
+    .fbranch .fnode{font-size:12.5px;padding:3px 4px}
+    .algo-tab{white-space:nowrap}
+  }
   .clear-banner{background:linear-gradient(90deg,#ffd23f,#ffb300);border:3px solid #fff;border-radius:18px;color:#6a3d00;
     font-size:18px;font-weight:900;text-align:center;padding:12px;max-width:640px;margin:0 auto 12px;box-shadow:0 5px 0 rgba(0,0,0,.25);line-height:1.5}
 </style>
@@ -132,10 +161,10 @@
 <div class="topbar">
   <a class="pill" id="back-btn" href="index.html">◀ もどる</a>
   <div class="spacer"></div>
-  <button class="iconbtn" id="ver-btn" aria-label="バージョン">β1.0▾</button>
+  <button class="iconbtn" id="ver-btn" aria-label="バージョン">β1.1▾</button>
   <button class="iconbtn" id="sound-btn" aria-label="おと">🔊</button>
 </div>
-<div id="ver-note" class="hidden">β1.0（2026-12-29）<br>・<ruby>新<rt>あたら</rt></ruby>しく<ruby>公開<rt>こうかい</rt></ruby>！Python・ページ<ruby>作<rt>づく</rt></ruby>り・アルゴリズムの3<ruby>単元<rt>たんげん</rt></ruby></div>
+<div id="ver-note" class="hidden">β1.1（2026-12-30）<br>・フローチャートを<ruby>作<rt>つく</rt></ruby>り<ruby>直<rt>なお</rt></ruby>し：<ruby>目的<rt>もくてき</rt></ruby>を<ruby>明示<rt>めいじ</rt></ruby>し、はい／いいえで<ruby>道<rt>みち</rt></ruby>が<ruby>分<rt>わ</rt></ruby>かれる<ruby>形<rt>かたち</rt></ruby>に。1<ruby>画面<rt>がめん</rt></ruby>に<ruby>収<rt>おさ</rt></ruby>まるようにした<br>β1.0（2026-12-29）<br>・<ruby>新<rt>あたら</rt></ruby>しく<ruby>公開<rt>こうかい</rt></ruby>！Python・ページ<ruby>作<rt>づく</rt></ruby>り・アルゴリズムの3<ruby>単元<rt>たんげん</rt></ruby></div>
 <div id="sound-panel" class="hidden">
   <div class="row"><span>BGM</span><button class="tgl" id="bgm-tgl">ON</button><input type="range" id="bgm-vol" min="0" max="100" value="40"></div>
   <div class="row"><span>SE</span><button class="tgl" id="se-tgl">ON</button><input type="range" id="se-vol" min="0" max="100" value="70"></div>
@@ -149,7 +178,7 @@
   <p class="sub">コードを<ruby>書<rt>か</rt></ruby>いて<ruby>実行<rt>じっこう</rt></ruby>！<ruby>結果<rt>けっか</rt></ruby>がすぐ<ruby>見<rt>み</rt></ruby>えるよ（10〜13<ruby>歳<rt>さい</rt></ruby>）</p>
   <div class="unit-grid" id="unit-grid"></div>
   <div id="master-banner" class="hidden">🏆 プログラミングLv3 マスター！<br><span style="font-size:14px"><ruby>全<rt>ぜん</rt></ruby><ruby>単元<rt>たんげん</rt></ruby>クリアおめでとう！</span></div>
-  <div class="title-foot">β1.0 ・ <ruby>進<rt>すす</rt></ruby>み<ruby>具合<rt>ぐあい</rt></ruby>はこの<ruby>端末<rt>たんまつ</rt></ruby>に<ruby>保存<rt>ほぞん</rt></ruby>されます</div>
+  <div class="title-foot">β1.1 ・ <ruby>進<rt>すす</rt></ruby>み<ruby>具合<rt>ぐあい</rt></ruby>はこの<ruby>端末<rt>たんまつ</rt></ruby>に<ruby>保存<rt>ほぞん</rt></ruby>されます</div>
 </section>
 
 <section id="screen-unit" class="hidden">
@@ -474,25 +503,38 @@ function buildHp(){
 }
 /* ================= アルゴリズム ================= */
 function buildAlgo(){
-  $("#unit-scroll").innerHTML=head("③ アルゴリズム")+
-  `<div class="card"><p>アルゴリズムは「<ruby>問題<rt>もんだい</rt></ruby>の<ruby>解<rt>と</rt></ruby>き<ruby>方<rt>かた</rt></ruby>の<ruby>手順<rt>てじゅん</rt></ruby>」のこと。コンピュータは<ruby>手順<rt>てじゅん</rt></ruby>どおりに<ruby>動<rt>うご</rt></ruby>くよ。</p></div>`+
-  missionCard("algo",[["sort","<ruby>並<rt>なら</rt></ruby>び<ruby>替<rt>か</rt></ruby>えを<ruby>最後<rt>さいご</rt></ruby>まで<ruby>見<rt>み</rt></ruby>る"],
-    ["flow","フローチャートでゴールに<ruby>着<rt>つ</rt></ruby>く"]])+
-  `<div class="card"><h3>📊 <ruby>並<rt>なら</rt></ruby>び<ruby>替<rt>か</rt></ruby>え（バブルソート）</h3>
-   <p><ruby>隣<rt>となり</rt></ruby>どうしを<ruby>比<rt>くら</rt></ruby>べて、<ruby>大<rt>おお</rt></ruby>きい<ruby>方<rt>ほう</rt></ruby>を<ruby>右<rt>みぎ</rt></ruby>へ。くり<ruby>返<rt>かえ</rt></ruby>すと<ruby>小<rt>ちい</rt></ruby>さい<ruby>順<rt>じゅん</rt></ruby>に<ruby>並<rt>なら</rt></ruby>ぶよ。</p>
-   <div id="sort-bars" style="margin-top:10px"></div>
-   <div class="stat-row"><div class="stat"><ruby>比<rt>くら</rt></ruby>べた<ruby>回数<rt>かいすう</rt></ruby><b id="sort-cmp">0</b></div>
-   <div class="stat"><ruby>入<rt>い</rt></ruby>れ<ruby>替<rt>か</rt></ruby>えた<ruby>回数<rt>かいすう</rt></ruby><b id="sort-swp">0</b></div></div>
+  const R=(k,r)=>`<ruby>${k}<rt>${r}</rt></ruby>`;
+  $("#unit-scroll").innerHTML=
+  `<div class="purpose">🎯 ${R("目的","もくてき")}：${R("手順","てじゅん")}どおりに${R("進","すす")}むしくみを${R("体験","たいけん")}しよう。<br>「もし〜なら」で${R("道","みち")}が${R("変","か")}わるよ（${R("条件分岐","じょうけんぶんき")}）。</div>
+  <div class="algo-tabs">
+    <button class="algo-tab" id="tab-sort">📊 ${R("並","なら")}び${R("替","か")}え</button>
+    <button class="algo-tab on" id="tab-flow">🔀 ${R("朝","あさ")}の${R("準備","じゅんび")}フローチャート</button>
+  </div>
+  <div id="algo-sort" class="hidden"><div class="card">
+   <p>${R("隣","となり")}どうしを${R("比","くら")}べて、${R("大","おお")}きい${R("方","ほう")}を${R("右","みぎ")}へ。くり${R("返","かえ")}すと${R("小","ちい")}さい${R("順","じゅん")}に${R("並","なら")}ぶよ。</p>
+   <div id="sort-bars" style="margin-top:8px"></div>
+   <div class="stat-row"><div class="stat">${R("比","くら")}べた${R("回数","かいすう")}<b id="sort-cmp">0</b></div>
+   <div class="stat">${R("入","い")}れ${R("替","か")}えた${R("回数","かいすう")}<b id="sort-swp">0</b></div></div>
    <div class="btn-row">
-     <button class="bigbtn b-blue" id="sort-step">▶ 1<ruby>歩<rt>ぽ</rt></ruby>すすむ</button>
-     <button class="bigbtn b-run" id="sort-play">⏩ <ruby>最後<rt>さいご</rt></ruby>まで</button>
+     <button class="bigbtn b-blue" id="sort-step">▶ 1${R("歩","ぽ")}すすむ</button>
+     <button class="bigbtn b-run" id="sort-play">⏩ ${R("最後","さいご")}まで</button>
      <button class="bigbtn b-orange" id="sort-shuffle">🔀 シャッフル</button>
-   </div></div>
-  <div class="card"><h3>🔀 フローチャート「<ruby>朝<rt>あさ</rt></ruby>の<ruby>準備<rt>じゅんび</rt></ruby>」</h3>
-   <p>◇は<ruby>分<rt>わ</rt></ruby>かれ<ruby>道<rt>みち</rt></ruby>。<ruby>質問<rt>しつもん</rt></ruby>に<ruby>答<rt>こた</rt></ruby>えてゴールを<ruby>目指<rt>めざ</rt></ruby>そう！</p>
+   </div></div></div>
+  <div id="algo-flow"><div class="card">
+   <div class="flow-status" id="flow-status"></div>
    <div class="flow" id="flow"></div>
    <div id="flow-msg"></div>
-   <div class="btn-row" id="flow-btns"></div></div>`;
+   <div class="btn-row" id="flow-btns" style="margin-top:6px"></div>
+  </div></div>`;
+  function showTab(which){
+    $("#algo-sort").classList.toggle("hidden",which!=="sort");
+    $("#algo-flow").classList.toggle("hidden",which!=="flow");
+    $("#tab-sort").classList.toggle("on",which==="sort");
+    $("#tab-flow").classList.toggle("on",which==="flow");
+    se("tap");
+  }
+  $("#tab-sort").onclick=()=>showTab("sort");
+  $("#tab-flow").onclick=()=>showTab("flow");
   /* sort */
   let arr=[],cmp=0,swp=0,si=0,sj=0,sorted=false,playing=null;
   const barsEl=$("#sort-bars");
@@ -501,7 +543,7 @@ function buildAlgo(){
     $("#sort-cmp").textContent=cmp;$("#sort-swp").textContent=swp}
   function shuffle(){arr=[3,8,1,6,9,2,7,4,5].sort(()=>Math.random()-.5);
     cmp=swp=si=0;sj=0;sorted=false;stopPlay();drawBars()}
-  function stopPlay(){if(playing){clearInterval(playing);playing=null;$("#sort-play").innerHTML="⏩ <ruby>最後<rt>さいご</rt></ruby>まで"}}
+  function stopPlay(){if(playing){clearInterval(playing);playing=null;$("#sort-play").innerHTML="⏩ "+R("最後","さいご")+"まで"}}
   function step(){
     if(sorted)return;
     const n=arr.length;
@@ -517,36 +559,63 @@ function buildAlgo(){
     $("#sort-play").textContent="⏸ とめる";playing=setInterval(step,420);se("tap")};
   $("#sort-shuffle").onclick=()=>{shuffle();se("tap")};
   shuffle();
-  /* flowchart */
+  /* flowchart: はい/いいえで道が分かれる */
   const NODES=[
-    {t:"🏁 スタート（<ruby>起<rt>お</rt></ruby>きる）"},
-    {t:"<ruby>顔<rt>かお</rt></ruby>を<ruby>洗<rt>あら</rt></ruby>う"},
-    {t:"◇ <ruby>雨<rt>あめ</rt></ruby>が<ruby>降<rt>ふ</rt></ruby>っている？",dia:1,q:"<ruby>雨<rt>あめ</rt></ruby>が<ruby>降<rt>ふ</rt></ruby>っている？",yes:"☂️ <ruby>傘<rt>かさ</rt></ruby>を<ruby>持<rt>も</rt></ruby>つ",no:"🧢 <ruby>帽子<rt>ぼうし</rt></ruby>をかぶる"},
-    {t:"",branch:1},
-    {t:"◇ <ruby>忘<rt>わす</rt></ruby>れ<ruby>物<rt>もの</rt></ruby>はない？",dia:1,q:"<ruby>忘<rt>わす</rt></ruby>れ<ruby>物<rt>もの</rt></ruby>はない？",yes:"👍 そのまま<ruby>進<rt>すす</rt></ruby>む",no:"🎒 かばんに<ruby>入<rt>い</rt></ruby>れる"},
-    {t:"",branch:1},
-    {t:"🏫 <ruby>学校<rt>がっこう</rt></ruby>へ<ruby>出発<rt>しゅっぱつ</rt></ruby>！ゴール",goal:1},
+    {kind:"seq",t:`🏁 スタート（${R("起","お")}きる）→ ${R("顔","かお")}を${R("洗","あら")}う`},
+    {kind:"dia",t:`◇ ${R("雨","あめ")}が${R("降","ふ")}っている？`},
+    {kind:"branch",yes:`☂️ ${R("傘","かさ")}を${R("持","も")}つ`,no:`🧢 ${R("帽子","ぼうし")}`,
+     yesMsg:`☂️ ${R("傘","かさ")}を${R("持","も")}った！`,noMsg:`🧢 ${R("帽子","ぼうし")}をかぶった！`},
+    {kind:"dia",t:`◇ ${R("忘","わす")}れ${R("物","もの")}はない？`},
+    {kind:"branch",yes:`👍 そのまま`,no:`🎒 ${R("入","い")}れる`,
+     yesMsg:`👍 ${R("忘","わす")}れ${R("物","もの")}なし！`,noMsg:`🎒 かばんに${R("入","い")}れた！`},
+    {kind:"goal",t:`🏫 ${R("学校","がっこう")}へ${R("出発","しゅっぱつ")}！ゴール`},
   ];
-  let fi=0;
+  let fi=0,lastMsg="";
+  function statusChips(){
+    const chips=[["😊 "+R("顔","かお")+"を"+R("洗","あら")+"った",fi>=1]];
+    if(NODES[2].chosen)chips.push([NODES[2].chosen==="yes"?"☂️ "+R("傘","かさ"):"🧢 "+R("帽子","ぼうし"),true]);
+    else chips.push(["☂️／🧢 まだ",false]);
+    chips.push(["🎒 "+R("忘","わす")+"れ"+R("物","もの")+"チェック",!!NODES[4].chosen]);
+    $("#flow-status").innerHTML=chips.map(([t,got])=>`<span class="fchip ${got?"got":""}">${t}</span>`).join("");
+  }
   function drawFlow(){
+    statusChips();
     $("#flow").innerHTML=NODES.map((n,i)=>{
-      const label=n.branch?(fi>i?n.chosen||"":n.branchLabel||"？"):n.t;
-      return (i?`<div class="farrow">▼</div>`:"")+
-      `<div class="fnode ${n.dia?"dia":""} ${n.goal?"goal":""} ${i===fi?"on":i<fi?"passed":""}">${label}</div>`}).join("");
+      const here=i===fi?"🧒 ":"";
+      const arrow=i?`<div class="farrow">▼</div>`:"";
+      if(n.kind==="branch"){
+        const y=n.chosen==="yes"?"chosen":n.chosen?"notchosen":"";
+        const nn=n.chosen==="no"?"chosen":n.chosen?"notchosen":"";
+        return arrow+`<div class="fbranch"><div class="fnode ${y}">はい→ ${n.yes}</div><div class="fnode ${nn}">いいえ→ ${n.no}</div></div>`;
+      }
+      return arrow+`<div class="fnode ${n.kind==="dia"?"dia":""} ${n.kind==="goal"?"goal":""} ${i===fi?"on":i<fi?"passed":""}">${here}${n.t}</div>`;
+    }).join("");
     const btns=$("#flow-btns"),msg=$("#flow-msg");btns.innerHTML="";
     const cur=NODES[fi];
-    if(!cur){msg.innerHTML="🎉 ゴール！<ruby>手順<rt>てじゅん</rt></ruby>どおりに<ruby>進<rt>すす</rt></ruby>めたね";
-      const b=document.createElement("button");b.className="bigbtn b-blue";b.innerHTML="↺ もう<ruby>一度<rt>いちど</rt></ruby>";
-      b.onclick=()=>{fi=0;NODES.forEach(n=>delete n.chosen);drawFlow();se("tap")};btns.appendChild(b);return}
-    if(cur.dia){msg.innerHTML="◇ "+cur.q;
-      [["はい",cur.yes],["いいえ",cur.no]].forEach(([label,chosen])=>{
-        const b=document.createElement("button");b.className="bigbtn "+(label==="はい"?"b-run":"b-orange");
-        b.textContent=label;
-        b.onclick=()=>{NODES[fi+1].chosen=chosen;fi+=2;se("tap");drawFlow()};btns.appendChild(b)});
-    }else{msg.textContent="";
-      const b=document.createElement("button");b.className="bigbtn b-blue";
-      b.innerHTML=cur.goal?"🏁 ゴール！":"▶ つぎへ";
-      b.onclick=()=>{fi++;se("tap");if(fi>=NODES.length)mark("algo","flow");drawFlow()};btns.appendChild(b)}}
+    function addBtn(cls,html,fn){const b=document.createElement("button");b.className="bigbtn "+cls;b.innerHTML=html;b.onclick=fn;btns.appendChild(b)}
+    if(!cur){
+      msg.innerHTML=`🎉 ゴール！${R("答","こた")}えで${R("道","みち")}が${R("変","か")}わるのが${R("条件分岐","じょうけんぶんき")}だよ。${R("答","こた")}えを${R("変","か")}えてもう${R("一度","いちど")}やってみよう！`;
+      addBtn("b-blue","↺ もう"+R("一度","いちど"),()=>{fi=0;lastMsg="";NODES.forEach(n=>delete n.chosen);se("tap");drawFlow()});
+      return;
+    }
+    if(cur.kind==="dia"){
+      msg.innerHTML=(lastMsg?lastMsg+"　":"")+`◇ ${R("質問","しつもん")}に <b>はい／いいえ</b> で${R("答","こた")}えよう`;
+      addBtn("b-run","はい",()=>answer("yes"));
+      addBtn("b-orange","いいえ",()=>answer("no"));
+    }else if(cur.kind==="goal"){
+      msg.innerHTML=lastMsg+"　"+R("準備","じゅんび")+"OK！";
+      addBtn("b-run","🏁 ゴール！",()=>{fi++;se("ok");mark("algo","flow");drawFlow()});
+    }else{
+      msg.innerHTML=`🧒 スタート！${R("顔","かお")}を${R("洗","あら")}ったら「つぎへ」を${R("押","お")}そう`;
+      addBtn("b-blue","▶ つぎへ",()=>{fi=1;lastMsg="";se("tap");drawFlow()});
+    }
+    function answer(which){
+      const branch=NODES[fi+1];
+      branch.chosen=which;
+      lastMsg=which==="yes"?branch.yesMsg:branch.noMsg;
+      fi+=2;se("tap");drawFlow();
+    }
+  }
   drawFlow();
 }
 renderTitle();
