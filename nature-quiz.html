@@ -30,10 +30,10 @@ header{display:flex;align-items:center;justify-content:space-between;gap:6px;min
 #bgm-row{display:flex;align-items:center;gap:4px;min-width:0;max-width:100%}
 #vol{width:clamp(34px,11vw,64px);min-width:0;flex:0 1 auto;accent-color:#ff8f00}
 #status{align-self:center;background:rgba(255,255,255,.92);border:2px solid #fff;border-radius:999px;
- padding:2px 14px;font-size:14px;font-weight:900;color:#2e7d32;box-shadow:0 2px 6px rgba(0,0,0,.15);max-width:100%;text-align:center;overflow-wrap:break-word}
+ padding:2px 10px;font-size:13px;font-weight:900;color:#2e7d32;box-shadow:0 2px 6px rgba(0,0,0,.15);max-width:100%;text-align:center;overflow-wrap:break-word}
 #card{background:#fff;border:4px solid #fff;border-radius:22px;box-shadow:0 5px 0 rgba(46,125,50,.35),0 8px 18px rgba(0,0,0,.18);
  padding:8px;display:flex;flex-direction:column;gap:6px;flex:1 1 auto;min-height:0}
-#photo-wrap{position:relative;flex:1 1 auto;min-height:64px;border-radius:16px;overflow:hidden;cursor:zoom-in;
+#photo-wrap{position:relative;flex:1 1 auto;min-height:44px;border-radius:16px;overflow:hidden;cursor:zoom-in;
  background:linear-gradient(135deg,#a5d6a7,#4fc3f7);border:3px solid #ffe082}
 #photo{width:100%;height:100%;object-fit:cover;display:block}
 #photo-fallback{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:64px}
@@ -43,16 +43,23 @@ header{display:flex;align-items:center;justify-content:space-between;gap:6px;min
  padding:2px 8px;border-radius:999px}
 #credit{position:absolute;right:6px;bottom:5px;max-width:calc(100% - 12px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:rgba(0,0,0,.5);color:#fff;font-size:10px;
  padding:1px 7px;border-radius:999px;text-decoration:none}
-#question-text{font-size:clamp(17px,5vw,21px);font-weight:900;color:#263238;line-height:1.65;text-align:center;
+#question-text{font-size:clamp(15px,4.6vw,20px);font-weight:900;color:#263238;line-height:1.55;flex:none;text-align:center;
  padding:0 4px;word-break:keep-all;overflow-wrap:break-word;line-break:strict;min-width:0}
 #choices{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;flex:none}
-.choice-btn{min-height:48px;min-width:0;padding:6px 4px;font-size:clamp(13px,3.9vw,17px);font-weight:900;font-family:inherit;
+.choice-btn{min-height:44px;min-width:0;padding:6px 4px;font-size:clamp(13px,3.9vw,17px);font-weight:900;font-family:inherit;
  background:#fff;color:#234;border:3px solid #ffd54f;border-radius:16px;cursor:pointer;
  box-shadow:0 4px 0 #f0a500;line-height:1.5;word-break:keep-all;overflow-wrap:break-word;line-break:strict}
 .choice-btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #f0a500}
 .choice-btn:disabled{cursor:default;opacity:.85}
 .choice-btn.correct{background:#c8f7c5;border-color:#43a047;box-shadow:0 4px 0 #2e7d32;opacity:1}
 .choice-btn.wrong{background:#ffd6d6;border-color:#e53935;box-shadow:0 4px 0 #b71c1c;opacity:1}
+#explain{flex:none;background:rgba(255,255,255,.95);border:3px solid #ffe082;border-radius:16px;padding:7px 12px;font-size:13.5px;font-weight:700;line-height:1.6;color:#37474f;overflow-wrap:break-word;word-break:keep-all}
+#master{position:fixed;inset:0;z-index:9700;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:16px}
+#master .box{background:#fff;border:5px solid #ffd54f;border-radius:26px;padding:22px 18px;text-align:center;max-width:min(400px,94vw);box-shadow:0 12px 32px rgba(0,0,0,.35)}
+#master .trophy{font-size:64px;line-height:1.1}
+#master h2{margin:4px 0;font-size:26px;color:#e65100;line-height:1.4}
+#master p{font-weight:800;line-height:1.7;color:#37474f;overflow-wrap:break-word}
+#master button{margin:6px 4px 0;padding:11px 20px;font-size:16px;font-weight:900;font-family:inherit;color:#fff;background:linear-gradient(180deg,#ffb300,#ff8f00);border:3px solid #fff;border-radius:999px;box-shadow:0 4px 0 #c66900;cursor:pointer}
 #bottom{flex:none;min-height:50px;width:100%;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px}
 #result{flex:1 1 auto;min-width:0;font-size:clamp(13px,3.9vw,17px);font-weight:900;text-align:center;word-break:keep-all;overflow-wrap:break-word;line-break:strict;line-height:1.45}
 #result.ok{color:#1b7a2e}#result.ng{color:#c62828}
@@ -86,7 +93,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:6px;min
         <button class="pillbtn" id="bgm-btn" aria-label="BGMのオン・オフ">♪ BGM ON</button>
         <input id="vol" type="range" min="0" max="100" value="50" aria-label="おとの おおきさ">
       </div>
-      <button class="pillbtn" id="beta-btn">β1.2 ▾</button>
+      <div style="display:flex;gap:4px"><button class="pillbtn" id="beta-btn">β1.3 ▾</button><button class="pillbtn" id="reset-btn" aria-label="きろくを けす">↺</button></div>
     </div>
   </header>
   <div id="status">よみこみちゅう…</div>
@@ -101,12 +108,18 @@ header{display:flex;align-items:center;justify-content:space-between;gap:6px;min
     <div id="question-text">もんだい</div>
   </div>
   <div id="choices"></div>
+  <div id="explain" style="display:none"></div>
   <div id="bottom">
     <div id="result"></div>
     <button id="next-button">つぎの もんだいへ！ ▶</button>
   </div>
 </div>
-<div id="beta-panel"><b>β1.2</b><br>・かいせつの もじが みきれないように なおしたよ<br>・デザインを あたらしくしたよ<br>・もんだいに あわせて しゃしんが でるよ（タップで拡大）<br>・BGMと おとの おおきさを かえられるよ<br>・もんだいは ぜんぶで100もん</div>
+<div id="beta-panel"><b>β1.3</b><br>・こたえた あとに かいせつが でるよ<br>・せいかいした もんだいは もう でないよ<br>・100もん ぜんぶ せいかいで「しぜんマスター」！<br>・しゃしんを もんだいに あわせて なおしたよ<br>・かいせつの もじが みきれないように なおしたよ<br>・デザインを あたらしくしたよ<br>・もんだいに あわせて しゃしんが でるよ（タップで拡大）<br>・BGMと おとの おおきさを かえられるよ<br>・もんだいは ぜんぶで100もん</div>
+<div id="master" role="dialog" aria-label="しぜんマスター">
+  <div class="box"><div class="trophy">🏆</div><h2>しぜんマスター<br>ゲット！</h2>
+  <p>100もん ぜんぶ せいかいしたよ！<br>しぜんの ことを たくさん しっているね🌿</p>
+  <button id="master-close">やったー！</button><button id="master-reset">もういちど あそぶ</button></div>
+</div>
 <div id="modal" role="dialog" aria-label="しゃしんの拡大">
   <img id="modal-img" alt="かくだいした しゃしん">
   <div class="cap" id="modal-cap"></div>
@@ -223,6 +236,108 @@ header{display:flex;align-items:center;justify-content:space-between;gap:6px;min
       { q: "わたしたちが いきをするのに、ひつようなのは？", a: ["<ruby>空気<rt>くうき</rt></ruby>", "お<ruby>菓子<rt>かし</rt></ruby>", "ジュース", "おもちゃ"] }
     ];
 
+const EXPL=[
+'ゾウは ながい はなで くさを つかんで おくちに はこぶよ。お<ruby>水<rt>みず</rt></ruby>も すいあげて のむんだ。',
+'ペンギンの つばさは およぐための ヒレに なったよ。とぶかわりに うみを すいすい およぐんだ。',
+'カンガルーの あかちゃんは おなかの ふくろの なかで おおきく そだつよ。',
+'キリンは ながい くびで たかい きの はっぱを たべられるよ。ほかの どうぶつと たべものが かぶらないんだ。',
+'ライオンは つよくて どうどうと しているので「ひゃくじゅうの おう」と よばれるよ。',
+'シマウマの しまもようは なかまを みわけたり、てきの めを くらませたりするよ。',
+'パンダは たけを バリバリ たべるよ。てには たけを つかむための ゆびも あるんだ。',
+'ウサギの ながい みみは とおくの おとを きいて、てきが きたら すぐ にげるためだよ。',
+'サルは しっぽを きの えだに まきつけて、からだを ささえることが できるよ。',
+'リスは ほおぶくろに きのみを つめて はこび、つちに うめて ふゆの ごはんに するよ。',
+'コアラは ユーカリの はっぱだけを たべるよ。ねむくなる せいぶんが あるので よく ねるんだ。',
+'ラクダの コブには しぼうが つまっていて、ごはんが ないときの エネルギーに なるよ。',
+'カメレオンは まわりの いろに あわせて からだの いろを かえ、みつかりにくく なるよ。',
+'ゴリラは むねを たたいて「つよいぞ」と なかまや てきに つたえるよ。',
+'ナマケモノは うごきが ゆっくりで エネルギーを つかわないので、ながく ねて すごすよ。',
+'クジラは さかなじゃなく、こどもに おちちを あげる ほにゅうるいだよ。いきも くうきで するんだ。',
+'イルカは こえや おとを だして なかまと おはなしするよ。おとで まわりも しらべるんだ。',
+'フラミンゴは たべる もや ちいさな えびの いろの せいぶんで ピンクに なるよ。たべものが かわると しろく なるんだ。',
+'カバは ひるま みずの なかで ねたり あるいたりして、よるに りくへ あがって くさを たべるよ。',
+'チーターは りくの どうぶつで いちばん はやく はしれるよ。でも ながくは はしれないんだ。',
+'ペンギンの たまごは パパと ママが こうたいで あたためて、ひなが かえるまで まもるよ。',
+'ダチョウは とべないけれど、あしが つよくて はやく はしれる とりだよ。',
+'モグラは つちの なかに トンネルを ほって すみ、みみずなどを たべるよ。',
+'ウシの いぶくろは 4つに わかれていて、くさを ゆっくり しょうかするよ。',
+'ヒツジの もこもこの けは からだを あたたかく まもるよ。けを かって セーターにも なるんだ。',
+'ニワトリの オスは あさに コケコッコーと ないて、まわりに あさが きたことを しらせるよ。',
+'ブタの まるい はなは つちを ほったり、においを かいだりするのに やくだつよ。',
+'スカンクは てきが ちかづくと くさい においを だして おどろかせ、そのすきに にげるよ。',
+'フクロウは よるに うごく とりで、くらいところでも よく みえる めを もっているよ。',
+'コウモリは さかさまに ぶらさがって ねるよ。とびたつとき そのまま おちて はばたけるんだ。',
+'カブトムシの つの は てきと たたかったり、じゅえきの ばしょを とりあったりするのに つかうよ。',
+'セミは きに とまって おおきな こえで なくよ。なくのは オスで、メスを よんでいるんだ。',
+'チョウは あおむしから さなぎに なって、さいごに はねの ある チョウに かわるよ。',
+'ハチは はなの みつを あつめて はちみつを つくるよ。はなの こなを はこぶ やくわりも あるんだ。',
+'アリは においの みちを のこして、なかまが ごはんの ばしょまで たどれるように するよ。',
+'クモは いとで あみを はって、かかった むしを つかまえて たべるよ。',
+'ダンゴムシは てきに おそわれると まるくなって、かたい せなかで からだを まもるよ。',
+'ホタルは おしりを ひからせて、なかまと おはなししたり あいてを みつけたりするよ。',
+'カマキリの ては カマの かたちで、むしを はさんで つかまえるのに ぴったりだよ。',
+'テントウムシの てんてんは てきに「まずいよ」と しらせる めじるしに なるよ。',
+'おたまじゃくしは あしが はえて しっぽが なくなって、カエルに かわるよ。',
+'カタツムリの からは からだを まもる おうちだよ。からと からだは くっついているんだ。',
+'ザリガニの ハサミは ごはんを つかんだり、てきと たたかったりするのに つかうよ。',
+'タコの あしは 8ほん。すいつく きゅうばんが ついていて、ものを つかめるよ。',
+'イカの あしは 10ほん。うち2ほんは ながくて、えものを つかまえるのに つかうよ。',
+'サメの はは するどくて、ぬけても あたらしい はが はえてくるよ。',
+'カニは あしの つきかたの せいで、よこに あるくのが とくいだよ。',
+'クラゲの からだは ほとんど みずで できていて、ほねも ないよ。',
+'ヒトデは ほしの かたちを しているよ。あしが きれても また はえてくることが あるんだ。',
+'タツノオトシゴは うみに すむ さかなだよ。しっぽを うみそうに まきつけて ながされないように するんだ。',
+'さかなは えらで みずの なかの くうきを とりいれて いきを するよ。',
+'トビウオは むなびれを はねのように ひろげて、うみの うえを すべるように とぶよ。',
+'ヤドカリは あいた かいがらを おうちにして、やわらかい おなかを まもるよ。',
+'ミミズは つちの なかに すんで、つちを たべて はたけの つちを よくしてくれるよ。',
+'アメンボは あしに みずをはじく けが あって、みずの うえに ういて あるけるよ。',
+'トンボの めは ちいさな めが たくさん あつまった ふくがんで、まわりが よく みえるよ。',
+'クワガタの おおきな あごは、てきを はさんで なげたり たたかったりするのに つかうよ。',
+'ハエは あしの さきで あじを かんじるよ。たべものに とまって あじみするんだ。',
+'ミノムシは はっぱや こえだで みのを つくって、その なかで くらすよ。',
+'カイコは いとを だして まゆを つくり、その なかで チョウの なかまに かわるよ。',
+'ヒマワリの つぼみは おひさまの ほうを むいて うごくよ。さいた はなは ひがしの ほうを むくことが おおいんだ。',
+'タンポポの わたげは かぜに のって とんでいき、とおくで あたらしい はなが さくよ。',
+'サクラは はるに さく はなだよ。さむい ふゆを こえた あとに つぼみが ひらくんだ。',
+'リンゴは きの えだに みが なるよ。あかく なったら たべごろだね。',
+'サツマイモは つちの なかで おおきく なるよ。はっぱに できた えいようを ためるんだ。',
+'アサガオは あさに はなが ひらいて、ひるごろには しぼんでしまうよ。',
+'サボテンの とげは てきから みを まもったり、みずが なくなるのを へらしたりするよ。',
+'スイカの しまもようは、はっぱの なかで みつかりにくくする ためと いわれているよ。',
+'どんぐりは クヌギなどの きの みだよ。つちに おちて あたらしい きに なるんだ。',
+'イチゴの つぶつぶは たねだよ。あかい ところは はなの ねもとが ふくらんだものなんだ。',
+'はなは みずと おひさまの ひかりで そだつよ。ひかりで ごはんを つくるんだ。',
+'あきに はっぱの みどりが なくなって、あかや きいろの いろが めだってくるよ。',
+'タケノコは ぐんぐん のびて、かたい たけに なるよ。1にちに たくさん のびることも あるんだ。',
+'クリの イガイガは なかの みを てきから まもるよ。じゅくすと われて みが でてくるんだ。',
+'チューリップは きゅうこんから めが でて はなが さくよ。きゅうこんには えいようが つまっているんだ。',
+'モモの なかには おおきな たねが あって、その なかに あたらしい きの もとが あるよ。',
+'まつぼっくりは まつの きの みだよ。かわくと かさが ひらいて たねが とびだすんだ。',
+'バナナは あたたかい くにで そだつよ。さむいところでは そだちにくいんだ。',
+'おこめは イネという しょくぶつの たねだよ。みずたで そだてられるんだ。',
+'クローバーの はは ふつう3まい。四つ葉は めずらしいので、みつけると しあわせと いわれるよ。',
+'にじは あめの つぶに おひさまの ひかりが あたって、7いろに わかれて みえるよ。',
+'つきは ひかりの あたりかたで、みえる かたちが かわって みえるよ。',
+'ゆきは そらの うえで みずの つぶが こおって、ふわふわ ふってくるよ。',
+'かみなりは くもの なかで でんきが たまって、ピカッと ひかって おとが するよ。',
+'わたしたちが すんでいる ほしは ちきゅうだよ。うみや りくが あるんだ。',
+'おひさまは ひがしから のぼって、にしへ しずむよ。ちきゅうが まわっているからだね。',
+'おひさまが しずむのは にしだよ。ゆうがたは にしの そらが あかく なるね。',
+'くもは ちいさな みずの つぶが たくさん あつまって できているよ。',
+'おひるの そらが あおいのは、ひかりが くうきに あたって あおい ひかりが ひろがるからだよ。',
+'ながれぼしに おねがいすると かなうと いわれているよ。ほんとうは ちいさな いしが もえて ひかっているんだ。',
+'ふゆは おひさまの ひかりが よわく、ひるも みじかいので さむく なるよ。',
+'なつは おひさまの ひかりが つよく、ひるも ながいので あつく なるよ。',
+'うみの みずは つきの ちからで ひっぱられて、あがったり さがったりするよ。',
+'みずを ひやすと こおって こおりに なるよ。こおりは みずに うくんだ。',
+'みずを わかすと ゆげが でるよ。ゆげは みずが くうきに かわったものなんだ。',
+'ちきゅうに いちばん ちかい ほしは たいようだよ。ひかりと あたたかさを くれるんだ。',
+'つきが まんまるに みえるときを まんげつと いうよ。',
+'つきが ほそく みえるときを みかづきと いうよ。まゆげみたいな かたちだね。',
+'くもが くろく なるのは あめの つぶが たくさん つまって ひかりを とおさないからだよ。あめが ふるかもね。',
+'わたしたちは くうきの なかの さんそを すって いきを しているよ。',
+];
 const W='https://upload.wikimedia.org/wikipedia/commons/';
 const PHOTOS=[
  ['ゾウ',W+'thumb/e/ec/African_elephant.jpg/960px-African_elephant.jpg'],
@@ -256,6 +371,7 @@ const PHOTOS=[
  ['コウモリ',W+'thumb/2/29/Bat_flying_in_the_darkness.jpg/960px-Bat_flying_in_the_darkness.jpg'],
  ['カブトムシ',W+'thumb/3/3f/Oryctes_nasicornis_%2850982864828%29.jpg/960px-Oryctes_nasicornis_%2850982864828%29.jpg'],
  ['セミ',W+'thumb/5/50/Cicada_barbara-Cigale-20150716.jpg/960px-Cicada_barbara-Cigale-20150716.jpg'],
+ ['チョウチョさんに なるまえ','https://commons.wikimedia.org/wiki/Special:FilePath/Papilio%20machaon%20caterpillar.jpg?width=960'],
  ['チョウチョ',W+'thumb/9/94/Black_Butterfly.jpg/960px-Black_Butterfly.jpg'],
  ['ハチ',W+'thumb/3/32/Bee-apis.jpg/960px-Bee-apis.jpg'],
  ['アリ',W+'thumb/5/55/Red_Weaver_Ant%2C_Oecophylla_smaragdina.jpg/960px-Red_Weaver_Ant%2C_Oecophylla_smaragdina.jpg'],
@@ -264,24 +380,25 @@ const PHOTOS=[
  ['ホタル',W+'thumb/8/81/Photinus_pyralis_Firefly_2.jpg/960px-Photinus_pyralis_Firefly_2.jpg'],
  ['カマキリ',W+'thumb/1/10/Mantis_%28European%29.jpg/960px-Mantis_%28European%29.jpg'],
  ['テントウムシ',W+'thumb/f/f2/Coccinella_magnifica01.jpg/960px-Coccinella_magnifica01.jpg'],
- ['おたまじゃくし',W+'thumb/3/39/European_Common_Frog_Rana_temporaria.jpg/960px-European_Common_Frog_Rana_temporaria.jpg'],
+ ['おたまじゃくし',W+'thumb/6/6b/Iberian_marsh_frog_%28Pelophylax_perezi%29_tadpole.jpg/960px-Iberian_marsh_frog_%28Pelophylax_perezi%29_tadpole.jpg'],
  ['カエル',W+'thumb/3/39/European_Common_Frog_Rana_temporaria.jpg/960px-European_Common_Frog_Rana_temporaria.jpg'],
  ['カタツムリ',W+'thumb/d/db/Helix_pomatia_89a.jpg/500px-Helix_pomatia_89a.jpg'],
  ['ザリガニ',W+'thumb/f/f6/Rode_amerikaanse_rivierkreeft%2C_Red_Swamp_Crayfish%2C_Procambarus_clarkii_04.jpg/960px-Rode_amerikaanse_rivierkreeft%2C_Red_Swamp_Crayfish%2C_Procambarus_clarkii_04.jpg'],
  ['タコ',W+'thumb/5/57/Octopus2.jpg/960px-Octopus2.jpg'],
+ ['スイカ',W+'thumb/a/ae/Watermelon_cross_BNC.jpg/960px-Watermelon_cross_BNC.jpg'],
  ['イカ',W+'thumb/9/9a/Histioteuthis_reversa_%28Michael_Vecchione%2C_NOAA%29.JPG/960px-Histioteuthis_reversa_%28Michael_Vecchione%2C_NOAA%29.JPG'],
  ['サメ',W+'thumb/4/46/Great_White_Shark_%2814914314711%29.jpg/960px-Great_White_Shark_%2814914314711%29.jpg'],
  ['カニ',W+'thumb/5/5e/Fresh_Crab.jpg/960px-Fresh_Crab.jpg'],
  ['クラゲ',W+'thumb/f/f9/Aurelia_aurita_%28Cnidaria%29_Luc_Viatour.jpg/960px-Aurelia_aurita_%28Cnidaria%29_Luc_Viatour.jpg'],
  ['ヒトデ',W+'thumb/0/0d/Starfish.jpg/960px-Starfish.jpg'],
  ['タツノオトシゴ',W+'thumb/8/8c/Seepferd.jpg/960px-Seepferd.jpg'],
+ ['トビウオ','https://commons.wikimedia.org/wiki/Special:FilePath/Exocoetus%20volitans.jpg?width=960'],
  ['サカナ',W+'thumb/9/9e/Poissons_r%C3%A9cifaux_de_Mayotte.jpg/960px-Poissons_r%C3%A9cifaux_de_Mayotte.jpg'],
- ['トビウオ',W+'thumb/e/e8/Flying_Fish_%28PSF%29.png/960px-Flying_Fish_%28PSF%29.png'],
  ['ヤドカリ',W+'thumb/7/71/Pagurus_prideaux.jpg/960px-Pagurus_prideaux.jpg'],
  ['ミミズ',W+'thumb/f/f9/MinhocaDSC6461.jpg/960px-MinhocaDSC6461.jpg'],
  ['アメンボ',W+'thumb/1/1d/Water_strider_Gerris_lacustris.jpg/960px-Water_strider_Gerris_lacustris.jpg'],
  ['トンボ',W+'thumb/0/0a/Dragonfly_9-13-05_Morro_Bay%2C_CA_cce2-dragonfly-3829-9-13-05-20x16.jpg/960px-Dragonfly_9-13-05_Morro_Bay%2C_CA_cce2-dragonfly-3829-9-13-05-20x16.jpg'],
- ['クワガタ',W+'thumb/3/3f/Oryctes_nasicornis_%2850982864828%29.jpg/960px-Oryctes_nasicornis_%2850982864828%29.jpg'],
+ ['クワガタ','https://commons.wikimedia.org/wiki/Special:FilePath/Golden%20stag%20beetle.jpg?width=960'],
  ['ハエ',W+'thumb/e/ed/Housefly_on_a_leaf_crop.jpg/960px-Housefly_on_a_leaf_crop.jpg'],
  ['ミノムシ',W+'thumb/9/94/Bagworm%2C_Liothula_omnivora.jpg/500px-Bagworm%2C_Liothula_omnivora.jpg'],
  ['カイコ',W+'thumb/f/fa/Silk_Pavilion_silkworm2.jpg/960px-Silk_Pavilion_silkworm2.jpg'],
@@ -292,11 +409,10 @@ const PHOTOS=[
  ['サツマイモ',W+'thumb/7/74/Sweet_potatoes_2.jpg/960px-Sweet_potatoes_2.jpg'],
  ['アサガオ',W+'thumb/4/49/Morning_Glory_%282%29.jpg/960px-Morning_Glory_%282%29.jpg'],
  ['サボテン',W+'thumb/5/5a/Carnegiea_gigantea_01_ies.jpg/960px-Carnegiea_gigantea_01_ies.jpg'],
- ['スイカ',W+'thumb/a/ae/Watermelon_cross_BNC.jpg/960px-Watermelon_cross_BNC.jpg'],
  ['どんぐり',W+'thumb/2/2e/Quercus_robur_acorn_-_Keila.jpg/960px-Quercus_robur_acorn_-_Keila.jpg'],
  ['イチゴ',W+'thumb/e/e1/Starr_080704-9078_Fragaria_x_ananassa.jpg/960px-Starr_080704-9078_Fragaria_x_ananassa.jpg'],
  ['はっぱ',W+'thumb/c/cd/Autumnnleaves.JPG/960px-Autumnnleaves.JPG'],
- ['タケノコ',W+'thumb/d/df/Bamboo_forest_in_Guangde.jpg/960px-Bamboo_forest_in_Guangde.jpg'],
+ ['タケノコ','https://commons.wikimedia.org/wiki/Special:FilePath/Bamboo%20Shoot.jpg?width=960'],
  ['クリ',W+'thumb/9/9d/Chestnuts.jpg/960px-Chestnuts.jpg'],
  ['チューリップ',W+'thumb/7/74/Tulipa_%27Apeldoorn_Elite%27_a1.jpg/960px-Tulipa_%27Apeldoorn_Elite%27_a1.jpg'],
  ['モモ',W+'thumb/8/89/Yellow_peach_and_cross_section.jpg/960px-Yellow_peach_and_cross_section.jpg'],
@@ -307,6 +423,7 @@ const PHOTOS=[
  ['にじ',W+'thumb/b/b5/Rainbow2.jpg/960px-Rainbow2.jpg'],
  ['ゆき',W+'thumb/5/5b/Flocons_-_tombe_la_neige_%283235966422%29.jpg/960px-Flocons_-_tombe_la_neige_%283235966422%29.jpg'],
  ['かみなり',W+'thumb/b/b6/Lightning_%283762193048%29.jpg/960px-Lightning_%283762193048%29.jpg'],
+ ['いちばん 近い',W+'thumb/c/c8/Sunrise.PNG/960px-Sunrise.PNG'],
  ['地球',W+'thumb/7/7e/The_Earth_seen_from_Apollo_17_with_white_background.jpg/960px-The_Earth_seen_from_Apollo_17_with_white_background.jpg'],
  ['雲',W+'thumb/6/69/Clouds_and_blue_sky_in_Russia._IMG_057.jpg/960px-Clouds_and_blue_sky_in_Russia._IMG_057.jpg'],
  ['流れ星',W+'thumb/1/18/Milky_way_2_md.jpg/960px-Milky_way_2_md.jpg'],
@@ -314,7 +431,7 @@ const PHOTOS=[
  ['月',W+'thumb/e/e4/Moon_merged_small.jpg/960px-Moon_merged_small.jpg'],
  ['日さま',W+'thumb/c/c8/Sunrise.PNG/960px-Sunrise.PNG'],
  ['太陽',W+'thumb/c/c8/Sunrise.PNG/960px-Sunrise.PNG'],
- ['海',W+'thumb/9/9e/Humpback_stellwagen_edit.jpg/960px-Humpback_stellwagen_edit.jpg'],
+ ['海','https://commons.wikimedia.org/wiki/Special:FilePath/Tidal%20flats.jpg?width=960'],
  ['花',W+'thumb/7/74/Tulipa_%27Apeldoorn_Elite%27_a1.jpg/960px-Tulipa_%27Apeldoorn_Elite%27_a1.jpg'],
  ['四つ葉',W+'thumb/e/ec/Trevos_Bastavales_Galicia_063.jpg/960px-Trevos_Bastavales_Galicia_063.jpg'],
  ['7色',W+'thumb/b/b5/Rainbow2.jpg/960px-Rainbow2.jpg'],
@@ -326,7 +443,7 @@ const PHOTOS=[
  ['冬になると',W+'thumb/5/5b/Flocons_-_tombe_la_neige_%283235966422%29.jpg/960px-Flocons_-_tombe_la_neige_%283235966422%29.jpg'],
  ['夏になると',W+'thumb/c/c8/Sunrise.PNG/960px-Sunrise.PNG'],
  ['冷やす',W+'thumb/4/49/Arctic_Ice_2.JPG/960px-Arctic_Ice_2.JPG'],
- ['わかす',W+'thumb/6/69/Clouds_and_blue_sky_in_Russia._IMG_057.jpg/960px-Clouds_and_blue_sky_in_Russia._IMG_057.jpg'],
+ ['わかす','https://commons.wikimedia.org/wiki/Special:FilePath/Steam-boiling%20green%20asparagus.jpg?width=960'],
  ['いきをする',W+'thumb/d/df/Bamboo_forest_in_Guangde.jpg/960px-Bamboo_forest_in_Guangde.jpg']
 ];
 const CATS=[
@@ -337,13 +454,13 @@ const CATS=[
 ];
 function plain(html){const d=document.createElement('div');d.innerHTML=html;
  d.querySelectorAll('rt').forEach(e=>e.remove());return d.textContent;}
-function creditUrl(url){try{const p=url.split('/thumb/')[1].split('/');const f=p[p.length-2];
+function creditUrl(url){try{if(url.includes('Special:FilePath/'))return 'https://commons.wikimedia.org/wiki/File:'+url.split('Special:FilePath/')[1].split('?')[0];
+ const p=url.split('/thumb/')[1].split('/');const f=p[p.length-2];
  return 'https://commons.wikimedia.org/wiki/File:'+f;}catch(e){return 'https://commons.wikimedia.org/';}}
 function photoFor(idx,q){
  const t=plain(q);
  for(const [k,u] of PHOTOS){if(t.includes(k))return u;}
- const cat=idx<30?0:idx<60?1:idx<80?2:3;
- const pool=CATS[cat].pool;return PHOTOS[pool[idx%pool.length]][1];
+ return null;
 }
 function catFor(idx){return idx<30?0:idx<60?1:idx<80?2:3;}
 
@@ -382,26 +499,36 @@ document.getElementById('vol').addEventListener('input',e=>{Sound.vol=e.target.v
  if(Sound.master)Sound.master.gain.value=Sound.vol;});
 document.addEventListener('pointerdown',()=>{if(Sound.bgmOn)Sound.startBgm();},{once:true});
 
-let correctStreak=0,currentAnswer='',lastIdx=-1,answered=false;
+let correctStreak=0,currentAnswer='',lastIdx=-1,answered=false,currentIdx=-1;
+let solved=new Set();try{solved=new Set(JSON.parse(localStorage.getItem('shizen_solved_v1')||'[]'));}catch(e){}
+function saveSolved(){try{localStorage.setItem('shizen_solved_v1',JSON.stringify([...solved]));}catch(e){}}
+function progressText(){return 'せいかい '+solved.size+'／100もん（あと'+(100-solved.size)+'もん）・'+correctStreak+'もん れんぞく';}
 const $=id=>document.getElementById(id);
 function setPhoto(idx,q){
  const url=photoFor(idx,q),cat=CATS[catFor(idx)],img=$('photo');
  $('cat-badge').textContent=cat.emoji+' '+cat.name;
  $('photo-fallback').textContent=cat.emoji;
+ const cr=$('credit');
+ if(!url){img.style.display='none';$('photo-fallback').style.display='flex';cr.style.display='none';$('zoom-hint').style.display='none';return;}
+ cr.style.display='';$('zoom-hint').style.display='';
  $('photo-fallback').style.display='none';img.style.display='block';
  img.onerror=()=>{img.style.display='none';$('photo-fallback').style.display='flex';};
  img.src=url;
- const cr=$('credit');cr.href=creditUrl(url);
+ cr.href=creditUrl(url);
  $('modal-img').src=url;
  $('modal-cap').innerHTML='しゃしん: <a href="'+creditUrl(url)+'" target="_blank" rel="noopener">Wikimedia Commons</a>（自由ライセンス）';
 }
 function generateQuiz(){
  answered=false;
  $('result').textContent='';$('result').className='';
+ $('explain').style.display='none';$('explain').textContent='';
  $('next-button').style.display='none';
- $('status').textContent='ただいま '+correctStreak+'もん れんぞく せいかい！';
- let idx;do{idx=Math.floor(Math.random()*natureQuestions.length);}while(idx===lastIdx);
- lastIdx=idx;
+ $('status').textContent=progressText();
+ const rest=natureQuestions.map((_,i)=>i).filter(i=>!solved.has(i));
+ if(!rest.length){$('master').style.display='flex';return;}
+ let idx=rest[Math.floor(Math.random()*rest.length)];
+ if(rest.length>1&&idx===lastIdx)idx=rest[(rest.indexOf(idx)+1)%rest.length];
+ lastIdx=idx;currentIdx=idx;
  const qData=natureQuestions[idx];
  $('question-text').innerHTML=qData.q;
  currentAnswer=qData.a[0];
@@ -424,17 +551,23 @@ function checkAnswer(selected,btn){
   if(b.dataset.value===currentAnswer)b.classList.add('correct');});
  const res=$('result');
  if(selected===currentAnswer){
-  correctStreak++;
+  correctStreak++;solved.add(currentIdx);saveSolved();
   if(correctStreak%5===0){Sound.se('special');confetti();}else Sound.se('correct');
   res.innerHTML='✨ せいかい！ しぜん<ruby>博士<rt>はかせ</rt></ruby>だね！';res.className='ok';
  }else{
   correctStreak=0;btn.classList.add('wrong');Sound.se('wrong');
   res.innerHTML='ざんねん… こたえは「'+currentAnswer+'」だよ';res.className='ng';
  }
- $('status').textContent='ただいま '+correctStreak+'もん れんぞく せいかい！';
+ $('status').textContent=progressText();
+ const ex=$('explain');ex.innerHTML='💡 '+EXPL[currentIdx];ex.style.display='block';
  $('next-button').style.display='inline-block';
+ if(solved.size>=100){Sound.se('special');confetti();setTimeout(()=>{$('master').style.display='flex';},600);}
 }
 $('next-button').addEventListener('click',()=>{Sound.se('tap');generateQuiz();});
+function resetProgress(){solved.clear();saveSolved();correctStreak=0;lastIdx=-1;$('master').style.display='none';generateQuiz();}
+$('reset-btn').addEventListener('click',()=>{if(confirm('せいかいの きろくを けして、はじめから あそぶ？'))resetProgress();});
+$('master-close').addEventListener('click',()=>{$('master').style.display='none';});
+$('master-reset').addEventListener('click',resetProgress);
 $('photo-wrap').addEventListener('click',e=>{
  if(e.target.id==='credit')return;
  if($('photo').style.display==='none')return;

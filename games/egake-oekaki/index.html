@@ -93,6 +93,17 @@ input[type=file]{display:none}
 #zoom img{max-width:100%;max-height:82dvh;object-fit:contain;border-radius:12px}
 #zoom .credit{color:#e2e8f0;text-align:center}
 #zoom p{color:#fff;font-weight:900;margin:0}
+#scr-mix{gap:6px}
+#scr-mix .scroll{overflow:hidden}
+#scr-mix .detail{padding:8px 10px 6px;font-size:14px;line-height:1.6}
+#scr-mix .detail p{margin:4px 0 0!important}
+#scr-mix .swatch{width:46px;height:46px}
+#scr-mix .mixRow{grid-template-columns:84px 46px minmax(0,1fr);gap:8px;font-size:15px;padding:2px}
+#scr-mix .pen{padding:3px 2px;font-size:11.5px}
+#scr-mix .pen i{height:18px;margin-bottom:1px}
+#scr-mix .palette{gap:5px}
+#scr-mix .bigbtn{padding:10px 8px;font-size:20px}
+#quizFb2{font-size:14px!important;line-height:1.55!important;padding:7px 10px!important}
 @media (max-height:620px){.screen{gap:6px}h1{font-size:23px}h1 .lead{display:inline;font-size:18px}.stage{min-height:56px;padding:5px 9px}.stage b{font-size:14.5px}.stage span{font-size:11.5px;line-height:1.4}.bigbtn{padding:9px 8px;font-size:20px}.sub{font-size:12px;line-height:1.45}.ver{padding:1px 12px}}
 </style>
 </head>
@@ -103,8 +114,8 @@ input[type=file]{display:none}
 <section class="screen on" id="scr-home">
   <h1><span class="lead">えがけ！</span><span class="main">おえかきのぼうけん</span></h1>
   <p class="sub"><ruby>見<rt>み</rt></ruby>て、まねして、じぶんの<ruby>絵<rt>え</rt></ruby>にしよう！<br>レベルは すきな ところから えらべるよ</p>
-  <button class="ver" id="verBtn">β1.6 ▾</button>
-  <div class="ver-notes" id="verNotes">β1.6（2026-12-29）解説・正解イメージ画像のキャッシュ対策（読み込み失敗時の案内追加）。β1.5 果物写真タップで拡大できるよう修正（選択と分離）。β1.4 色混ぜの「まぜた色」サークルの位置を固定し、お題の色サークルの見切れを修正。β1.3 箱・遠近法・部屋・構図・物語・名画構図に解説／正解イメージ画像を追加（タップで拡大）。スタンプゲット画面に戻るボタンを追加。β1.2 レベル1〜4を自由に選べるように。影さがしクイズ、果物モチーフ写真、ぬりえ見本、色混ぜ判定、レベル2〜4のお題を追加。β1.1 横はみ出し修正。β1.0 新規公開。</div>
+  <button class="ver" id="verBtn">β1.7 ▾</button>
+  <div class="ver-notes" id="verNotes">β1.7（2026-12-29）色まぜのお題を、重ね塗りで実際に作れる色だけに変更（オレンジ=黄+赤、緑=黄+青、紫=赤+青、ピンク=赤+白、水色=青+白、茶色=赤+緑）。判定はその組み合わせ基準。色まぜ画面をスクロールなし1画面に収容。β1.6（2026-12-29）解説・正解イメージ画像のキャッシュ対策（読み込み失敗時の案内追加）。β1.5 果物写真タップで拡大できるよう修正（選択と分離）。β1.4 色混ぜの「まぜた色」サークルの位置を固定し、お題の色サークルの見切れを修正。β1.3 箱・遠近法・部屋・構図・物語・名画構図に解説／正解イメージ画像を追加（タップで拡大）。スタンプゲット画面に戻るボタンを追加。β1.2 レベル1〜4を自由に選べるように。影さがしクイズ、果物モチーフ写真、ぬりえ見本、色混ぜ判定、レベル2〜4のお題を追加。β1.1 横はみ出し修正。β1.0 新規公開。</div>
   <div class="stages">
     <button class="stage" onclick="openLevel(1)"><b>🌱 レベル1<br>（5〜7歳）</b><span><ruby>見<rt>み</rt></ruby>る・まねする<br><ruby>影<rt>かげ</rt></ruby>・<ruby>色<rt>いろ</rt></ruby>まぜ</span></button>
     <button class="stage" onclick="openLevel(2)"><b>🔦 レベル2<br>（7〜10歳）</b><span><ruby>立体<rt>りったい</rt></ruby>の<ruby>仕組<rt>しく</rt></ruby>み<br><ruby>光<rt>ひかり</rt></ruby>と<ruby>影<rt>かげ</rt></ruby></span></button>
@@ -436,17 +447,15 @@ const PENS=[
 {name:'ピンク',hex:'#f9a8d4'},{name:`${R('紫','むらさき')}`,hex:'#9333ea'},{name:`${R('青','あお')}`,hex:'#2563eb'},{name:`${R('水色','みずいろ')}`,hex:'#7dd3fc'},
 {name:`${R('緑','みどり')}`,hex:'#22c55e'},{name:`${R('茶色','ちゃいろ')}`,hex:'#92400e'},{name:`${R('灰色','はいいろ')}`,hex:'#9ca3af'},{name:`${R('黒','くろ')}`,hex:'#1f2937'}];
 const MIX_TARGETS=[
-{name:`みかん${R('色','いろ')}`,hex:'#f97316',hint:`${R('赤','あか')}と${R('黄','き')}いろを${R('重','かさ')}ねると…`},
-{name:`${R('葉','は')}っぱの${R('緑','みどり')}`,hex:'#3d9b35',hint:`${R('黄','き')}いろと${R('青','あお')}を${R('重','かさ')}ねると…`},
-{name:`ぶどうの${R('紫','むらさき')}`,hex:'#7e3aa8',hint:`${R('赤','あか')}と${R('青','あお')}を${R('重','かさ')}ねると…`},
-{name:`さくらのピンク`,hex:'#f7a8c4',hint:`${R('赤','あか')}を${R('白','しろ')}で${R('薄','うす')}くすると…`},
-{name:`${R('空','そら')}の${R('水色','みずいろ')}`,hex:'#6ec3e8',hint:`${R('青','あお')}を${R('白','しろ')}で${R('薄','うす')}くすると…`},
-{name:`${R('若葉','わかば')}の${R('黄緑','きみどり')}`,hex:'#9acd32',hint:`${R('黄','き')}いろに${R('緑','みどり')}を少し…`},
-{name:`ねずみの${R('灰色','はいいろ')}`,hex:'#8a8f98',hint:`${R('黒','くろ')}を${R('白','しろ')}で${R('薄','うす')}くすると…`},
-{name:`${R('夕焼','ゆうや')}けオレンジ`,hex:'#fb7c3c',hint:`オレンジに${R('黄','き')}いろやピンクを…`}];
+{name:`オレンジ${R('色','いろ')}`,hex:'#f47f29',ans:[1,3],hint:`${R('黄','き')}いろと${R('赤','あか')}を${R('重','かさ')}ねると…`},
+{name:`${R('葉','は')}っぱの${R('緑','みどり')}`,hex:'#789363',ans:[1,6],hint:`${R('黄','き')}いろと${R('青','あお')}を${R('重','かさ')}ねると…`},
+{name:`ぶどうの${R('紫','むらさき')}`,hex:'#74538b',ans:[3,6],hint:`${R('赤','あか')}と${R('青','あお')}を${R('重','かさ')}ねると…`},
+{name:`さくらのピンク`,hex:'#f79393',ans:[3,0],hint:`${R('赤','あか')}を${R('白','しろ')}で${R('薄','うす')}くすると…`},
+{name:`${R('空','そら')}の${R('水色','みずいろ')}`,hex:'#7aa8f5',ans:[6,0],hint:`${R('青','あお')}を${R('白','しろ')}で${R('薄','うす')}くすると…`},
+{name:`${R('木','き')}の${R('幹','みき')}の${R('茶色','ちゃいろ')}`,hex:'#717c50',ans:[3,8],hint:`${R('赤','あか')}と${R('緑','みどり')}を${R('重','かさ')}ねると…`}];
 let mixTarget=null,mixSel=[];
 const hexRgb=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
-function mixHex(a,b){const A=hexRgb(a),B=hexRgb(b);return '#'+A.map((v,i)=>Math.round(Math.sqrt((v*v+B[i]*B[i])/2)).toString(16).padStart(2,'0')).join('');}
+function mixHex(a,b){const A=hexRgb(a),B=hexRgb(b);return '#'+A.map((v,i)=>Math.round((255*Math.sqrt((v/255)*(B[i]/255))+(v+B[i])/2)/2).toString(16).padStart(2,'0')).join('');}
 function startMix(){
   mixSel=[];
   $('palette').innerHTML=PENS.map((p,i)=>`<button class="pen" id="pen${i}" onclick="pickPen(${i})"><i style="background:${p.hex}"></i>${p.name}</button>`).join('');
@@ -479,10 +488,10 @@ $('mixJudge').onclick=()=>{
   if(mixSel.length<2){fb.innerHTML=`${R('色鉛筆','いろえんぴつ')}を2${R('色','いろ')}えらんでね🎨`;return;}
   const m=hexRgb(mixHex(PENS[mixSel[0]].hex,PENS[mixSel[1]].hex)),t=hexRgb(mixTarget.hex);
   const dist=Math.hypot(m[0]-t[0],m[1]-t[1],m[2]-t[2]);
-  if(dist<85){fb.innerHTML=`🎉 すごい！ ${mixTarget.name}に そっくりだね！ ${R('紙','かみ')}でも${R('重','かさ')}ねてぬってみよう。🌸 スタンプ ゲット！<br><button class="choice" style="margin-top:8px" onclick="show('odai')">← お題へ もどる</button> <button class="choice" style="margin-top:8px" onclick="show('home')">🏠 ホームへ</button>`;markDone('mix');}
-  else if(dist<150){fb.innerHTML=`🌸 いい${R('感','かん')}じ！ かなり${R('近','ちか')}いよ。${mixTarget.hint}`;}
+  const pairOk=mixTarget.ans&&mixSel.length===2&&mixTarget.ans.every(i=>mixSel.includes(i));
+  if(pairOk||dist<30){fb.innerHTML=`🎉 すごい！ ${mixTarget.name}に そっくりだね！ ${R('紙','かみ')}でも${R('重','かさ')}ねてぬってみよう。🌸 スタンプ ゲット！<br><button class="choice" style="margin-top:8px" onclick="show('odai')">← お題へ もどる</button> <button class="choice" style="margin-top:8px" onclick="show('home')">🏠 ホームへ</button>`;markDone('mix');}
+  else if(dist<70){fb.innerHTML=`🌸 いい${R('感','かん')}じ！ かなり${R('近','ちか')}いよ。${mixTarget.hint}`;}
   else{fb.innerHTML=`🌱 おもしろい${R('色','いろ')}ができたね！ お${R('題','だい')}に${R('近','ちか')}づくヒント：${mixTarget.hint}`;}
-  fb.scrollIntoView({block:'end'});
 };
 
 /* ===== セルフチェック ===== */
