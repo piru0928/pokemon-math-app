@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>つめろ！詰め将棋道場 β1.3</title>
+<title>つめろ！詰め将棋道場 β1.4</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;height:100%;overscroll-behavior:none}
@@ -126,12 +126,68 @@ h2.scr{font-size:21px;margin:6px 2px 8px;text-shadow:0 2px 0 rgba(0,0,0,.35)}
  .stats{gap:6px}.stat{padding:5px 8px;font-size:13px}
 }
 
+
+/* 漢字＋ルビ／はみ出し対策 */
+ruby rt{font-size:.52em;font-weight:700;letter-spacing:0}
+body{word-break:auto-phrase;line-break:strict}
+header .ttl{white-space:nowrap;font-size:15.5px}
+.hbtn{padding:4px 9px;white-space:nowrap}
+.biglogo .l2{line-height:1.4;font-size:clamp(32px,11vw,44px)}
+.biglogo .sub{line-height:1.7}
+#scr-title,#scr-result,#scr-rank{overflow-y:auto;padding-bottom:8px;-webkit-overflow-scrolling:touch}
+.stat{line-height:1.5}.mbtn,.lvbtn,.abtn,.lessoncard{line-height:1.45}
+.mbtn small,.lvbtn small{line-height:1.6}
+.upd{line-height:1.75}
+.msg{line-height:1.65}.steptext{line-height:1.75}.explain{line-height:1.8}
+.tray{min-height:40px}.info{line-height:1.5}
+h2.scr{line-height:1.5}
+@media (max-height:700px){
+ .board{--bs:min(94vw,calc(100dvh - 332px),430px)}
+ .tray{--bs:min(94vw,calc(100dvh - 332px),430px)}
+ #scr-lesson .board{--bs:min(94vw,calc(100dvh - 372px),430px)}
+ #scr-lesson .tray{--bs:min(94vw,calc(100dvh - 372px),430px)}
+ .steptext{min-height:58px;font-size:13.5px;padding:8px 11px}
+ #lessonTitle{font-size:18px;margin:2px 2px 4px}
+ .msg{min-height:40px}
+}
+
+ruby rt{font-size:.45em}
+.biglogo .l2 ruby rt{font-size:.32em}
+header .ttl ruby rt{font-size:.42em}
+.msg{display:block;padding-top:10px}
+.upd{padding-top:12px;line-height:1.9}
+.tray{padding-top:7px;padding-bottom:5px}.tray .tlabel{line-height:1.7}
+.info{padding-top:7px}.stat{padding-top:8px}
+.lessoncard .lt{line-height:1.65}.lessoncard .ls{line-height:1.75;margin-top:3px}
+.mbtn{line-height:1.6}.mbtn small{margin-top:5px}
+.ranklist{padding-top:12px;line-height:1.7}
+.resultscore .rs1{line-height:1.8}
+.steptext{padding-top:12px}
+@media (max-height:700px){
+ .biglogo .l1{font-size:17px}.biglogo .l2{font-size:30px}.biglogo .sub{font-size:12px;margin-top:2px}
+ .upd{font-size:12px;margin:4px 2px;padding:9px 11px 7px}
+ .stats{margin:4px 2px}.stat{padding:7px 2px 4px}.stat b{font-size:17px}
+ .menu{gap:7px;margin-top:5px}
+ .mbtn{padding:8px 14px;font-size:16.5px}
+ .lvbtn{padding:8px 2px;font-size:15px}
+ .lessoncard{padding:7px 14px;margin-bottom:6px}
+ .lessoncard .lt{font-size:15.5px}.lessoncard .ls{font-size:11.5px}
+ h2.scr{font-size:19px;margin:3px 2px 5px}
+}
+
+@media (max-height:700px){
+ .biglogo{margin:0}.biglogo .l2{font-size:27px}
+ .upd{font-size:11.5px;line-height:1.8}
+ .stat b{font-size:15px}
+ .mbtn{padding:7px 14px}.mbtn small{font-size:11.5px;margin-top:3px}
+ .lvbtn{padding:7px 2px}.lvbtn small{font-size:10.5px}
+}
 </style>
 </head>
 <body>
 <div id="app">
 <header>
- <span class="ttl">つめろ！詰め将棋道場</span><span class="ver">β1.3</span><span class="sp"></span>
+ <span class="ttl">つめろ！詰め将棋道場</span><span class="ver">β1.4</span><span class="sp"></span>
  <button class="hbtn" id="soundBtn">🔊 音</button>
  <button class="hbtn" id="homeBtn">🏠</button>
 </header>
@@ -142,7 +198,7 @@ h2.scr{font-size:21px;margin:6px 2px 8px;text-shadow:0 2px 0 rgba(0,0,0,.35)}
   <div class="l1">つめろ！</div><div class="l2">詰め将棋道場</div>
   <div class="sub">基本の考え方から学んで、テストで腕試し！</div>
  </div>
- <details class="upd"><summary style="cursor:pointer;list-style:none;font-weight:900">β1.3 ▾</summary><div>β1.3（2026-12-29）タイトル見切れを修正。<br>β1.3（2026-12-29）バージョン表示を最小化。<br>β1.1：レッスン6つ（王手の連続・逃げ道・持ち駒・合駒・3手詰め・5手詰めと捨て駒）と、1手／3手／5手詰め各6問のテスト、ランキングが登場！</div></details>
+ <details class="upd"><summary style="cursor:pointer;list-style:none;font-weight:900">β1.4 ▾</summary><div>β1.4（2026-12-29）漢字にルビを付け、画面のはみ出しを修正。<br>β1.3（2026-12-29）タイトル見切れを修正。<br>β1.3（2026-12-29）バージョン表示を最小化。<br>β1.1：レッスン6つ（王手の連続・逃げ道・持ち駒・合駒・3手詰め・5手詰めと捨て駒）と、1手／3手／5手詰め各6問のテスト、ランキングが登場！</div></details>
  <div class="stats">
   <div class="stat">🔥 連続正解<b id="stStreak">0</b></div>
   <div class="stat">🏅 連続ベスト<b id="stBestStreak">0</b></div>
@@ -456,7 +512,7 @@ if(typeof module!=='undefined')module.exports={PT,PT_PROM,pieceLabel,stateFromSp
 
 const PROBLEMS=[
  // ---- 1手詰め ----
- {id:'1-1',level:1,title:'頭金（あたまきん）',pieces:['gK40','sP42','sN22','sN62'],hand:'G',defHand:'',
+ {id:'1-1',level:1,title:'頭金',pieces:['gK40','sP42','sN22','sN62'],hand:'G',defHand:'',
   hint:'玉のすぐ前（5二）に金を打とう。4一と6一は桂馬が見ているよ。',
   explain:'5二金打が「頭金」。玉の逃げ道4一・6一は両方の桂馬、4二・6二は金自身が見ていて、金は5三の歩に守られているので取れない。逃げ道を全部消すのが詰みの基本！'},
  {id:'1-2',level:1,title:'すみの玉に銀',pieces:['gK80','sG61','sP82'],hand:'S',defHand:'',
@@ -532,7 +588,7 @@ const LESSONS=[
    {text:'持ち駒は盤の空いた場所ならどこにでも打てる。銀をどこに打てば詰むかな？玉は1一のすみ。逃げ道は2一と1二だけだよ。'},
    {move:{drop:'S',to:[7,1]},text:'2二銀打で詰み！2一は銀、1二は歩が見ていて、銀は3二の金に守られている。'},
    {text:'注意：歩は同じ筋に2枚打てない（二歩）。歩・香は1段目、桂は1・2段目には打てない。打つ前に「取られたらどうなるか」も考えよう。'}]},
- {title:'4. 合駒（あいごま）',sub:'間に駒を打って防ぐ手',
+ {title:'4. 合駒',sub:'間に駒を打って防ぐ手',
   pieces:['gK80','sR85','sG74','sS+72','sS61','gP82'],hand:'',defHand:'G',
   steps:[
    {text:'玉方は金を持っている。飛車のような遠くから利く駒の王手には、間に駒を打って防ぐ「合駒」ができるよ。'},
@@ -924,6 +980,66 @@ async function submitRank(){
 $('#toRank').onclick=()=>{show('scr-rank');loadRanking($('#rankList'))};
 renderTitle();
 
+</script>
+
+<script>
+/* 漢字＋ルビ辞書: 画面の文章を漢字表記にし、漢字部分だけにルビを付ける。
+   駒・棋譜表記・曲名・ニックネーム等は除外セレクタ／保護パターンで触らない。 */
+(function(){
+const D=["詰め将棋道場=詰:つ|め|将:しょう|棋:ぎ|道:どう|場:じょう", "詰め将棋=詰:つ|め|将:しょう|棋:ぎ", "打ち歩詰め=打:う|ち|歩:ふ|詰:づ|め", "歩打ち=歩:ふ|打:う|ち", "桂打ち=桂:けい|打:う|ち", "金打ち=金:きん|打:う|ち", "銀打ち=銀:ぎん|打:う|ち", "香打ち=香:きょう|打:う|ち", "頭金=頭:あたま|金:きん", "合駒=合:あい|駒:ごま", "持ち駒=持:も|ち|駒:ごま", "捨て駒=捨:す|て|駒:ごま", "大駒=大:おお|駒:ごま", "逃げ道=逃:に|げ|道:みち", "考え方=考:かんが|え|方:かた", "遊び方=遊:あそ|び|方:かた", "読み方=読:よ|み|方:かた", "自己ベスト更新=自:じ|己:こ|ベスト|更:こう|新:しん", "自己ベスト=自:じ|己:こ|ベスト", "連続正解=連:れん|続:ぞく|正:せい|解:かい", "連続ベスト=連:れん|続:ぞく|ベスト", "連続=連:れん|続:ぞく", "正解手順=正:せい|解:かい|手:て|順:じゅん", "正解=正:せい|解:かい", "手順=手:て|順:じゅん", "王手の連続=王:おう|手:て|の|連:れん|続:ぞく", "王手=王:おう|手:て", "応手=応:おう|手:しゅ", "基本=基:き|本:ほん", "図面=図:ず|面:めん", "腕試し=腕試:うでだめ|し", "入門=入:にゅう|門:もん", "初級=初:しょ|級:きゅう", "中級=中:ちゅう|級:きゅう", "場所=場:ば|所:しょ", "更新=更:こう|新:しん", "登録=登:とう|録:ろく", "結果=結:けっ|果:か", "通信=通:つう|信:しん", "確認=確:かく|認:にん", "保存=保:ほ|存:ぞん", "注意=注:ちゅう|意:い", "相手=相:あい|手:て", "全部=全:ぜん|部:ぶ", "表示=表:ひょう|示:じ", "連携=連:れん|携:けい", "組み合わせ=組:く|み|合:あ|わせ", "一時しのぎ=一時:いちじ|しのぎ", "大事=大:だい|事:じ", "反則=反:はん|則:そく", "注目=注:ちゅう|目:もく", "出番=出:で|番:ばん", "段階=段:だん|階:かい", "成銀=成:なり|銀:ぎん", "と金=と|金:きん", "桂馬=桂:けい|馬:ま", "飛車=飛:ひ|車:しゃ", "香車=香:きょう|車:しゃ", "二歩=二:に|歩:ふ", "玉方=玉:ぎょく|方:がた", "玉=玉:ぎょく", "金=金:きん", "銀=銀:ぎん", "角=角:かく", "桂=桂:けい", "香=香:きょう", "歩=歩:ふ", "龍=龍:りゅう", "馬=馬:うま", "飛=飛:ひ", "駒=駒:こま", "盤=盤:ばん", "筋=筋:すじ", "横=横:よこ", "下=下:した", "上=上:うえ", "右=右:みぎ", "頭=頭:あたま", "道=道:みち", "形=形:かたち", "分=分:ぶん", "手詰め=手:て|詰:づ|め", "詰め=詰:つ|め", "詰み=詰:つ|み", "詰ます=詰:つ|ます", "詰まそう=詰:つ|まそう", "詰ませば=詰:つ|ませば", "詰んで=詰:つ|んで", "詰む=詰:つ|む", "手=手:て", "問中=問:もん|中:ちゅう", "問=問:もん", "点=点:てん", "位=位:い", "番=番:ばん", "枚=枚:まい", "段目=段:だん|目:め", "回=回:かい", "見切れ=見切:みき|れ", "最小化=最:さい|小:しょう|化:か", "登場=登:とう|場:じょう", "修正=修:しゅう|正:せい", "各=各:かく", "音=音:おと", "学ぶ=学:まな|ぶ", "学んで=学:まな|んで", "追える=追:お|える", "追い込む=追:お|い|込:こ|む", "追い込んで=追:お|い|込:こ|んで", "追い込み=追:お|い|込:こ|み", "追いかける=追:お|いかける", "追い下ろす=追:お|い|下:お|ろす", "追い下ろし=追:お|い|下:お|ろし", "追い落とす=追:お|い|落:お|とす", "追い上げる=追:お|い|上:あ|げる", "追う=追:お|う", "寄せる=寄:よ|せる", "寄せて=寄:よ|せて", "寄せよう=寄:よ|せよう", "寄せ=寄:よ|せ", "打つ=打:う|つ", "打って=打:う|って", "打ち=打:う|ち", "打てない=打:う|てない", "打てる=打:う|てる", "取られない=取:と|られない", "取られる=取:と|られる", "取れない=取:と|れない", "取って=取:と|って", "取る=取:と|る", "取れば=取:と|れば", "取られたら=取:と|られたら", "逃げられない=逃:に|げられない", "逃げられて=逃:に|げられて", "逃げる=逃:に|げる", "逃げ=逃:に|げ", "見ている=見:み|ている", "見張る=見張:みは|る", "見る=見:み|る", "見て=見:み|て", "見せ=見:み|せ", "利いている=利:き|いている", "利く=利:き|く", "利き=利:き|き", "守られている=守:まも|られている", "守られていない=守:まも|られていない", "守られ=守:まも|られ", "進めて=進:すす|めて", "進む=進:すす|む", "変わる=変:か|わる", "止めている=止:と|めている", "止めた=止:と|めた", "消えている=消:き|えている", "消える=消:き|える", "消す=消:け|す", "消そう=消:け|そう", "消して=消:け|して", "消えた=消:き|えた", "数えて=数:かぞ|えて", "探す=探:さが|す", "空いている=空:あ|いている", "空いた=空:あ|いた", "用意=用:よう|意:い", "成らない=成:な|らない", "成って=成:な|って", "成っても=成:な|っても", "成る=成:な|る", "光る=光:ひか|る", "解くと=解:と|くと", "解く=解:と|く", "増えて=増:ふ|えて", "増える=増:ふ|える", "載せよう=載:の|せよう", "載せる=載:の|せる", "載せた=載:の|せた", "押して=押:お|して", "目指そう=目指:めざ|そう", "読み込み中=読:よ|み|込:こ|み|中:ちゅう", "読み込み=読:よ|み|込:こ|み", "同じ=同:おな|じ", "強い=強:つよ|い", "弱い=弱:よわ|い", "悪い=悪:わる|い", "遠く=遠:とお|く", "近く=近:ちか|く", "前に=前:まえ|に", "前=前:まえ", "次=次:つぎ", "終わり=終:お|わり", "無し=無:な|し", "なし=無:な|し", "誰も=誰:だれ|も", "一度=一:いち|度:ど", "戻る=戻:もど|る", "戻す=戻:もど|す", "戻して=戻:もど|して", "答え=答:こた|え", "覚えて=覚:おぼ|えて", "待とう=待:ま|とう", "指せる=指:さ|せる", "指せない=指:さ|せない", "捨てて=捨:す|てて", "捨てる=捨:す|てる", "引っ張り出す=引:ひ|っ|張:ぱ|り|出:だ|す", "引っ張り出し=引:ひ|っ|張:ぱ|り|出:だ|し", "引っ張る=引:ひ|っ|張:ぱ|る", "望む=望:のぞ|む", "開く=開:ひら|く", "防ぐ=防:ふせ|ぐ", "間に=間:あいだ|に", "持っている=持:も|っている", "持って=持:も|って", "行ける=行:い|ける", "行く=行:い|く", "来る=来:く|る", "出てきた=出:で|てきた", "出て=出:で|て", "考えよう=考:かんが|えよう", "考えて=考:かんが|えて", "考える=考:かんが|える", "ふさいで=塞:ふさ|いで", "ふさがれて=塞:ふさ|がれて", "ふさぐ=塞:ふさ|ぐ", "すみ=隅:すみ", "ななめ=斜:なな|め", "ぜんぶ=全:ぜん|部:ぶ", "かならず=必:かなら|ず", "つぎ=次:つぎ", "まえ=前:まえ", "おわり=終:お|わり", "漢字=漢:かん|字:じ", "画面=画:が|面:めん", "付け=付:つ|け", "はみ出し=はみ|出:だ|し", "今=今:いま", "後=後:あと", "先に=先:さき|に", "方=方:ほう", "中=中:なか", "内=内:うち","問題=問:もん|題:だい","攻める=攻:せ|める","側=側:がわ","毎回=毎:まい|回:かい","かけ続ける=かけ|続:つづ|ける","続く=続:つづ|く","取れなく=取:と|れなく","取れ=取:と|れ","か所=か|所:しょ","使い方=使:つか|い|方:かた","強さ=強:つよ|さ","読む=読:よ|む","詰まなくても=詰:つ|まなくても","探そう=探:さが|そう","最後=最:さい|後:ご","両方=両:りょう|方:ほう","自身=自:じ|身:しん","端=端:はし","少ない=少:すく|ない","離れている=離:はな|れている","離れ=離:はな|れ","味方=味:み|方:かた","動き=動:うご|き","動かす=動:うご|かす","消し=消:け|し","働き=働:はたら|き","捨て=捨:す|て","引っ張り出そう=引:ひ|っ|張:ぱ|り|出:だ|そう","位置=位:い|置:ち","追い落とし=追:お|い|落:お|とし","追い上げ=追:お|い|上:あ|げ","追い=追:お|い","逃げられず=逃:に|げられず","逃げた=逃:に|げた","別=別:べつ","自分=自:じ|分:ぶん","下がる=下:さ|がる","なに=何:なに"];
+const EXCLUDE="script,style,ruby,.piece,.pv,.rn,input,textarea";
+const PROTECT=/[☗☖]?[0-9]+[一二三四五六七八九][玉飛角金銀桂香歩龍馬成と打]*/g;
+const byFirst={};
+for(const e of D){const i=e.indexOf('=');const m=e.slice(0,i),segs=e.slice(i+1).split('|');
+  (byFirst[m[0]]=byFirst[m[0]]||[]).push([m,segs]);}
+for(const k in byFirst)byFirst[k].sort((a,b)=>b[0].length-a[0].length);
+function excluded(node){let el=node.parentElement;
+  while(el){if(el.matches&&el.matches(EXCLUDE))return true;el=el.parentElement;}return false;}
+function convert(text){
+  let frag=null,buf='',i=0;
+  const flush=()=>{if(buf){if(!frag)frag=document.createDocumentFragment();
+    frag.appendChild(document.createTextNode(buf));buf='';}};
+  while(i<text.length){
+    if(PROTECT){PROTECT.lastIndex=i;const pm=PROTECT.exec(text);
+      if(pm&&pm.index===i){buf+=pm[0];i+=pm[0].length;continue;}}
+    const cands=byFirst[text[i]];let hit=null;
+    if(cands)for(const c of cands){if(text.startsWith(c[0],i)){hit=c;break;}}
+    if(!hit){buf+=text[i++];continue;}
+    flush();if(!frag)frag=document.createDocumentFragment();
+    for(const seg of hit[1]){const j=seg.indexOf(':');
+      if(j>0){const r=document.createElement('ruby');
+        r.appendChild(document.createTextNode(seg.slice(0,j)));
+        const rt=document.createElement('rt');rt.textContent=seg.slice(j+1);
+        r.appendChild(rt);frag.appendChild(r);}
+      else frag.appendChild(document.createTextNode(seg));}
+    i+=hit[0].length;
+  }
+  flush();return frag;
+}
+function process(root){
+  if(!root)return;
+  const nodes=[];
+  if(root.nodeType===3)nodes.push(root);
+  else{const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+    let n;while(n=w.nextNode())nodes.push(n);}
+  for(const node of nodes){
+    if(!node.parentNode||excluded(node))continue;
+    if(!/[ぁ-んァ-ヶ一-龯]/.test(node.nodeValue))continue;
+    const frag=convert(node.nodeValue);
+    if(frag)node.parentNode.replaceChild(frag,node);
+  }
+}
+let busy=false;
+const obs=new MutationObserver(muts=>{
+  if(busy)return;busy=true;obs.disconnect();
+  try{for(const m of muts){
+    if(m.type==='characterData')process(m.target);
+    else m.addedNodes.forEach(process);
+  }}finally{busy=false;obs.observe(document.body,{childList:true,subtree:true,characterData:true});}
+});
+process(document.body);
+obs.observe(document.body,{childList:true,subtree:true,characterData:true});
+})();
 </script>
 </body>
 </html>

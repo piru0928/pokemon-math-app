@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>ひこう！ピアノのぼうけん β1.2</title>
+<title>飛行！ピアノの冒険 β1.3</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0;height:100%;overscroll-behavior:none}
@@ -13,7 +13,7 @@
     color:#243b53;touch-action:manipulation;user-select:none;-webkit-user-select:none;
     -webkit-touch-callout:none;overflow:hidden;
   }
-  ruby rt{font-size:.52em;color:#5b7a99;font-weight:700;line-height:1}
+  ruby rt{font-size:.52em;color:inherit;opacity:.85;font-weight:700;line-height:1}
   #app{max-width:520px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;position:relative}
   header{
     display:flex;align-items:center;gap:6px;padding:6px 10px;min-height:46px;
@@ -184,15 +184,54 @@
   .confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:40}
   .confetti i{position:absolute;top:-14px;width:10px;height:14px;border-radius:3px;animation:fall 1.8s ease-in forwards}
   @keyframes fall{to{transform:translateY(105dvh) rotate(560deg);opacity:.9}}
+
+/* 漢字＋ルビ・はみ出し対策 */
+main{word-break:keep-all;overflow-wrap:anywhere}
+header .ttl{line-height:1.7;padding-top:4px}
+h1.logo{line-height:1.4}
+.sub{line-height:1.65}
+.bigbtn .bt{line-height:1.45}
+.bigbtn .bs{line-height:1.6}
+.unit .ut{line-height:1.5}
+.unit .ud,.unit .best{line-height:1.55}
+.lesson h2,.quiz h2{line-height:1.5}
+.lesson p{line-height:1.8}
+.point{line-height:1.75}
+.qtext{line-height:1.7}
+.choice{line-height:1.55}
+.btn{line-height:1.55}
+.chip{line-height:1.55}
+.song .st{line-height:1.5}
+.song .sd{line-height:1.55}
+.seg button{line-height:1.55}
+.stat{line-height:1.55}
+.feedback{line-height:1.55}
+.rcard .cap{line-height:1.6}
+.fingers small{line-height:1.45}
+#rhythmHud{line-height:1.55}
+
+.lesson p{line-height:1.85}
+.point{line-height:1.8}
+@media (max-height:700px){
+  .stars{font-size:38px}
+  .resultScore{font-size:27px;line-height:1.5}
+  .stat{padding:6px}
+  .stat b{font-size:19px}
+  .lesson p{font-size:14px;line-height:1.85}
+  .point{font-size:13px}
+  .rcard .sym{font-size:28px}
+  .unit .uic{font-size:20px}
+  .song{padding:8px 12px}
+}
 </style>
 </head>
 <body>
 <div id="app">
   <header>
     <button class="hbtn" id="homeBtn" aria-label="ホームへ">🏠</button>
-    <div class="ttl">✈️ ひこう！ピアノのぼうけん</div>
-    <button class="hbtn" id="soundBtn" aria-label="おとの オン・オフ">🔊</button>
-    <input type="range" id="vol" min="0" max="100" value="80" aria-label="おんりょう">
+    <div class="ttl">✈️ <ruby>飛行<rt>ひこう</rt></ruby>！ピアノの<ruby>冒険<rt>ぼうけん</rt></ruby></div>
+    <button class="hbtn" id="soundBtn" aria-label="音の オン・オフ">🔊</button>
+    <input type="range" id="vol" min="0" max="100" value="80" aria-label="音量">
   </header>
   <main id="screen"></main>
   <div id="kbWrap"><div id="keyboard"></div></div>
@@ -216,86 +255,86 @@ const noteById=id=>NOTES.find(n=>n.id===id);
 const freq=midi=>440*Math.pow(2,(midi-69)/12);
 
 const UNITS=[
- {id:"u1",icon:"🔍",title:"ドの みつけかた",desc:"けんばんの ばしょ",master:"ドみつけマスター",
-  body:"ピアノの <ruby>鍵盤<rt>けんばん</rt></ruby>には、<b>くろい けんばん</b>が「2つ・3つ・2つ・3つ…」と ならんでいるよ。<br><b>2つの くろい けんばんの ひだり</b>が「ド」！<b>3つの ひだり</b>が「ファ」だよ。",
-  point:"👉 したの けんばんを タップして、ドと ファを さがしてみよう！",
+ {id:"u1",icon:"🔍",title:"ドの 見つけ方",desc:"鍵盤の 場所",master:"ド見つけマスター",
+  body:"ピアノの 鍵盤には、<b>黒い 鍵盤</b>が「2つ・3つ・2つ・3つ…」と 並んでいるよ。<br><b>2つの 黒い 鍵盤の 左</b>が「ド」！<b>3つの 左</b>が「ファ」だよ。",
+  point:"👉 下の 鍵盤を タップして、ドと ファを 探してみよう！",
   demo:["C","F","C2"],visual:"find"},
- {id:"u2",icon:"🌈",title:"ドレミファソラシド",desc:"おとの かいだん",master:"ドレミマスター",
-  body:"しろい けんばんを ひだりから じゅんに ひくと「<b>ド レ ミ ファ ソ ラ シ ド</b>」。<br>おとが だんだん <b>たかく</b> なっていくね。さいごの ドは さいしょの ドより たかい ドだよ。",
-  point:"👉 「きいてみる」で かいだんを のぼって、したの けんばんでも ひいてみよう！",
+ {id:"u2",icon:"🌈",title:"ドレミファソラシド",desc:"音の 階段",master:"ドレミマスター",
+  body:"白い 鍵盤を 左から 順に 弾くと「<b>ド レ ミ ファ ソ ラ シ ド</b>」。<br>音が だんだん <b>高く</b> なっていくね。最後の ドは 最初の ドより 高い ドだよ。",
+  point:"👉 「聞いてみる」で 階段を のぼって、下の 鍵盤でも 弾いてみよう！",
   demo:["C","D","E","F","G","A","B","C2"],visual:"scale"},
- {id:"u3",icon:"🖐️",title:"ゆびばんごう",desc:"1から5の ゆび",master:"ゆびばんごうマスター",
-  body:"ピアノでは ゆびに ばんごうが あるよ。<b>おやゆび=1、ひとさしゆび=2、なかゆび=3、くすりゆび=4、こゆび=5</b>。<br>みぎてを ドに 1、レに 2…と おくと ソが 5になるね。",
-  point:"👉 けんばんの うえに ゆびばんごうが でているよ。1→5の じゅんに タップ！",
+ {id:"u3",icon:"🖐️",title:"指番号",desc:"1から5の 指",master:"指番号マスター",
+  body:"ピアノでは 指に 番号が あるよ。<b>親指=1、人差し指=2、中指=3、薬指=4、小指=5</b>。<br>右手を ドに 1、レに 2…と 置くと ソが 5になるね。",
+  point:"👉 鍵盤の 上に 指番号が 出ているよ。1→5の 順に タップ！",
   demo:["C","D","E","F","G"],visual:"fingers"},
- {id:"u4",icon:"⏰",title:"リズムと おんぷ",desc:"はくと ながさ",master:"リズムマスター",
-  body:"おんがくには「<b>はく</b>」という トントンの リズムが あるよ。<br><b>4ぶんおんぷ=1はく</b>、<b>2ぶんおんぷ=2はく</b> ながく、<b>8ぶんおんぷ=はんぶん</b>で はやいよ。したの えを みてね！",
-  point:"👉 「きいてみる」で 1はくずつ ドを ひくよ。いっしょに かぞえよう！",
+ {id:"u4",icon:"⏰",title:"リズムと 音符",desc:"拍と 長さ",master:"リズムマスター",
+  body:"音楽には「<b>拍</b>」という トントンの リズムが あるよ。<br><b>4分音符=1拍</b>、<b>2分音符=2拍</b> 長く、<b>8分音符=半分</b>で 速いよ。下の 絵を 見てね！",
+  point:"👉 「聞いてみる」で 1拍ずつ ドを 弾くよ。一緒に 数えよう！",
   demo:["C","C","C","C"],visual:"rhythm"},
- {id:"u5",icon:"🎼",title:"がくふの よみかた",desc:"5ほんの せん",master:"がくふマスター",
-  body:"<ruby>楽譜<rt>がくふ</rt></ruby>は <b>5ほんの せん</b>に おんぷが のっているよ。したの ほうは ひくい おと、うえの ほうは たかい おと。<br>けんばんを タップすると、がくふの おんぷが うごくよ！",
-  point:"👉 けんばんを いろいろ タップして、おんぷの ばしょを たしかめよう！",
+ {id:"u5",icon:"🎼",title:"楽譜の 読み方",desc:"5本の 線",master:"楽譜マスター",
+  body:"楽譜は <b>5本の 線</b>に 音符が 乗っているよ。下は 低い 音、上は 高い 音。<br>鍵盤を タップすると、楽譜の 音符が 動くよ！",
+  point:"👉 鍵盤を いろいろ タップして、音符の 場所を 確かめよう！",
   demo:["C","E","G","C2"],visual:"staff"},
- {id:"u6",icon:"🎹",title:"りょうてと わおん",desc:"いっしょに ひく",master:"わおんマスター",
-  body:"おとを <b>いっしょに</b> ひくと「<ruby>和音<rt>わおん</rt></ruby>」に なるよ。ドと ミと ソを いっしょに ひくと、あかるい きもちの おと！<br><b>ひだりて</b>で ひくい おと、<b>みぎて</b>で メロディーを ひくのが りょうての 入口だよ。",
-  point:"👉 「きいてみる」で ド・ミ・ソの わおんを きいてみよう！",
+ {id:"u6",icon:"🎹",title:"両手と 和音",desc:"一緒に 弾く",master:"和音マスター",
+  body:"音を <b>一緒に</b> 弾くと「和音」に なるよ。ドと ミと ソを 一緒に 弾くと、明るい 気持ちの 音！<br><b>左手</b>で 低い 音、<b>右手</b>で メロディーを 弾くのが 両手の 入口だよ。",
+  point:"👉 「聞いてみる」で ド・ミ・ソの 和音を 聞いてみよう！",
   demo:["chord:C,E,G","chord:F,A,C2","chord:C,E,G"],visual:"chord"}
 ];
 
 const QUIZZES={
  u1:[
-  {type:"tap",target:"C",q:"「ド」の けんばんを タップしてね"},
-  {type:"choice",q:"くろい けんばん「2つ」の ひだりは どの おと？",options:["ド","ミ","ソ"],answer:"ド"},
-  {type:"tap",target:"F",q:"「ファ」の けんばんを タップしてね（3つの くろの ひだり！）"},
-  {type:"tap",target:"C2",q:"いちばん たかい「ド」を タップしてね"},
-  {type:"choice",q:"くろい けんばん「3つ」の ひだりは どの おと？",options:["レ","ファ","ラ"],answer:"ファ"}
+  {type:"tap",target:"C",q:"「ド」の 鍵盤を タップしてね"},
+  {type:"choice",q:"黒い 鍵盤「2つ」の 左は どの 音？",options:["ド","ミ","ソ"],answer:"ド"},
+  {type:"tap",target:"F",q:"「ファ」の 鍵盤を タップしてね（3つの 黒の 左！）"},
+  {type:"tap",target:"C2",q:"一番 高い「ド」を タップしてね"},
+  {type:"choice",q:"黒い 鍵盤「3つ」の 左は どの 音？",options:["レ","ファ","ラ"],answer:"ファ"}
  ],
  u2:[
-  {type:"tap",target:"D",q:"「レ」の けんばんを タップしてね"},
-  {type:"tap",target:"G",q:"「ソ」の けんばんを タップしてね"},
-  {type:"choice",q:"いまの おとは どれかな？",play:["E"],options:["ド","ミ","ラ"],answer:"ミ"},
-  {type:"tap",target:"B",q:"「シ」の けんばんを タップしてね"},
-  {type:"seq",targets:["C","D","E"],q:"ド → レ → ミ の じゅんに タップしてね"}
+  {type:"tap",target:"D",q:"「レ」の 鍵盤を タップしてね"},
+  {type:"tap",target:"G",q:"「ソ」の 鍵盤を タップしてね"},
+  {type:"choice",q:"今の 音は どれかな？",play:["E"],options:["ド","ミ","ラ"],answer:"ミ"},
+  {type:"tap",target:"B",q:"「シ」の 鍵盤を タップしてね"},
+  {type:"seq",targets:["C","D","E"],q:"ド → レ → ミ の 順に タップしてね"}
  ],
  u3:[
-  {type:"choice",q:"おやゆびは なんばんの ゆび？",options:["1ばん","3ばん","5ばん"],answer:"1ばん"},
-  {type:"tap",target:"E",q:"3ばんの ゆび（なかゆび）の けんばんを タップしてね"},
-  {type:"choice",q:"みぎてで ソを ひく ゆびは？",options:["2ばん","4ばん","5ばん"],answer:"5ばん"},
-  {type:"tap",target:"G",q:"5ばんの ゆび（こゆび）の けんばんを タップしてね"},
-  {type:"choice",q:"なかゆびは なんばん？",options:["2ばん","3ばん","4ばん"],answer:"3ばん"}
+  {type:"choice",q:"親指は 何番の 指？",options:["1番","3番","5番"],answer:"1番"},
+  {type:"tap",target:"E",q:"3番の 指（中指）の 鍵盤を タップしてね"},
+  {type:"choice",q:"右手で ソを 弾く 指は？",options:["2番","4番","5番"],answer:"5番"},
+  {type:"tap",target:"G",q:"5番の 指（小指）の 鍵盤を タップしてね"},
+  {type:"choice",q:"中指は 何番？",options:["2番","3番","4番"],answer:"3番"}
  ],
  u4:[
-  {type:"choice",q:"4ぶんおんぷは なんはく？",options:["1はく","2はく","4はく"],answer:"1はく"},
-  {type:"choice",q:"2ぶんおんぷは なんはく？",options:["1はく","2はく","はんぶん"],answer:"2はく"},
-  {type:"choice",q:"いちばん ながい おんぷは どれ？",options:["8ぶんおんぷ","4ぶんおんぷ","2ぶんおんぷ"],answer:"2ぶんおんぷ"},
-  {type:"choice",q:"8ぶんおんぷは 4ぶんおんぷの どれくらい？",options:["2ばい ながい","おなじ","はんぶん"],answer:"はんぶん"},
-  {type:"choice",q:"4ぶんおんぷを 4つ ひくと、ぜんぶで なんはく？",options:["2はく","4はく","8はく"],answer:"4はく"}
+  {type:"choice",q:"4分音符は 何拍？",options:["1拍","2拍","4拍"],answer:"1拍"},
+  {type:"choice",q:"2分音符は 何拍？",options:["1拍","2拍","半分"],answer:"2拍"},
+  {type:"choice",q:"一番 長い 音符は どれ？",options:["8分音符","4分音符","2分音符"],answer:"2分音符"},
+  {type:"choice",q:"8分音符は 4分音符の どれくらい？",options:["2倍 長い","同じ","半分"],answer:"半分"},
+  {type:"choice",q:"4分音符を 4つ 弾くと、全部で 何拍？",options:["2拍","4拍","8拍"],answer:"4拍"}
  ],
  u5:[
-  {type:"tap",target:"E",staff:"E",q:"がくふの おんぷと おなじ けんばんを タップしてね"},
-  {type:"choice",staff:"G",q:"この おんぷは どの おと？",options:["ミ","ソ","シ"],answer:"ソ"},
-  {type:"tap",target:"C",staff:"C",q:"がくふの おんぷと おなじ けんばんを タップしてね"},
-  {type:"choice",staff:"A",q:"この おんぷは どの おと？",options:["ファ","ラ","ド"],answer:"ラ"},
-  {type:"tap",target:"F",staff:"F",q:"がくふの おんぷと おなじ けんばんを タップしてね"}
+  {type:"tap",target:"E",staff:"E",q:"楽譜の 音符と 同じ 鍵盤を タップしてね"},
+  {type:"choice",staff:"G",q:"この 音符は どの 音？",options:["ミ","ソ","シ"],answer:"ソ"},
+  {type:"tap",target:"C",staff:"C",q:"楽譜の 音符と 同じ 鍵盤を タップしてね"},
+  {type:"choice",staff:"A",q:"この 音符は どの 音？",options:["ファ","ラ","ド"],answer:"ラ"},
+  {type:"tap",target:"F",staff:"F",q:"楽譜の 音符と 同じ 鍵盤を タップしてね"}
  ],
  u6:[
-  {type:"choice",q:"ドと ミと ソを いっしょに ひくと？",options:["わおん","リズム","がくふ"],answer:"わおん"},
-  {type:"choice",q:"いまの おとは 1つ？ わおん？",play:["chord:C,E,G"],options:["1つの おと","わおん"],answer:"わおん"},
-  {type:"choice",q:"りょうてで ひくとき、メロディーは どっちの てが おおい？",options:["みぎて","ひだりて"],answer:"みぎて"},
-  {type:"tap",target:"C",q:"ひだりてで ひく ひくい「ド」を タップしてね"},
-  {type:"seq",targets:["C","E","G"],q:"わおんの なかま！ ド → ミ → ソ と タップしてね"}
+  {type:"choice",q:"ドと ミと ソを 一緒に 弾くと？",options:["和音","リズム","楽譜"],answer:"和音"},
+  {type:"choice",q:"今の 音は 1つ？ 和音？",play:["chord:C,E,G"],options:["1つの 音","和音"],answer:"和音"},
+  {type:"choice",q:"両手で 弾くとき、メロディーは どっちの 手が 多い？",options:["右手","左手"],answer:"右手"},
+  {type:"tap",target:"C",q:"左手で 弾く 低い「ド」を タップしてね"},
+  {type:"seq",targets:["C","E","G"],q:"和音の 仲間！ ド → ミ → ソ と タップしてね"}
  ]
 };
 
 const SONGS=[
- {id:"twinkle",icon:"⭐",title:"きらきらぼし",bpm:100,chords:[["C","E","G"],["F","A","C2"],["C","E","G"],["G","B","D"]],
+ {id:"twinkle",icon:"⭐",title:"きらきら星",bpm:100,chords:[["C","E","G"],["F","A","C2"],["C","E","G"],["G","B","D"]],
   notes:[["C",1],["C",1],["G",1],["G",1],["A",1],["A",1],["G",2],["F",1],["F",1],["E",1],["E",1],["D",1],["D",1],["C",2],
          ["G",1],["G",1],["F",1],["F",1],["E",1],["E",1],["D",2],["G",1],["G",1],["F",1],["F",1],["E",1],["E",1],["D",2],
          ["C",1],["C",1],["G",1],["G",1],["A",1],["A",1],["G",2],["F",1],["F",1],["E",1],["E",1],["D",1],["D",1],["C",2]]},
- {id:"kaeru",icon:"🐸",title:"かえるの うた",bpm:104,chords:[["C","E","G"],["C","E","G"],["F","A","C2"],["C","E","G"]],
+ {id:"kaeru",icon:"🐸",title:"かえるの 歌",bpm:104,chords:[["C","E","G"],["C","E","G"],["F","A","C2"],["C","E","G"]],
   notes:[["C",1],["D",1],["E",1],["F",1],["E",1],["D",1],["C",2],["E",1],["F",1],["G",1],["A",1],["G",1],["F",1],["E",2],
          ["C",1],["C",1],["C",1],["C",1],["C",1],["C",1],["D",1],["D",1],["E",1],["E",1],["F",1],["F",1],["E",1],["D",1],["C",2]]},
- {id:"mary",icon:"🐑",title:"メリーさんの ひつじ",bpm:100,chords:[["C","E","G"],["G","B","D"],["C","E","G"],["C","E","G"]],
+ {id:"mary",icon:"🐑",title:"メリーさんの 羊",bpm:100,chords:[["C","E","G"],["G","B","D"],["C","E","G"],["C","E","G"]],
   notes:[["E",1],["D",1],["C",1],["D",1],["E",1],["E",1],["E",2],["D",1],["D",1],["D",2],["E",1],["G",1],["G",2],
          ["E",1],["D",1],["C",1],["D",1],["E",1],["E",1],["E",1],["E",1],["D",1],["D",1],["E",1],["D",1],["C",2]]},
  {id:"bunbun",icon:"🐝",title:"ぶんぶんぶん",bpm:108,chords:[["C","E","G"],["F","A","C2"],["C","E","G"],["G","B","D"]],
@@ -303,8 +342,8 @@ const SONGS=[
          ["G",1],["E",1],["E",2],["F",1],["D",1],["D",2],["C",1],["E",1],["G",1],["G",1],["C",2]]}
 ];
 const DIFFS={
- easy:{label:"やさしい 🌱",speed:.75,fall:2700,win:1.45,maxBeats:16},
- normal:{label:"ふつう ⭐",speed:1,fall:2050,win:1,maxBeats:999},
+ easy:{label:"易しい 🌱",speed:.75,fall:2700,win:1.45,maxBeats:16},
+ normal:{label:"普通 ⭐",speed:1,fall:2050,win:1,maxBeats:999},
  hard:{label:"チャレンジ 🔥",speed:1.28,fall:1500,win:.8,maxBeats:999}
 };
 
@@ -353,7 +392,7 @@ const kb=document.getElementById("keyboard");
 const keyEls={};
 NOTES.forEach((n,i)=>{
  const b=document.createElement("button");
- b.className="wkey";b.dataset.note=n.id;b.setAttribute("aria-label",n.name+"の けんばん");
+ b.className="wkey";b.dataset.note=n.id;b.setAttribute("aria-label",n.name+"の 鍵盤");
  b.innerHTML=`<span class="dot" style="background:${n.color}"></span>`+
    (i<5?`<span class="fbadge" style="background:${n.color}">${i+1}</span>`:"")+
    `<span class="klabel">${n.name}</span>`;
@@ -361,7 +400,7 @@ NOTES.forEach((n,i)=>{
 });
 BLACKS.forEach(bk=>{
  const b=document.createElement("button");
- b.className="bkey";b.dataset.note=bk.id;b.setAttribute("aria-label","くろい けんばん");
+ b.className="bkey";b.dataset.note=bk.id;b.setAttribute("aria-label","黒い 鍵盤");
  b.style.left=((bk.after+1)/NOTES.length*100)+"%";
  kb.appendChild(b);keyEls[bk.id]=b;
 });
@@ -386,6 +425,44 @@ document.addEventListener("dblclick",e=>e.preventDefault());
 
 /* ================= helpers ================= */
 const scr=document.getElementById("screen");
+
+/* 漢字＋ルビ辞書（ルビは漢字部分だけ） */
+const RUBY={"飛行":"ひこう","冒険":"ぼうけん","鍵盤":"けんばん","場所":"ばしょ","階段":"かいだん",
+"指番号":"ゆびばんごう","番号":"ばんごう","親指":"おやゆび","人差":"ひとさ","中指":"なかゆび",
+"薬指":"くすりゆび","小指":"こゆび","右手":"みぎて","左手":"ひだりて","音楽":"おんがく","音符":"おんぷ",
+"分音符":"ぶんおんぷ","半分":"はんぶん","楽譜":"がくふ","両手":"りょうて","和音":"わおん","気持":"きも",
+"入口":"いりぐち","一緒":"いっしょ","一番":"いちばん","一度":"いちど","全問":"ぜんもん","正解":"せいかい",
+"問題":"もんだい","結果":"けっか","連続":"れんぞく","最高":"さいこう","自己":"じこ","更新":"こうしん",
+"単元":"たんげん","一覧":"いちらん","挑戦":"ちょうせん","仲間":"なかま","最後":"さいご","最初":"さいしょ",
+"黄色":"きいろ","普通":"ふつう","調子":"ちょうし","全部":"ぜんぶ","易":"やさ","黒":"くろ","白":"しろ",
+"左":"ひだり","下":"した","上":"うえ","探":"さが","音":"おと","高":"たか","低":"ひく","順":"じゅん",
+"弾":"ひ","聞":"き","指":"ゆび","置":"お","出":"で","拍":"はく","長":"なが","速":"はや","絵":"え",
+"見":"み","本":"ほん","線":"せん","乗":"の","動":"うご","確":"たし","明":"あか","今":"いま","何":"なん",
+"番":"ばん","倍":"ばい","同":"おな","手":"て","多":"おお","星":"ほし","歌":"うた","羊":"ひつじ","学":"まな",
+"曲":"きょく","落":"お","合":"あ","選":"えら","問":"もん","戻":"もど","考":"かんが","惜":"お","来":"き",
+"色":"いろ","個":"こ","点":"てん","次":"つぎ","数":"かぞ","並":"なら","薬":"くすり","方":"かた","読":"よ"};
+const RUBY_KEYS=Object.keys(RUBY).sort((a,b)=>b.length-a.length);
+function rb(s){
+  if(s==null) return "";
+  let out="", skip=0;
+  for(const part of String(s).split(/(<[^>]*>)/g)){
+    if(part.startsWith("<")){
+      if(/^<(rt|ruby)[\s>]/i.test(part)) skip++;
+      else if(/^<\/(rt|ruby)>/i.test(part)) skip=Math.max(0,skip-1);
+      out+=part; continue;
+    }
+    if(skip>0){ out+=part; continue; }
+    let i=0;
+    while(i<part.length){
+      let hit=null;
+      for(const k of RUBY_KEYS){ if(part.startsWith(k,i)){ hit=k; break; } }
+      if(hit){ out+="<ruby>"+hit+"<rt>"+RUBY[hit]+"</rt></ruby>"; i+=hit.length; }
+      else out+=part[i++];
+    }
+  }
+  return out;
+}
+
 const esc=s=>s;
 function noteSVG(kind){
  const head=kind==="half"
@@ -399,7 +476,7 @@ function staffSVG(noteId){
  const y=70-(step-2)*5, n=noteById(noteId);
  let lines="";for(let i=0;i<5;i++)lines+=`<line x1="18" x2="212" y1="${30+i*10}" y2="${30+i*10}" stroke="#8aa5ba" stroke-width="1.6"/>`;
  const ledger=step===0?`<line x1="112" x2="148" y1="80" y2="80" stroke="#8aa5ba" stroke-width="1.6"/>`:"";
- return `<svg viewBox="0 0 230 104" width="230" height="104" role="img" aria-label="がくふ ${n.name}">
+ return `<svg viewBox="0 0 230 104" width="230" height="104" role="img" aria-label="楽譜 ${n.name}">
    ${lines}${ledger}
    <text x="22" y="76" font-size="58" fill="#33617f">𝄞</text>
    <ellipse cx="130" cy="${y}" rx="11" ry="7.5" fill="${n.color}" transform="rotate(-14 130 ${y})"/>
@@ -425,16 +502,16 @@ function setScreen(name,nopad=false){
 /* ================= home / lessons ================= */
 function renderHome(){
  setScreen("home");
- scr.innerHTML=`
-  <h1 class="logo">✈️ ひこう！<br>ピアノの ぼうけん 🎹</h1>
-  <p class="sub">レッスンで まなんで、テストで マスター！<br>リズムゲームで きょくを ひこう♪</p>
+ scr.innerHTML=rb(`
+  <h1 class="logo">✈️ 飛行！<br>ピアノの 冒険 🎹</h1>
+  <p class="sub">レッスンで 学んで、テストで マスター！<br>リズムゲームで 曲を 弾こう♪</p>
   <button class="bigbtn" id="goLessons" style="background:linear-gradient(90deg,#2196d6,#35b558)">
     <span class="ic">📚</span><span><span class="bt">レッスン ＆ テスト</span><br>
-    <span class="bs">6つの たんげん ・ マスター ${masters.length} / 6 ${"🏆".repeat(masters.length)}</span></span>
+    <span class="bs">6つの 単元 ・ マスター ${masters.length} / 6 ${"🏆".repeat(masters.length)}</span></span>
   </button>
   <button class="bigbtn" id="goRhythm" style="background:linear-gradient(90deg,#ef5da8,#ff8a3d)">
     <span class="ic">🎵</span><span><span class="bt">リズムゲーム</span><br>
-    <span class="bs">おちてくる おんぷに あわせて けんばんを タップ！</span></span>
+    <span class="bs">落ちてくる 音符に 合わせて 鍵盤を タップ！</span></span>
   </button>
   <div class="card" style="text-align:center;padding:10px">
     <div style="font-weight:900;color:#0d5c8c;margin-bottom:4px">🏆 マスター コレクション</div>
@@ -442,41 +519,41 @@ function renderHome(){
       `<div style="width:44px;background:${masters.includes(u.id)?"#fff3c9":"#eef4f8"};border-radius:12px;padding:5px 0">
         <div style="font-size:20px;${masters.includes(u.id)?"":"filter:grayscale(1);opacity:.45"}">${u.icon}</div>
         <div style="font-size:15px">${masters.includes(u.id)?"🏆":"☆"}</div></div>`).join("")}</div>
-    <div style="font-weight:900;color:#0d5c8c;margin-top:8px">👇 したの けんばんは いつでも ひけるよ 👇</div>
-    <div class="memo" style="margin-top:6px"><details style="display:inline-block;text-align:center"><summary style="cursor:pointer;list-style:none;font-weight:900"><span class="ver">β1.2 ▾</span></summary><div>β1.2（2026-12-29）バージョン表示を最小化。<br>β1.1：はじめての こうかい！レッスン6たんげん・たんげんテスト・リズムゲーム4きょく</div></details></div>
-  </div>`;
+    <div style="font-weight:900;color:#0d5c8c;margin-top:8px">👇 下の 鍵盤は いつでも 弾けるよ 👇</div>
+    <div class="memo" style="margin-top:6px"><details style="display:inline-block;text-align:center"><summary style="cursor:pointer;list-style:none;font-weight:900"><span class="ver">β1.3 ▾</span></summary><div>β1.3（2026-12-29）文章を漢字＋ルビに統一し、表示のはみ出しを修正。<br>β1.2（2026-12-29）バージョン表示を最小化。<br>β1.1：はじめての こうかい！レッスン6たんげん・たんげんテスト・リズムゲーム4きょく</div></details></div>
+  </div>`);
  document.getElementById("goLessons").onclick=renderLessons;
  document.getElementById("goRhythm").onclick=()=>renderSongs();
 }
 function renderLessons(){
  setScreen("lessons");
- scr.innerHTML=`<h2 style="text-align:center;color:#0d5c8c;margin:2px 0 10px">📚 レッスンを えらんでね</h2>
+ scr.innerHTML=rb(`<h2 style="text-align:center;color:#0d5c8c;margin:2px 0 10px">📚 レッスンを 選んでね</h2>
   <div class="grid2">${UNITS.map(u=>`
    <button class="unit" data-unit="${u.id}">
      ${masters.includes(u.id)?'<span class="trophy">🏆</span>':""}
      <div class="uic">${u.icon}</div><div class="ut">${u.title}</div>
      <div class="ud">${u.desc}</div>
-     <div class="best">${masters.includes(u.id)?u.master+"！":(best["quiz_"+u.id]!=null?"テスト ベスト "+best["quiz_"+u.id]+" / 5":"テスト 5もん")}</div>
+     <div class="best">${masters.includes(u.id)?u.master+"！":(best["quiz_"+u.id]!=null?"テスト ベスト "+best["quiz_"+u.id]+" / 5":"テスト 5問")}</div>
    </button>`).join("")}</div>
-  <p class="memo" style="margin-top:10px">テストで ぜんもん せいかいすると 🏆 マスターに なれるよ！</p>`;
+  <p class="memo" style="margin-top:10px">テストで 全問正解すると 🏆 マスターに なれるよ！</p>`);
  scr.querySelectorAll("[data-unit]").forEach(b=>b.onclick=()=>renderLesson(b.dataset.unit));
 }
 function visualHTML(u){
  if(u.visual==="find")return `<div style="font-size:17px;font-weight:900;color:#0d5c8c;line-height:1.7">
-   くろい けんばん <span style="background:#243b53;color:#fff;border-radius:6px;padding:1px 8px">■■</span> の ひだり ＝ <span style="color:#ef476f">ド</span><br>
-   くろい けんばん <span style="background:#243b53;color:#fff;border-radius:6px;padding:1px 8px">■■■</span> の ひだり ＝ <span style="color:#35b558">ファ</span></div>`;
+   黒い 鍵盤 <span style="background:#243b53;color:#fff;border-radius:6px;padding:1px 8px">■■</span> の 左 ＝ <span style="color:#ef476f">ド</span><br>
+   黒い 鍵盤 <span style="background:#243b53;color:#fff;border-radius:6px;padding:1px 8px">■■■</span> の 左 ＝ <span style="color:#35b558">ファ</span></div>`;
  if(u.visual==="scale")return `<div style="font-size:21px;font-weight:900">${NOTES.map(n=>`<span style="color:${n.color}">${n.name}</span>`).join(" → ")}</div>`;
  if(u.visual==="fingers"){
-  const names=["おやゆび","ひとさし","なかゆび","くすり","こゆび"];
+  const names=["親指","人差し","中指","薬","小指"];
   return `<div class="fingers">${names.map((nm,i)=>`<div><div class="finger" style="background:${NOTES[i].color}">${i+1}</div><small>${nm}<br>${NOTES[i].name}</small></div>`).join("")}</div>`;
  }
  if(u.visual==="rhythm")return `<div class="rhythmCards">
-   <div class="rcard"><div class="sym">${noteSVG("quarter")}</div><div class="cap">4ぶんおんぷ<br>1はく</div></div>
-   <div class="rcard"><div class="sym">${noteSVG("half")}</div><div class="cap">2ぶんおんぷ<br>2はく ながい</div></div>
-   <div class="rcard"><div class="sym">${noteSVG("eighth")}</div><div class="cap">8ぶんおんぷ<br>はんぶん・はやい</div></div></div>`;
- if(u.visual==="staff")return `<div id="staffBox">${staffSVG(staffNote)}</div><div style="font-weight:900;color:#0d5c8c">いまの おんぷは「${noteById(staffNote).name}」</div>`;
- if(u.visual==="chord")return `<div style="font-size:20px;font-weight:900;color:#0d5c8c">ド ＋ ミ ＋ ソ ＝ <span style="color:#ef5da8">わおん</span> 🎶<br>
-   <span style="font-size:14px;color:#5b7a99">ひだりて：ひくい おと ／ みぎて：メロディー</span></div>`;
+   <div class="rcard"><div class="sym">${noteSVG("quarter")}</div><div class="cap">4分音符<br>1拍</div></div>
+   <div class="rcard"><div class="sym">${noteSVG("half")}</div><div class="cap">2分音符<br>2拍 長い</div></div>
+   <div class="rcard"><div class="sym">${noteSVG("eighth")}</div><div class="cap">8分音符<br>半分・速い</div></div></div>`;
+ if(u.visual==="staff")return `<div id="staffBox">${staffSVG(staffNote)}</div><div style="font-weight:900;color:#0d5c8c">今の 音符は「${noteById(staffNote).name}」</div>`;
+ if(u.visual==="chord")return `<div style="font-size:20px;font-weight:900;color:#0d5c8c">ド ＋ ミ ＋ ソ ＝ <span style="color:#ef5da8">和音</span> 🎶<br>
+   <span style="font-size:14px;color:#5b7a99">左手：低い 音 ／ 右手：メロディー</span></div>`;
  return "";
 }
 function renderLesson(id){
@@ -484,18 +561,18 @@ function renderLesson(id){
  setScreen("lesson");
  if(id==="u3")document.body.classList.add("fingers");
  const u=currentUnit;
- scr.innerHTML=`<div class="card lesson">
+ scr.innerHTML=rb(`<div class="card lesson">
    <h2>${u.icon} ${u.title} ${masters.includes(u.id)?"🏆":""}</h2>
    <p>${u.body}</p>
    <div class="visual" id="visual">${visualHTML(u)}</div>
    <div class="point">${u.point}</div>
    <div class="row center">
-     <button class="btn blue" id="demoBtn">▶️ きいてみる</button>
-     <button class="btn" id="quizBtn">✏️ テストに ちょうせん！</button>
-     <button class="btn ghost" id="backBtn">もどる</button>
+     <button class="btn blue" id="demoBtn">▶️ 聞いてみる</button>
+     <button class="btn" id="quizBtn">✏️ テストに 挑戦！</button>
+     <button class="btn ghost" id="backBtn">戻る</button>
    </div>
-   <p class="memo" style="margin-top:8px">テストは 5もん。ぜんもん せいかいで「${u.master}」🏆</p>
- </div>`;
+   <p class="memo" style="margin-top:8px">テストは 5問。全問正解で「${u.master}」🏆</p>
+ </div>`);
  document.getElementById("backBtn").onclick=renderLessons;
  document.getElementById("quizBtn").onclick=()=>startQuiz(id);
  document.getElementById("demoBtn").onclick=()=>{
@@ -522,21 +599,21 @@ function renderQuiz(){
  if(quiz.unitId==="u3")document.body.classList.add("fingers");
  const qs=QUIZZES[quiz.unitId],q=qs[quiz.idx];
  quiz.locked=false;quiz.seqPos=0;quiz.missedThis=false;
- scr.innerHTML=`<div class="card quiz">
+ scr.innerHTML=rb(`<div class="card quiz">
    <div class="hud">
      <span class="chip">${currentUnit.icon} ${currentUnit.title}</span>
-     <span class="chip">もんだい <b>${quiz.idx+1} / ${qs.length}</b></span>
-     <span class="chip">🔥 れんぞく <b id="streakN">${quiz.streak}</b></span>
+     <span class="chip">問題 <b>${quiz.idx+1} / ${qs.length}</b></span>
+     <span class="chip">🔥 連続 <b id="streakN">${quiz.streak}</b></span>
    </div>
    <div class="progress">${qs.map((_,i)=>`<i class="${i<quiz.idx?"done":i===quiz.idx?"now":""}"></i>`).join("")}</div>
    <div class="qtext">${q.q}</div>
    ${q.staff?`<div class="visual">${staffSVG(q.staff)}</div>`:""}
-   ${q.play?`<div class="row center"><button class="btn blue" id="playQ">🔊 おとを きく</button></div>`:""}
+   ${q.play?`<div class="row center"><button class="btn blue" id="playQ">🔊 音を 聞く</button></div>`:""}
    ${q.type==="seq"?`<div class="seqdots">${q.targets.map(t=>`<i>${noteById(t).name}</i>`).join("")}</div>`:""}
    ${q.type==="choice"?`<div class="choices">${q.options.map(o=>`<button class="choice" data-opt="${o}">${o}</button>`).join("")}</div>`
-     :`<p class="memo">👇 したの けんばんを タップしてね 👇</p>`}
+     :`<p class="memo">👇 下の 鍵盤を タップしてね 👇</p>`}
    <div class="feedback" id="fb"></div>
- </div>`;
+ </div>`);
  if(q.play){
   const play=()=>{audio();q.play.forEach((n,i)=>setTimeout(()=>playNoteId(n,0,1.1,.5),i*430))};
   document.getElementById("playQ").onclick=play;
@@ -546,20 +623,20 @@ function renderQuiz(){
 }
 function quizFeedback(ok,msg){
  const fb=document.getElementById("fb");
- if(fb){fb.textContent=msg;fb.className="feedback "+(ok?"ok":"ng")}
+ if(fb){fb.innerHTML=rb(msg);fb.className="feedback "+(ok?"ok":"ng")}
  const s=document.getElementById("streakN");if(s)s.textContent=quiz.streak;
 }
 function quizWrong(hintTarget){
  if(!quiz.missedThis){quiz.missedThis=true}
  quiz.streak=0;jingle(false);
- quizFeedback(false,"おしい！ もういちど かんがえてみよう 💪");
+ quizFeedback(false,"惜しい！ もう一度 考えてみよう 💪");
  if(hintTarget&&keyEls[hintTarget])keyEls[hintTarget].classList.add("hint");
 }
 function quizRight(){
  quiz.locked=true;clearHints();
  if(!quiz.missedThis){quiz.correct++;quiz.streak++;quiz.bestStreak=Math.max(quiz.bestStreak,quiz.streak)}
  jingle(true);
- quizFeedback(true,["せいかい！ 🎉","すごい！ ⭐","そのちょうし！ 🌈","ぴったり！ 🎵"][quiz.idx%4]);
+ quizFeedback(true,["正解！ 🎉","すごい！ ⭐","その調子！ 🌈","ぴったり！ 🎵"][quiz.idx%4]);
  setTimeout(()=>{
   quiz.idx++;
   if(quiz.idx>=QUIZZES[quiz.unitId].length)renderQuizResult();
@@ -580,22 +657,22 @@ function renderQuizResult(){
  if(prevBest==null||quiz.correct>prevBest){best[key]=quiz.correct;store.set("hikouPianoBest",best)}
  if(isMaster&&!masters.includes(u.id)){masters.push(u.id);store.set("hikouPianoMasters",masters)}
  if(isMaster){confetti();jingle(true)}
- scr.innerHTML=`<div class="card" style="text-align:center">
+ scr.innerHTML=rb(`<div class="card" style="text-align:center">
    <div style="font-size:54px">${isMaster?"🏆":"🌱"}</div>
-   <h2 style="color:#0d5c8c;margin:2px 0">${isMaster?u.master+"！":u.title+" テスト けっか"}</h2>
-   <div class="resultScore">${quiz.correct} / ${total} もん せいかい</div>
+   <h2 style="color:#0d5c8c;margin:2px 0">${isMaster?u.master+"！":u.title+" テスト 結果"}</h2>
+   <div class="resultScore">${quiz.correct} / ${total} 問 正解</div>
    <div class="statGrid">
-     <div class="stat">🔥 さいこう れんぞく<b>${quiz.bestStreak}</b></div>
-     <div class="stat">⭐ じこベスト<b>${best[key]} / ${total}</b></div>
+     <div class="stat">🔥 最高 連続<b>${quiz.bestStreak}</b></div>
+     <div class="stat">⭐ 自己ベスト<b>${best[key]} / ${total}</b></div>
    </div>
-   <p style="font-weight:800;line-height:1.6">${isMaster?"ぜんもん せいかい！ すごいね！🎉":
-     "あと "+(total-quiz.correct)+"もん！ レッスンを もういちど みて ちょうせんしよう💪"}</p>
+   <p style="font-weight:800;line-height:1.6">${isMaster?"全問正解！ すごいね！🎉":
+     "あと "+(total-quiz.correct)+"問！ レッスンを もう一度 見て 挑戦しよう💪"}</p>
    <div class="row center">
-     <button class="btn" id="retryQ">🔁 もういちど</button>
+     <button class="btn" id="retryQ">🔁 もう一度</button>
      <button class="btn blue" id="toLesson">📚 レッスンへ</button>
-     <button class="btn ghost" id="toList">たんげん いちらん</button>
+     <button class="btn ghost" id="toList">単元 一覧</button>
    </div>
- </div>`;
+ </div>`);
  document.getElementById("retryQ").onclick=()=>startQuiz(u.id);
  document.getElementById("toLesson").onclick=()=>renderLesson(u.id);
  document.getElementById("toList").onclick=renderLessons;
@@ -605,17 +682,17 @@ function renderQuizResult(){
 let diff="easy",rhythm=null;
 function renderSongs(){
  setScreen("songs");
- scr.innerHTML=`<h2 style="text-align:center;color:#0d5c8c;margin:2px 0 8px">🎵 リズムゲーム</h2>
-  <p class="sub" style="margin-bottom:8px">おんぷが <b style="color:#e07b1f">きいろい せん</b>に きたら<br>おなじ いろの けんばんを タップ！</p>
+ scr.innerHTML=rb(`<h2 style="text-align:center;color:#0d5c8c;margin:2px 0 8px">🎵 リズムゲーム</h2>
+  <p class="sub" style="margin-bottom:8px">音符が <b style="color:#e07b1f">黄色い 線</b>に 来たら<br>同じ 色の 鍵盤を タップ！</p>
   <div class="seg" id="diffSeg">${Object.entries(DIFFS).map(([k,d])=>
     `<button data-diff="${k}" class="${k===diff?"on":""}">${d.label}</button>`).join("")}</div>
   ${SONGS.map(s=>{
     const b=best["rhythm_"+s.id+"_"+diff];
     return `<button class="song" data-song="${s.id}">
       <span class="sic">${s.icon}</span>
-      <span><span class="st">${s.title}</span><br><span class="sd">${diff==="easy"?"さいしょの フレーズ":s.notes.length+"こ の おんぷ"}</span></span>
+      <span><span class="st">${s.title}</span><br><span class="sd">${diff==="easy"?"最初の フレーズ":s.notes.length+"個の 音符"}</span></span>
       <span class="sbest">${b!=null?"ベスト "+b:""}</span></button>`;
-  }).join("")}`;
+  }).join("")}`);
  scr.querySelectorAll("[data-diff]").forEach(b=>b.onclick=()=>{diff=b.dataset.diff;renderSongs()});
  scr.querySelectorAll("[data-song]").forEach(b=>b.onclick=()=>startRhythm(b.dataset.song));
 }
@@ -632,7 +709,7 @@ function startRhythm(songId){
  const {notes,totalBeats}=songNotes(song,d);
  const spb=60/(song.bpm*d.speed); // sec per beat
  setScreen("rhythm",true);
- scr.innerHTML=`
+ scr.innerHTML=rb(`
   <div id="rhythmHud"><span>${song.icon} ${song.title}</span><span class="sp"></span>
    <span>スコア <b id="rScore" style="color:#e07b1f">0</b></span>
    <span>🔥<b id="rCombo" style="color:#e07b1f">0</b></span>
@@ -640,7 +717,7 @@ function startRhythm(songId){
   <div id="stage"><div class="lanes"></div><div id="targetLine"></div>
    ${NOTES.map((n,i)=>`<div class="ring" style="left:${(i+.5)/8*100}%;border-color:${n.color}"></div>`).join("")}
    <div id="judge"></div><div id="countIn">よーい… 🎵</div>
-  </div>`;
+  </div>`);
  const stage=document.getElementById("stage");
  const startAt=performance.now()+1400;
  rhythm={song,diff,songId,playing:true,startAt,spb,fall:d.fall,win:d.win,
@@ -738,24 +815,24 @@ function finishRhythm(){
  if(isBest){best[key]=r.score;store.set("hikouPianoBest",best)}
  setScreen("rhythmResult");
  if(stars===3){confetti();jingle(true)}
- scr.innerHTML=`<div class="card" style="text-align:center">
+ scr.innerHTML=rb(`<div class="card" style="text-align:center">
    <h2 style="color:#0d5c8c;margin:2px 0">${r.song.icon} ${r.song.title}</h2>
    <div class="stars">${[1,2,3].map(i=>`<span class="${i<=stars?"":"off"}">⭐</span>`).join("")}</div>
-   <div class="resultScore">${r.score} てん</div>
+   <div class="resultScore">${r.score} 点</div>
    <div class="statGrid">
      <div class="stat">✨ ぴったり<b>${r.counts.perfect}</b></div>
      <div class="stat">⭐ いいね<b>${r.counts.good}</b></div>
      <div class="stat">🌱 おしい<b>${r.counts.ok}</b></div>
-     <div class="stat">🔥 さいこうコンボ<b>${r.maxCombo}</b></div>
+     <div class="stat">🔥 最高コンボ<b>${r.maxCombo}</b></div>
    </div>
-   <p style="font-weight:800">${isBest?"🎉 じこベスト こうしん！":"じこベスト "+best[key]+" てん"}
-     ${r.counts.miss>0?"／ ミス "+r.counts.miss+"こ":"／ ノーミス！"}</p>
+   <p style="font-weight:800">${isBest?"🎉 自己ベスト 更新！":"自己ベスト "+best[key]+" 点"}
+     ${r.counts.miss>0?"／ ミス "+r.counts.miss+"個":"／ ノーミス！"}</p>
    <div class="row center">
-     <button class="btn" id="retryR">🔁 もういちど</button>
-     <button class="btn blue" id="toSongs">🎵 きょくを えらぶ</button>
+     <button class="btn" id="retryR">🔁 もう一度</button>
+     <button class="btn blue" id="toSongs">🎵 曲を 選ぶ</button>
      <button class="btn ghost" id="toHome">🏠 ホーム</button>
    </div>
- </div>`;
+ </div>`);
  document.getElementById("retryR").onclick=()=>startRhythm(r.songId);
  document.getElementById("toSongs").onclick=renderSongs;
  document.getElementById("toHome").onclick=renderHome;
@@ -766,7 +843,7 @@ function onKeyTap(id,isBlack){
  if(screen==="rhythm"){if(!isBlack)rhythmTap(id);return}
  if(screen==="lesson"&&currentUnit&&currentUnit.id==="u5"&&!isBlack){
   staffNote=id;
-  const v=document.getElementById("visual");if(v)v.innerHTML=visualHTML(currentUnit);
+  const v=document.getElementById("visual");if(v)v.innerHTML=rb(visualHTML(currentUnit));
   return;
  }
  if(screen!=="quiz"||!quiz||quiz.locked)return;
@@ -783,7 +860,7 @@ function onKeyTap(id,isBlack){
    const dots=scr.querySelectorAll(".seqdots i");
    if(dots[quiz.seqPos-1])dots[quiz.seqPos-1].classList.add("hit");
    if(quiz.seqPos>=q.targets.length)quizRight();
-   else quizFeedback(true,"いいね！ つぎは「"+noteById(q.targets[quiz.seqPos]).name+"」");
+   else quizFeedback(true,"いいね！ 次は「"+noteById(q.targets[quiz.seqPos]).name+"」");
   }else{
    quiz.seqPos=0;
    scr.querySelectorAll(".seqdots i").forEach(d=>d.classList.remove("hit"));

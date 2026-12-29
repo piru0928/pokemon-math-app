@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>すすめ！けいさんのぼうけん</title>
+<title>進め！計算の冒険</title>
 <style>
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;
     -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
@@ -199,6 +199,72 @@
  .stage-card .sc-op{font-size:19px}
 }
 
+
+/* 漢字＋ルビ・はみ出し対策 */
+ruby rt{font-size:.5em;font-weight:700;line-height:1;letter-spacing:0}
+.logo{padding-top:8px}
+.logo .l1{line-height:1.4}
+.logo .l2{line-height:1.35}
+#speech{line-height:1.6;word-break:keep-all;overflow-wrap:anywhere}
+#hint{line-height:1.55;min-height:26px;word-break:keep-all;overflow-wrap:anywhere}
+.stage-card .sc-op{line-height:1.4}
+.stage-card .sc-name{line-height:1.5}
+.stage-card .sc-sub{font-size:11.5px;line-height:1.55}
+.stage-card .sc-lock{line-height:1.6}
+.hero-info .evo{line-height:1.5}
+.hero-info .evo-sub{line-height:1.5}
+.memo{word-break:keep-all;overflow-wrap:anywhere;line-height:1.6}
+#clear-msg{line-height:1.7;word-break:keep-all;overflow-wrap:anywhere}
+#stage-label{line-height:1.5}
+#mode-row{gap:8px;flex-wrap:wrap}
+#hint-btn{font-size:13.5px;font-weight:800;color:#b35400;background:#fff3e0;border:2.5px solid #ffcc80;border-radius:999px;padding:4px 16px;line-height:1.5}
+#mode-btn{line-height:1.5}
+.diff-btn{line-height:1.5}
+.big-btn{line-height:1.5}
+@media (max-height:720px){
+  .logo{padding-top:4px}
+  .stage-card .sc-op{font-size:18px}
+  .stage-card .sc-name{font-size:14px}
+  .stage-card .sc-sub{font-size:11px}
+  .diff-btn{padding:4px 14px;font-size:15px}
+  .hero-info{padding:5px 10px}
+  .hero-info .evo{font-size:15px}
+}
+
+@media (max-height:720px){
+  #screen-title{padding:4px 12px 6px}
+  .logo{padding-top:2px}
+  .logo .l1{font-size:17px}
+  .logo .l2{font-size:23px}
+  #title-hero{width:44px}
+  .hero-row{margin-top:0}
+  .diff-row{margin:4px 0}
+  .stage-grid{gap:6px}
+  .stage-card{padding:5px 10px 4px}
+  .stage-card .sc-op{font-size:16px;line-height:1.35}
+  .stage-card .sc-name{font-size:13px;margin-top:0}
+  .stage-card .sc-sub{font-size:10.5px}
+  .stage-card .sc-stars{font-size:12px}
+  .title-foot{padding-top:3px}
+  .memo{font-size:10.5px}
+  #map-wrap{min-height:140px}
+  #hint{font-size:14px}
+}
+
+@media (max-height:720px){
+  .logo .l2{font-size:22px}
+  .hero-info{padding:3px 10px}
+  .diff-btn{font-size:14px;padding:2px 13px}
+  .stage-card .sc-stars{line-height:1.1}
+  .title-foot .memo{line-height:1.45}
+}
+
+@media (max-height:720px){
+  #title-hero{width:40px}
+  .diff-row{margin:3px 0}
+  .stage-card .sc-name{line-height:1.4}
+  .stage-card .sc-sub{line-height:1.45}
+}
 </style>
 </head>
 <body>
@@ -209,14 +275,14 @@
     <div class="pill" id="title-coins"></div>
     <div class="pill" id="title-stars" style="border-color:#ffc107;color:#a86e00;box-shadow:0 2px 0 #e8a800"></div>
     <div class="spacer"></div>
-    <button class="iconbtn sound-btn" aria-label="おと"></button>
+    <button class="iconbtn sound-btn" aria-label="音"></button>
   </div>
   <div class="cloud" style="width:110px;height:34px;top:70px;left:-30px"></div>
   <div class="cloud" style="width:90px;height:28px;top:120px;right:-24px"></div>
   <div class="cloud" style="width:70px;height:24px;top:44px;right:52px"></div>
   <div class="logo">
-    <div class="l1">すすめ！</div>
-    <div class="l2">けいさんのぼうけん</div>
+    <div class="l1"><ruby>進<rt>すす</rt></ruby>め！</div>
+    <div class="l2"><ruby>計算<rt>けいさん</rt></ruby>の<ruby>冒険<rt>ぼうけん</rt></ruby></div>
   </div>
   <div class="hero-row">
     <div id="title-hero"></div>
@@ -226,14 +292,14 @@
     </div>
   </div>
   <div class="diff-row" id="diff-row">
-    <button class="diff-btn" data-diff="0">やさしい</button>
-    <button class="diff-btn" data-diff="1">ふつう</button>
+    <button class="diff-btn" data-diff="0"><ruby>易<rt>やさ</rt></ruby>しい</button>
+    <button class="diff-btn" data-diff="1"><ruby>普通<rt>ふつう</rt></ruby></button>
     <button class="diff-btn" data-diff="2">チャレンジ</button>
   </div>
   <div class="stage-grid" id="stage-grid"></div>
   <div class="title-foot">
-    <details class="ver" style="display:inline-block;text-align:center"><summary style="cursor:pointer;list-style:none;font-weight:900">β1.4 ▾</summary><div>β1.4（2026-12-29）星と説明文の重なり・タイトル見切れを修正。<br>β1.4（2026-12-29）バージョン表示を最小化。β1.2：1問1回答！まちがえたら1マスもどるよ。ヒントは回答前ボタン（コイン減）。</div></details>
-    <div class="memo">けいさんで すすんで、おしろを めざそう！</div>
+    <details class="ver" style="display:inline-block;text-align:center"><summary style="cursor:pointer;list-style:none;font-weight:900">β1.5 ▾</summary><div>β1.5（2026-12-29）文章を漢字＋ルビに統一し、表示のはみ出しを修正。<br>β1.4（2026-12-29）星と説明文の重なり・タイトル見切れを修正。<br>β1.4（2026-12-29）バージョン表示を最小化。β1.2：1問1回答！まちがえたら1マスもどるよ。ヒントは回答前ボタン（コイン減）。</div></details>
+    <div class="memo"><ruby>計算<rt>けいさん</rt></ruby>で <ruby>進<rt>すす</rt></ruby>んで、お<ruby>城<rt>しろ</rt></ruby>を <ruby>目指<rt>めざ</rt></ruby>そう！</div>
   </div>
 </div>
 
@@ -244,7 +310,7 @@
     <div id="stage-label"></div>
     <div class="spacer"></div>
     <div class="pill" id="game-coins"></div>
-    <button class="iconbtn sound-btn" aria-label="おと"></button>
+    <button class="iconbtn sound-btn" aria-label="音"></button>
   </div>
   <div id="map-wrap">
     <svg id="map-svg" viewBox="0 0 360 300" preserveAspectRatio="none"></svg>
@@ -278,8 +344,8 @@
     <div id="clear-msg"></div>
     <div class="clear-btns">
       <button class="big-btn" id="btn-next"></button>
-      <button class="big-btn sub" id="btn-retry">もういちど あそぶ</button>
-      <button class="big-btn ghost" id="btn-title">タイトルへ もどる</button>
+      <button class="big-btn sub" id="btn-retry">もう<ruby>一度<rt>いちど</rt></ruby> <ruby>遊<rt>あそ</rt></ruby>ぶ</button>
+      <button class="big-btn ghost" id="btn-title">タイトルへ <ruby>戻<rt>もど</rt></ruby>る</button>
     </div>
   </div>
 </div>
@@ -321,15 +387,15 @@ const SHICHIMI_IMG = "data:image/webp;base64,UklGRqhZAABXRUJQVlA4IJxZAACQVAGdASo
 function heroSVG(evo, size){
   const badge = ["","🧢","⭐","👑"][evo]||"";
   return `<span style="position:relative;display:inline-block;line-height:0">
-    <img src="${SHICHIMI_IMG}" alt="くろしば しちみ" style="width:100%;border-radius:22%;border:3px solid #fff;box-shadow:0 4px 10px rgba(30,90,140,.3)">
+    <img src="${SHICHIMI_IMG}" alt="黒柴 しちみ" style="width:100%;border-radius:22%;border:3px solid #fff;box-shadow:0 4px 10px rgba(30,90,140,.3)">
     ${badge?`<span style="position:absolute;top:-8%;right:-4%;font-size:30px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))">${badge}</span>`:""}
   </span>`;
 }
 const EVO = [
-  {name:"こいぬ しちみ", need:0},
-  {name:"ぼうけんか しちみ", need:3},
+  {name:"子犬 しちみ", need:0},
+  {name:"冒険家 しちみ", need:3},
   {name:"ヒーロー しちみ", need:6},
-  {name:"でんせつ しちみ", need:10},
+  {name:"伝説 しちみ", need:10},
 ];
 function evoLevel(){ const t = totalStars(); let lv = 0;
   EVO.forEach((e,i)=>{ if(t >= e.need) lv = i; }); return lv; }
@@ -383,19 +449,19 @@ const castleSVG = `<svg viewBox="0 0 100 96" xmlns="http://www.w3.org/2000/svg">
 
 /* ================= ステージ定義 ================= */
 const STAGES = [
-  {op:"add", opLabel:"＋ たしざん", name:"たしざんの くさはら", sub:"1けた→くり上がり→2けた",
+  {op:"add", opLabel:"＋ 足し算", name:"足し算の 草原", sub:"1桁→繰り上がり→2桁",
    grad:"linear-gradient(180deg,#a5d6a7,#66bb6a)", mapBg:["#c8f0c0","#8fd07e"], deco:"🌳", monsters:["#66bb6a","#26a69a","#9ccc65"],
    names:["スライム","カエルン","モリモリ"], boss:"スライムキング"},
-  {op:"sub", opLabel:"− ひきざん", name:"ひきざんの かわ", sub:"10まで→くり下がり→2けた",
+  {op:"sub", opLabel:"− 引き算", name:"引き算の 川", sub:"10まで→繰り下がり→2桁",
    grad:"linear-gradient(180deg,#4fc3f7,#1e88e5)", mapBg:["#cdeffd","#7cc7ee"], deco:"🌊", monsters:["#42a5f5","#26c6da","#5c6bc0"],
    names:["ミズクラゲ","カニっち","アワアワ"], boss:"カニキング"},
-  {op:"mul", opLabel:"× かけざん", name:"かけざんの やま", sub:"2〜5のだん→九九ぜんぶ",
+  {op:"mul", opLabel:"× 掛け算", name:"掛け算の 山", sub:"2〜5の段→九九全部",
    grad:"linear-gradient(180deg,#ffb74d,#f4511e)", mapBg:["#ffe3c2","#f2b880"], deco:"⛰️", monsters:["#ff7043","#ab47bc","#ef5350"],
    names:["イワゴロ","コウモリン","マグマん"], boss:"イワキング"},
-  {op:"div", opLabel:"÷ わりざん", name:"わりざんの うみ", sub:"九九のわりざん→大きい数",
+  {op:"div", opLabel:"÷ 割り算", name:"割り算の 海", sub:"九九の割り算→大きい数",
    grad:"linear-gradient(180deg,#26c6da,#00838f)", mapBg:["#c2f2f7","#63c7d6"], deco:"🐚", monsters:["#26a69a","#29b6f6","#7e57c2"],
    names:["タコすけ","イカりん","クラゲ姫"], boss:"タコキング"},
-  {op:"mix", opLabel:"＋−×÷ まぜまぜ", name:"まぜまぜ だいぼうけん", sub:"四則ぜんぶミックス！",
+  {op:"mix", opLabel:"＋−×÷ まぜまぜ", name:"まぜまぜ 大冒険", sub:"四則全部ミックス！",
    grad:"linear-gradient(90deg,#ef5350,#ff9800,#43a047,#1e88e5,#8e24aa)", mapBg:["#f3e5f5","#ce93d8"], deco:"🏰", monsters:["#ef5350","#ff9800","#8e24aa"],
    names:["まぜまぜ団","ナゾナゾ","ドキドキ"], boss:"まぜまぜ大魔王"},
 ];
@@ -416,9 +482,9 @@ function genAdd(lv){
   else if(lv===3){ a=rnd(12,69); b=rnd(11,39); if((a%10)+(b%10)>9) b-= (a%10)+(b%10)-9; }
   else { a=rnd(19,89); b=rnd(14,69); if((a%10)+(b%10)<=9) b+= 10-((a%10)+(b%10)); }
   const ans=a+b; let hint;
-  if(a<10 && ans>10) hint=`ヒント: ${a}に あと${10-a}で 10。${b}を ${10-a}と ${b-(10-a)}に わけよう`;
-  else if((a%10)+(b%10)>=10 && a>=10) hint=`ヒント: 1のくらい ${a%10}＋${b%10}＝${(a%10)+(b%10)}。10が 1こ くり上がるよ`;
-  else hint=`ヒント: ${a}から ${b}つ すすんで かぞえよう`;
+  if(a<10 && ans>10) hint=`ヒント: ${a}に あと${10-a}で 10。${b}を ${10-a}と ${b-(10-a)}に 分けよう`;
+  else if((a%10)+(b%10)>=10 && a>=10) hint=`ヒント: 1の位 ${a%10}＋${b%10}＝${(a%10)+(b%10)}。10が 1個 繰り上がるよ`;
+  else hint=`ヒント: ${a}から ${b}つ 進んで <ruby>数<rt>かぞ</rt></ruby>えよう`;
   return {a,b,sym:"＋",ans,hint};
 }
 function genSub(lv){
@@ -430,9 +496,9 @@ function genSub(lv){
   else { a=rnd(33,95); b=rnd(14,58); if(b>=a) b=a-rnd(11,25);
          if(b%10<=a%10){ b+= (a%10)-(b%10)+rnd(1,3); if(b>=a) b-=10; } }
   const ans=a-b; let hint;
-  if(a>10 && (a%10)<b%10 && b<10) hint=`ヒント: ${a}を 10と ${a-10}に わけて、10−${b}＝${10-b}、それに ${a-10}を たそう`;
-  else if((a%10)<(b%10)) hint=`ヒント: 1のくらいが たりないね。10を かりて ${10+(a%10)}−${b%10} から けいさんしよう`;
-  else hint=`ヒント: ${a}から ${b}つ もどって かぞえよう`;
+  if(a>10 && (a%10)<b%10 && b<10) hint=`ヒント: ${a}を 10と ${a-10}に 分けて、10−${b}＝${10-b}、それに ${a-10}を 足そう`;
+  else if((a%10)<(b%10)) hint=`ヒント: 1の位が 足りないね。10を 借りて ${10+(a%10)}−${b%10} から 計算しよう`;
+  else hint=`ヒント: ${a}から ${b}つ 戻って <ruby>数<rt>かぞ</rt></ruby>えよう`;
   return {a,b,sym:"−",ans,hint};
 }
 function genMul(lv){
@@ -444,8 +510,8 @@ function genMul(lv){
   else { a=rnd(13,39); b=rnd(3,9); }
   const ans=a*b;
   const hint = b>=3 && b<=9
-    ? `ヒント: ${a}×${b-1}＝${a*(b-1)}。それに ${a}を もう1こ たすと？`
-    : `ヒント: ${a}が ${b}こ あるよ。${a}＋${a}…と たしていこう`;
+    ? `ヒント: ${a}×${b-1}＝${a*(b-1)}。それに ${a}を もう1個 足すと？`
+    : `ヒント: ${a}が ${b}個 あるよ。${a}＋${a}…と 足していこう`;
   return {a,b,sym:"×",ans,hint};
 }
 function genDiv(lv){
@@ -456,7 +522,7 @@ function genDiv(lv){
   else if(lv===3){ d=rnd(3,9); q=rnd(11,15); }
   else { d=rnd(3,9); q=rnd(12,25); }
   const a=d*q;
-  const hint = q<=9 ? `ヒント: □×${d}＝${a} の □を 九九で さがそう`
+  const hint = q<=9 ? `ヒント: □×${d}＝${a} の □を 九九で 探そう`
                     : `ヒント: ${d}×10＝${d*10}。${a}まで あと いくつ ${d}が いるかな`;
   return {a,b:d,sym:"÷",ans:q,hint};
 }
@@ -481,6 +547,40 @@ function genQuestion(op, step){
 
 /* ================= 画面共通 ================= */
 const $ = id => document.getElementById(id);
+
+/* 漢字＋ルビ辞書（ルビは漢字部分だけ） */
+const RUBY={"計算攻撃":"けいさんこうげき","大冒険":"だいぼうけん","大魔王":"だいまおう","冒険家":"ぼうけんか",
+"計算":"けいさん","攻撃":"こうげき","冒険":"ぼうけん","伝説":"でんせつ","進化":"しんか","最強":"さいきょう",
+"姿":"すがた","最後":"さいご","子犬":"こいぬ","草原":"くさはら","四則":"しそく","九九":"くく","全部":"ぜんぶ",
+"宝箱":"たからばこ","宝物":"たからもの","完璧":"かんぺき","調子":"ちょうし","大丈夫":"だいじょうぶ",
+"数字":"すうじ","連続":"れんぞく","残念":"ざんねん","一度":"いちど","足":"た","算":"ざん","引":"ひ",
+"掛":"か","割":"わ","川":"かわ","山":"やま","海":"うみ","桁":"けた","段":"だん","大":"おお","数":"かず",
+"前":"まえ","姫":"ひめ","団":"だん","位":"くらい","繰":"く","上":"あ","下":"さ","進":"すす","答":"こた",
+"選":"えら","押":"お","戻":"もど","遊":"あそ","集":"あつ","次":"つぎ","現":"あらわ","倒":"たお","当":"あ",
+"開":"あ","橋":"はし","壊":"こわ","渡":"わた","星":"ほし","惜":"お","違":"ちが","見":"み","減":"へ",
+"個":"こ","分":"わ","借":"か","探":"さが","中":"なか","少":"すこ"};
+const RUBY_KEYS=Object.keys(RUBY).sort((a,b)=>b.length-a.length);
+function rb(s){
+  if(s==null) return "";
+  let out="", skip=0;
+  for(const part of String(s).split(/(<[^>]*>)/g)){
+    if(part.startsWith("<")){
+      if(/^<(rt|ruby)[\s>]/i.test(part)) skip++;
+      else if(/^<\/(rt|ruby)>/i.test(part)) skip=Math.max(0,skip-1);
+      out+=part; continue;
+    }
+    if(skip>0){ out+=part; continue; }
+    let i=0;
+    while(i<part.length){
+      let hit=null;
+      for(const k of RUBY_KEYS){ if(part.startsWith(k,i)){ hit=k; break; } }
+      if(hit){ out+="<ruby>"+hit+"<rt>"+RUBY[hit]+"</rt></ruby>"; i+=hit.length; }
+      else out+=part[i++];
+    }
+  }
+  return out;
+}
+
 function renderCoins(){
   $("title-coins").innerHTML = coinSVG + save.coins;
   $("game-coins").innerHTML = coinSVG + save.coins;
@@ -502,10 +602,10 @@ function renderTitle(){
   renderCoins(); renderSound();
   const lv = evoLevel();
   $("title-hero").innerHTML = heroSVG(lv);
-  $("evo-label").textContent = EVO[lv].name;
-  $("evo-sub").textContent = lv<3
-    ? `★あと${EVO[lv+1].need - totalStars()}こで しんかするよ！`
-    : "さいきょうの すがただよ！";
+  $("evo-label").innerHTML = rb(EVO[lv].name);
+  $("evo-sub").innerHTML = rb(lv<3
+    ? `★あと${EVO[lv+1].need - totalStars()}個で 進化するよ！`
+    : "最強の 姿だよ！");
   document.querySelectorAll(".diff-btn").forEach(b=>
     b.classList.toggle("on", +b.dataset.diff === save.diff));
   const grid = $("stage-grid"); grid.innerHTML = "";
@@ -515,12 +615,12 @@ function renderTitle(){
     const card = document.createElement("button");
     card.className = "stage-card" + (i===4?" wide":"") + (locked?" locked":"");
     card.style.background = st.grad;
-    card.innerHTML = `
+    card.innerHTML = rb(`
       <div class="sc-op">${st.opLabel}</div>
       <div class="sc-name">${st.name}</div>
       <div class="sc-sub">${st.sub}</div>
       <div class="sc-stars">${"★".repeat(stars)}${"☆".repeat(3-stars)}</div>
-      ${locked?`<div class="sc-lock"><span>まえのステージを<br>クリアしよう</span></div>`:""}`;
+      ${locked?`<div class="sc-lock"><span>前のステージを<br>クリアしよう</span></div>`:""}`);
     card.addEventListener("click", ()=>{
       if(locked){ SE.wrong(); return; }
       audio(); SE.tap(); startStage(i);
@@ -584,8 +684,8 @@ function paintCells(pos){
 
 /* ================= ゲーム進行 ================= */
 let G = null; // {stage, pos, mistakes, streak, q, ev, firstTry, locked, keypad, kpVal, coinsEarned}
-const PRAISE = ["やったね！","すごい！","ピンポーン！","そのちょうし！","かんぺき！"];
-const ENCOURAGE = ["おしい！もういちど","だいじょうぶ、ゆっくり","ちがうみたい。ヒントを みてね"];
+const PRAISE = ["やったね！","すごい！","ピンポーン！","その調子！","完璧！"];
+const ENCOURAGE = ["惜しい！もう一度","大丈夫、ゆっくり","違うみたい。ヒントを 見てね"];
 
 function startStage(idx){
   const stage=STAGES[idx];
@@ -594,13 +694,13 @@ function startStage(idx){
   $("screen-title").classList.add("hidden");
   $("overlay-clear").classList.add("hidden");
   $("screen-game").classList.remove("hidden");
-  $("stage-label").textContent=stage.name;
+  $("stage-label").innerHTML=rb(stage.name);
   renderCoins(); renderSound(); updateStreak();
   requestAnimationFrame(()=>{ buildMap(stage); paintCells(0); nextQuestion(); });
 }
 function updateStreak(){
   const p=$("streak-pill");
-  if(G && G.streak>=2){ p.classList.remove("hidden"); p.textContent=`🔥 ${G.streak}れんぞく`; }
+  if(G && G.streak>=2){ p.classList.remove("hidden"); p.innerHTML=rb(`🔥 ${G.streak}連続`); }
   else p.classList.add("hidden");
 }
 function eventArt(ev, stage, done){
@@ -614,11 +714,11 @@ function eventArt(ev, stage, done){
 function eventSpeech(ev, stage){
   const name = stage.names[G.pos % stage.names.length];
   switch(ev){
-    case "enemy": return `${name}が あらわれた！<br>けいさんこうげきで たおそう！`;
-    case "boss":  return `${stage.boss}だ！<br>さいごの けいさんバトル！`;
-    case "chest": return `たからばこだ！<br>けいさんが あたると あくよ`;
-    case "bridge":return `はしが こわれてる…<br>けいさんで はしを かけよう！`;
-    case "star":  return `キラキラ ほしだ！<br>けいさんで ゲットしよう`;
+    case "enemy": return `${name}が 現れた！<br>計算攻撃で 倒そう！`;
+    case "boss":  return `${stage.boss}だ！<br>最後の 計算バトル！`;
+    case "chest": return `宝箱だ！<br>計算が 当たると 開くよ`;
+    case "bridge":return `橋が 壊れてる…<br>計算で 橋を 掛けよう！`;
+    case "star":  return `キラキラ 星だ！<br>計算で ゲットしよう`;
   }
 }
 function nextQuestion(){
@@ -630,7 +730,7 @@ function nextQuestion(){
   art.className=""; art.innerHTML = eventArt(G.ev, stage, false)
     + `<svg id="slash" viewBox="0 0 100 100"><path d="M14 84 L86 16" stroke="#fff" stroke-width="9" stroke-linecap="round"/><path d="M14 84 L86 16" stroke="#ffd23f" stroke-width="4.5" stroke-linecap="round"/></svg>`;
   if(G.ev==="boss") art.style.transform="scale(1.18)"; else art.style.transform="";
-  $("speech").innerHTML = eventSpeech(G.ev, stage);
+  $("speech").innerHTML = rb(eventSpeech(G.ev, stage));
   $("question").innerHTML = `${G.q.a} ${G.q.sym} ${G.q.b} <span class="qmark">= ？</span>`;
   $("question").dataset.answer = G.q.ans;
   $("hint").textContent = "";
@@ -640,7 +740,7 @@ function nextQuestion(){
 function renderAnswerUI(){
   $("choices").classList.toggle("hidden", G.keypad);
   $("keypad").classList.toggle("hidden", !G.keypad);
-  $("mode-btn").textContent = G.keypad ? "３つの 中から えらぶ" : "すうじを おして こたえる";
+  $("mode-btn").innerHTML = rb(G.keypad ? "3つの 中から 選ぶ" : "数字を 押して 答える");
   if(!G.keypad){
     const box=$("choices"); box.innerHTML="";
     G.q.choices.forEach(v=>{
@@ -662,12 +762,12 @@ function renderAnswerUI(){
     del.addEventListener("click", ()=>{ if(G.locked) return; SE.tap();
       G.kpVal=G.kpVal.slice(0,-1); $("kp-display").textContent=G.kpVal||"？"; });
     keys.appendChild(del);
-    const ok=document.createElement("button"); ok.className="kp ok"; ok.textContent="こたえる";
+    const ok=document.createElement("button"); ok.className="kp ok"; ok.innerHTML=rb("答える");
     ok.addEventListener("click", ()=>{ if(G.kpVal!=="") answer(+G.kpVal,null); });
     keys.appendChild(ok);
   }
 }
-$("hint-btn").addEventListener("click", ()=>{ if(!G||G.locked) return; SE.tap(); G.hintUsed=true; $("hint").textContent=G.q.hint+"（コインは すこし へるよ）"; });
+$("hint-btn").addEventListener("click", ()=>{ if(!G||G.locked) return; SE.tap(); G.hintUsed=true; $("hint").innerHTML=rb(G.q.hint+"（コインは 少し 減るよ）"); });
 $("mode-btn").addEventListener("click", ()=>{ if(!G||G.locked) return; SE.tap(); G.keypad=!G.keypad; renderAnswerUI(); });
 document.addEventListener("keydown", e=>{
   if(!G || G.locked || $("screen-game").classList.contains("hidden")) return;
@@ -682,7 +782,7 @@ document.addEventListener("keydown", e=>{
 });
 
 function showFeedback(text){
-  const f=$("feedback"); f.textContent=text;
+  const f=$("feedback"); f.innerHTML=rb(text);
   f.classList.remove("show"); void f.offsetWidth; f.classList.add("show");
 }
 function flyCoins(n){
@@ -722,13 +822,13 @@ function answer(val, btn){
       SE.hit(); const s=$("slash"); if(s) s.classList.add("go");
       art.classList.add("hit");
       setTimeout(()=> art.classList.add("defeated"), 300);
-      $("speech").innerHTML = G.ev==="boss" ? "やった！<br>ボスを たおした！" : "こうげきが あたった！<br>たおしたよ！";
+      $("speech").innerHTML = rb(G.ev==="boss" ? "やった！<br>ボスを 倒した！" : "攻撃が 当たった！<br>倒したよ！");
     }else if(G.ev==="chest"){
-      art.innerHTML = chestSVG(true); $("speech").textContent="パカッ！ たからもの ゲット！";
+      art.innerHTML = chestSVG(true); $("speech").innerHTML=rb("パカッ！ 宝物 ゲット！");
     }else if(G.ev==="bridge"){
-      art.innerHTML = bridgeSVG(true); $("speech").textContent="はしが かかった！ わたれるよ！";
+      art.innerHTML = bridgeSVG(true); $("speech").innerHTML=rb("橋が 掛かった！ 渡れるよ！");
     }else if(G.ev==="star"){
-      art.classList.add("hit"); $("speech").textContent="ほしを ゲットしたよ！";
+      art.classList.add("hit"); $("speech").innerHTML=rb("星を ゲットしたよ！");
     }
     SE.good();
     // れんぞく・コイン
@@ -737,7 +837,7 @@ function answer(val, btn){
     let gain = Math.max(1, EVENT_REWARD[G.ev] + (G.streak>0 && G.streak%3===0 ? 3 : 0) - (G.hintUsed?2:0));
     G.coinsEarned += gain; save.coins += gain; persist(); renderCoins();
     setTimeout(()=>{ SE.coin(); flyCoins(gain); }, 260);
-    showFeedback(pick(PRAISE) + (G.streak>=3 ? ` 🔥${G.streak}れんぞく` : ""));
+    showFeedback(pick(PRAISE) + (G.streak>=3 ? ` 🔥${G.streak}連続` : ""));
     // すすむ
     setTimeout(()=>{
       G.pos++; SE.hop();
@@ -754,11 +854,11 @@ function answer(val, btn){
     [...$("choices").children].forEach(b=>{ b.disabled=true; if(+b.dataset.val===G.q.ans) b.classList.add("good"); });
     if(G.keypad) $("kp-display").textContent = val + " ✕ → " + G.q.ans;
     $("question").innerHTML = `${G.q.a} ${G.q.sym} ${G.q.b} <span class="qmark">= ${G.q.ans}</span>`;
-    $("hint").textContent = G.q.hint;
+    $("hint").innerHTML = rb(G.q.hint);
     save.coins = Math.max(0, save.coins - 2); persist(); renderCoins();
     const back = G.pos > 0;
-    $("speech").innerHTML = back ? "おしい！ こたえは これだよ。<br>1マス もどるよ…💦" : "おしい！ こたえは これだよ。";
-    showFeedback("ざんねん…");
+    $("speech").innerHTML = rb(back ? "惜しい！ 答えは これだよ。<br>1マス 戻るよ…💦" : "惜しい！ 答えは これだよ。");
+    showFeedback("残念…");
     setTimeout(()=>{
       if(back){ G.pos--; moveToken(G.pos,false); paintCells(G.pos); }
       setTimeout(()=>nextQuestion(), 650);
@@ -777,16 +877,16 @@ function stageClear(){
     i<=stars ? `<span class="on" style="animation-delay:${0.25+i*0.3}s">★</span>` : "☆").join("");
   const lv=evoLevel();
   $("clear-hero").innerHTML = heroSVG(lv);
-  let msg = `${STAGES[G.stage].name} クリア！<br>コインを ${G.coinsEarned}こ あつめたよ`;
-  if(lv>G.evoBefore){ msg += `<br><b style="color:#e65100">しちみが 「${EVO[lv].name}」に しんかした！</b>`;
+  let msg = `${STAGES[G.stage].name} クリア！<br>コインを ${G.coinsEarned}個 集めたよ`;
+  if(lv>G.evoBefore){ msg += `<br><b style="color:#e65100">しちみが 「${EVO[lv].name}」に 進化した！</b>`;
     setTimeout(()=>SE.evo(), 900); }
-  else if(G.mistakes===0) msg += `<br>ノーミス！ かんぺきな ぼうけんだったね`;
-  $("clear-msg").innerHTML = msg;
+  else if(G.mistakes===0) msg += `<br>ノーミス！ 完璧な 冒険だったね`;
+  $("clear-msg").innerHTML = rb(msg);
   const next=$("btn-next");
   if(G.stage+1 < STAGES.length){ next.classList.remove("hidden");
-    next.textContent = `つぎは ${STAGES[G.stage+1].name} へ！`; }
+    next.innerHTML = rb(`次は ${STAGES[G.stage+1].name} へ！`); }
   else { next.classList.add("hidden");
-    $("clear-msg").innerHTML += `<br><b>ぜんぶの ステージを クリア！ けいさんマスターだ！</b>`; }
+    $("clear-msg").innerHTML += rb(`<br><b>全部の ステージを クリア！ 計算マスターだ！</b>`); }
   $("overlay-clear").classList.remove("hidden");
 }
 $("btn-next").addEventListener("click", ()=>{ SE.tap(); startStage(G.stage+1); });

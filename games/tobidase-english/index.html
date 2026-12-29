@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>とびだせ！えいごのぼうけん β1.5</title>
+<title>飛び出せ！英語の冒険 β1.6</title>
 <style>
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;
     -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
@@ -205,16 +205,125 @@
 #titleOv .clouds{z-index:0;opacity:.45}
 #stageBtns,#howto,#gameTitle,#titleChar,#titleMeta{position:relative;z-index:2}
 @media (max-height:720px){.stageBtn{font-size:12px}}
+
+ruby rt{font-size:.45em;font-weight:800;line-height:1}
+#msg{line-height:1.85}
+#stageName{line-height:1.75}
+#evoInfo{line-height:1.7}
+.how{line-height:1.75}
+.stageBtn{line-height:1.7}
+#gameTitle{line-height:1.5}
+#gameTitle .en{line-height:1.6}
+#titleMeta{line-height:1.9}
+#quizCat{line-height:1.8}
+#quizHint{line-height:1.85}
+#quizText{line-height:1.65;overflow-wrap:anywhere}
+#choices.text .choice{line-height:1.7;overflow-wrap:anywhere}
+#resultWord{line-height:1.65}
+.bigBtn,.subBtn{line-height:1.7;white-space:normal}
+.clearTitle{line-height:1.65}
+.clearSub{line-height:1.95}
+.card{overflow-y:auto}
+@media (max-height:720px){
+ #quizText{font-size:19px}
+ #choices.text .choice{font-size:16px;padding:7px 12px}
+ #quizResult{min-height:38px}
+ .bigBtn{font-size:17px;padding:8px 20px}
+}
+
+.nb{white-space:nowrap}
+#gameTitle{font-size:clamp(42px,12.5vw,56px)}
+#masterBtn{position:relative;z-index:2;width:100%;max-width:430px;margin-top:10px;border:none;cursor:pointer;
+ font-family:inherit;border-radius:20px;padding:12px 10px;color:#5b3a00;font-weight:900;font-size:19px;line-height:1.7;
+ background:linear-gradient(180deg,#ffe066,#fab005);box-shadow:0 5px 0 rgba(0,0,0,.28)}
+#masterBtn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.28)}
+#masterBtn.locked{filter:grayscale(.7);opacity:.75}
+#masterBtn .sub{display:block;font-size:12.5px;font-weight:800}
+.masterCard{text-align:left}
+.masterCard h2{font-size:26px;font-weight:900;color:#e8590c;text-align:center;line-height:1.65}
+.masterNote{text-align:center;font-size:13.5px;font-weight:800;color:#495057;line-height:1.85;margin:2px 0 8px}
+.catBtn{display:block;width:100%;text-align:left;border:3px solid #ffd43b;background:#fff9db;border-radius:18px;
+ padding:9px 13px;margin-top:8px;cursor:pointer;font-family:inherit;box-shadow:0 4px 0 #f08c00;line-height:1.7}
+.catBtn:active{transform:translateY(2px);box-shadow:0 1px 0 #f08c00}
+.catBtn.locked{filter:grayscale(.8);opacity:.65;cursor:default}
+.catName{font-size:18px;font-weight:900;color:#0b5fa5}
+.catMeta{font-size:13px;font-weight:800;color:#495057}
+.catTitle{font-size:13.5px;font-weight:900;color:#e8590c}
+.catBar{height:9px;background:#ffe8cc;border-radius:99px;overflow:hidden;margin-top:4px}
+.catFill{height:100%;background:linear-gradient(90deg,#ffd43b,#f76707);border-radius:99px}
+.catWords{font-size:12.5px;font-weight:700;color:#495057;line-height:1.9;margin-top:4px}
+#masterCat{display:inline-block;background:#fff3bf;color:#e8590c;font-weight:900;font-size:14px;border-radius:999px;padding:3px 14px;margin-bottom:4px;line-height:1.8}
+#masterListenBtn{border:none;cursor:pointer;font-family:inherit;width:64px;height:64px;border-radius:50%;background:linear-gradient(180deg,#51cf66,#2f9e44);color:#fff;font-size:32px;box-shadow:0 6px 0 #1e6b2e;margin:2px auto 4px;display:block}
+#masterListenBtn:active{transform:translateY(3px);box-shadow:0 3px 0 #1e6b2e}
+#quizHint2{font-size:16px;font-weight:900;line-height:1.8}
+#masterWord{font-size:38px;font-weight:900;color:#e8590c;text-align:center;line-height:1.35;overflow-wrap:anywhere}
+#masterProg{text-align:center;font-size:14px;font-weight:900;color:#0b5fa5;line-height:1.8}
+#masterChoices{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+#masterChoices .choice{min-height:0;padding:10px 14px;font-size:18px;font-weight:900;color:#0b5fa5;
+ justify-content:flex-start;text-align:left;line-height:1.7}
+#masterResult{min-height:52px;margin-top:8px;text-align:center;font-size:18px;font-weight:900;line-height:1.75}
+.masterBtns{text-align:center}
+@media (max-height:720px){
+ #gameTitle{font-size:37px}
+ #titleChar{font-size:30px}
+ #howto{margin:1px 0 5px;gap:5px}.how{padding:4px 6px;font-size:10.5px}.how .big{font-size:15px}
+ #stageBtns{gap:6px}.stageBtn{padding:5px 3px 4px;font-size:12.5px}
+ .stageBtn .big{display:inline;font-size:15px;margin-right:3px}
+ .stageBtn .clearMark{font-size:10.5px;min-height:13px}
+ #masterBtn{margin-top:7px;padding:8px 8px;font-size:16.5px}
+ #masterBtn .sub{font-size:11px}
+ #titleMeta{margin-top:5px}
+ #masterWord{font-size:31px}
+ #masterChoices .choice{font-size:16.5px;padding:8px 12px}
+ #masterResult{min-height:44px;font-size:16.5px}
+ .catBtn{padding:7px 11px;margin-top:6px}
+ .catName{font-size:16.5px}
+}
+
+#titleOv{overflow-y:auto}
+@media (max-height:900px){
+ .stageBtn .big{display:inline;font-size:19px;margin-right:3px}
+ .stageBtn{padding:8px 4px 7px}
+ #titleChar{font-size:46px}
+ #howto{margin:2px 0 7px}
+}
+@media (max-height:720px){#titleChar{font-size:30px}.stageBtn .big{font-size:15px}}
+.masterCard{position:relative}
+#masterCloseBtn{position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:50%;
+ border:none;background:#ffe8cc;color:#e8590c;font-size:19px;font-weight:900;cursor:pointer;box-shadow:0 3px 0 #f08c00}
+.catWords summary{cursor:pointer;font-weight:900;color:#0b5fa5}
+.masterBtns{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap}
+@media (max-height:720px){
+ #masterListenBtn{width:52px;height:52px;font-size:26px}
+ #masterChoices{gap:6px;margin-top:7px}
+ #masterChoices .choice{padding:7px 12px}
+ #masterResult{min-height:40px;margin-top:5px}
+ .catBtn{padding:6px 11px}
+ .masterNote{font-size:12.5px;margin-bottom:5px}
+ .masterCard h2{font-size:23px}
+}
+
+@media (max-height:720px){
+ .catBtn{padding:5px 11px;margin-top:5px;line-height:1.55}
+ .catName{font-size:15.5px}
+ .catMeta{font-size:12px}
+ .catTitle{font-size:12.5px}
+ .catBar{height:7px;margin-top:2px}
+ .catWords{font-size:12px;line-height:1.75}
+ .masterNote{font-size:12px;line-height:1.7}
+ .masterCard h2{font-size:22px}
+ .masterCard{padding:11px 13px}
+}
 </style>
 </head>
 <body>
 <div id="app">
   <div id="header">
     <button class="iconBtn" id="homeBtn" aria-label="タイトルへ">🏠</button>
-    <div class="pill" id="stageName">🌳 もりのしま</div>
+    <div class="pill" id="stageName">🌳 [森|もり]の[島|しま]</div>
     <div class="pill" id="starPill">⭐ <span id="starCount">0</span></div>
     <div class="pill" id="streakPill">🔥 <span id="streakCount">0</span></div>
-    <button class="iconBtn" id="soundBtn" aria-label="おと">🔊</button>
+    <button class="iconBtn" id="soundBtn" aria-label="音">🔊</button>
   </div>
 
   <div id="mapWrap">
@@ -230,7 +339,7 @@
   </div>
 
   <div id="panel">
-    <div id="msg">🎲 サイコロを ふって ぼうけんに でよう！</div>
+    <div id="msg">🎲 サイコロを [振|ふ]って [冒険|ぼうけん]に [出|で]よう！</div>
     <div id="controls">
       <div id="evoInfo"><span id="evoLabel">🐣 ピヨ</span><div id="evoBar"><div id="evoFill" style="width:0%"></div></div><span id="evoNext"></span></div>
       <button id="diceBtn"><span id="diceFace">🎲</span><span id="diceLabel">サイコロ！</span></button>
@@ -241,35 +350,36 @@
   <!-- title -->
   <div class="overlay" id="titleOv">
     <div class="clouds" id="clouds"></div>
-    <div id="gameTitle">とびだせ！<span class="en">えいごの ぼうけん</span></div>
+    <div id="gameTitle">[飛|と]び[出|だ]せ！<span class="en">[英語|えいご]の [冒険|ぼうけん]</span></div>
     <div id="titleChar">🐣</div>
     <div id="howto">
       <div class="how"><span class="big">🎲</span>サイコロ</div>
-      <div class="how"><span class="big">👂</span>えいごを きく</div>
-      <div class="how"><span class="big">🖼️</span>えを タップ</div>
-      <div class="how"><span class="big">⭐</span>あつめて しんか</div>
+      <div class="how"><span class="big">👂</span>[英語|えいご]を [聞|き]く</div>
+      <div class="how"><span class="big">🖼️</span>[絵|え]を タップ</div>
+      <div class="how"><span class="big">⭐</span>[集|あつ]めて [進化|しんか]</div>
     </div>
     <div id="stageBtns"></div>
+    <button id="masterBtn"></button>
     <div id="titleMeta">
-      <details style="display:inline-block;text-align:center"><summary style="cursor:pointer;list-style:none;font-weight:900">β1.5 ▾</summary><div>β1.5（2026-12-29）タイトル見切れを修正、駒を前面に。<br>β1.5（2026-12-29）バージョン表示を最小化、タイトルを1画面に収まるよう調整。<br>β1.3：たんご・はつおん・かいわ・ぶんぽう 8つの たんげん！ クリアで「◯◯マスター」</div></details><br>
-      <button id="resetBtn">さいしょから やりなおす</button>
+      <details style="display:inline-block;text-align:center"><summary style="cursor:pointer;list-style:none;font-weight:900">β1.6 ▾</summary><div>β1.6（2026-12-29）[文章|ぶんしょう]を[漢字|かんじ]＋ルビに[統一|とういつ]し、タイトルロゴを[拡大|かくだい]。[全単元|ぜんたんげん]クリアで[単語|たんご]マスターモード（[小学校|しょうがっこう]・[中学校|ちゅうがっこう]・[高校|こうこう]・TOEIC・[英検|えいけん]）を[追加|ついか]。<br>β1.5（2026-12-29）タイトル[見切|みき]れを[修正|しゅうせい]、[駒|こま]を[前面|ぜんめん]に。<br>β1.5（2026-12-29）バージョン[表示|ひょうじ]を[最小化|さいしょうか]、タイトルを1[画面|がめん]に[収|おさ]まるよう[調整|ちょうせい]。<br>β1.3：[単語|たんご]・[発音|はつおん]・[会話|かいわ]・[文法|ぶんぽう] 8つの [単元|たんげん]！ クリアで「◯◯マスター」</div></details><br>
+      <button id="resetBtn">[最初|さいしょ]から やり[直|なお]す</button>
     </div>
   </div>
 
   <!-- quiz -->
   <div class="overlay hidden" id="quizOv">
     <div class="card" id="quizCard">
-      <div><span id="quizCat">どうぶつ</span></div>
-      <button id="listenBtn" aria-label="えいごをきく">🔊</button>
-      <div id="quizHint">きいて、えを タップ！</div>
+      <div><span id="quizCat">[動物|どうぶつ]</span></div>
+      <button id="listenBtn" aria-label="英語を聞く">🔊</button>
+      <div id="quizHint">[聞|き]いて、[絵|え]を タップ！</div>
       <div id="quizText"></div>
       <div id="choices"></div>
       <div id="quizResult">
         <div id="resultStars"></div>
         <div id="resultWord"></div>
       </div>
-      <button class="subBtn" id="mimicBtn">🗣️ まねして いってみよう！</button><br>
-      <button class="bigBtn hidden" id="quizNextBtn">すすむ ▶</button>
+      <button class="subBtn" id="mimicBtn">🗣️ [真似|まね]して [言|い]ってみよう！</button><br>
+      <button class="bigBtn hidden" id="quizNextBtn">[進|すす]む ▶</button>
     </div>
   </div>
 
@@ -279,8 +389,33 @@
       <div class="burst" id="eventEmoji">🏆</div>
       <div class="clearTitle" id="eventTitle">ステージクリア！</div>
       <div class="clearSub" id="eventSub"></div>
-      <button class="bigBtn" id="eventBtn">つぎへ ▶</button><br>
+      <button class="bigBtn" id="eventBtn">[次|つぎ]へ ▶</button><br>
       <button class="subBtn hidden" id="eventSubBtn">タイトルへ</button>
+    </div>
+  </div>
+
+  <!-- word master -->
+  <div class="overlay hidden" id="masterOv">
+    <div class="card masterCard">
+      <button id="masterCloseBtn" aria-label="閉じる">✕</button>
+      <h2>👑 [単語|たんご]マスター</h2>
+      <div class="masterNote" id="masterNote"></div>
+      <div id="catList"></div>
+    </div>
+  </div>
+  <div class="overlay hidden" id="masterQuizOv">
+    <div class="card">
+      <div><span id="masterCat"></span></div>
+      <div id="masterProg"></div>
+      <button id="masterListenBtn" aria-label="英語を聞く">🔊</button>
+      <div id="masterWord"></div>
+      <div id="quizHint2">[意味|いみ]は どれ？</div>
+      <div id="masterChoices"></div>
+      <div id="masterResult"></div>
+      <div class="masterBtns">
+        <button class="bigBtn hidden" id="masterNextBtn">[次|つぎ]へ ▶</button><br>
+        <button class="subBtn" id="masterQuitBtn">やめる</button>
+      </div>
     </div>
   </div>
 </div>
@@ -289,52 +424,52 @@
 "use strict";
 /* ================= data ================= */
 const CATS = {
-  animals:{label:"どうぶつ",icon:"🐶",items:[
-    ["dog","🐶","いぬ"],["cat","🐱","ねこ"],["bird","🐦","とり"],["fish","🐟","さかな"],
-    ["rabbit","🐰","うさぎ"],["bear","🐻","くま"],["elephant","🐘","ぞう"],["lion","🦁","ライオン"],
-    ["pig","🐷","ぶた"],["frog","🐸","かえる"],["monkey","🐵","さる"],["penguin","🐧","ペンギン"]]},
-  colors:{label:"いろ",icon:"🎨",items:[
-    ["red","#fa5252","あか"],["blue","#339af0","あお"],["yellow","#ffd43b","きいろ"],
-    ["green","#51cf66","みどり"],["pink","#f783ac","ピンク"],["orange","#fd7e14","オレンジ"],
-    ["purple","#9775fa","むらさき"],["black","#343a40","くろ"],["white","#f8f9fa","しろ"],["brown","#a9744f","ちゃいろ"]]},
-  food:{label:"たべもの",icon:"🍎",items:[
-    ["apple","🍎","りんご"],["banana","🍌","バナナ"],["bread","🍞","パン"],["milk","🥛","ぎゅうにゅう"],
-    ["egg","🥚","たまご"],["cake","🍰","ケーキ"],["strawberry","🍓","いちご"],["orange","🍊","みかん"],
-    ["cheese","🧀","チーズ"],["rice","🍚","ごはん"]]},
-  numbers:{label:"かず",icon:"🔢",items:[
-    ["one","1","いち"],["two","2","に"],["three","3","さん"],["four","4","よん"],["five","5","ご"],
-    ["six","6","ろく"],["seven","7","なな"],["eight","8","はち"],["nine","9","きゅう"],["ten","10","じゅう"]]},
-  weather:{label:"てんき",icon:"☀️",items:[
-    ["sunny","☀️","はれ"],["rainy","🌧️","あめ"],["cloudy","☁️","くもり"],["snowy","❄️","ゆき"],
-    ["rainbow","🌈","にじ"],["windy","💨","かぜ"],["thunder","⚡","かみなり"]]},
-  body:{label:"からだ",icon:"✋",items:[
-    ["eye","👁️","め"],["ear","👂","みみ"],["nose","👃","はな"],["mouth","👄","くち"],
-    ["hand","✋","て"],["foot","🦶","あし"],["tooth","🦷","は"],["leg","🦵","あし（もも）"],["arm","💪","うで"]]},
-  vehicles:{label:"のりもの",icon:"🚗",items:[
-    ["car","🚗","くるま"],["bus","🚌","バス"],["train","🚆","でんしゃ"],["airplane","✈️","ひこうき"],
-    ["ship","🚢","ふね"],["bicycle","🚲","じてんしゃ"],["helicopter","🚁","ヘリコプター"],["rocket","🚀","ロケット"]]},
-  phrases:{label:"あいさつ",icon:"💬",items:[
-    ["Hello!","👋","こんにちは"],["Good morning!","🌅","おはよう"],["Good night!","🌙","おやすみ"],
-    ["Thank you!","🙏","ありがとう"],["How are you?","😊","げんき？"],
-    ["I like cats.","🐱❤️","ねこが すき"],["Let's play!","⚽","あそぼう！"],["Happy birthday!","🎂","たんじょうび おめでとう"]]}
+  animals:{label:"[動物|どうぶつ]",icon:"🐶",items:[
+    ["dog","🐶","[犬|いぬ]"],["cat","🐱","[猫|ねこ]"],["bird","🐦","[鳥|とり]"],["fish","🐟","[魚|さかな]"],
+    ["rabbit","🐰","[兎|うさぎ]"],["bear","🐻","[熊|くま]"],["elephant","🐘","[象|ぞう]"],["lion","🦁","ライオン"],
+    ["pig","🐷","[豚|ぶた]"],["frog","🐸","[蛙|かえる]"],["monkey","🐵","[猿|さる]"],["penguin","🐧","ペンギン"]]},
+  colors:{label:"[色|いろ]",icon:"🎨",items:[
+    ["red","#fa5252","[赤|あか]"],["blue","#339af0","[青|あお]"],["yellow","#ffd43b","[黄色|きいろ]"],
+    ["green","#51cf66","[緑|みどり]"],["pink","#f783ac","ピンク"],["orange","#fd7e14","オレンジ"],
+    ["purple","#9775fa","[紫|むらさき]"],["black","#343a40","[黒|くろ]"],["white","#f8f9fa","[白|しろ]"],["brown","#a9744f","[茶色|ちゃいろ]"]]},
+  food:{label:"[食|た]べ[物|もの]",icon:"🍎",items:[
+    ["apple","🍎","[林檎|りんご]"],["banana","🍌","バナナ"],["bread","🍞","パン"],["milk","🥛","[牛乳|ぎゅうにゅう]"],
+    ["egg","🥚","[卵|たまご]"],["cake","🍰","ケーキ"],["strawberry","🍓","[苺|いちご]"],["orange","🍊","[蜜柑|みかん]"],
+    ["cheese","🧀","チーズ"],["rice","🍚","ご[飯|はん]"]]},
+  numbers:{label:"[数|かず]",icon:"🔢",items:[
+    ["one","1","[一|いち]"],["two","2","[二|に]"],["three","3","[三|さん]"],["four","4","[四|よん]"],["five","5","[五|ご]"],
+    ["six","6","[六|ろく]"],["seven","7","[七|なな]"],["eight","8","[八|はち]"],["nine","9","[九|きゅう]"],["ten","10","[十|じゅう]"]]},
+  weather:{label:"[天気|てんき]",icon:"☀️",items:[
+    ["sunny","☀️","[晴|は]れ"],["rainy","🌧️","[雨|あめ]"],["cloudy","☁️","[曇|くも]り"],["snowy","❄️","[雪|ゆき]"],
+    ["rainbow","🌈","[虹|にじ]"],["windy","💨","[風|かぜ]"],["thunder","⚡","[雷|かみなり]"]]},
+  body:{label:"[体|からだ]",icon:"✋",items:[
+    ["eye","👁️","[目|め]"],["ear","👂","[耳|みみ]"],["nose","👃","[鼻|はな]"],["mouth","👄","[口|くち]"],
+    ["hand","✋","[手|て]"],["foot","🦶","[足|あし]"],["tooth","🦷","[歯|は]"],["leg","🦵","[足|あし]（もも）"],["arm","💪","[腕|うで]"]]},
+  vehicles:{label:"[乗|の]り[物|もの]",icon:"🚗",items:[
+    ["car","🚗","[車|くるま]"],["bus","🚌","バス"],["train","🚆","[電車|でんしゃ]"],["airplane","✈️","[飛行機|ひこうき]"],
+    ["ship","🚢","[船|ふね]"],["bicycle","🚲","[自転車|じてんしゃ]"],["helicopter","🚁","ヘリコプター"],["rocket","🚀","ロケット"]]},
+  phrases:{label:"[挨拶|あいさつ]",icon:"💬",items:[
+    ["Hello!","👋","こんにちは"],["Good morning!","🌅","おはよう"],["Good night!","🌙","お[休|やす]み"],
+    ["Thank you!","🙏","ありがとう"],["How are you?","😊","[元気|げんき]？"],
+    ["I like cats.","🐱❤️","[猫|ねこ]が [好|す]き"],["Let's play!","⚽","[遊|あそ]ぼう！"],["Happy birthday!","🎂","[誕生日|たんじょうび] おめでとう"]]}
 };
 const STAGES = [
-  {name:"たんご① どうぶつ・たべもの",icon:"🐶",unit:"pic1",bg:"linear-gradient(180deg,#b2f2bb,#69db7c)",decos:["🌲","🍄","🌸","🦋","🌻","🐿️"],cats:["animals","food"],goal:"🏰",btn:"linear-gradient(180deg,#51cf66,#2f9e44)"},
-  {name:"たんご② いろ・かず・からだ",icon:"🎨",unit:"pic2",bg:"linear-gradient(180deg,#ffe8cc,#ffa94d)",decos:["🎨","🌈","⭐","🎈","🖍️","☀️"],cats:["colors","numbers","body","weather","vehicles"],goal:"🌈",btn:"linear-gradient(180deg,#ffa94d,#e8590c)"},
-  {name:"はつおん ききわけ",icon:"👂",unit:"pairs",bg:"linear-gradient(180deg,#a5d8ff,#4dabf7)",decos:["🐚","🏝️","🐠","⛵","🦀","🫧"],cats:[],goal:"🏝️",btn:"linear-gradient(180deg,#4dabf7,#1971c2)"},
-  {name:"たんごの いみ",icon:"📖",unit:"meaning",bg:"linear-gradient(180deg,#d3f9d8,#63e6be)",decos:["📚","✏️","🌿","🦉","🍀","🔖"],cats:[],goal:"🏰",btn:"linear-gradient(180deg,#38d9a9,#0ca678)"},
-  {name:"あいさつ・かいわ",icon:"💬",unit:"talk",bg:"linear-gradient(180deg,#ffe3e3,#ff8787)",decos:["💬","🌸","🎈","🧁","🎵","🌷"],cats:[],goal:"🎪",btn:"linear-gradient(180deg,#ff8787,#e03131)"},
-  {name:"ぶんぽう① beどうし・ふくすう",icon:"✏️",unit:"gram1",bg:"linear-gradient(180deg,#e5dbff,#9775fa)",decos:["☁️","⭐","🪁","🌙","✨","🔭"],cats:[],goal:"🌈",btn:"linear-gradient(180deg,#b197fc,#7048e8)"},
-  {name:"ぶんぽう② かこ・しつもん",icon:"⏰",unit:"gram2",bg:"linear-gradient(180deg,#fff3bf,#ffd43b)",decos:["⏰","📅","🌞","🌙","⭐","🕰️"],cats:[],goal:"🏯",btn:"linear-gradient(180deg,#ffd43b,#f08c00)"},
-  {name:"ぶんぽう③ ごじゅん",icon:"🧩",unit:"order",bg:"linear-gradient(180deg,#c5f6fa,#3bc9db)",decos:["🧩","🚀","🌌","⭐","🛸","🌠"],cats:[],goal:"🚀",btn:"linear-gradient(180deg,#3bc9db,#1098ad)"}
+  {name:"[単語|たんご]① [動物|どうぶつ]・[食|た]べ[物|もの]",icon:"🐶",unit:"pic1",bg:"linear-gradient(180deg,#b2f2bb,#69db7c)",decos:["🌲","🍄","🌸","🦋","🌻","🐿️"],cats:["animals","food"],goal:"🏰",btn:"linear-gradient(180deg,#51cf66,#2f9e44)"},
+  {name:"[単語|たんご]② [色|いろ]・[数|かず]・[体|からだ]",icon:"🎨",unit:"pic2",bg:"linear-gradient(180deg,#ffe8cc,#ffa94d)",decos:["🎨","🌈","⭐","🎈","🖍️","☀️"],cats:["colors","numbers","body","weather","vehicles"],goal:"🌈",btn:"linear-gradient(180deg,#ffa94d,#e8590c)"},
+  {name:"[発音|はつおん] [聞|き]き[分|わ]け",icon:"👂",unit:"pairs",bg:"linear-gradient(180deg,#a5d8ff,#4dabf7)",decos:["🐚","🏝️","🐠","⛵","🦀","🫧"],cats:[],goal:"🏝️",btn:"linear-gradient(180deg,#4dabf7,#1971c2)"},
+  {name:"[単語|たんご]の [意味|いみ]",icon:"📖",unit:"meaning",bg:"linear-gradient(180deg,#d3f9d8,#63e6be)",decos:["📚","✏️","🌿","🦉","🍀","🔖"],cats:[],goal:"🏰",btn:"linear-gradient(180deg,#38d9a9,#0ca678)"},
+  {name:"[挨拶|あいさつ]・[会話|かいわ]",icon:"💬",unit:"talk",bg:"linear-gradient(180deg,#ffe3e3,#ff8787)",decos:["💬","🌸","🎈","🧁","🎵","🌷"],cats:[],goal:"🎪",btn:"linear-gradient(180deg,#ff8787,#e03131)"},
+  {name:"[文法|ぶんぽう]① be[動詞|どうし]・[複数|ふくすう]",icon:"✏️",unit:"gram1",bg:"linear-gradient(180deg,#e5dbff,#9775fa)",decos:["☁️","⭐","🪁","🌙","✨","🔭"],cats:[],goal:"🌈",btn:"linear-gradient(180deg,#b197fc,#7048e8)"},
+  {name:"[文法|ぶんぽう]② [過去|かこ]・[質問|しつもん]",icon:"⏰",unit:"gram2",bg:"linear-gradient(180deg,#fff3bf,#ffd43b)",decos:["⏰","📅","🌞","🌙","⭐","🕰️"],cats:[],goal:"🏯",btn:"linear-gradient(180deg,#ffd43b,#f08c00)"},
+  {name:"[文法|ぶんぽう]③ [語順|ごじゅん]",icon:"🧩",unit:"order",bg:"linear-gradient(180deg,#c5f6fa,#3bc9db)",decos:["🧩","🚀","🌌","⭐","🛸","🌠"],cats:[],goal:"🚀",btn:"linear-gradient(180deg,#3bc9db,#1098ad)"}
 ];
 
-const PAIRS=[["ship","sheep","ふね","ひつじ"],["cat","cut","ねこ","きる"],["pen","pan","ペン","フライパン"],["bed","bad","ベッド","わるい"],["cup","cap","カップ","ぼうし"],["sit","seat","すわる","せき"],["live","leave","すむ","でる"],["full","fool","いっぱい","ばか"],["light","right","ひかり","みぎ"],["glass","grass","ガラス","くさ"],["collect","correct","あつめる","ただしい"],["rice","lice","ごはん","しらみ"],["think","sink","かんがえる","しずむ"],["three","tree","3","き"],["mouth","mouse","くち","ねずみ"],["work","walk","はたらく","あるく"],["bird","bud","とり","つぼみ"],["heart","hurt","こころ","いたい"],["boat","bought","ボート","かった"],["coat","caught","コート","つかまえた"],["fan","fun","せんぷうき","たのしい"],["hat","hot","ぼうし","あつい"],["map","mop","ちず","モップ"],["bag","bug","かばん","むし"]];
-const WORDS=[["apple","りんご"],["book","ほん"],["school","がっこう"],["friend","ともだち"],["water","みず"],["house","いえ"],["tree","き"],["sun","たいよう"],["moon","つき"],["star","ほし"],["sea","うみ"],["mountain","やま"],["river","かわ"],["flower","はな"],["music","おんがく"],["game","ゲーム"],["happy","うれしい"],["big","おおきい"],["small","ちいさい"],["fast","はやい"],["slow","おそい"],["hot","あつい"],["cold","さむい"],["new","あたらしい"],["old","ふるい"],["easy","かんたん"],["difficult","むずかしい"],["morning","あさ"],["night","よる"],["today","きょう"],["tomorrow","あした"],["yesterday","きのう"],["breakfast","あさごはん"],["dinner","ゆうごはん"],["teacher","せんせい"],["student","せいと"],["family","かぞく"],["money","おかね"],["time","じかん"],["question","しつもん"]];
-const TALK=[["あさの あいさつ","Good morning!"],["ねるまえの あいさつ","Good night!"],["ありがとうと いう","Thank you!"],["ごめんねと あやまる","I'm sorry."],["げんき？と きく","How are you?"],["なまえを きく","What's your name?"],["いくつ？と きく","How old are you?"],["どこから きたの？","Where are you from?"],["いくらですか？","How much is it?"],["トイレは どこですか？","Where is the toilet?"],["たすけて！","Help me!"],["がんばって！","Good luck!"],["おめでとう！","Congratulations!"],["また あした！","See you tomorrow!"],["いってきます","I'm going now."],["ただいま","I'm home!"],["いただきます","Let's eat!"],["おなかが すいた","I'm hungry."],["のどが かわいた","I'm thirsty."],["つかれた","I'm tired."],["わからない","I don't know."],["もういちど いって","Say it again, please."],["ゆっくり はなして","Please speak slowly."],["あいしてる","I love you."]];
-const GRAM1=[["I ___ a student.","am",["is","are"],"わたしは せいとです"],["She ___ my friend.","is",["am","are"],"かのじょは ともだち"],["They ___ happy.","are",["is","am"],"かれらは うれしい"],["He ___ a teacher.","is",["are","am"],"かれは せんせい"],["We ___ at school.","are",["is","am"],"わたしたちは がっこうにいる"],["You ___ kind.","are",["is","am"],"あなたは やさしい"],["It ___ a cat.","is",["are","am"],"それは ねこです"],["I have two ___.","dogs",["dog","doges"],"いぬを2ひき"],["She has three ___.","books",["book","bookes"],"ほんを3さつ"],["There are five ___.","apples",["apple","appleses"],"りんごが5こ"],["This is ___ egg.","an",["a","the"],"これは たまご"],["I see ___ bird.","a",["an","are"],"とりが みえる"],["He eats ___ orange.","an",["a","is"],"オレンジを たべる"],["That is ___ umbrella.","an",["a","am"],"あれは かさ"],["I ___ not busy.","am",["is","are"],"いそがしくない"],["She ___ not here.","is",["am","are"],"かのじょは いない"],["Are you ready? — Yes, I ___.","am",["is","are"],"じゅんびできた"],["Is he tall? — Yes, he ___.","is",["am","are"],"かれは せがたかい"],["My ___ are big.","feet",["foot","foots"],"あしが おおきい"],["Two ___ are playing.","children",["child","childs"],"こどもが2にん"],["I like ___ (ねずみたち).","mice",["mouse","mouses"],"ねずみが すき"],["These ___ my shoes.","are",["is","am"],"これは わたしの くつ"],["That ___ a bus.","is",["are","am"],"あれは バス"],["We ___ friends.","are",["is","am"],"わたしたちは ともだち"]];
-const GRAM2=[["I ___ soccer yesterday.","played",["play","plays"],"きのう サッカーした"],["She ___ to school yesterday.","went",["go","goes"],"きのう がっこうへ"],["He ___ breakfast at 7.","ate",["eat","eats"],"7じに あさごはん"],["We ___ a movie last night.","saw",["see","sees"],"ゆうべ えいがを"],["They ___ happy yesterday.","were",["was","are"],"きのう うれしかった"],["I ___ busy yesterday.","was",["were","am"],"きのう いそがしかった"],["___ you like cats?","Do",["Does","Is"],"ねこ すき？"],["___ she play tennis?","Does",["Do","Are"],"かのじょは テニスする？"],["What ___ your name?","is",["are","do"],"なまえは？"],["Where ___ you live?","do",["does","is"],"どこに すんでる？"],["When ___ your birthday?","is",["are","do"],"たんじょうびは いつ？"],["I can ___ fast.","run",["runs","running"],"はやく はしれる"],["She can ___ English.","speak",["speaks","spoke"],"えいごが はなせる"],["Can you swim? — Yes, I ___.","can",["do","am"],"およげる"],["He ___ play piano.","can",["cans","is can"],"ピアノが ひける"],["I ___ to the park tomorrow.","will go",["goes yesterday","went tomorrow"],"あした こうえんへ"],["She is ___ now.","singing",["sing","sings yesterday"],"いま うたってる"],["They are ___ soccer now.","playing",["play yesterday","plays"],"いま サッカーしてる"],["I don't ___ coffee.","like",["likes","liked yesterday"],"コーヒーは すきじゃない"],["He doesn't ___ TV.","watch",["watches","watching"],"テレビを みない"],["Did you ___ lunch?","eat",["ate","eats"],"ひるごはん たべた？"],["I ___ my homework last night.","did",["do","does"],"ゆうべ しゅくだいした"],["She ___ a letter yesterday.","wrote",["write","writes"],"きのう てがみを"],["We ___ very tired last night.","were",["was","is"],"ゆうべ つかれた"]];
-const ORDER=[["わたしは ねこが すきです","I like cats.","Cats I like.","Like I cats."],["かれは がっこうへ いきます","He goes to school.","To school he goes goes.","Goes he school to."],["これは わたしの ほんです","This is my book.","My this book is.","Book is this my."],["かのじょは えいごを はなします","She speaks English.","English she speaks speaks.","Speaks she English is."],["わたしは きのう サッカーを しました","I played soccer yesterday.","Yesterday soccer I play.","Played I yesterday soccer."],["あなたは どこに すんでいますか","Where do you live?","You live where do?","Live where you do?"],["わたしは はやく はしれます","I can run fast.","Fast run can I.","Run I can fast is."],["かれらは ともだちです","They are friends.","Friends they is.","Are they friend is."],["わたしは あさごはんを たべました","I ate breakfast.","Breakfast ate I is.","Ate I breakfast am."],["これは おおきい いぬです","This is a big dog.","Big this dog a is.","Dog big is this a."],["かのじょは まいにち ほんを よみます","She reads a book every day.","Every day book she read.","Reads she book every is."],["わたしたちは こうえんで あそびます","We play in the park.","Park in play we is.","Play we park the in."],["かれは せんせいでは ありません","He is not a teacher.","Teacher not he is a.","Not he a teacher is."],["あなたは げんきですか","How are you?","You how are?","Are how you is?"],["わたしは みずが ほしいです","I want some water.","Water want I some is.","Want I water some am."],["ねこは つくえの うえに います","The cat is on the desk.","Desk on cat the is.","On the cat desk is the."],["わたしは あした うみへ いきます","I will go to the sea tomorrow.","Tomorrow sea go will I.","Go I sea tomorrow will."],["かれは わたしより せが たかい","He is taller than me.","Than me taller he is.","Taller he me than is."],["これは いちばん おおきい りんごです","This is the biggest apple.","Biggest this apple the is.","Apple biggest is this the."],["わたしは えいごを べんきょうしています","I am studying English.","Studying I English am is.","English studying am I."]];
+const PAIRS=[["ship","sheep","[船|ふね]","[羊|ひつじ]"],["cat","cut","[猫|ねこ]","[切|き]る"],["pen","pan","ペン","フライパン"],["bed","bad","ベッド","[悪|わる]い"],["cup","cap","カップ","[帽子|ぼうし]"],["sit","seat","[座|すわ]る","[席|せき]"],["live","leave","[住|す]む","[出|で]る"],["full","fool","いっぱい","[馬鹿|ばか]"],["light","right","[光|ひかり]","[右|みぎ]"],["glass","grass","ガラス","[草|くさ]"],["collect","correct","[集|あつ]める","[正|ただ]しい"],["rice","lice","ご[飯|はん]","しらみ"],["think","sink","[考|かんが]える","[沈|しず]む"],["three","tree","3","[木|き]"],["mouth","mouse","[口|くち]","[鼠|ねずみ]"],["work","walk","[働|はたら]く","[歩|ある]く"],["bird","bud","[鳥|とり]","[蕾|つぼみ]"],["heart","hurt","[心|こころ]","[痛|いた]い"],["boat","bought","ボート","[買|か]った"],["coat","caught","コート","[捕|つか]まえた"],["fan","fun","[扇風機|せんぷうき]","[楽|たの]しい"],["hat","hot","[帽子|ぼうし]","[暑|あつ]い"],["map","mop","[地図|ちず]","モップ"],["bag","bug","[鞄|かばん]","[虫|むし]"]];
+const WORDS=[["apple","[林檎|りんご]"],["book","[本|ほん]"],["school","[学校|がっこう]"],["friend","[友達|ともだち]"],["water","[水|みず]"],["house","[家|いえ]"],["tree","[木|き]"],["sun","[太陽|たいよう]"],["moon","[月|つき]"],["star","[星|ほし]"],["sea","[海|うみ]"],["mountain","[山|やま]"],["river","[川|かわ]"],["flower","[花|はな]"],["music","[音楽|おんがく]"],["game","ゲーム"],["happy","[嬉|うれ]しい"],["big","[大|おお]きい"],["small","[小|ちい]さい"],["fast","[速|はや]い"],["slow","[遅|おそ]い"],["hot","[暑|あつ]い"],["cold","[寒|さむ]い"],["new","[新|あたら]しい"],["old","[古|ふる]い"],["easy","[簡単|かんたん]"],["difficult","[難|むずか]しい"],["morning","[朝|あさ]"],["night","[夜|よる]"],["today","[今日|きょう]"],["tomorrow","[明日|あした]"],["yesterday","[昨日|きのう]"],["breakfast","[朝|あさ]ご[飯|はん]"],["dinner","[夕|ゆう]ご[飯|はん]"],["teacher","[先生|せんせい]"],["student","[生徒|せいと]"],["family","[家族|かぞく]"],["money","お[金|かね]"],["time","[時間|じかん]"],["question","[質問|しつもん]"]];
+const TALK=[["[朝|あさ]の [挨拶|あいさつ]","Good morning!"],["[寝|ね]る[前|まえ]の [挨拶|あいさつ]","Good night!"],["ありがとうと [言|い]う","Thank you!"],["ごめんねと [謝|あやま]る","I'm sorry."],["[元気|げんき]？と [聞|き]く","How are you?"],["[名前|なまえ]を [聞|き]く","What's your name?"],["い[靴|くつ]？と [聞|き]く","How old are you?"],["どこから [来|き]たの？","Where are you from?"],["いくらですか？","How much is it?"],["トイレは どこですか？","Where is the toilet?"],["[助|たす]けて！","Help me!"],["[頑張|がんば]って！","Good luck!"],["おめでとう！","Congratulations!"],["また [明日|あした]！","See you tomorrow!"],["[行|い]ってきます","I'm going now."],["ただいま","I'm home!"],["いただきます","Let's eat!"],["お[腹|なか]が [空|す]いた","I'm hungry."],["[喉|のど]が [渇|かわ]いた","I'm thirsty."],["[疲|つか]れた","I'm tired."],["[分|わ]からない","I don't know."],["もう[一度|いちど] [言|い]って","Say it again, please."],["ゆっくり [話|はな]して","Please speak slowly."],["[愛|あい]してる","I love you."]];
+const GRAM1=[["I ___ a student.","am",["is","are"],"[私|わたし]は [生徒|せいと]です"],["She ___ my friend.","is",["am","are"],"[彼女|かのじょ]は [友達|ともだち]"],["They ___ happy.","are",["is","am"],"[彼|かれ]らは [嬉|うれ]しい"],["He ___ a teacher.","is",["are","am"],"[彼|かれ]は [先生|せんせい]"],["We ___ at school.","are",["is","am"],"[私|わたし]たちは [学校|がっこう]にいる"],["You ___ kind.","are",["is","am"],"あなたは [優|やさ]しい"],["It ___ a cat.","is",["are","am"],"それは [猫|ねこ]です"],["I have two ___.","dogs",["dog","doges"],"[犬|いぬ]を2[匹|ひき]"],["She has three ___.","books",["book","bookes"],"[本|ほん]を3[冊|さつ]"],["There are five ___.","apples",["apple","appleses"],"[林檎|りんご]が5[個|こ]"],["This is ___ egg.","an",["a","the"],"これは [卵|たまご]"],["I see ___ bird.","a",["an","are"],"[鳥|とり]が [見|み]える"],["He eats ___ orange.","an",["a","is"],"オレンジを [食|た]べる"],["That is ___ umbrella.","an",["a","am"],"あれは [傘|かさ]"],["I ___ not busy.","am",["is","are"],"[忙|いそが]しくない"],["She ___ not here.","is",["am","are"],"[彼女|かのじょ]は いない"],["Are you ready? — Yes, I ___.","am",["is","are"],"[準備|じゅんび]できた"],["Is he tall? — Yes, he ___.","is",["am","are"],"[彼|かれ]は [背|せ]が[高|たか]い"],["My ___ are big.","feet",["foot","foots"],"[足|あし]が [大|おお]きい"],["Two ___ are playing.","children",["child","childs"],"[子供|こども]が2[人|にん]"],["I like ___ ([鼠|ねずみ]たち).","mice",["mouse","mouses"],"[鼠|ねずみ]が [好|す]き"],["These ___ my shoes.","are",["is","am"],"これは [私|わたし]の [靴|くつ]"],["That ___ a bus.","is",["are","am"],"あれは バス"],["We ___ friends.","are",["is","am"],"[私|わたし]たちは [友達|ともだち]"]];
+const GRAM2=[["I ___ soccer yesterday.","played",["play","plays"],"[昨日|きのう] サッカーした"],["She ___ to school yesterday.","went",["go","goes"],"[昨日|きのう] [学校|がっこう]へ"],["He ___ breakfast at 7.","ate",["eat","eats"],"7[時|じ]に [朝|あさ]ご[飯|はん]"],["We ___ a movie last night.","saw",["see","sees"],"[昨夜|ゆうべ] [映画|えいが]を"],["They ___ happy yesterday.","were",["was","are"],"[昨日|きのう] [嬉|うれ]しかった"],["I ___ busy yesterday.","was",["were","am"],"[昨日|きのう] [忙|いそが]しかった"],["___ you like cats?","Do",["Does","Is"],"[猫|ねこ] [好|す]き？"],["___ she play tennis?","Does",["Do","Are"],"[彼女|かのじょ]は テニスする？"],["What ___ your name?","is",["are","do"],"[名前|なまえ]は？"],["Where ___ you live?","do",["does","is"],"どこに [住|す]んでる？"],["When ___ your birthday?","is",["are","do"],"[誕生日|たんじょうび]は いつ？"],["I can ___ fast.","run",["runs","running"],"[速|はや]く [走|はし]れる"],["She can ___ English.","speak",["speaks","spoke"],"[英語|えいご]が [話|はな]せる"],["Can you swim? — Yes, I ___.","can",["do","am"],"[泳|およ]げる"],["He ___ play piano.","can",["cans","is can"],"ピアノが [弾|ひ]ける"],["I ___ to the park tomorrow.","will go",["goes yesterday","went tomorrow"],"[明日|あした] [公園|こうえん]へ"],["She is ___ now.","singing",["sing","sings yesterday"],"[今|いま] [歌|うた]ってる"],["They are ___ soccer now.","playing",["play yesterday","plays"],"[今|いま] サッカーしてる"],["I don't ___ coffee.","like",["likes","liked yesterday"],"コーヒーは [好|す]きじゃない"],["He doesn't ___ TV.","watch",["watches","watching"],"テレビを [見|み]ない"],["Did you ___ lunch?","eat",["ate","eats"],"[昼|ひる]ご[飯|はん] [食|た]べた？"],["I ___ my homework last night.","did",["do","does"],"[昨夜|ゆうべ] [宿題|しゅくだい]した"],["She ___ a letter yesterday.","wrote",["write","writes"],"[昨日|きのう] [手紙|てがみ]を"],["We ___ very tired last night.","were",["was","is"],"[昨夜|ゆうべ] [疲|つか]れた"]];
+const ORDER=[["[私|わたし]は [猫|ねこ]が [好|す]きです","I like cats.","Cats I like.","Like I cats."],["[彼|かれ]は [学校|がっこう]へ [行|い]きます","He goes to school.","To school he goes goes.","Goes he school to."],["これは [私|わたし]の [本|ほん]です","This is my book.","My this book is.","Book is this my."],["[彼女|かのじょ]は [英語|えいご]を [話|はな]します","She speaks English.","English she speaks speaks.","Speaks she English is."],["[私|わたし]は [昨日|きのう] サッカーを しました","I played soccer yesterday.","Yesterday soccer I play.","Played I yesterday soccer."],["あなたは どこに [住|す]んでいますか","Where do you live?","You live where do?","Live where you do?"],["[私|わたし]は [速|はや]く [走|はし]れます","I can run fast.","Fast run can I.","Run I can fast is."],["[彼|かれ]らは [友達|ともだち]です","They are friends.","Friends they is.","Are they friend is."],["[私|わたし]は [朝|あさ]ご[飯|はん]を [食|た]べました","I ate breakfast.","Breakfast ate I is.","Ate I breakfast am."],["これは [大|おお]きい [犬|いぬ]です","This is a big dog.","Big this dog a is.","Dog big is this a."],["[彼女|かのじょ]は [毎日|まいにち] [本|ほん]を [読|よ]みます","She reads a book every day.","Every day book she read.","Reads she book every is."],["[私|わたし]たちは [公園|こうえん]で [遊|あそ]びます","We play in the park.","Park in play we is.","Play we park the in."],["[彼|かれ]は [先生|せんせい]では ありません","He is not a teacher.","Teacher not he is a.","Not he a teacher is."],["あなたは [元気|げんき]ですか","How are you?","You how are?","Are how you is?"],["[私|わたし]は [水|みず]が [欲|ほ]しいです","I want some water.","Water want I some is.","Want I water some am."],["[猫|ねこ]は [机|つくえ]の [上|うえ]に います","The cat is on the desk.","Desk on cat the is.","On the cat desk is the."],["[私|わたし]は [明日|あした] [海|うみ]へ [行|い]きます","I will go to the sea tomorrow.","Tomorrow sea go will I.","Go I sea tomorrow will."],["[彼|かれ]は [私|わたし]より [背|せ]が [高|たか]い","He is taller than me.","Than me taller he is.","Taller he me than is."],["これは [一番|いちばん] [大|おお]きい [林檎|りんご]です","This is the biggest apple.","Biggest this apple the is.","Apple biggest is this the."],["[私|わたし]は [英語|えいご]を [勉強|べんきょう]しています","I am studying English.","Studying I English am is.","English studying am I."]];
 const TILE_TYPES = ["start","quiz","quiz","treasure","quiz","quiz","quiz","treasure","quiz","quiz","quiz","goal"];
 const TILE_ICONS = {start:"🏠",quiz:"❓",treasure:"💎",goal:"🏁"};
 const POS = [[14,16],[38,16],[62,16],[86,16],[86,50],[62,50],[38,50],[14,50],[14,84],[38,84],[62,84],[86,84]];
@@ -346,6 +481,9 @@ let S = {stage:0,posByStage:{0:0,1:0,2:0},stars:0,streak:0,cleared:[],sound:true
 try{ const raw=localStorage.getItem(SAVE_KEY); if(raw) S=Object.assign(S,JSON.parse(raw)); }catch(e){}
 let busy=false, quiz=null, pendingEvo=false, eventAction=null;
 const $=id=>document.getElementById(id);
+const fmt=s=>String(s).replace(/\[([^|\]]+)\|([^\]]+)\]/g,"<ruby>$1<rt>$2</rt></ruby>");
+const plain=s=>String(s).replace(/\[([^|\]]+)\|[^\]]+\]/g,"$1");
+document.querySelectorAll("#header,#panel,.overlay").forEach(el=>{el.innerHTML=fmt(el.innerHTML)});
 const pos=()=>S.posByStage[S.stage]||0;
 function save(){ try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){} }
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
@@ -397,14 +535,14 @@ function renderHeader(){
   $("streakCount").textContent=S.streak;
   $("soundBtn").textContent=S.sound?"🔊":"🔇";
   const st=STAGES[S.stage];
-  $("stageName").textContent=st.icon+" "+st.name;
+  $("stageName").innerHTML=fmt(st.icon+" "+st.name);
   const ei=evoIndex(),cur=EVOS[ei],next=EVOS[ei+1];
   $("evoLabel").textContent=cur.emoji+" "+cur.name;
   if(next){
     const prev=cur.need;
     $("evoFill").style.width=Math.min(100,(S.stars-prev)/(next.need-prev)*100)+"%";
-    $("evoNext").textContent="しんかまで ⭐"+(next.need-S.stars);
-  }else{ $("evoFill").style.width="100%"; $("evoNext").textContent="さいきょう！"; }
+    $("evoNext").innerHTML=fmt("[進化|しんか]まで ⭐"+(next.need-S.stars));
+  }else{ $("evoFill").style.width="100%"; $("evoNext").innerHTML=fmt("[最強|さいきょう]！"); }
   $("token").textContent=cur.emoji;
   $("titleChar").textContent=cur.emoji;
 }
@@ -436,7 +574,7 @@ function placeToken(hop){
   t.style.left=p[0]+"%"; t.style.top=p[1]+"%";
   if(hop){ t.classList.remove("idle","hop"); void t.offsetWidth; t.classList.add("hop"); }
 }
-function setMsg(html){ $("msg").innerHTML=html; }
+function setMsg(html){ $("msg").innerHTML=fmt(html); }
 function floatStars(n){
   const wrap=$("mapWrap"),t=$("token");
   for(let i=0;i<n;i++){
@@ -475,12 +613,12 @@ function renderTitle(){
     b.className="stageBtn"+(unlocked?"":" locked");
     b.style.background=st.btn;
     const started=(S.posByStage[i]||0)>0 && !S.cleared.includes(i);
-    b.innerHTML='<span class="big">'+(unlocked?st.icon:"🔒")+"</span>"+st.name+
-      '<span class="clearMark">'+(S.cleared.includes(i)?"👑 マスター！":started?"▶ つづきから":"")+"</span>";
+    b.innerHTML=fmt('<span class="big">'+(unlocked?st.icon:"🔒")+"</span>"+st.name+
+      '<span class="clearMark">'+(S.cleared.includes(i)?"👑 マスター！":started?"▶ [続|つづ]きから":"")+"</span>");
     b.onclick=()=>{ if(!unlocked){ setMsg(""); SE.wrong(); return; } startStage(i); };
     box.appendChild(b);
   });
-  renderHeader();
+  renderHeader(); renderMasterBtn();
 }
 function showTitle(){ renderTitle(); $("titleOv").classList.remove("hidden"); }
 function startStage(i){
@@ -489,7 +627,7 @@ function startStage(i){
   save();
   $("titleOv").classList.add("hidden");
   renderMap();
-  setMsg(STAGES[i].icon+" "+STAGES[i].name+"！ 🎲 サイコロを ふろう！");
+  setMsg('<span class="nb">'+STAGES[i].icon+" "+STAGES[i].name+'！</span> <span class="nb">🎲 サイコロを [振|ふ]ろう！</span>');
   $("diceBtn").disabled=false;
   ac();
 }
@@ -517,11 +655,11 @@ async function landOnTile(fromBonus){
   if(type==="goal"){ await stageClear(); return; }
   if(type==="treasure"&&!fromBonus){
     SE.treasure(); addStars(3); floatStars(3);
-    setMsg("💎 たからばこ！ ⭐+3 ゲット！");
+    setMsg("💎 [宝箱|たからばこ]！ ⭐+3 ゲット！");
     await wait(1100);
-    readyForDice("🎲 もういちど サイコロを ふろう！"); return;
+    readyForDice("🎲 もう[一度|いちど] サイコロを [振|ふ]ろう！"); return;
   }
-  if(fromBonus){ readyForDice("🎲 サイコロを ふろう！"); return; }
+  if(fromBonus){ readyForDice("🎲 サイコロを [振|ふ]ろう！"); return; }
   openQuiz();
 }
 $("diceBtn").onclick=async()=>{
@@ -534,7 +672,7 @@ $("diceBtn").onclick=async()=>{
   for(let i=0;i<9;i++){ roll=1+Math.floor(Math.random()*3); face.textContent=faces[roll-1]; await wait(75); }
   face.classList.remove("rolling");
   face.textContent=faces[roll-1];
-  setMsg("🎲 <b>"+roll+"</b> が でた！ "+roll+"マス すすむよ！");
+  setMsg('<span class="nb">🎲 <b>'+roll+"</b> が [出|で]た！</span> <span class=\"nb\">"+roll+"マス [進|すす]むよ！</span>");
   await wait(550);
   await moveSteps(roll);
   await landOnTile(false);
@@ -548,36 +686,36 @@ function pickQuiz(){
     const catKey=st.cats[Math.floor(Math.random()*st.cats.length)],cat=CATS[catKey];
     const items=shuffle(cat.items),ans=items[0];
     const ch=items.slice(0,3).map(it=>({html:choiceHTML(catKey,it),label:it[2],ok:it===ans}));
-    return mk(cat.icon+" "+cat.label,"きいて、えを タップ！","",ans[0],ch,ans[0],ans[2]);
+    return mk(cat.icon+" "+cat.label,"[聞|き]いて、[絵|え]を タップ！","",ans[0],ch,ans[0],ans[2]);
   }
   if(u==="pairs"){
     const pr=PAIRS[Math.floor(Math.random()*PAIRS.length)],k=Math.random()<.5?0:1;
     const ch=[0,1].map(i=>({html:"<span>"+pr[i]+"</span>",label:pr[i],ok:i===k}));
     ch.push({html:"<span>"+shuffle(PAIRS)[0][0]+"</span>",label:"x",ok:false});
-    return mk("👂 はつおん ききわけ","きこえた たんごは どれ？","",pr[k],ch,pr[k],pr[k+2]);
+    return mk("👂 [発音|はつおん] [聞|き]き[分|わ]け","[聞|き]こえた [単語|たんご]は どれ？","",pr[k],ch,pr[k],pr[k+2]);
   }
   if(u==="meaning"){
     const items=shuffle(WORDS),ans=items[0];
     if(Math.random()<.5){
       const ch=items.slice(0,4).map(it=>({html:"<span>"+it[1]+"</span>",label:it[1],ok:it===ans}));
-      return mk("📖 たんごの いみ","いみは どれ？",ans[0],ans[0],ch,ans[0],ans[1]);
+      return mk("📖 [単語|たんご]の [意味|いみ]","[意味|いみ]は どれ？",ans[0],ans[0],ch,ans[0],ans[1]);
     }
     const ch=items.slice(0,4).map(it=>({html:"<span>"+it[0]+"</span>",label:it[0],ok:it===ans}));
-    return mk("📖 たんごの いみ","えいごは どれ？",ans[1],ans[0],ch,ans[0],ans[1]);
+    return mk("📖 [単語|たんご]の [意味|いみ]","[英語|えいご]は どれ？",ans[1],ans[0],ch,ans[0],ans[1]);
   }
   if(u==="talk"){
     const items=shuffle(TALK),ans=items[0];
     const ch=items.slice(0,4).map(it=>({html:"<span>"+it[1]+"</span>",label:it[1],ok:it===ans}));
-    return mk("💬 あいさつ・かいわ","なんて いう？",ans[0],ans[1],ch,ans[1],ans[0]);
+    return mk("💬 [挨拶|あいさつ]・[会話|かいわ]","なんて [言|い]う？",ans[0],ans[1],ch,ans[1],ans[0]);
   }
   if(u==="gram1"||u==="gram2"){
     const pool=u==="gram1"?GRAM1:GRAM2,g=pool[Math.floor(Math.random()*pool.length)];
     const ch=[g[1],...g[2]].map(w=>({html:"<span>"+w+"</span>",label:w,ok:w===g[1]}));
-    return mk(u==="gram1"?"✏️ ぶんぽう①":"⏰ ぶんぽう②","___ に はいるのは？",g[0],g[0].replace("___",g[1]),ch,g[0].replace("___",g[1]),g[3]);
+    return mk(u==="gram1"?"✏️ [文法|ぶんぽう]①":"⏰ [文法|ぶんぽう]②","___ に [入|はい]るのは？",g[0],plain(g[0].replace("___",g[1])),ch,g[0].replace("___",g[1]),g[3]);
   }
   const o=ORDER[Math.floor(Math.random()*ORDER.length)];
   const ch=[o[1],o[2],o[3]].map(w=>({html:"<span>"+w+"</span>",label:w,ok:w===o[1]}));
-  return mk("🧩 ごじゅん","ただしい ぶんは どれ？",o[0],o[1],ch,o[1],o[0]);
+  return mk("🧩 [語順|ごじゅん]","[正|ただ]しい [文|ぶん]は どれ？",o[0],o[1],ch,o[1],o[0]);
 }
 function choiceHTML(catKey,item){
   if(catKey==="colors") return '<span class="swatch" style="background:'+item[1]+'"></span>';
@@ -586,19 +724,19 @@ function choiceHTML(catKey,item){
 }
 function openQuiz(){
   quiz=pickQuiz();
-  $("quizCat").textContent=quiz.catLabel;
+  $("quizCat").innerHTML=fmt(quiz.catLabel);
   $("resultStars").textContent=""; $("resultWord").innerHTML="";
   $("quizNextBtn").classList.add("hidden");
   $("mimicBtn").style.display="none";
-  $("quizText").textContent=quiz.text;
-  $("quizHint").textContent=quiz.hint;
+  $("quizText").innerHTML=fmt(quiz.text);
+  $("quizHint").innerHTML=fmt(quiz.hint);
   const box=$("choices"); box.innerHTML="";
   const isText=quiz.choices.some(c=>c.html.includes("<span>"));
   box.className=isText?"text":"";
   quiz.choices.forEach(c=>{
     const b=document.createElement("button");
-    b.className="choice"; b.innerHTML=c.html;
-    b.setAttribute("aria-label",c.label);
+    b.className="choice"; b.innerHTML=fmt(c.html);
+    b.setAttribute("aria-label",plain(c.label));
     b.onclick=()=>answerQuiz(b,c);
     box.appendChild(b);
   });
@@ -611,9 +749,9 @@ $("mimicBtn").onclick=()=>{ if(quiz) speak(quiz.speak); };
 function finishQuizUI(stars,correct){
   quiz.done=true;
   $("resultStars").textContent="⭐".repeat(stars);
-  $("resultWord").innerHTML=quiz.ansText+' <span class="ja">（'+quiz.ansJa+"）</span>";
+  $("resultWord").innerHTML=fmt(quiz.ansText+' <span class="ja">（'+quiz.ansJa+"）</span>");
   $("mimicBtn").style.display=canSpeak&&S.sound?"inline-block":"none";
-  $("quizNextBtn").textContent=correct?"ボーナスで 1マス すすむ ▶":"すすむ ▶";
+  $("quizNextBtn").innerHTML=fmt(correct?"ボーナスで 1マス [進|すす]む ▶":"[進|すす]む ▶");
   $("quizNextBtn").classList.remove("hidden");
   quiz.bonus=correct;
 }
@@ -626,11 +764,11 @@ function answerQuiz(btn,c){
     let stars=3;
     if(S.streak>0&&S.streak%3===0) stars+=1;
     addStars(stars);
-    $("quizHint").textContent=S.streak>=3?"🔥 "+S.streak+"れんぞく せいかい！":"🎉 せいかい！";
+    $("quizHint").innerHTML=fmt(S.streak>=3?"🔥 "+S.streak+"[連続|れんぞく] [正解|せいかい]！":"🎉 [正解|せいかい]！");
     finishQuizUI(stars,true);
     setTimeout(()=>speak(quiz.speak),450);
   }else{
-    // 1問1回答: 正解を見せて次へ。スター-2、れんぞくリセット
+    // 1問1回答: 正解を見せて次へ。スター-2、[連続|れんぞく]リセット
     btn.classList.add("wrong");
     SE.wrong();
     S.streak=0;
@@ -639,7 +777,7 @@ function answerQuiz(btn,c){
     });
     addStars(-2);
     renderHeader(); save();
-    $("quizHint").textContent="ざんねん！ こたえは これだよ。⭐-2";
+    $("quizHint").innerHTML=fmt("[残念|ざんねん]！ [答|こた]えは これだよ。⭐-2");
     finishQuizUI(0,false);
     setTimeout(()=>speak(quiz.speak),450);
   }
@@ -650,28 +788,28 @@ $("quizNextBtn").onclick=async()=>{
   $("quizOv").classList.add("hidden");
   quiz=null;
   if(bonus&&pos()<TILE_TYPES.length-1){
-    setMsg("⭐ ボーナス！ 1マス すすむ！");
+    setMsg("⭐ ボーナス！ 1マス [進|すす]む！");
     await wait(350);
     await moveSteps(1);
     if(TILE_TYPES[pos()]==="goal"){ await stageClear(); return; }
     if(TILE_TYPES[pos()]==="treasure"){
       SE.treasure(); addStars(3); floatStars(3);
-      setMsg("💎 たからばこ！ ⭐+3 ゲット！");
+      setMsg("💎 [宝箱|たからばこ]！ ⭐+3 ゲット！");
       await wait(1100);
     }
   }
-  readyForDice("🎲 サイコロを ふろう！");
+  readyForDice("🎲 サイコロを [振|ふ]ろう！");
 };
 
 /* ================= events ================= */
 function showEvent(emoji,title,sub,btnText,action,subBtnText,subAction){
   $("eventEmoji").textContent=emoji;
-  $("eventTitle").textContent=title;
-  $("eventSub").innerHTML=sub;
-  $("eventBtn").textContent=btnText;
+  $("eventTitle").innerHTML=fmt(title);
+  $("eventSub").innerHTML=fmt(sub);
+  $("eventBtn").innerHTML=fmt(btnText);
   eventAction=action;
   const sb=$("eventSubBtn");
-  if(subBtnText){ sb.textContent=subBtnText; sb.classList.remove("hidden"); sb.onclick=()=>{ $("eventOv").classList.add("hidden"); if(subAction)subAction(); }; }
+  if(subBtnText){ sb.innerHTML=fmt(subBtnText); sb.classList.remove("hidden"); sb.onclick=()=>{ $("eventOv").classList.add("hidden"); if(subAction)subAction(); }; }
   else sb.classList.add("hidden");
   $("eventOv").classList.remove("hidden");
 }
@@ -681,8 +819,8 @@ function showEvolution(after){
   pendingEvo=false;
   const cur=EVOS[evoIndex()];
   SE.evo(); confetti(40);
-  showEvent(cur.emoji,"しんかした！",
-    "⭐が たまって<br><b>"+cur.emoji+" "+cur.name+"</b> に しんか！",
+  showEvent(cur.emoji,"[進化|しんか]した！",
+    "⭐が [溜|た]まって<br><b>"+cur.emoji+" "+cur.name+"</b> に [進化|しんか]！",
     "やったー！ ▶",after);
 }
 async function stageClear(){
@@ -700,16 +838,171 @@ async function stageClear(){
   if(S.stage<STAGES.length-1){
     const next=STAGES[S.stage+1];
     showEvent("🏆","ステージクリア！",
-      st.icon+" "+st.name+"を クリア！ ⭐+5<br>つぎは "+next.icon+" <b>"+next.name+"</b> だ！",
+      st.icon+" "+st.name+"を クリア！ ⭐+5<br>[次|つぎ]は "+next.icon+" <b>"+next.name+"</b> だ！",
       next.icon+" "+next.name+"へ ▶",
       ()=>{ busy=false; startStage(S.stage+1); if(pendingEvo)showEvolution(()=>{}); },
       "タイトルへ",finish);
   }else{
-    showEvent("👑","ぜんぶ クリア！",
-      "3つの しまを ぜんぶ ぼうけんしたよ！<br>⭐ "+S.stars+"こ あつめた！ すごい！",
+    showEvent("👑","[全部|ぜんぶ] クリア！",
+      "8つの [単元|たんげん]を [全部|ぜんぶ] クリアしたよ！<br>👑 [単語|たんご]マスターモードが [解放|かいほう]されたよ！<br>⭐ "+S.stars+"[個|こ] [集|あつ]めた！ すごい！",
       "タイトルへ ▶",finish);
   }
 }
+
+
+/* ================= word master ================= */
+const MASTER_CATS=[
+ {id:"elem",icon:"🎒",name:"[小学校|しょうがっこう]",level:"3〜6[年生|ねんせい]の[目安|めやす]",title:"[小学校|しょうがっこう][単語|たんご]マスター",words:[
+  ["animal","[動物|どうぶつ]"],["flower","[花|はな]"],["water","[水|みず]"],["book","[本|ほん]"],["music","[音楽|おんがく]"],
+  ["family","[家族|かぞく]"],["summer","[夏|なつ]"],["winter","[冬|ふゆ]"],["spring","[春|はる]"],["autumn","[秋|あき]"],
+  ["morning","[朝|あさ]"],["night","[夜|よる]"],["today","[今日|きょう]"],["tomorrow","[明日|あした]"],["yesterday","[昨日|きのう]"],
+  ["breakfast","[朝|あさ]ご[飯|はん]"],["lunch","[昼|ひる]ご[飯|はん]"],["dinner","[夕|ゆう]ご[飯|はん]"],["school","[学校|がっこう]"],["teacher","[先生|せんせい]"],
+  ["friend","[友達|ともだち]"],["happy","[嬉|うれ]しい"],["hungry","お[腹|なか]が[空|す]いた"],["tired","[疲|つか]れた"],["hot","[暑|あつ]い"],
+  ["cold","[寒|さむ]い"],["big","[大|おお]きい"],["small","[小|ちい]さい"],["fast","[速|はや]い"],["slow","[遅|おそ]い"]]},
+ {id:"junior",icon:"📚",name:"[中学校|ちゅうがっこう]",level:"[中学校|ちゅうがっこう]の[目安|めやす]",title:"[中学校|ちゅうがっこう][単語|たんご]マスター",words:[
+  ["important","[大切|たいせつ]な・[重要|じゅうよう]な"],["difficult","[難|むずか]しい"],["easy","[簡単|かんたん]な"],["beautiful","[美|うつく]しい"],["famous","[有名|ゆうめい]な"],
+  ["popular","[人気|にんき]のある"],["dangerous","[危険|きけん]な"],["safe","[安全|あんぜん]な"],["busy","[忙|いそが]しい"],["free","[自由|じゆう]な"],
+  ["ready","[準備|じゅんび]ができた"],["early","[早|はや]い"],["late","[遅|おそ]い・[遅|おく]れた"],["strong","[強|つよ]い"],["weak","[弱|よわ]い"],
+  ["young","[若|わか]い"],["different","[違|ちが]う・[異|こと]なる"],["same","[同|おな]じ"],["true","[本当|ほんとう]の"],["kind","[優|やさ]しい"],
+  ["brave","[勇敢|ゆうかん]な"],["quiet","[静|しず]かな"],["noisy","うるさい"],["bright","[明|あか]るい"],["dark","[暗|くら]い"],
+  ["heavy","[重|おも]い"],["light","[軽|かる]い"],["cheap","[安|やす]い"],["expensive","[高|たか]い（[値段|ねだん]）"],["delicious","[美味|おい]しい"]]},
+ {id:"high",icon:"🎓",name:"[高校|こうこう]",level:"[高校|こうこう]の[目安|めやす]",title:"[高校|こうこう][単語|たんご]マスター",words:[
+  ["environment","[環境|かんきょう]"],["society","[社会|しゃかい]"],["culture","[文化|ぶんか]"],["history","[歴史|れきし]"],["science","[科学|かがく]"],
+  ["technology","[技術|ぎじゅつ]"],["information","[情報|じょうほう]"],["education","[教育|きょういく]"],["health","[健康|けんこう]"],["nature","[自然|しぜん]"],
+  ["future","[未来|みらい]"],["problem","[問題|もんだい]"],["answer","[答|こた]え"],["reason","[理由|りゆう]"],["result","[結果|けっか]"],
+  ["change","[変化|へんか]・[変|か]わる"],["develop","[発達|はったつ]する・[開発|かいはつ]する"],["increase","[増|ふ]える"],["decrease","[減|へ]る"],["improve","[改善|かいぜん]する"],
+  ["support","[支|ささ]える・[支援|しえん]する"],["protect","[守|まも]る"],["discover","[発見|はっけん]する"],["create","[作|つく]り[出|だ]す"],["decide","[決|き]める"],
+  ["explain","[説明|せつめい]する"],["compare","[比|くら]べる"],["choose","[選|えら]ぶ"],["achieve","[達成|たっせい]する"],["experience","[経験|けいけん]"]]},
+ {id:"toeic",icon:"💼",name:"TOEIC",level:"[仕事|しごと]の[英語|えいご]の[目安|めやす]",title:"TOEIC[単語|たんご]マスター",words:[
+  ["meeting","[会議|かいぎ]"],["schedule","[予定|よてい]・[日程|にってい]"],["office","[事務所|じむしょ]"],["company","[会社|かいしゃ]"],["customer","[顧客|こきゃく]・[客|きゃく]"],
+  ["price","[価格|かかく]・[値段|ねだん]"],["discount","[割引|わりびき]"],["delivery","[配達|はいたつ]・[納品|のうひん]"],["order","[注文|ちゅうもん]"],["product","[製品|せいひん]・[商品|しょうひん]"],
+  ["service","サービス・[接客|せっきゃく]"],["department","[部署|ぶしょ]・[部門|ぶもん]"],["manager","[部長|ぶちょう]・[管理者|かんりしゃ]"],["employee","[従業員|じゅうぎょういん]"],["contract","[契約|けいやく]"],
+  ["report","[報告書|ほうこくしょ]・[報告|ほうこく]"],["document","[書類|しょるい]・[文書|ぶんしょ]"],["budget","[予算|よさん]"],["sales","[売上|うりあげ]・[販売|はんばい]"],["market","[市場|しじょう]"],
+  ["business","[仕事|しごと]・[事業|じぎょう]"],["travel","[旅行|りょこう]・[出張|しゅっちょう]"],["hotel","ホテル"],["airport","[空港|くうこう]"],["ticket","[切符|きっぷ]・チケット"],
+  ["reservation","[予約|よやく]"],["available","[利用|りよう]できる"],["convenient","[便利|べんり]な"],["necessary","[必要|ひつよう]な"],["possible","[可能|かのう]な"]]},
+ {id:"eiken",icon:"🏅",name:"[英検|えいけん]・[資格|しかく]",level:"[英検|えいけん]5[級|きゅう]〜3[級|きゅう]の[目安|めやす]",title:"[英検|えいけん][単語|たんご]マスター",words:[
+  ["ability","[能力|のうりょく]"],["effort","[努力|どりょく]"],["success","[成功|せいこう]"],["failure","[失敗|しっぱい]"],["chance","[機会|きかい]"],
+  ["challenge","[挑戦|ちょうせん]・[課題|かだい]"],["goal","[目標|もくひょう]"],["dream","[夢|ゆめ]"],["hope","[希望|きぼう]"],["believe","[信|しん]じる"],
+  ["remember","[覚|おぼ]えている・[思|おも]い[出|だ]す"],["forget","[忘|わす]れる"],["understand","[理解|りかい]する"],["learn","[学|まな]ぶ"],["teach","[教|おし]える"],
+  ["practice","[練習|れんしゅう]する"],["study","[勉強|べんきょう]する"],["read","[読|よ]む"],["write","[書|か]く"],["speak","[話|はな]す"],
+  ["listen","[聞|き]く"],["think","[考|かんが]える"],["feel","[感|かん]じる"],["grow","[育|そだ]つ・[成長|せいちょう]する"],["live","[住|す]む・[生|い]きる"],
+  ["work","[働|はたら]く"],["play","[遊|あそ]ぶ"],["help","[助|たす]ける"],["thank","[感謝|かんしゃ]する"],["welcome","[歓迎|かんげい]する"]]}
+];
+const MASTER_KEY="tobidase-english-master-v1";
+let M={mastered:{},titles:{},best:{}};
+try{ const raw=localStorage.getItem(MASTER_KEY); if(raw) M=Object.assign(M,JSON.parse(raw)); }catch(e){}
+function saveMaster(){ try{localStorage.setItem(MASTER_KEY,JSON.stringify(M));}catch(e){} }
+const allCleared=()=>STAGES.every((_,i)=>S.cleared.includes(i));
+let mq=null;
+function renderMasterBtn(){
+  const b=$("masterBtn"),open=allCleared();
+  b.className=open?"":"locked";
+  b.innerHTML=fmt(open
+    ? "👑 [単語|たんご]マスター<span class=\"sub\">[小学校|しょうがっこう]・[中学校|ちゅうがっこう]・[高校|こうこう]・TOEIC・[英検|えいけん]</span>"
+    : "🔒 [単語|たんご]マスター<span class=\"sub\">[全単元|ぜんたんげん]クリアで[解放|かいほう]！（あと"+(STAGES.length-S.cleared.length)+"[単元|たんげん]）</span>");
+}
+function openMaster(){
+  const open=allCleared();
+  $("masterNote").innerHTML=fmt(open
+    ? "1[回|かい]10[問|もん]、8[問|もん][以上|いじょう][正解|せいかい]でクリア！<br>（[小|しょう]・[中|ちゅう]・[高|こう]は[学習指導要領|がくしゅうしどうようりょう]の[新出単語|しんしゅつたんご]の[目安|めやす]）"
+    : "🔒 [全単元|ぜんたんげん]（8[単元|たんげん]）をクリアすると[解放|かいほう]されるよ。<br>いま "+S.cleared.length+"／8 [単元|たんげん]クリア！");
+  const list=$("catList"); list.innerHTML="";
+  MASTER_CATS.forEach(cat=>{
+    const got=(M.mastered[cat.id]||[]).length,total=cat.words.length;
+    const b=document.createElement("div");
+    b.className="catBtn"+(open?"":" locked");
+    const words=(M.mastered[cat.id]||[]).map(en=>{
+      const w=cat.words.find(x=>x[0]===en); return w?en+"＝"+w[1]:"";
+    }).filter(Boolean).join("、");
+    b.innerHTML=fmt(
+      '<span class="catName">'+cat.icon+" "+cat.name+"</span> "+
+      '<span class="catMeta">'+cat.level+"</span><br>"+
+      (M.titles[cat.id]?'<span class="catTitle">👑 '+cat.title+" [獲得|かくとく]！</span><br>":"")+
+      '<span class="catMeta">[正解済|せいかいず]み[単語|たんご] '+got+"／"+total+
+      (M.best[cat.id]!=null?" ・ [最高|さいこう] "+M.best[cat.id]+"／10":"")+"</span>"+
+      '<div class="catBar"><div class="catFill" style="width:'+Math.round(got/total*100)+'%"></div></div>'+
+      (words?'<details class="catWords"><summary>[覚|おぼ]えた[単語|たんご]を[見|み]る（'+got+'）</summary>'+words+"</details>":""));
+    b.onclick=()=>{ if(!open){ SE.wrong(); return; } startMasterQuiz(cat); };
+    const det=b.querySelector("details"); if(det) det.addEventListener("click",e=>e.stopPropagation());
+    list.appendChild(b);
+  });
+  $("titleOv").classList.add("hidden");
+  $("masterOv").classList.remove("hidden");
+}
+function startMasterQuiz(cat){
+  const done=M.mastered[cat.id]||[];
+  const fresh=shuffle(cat.words.filter(w=>!done.includes(w[0])));
+  const rest=shuffle(cat.words.filter(w=>done.includes(w[0])));
+  mq={cat,qs:fresh.concat(rest).slice(0,10),i:0,score:0,answered:false};
+  $("masterOv").classList.add("hidden");
+  $("masterQuizOv").classList.remove("hidden");
+  ac(); showMasterQ();
+}
+function showMasterQ(){
+  const cat=mq.cat,w=mq.qs[mq.i];
+  mq.answered=false;
+  $("masterCat").innerHTML=fmt(cat.icon+" "+cat.name);
+  $("masterProg").innerHTML=fmt((mq.i+1)+"／10[問|もん] ・ [正解|せいかい] "+mq.score);
+  $("masterWord").textContent=w[0];
+  $("masterResult").innerHTML="";
+  $("masterNextBtn").classList.add("hidden");
+  const others=shuffle(cat.words.filter(x=>x[0]!==w[0])).slice(0,3);
+  const box=$("masterChoices"); box.innerHTML="";
+  shuffle([w,...others]).forEach(c=>{
+    const b=document.createElement("button");
+    b.className="choice"; b.innerHTML=fmt("<span>"+c[1]+"</span>");
+    b.setAttribute("aria-label",plain(c[1])); b.dataset.en=c[0];
+    b.onclick=()=>answerMaster(b,c,w);
+    box.appendChild(b);
+  });
+  setTimeout(()=>speak(w[0]),300);
+}
+function answerMaster(btn,c,w){
+  if(!mq||mq.answered)return;
+  mq.answered=true;
+  const ok=c[0]===w[0];
+  [...$("masterChoices").children].forEach(el=>{
+    if(el.dataset.en===w[0]) el.classList.add("correct");
+  });
+  if(ok){
+    mq.score++; SE.correct(); confetti(14);
+    const arr=M.mastered[mq.cat.id]=M.mastered[mq.cat.id]||[];
+    if(!arr.includes(w[0])) arr.push(w[0]);
+    $("masterResult").innerHTML=fmt("🎉 [正解|せいかい]！ "+w[0]+" ＝ "+w[1]);
+  }else{
+    btn.classList.add("wrong"); SE.wrong();
+    $("masterResult").innerHTML=fmt("[残念|ざんねん]！ [答|こた]えは "+w[0]+" ＝ "+w[1]);
+  }
+  saveMaster();
+  $("masterProg").innerHTML=fmt((mq.i+1)+"／10[問|もん] ・ [正解|せいかい] "+mq.score);
+  const last=mq.i>=mq.qs.length-1;
+  $("masterNextBtn").innerHTML=fmt(last?"[結果|けっか]を[見|み]る ▶":"[次|つぎ]へ ▶");
+  $("masterNextBtn").classList.remove("hidden");
+  setTimeout(()=>speak(w[0]),400);
+}
+function finishMaster(){
+  const cat=mq.cat,score=mq.score,clear=score>=8;
+  const gotTitle=clear&&!M.titles[cat.id];
+  if(clear) M.titles[cat.id]=true;
+  M.best[cat.id]=Math.max(M.best[cat.id]||0,score);
+  saveMaster();
+  $("masterQuizOv").classList.add("hidden");
+  if(clear){ SE.fanfare(); confetti(36); } else SE.wrong();
+  showEvent(clear?"👑":"📚",
+    clear?"カテゴリクリア！":"もう[少|すこ]し！",
+    cat.icon+" "+cat.name+" "+score+"／10[問|もん][正解|せいかい]！<br>"+
+    (gotTitle?"👑 <b>"+cat.title+"</b> を[獲得|かくとく]したよ！":
+     clear?"👑 <b>"+cat.title+"</b> は[獲得済|かくとくず]みだよ！":
+     "8[問|もん][以上|いじょう]でクリアだよ。[復習|ふくしゅう]して[挑戦|ちょうせん]しよう！"),
+    "[進捗|しんちょく]を[見|み]る ▶",()=>openMaster(),
+    "タイトルへ",()=>showTitle());
+  mq=null;
+}
+$("masterBtn").onclick=()=>{ ac(); openMaster(); };
+$("masterCloseBtn").onclick=()=>{ $("masterOv").classList.add("hidden"); showTitle(); };
+$("masterListenBtn").onclick=()=>{ if(mq) speak(mq.qs[mq.i][0]); };
+$("masterNextBtn").onclick=()=>{ if(!mq)return; mq.i++; if(mq.i>=mq.qs.length) finishMaster(); else showMasterQ(); };
+$("masterQuitBtn").onclick=()=>{ mq=null; $("masterQuizOv").classList.add("hidden"); openMaster(); };
 
 /* ================= chrome ================= */
 $("soundBtn").onclick=()=>{
@@ -719,7 +1012,7 @@ $("soundBtn").onclick=()=>{
 };
 $("homeBtn").onclick=()=>{ if(!busy||$("quizOv").classList.contains("hidden")){ busy=false; $("quizOv").classList.add("hidden"); showTitle(); } };
 $("resetBtn").onclick=()=>{
-  if(confirm("さいしょから やりなおしますか？ ⭐も きえます。")){
+  if(confirm("最初からやり直しますか？ ⭐も消えます。")){
     S={stage:0,posByStage:{0:0,1:0,2:0},stars:0,streak:0,cleared:[],sound:S.sound,totalCorrect:0,evo:0};
     save(); renderMap(); renderTitle();
   }

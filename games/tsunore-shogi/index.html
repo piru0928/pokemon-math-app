@@ -60,7 +60,7 @@
   h1.game-title{margin:0;font-size:clamp(1.9rem,8.5vw,3rem);line-height:1.25;color:#fff3d6;
     text-shadow:0 2px 0 #4c2f12,0 4px 10px rgba(0,0,0,.5);letter-spacing:.04em}
   .subtitle{margin:10px 0 0;font-size:clamp(.95rem,4vw,1.15rem);color:#ffe2ae;letter-spacing:.14em}
-  .title-desc{margin:14px auto 0;max-width:30em;line-height:1.75;color:#f7ecd2;font-size:.98rem}
+  .title-desc{margin:14px auto 0;max-width:30em;line-height:2.05;color:#f7ecd2;font-size:.98rem}
   .title-btns{display:flex;flex-direction:column;gap:12px;width:min(340px,88vw)}
   .title-btns .btn{font-size:1.2rem;padding:14px}
   .ver-note{font-size:.8rem;color:rgba(243,233,210,.75);line-height:1.6}
@@ -118,12 +118,11 @@
   /* ---------- 対局 ---------- */
   #gameScreen{height:100dvh;display:flex;flex-direction:column;padding:8px 8px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));max-width:820px}
   .game-head{display:flex;align-items:center;gap:8px;flex:none}
-  .round-info{
+  .game-info{
     flex:1;text-align:center;font-weight:700;letter-spacing:.08em;font-size:clamp(.92rem,4vw,1.1rem);
     background:rgba(20,16,8,.6);border:1.5px solid rgba(222,184,110,.5);border-radius:9px;padding:6px 4px;color:#ffe9bd;
     white-space:nowrap;overflow:hidden;
   }
-  .round-info .pot{color:#ffd76e}
   .icon-btn{
     flex:none;width:48px;height:42px;white-space:nowrap;border-radius:9px;border:1.5px solid rgba(222,184,110,.5);
     background:rgba(20,16,8,.6);color:#ffe9bd;font-size:.8rem;font-weight:700;padding:0;
@@ -139,13 +138,9 @@
   .pcard.turn{border-color:#ffd76e;box-shadow:0 0 0 2px rgba(255,215,110,.35),0 0 16px rgba(255,190,60,.45)}
   .pcard .pname{font-weight:700;font-size:.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:4px}
   .pcard .pname .dot{width:18px;height:18px;border-radius:50%;flex:none;border:1.5px solid rgba(255,255,255,.7);color:#fff;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;line-height:1}
-  .pcard .pscore{font-size:.86rem;white-space:nowrap;color:#ffe9bd;font-variant-numeric:tabular-nums;line-height:1.25}
-  .pcard .pscore.negative{color:#ff9a86}
   .pcard .phand{font-size:.78rem;color:#e8d5a8;min-height:1.15em;line-height:1.25;word-break:break-all}
   .badge{display:inline-block;font-size:.68rem;font-weight:700;border-radius:5px;padding:1px 5px;vertical-align:1px;flex:none}
-  .badge.oya{background:#c8452c;color:#ffe9c9}
-  .badge.wind{background:rgba(255,240,200,.18);color:#ffe9bd}
-  .badge.decl{background:#ffd76e;color:#5d3a00}
+  .badge.ai{background:rgba(255,240,200,.18);color:#ffe9bd}
   .badge.chk{background:#e23b2e;color:#fff;animation:blink .55s steps(2) infinite}
   @keyframes blink{50%{opacity:.45}}
   /* 盤 */
@@ -198,13 +193,6 @@
   }
   .msg{flex:1;font-size:.92rem;line-height:1.4;color:#f7ecd2}
   .msg b{color:#ffd76e}
-  .declare-btn{
-    flex:none;border:2px solid #571a0a;border-radius:10px;padding:9px 13px;font-weight:700;font-size:1rem;
-    background:linear-gradient(180deg,#e8b93e,#c98f16);color:#3d2700;
-    box-shadow:0 3px 0 #6b4a00,0 6px 12px rgba(0,0,0,.45);
-  }
-  .declare-btn:disabled{filter:grayscale(.85) brightness(.7);box-shadow:none}
-  .declare-btn.armed{background:linear-gradient(180deg,#c8452c,#96290f);color:#ffe9c9}
   .hand-tray{display:flex;align-items:center;gap:6px;margin-top:6px;min-height:52px;
     background:linear-gradient(180deg,rgba(46,37,22,.9),rgba(30,23,13,.9));
     border:1.5px solid rgba(222,184,110,.35);border-radius:10px;padding:5px 9px;overflow-x:auto;scrollbar-width:none}
@@ -241,26 +229,21 @@
   .modal h2{margin:0 0 12px;text-align:center;color:#ffe9bd;letter-spacing:.1em;font-size:1.4rem}
   .modal .close-row{display:flex;gap:10px;margin-top:16px}
   .modal .close-row .btn{flex:1;padding:12px}
-  .rules-body{line-height:1.8;font-size:.96rem;color:#f3e9d2}
+  .rules-body{line-height:1.95;font-size:.96rem;color:#f3e9d2}
   .rules-body h3{color:#ffd76e;margin:18px 0 6px;font-size:1.05rem;letter-spacing:.06em}
   .rules-body p{margin:6px 0}
   .rules-body ul{margin:6px 0;padding-left:1.3em}
-  .rules-body table{width:100%;border-collapse:collapse;margin:8px 0;font-size:.92rem}
-  .rules-body th,.rules-body td{border:1px solid rgba(222,184,110,.4);padding:6px 8px;text-align:left}
-  .rules-body th{background:rgba(255,215,110,.14);color:#ffe9bd}
-  .settle-lines{background:rgba(0,0,0,.3);border:1.5px solid rgba(222,184,110,.4);border-radius:10px;padding:12px 14px;line-height:1.9}
-  .settle-lines .total{border-top:1px dashed rgba(222,184,110,.5);margin-top:6px;padding-top:6px;font-weight:700;color:#ffd76e;font-size:1.12rem}
-  .score-table{width:100%;border-collapse:collapse;margin-top:12px;font-variant-numeric:tabular-nums}
-  .score-table th,.score-table td{border-bottom:1px dashed rgba(222,184,110,.3);padding:7px 6px;text-align:right}
-  .score-table th:first-child,.score-table td:first-child{text-align:left}
-  .plus{color:#9fe8a8}.minus{color:#ff9a86}
+  .result-lines{background:rgba(0,0,0,.3);border:1.5px solid rgba(222,184,110,.4);border-radius:10px;padding:12px 14px;line-height:1.9;text-align:center}
+  .result-lines .winner{font-weight:700;color:#ffd76e;font-size:1.2rem}
   .promote-ask{display:flex;gap:12px;justify-content:center;margin-top:8px}
   .promote-ask .btn{flex:1;padding:16px;font-size:1.15rem}
   .vol-row{display:flex;align-items:center;gap:12px;margin:14px 0}
   .vol-row label{flex:none;width:5.5em}
   .vol-row input[type=range]{flex:1;accent-color:#e8b93e;height:36px}
   .toggle-row{display:flex;align-items:center;justify-content:space-between;margin:14px 0;gap:10px}
-  ruby rt{font-size:.55em;color:#e8d5a8}
+  ruby{white-space:nowrap}
+  ruby rt{font-size:.52em;color:#e8d5a8;letter-spacing:0}
+  .ph{display:inline-block}
   /* 3人戦・4人戦盤 β1.3: マス同士が辺を共有して隙間なくつながる一枚の木の盤 */
   .board-frame.y3frame{padding:0;background:none;box-shadow:none}
   .board.y3{display:block;width:min(calc(100vw - 14px),64dvh,720px);aspect-ratio:16.6/14.35;
@@ -320,7 +303,7 @@
  #titleScreen{gap:9px;padding-top:2dvh;overflow-y:auto}
  .title-board{padding:14px 18px 12px}
  h1.game-title{font-size:30px}.subtitle{margin-top:5px;font-size:13px}
- .title-desc{margin-top:7px;font-size:13px;line-height:1.55}
+ .title-desc{margin-top:7px;font-size:13px;line-height:1.95}
  .title-btns{gap:8px}
 }
 
@@ -334,18 +317,14 @@
     <div class="title-pieces" id="titlePieces" aria-hidden="true"></div>
     <div class="wood-sign title-board">
       <h1 class="game-title">つのれ！<br>ドキドキ将棋</h1>
-      <p class="subtitle">麻雀式 ・ 3〜4人対戦将棋</p>
-      <p class="title-desc">
-        四方から駒がぶつかり合う将棋に、麻雀の<ruby>局<rt>きょく</rt></ruby>・<ruby>親<rt>おや</rt></ruby>・持ち点・
-        リーチ宣言・ツモ／ロンを持ち込んだ家族対戦ゲーム。
-        相手の王将を取れば上がり。振り込んだ人が払い、宣言して上がれば全員払い！
-      </p>
+      <p class="subtitle">3〜4人対戦将棋</p>
+      <p class="title-desc"><span class="ph"><ruby>四方<rt>しほう</rt></ruby>から<ruby>駒<rt>こま</rt></ruby>がぶつかり合う、</span><span class="ph">3<ruby>人<rt>にん</rt></ruby>・4<ruby>人<rt>にん</rt></ruby>で<ruby>遊<rt>あそ</rt></ruby>ぶ<ruby>将棋<rt>しょうぎ</rt></ruby>です。</span><span class="ph"><ruby>相手<rt>あいて</rt></ruby>の<ruby>王将<rt>おうしょう</rt></ruby>を<ruby>取<rt>と</rt></ruby>った<ruby>人<rt>ひと</rt></ruby>の<ruby>勝<rt>か</rt></ruby>ちで、</span><span class="ph">1<ruby>回<rt>かい</rt></ruby>の<ruby>対局<rt>たいきょく</rt></ruby>で<ruby>勝敗<rt>しょうはい</rt></ruby>が<ruby>決<rt>き</rt></ruby>まります。</span></p>
     </div>
     <div class="title-btns">
       <button class="btn primary" id="toSetupBtn">対局をはじめる</button>
       <button class="btn" id="titleRulesBtn">あそびかた</button>
     </div>
-    <details class="ver-note" style="display:inline-block;text-align:center"><summary style="cursor:pointer;list-style:none;font-weight:900">β1.5 ▾</summary><div>β1.5（2026-12-29）タイトル見切れを修正。<br>β1.5（2026-12-29）バージョン表示を最小化。<br>β1.3 ― イメージ画像の盤に：3人戦は自陣9×4＋中央正三角形81マス、4人戦は十字盤（中央9×9＋自陣9×5）。人数を選ぶと盤のイメージ画像が出ます</div></details>
+    <details class="ver-note" style="display:inline-block;text-align:center"><summary style="cursor:pointer;list-style:none;font-weight:900">β1.6 ▾</summary><div>β1.6（2026-12-29）ルールをシンプルにし、王将を取ったら勝ちの1回勝負にしました。<br>β1.5（2026-12-29）タイトル見切れを修正。<br>β1.5（2026-12-29）バージョン表示を最小化。<br>β1.3 ― イメージ画像の盤に：3人戦は自陣9×4＋中央正三角形81マス、4人戦は十字盤（中央9×9＋自陣9×5）。人数を選ぶと盤のイメージ画像が出ます</div></details>
   </section>
 
   <!-- ===== 設定 ===== -->
@@ -375,13 +354,6 @@
           <button data-level="2">つよい<small>本気モード</small></button>
         </div>
       </div>
-      <div class="field">
-        <label>対局の長さ</label>
-        <div class="seg" id="lengthSeg">
-          <button data-length="1" class="on" id="len1Btn">東風戦<small>短め</small></button>
-          <button data-length="2" id="len2Btn">東南戦<small>じっくり</small></button>
-        </div>
-      </div>
       <div class="setup-btns">
         <button class="btn ghost" id="setupBackBtn">もどる</button>
         <button class="btn primary" id="startBtn">対局開始</button>
@@ -392,7 +364,7 @@
   <!-- ===== 対局 ===== -->
   <section id="gameScreen" class="screen" hidden>
     <div class="game-head">
-      <div class="round-info" id="roundInfo">東1局</div>
+      <div class="game-info" id="gameInfo">対局中</div>
       <button class="icon-btn" id="gameRulesBtn" aria-label="あそびかた">ルール</button>
       <button class="icon-btn" id="soundBtn" aria-label="音の設定">音量</button>
     </div>
@@ -407,7 +379,6 @@
     <div class="bottom-panel">
       <div class="msg-line">
         <div class="msg" id="msg">対局開始</div>
-        <button class="declare-btn" id="declareBtn" disabled>王手宣言<br><small>1,000点供託</small></button>
       </div>
       <div class="hand-tray" id="handTray"></div>
     </div>
@@ -431,20 +402,7 @@
   <div class="panel modal">
     <h2>あそびかた</h2>
     <div class="rules-body">
-      <p>将棋の駒の動きはそのままに、麻雀の「局・親・持ち点・リーチ・ツモ／ロン」で勝敗を競う3〜4人対戦です。1局5〜10分が目安です。</p>
-      <h3>麻雀との対応表</h3>
-      <table>
-        <tr><th>麻雀</th><th>このゲーム</th></tr>
-        <tr><td>東1局〜／東南戦</td><td>局ごとに盤面リセット。親が回り、東風戦は1周、東南戦は2周で終局</td></tr>
-        <tr><td>持ち点25,000点</td><td>全員25,000点スタート。0点未満になったらその時点で終局（トビ）</td></tr>
-        <tr><td>親（東家）</td><td>局の最初に指す人。上がりは1.5倍。親が上がる／流局で聴牌なら連荘（本場+1）</td></tr>
-        <tr><td>ロン</td><td>相手の王将を取って上がり。取られた人（振り込んだ人）が全額払う</td></tr>
-        <tr><td>ツモ</td><td>王手宣言してから上がると全員払い（下記）</td></tr>
-        <tr><td>リーチ</td><td>王手宣言：1,000点供託して王手をかける。以後は自動で指す代わりに上がりがツモ扱い＋供託総取り</td></tr>
-        <tr><td>本場</td><td>連荘のたび+1本場。上がり点に300点×本場が上乗せ</td></tr>
-        <tr><td>流局・聴牌料</td><td>合計120手で流局。王手をかけられる状態（聴牌）の人が、そうでない人から1,000点ずつもらう</td></tr>
-        <tr><td>ウマ・オカ</td><td>終局時に順位点（ウマ）とトップ賞（オカ）を加えて最終順位を決定</td></tr>
-      </table>
+      <p><span class="ph"><ruby>将棋<rt>しょうぎ</rt></ruby>の<ruby>駒<rt>こま</rt></ruby>の<ruby>動<rt>うご</rt></ruby>きはそのままに、</span><span class="ph">3〜4<ruby>人<rt>にん</rt></ruby>で<ruby>対戦<rt>たいせん</rt></ruby>します。</span><span class="ph"><ruby>相手<rt>あいて</rt></ruby>の<ruby>王将<rt>おうしょう</rt></ruby>を<ruby>取<rt>と</rt></ruby>った<ruby>人<rt>ひと</rt></ruby>の<ruby>勝<rt>か</rt></ruby>ちで、</span><span class="ph">その<ruby>時点<rt>じてん</rt></ruby>で<ruby>対局<rt>たいきょく</rt></ruby>は<ruby>終<rt>お</rt></ruby>わりです。</span></p>
       <h3>盤と駒</h3>
       <ul>
         <li><b>3人戦の盤</b>：中央は一辺9マス分の<b>正三角形</b>で、中は一辺1マス分の小さい正三角形<b>81マス</b>（上向き45・下向き36）が隙間なく詰まっています。自陣は正三角形の各辺に接する<b>横9×縦4</b>の四角マスです。マス同士は辺を共有してつながっています。</li>
@@ -457,34 +415,14 @@
         <li>成り：<b>相手の陣地に入ってから</b>成れます。中央や自分の陣地では成れません。相手陣地の中で動く手・出る手でも成れます。行き場のない歩・香・桂は自動で成ります。成り駒は赤字です。</li>
         <li>二歩（同じ筋に自分の歩を2枚打つ）は禁止です。3人戦の中央では、前進して入る相手陣の筋と後退して戻る自陣の筋で判定します。打ち歩詰めの禁止はありません。</li>
       </ul>
-      <h3>上がり（勝ち方）</h3>
+      <h3>勝ち方</h3>
       <ul>
-        <li><b>相手の王将を取った人が上がり</b>で、その局は終了します（詰み判定の簡略化です）。</li>
-        <li>王手がかかると「王手！」の演出と王将の点滅で知らせます。<b>王手を受けた人は、自分の手番が1回終わるまで王将を取られません（王手猶予）</b>。その手番で逃げる・守る・取るのどれかで対処しましょう。対処できず王手のまま手番が終わると、次からは王将を取られて振り込みになります。</li>
-        <li>通常の上がり（ロン）：子の上がり8,000点／親の上がり12,000点を、王将を取られた人が払います。</li>
-      </ul>
-      <h3>王手宣言（リーチ相当）</h3>
-      <ul>
-        <li>自分の手番で「王手をかけられる手」があるときだけ宣言できます。1,000点を供託し、その手で必ず王手をかけます。</li>
-        <li>宣言後は自分の駒が<b>自動で指されます</b>（王手継続を狙う手）。操作できないのがリスクです。</li>
-        <li>宣言して上がれば<b>ツモ扱い</b>：全員から徴収（子：親4,000点・他2,000点ずつ／親：全員4,000点ずつ）＋供託を総取りします。</li>
-        <li>宣言したのに他の人が上がったら、供託は上がった人のものになります。流局したら供託は次の局へ持ち越しです。</li>
-      </ul>
-      <h3>ボーナス（役相当）</h3>
-      <ul>
-        <li>成り駒上がり：成り駒で王将を取った ＋1,000点</li>
-        <li>大物取り：その局で飛車か角を取っていた ＋1,000点</li>
-        <li>速攻：合計16手以内に上がった ＋1,000点</li>
-        <li>ツモ上がりのときはボーナスと本場分を全員で分け合って払います。</li>
-      </ul>
-      <h3>流局と終局</h3>
-      <ul>
-        <li>合計120手に達したら流局。王手をかけている／次に王手をかけられる人が聴牌です。</li>
-        <li>親が上がるか、流局で親が聴牌なら連荘（同じ局をもう一度、本場+1）。それ以外は親が次の人に移ります。</li>
-        <li>東風戦／東南戦の終了、または誰かが0点未満になったら終局。ウマ（4人：+15/+5/−5/−15千点、3人：+15/0/−15千点）とオカ（トップに+20,000点、3人は+15,000点）を加えた最終得点で順位を決めます。</li>
+        <li><b>相手の王将を取った人の勝ち</b>で、その時点で対局は終わりです（詰み判定の簡略化です）。</li>
+        <li>王手がかかると「王手！」の演出と王将の点滅で知らせます。<b>王手を受けた人は、自分の手番が1回終わるまで王将を取られません（王手猶予）</b>。その手番で逃げる・守る・取るのどれかで対処しましょう。対処できず王手のまま手番が終わると、次からは王将を取られて負けになります。</li>
+        <li>指せる手がない人は、その手番を飛ばして次の人の手番になります。全員が指せなくなったら引き分けです。</li>
       </ul>
       <h3>形勢表示</h3>
-      <p>各席の下の「形勢」バーと数値は、駒得・持ち駒・成り駒・利き・王の安全度・持ち点から計算した目安です。プラスが大きいほど有利で、一番有利な人には「有利」バッジが付きます。手番ごとに更新されます。</p>
+      <p>各席の下の「形勢」バーと数値は、駒得・持ち駒・成り駒・利き・王の安全度から計算した目安です。プラスが大きいほど有利で、一番有利な人には「有利」バッジが付きます。手番ごとに更新されます。</p>
       <h3>操作</h3>
       <ul>
         <li>自分の駒をタップすると動けるマスが光ります。持ち駒は下の駒台からタップして打ちます。</li>
@@ -529,14 +467,14 @@
   </div>
 </div>
 
-<!-- ===== 精算・終局 ===== -->
-<div class="modal-wrap" id="settleModal" hidden>
+<!-- ===== 結果 ===== -->
+<div class="modal-wrap" id="resultModal" hidden>
   <div class="panel modal">
-    <h2 id="settleTitle">上がり</h2>
-    <div id="settleBody"></div>
+    <h2 id="resultTitle">結果</h2>
+    <div id="resultBody"></div>
     <div class="close-row">
-      <button class="btn ghost" id="settleTitleBtn" hidden>タイトルへ</button>
-      <button class="btn primary" id="settleNextBtn">次の局へ</button>
+      <button class="btn ghost" id="resultTitleBtn">タイトルへ</button>
+      <button class="btn primary" id="resultNextBtn">もう一度対局</button>
     </div>
   </div>
 </div>
@@ -545,12 +483,10 @@
 <script>
 "use strict";
 /* ============================================================
-   つのれ！ドキドキ将棋 β1.5
-   麻雀式（局・親・持ち点・王手宣言・ツモ/ロン）3〜4人将棋
+   つのれ！ドキドキ将棋 β1.6
+   王将を取ったら勝ちの、1回勝負の3〜4人将棋
    ============================================================ */
 const N = 19;                 // 4人戦盤 19x19（十字型の有効マスのみ）
-const MAX_MOVES = 120;        // 流局までの合計手数
-const START_SCORE = 25000;
 
 const PIECES = {
   ou:   {kanji:"王", pro:null,  value:100000},
@@ -569,7 +505,6 @@ const SEAT_DEFS = [
   {pos:"top",    label:"上の席", color:"#2e7d46", rot:180,  f:[0,1],  r:[-1,0], center:[9,0]},
   {pos:"left",   label:"左の席", color:"#7a3d99", rot:90,   f:[1,0],  r:[0,1],  center:[0,9]},
 ];
-const WINDS = ["東","南","西","北"];
 /* ===== 3人戦盤 β1.3: 自陣9×4＋中央正三角形（小三角81マス） =====
    イメージ画像の盤: 中央は一辺9マス分の正三角形で、中は一辺1マス分の
    小正三角形81マス（上向き45・下向き36）が隙間なく詰まる。
@@ -741,7 +676,7 @@ for(let y=0;y<X_SIZE;y++) for(let x=0;x<X_SIZE;x++){
 
 /* ---------------- 状態 ---------------- */
 const config = {
-  count: 4, level: 1, length: 1,
+  count: 4, level: 1,
   seats: [
     {name:"P1", isAI:false},
     {name:"P2", isAI:true},
@@ -752,14 +687,12 @@ const config = {
 let G = null;          // 対局状態
 let sel = null;        // 選択中 {kind:'board',x,y} | {kind:'hand',type}
 let legalCache = [];   // 選択中駒の合法手
-let declareArmed = false;
 let animating = false;
 let aiTimer = null;
 let pendingPromote = null;
 
 const $ = id => document.getElementById(id);
 const inBoard = (x,y,board) => { const n=board?board.length:N; return x>=0 && x<n && y>=0 && y<n; };
-const fmt = n => n.toLocaleString("ja-JP");
 
 /* ============================================================
    音（Web Audio 生成）
@@ -828,12 +761,6 @@ const Sound = {
     const t=this.ctx.currentTime;
     this.place(true);
     this.pluck(880, t+0.05, 0.22); this.pluck(1174.7, t+0.16, 0.2);
-  },
-  declare(){
-    if(!this.sfx || !this.ensure()) return;
-    const t=this.ctx.currentTime;
-    this.pluck(659.3,t,0.3); this.pluck(987.8,t+0.1,0.3); this.pluck(1318.5,t+0.2,0.32);
-    if(navigator.vibrate) navigator.vibrate([18,40,18]);
   },
   win(){
     if(!this.sfx || !this.ensure()) return;
@@ -1055,27 +982,6 @@ function applyToBoard(board, move, promote){
   b[move.to[1]][move.to[0]] = {type:move.type, owner:move.owner, promoted: move.promoted || !!promote};
   return b;
 }
-function givesCheck(board, move, count){
-  const promote = !move.drop && !move.promoted && canPromoteMove(move.owner,move.type,move.from,move.to,count);
-  const b = applyToBoard(board, move, promote);
-  for(let i=0;i<count;i++){
-    if(i===move.owner) continue;
-    const kp=kingPos(b,i);
-    if(kp && isAttacked(b,kp[0],kp[1],move.owner)) return true;
-  }
-  return false;
-}
-function canGiveCheck(board, owner, hand, count){
-  return allMoves(board,owner,hand,count,false).some(m=>givesCheck(board,m,count));
-}
-function isTenpai(board, owner, hand, count){
-  for(let i=0;i<count;i++){
-    if(i===owner) continue;
-    const kp=kingPos(board,i);
-    if(kp && isAttacked(board,kp[0],kp[1],owner)) return true;
-  }
-  return canGiveCheck(board,owner,hand,count);
-}
 
 /* ============================================================
    対局の初期化
@@ -1107,37 +1013,22 @@ function initialBoard(count){
 }
 function newMatch(){
   G = {
-    count: config.count, level: config.level, length: config.length,
+    count: config.count, level: config.level,
     players: config.seats.slice(0,config.count).map((s,i)=>({
-      id:i, name:s.name.trim()||("プレイヤー"+(i+1)), isAI:s.isAI,
-      score:START_SCORE, hand:{}, declared:false, tookMajor:false,
+      id:i, name:s.name.trim()||("プレイヤー"+(i+1)), isAI:s.isAI, hand:{},
     })),
-    dealer:0, fieldWind:0, roundNum:1, honba:0, pot:0,
-    board:null, turn:0, moveCount:0, lastMove:null, phase:"play",
-    checkedBy:{}, result:null, grace:{}, wasChecked:{},
+    board:initialBoard(config.count), turn:0, moveCount:0, lastMove:null,
+    phase:"play", checkedBy:{}, result:null, grace:{}, wasChecked:{}, passStreak:0,
   };
-  startRound();
-}
-function startRound(){
-  G.board = initialBoard(G.count);
-  G.turn = G.dealer;
-  G.moveCount = 0;
-  G.lastMove = null;
-  G.phase = "play";
-  G.result = null;
-  G.players.forEach(p=>{ p.hand={}; p.declared=false; p.tookMajor=false; });
-  sel=null; declareArmed=false; animating=false; G.grace={}; G.wasChecked={};
+  sel=null; animating=false;
   updateChecked();
   renderAll();
-  setMsg(`<b>${roundLabel()}</b>　親は${esc(G.players[G.dealer].name)}さん。${turnMsg()}`);
+  setMsg(`<b>対局開始。</b>${turnMsg()}`);
   scheduleAuto();
 }
-function roundLabel(){ return WINDS[G.fieldWind] + G.roundNum + "局"; }
-function windOf(i){ return WINDS[(i - G.dealer + G.count) % G.count]; }
 function esc(s){ return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 function turnMsg(){
   const p=G.players[G.turn];
-  if(p.declared) return `${esc(p.name)}さんは王手宣言中（自動で指します）`;
   return p.isAI ? `${esc(p.name)}（AI）の手番です` : `${esc(p.name)}さんの手番です`;
 }
 function updateChecked(){
@@ -1157,14 +1048,13 @@ function komaHTML(owner, type, promoted, extraStyle){
 }
 function renderAll(){ renderHead(); renderPlayers(); renderBoard(); renderBottom(); }
 function renderHead(){
-  $("roundInfo").innerHTML =
-    `${roundLabel()}${G.honba?`　${G.honba}本場`:""}　供託 <span class="pot">${fmt(G.pot)}点</span>　${G.moveCount}/${MAX_MOVES}手`;
+  $("gameInfo").textContent = `${G.count}人戦　${G.moveCount}手`;
 }
 function handText(p){
   const parts=HAND_ORDER.filter(t=>p.hand[t]).map(t=>PIECES[t].kanji+(p.hand[t]>1?p.hand[t]:""));
   return parts.length?parts.join(" "):"持ち駒なし";
 }
-/* 形勢評価: 駒得・持ち駒・成り・利き・王の安全度・持ち点から数値化 */
+/* 形勢評価: 駒得・持ち駒・成り・利き・王の安全度から数値化 */
 function evalPosition(owner){
   const board=G.board; let v=0;
   for(let y=0;y<board.length;y++) for(let x=0;x<board.length;x++){
@@ -1188,7 +1078,6 @@ function evalPosition(owner){
     v+=guard*45-threat*700;
     if(G.checkedBy[owner]&&G.checkedBy[owner].length) v-=500;
   }
-  v+=(G.players[owner].score-START_SCORE)/25;       // 持ち点状況
   return Math.round(v);
 }
 function evalRelative(){
@@ -1205,14 +1094,11 @@ function renderPlayers(){
   bar.className="players n"+G.count;
   bar.innerHTML=G.players.map((p,i)=>`
     <div class="pcard${G.turn===i&&G.phase==="play"?" turn":""}">
-      <div class="pname"><span class="dot" style="background:${SEAT_DEFS[i].color}">${windOf(i)}</span>
-        <span style="overflow:hidden;text-overflow:ellipsis;min-width:0">${esc(p.name)}</span>${p.isAI?'<span class="badge wind">AI</span>':""}</div>
-      <div class="pscore${p.score<0?" negative":""}">${fmt(p.score)}${i===G.dealer?'<span class="badge oya">親</span>':""}
-        ${p.declared?'<span class="badge decl">宣言中</span>':""}
-        ${G.checkedBy[i]&&G.checkedBy[i].length?'<span class="badge chk">王手</span>':""}
-      </div>
+      <div class="pname"><span class="dot" style="background:${SEAT_DEFS[i].color}">${i+1}</span>
+        <span style="overflow:hidden;text-overflow:ellipsis;min-width:0">${esc(p.name)}</span>${p.isAI?'<span class="badge ai">AI</span>':""}
+        ${G.checkedBy[i]&&G.checkedBy[i].length?'<span class="badge chk">王手</span>':""}</div>
       <div class="phand">${handText(p)}</div>
-      <div class="eval-row"><span>形勢</span><span class="eval-bar"><span class="eval-fill${ev[i]<0?" neg":""}" style="width:${Math.min(50,Math.abs(ev[i])/40)}%"></span></span><span class="eval-num">${ev[i]>0?"+":""}${ev[i]}</span>${ev[i]===best&&best>=150?'<span class="badge adv">有利</span>':""}</div>
+      <div class="eval-row"><span>形勢</span><span class="eval-bar"><span class="eval-fill${ev[i]<0?" neg":""}" style="width:${Math.min(50,Math.abs(ev[i])/40)}%"></span></span><span class="eval-num">${ev[i]>0?"+":""}${Math.max(-9999,Math.min(9999,ev[i]))}</span>${ev[i]===best&&best>=150&&best<1000?'<span class="badge adv">有利</span>':""}</div>
     </div>`).join("");
 }
 /* 盤の描画（β1.3）: 3人戦は自陣9×4＋中央正三角形81マス、
@@ -1301,7 +1187,7 @@ function renderBoard(){
 function renderBottom(){
   const p=G.players[G.turn];
   const tray=$("handTray");
-  const humanTurn = G.phase==="play" && !p.isAI && !p.declared;
+  const humanTurn = G.phase==="play" && !p.isAI;
   let html=`<span class="hand-label">${esc(p.name)}さんの<br>持ち駒</span>`;
   const types=HAND_ORDER.filter(t=>p.hand[t]);
   if(!types.length) html+=`<span class="hand-empty">なし（駒を取ると増えます）</span>`;
@@ -1313,19 +1199,8 @@ function renderBottom(){
   tray.querySelectorAll("[data-hand]").forEach(el=>{
     el.addEventListener("click",()=>selectHand(el.dataset.hand));
   });
-  updateDeclareBtn();
 }
 function setMsg(html){ $("msg").innerHTML=html; }
-function updateDeclareBtn(){
-  const btn=$("declareBtn");
-  if(!G || G.phase!=="play"){ btn.disabled=true; btn.classList.remove("armed"); return; }
-  const p=G.players[G.turn];
-  const can = !p.isAI && !p.declared && !animating && p.score>=1000 &&
-    canGiveCheck(G.board,G.turn,p.hand,G.count);
-  btn.disabled = !can && !declareArmed;
-  btn.classList.toggle("armed",declareArmed);
-  btn.innerHTML = declareArmed ? "宣言をやめる" : "王手宣言<br><small>1,000点供託</small>";
-}
 function showBanner(text, gold){
   const b=$("banner"), t=$("bannerText");
   t.textContent=text; t.className="btext"+(gold?" gold":"");
@@ -1341,7 +1216,7 @@ function showBanner(text, gold){
 function isHumanTurn(){
   if(!G||G.phase!=="play"||animating) return false;
   const p=G.players[G.turn];
-  return !p.isAI && !p.declared;
+  return !p.isAI;
 }
 function selectBoard(x,y){
   sel={kind:"board",x,y};
@@ -1378,11 +1253,6 @@ function onCellTap(x,y){
   } else if(sel){ clearSel(); setMsg(turnMsg()); }
 }
 function attemptHumanMove(move){
-  if(declareArmed && !givesCheck(G.board,move,G.count)){
-    setMsg("<b>王手宣言中は王手をかける手</b>を選んでください（やめるなら宣言ボタンをもう一度）");
-    if(navigator.vibrate) navigator.vibrate(40);
-    return;
-  }
   const canPro = !move.drop && !move.promoted &&
     canPromoteMove(move.owner,move.type,move.from,move.to,G.count);
   if(canPro && !mustPromote(move.owner,move.type,move.to)){
@@ -1394,19 +1264,12 @@ function attemptHumanMove(move){
 }
 
 /* ============================================================
-   手の実行（アニメーション＋精算判定）
+   手の実行（アニメーション＋勝敗判定）
    ============================================================ */
 function executeMove(move, promote){
   animating=true; sel=null; legalCache=[];
-  const wasDeclaredArmed = declareArmed;
-  declareArmed=false;
   animateMove(move, ()=>{
-    /* 宣言の供託 */
     const mover=G.players[move.owner];
-    if(wasDeclaredArmed && !mover.declared){
-      mover.score-=1000; G.pot+=1000; mover.declared=true;
-      showBanner("王手宣言！",true); Sound.declare();
-    }
     /* 盤面へ適用 */
     const captured = move.capture;
     if(move.from) G.board[move.from[1]][move.from[0]]=null;
@@ -1414,9 +1277,8 @@ function executeMove(move, promote){
     if(move.drop){ mover.hand[move.type]--; if(!mover.hand[move.type]) delete mover.hand[move.type]; }
     if(captured && captured.type!=="ou"){
       mover.hand[captured.type]=(mover.hand[captured.type]||0)+1;
-      if(captured.type==="hisha"||captured.type==="kaku") mover.tookMajor=true;
     }
-    G.lastMove=move; G.moveCount++;
+    G.lastMove=move; G.moveCount++; G.passStreak=0;
     updateChecked();
     /* 王手猶予：新たに王手を受けた人は、自分の手番が1回終わるまで王将を取られない */
     for(let i=0;i<G.count;i++){
@@ -1430,22 +1292,21 @@ function executeMove(move, promote){
     animating=false;
     renderAll();
 
-    /* 上がり判定：王将を取った */
+    /* 勝敗判定：王将を取った */
     if(captured && captured.type==="ou"){
-      settleWin(move, captured.owner, promote);
+      finishWin(move, captured.owner);
       return;
     }
     /* 王手演出 */
     const checkedNow=[];
     for(let i=0;i<G.count;i++) if(i!==move.owner&&G.checkedBy[i].includes(move.owner)) checkedNow.push(i);
-    if(checkedNow.length && !wasDeclaredArmed){
+    if(checkedNow.length){
       showBanner("王手！"); Sound.check();
-      setMsg(`<b>王手！</b> ${checkedNow.map(i=>esc(G.players[i].name)).join("・")}さんの王将が狙われています（次の自分の手番で守れます）`);
+      setMsg(`<b>王手！</b> ${checkedNow.map(i=>esc(G.players[i].name)).join("・")}さんの王将が狙われています（自分の手番で守れます）`);
     }
-    if(G.moveCount>=MAX_MOVES){ settleDraw(); return; }
     G.turn=(G.turn+1)%G.count;
     renderAll();
-    if(!checkedNow.length) setMsg(turnMsg()+(G.players[G.turn].declared?"":""));
+    if(!checkedNow.length) setMsg(turnMsg());
     else setMsg(`<b>王手！</b> ${esc(G.players[G.turn].name)}さんの手番です`);
     scheduleAuto();
   });
@@ -1513,7 +1374,7 @@ function evalMove(board, move, count, level){
     const kp=kingPos(b,i);
     if(kp&&isAttacked(b,kp[0],kp[1],owner)) checks++;
   }
-  s+=checks*(G.players[owner].declared?650:380);
+  s+=checks*380;
   /* 自分の王が取られる形は大減点 */
   const myKing=kingPos(b,owner);
   let kingDanger=false;
@@ -1546,14 +1407,10 @@ function evalMove(board, move, count, level){
 }
 function chooseAiMove(owner){
   const p=G.players[owner];
-  const level=p.declared?Math.max(G.level,1):G.level;
+  const level=G.level;
   let moves=allMoves(G.board,owner,p.hand,G.count,false);
+  if(!moves.length) moves=allMoves(G.board,owner,p.hand,G.count,true);
   if(!moves.length) return null;
-  /* 宣言中は王手継続手を優先 */
-  if(p.declared){
-    const checking=moves.filter(m=>givesCheck(G.board,m,G.count));
-    if(checking.length) moves=checking;
-  }
   const scored=moves.map(m=>({m,s:evalMove(G.board,m,G.count,level)}))
                     .sort((a,b)=>b.s-a.s);
   if(level===2){
@@ -1582,168 +1439,67 @@ function scheduleAuto(){
   clearTimeout(aiTimer);
   if(!G||G.phase!=="play") return;
   const p=G.players[G.turn];
-  if(!p.isAI && !p.declared) return;
+  if(!p.isAI) return;
   const anyHuman=G.players.some(pl=>!pl.isAI);
   aiTimer=setTimeout(()=>{
     if(!G||G.phase!=="play"||animating) { scheduleAuto(); return; }
-    const owner=G.turn, pl=G.players[owner];
-    /* AIの王手宣言判断 */
-    if(pl.isAI && !pl.declared && pl.score>=8000 && canGiveCheck(G.board,owner,pl.hand,G.count)){
-      const prob=[0.08,0.22,0.4][G.level];
-      if(Math.random()<prob){
-        const checking=allMoves(G.board,owner,pl.hand,G.count,false)
-          .filter(m=>givesCheck(G.board,m,G.count));
-        if(checking.length){
-          checking.sort((a,b)=>evalMove(G.board,b,G.count,G.level)-evalMove(G.board,a,G.count,G.level));
-          declareArmed=true;
-          const mv=checking[0];
-          const canPro=!mv.drop&&!mv.promoted&&canPromoteMove(owner,mv.type,mv.from,mv.to,G.count);
-          executeMove(mv,canPro);
-          return;
-        }
-      }
-    }
+    const owner=G.turn;
     const mv=chooseAiMove(owner);
-    if(!mv){ settleDraw(); return; }
+    if(!mv){ passTurn(); return; }
     const canPro=!mv.drop&&!mv.promoted&&canPromoteMove(owner,mv.type,mv.from,mv.to,G.count);
     executeMove(mv,canPro);
   }, anyHuman?720:420);
 }
+function passTurn(){
+  G.passStreak++;
+  if(G.passStreak>=G.count){ finishDraw(); return; }
+  setMsg(`${esc(G.players[G.turn].name)}さんは指せる手がないので、手番を飛ばします。`);
+  G.turn=(G.turn+1)%G.count;
+  renderAll();
+  scheduleAuto();
+}
 
 /* ============================================================
-   精算
+   結果
    ============================================================ */
-function settleWin(move, loserIdx, promote){
-  G.phase="settle";
+function finishWin(move, loserIdx){
+  G.phase="result";
   const winner=G.players[move.owner];
-  const isDealer=move.owner===G.dealer;
-  const tsumo=winner.declared;
-  const base= isDealer?12000:8000;
-  const bonuses=[];
-  if(move.promoted||promote) bonuses.push(["成り駒上がり",1000]);
-  if(winner.tookMajor) bonuses.push(["大物取り（飛・角）",1000]);
-  if(G.moveCount<=16) bonuses.push(["速攻（16手以内）",1000]);
-  const bonusTotal=bonuses.reduce((a,b)=>a+b[1],0);
-  const honbaPts=G.honba*300;
-  const deltas=G.players.map(()=>0);
-  const lines=[];
-  lines.push(`${tsumo?"ツモ上がり（王手宣言）":"ロン上がり"}　基本点 ${fmt(base)}点`);
-  bonuses.forEach(([n,v])=>lines.push(`${n}　+${fmt(v)}点`));
-  if(honbaPts) lines.push(`${G.honba}本場　+${fmt(honbaPts)}点`);
-  let received;
-  if(tsumo){
-    const payers=G.players.map((p,i)=>i).filter(i=>i!==move.owner);
-    const extraPer=Math.round((bonusTotal+honbaPts)/payers.length/100)*100;
-    let sum=0;
-    payers.forEach(i=>{
-      const pay=(isDealer?4000:(i===G.dealer?4000:2000))+extraPer;
-      deltas[i]-=pay; sum+=pay;
-      lines.push(`${esc(G.players[i].name)}さんから ${fmt(pay)}点`);
-    });
-    received=sum;
-  } else {
-    received=base+bonusTotal+honbaPts;
-    deltas[loserIdx]-=received;
-    lines.push(`${esc(G.players[loserIdx].name)}さん（振り込み）から ${fmt(received)}点`);
-  }
-  if(G.pot) lines.push(`供託　+${fmt(G.pot)}点`);
-  deltas[move.owner]+=received+G.pot;
-  G.players.forEach((p,i)=>p.score+=deltas[i]);
-  const potTaken=G.pot; G.pot=0;
-  G.result={type:"win",winner:move.owner,loser:loserIdx,dealerRepeat:isDealer};
-  showBanner("上がり！",true); Sound.win();
+  const loser=G.players[loserIdx];
+  G.result={type:"win",winner:move.owner,loser:loserIdx};
+  showBanner("勝ち！",true); Sound.win();
   renderAll();
-  setMsg(`<b>${esc(winner.name)}さんの上がり！</b>`);
-  setTimeout(()=>showSettle(
-    `${roundLabel()}　${esc(winner.name)}さんの上がり`,
-    `<div class="settle-lines">${lines.map(l=>`<div>${l}</div>`).join("")}
-       <div class="total">合計 ${fmt(received+potTaken)}点</div></div>` +
-    scoreTableHTML(deltas)
+  setMsg(`<b>${esc(winner.name)}さんの勝ち！</b>`);
+  setTimeout(()=>showResult(
+    "結果",
+    `<div class="result-lines">
+       <div class="winner">${esc(winner.name)}さんの勝ち！</div>
+       <div>${esc(loser.name)}さんの王将を取りました。</div>
+       <div>${G.moveCount}手で勝負が決まりました。</div>
+     </div>`
   ),900);
 }
-function settleDraw(){
-  G.phase="settle";
-  const tenpai=G.players.map((p,i)=>isTenpai(G.board,i,p.hand,G.count));
-  const deltas=G.players.map(()=>0);
-  const nTen=tenpai.filter(Boolean).length;
-  const lines=[`${MAX_MOVES}手に達したため流局です`];
-  if(nTen>0 && nTen<G.count){
-    const pool=(G.count-nTen)*1000;
-    const each=Math.round(pool/nTen/100)*100;
-    G.players.forEach((p,i)=>{ deltas[i]=tenpai[i]?each:-1000; p.score+=deltas[i]; });
-    lines.push(`聴牌：${G.players.filter((p,i)=>tenpai[i]).map(p=>esc(p.name)).join("・")}さん（聴牌料 各${fmt(each)}点）`);
-  } else {
-    lines.push(nTen===G.count?"全員聴牌のため点数移動なし":"全員ノーテンのため点数移動なし");
-  }
-  if(G.pot) lines.push(`供託${fmt(G.pot)}点は次の局へ持ち越し`);
-  G.result={type:"draw",dealerRepeat:tenpai[G.dealer]};
-  showBanner("流局"); Sound.draw();
+function finishDraw(){
+  G.phase="result";
+  G.result={type:"draw"};
+  showBanner("引き分け"); Sound.draw();
   renderAll();
-  setTimeout(()=>showSettle(
-    `${roundLabel()}　流局`,
-    `<div class="settle-lines">${lines.map(l=>`<div>${l}</div>`).join("")}</div>`+scoreTableHTML(deltas)
+  setMsg("<b>引き分け</b>です。");
+  setTimeout(()=>showResult(
+    "結果",
+    `<div class="result-lines">
+       <div class="winner">引き分け</div>
+       <div>全員が指せる手がなくなりました。</div>
+       <div>${G.moveCount}手でした。</div>
+     </div>`
   ),900);
 }
-function scoreTableHTML(deltas){
-  const rows=G.players.map((p,i)=>`<tr>
-    <td><span class="dot" style="display:inline-block;width:11px;height:11px;border-radius:50%;background:${SEAT_DEFS[i].color};margin-right:5px"></span>${esc(p.name)}${i===G.dealer?"（親）":""}</td>
-    <td class="${deltas[i]>0?"plus":deltas[i]<0?"minus":""}">${deltas[i]>0?"+":""}${fmt(deltas[i])}</td>
-    <td>${fmt(p.score)}点</td></tr>`).join("");
-  return `<table class="score-table"><tr><th>プレイヤー</th><th>移動</th><th>持ち点</th></tr>${rows}</table>`;
-}
-function gameOver(){
-  if(G.players.some(p=>p.score<0)) return true;
-  if(G.result && !G.result.dealerRepeat){
-    const nextRound=G.roundNum+1;
-    if(nextRound>G.count && G.fieldWind+1>=G.length) return true;
-  }
-  return false;
-}
-function showSettle(title, bodyHTML){
-  $("settleTitle").textContent=title;
-  $("settleBody").innerHTML=bodyHTML;
-  const over=gameOver();
-  $("settleNextBtn").textContent=over?"最終結果へ":"次の局へ";
-  $("settleTitleBtn").hidden=true;
-  $("settleModal").hidden=false;
-}
-function nextRoundOrFinal(){
-  $("settleModal").hidden=true;
-  if(gameOver()){ showFinal(); return; }
-  if(G.result.dealerRepeat){
-    G.honba++;
-  } else {
-    G.honba = G.result.type==="draw" ? G.honba+1 : 0;
-    G.dealer=(G.dealer+1)%G.count;
-    G.roundNum++;
-    if(G.roundNum>G.count){ G.roundNum=1; G.fieldWind++; }
-  }
-  startRound();
-}
-function showFinal(){
-  G.phase="final";
-  const uma4=[15000,5000,-5000,-15000], uma3=[15000,0,-15000];
-  const uma=G.count===4?uma4:uma3;
-  const oka=G.count===4?20000:15000;
-  const ranked=G.players.map((p,i)=>({p,i})).sort((a,b)=>b.p.score-a.p.score||a.i-b.i);
-  const rows=ranked.map((r,rank)=>{
-    const final=r.p.score+uma[rank]+(rank===0?oka:0);
-    return `<tr><td>${rank+1}位　${esc(r.p.name)}${r.p.isAI?"（AI）":""}</td>
-      <td>${fmt(r.p.score)}点</td>
-      <td class="${uma[rank]>=0?"plus":"minus"}">${uma[rank]>=0?"+":""}${fmt(uma[rank])}</td>
-      <td>${rank===0?"+"+fmt(oka):"−"}</td>
-      <td><b>${fmt(final)}点</b></td></tr>`;
-  }).join("");
-  const tobi=G.players.some(p=>p.score<0);
-  $("settleTitle").textContent="終局";
-  $("settleBody").innerHTML=
-    `<p style="text-align:center;line-height:1.8">${tobi?"持ち点が0点未満になったため終局です。<br>":""}
-     優勝は <b style="color:#ffd76e;font-size:1.25rem">${esc(ranked[0].p.name)}さん</b> です！</p>
-     <table class="score-table"><tr><th>順位</th><th>持ち点</th><th>ウマ</th><th>オカ</th><th>最終得点</th></tr>${rows}</table>`;
-  $("settleNextBtn").textContent="もう一度対局";
-  $("settleTitleBtn").hidden=false;
-  $("settleModal").hidden=false;
-  showBanner("終局",true);
+function showResult(title, bodyHTML){
+  $("resultTitle").textContent=title;
+  $("resultBody").innerHTML=bodyHTML;
+  $("resultNextBtn").textContent="もう一度対局";
+  $("resultTitleBtn").hidden=false;
+  $("resultModal").hidden=false;
 }
 
 /* ============================================================
@@ -1757,7 +1513,7 @@ function renderSeats(){
   list.innerHTML=config.seats.slice(0,config.count).map((s,i)=>`
     <div class="seat-row">
       <span class="seat-dot" style="background:${SEAT_DEFS[i].color}"></span>
-      <span class="seat-pos">${config.count===3?["下の席","右上の席","左上の席"][i]:SEAT_DEFS[i].label}<br>${WINDS[i]}家から</span>
+      <span class="seat-pos">${config.count===3?["下の席","右上の席","左上の席"][i]:SEAT_DEFS[i].label}</span>
       <input type="text" data-seat-name="${i}" value="${esc(s.name)}" maxlength="10" aria-label="${SEAT_DEFS[i].label}の名前">
       <span class="seat-type">
         <button data-seat-type="${i}:human" class="${!s.isAI?"on":""}">人間</button>
@@ -1774,8 +1530,6 @@ function renderSeats(){
       renderSeats();
     });
   });
-  $("len1Btn").innerHTML=`東風戦<small>${config.count}局・短め</small>`;
-  $("len2Btn").innerHTML=`東南戦<small>${config.count*2}局・じっくり</small>`;
 }
 function segWire(id, attr, cb){
   $(id).querySelectorAll("button").forEach(btn=>{
@@ -1801,14 +1555,6 @@ function init(){
   $("board").addEventListener("click",e=>{
     const cell=e.target.closest(".cell,.ycell");
     if(cell) onCellTap(+cell.dataset.x,+cell.dataset.y);
-  });
-  /* 宣言ボタン */
-  $("declareBtn").addEventListener("click",()=>{
-    if(declareArmed){ declareArmed=false; clearSel(); setMsg(turnMsg()); updateDeclareBtn(); return; }
-    if(!isHumanTurn()) return;
-    declareArmed=true; clearSel();
-    setMsg("<b>王手宣言！</b> 1,000点を供託します。王手をかける手を選んでください（以後は自動で指します）");
-    Sound.pick(); updateDeclareBtn();
   });
   /* 成り */
   $("promoteYesBtn").addEventListener("click",()=>{
@@ -1846,18 +1592,16 @@ function init(){
     clearTimeout(aiTimer); G=null;
     $("soundModal").hidden=true; showScreen("titleScreen");
   });
-  /* 精算 */
-  $("settleNextBtn").addEventListener("click",()=>{
-    if(G&&G.phase==="final"){ $("settleModal").hidden=true; newMatch(); }
-    else nextRoundOrFinal();
+  /* 結果 */
+  $("resultNextBtn").addEventListener("click",()=>{
+    $("resultModal").hidden=true; newMatch();
   });
-  $("settleTitleBtn").addEventListener("click",()=>{
-    $("settleModal").hidden=true; showScreen("titleScreen");
+  $("resultTitleBtn").addEventListener("click",()=>{
+    $("resultModal").hidden=true; showScreen("titleScreen");
   });
   /* 設定セグメント */
   segWire("countSeg","count",v=>{ config.count=v; renderSeats(); showBoardImage(v,true); });
   segWire("levelSeg","level",v=>{ config.level=v; });
-  segWire("lengthSeg","length",v=>{ config.length=v; });
   $("boardImgCloseBtn").addEventListener("click",()=>$("boardImgModal").hidden=true);
   $("boardImgModal").addEventListener("click",e=>{ if(e.target.id==="boardImgModal") $("boardImgModal").hidden=true; });
   renderSeats();
@@ -1881,7 +1625,7 @@ function showBoardImage(count,openModal){
 init();
 
 /* 検証用フック（画面には出ない） */
-window.FamShogi={get G(){return G;},config,newMatch,allMoves,canGiveCheck,chooseAiMove,executeMove,initialBoard,pieceDests,yNode,yInfo,Y_NODES,X_NODES,xValid,xArm,dropForbidden,inPromoZone,canPromoteMove,mustPromote,evalRelative,showBoardImage};
+window.FamShogi={get G(){return G;},config,newMatch,allMoves,chooseAiMove,executeMove,initialBoard,pieceDests,yNode,yInfo,Y_NODES,X_NODES,xValid,xArm,dropForbidden,inPromoZone,canPromoteMove,mustPromote,evalRelative,showBoardImage};
 </script>
 </body>
 </html>

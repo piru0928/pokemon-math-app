@@ -5,6 +5,7 @@ const $=id=>document.getElementById(id)
 const sleep=ms=>new Promise(r=>setTimeout(r,ms))
 const rnd=n=>Math.floor(Math.random()*n)
 const pick=a=>a[rnd(a.length)]
+const rb=(k,r)=>`<ruby>${k}<rt>${r}</rt></ruby>`
 const fmt=n=>(n<0?'−':'')+Math.abs(Math.round(n)).toLocaleString()+'万円'
 
 // ---- 駅データ: 三河地方の実際の鉄道路線の駅をマスにする（x,y は概ねの位置関係） ----
@@ -205,10 +206,10 @@ function previewSummary(path){
   return {route:names.join(' → '),end,endName:ST[end].mid?ST[end].name:ST[end].name+'駅',destDist:dist(end,G.dest)}
 }
 const CHARS=[
- {name:'ポポ',color:'#f781aa',wing:'#ffb4cc',dark:'#c94f78',kind:'popo',mark:'羽'},
- {name:'ちゃちゃ',color:'#d99a55',wing:'#f2c184',dark:'#8a5a24',kind:'dog',mark:'岩'},
- {name:'うさこ',color:'#c9b8f5',wing:'#eadfff',dark:'#7a5fc0',kind:'rabbit',mark:'波'},
- {name:'たぬきち',color:'#8fbf6f',wing:'#cde8a8',dark:'#3d7d42',kind:'tanuki',mark:'葉'},
+ {name:'ポポ',color:'#f781aa',wing:'#ffb4cc',dark:'#c94f78',kind:'popo',mark:'羽',icon:'🐥',card:'#1f6fd6',cardDark:'#14509e'},
+ {name:'ちゃちゃ',color:'#d99a55',wing:'#f2c184',dark:'#8a5a24',kind:'dog',mark:'岩',icon:'🐶',card:'#e05252',cardDark:'#b03030'},
+ {name:'うさこ',color:'#c9b8f5',wing:'#eadfff',dark:'#7a5fc0',kind:'rabbit',mark:'波',icon:'🐰',card:'#2e9e5b',cardDark:'#1e7340'},
+ {name:'たぬきち',color:'#8fbf6f',wing:'#cde8a8',dark:'#3d7d42',kind:'tanuki',mark:'葉',icon:'🦝',card:'#e8a812',cardDark:'#b97e06'},
 ]
 // ---- Ver.58 地域の名産・名所（マップ上の絵） ----
 const LANDMARKS=[
@@ -333,7 +334,7 @@ function choiceValue(b){
   return b.dataset.act
 }
 function newGame(humans,years,remoteSeats=[]){
-  const players=CHARS.map((c,i)=>({i,name:c.name,color:c.color,dark:c.dark,human:i<humans,remote:remoteSeats.includes(i),
+  const players=CHARS.map((c,i)=>({i,name:c.name,color:c.color,dark:c.dark,icon:c.icon,card:c.card,cardDark:c.cardDark,human:i<humans,remote:remoteSeats.includes(i),
     pos:'okazaki',prev:null,money:1000,props:[],cards:[pick(CARD_KEYS),pick(CARD_KEYS)],barrier:false,mood:null,moodUntil:0,anim:null,faceX:1}))
   G={players,years,year:1,month:4,turn:0,dest:null,poverty:-1,log:[],over:false,
      owners:{}} // owners: "stationId:index" -> player i
@@ -706,7 +707,12 @@ function drawMap(highlight,time=performance.now()){
         x.beginPath();x.ellipse(cx,cy+6*k,24*k+pulse,(24*k+pulse)*.42,0,0,7);x.fillStyle='rgba(255,90,90,.3)';x.fill()
         x.beginPath();x.ellipse(cx,cy+6*k,30*k+pulse*1.6,(30*k+pulse*1.6)*.42,0,0,7)
         x.strokeStyle='rgba(255,90,90,.55)';x.lineWidth=2*k;x.stroke()
-        x.font=`${18*k}px system-ui`;x.fillText('🚩',cx+8*k,cy-34*k+(reduced?0:Math.sin(time/300)*1.6*k))}
+        x.font=`${18*k}px system-ui`;x.fillText('🚩',cx+8*k,cy-34*k+(reduced?0:Math.sin(time/300)*1.6*k))
+        const ay=cy-(58+(reduced?0:Math.abs(Math.sin(time/320))*7))*k // 目的地の金色矢印
+        x.beginPath();x.moveTo(cx-6*k,ay-16*k);x.lineTo(cx+6*k,ay-16*k);x.lineTo(cx+6*k,ay-5*k)
+        x.lineTo(cx+13*k,ay-5*k);x.lineTo(cx,ay+9*k);x.lineTo(cx-13*k,ay-5*k);x.lineTo(cx-6*k,ay-5*k);x.closePath()
+        const ag=x.createLinearGradient(cx,ay-16*k,cx,ay+9*k);ag.addColorStop(0,'#ffe565');ag.addColorStop(1,'#f5a623')
+        x.fillStyle=ag;x.fill();x.strokeStyle='#a86a08';x.lineWidth=1.6*k;x.stroke()}
       if(hi){x.beginPath();x.ellipse(cx,cy+5*k,21*k+(reduced?0:Math.sin(time/160)*2*k),(21*k)*.45,0,0,7)
         x.fillStyle='rgba(255,214,64,.5)';x.fill();x.strokeStyle='#f5a623';x.lineWidth=2.6*k;x.stroke()}
       if(s.mid){
@@ -932,20 +938,37 @@ function drawMap(highlight,time=performance.now()){
   // 目的地発表・ゴールお迎え・決算・カードのシーン演出
   if(mkScene){
     const age=time-mkScene.start
-    const titles={dest:'🎯 目的地発表！',goal:'🚩 目的地に到着！',settle:'🧾 3月決算！',card:'🃏 カード使用！'}
+    const titles={dest:mkScene.final?'目的地決定！':'目的地は…？',goal:'目的地に到着！',settle:'3月決算！',card:'カード使用！'}
     const pop=reduced?1:Math.min(1,age/260),scale=.75+.25*(1-Math.pow(1-pop,3))
-    x.save();x.translate(W/2,52*dpr);x.scale(scale,scale)
-    x.beginPath();x.roundRect(-118*dpr,-27*dpr,236*dpr,54*dpr,16*dpr)
-    x.fillStyle=mkScene.type==='goal'?'rgba(146,64,14,.94)':mkScene.type==='settle'?'rgba(36,84,62,.94)':'rgba(23,57,77,.94)';x.fill()
-    x.strokeStyle='#ffcf3d';x.lineWidth=2.4*dpr;x.stroke()
-    x.fillStyle='#fff8df';x.font=`900 ${19*dpr}px system-ui`;x.textAlign='center'
-    x.fillText(titles[mkScene.type]||'',0,-2*dpr)
-    x.font=`800 ${12.5*dpr}px system-ui`;x.fillStyle='#ffe9a3'
-    const sub=mkScene.type==='dest'?(mkScene.final?mkScene.candidate+'駅に決まった！':mkScene.candidate+'…？')
+    if(!reduced&&(mkScene.type==='goal'||(mkScene.type==='dest'&&mkScene.final))){ // 紙吹雪
+      const cols=['#ff7fa5','#ffd93d','#7fe0c3','#8fd8ff','#c9b8f5','#ff9f43']
+      for(let i=0;i<46;i++){const fx=((i*97+((time/9)*(1+i%3)))%(W+30))-15
+        const fy=((i*61+time/7*(1+i%4))%(H*.72))-10
+        x.save();x.translate(fx,fy);x.rotate(time/300+i);x.globalAlpha=.85
+        x.fillStyle=cols[i%cols.length];x.fillRect(-3.4*dpr,-2*dpr,6.8*dpr,4*dpr);x.restore()}
+      x.globalAlpha=1}
+    x.save();x.translate(W/2,54*dpr);x.scale(scale,scale)
+    const bw2=Math.min(W*.46,168*dpr)
+    x.fillStyle='#a81f24' // リボンの尾
+    for(const sgn of[-1,1]){x.beginPath();x.moveTo(sgn*(bw2-6*dpr),-8*dpr);x.lineTo(sgn*(bw2+22*dpr),-16*dpr)
+      x.lineTo(sgn*(bw2+15*dpr),0);x.lineTo(sgn*(bw2+22*dpr),16*dpr);x.lineTo(sgn*(bw2-6*dpr),10*dpr);x.closePath();x.fill()}
+    x.beginPath();x.roundRect(-bw2,-30*dpr,bw2*2,60*dpr,14*dpr)
+    const rg=x.createLinearGradient(0,-30*dpr,0,30*dpr)
+    if(mkScene.type==='settle'){rg.addColorStop(0,'#2e7d5b');rg.addColorStop(1,'#1e5c40')}
+    else if(mkScene.type==='card'){rg.addColorStop(0,'#5b4a9e');rg.addColorStop(1,'#3d2d73')}
+    else{rg.addColorStop(0,'#e63b3b');rg.addColorStop(1,'#b01e24')}
+    x.fillStyle=rg;x.fill();x.strokeStyle='#ffcf3d';x.lineWidth=3*dpr;x.stroke()
+    x.strokeStyle='rgba(255,248,223,.65)';x.lineWidth=1.2*dpr
+    x.beginPath();x.roundRect(-bw2+5*dpr,-25*dpr,bw2*2-10*dpr,50*dpr,10*dpr);x.stroke()
+    x.textAlign='center';x.lineWidth=4*dpr;x.strokeStyle='rgba(90,20,10,.55)'
+    x.font=`900 ${23*dpr}px system-ui`;x.fillStyle='#ffe565'
+    x.strokeText(titles[mkScene.type]||'',0,-3*dpr);x.fillText(titles[mkScene.type]||'',0,-3*dpr)
+    x.font=`900 ${14*dpr}px system-ui`;x.fillStyle='#fff8df'
+    const sub=mkScene.type==='dest'?(mkScene.final?'目指せ！ '+mkScene.candidate+'駅':mkScene.candidate+'…？')
       :mkScene.type==='goal'?'みんなが駅でお迎えしているよ！'
       :mkScene.type==='settle'?'物件の収益を計算中…'
       :(mkScene.cardName||'')
-    x.fillText(sub,0,17*dpr);x.textAlign='left';x.restore()
+    x.strokeText(sub,0,19*dpr);x.fillText(sub,0,19*dpr);x.textAlign='left';x.restore()
     if(mkScene.type==='card'&&mkScene.cardIcon){
       const flip=reduced?1:Math.abs(Math.cos(Math.min(1,age/620)*Math.PI))
       x.save();x.translate(W/2,H*.42);x.scale(Math.max(.12,flip),1);x.rotate(reduced?0:Math.sin(age/180)*.05)
@@ -975,7 +998,8 @@ async function destinationReveal(token,first=false){
     if(token!==runToken){mkScene=null;mkCameraFocus=null;return}
     const c=candidates[(i*7+rnd(candidates.length))%candidates.length]
     mkScene.candidate=c.name
-    setAction(`<div class="mk-card mk-scene-card"><h3>🎯 ${first?'さいしょの':''}目的地発表！</h3>
+    setAction(`<div class="mk-card mk-scene-card mk-dest-card">
+      <div class="mk-ribbon">${first?'さいしょの':''}${rb('目的地','もくてきち')}は…？</div>
       <div class="mk-roulette">${c.name}<small>${c.yomi||''}</small></div>
       <p class="mk-note">みんなで見守ろう… どこになるかな？</p></div>`)
     Snd.se('click');drawMap()
@@ -984,32 +1008,36 @@ async function destinationReveal(token,first=false){
   mkScene={type:'dest',start:performance.now(),candidate:dest.name,final:true,first}
   Snd.se('arrive');Snd.se('sparkle');celebrate(G.players[0],G.dest)
   G.players.forEach(q=>setMood(q,'happy',2400))
-  log(`🎯 目的地は ${dest.name}（${dest.yomi||''}）に決まった！`)
+  log(`🚩 目的地は${dest.name}（${dest.yomi||''}）に決まりましたぞ！`)
   renderStatus()
-  setAction(`<div class="mk-card mk-scene-card"><h3>🚩 目的地は ${dest.name}（${dest.yomi||''}）！</h3>
-    <div class="mk-roulette final">${dest.name}<small>${dest.yomi||''}駅</small></div>
-    <div class="mk-distances">${G.players.map(q=>`<span style="--c:${q.color}"><b>${q.name}</b> あと${dist(q.pos,G.dest)}マス</span>`).join('')}</div>
-    <button class="mk-btn primary big" data-act="ok">${first?'しゅっぱつ！':'つぎの目的地へ！'}</button></div>`)
+  setAction(`<div class="mk-card mk-scene-card mk-dest-card">
+    <div class="mk-ribbon">${rb('目的地','もくてきち')}${rb('決定','けってい')}！</div>
+    <div class="mk-aim">${rb('目指','めざ')}せ！ ${dest.name}${rb('駅','えき')}（${dest.yomi||''}）</div>
+    <div class="mk-distances">${G.players.map(q=>`<span style="--c:${q.card||q.color}"><b>${q.icon||''} ${q.name}</b> あと${dist(q.pos,G.dest)}マス</span>`).join('')}</div>
+    <button class="mk-btn primary big mk-depart" data-act="ok"><span class="mk-depart-main">🎲 ${first?'しゅっぱつ！':'つぎの目的地へ！'} 🚂</span></button></div>`)
   drawMap()
   await waitChoice()
   mkScene=null;mkCameraFocus=null
   if(token!==runToken)return
   renderStatus()
 }
-function renderLog(){const el=$('mk-log');if(el&&G)el.innerHTML=G.log.slice(0,2).map(m=>`<div>${m}</div>`).join('')}
+function renderLog(){const el=$('mk-log');if(el&&G)el.innerHTML=
+  `<div class="mk-conductor"><span aria-hidden="true">🧑‍✈️</span><small>${rb('車掌','しゃしょう')}さん</small></div>`+
+  `<div class="mk-log-lines">${(G.log.length?G.log.slice(0,1):['みかわの旅へ、しゅっぱつ！']).map(m=>`<div>${m}</div>`).join('')}</div>`}
 function renderStatus(){
   if(!G)return
-  $('mk-when').textContent=`${G.year}年目 ${G.month}月`
+  $('mk-when').innerHTML=`<small>${G.year}${rb('年目','ねんめ')}</small><b>${G.month}${rb('月','がつ')}</b>`
   const d=ST[G.dest],cur=G.players[G.turn]
   const dd=cur?dist(cur.pos,G.dest):0
   const dirs=['➡️','↘️','⬇️','↙️','⬅️','↖️','⬆️','↗️']
   const ang=cur?Math.atan2(d.y-ST[cur.pos].y,d.x-ST[cur.pos].x):0
   const arrow=dd===0?'🎉':dirs[Math.round(((ang*180/Math.PI)+360)%360/45)%8]
-  $('mk-dest').innerHTML=`🚩 目的地 ${d.name} ${arrow} あと<b>${dd}マス</b>`
+  $('mk-dest').innerHTML=`<span class="mk-dest-flag" aria-hidden="true">🚩</span><span class="mk-dest-name">${rb('目的地','もくてきち')}：<b>${d.name}</b></span><span class="mk-dest-left">${arrow} あと${dd}マス</span><span aria-hidden="true">🍑</span>`
   $('mk-players').innerHTML=G.players.map((p,i)=>
-    `<div class="mk-chip${G.turn===i&&!G.over?' turn':''}" style="--c:${p.color}">
-      <b>${p.name}${G.poverty===i?' 👻':''}</b>
-      <span>${fmt(p.money)}</span><small title="資産${Math.round(assets(p))}万円">${ST[p.pos].mid?'線路上':ST[p.pos].name}・あと${dist(p.pos,G.dest)}</small></div>`).join('')
+    `<div class="mk-chip${G.turn===i&&!G.over?' turn':''}" style="--c:${p.card||p.color};--cd:${p.cardDark||p.dark}">
+      <i class="mk-pno">${i+1}P</i>
+      <b>${p.name}${G.poverty===i?' 👻':''}<span class="mk-picon" aria-hidden="true">${p.icon||'🚃'}</span></b>
+      <span class="mk-money">${fmt(p.money)}</span><small title="資産${Math.round(assets(p))}万円">${ST[p.pos].mid?'線路上':ST[p.pos].name} → あと${dist(p.pos,G.dest)}マス</small></div>`).join('')
   drawMap()
 }
 function setAction(html){$('mk-action').innerHTML=html}
@@ -1094,9 +1122,9 @@ async function takeTurn(p,token){
   if(humanActive(p)){
     while(true){
       const usable=p.cards.filter(c=>c!=='barrier')
-      setAction(`<div class="mk-turn"><b style="color:${p.dark}">● ${p.name}の番</b><span>${ST[p.pos].mid?ST[p.pos].name:ST[p.pos].name+'駅'}・${fmt(p.money)}・🚩あと${dist(p.pos,G.dest)}マス</span></div>
+      setAction(`<div class="mk-turn" style="--c:${p.card||p.color};--cd:${p.cardDark||p.dark}"><b>${p.icon||''} ${p.name}の番</b><span>${ST[p.pos].mid?ST[p.pos].name:ST[p.pos].name+'駅'}・${fmt(p.money)}・🚩あと${dist(p.pos,G.dest)}マス</span></div>
         ${usable.length?`<div class="mk-cards">${usable.map((c,i)=>`<button class="mk-cardbtn" data-card="${c}">${CARDS[c].icon} ${CARDS[c].name}<small>${CARDS[c].desc}</small></button>`).join('')}</div>`:''}
-        <button class="mk-btn primary big" data-act="dice">🎲 サイコロをふる</button>`)
+        <button class="mk-btn primary big mk-depart" data-act="dice"><span class="mk-depart-sub">＼ サイコロを${rb('振','ふ')}る！ ／</span><span class="mk-depart-main">🎲 しゅっぱつ！ 🚂</span></button>`)
       const v=await waitChoiceFor(p);if(token!==runToken)return
       if(v==='dice')break
       const used=await useCard(p,v,token)
@@ -1107,7 +1135,7 @@ async function takeTurn(p,token){
       if(used==='moved')return // ワープ等で移動完了扱い→到着処理済み
     }
   }else{
-    setAction(`<div class="mk-turn"><b style="color:${p.dark}">● ${p.name}（COM）の番</b><span>${ST[p.pos].mid?ST[p.pos].name:ST[p.pos].name+'駅'}・${fmt(p.money)}・🚩あと${dist(p.pos,G.dest)}マス</span></div>`)
+    setAction(`<div class="mk-turn" style="--c:${p.card||p.color};--cd:${p.cardDark||p.dark}"><b>${p.icon||''} ${p.name}（COM）の番</b><span>${ST[p.pos].mid?ST[p.pos].name:ST[p.pos].name+'駅'}・${fmt(p.money)}・🚩あと${dist(p.pos,G.dest)}マス</span></div>`)
     await sleep(650);if(token!==runToken)return
     const d=dist(p.pos,G.dest)
     const ci=p.cards.findIndex(c=>(c==='limited'&&d>=24)||(c==='express'&&d>=18)||(c==='six'&&d===6))
@@ -1124,7 +1152,7 @@ async function takeTurn(p,token){
   diceFx={values:diceVals,start:performance.now()}
   setMood(p,'happy',1200)
   log(`🎲 ${p.name}は ${steps} 出た！`)
-  setAction(`<div class="mk-dice">🎲 ${p.name}は ${steps} マス進む！</div>`)
+  setAction(`<div class="mk-dice">🎲 ${p.name}は ${steps} マス${rb('進','すす')}む！ 🚂</div>`)
   await sleep(reduced?350:1180);if(token!==runToken)return
   Snd.se('whistle')
   await moveSteps(p,steps,token)
@@ -1189,8 +1217,10 @@ async function arriveDest(p,token){
   G.players.forEach(q=>setMood(q,'happy',3200))
   G.players.forEach((q,i)=>setTimeout(()=>burst(p.pos,['#ff7fa5','#ffd93d','#7fe0c3','#8fd8ff'],30,1.15),i*180))
   log(`🚩 ${p.name}が目的地 ${ST[p.pos].name} に到着！ 賞金 ${fmt(reward)}！`)
-  setAction(`<div class="mk-card mk-scene-card"><h3>🚩 目的地に到着！</h3><p>${p.name}は ${ST[p.pos].name}駅に着いて、賞金 <b>${fmt(reward)}</b> をもらった！<br>みんなが駅でお迎えしているよ🎉</p>
-    <button class="mk-btn primary" data-act="ok">やったー！</button></div>`)
+  setAction(`<div class="mk-card mk-scene-card mk-dest-card">
+    <div class="mk-ribbon">${rb('目的地','もくてきち')}に${rb('到着','とうちゃく')}！</div>
+    <p>${p.icon||''} ${p.name}は ${ST[p.pos].name}${rb('駅','えき')}に着いて、${rb('賞金','しょうきん')} <b>${fmt(reward)}</b> をもらった！<br>みんなが駅でお迎えしているよ🎉</p>
+    <button class="mk-btn primary big mk-depart" data-act="ok"><span class="mk-depart-main">🎉 やったー！</span></button></div>`)
   renderStatus()
   drawMap()
   if(humanActive(p))await waitChoiceFor(p);else await sleep(1400)
@@ -1315,22 +1345,21 @@ export function setupMikawa(opts={}){
   function showSetup(){
     setupEl.hidden=false;gameEl.hidden=true
     setupEl.innerHTML=`<div class="mk-card setup">
-      <h3>🚃 ぽぽっと みかわすごろく</h3>
-      <div class="mk-cast">${CHARS.map(c=>`<span style="--c:${c.color}"><i></i>${c.name}</span>`).join('')}</div>
-      <p>ポポたちが三河地方の実際の電車の駅をマスにして旅するすごろく（全119駅・10路線）。電車に乗ってサイコロの目だけ進んで目的地を目指そう。駅マス（¥）では物件を買えて決算で収益がもらえるよ。駅と駅の間のマスは、緑の＋がお金をもらえるプラスマス、赤の−が払うマイナスマス、🃏はカード、✨はイベント。地図は斜め上から見下ろす3D風で、名産・名所の絵や木や家並みが並ぶジオラマみたいな景色だよ。ポポたちは電車に乗って進み、一画面に4駅くらいが入る大きさで今の番の子を追いかけるよ。分岐では色の点線と番号でこの先の進路も見えるよ。ボタンで全体も見られるよ。びんぼうオバケ「すっから」に取り憑かれると悪さをされるよ！</p>
-      <div class="mk-opt"><span>人間の人数</span><div>${[1,2,3,4].map(n=>`<button class="mk-btn small${humans===n?' sel':''}" data-humans="${n}">${n}人${n>1?'（交代）':''}</button>`).join('')}</div>
-      <small>残りはCOMが担当。最大4人対戦</small></div>
+      <div class="mk-cast">${CHARS.map((c,i)=>`<span style="--c:${c.card}"><i>${c.icon}</i>${i+1}P ${c.name}</span>`).join('')}</div>
+      <p class="mk-setup-copy">🚃 ${rb('電車','でんしゃ')}に乗ってサイコロの目だけ進み、<span class="mk-nw">${rb('目的地','もくてきち')}を${rb('目指','めざ')}そう！</span><br>🏠 ${rb('駅','えき')}では${rb('物件','ぶっけん')}を買えて、3月の${rb('決算','けっさん')}で${rb('収益','しゅうえき')}がもらえるよ。<br>🟢＋はお金ゲット、🔴−はお支払い、🃏はカード、<span class="mk-nw">✨はイベント。</span>👻びんぼうオバケ「すっから」に気をつけて！</p>
+      <div class="mk-opt"><span>${rb('人間','にんげん')}の${rb('人数','にんずう')}</span><div>${[1,2,3,4].map(n=>`<button class="mk-btn small${humans===n?' sel':''}" data-humans="${n}">${n}人${n>1?'（交代）':''}</button>`).join('')}</div>
+      <small>残りはCOMが担当。最大4人対戦（全119駅・10路線）</small></div>
       <div class="mk-opt"><button class="mk-btn" data-act="qr">📷 QRで なかまを呼ぶ</button>
       <small id="mk-attendance">QRを読み取った なかまは、自分の端末で操作できるよ（2P〜4P）</small></div>
-      <div class="mk-opt"><span>対戦年数</span><div>${[1,2,3].map(n=>`<button class="mk-btn small${years===n?' sel':''}" data-years="${n}">${n}年</button>`).join('')}</div>
+      <div class="mk-opt"><span>${rb('対戦年数','たいせんねんすう')}</span><div>${[1,2,3].map(n=>`<button class="mk-btn small${years===n?' sel':''}" data-years="${n}">${n}年</button>`).join('')}</div>
       <small>1年＝4月〜3月の12か月。毎年3月のあと決算</small></div>
-      <button class="mk-btn primary big" data-act="start">しゅっぱつ！</button></div>`
+      <button class="mk-btn primary big mk-depart" data-act="start"><span class="mk-depart-sub">＼ みかわの旅へ ／</span><span class="mk-depart-main">🎲 しゅっぱつ！ 🚂</span></button></div>`
   }
   function start(){
     pauseMusic();Snd.ensure();Snd.startBgm()
     newGame(humans,years,mkRoom?mkRoom.seats():[])
     setupEl.hidden=true;gameEl.hidden=false;mkHighlight=[];mkPreview=null;mkPreviewFocus=null;diceFx=null;particles=[];floaters=[]
-    log('みんな岡崎（おかざき）からスタート。所持金は1000万円')
+    log('みんな岡崎（おかざき）からスタート！所持金は1000万円ですぞ！')
     renderStatus()
     const token=++runToken
     ;(async()=>{await destinationReveal(token,true);if(token===runToken)playGame(token)})()
@@ -1429,7 +1458,7 @@ export function setupMikawa(opts={}){
       highlight:mkHighlight,cameraFocus:mkCameraFocus,
       dice:diceFx?{values:diceFx.values,age:now-diceFx.start}:null,
       choice:currentChoice,
-      when:$('mk-when').textContent,destHtml:$('mk-dest').innerHTML,
+      when:$('mk-when').textContent,whenHtml:$('mk-when').innerHTML,destHtml:$('mk-dest').innerHTML,
       playersHtml:$('mk-players').innerHTML,logHtml:$('mk-log').innerHTML,
       actionHtml:$('mk-action').innerHTML}
   }
@@ -1457,7 +1486,7 @@ export function setupMikawaGuest(els,sendChoice){
     diceFx=next.dice&&next.dice.age<1350?{values:next.dice.values,start:now-next.dice.age}:null
     const statusKey=[next.when,next.destHtml,next.playersHtml,next.logHtml].join('|')
     if(statusKey!==lastStatusKey){lastStatusKey=statusKey
-      els.when.textContent=next.when;els.dest.innerHTML=next.destHtml
+      els.when.innerHTML=next.whenHtml||next.when;els.dest.innerHTML=next.destHtml
       els.players.innerHTML=next.playersHtml;els.log.innerHTML=next.logHtml}
     const myTurn=!!next.choice&&next.choice.seat===seat
     const actionKey=(next.choice?.id??'-')+'|'+myTurn+'|'+next.actionHtml
