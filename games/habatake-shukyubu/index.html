@@ -911,11 +911,16 @@ function endMatch(){
  if(win||pkWin){
    S.mood=clamp(S.mood+1,0,5);S.power=clamp(S.power-14,0,100);
    if(isFinal){
-     S.trophies.push(S.grade);S.rivalWins++;S.mood=5;persist();renderHome();SE.cheer();
+     if(!S.trophies.includes(S.grade)){S.trophies.push(S.grade);S.rivalWins++}
+     S.mood=5;
      const sp=Object.keys(SPECIALS).filter(k=>!S.specials.includes(k));
+     const unlocked=sp.length&&Math.random()<.75?pick(sp):null;
+     if(unlocked)S.specials.push(unlocked);
+     advanceMonth();SE.cheer();
      modal("🏆 ゆうしょう！！",
-      tour.name+" <b>ゆうしょう</b>！ "+us+" - "+them+(draw?"（PK勝ち！）":"")+"<br>れん「まけた… 来年こそ 勝つからね！」<br>トロフィーを ゲットした！🏆",
-      [{label:"▶ つぎへ",fn:()=>{if(sp.length&&Math.random()<.75)grantSpecial(pick(sp),()=>advanceMonth());else advanceMonth()}}],
+      tour.name+" <b>ゆうしょう</b>！ "+us+" - "+them+(draw?"（PK勝ち！）":"")+"<br>れん「まけた… 来年こそ 勝つからね！」<br>トロフィーを ゲットした！🏆"+
+      (unlocked?"<br>✨ <b>"+SPECIALS[unlocked].name+"</b> を ゲット！<br>"+SPECIALS[unlocked].desc:""),
+      [{label:"▶ つぎへ",fn:()=>{}}],
       heroPose({act:"joy"}));
    }else{
      persist();renderHome();SE.great();
