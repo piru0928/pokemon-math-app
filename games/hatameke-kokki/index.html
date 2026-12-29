@@ -1222,11 +1222,18 @@ function renderBook(){
    if(save.collected.includes(c[0]))openCountry(c[0]);else{toast("✈️ "+rubyfy("地図から行ってみよう！"));beep(300,.1)}});
 }
 // Rotate question formats and avoid reusing countries within a round.
-let quizAns=null,quizLock=false,quizModes=[],recentQuizCountries=[];
+let quizAns=null,quizLock=false,quizModes=[],recentQuizCountries=[],lastQuizMode=null;
 function newQuiz(){
  quizLock=false;$("#quizMsg").textContent="";
- if(!quizModes.length)quizModes=shuffleCountryQuiz(["flag","capital","region","reverse","meaning"]);
+ if(!quizModes.length){
+  quizModes=shuffleCountryQuiz(["flag","capital","region","reverse","meaning"]);
+  if(quizModes.at(-1)===lastQuizMode){
+   const last=quizModes.pop();
+   quizModes.unshift(last);
+  }
+ }
  const mode=quizModes.pop(),available=C.filter(c=>!recentQuizCountries.includes(c[0]));
+ lastQuizMode=mode;
  quizAns=shuffleCountryQuiz(available)[0];
  recentQuizCountries=[...recentQuizCountries.slice(-11),quizAns[0]];
  const [id,name,capital,region]=quizAns;
