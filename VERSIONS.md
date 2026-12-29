@@ -27,7 +27,8 @@
 | すすめ！けいさんのぼうけん | β1.4 | games/susume-keisan/ |
 | つめろ！詰め将棋道場 | β1.3 | games/tsume-shogi-dojo/ |
 | ひこう！ピアノのぼうけん | β1.2 | games/hikou-piano/ |
-| サイト全体 | Ver 3.12.9 | index.html |
+| えがけ！おえかきのぼうけん | β1.0 | games/egake-oekaki/ |
+| サイト全体 | Ver 3.13.0 | index.html |
 
 表示ルール：トップの各カードに小さくバージョン、タイトル画面に「バージョン · 日付 更新」と数行の更新内容を小さく出す（そよぽぽの release-notes 方式）。
 

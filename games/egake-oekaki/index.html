@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta http-equiv="Cache-Control" content="no-cache">
+<title>えがけ！おえかきのぼうけん</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overscroll-behavior:none}
+body{font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",system-ui,sans-serif;background:linear-gradient(180deg,#fff7e0,#ffe3ef 55%,#d9f2ff);color:#4a2c14;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#app{height:100dvh;display:flex;flex-direction:column;max-width:520px;margin:0 auto;padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+.screen{display:none;flex:1;min-height:0;flex-direction:column;gap:8px}
+.screen.on{display:flex}
+h1{margin:2px 0 0;text-align:center;font-size:26px;line-height:1.25;word-break:keep-all}
+h1 .lead{color:#f59e0b;font-size:19px;display:block;text-shadow:1px 1px 0 #fff}
+h1 .main{color:#e11d78;text-shadow:2px 2px 0 #fff,-1px -1px 0 #fff}
+.sub{text-align:center;font-size:13px;font-weight:700;color:#7c4a1e;margin:0;word-break:keep-all}
+.ver{align-self:center;background:#ffffffcc;border:2px solid #f5c26b;border-radius:999px;padding:2px 14px;font-weight:900;font-size:13px;cursor:pointer}
+.ver-notes{display:none;background:#fff;border-radius:14px;padding:8px 12px;font-size:12.5px;font-weight:700;line-height:1.6}
+.ver-notes.on{display:block}
+.stages{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stage{background:#fff;border:3px solid #f5c26b;border-radius:18px;padding:8px 10px;min-height:74px}
+.stage.locked{opacity:.55;border-color:#cbd5e1;background:#f1f5f9}
+.stage b{font-size:15px;display:block;word-break:keep-all}
+.stage span{font-size:12px;font-weight:700;color:#7c4a1e;line-height:1.45;display:block;word-break:keep-all}
+.bigbtn{border:none;border-radius:20px;padding:14px 10px;font:900 19px inherit;color:#fff;cursor:pointer;box-shadow:0 4px 0 #0003;word-break:keep-all;width:100%}
+.bigbtn:active{transform:translateY(2px);box-shadow:0 2px 0 #0003}
+.b-orange{background:linear-gradient(180deg,#ffb03a,#f97316)}
+.b-pink{background:linear-gradient(180deg,#ff7eb6,#e11d78)}
+.b-blue{background:linear-gradient(180deg,#38bdf8,#2563eb)}
+.b-green{background:linear-gradient(180deg,#4ade80,#16a34a)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.back{align-self:flex-start;background:#fff;border:2.5px solid #f5c26b;border-radius:999px;padding:6px 16px;font:900 15px inherit;color:#7c4a1e;cursor:pointer}
+h2{margin:0;text-align:center;font-size:21px;color:#e11d78;word-break:keep-all}
+.scroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:8px;padding-bottom:4px}
+.card{background:#fff;border:3px solid #ffd6e8;border-radius:18px;padding:10px 12px;text-align:left;font:inherit;cursor:pointer;width:100%}
+.card b{font-size:16.5px;display:block;word-break:keep-all}
+.card span{font-size:13px;font-weight:700;color:#7c4a1e;line-height:1.5;display:block;word-break:keep-all}
+.card .stamp{float:right;font-size:20px}
+.detail{background:#fff;border-radius:18px;padding:10px 12px;font-size:15px;font-weight:700;line-height:1.75;word-break:keep-all}
+.detail img{width:100%;max-height:210px;object-fit:contain;border-radius:12px;background:#f8fafc}
+.credit{font-size:11px;color:#94a3b8;font-weight:700}
+.modes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.mode{border:3px solid #f5c26b;background:#fff;border-radius:16px;padding:9px 2px;font:900 14.5px inherit;color:#7c4a1e;cursor:pointer;word-break:keep-all}
+.mode.on{background:#fff3d6;border-color:#f97316;color:#c2410c}
+#stageWrap{position:relative;width:min(100%,40dvh);aspect-ratio:1;margin:0 auto;background:#fff;border:3px dashed #f5c26b;border-radius:18px;overflow:hidden;touch-action:none;flex:none}
+#photo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+#guide{position:absolute;inset:0;width:100%;height:100%}
+#emptyMsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:900;color:#b45309;padding:20px;line-height:1.7;word-break:keep-all}
+.sliderRow{display:flex;align-items:center;gap:8px;font-weight:900;font-size:13.5px;word-break:keep-all}
+.sliderRow input{flex:1;min-width:0}
+#scr-check .bigbtn{padding:10px 6px;font-size:17px}
+#result{background:#fff;border:3px solid #ffd6e8;border-radius:18px;padding:8px 12px;text-align:center;font-weight:900;line-height:1.6;word-break:keep-all;font-size:15px}
+#result .stars{font-size:26px;letter-spacing:4px}
+.albumGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.albumItem{background:#fff;border-radius:14px;padding:6px;text-align:center;font-size:12px;font-weight:900;color:#7c4a1e}
+.albumItem img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px}
+ruby rt{font-size:.55em;color:#b45309}
+input[type=file]{display:none}
+.guideBox{background:#fff;border-radius:18px;padding:12px;font-weight:700;line-height:1.8;font-size:14.5px;word-break:keep-all}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ホーム -->
+<section class="screen on" id="scr-home">
+  <h1><span class="lead">えがけ！</span><span class="main">おえかきのぼうけん</span></h1>
+  <p class="sub">みて、まねして、じぶんの<ruby>絵<rt>え</rt></ruby>にしよう！</p>
+  <button class="ver" id="verBtn">β1.0 ▾</button>
+  <div class="ver-notes" id="verNotes">β1.0（2026-12-29）新規公開。第1段階のお題、セルフチェック（まる・ぼう・ぬりえ）、作品アルバム。</div>
+  <div class="stages">
+    <div class="stage"><b>🌱 第1段階<br>（5〜7歳）</b><span>みる・まねする・かげ・いろまぜ</span></div>
+    <div class="stage locked"><b>🔒 第2段階<br>（7〜10歳）</b><span>立体の仕組み・光と影（準備中）</span></div>
+    <div class="stage locked"><b>🔒 第3段階<br>（10〜13歳）</b><span>遠近法・人体・色彩理論（準備中）</span></div>
+    <div class="stage locked"><b>🔒 第4段階<br>（13歳〜）</b><span>構図・自分の表現（準備中）</span></div>
+  </div>
+  <button class="bigbtn b-orange" onclick="show('odai')">🎨 きょうのお題</button>
+  <button class="bigbtn b-pink" onclick="show('check')">📷 セルフチェック</button>
+  <div class="row">
+    <button class="bigbtn b-blue" onclick="show('album');renderAlbum()">🖼️ アルバム</button>
+    <button class="bigbtn b-green" onclick="show('muse')">💬 Museにみせる</button>
+  </div>
+  <p class="sub" id="stampInfo"></p>
+</section>
+
+<!-- お題一覧 -->
+<section class="screen" id="scr-odai">
+  <button class="back" onclick="show('home')">← もどる</button>
+  <h2>🎨 きょうのお題</h2>
+  <div class="scroll" id="odaiList"></div>
+</section>
+
+<!-- お題詳細 -->
+<section class="screen" id="scr-odaiDetail">
+  <button class="back" onclick="show('odai')">← お題へ</button>
+  <h2 id="odaiTitle"></h2>
+  <div class="scroll"><div class="detail" id="odaiBody"></div></div>
+  <button class="bigbtn b-pink" id="odaiDone">🌸 できた！</button>
+  <button class="bigbtn b-orange" onclick="show('check')">📷 セルフチェックへ</button>
+</section>
+
+<!-- セルフチェック -->
+<section class="screen" id="scr-check">
+  <button class="back" onclick="show('home')">← もどる</button>
+  <h2>📷 セルフチェック</h2>
+  <div class="modes">
+    <button class="mode on" data-mode="circle" onclick="setMode('circle')">⭕ まる</button>
+    <button class="mode" data-mode="line" onclick="setMode('line')">📏 ぼう</button>
+    <button class="mode" data-mode="color" onclick="setMode('color')">⭐ ぬりえ</button>
+  </div>
+  <div id="stageWrap">
+    <img id="photo" alt="">
+    <canvas id="guide"></canvas>
+    <div id="emptyMsg">かいた<ruby>絵<rt>え</rt></ruby>を<br>しゃしんで とろう！</div>
+  </div>
+  <div class="sliderRow"><span>おおきさ</span><input type="range" id="sizeSlider" min="15" max="95" value="70"></div>
+  <div class="sliderRow" id="angleRow" style="display:none"><span>むき</span><input type="range" id="angleSlider" min="-80" max="80" value="0"></div>
+  <p class="sub">ガイドは ゆびで うごかせるよ</p>
+  <div class="row">
+    <button class="bigbtn b-blue" onclick="document.getElementById('fileIn').click()">📷 しゃしん</button>
+    <button class="bigbtn b-pink" id="judgeBtn">🌸 チェック！</button>
+  </div>
+  <input type="file" id="fileIn" accept="image/*" capture="environment">
+  <div id="result">しゃしんを とって、ガイドを <ruby>絵<rt>え</rt></ruby>に あわせてね</div>
+  <button class="bigbtn b-green" id="saveBtn" style="display:none">🖼️ アルバムに いれる</button>
+</section>
+
+<!-- アルバム -->
+<section class="screen" id="scr-album">
+  <button class="back" onclick="show('home')">← もどる</button>
+  <h2>🖼️ さくひんアルバム</h2>
+  <div class="scroll"><div class="albumGrid" id="albumGrid"></div>
+  <p class="sub" id="albumEmpty">まだ さくひんが ないよ。セルフチェックから いれてね</p></div>
+</section>
+
+<!-- Muse案内 -->
+<section class="screen" id="scr-muse">
+  <button class="back" onclick="show('home')">← もどる</button>
+  <h2>💬 Museにみせる</h2>
+  <div class="guideBox">
+    力作が できたら、Museとの チャットに <ruby>絵<rt>え</rt></ruby>の しゃしんを おくってね。<br><br>
+    🌟 よく かけている ところ<br>
+    🎨 くふうして いる ところ<br>
+    🌱 つぎに ためすと よい こと<br><br>
+    この3つを、たのしく わかりやすく おしえて くれるよ。点数は つけないから、安心してね。
+  </div>
+  <button class="bigbtn b-orange" onclick="show('check')">📷 セルフチェックへ</button>
+</section>
+
+</div>
+<script>
+const $=id=>document.getElementById(id);
+function show(n){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));$('scr-'+n).classList.add('on');if(n==='check')requestAnimationFrame(drawGuide);}
+$('verBtn').onclick=()=>$('verNotes').classList.toggle('on');
+
+/* ===== お題 ===== */
+const ODAI=[
+{id:'wave',t:'🌊 めいがを まねしよう（なみ）',d:'葛飾北斎「神奈川沖浪裏」。大きな波の形を、よく見てまねして描いてみよう。波の先が爪みたいになっているところを見てね。',img:'https://commons.wikimedia.org/wiki/Special:FilePath/The_Great_Wave_off_Kanagawa.jpg?width=600',credit:'葛飾北斎（パブリックドメイン）/ Wikimedia Commons'},
+{id:'star',t:'🌌 めいがを まねしよう（ほしぞら）',d:'ゴッホ「星月夜」。ぐるぐる回る空の動きを、色鉛筆の線でまねしてみよう。黄色い星と青い空の組み合わせを見てね。',img:'https://commons.wikimedia.org/wiki/Special:FilePath/Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg?width=600',credit:'フィンセント・ファン・ゴッホ（パブリックドメイン）/ Wikimedia Commons'},
+{id:'real',t:'🍎 ほんものを みて かこう',d:'りんごやおもちゃなど、目の前の本物を1つ選んで描こう。名前で描かずに、形と影をよく見てね。一番明るいところはどこかな？'},
+{id:'shadow',t:'🌤️ かげさがし',d:'物の影はどっち向きに伸びているかな？影の形をなぞるように描いてみよう。光がどこから来ているか分かるよ。'},
+{id:'mix',t:'🎨 いろまぜ あそび',d:'色鉛筆を2色重ねて塗ると何色になるかな？黄色＋青、赤＋黄色など、好きな組み合わせを3つ見つけて記録しよう。'},
+{id:'circle',t:'⭕ まるを かこう',d:'大きな丸を、ゆっくり一筆で描いてみよう。描けたらセルフチェックの「まる」でガイドを重ねてみてね。'},
+{id:'line',t:'📏 まっすぐな ぼう',d:'定規を使わずに、まっすぐな棒を3本描いてみよう。描けたらセルフチェックの「ぼう」で確かめよう。'},
+{id:'coloring',t:'⭐ はみださずに ぬろう',d:'大きな星や丸の枠を描いて、中を色鉛筆で塗ろう。枠の近くはゆっくり塗るのがコツ。セルフチェックの「ぬりえ」で確かめよう。'}
+];
+let done=JSON.parse(localStorage.getItem('oekaki_done')||'{}');
+let curOdai=null;
+function renderOdai(){
+  $('odaiList').innerHTML=ODAI.map(o=>`<button class="card" onclick="openOdai('${o.id}')"><span class="stamp">${done[o.id]?'🌸':''}</span><b>${o.t}</b><span>${o.d.slice(0,42)}…</span></button>`).join('');
+  const n=Object.keys(done).length;
+  $('stampInfo').textContent=n?`🌸 スタンプ ${n} / ${ODAI.length} こ あつめたよ！`:'お題を クリアして スタンプを あつめよう！';
+}
+function openOdai(id){
+  curOdai=ODAI.find(o=>o.id===id);
+  $('odaiTitle').textContent=curOdai.t;
+  $('odaiBody').innerHTML=(curOdai.img?`<img src="${curOdai.img}" alt="" onerror="this.style.display='none'"><div class="credit">${curOdai.credit}</div>`:'')+curOdai.d;
+  $('odaiDone').textContent=done[id]?'🌸 できた！（もう一度）':'🌸 できた！';
+  show('odaiDetail');
+}
+$('odaiDone').onclick=()=>{if(curOdai){done[curOdai.id]=Date.now();localStorage.setItem('oekaki_done',JSON.stringify(done));renderOdai();$('odaiDone').textContent='🌸 スタンプ ゲット！';}};
+renderOdai();
+
+/* ===== セルフチェック ===== */
+let mode='circle', imgLoaded=false;
+const guide={x:.5,y:.5,size:.7,angle:0};
+const wrap=$('stageWrap'), gcv=$('guide'), gtx=gcv.getContext('2d');
+function setMode(m){mode=m;document.querySelectorAll('.mode').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));$('angleRow').style.display=m==='line'?'flex':'none';drawGuide();}
+$('sizeSlider').oninput=e=>{guide.size=e.target.value/100;drawGuide();};
+$('angleSlider').oninput=e=>{guide.angle=+e.target.value;drawGuide();};
+function starPath(ctx,cx,cy,r){ctx.beginPath();for(let i=0;i<10;i++){const rr=i%2?r*.45:r,a=-Math.PI/2+i*Math.PI/5,x=cx+rr*Math.cos(a),y=cy+rr*Math.sin(a);i?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.closePath();}
+function drawGuide(){
+  const w=wrap.clientWidth,h=wrap.clientHeight;if(!w)return;
+  gcv.width=w*2;gcv.height=h*2;gtx.scale(2,2);gtx.clearRect(0,0,w,h);
+  const cx=guide.x*w,cy=guide.y*h,r=guide.size*Math.min(w,h)/2;
+  gtx.strokeStyle='#e11d78';gtx.lineWidth=3.5;gtx.setLineDash([9,7]);
+  if(mode==='circle'){gtx.beginPath();gtx.arc(cx,cy,r,0,7);gtx.stroke();}
+  else if(mode==='color'){starPath(gtx,cx,cy,r);gtx.stroke();}
+  else{const a=guide.angle*Math.PI/180;gtx.beginPath();gtx.moveTo(cx-r*Math.cos(a),cy-r*Math.sin(a));gtx.lineTo(cx+r*Math.cos(a),cy+r*Math.sin(a));gtx.stroke();}
+  gtx.setLineDash([]);gtx.fillStyle='#e11d78';gtx.beginPath();gtx.arc(cx,cy,6,0,7);gtx.fill();
+}
+let dragging=false;
+wrap.addEventListener('pointerdown',e=>{dragging=true;moveGuide(e);});
+wrap.addEventListener('pointermove',e=>{if(dragging)moveGuide(e);});
+addEventListener('pointerup',()=>dragging=false);
+function moveGuide(e){const r=wrap.getBoundingClientRect();guide.x=Math.min(.95,Math.max(.05,(e.clientX-r.left)/r.width));guide.y=Math.min(.95,Math.max(.05,(e.clientY-r.top)/r.height));drawGuide();}
+$('fileIn').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const url=URL.createObjectURL(f);
+  $('photo').src=url;$('photo').onload=()=>{imgLoaded=true;$('emptyMsg').style.display='none';$('saveBtn').style.display='block';drawGuide();};
+};
+function inkPixels(){
+  const S=360,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');
+  x.fillStyle='#fff';x.fillRect(0,0,S,S);
+  const im=$('photo'),sc=Math.min(S/im.naturalWidth,S/im.naturalHeight),w=im.naturalWidth*sc,h=im.naturalHeight*sc;
+  x.drawImage(im,(S-w)/2,(S-h)/2,w,h);
+  const d=x.getImageData(0,0,S,S).data,pts=[];
+  for(let j=0;j<S;j+=2)for(let i=0;i<S;i+=2){const k=(j*S+i)*4,r=d[k],g=d[k+1],b=d[k+2];
+    const mx=Math.max(r,g,b),mn=Math.min(r,g,b);
+    if(mx<205||mx-mn>55)pts.push([i/S,j/S]);}
+  return pts;
+}
+const median=a=>{a.sort((x,y)=>x-y);return a.length?a[a.length>>1]:1;};
+function feedback(score,good,mid,tip){
+  const stars=score>=.8?3:score>=.55?2:1;
+  const msg=stars===3?good:stars===2?mid:'がんばったね！ もう少しで もっと よくなるよ';
+  $('result').innerHTML=`<div class="stars">${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}</div>${msg}<br>🌱 ${tip}`;
+}
+$('judgeBtn').onclick=()=>{
+  if(!imgLoaded){$('result').textContent='先に しゃしんを とってね 📷';return;}
+  const pts=inkPixels();
+  if(pts.length<40){$('result').textContent='線が うすくて 見えにくいみたい。濃く かいて、明るい所で とってみてね';return;}
+  const r=guide.size/2;
+  if(mode==='circle'){
+    const devs=[],angs=new Set();
+    pts.forEach(([x,y])=>{const dx=x-guide.x,dy=y-guide.y,dist=Math.hypot(dx,dy);
+      if(Math.abs(dist-r)<r*.45){devs.push(Math.abs(dist-r)/r);angs.add(Math.floor((Math.atan2(dy,dx)+Math.PI)/(Math.PI/6)));}});
+    if(devs.length<20){$('result').textContent='ガイドを 丸の線に あわせてね（ゆびで うごかせるよ）';return;}
+    const score=Math.max(0,1-median(devs)*2.2)*.7+(angs.size/12)*.3;
+    feedback(score,'すごい！ まんまるに 近いよ！🎉','いい丸だね！','ゆっくり 大きく 腕を うごかすと、もっと 丸くなるよ');
+  }else if(mode==='line'){
+    const a=guide.angle*Math.PI/180,ux=Math.cos(a),uy=Math.sin(a),devs=[],along=new Set();
+    pts.forEach(([x,y])=>{const dx=x-guide.x,dy=y-guide.y,t=dx*ux+dy*uy,p=Math.abs(-dx*uy+dy*ux);
+      if(Math.abs(t)<r&&p<r*.4){devs.push(p/r);along.add(Math.floor((t/r+1)*6));}});
+    if(devs.length<20){$('result').textContent='ガイドを 棒の線に あわせてね（むきも あわせてね）';return;}
+    const score=Math.max(0,1-median(devs)*2.4)*.7+(along.size/12)*.3;
+    feedback(score,'まっすぐ！ 定規みたいだね！🎉','いい線だね！','目で ゴールを 見ながら ゆっくり 引くと まっすぐになるよ');
+  }else{
+    let inside=0,outside=0;
+    const inStar=(x,y)=>{ // 星の内外判定（中心からの半径比）
+      const dx=x-guide.x,dy=y-guide.y,dist=Math.hypot(dx,dy);if(dist>r)return false;
+      let ang=Math.atan2(dy,dx)+Math.PI/2;ang=((ang%(Math.PI*2))+Math.PI*2)%(Math.PI*2);
+      const seg=ang%(Math.PI/5),rr=r*(.45+.55*Math.abs(seg/(Math.PI/5)-.5)*2);
+      return dist<rr;};
+    pts.forEach(([x,y])=>{if(Math.hypot(x-guide.x,y-guide.y)<r*1.5){inStar(x,y)?inside++:outside++;}});
+    if(inside+outside<40){$('result').textContent='ガイドを 塗った星に あわせてね';return;}
+    const ratio=outside/(inside+outside),score=Math.max(0,1-ratio*2.6);
+    feedback(score,'はみ出し ほとんど なし！ ていねいだね！🎉','よく 塗れているね！','枠の 近くは ゆっくり 小さく 塗ると はみ出さないよ');
+  }
+};
+
+/* ===== アルバム（IndexedDB） ===== */
+function idb(){return new Promise((res,rej)=>{const q=indexedDB.open('oekaki-album',1);
+  q.onupgradeneeded=()=>q.result.createObjectStore('works',{autoIncrement:true});
+  q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);});}
+$('saveBtn').onclick=async()=>{
+  if(!imgLoaded)return;
+  const im=$('photo'),S=480,c=document.createElement('canvas');
+  const sc=Math.min(1,S/Math.max(im.naturalWidth,im.naturalHeight));
+  c.width=im.naturalWidth*sc;c.height=im.naturalHeight*sc;
+  c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+  const data=c.toDataURL('image/jpeg',.72);
+  try{const db=await idb();db.transaction('works','readwrite').objectStore('works').add({data,date:Date.now()});
+    $('result').textContent='🖼️ アルバムに いれたよ！';}
+  catch(e){$('result').textContent='保存できなかったみたい。もう一度ためしてね';}
+};
+async function renderAlbum(){
+  const grid=$('albumGrid');grid.innerHTML='';
+  try{const db=await idb();const req=db.transaction('works').objectStore('works').getAll();
+    req.onsuccess=()=>{const items=req.result.sort((a,b)=>b.date-a.date);
+      $('albumEmpty').style.display=items.length?'none':'block';
+      grid.innerHTML=items.map(it=>`<div class="albumItem"><img src="${it.data}">${new Date(it.date).toLocaleDateString('ja-JP')}</div>`).join('');};}
+  catch(e){$('albumEmpty').textContent='アルバムを 開けなかったみたい';}
+}
+addEventListener('resize',drawGuide);
+</script>
+</body>
+</html>
