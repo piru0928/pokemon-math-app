@@ -38,7 +38,7 @@ h2{margin:0;text-align:center;font-size:21px;line-height:1.45;color:#e11d78;over
 .card b{font-size:16.5px;display:block;line-height:1.55;overflow-wrap:break-word;word-break:normal;line-break:strict}
 .card span{font-size:13px;font-weight:700;color:#7c4a1e;line-height:1.55;display:block;overflow-wrap:break-word;word-break:normal;line-break:strict}
 .card .stamp{float:right;font-size:20px}
-.detail{background:#fff;border-radius:18px;padding:10px 12px;font-size:15.5px;font-weight:700;line-height:1.85;overflow-wrap:break-word;word-break:normal;line-break:strict}
+.detail{background:#fff;border-radius:18px;padding:14px 12px 10px;font-size:15.5px;font-weight:700;line-height:1.85;overflow-wrap:break-word;word-break:normal;line-break:strict}
 .detail img{width:100%;max-height:215px;object-fit:contain;border-radius:12px;background:#f8fafc;cursor:zoom-in}
 .credit{font-size:11px;color:#94a3b8;font-weight:700;line-height:1.5}
 .imgFallback{background:#f1f5f9;border-radius:12px;padding:18px;text-align:center;color:#64748b;font-weight:900}
@@ -84,7 +84,9 @@ input[type=file]{display:none}
 .pen{border:3px solid #e2e8f0;background:#fff;border-radius:14px;padding:5px 2px;font:900 12.5px inherit;color:#4a2c14;cursor:pointer;min-width:0;line-height:1.4}
 .pen i{display:block;height:26px;border-radius:9px;margin-bottom:3px;border:1px solid #0002}
 .pen.on{border-color:#e11d78;background:#fff1f2}
-.mixRow{display:flex;align-items:center;justify-content:center;gap:10px;font-weight:900;font-size:16px}
+.mixRow{display:grid;grid-template-columns:96px 62px minmax(0,1fr);align-items:center;gap:10px;font-weight:900;font-size:16px;line-height:1.55;padding:4px 2px}
+.mixRow>span:first-child{text-align:right;white-space:nowrap}
+.mixRow>span:last-child{min-width:0;text-align:left;overflow-wrap:break-word;word-break:normal;line-break:strict}
 .swatch{width:62px;height:62px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 8px #0003;flex:none}
 #zoom{position:fixed;inset:0;background:#000e;display:none;flex-direction:column;align-items:center;justify-content:center;z-index:50;padding:14px;gap:8px}
 #zoom.on{display:flex}
@@ -101,8 +103,8 @@ input[type=file]{display:none}
 <section class="screen on" id="scr-home">
   <h1><span class="lead">えがけ！</span><span class="main">おえかきのぼうけん</span></h1>
   <p class="sub"><ruby>見<rt>み</rt></ruby>て、まねして、じぶんの<ruby>絵<rt>え</rt></ruby>にしよう！<br>レベルは すきな ところから えらべるよ</p>
-  <button class="ver" id="verBtn">β1.3 ▾</button>
-  <div class="ver-notes" id="verNotes">β1.3（2026-12-29）箱・遠近法・部屋・構図・物語・名画構図に解説／正解イメージ画像を追加（タップで拡大）。スタンプゲット画面に戻るボタンを追加。β1.2 レベル1〜4を自由に選べるように。影さがしクイズ、果物モチーフ写真、ぬりえ見本、色混ぜ判定、レベル2〜4のお題を追加。β1.1 横はみ出し修正。β1.0 新規公開。</div>
+  <button class="ver" id="verBtn">β1.4 ▾</button>
+  <div class="ver-notes" id="verNotes">β1.4（2026-12-29）色混ぜの「まぜた色」サークルの位置を固定し、お題の色サークルの見切れを修正。β1.3 箱・遠近法・部屋・構図・物語・名画構図に解説／正解イメージ画像を追加（タップで拡大）。スタンプゲット画面に戻るボタンを追加。β1.2 レベル1〜4を自由に選べるように。影さがしクイズ、果物モチーフ写真、ぬりえ見本、色混ぜ判定、レベル2〜4のお題を追加。β1.1 横はみ出し修正。β1.0 新規公開。</div>
   <div class="stages">
     <button class="stage" onclick="openLevel(1)"><b>🌱 レベル1<br>（5〜7歳）</b><span><ruby>見<rt>み</rt></ruby>る・まねする<br><ruby>影<rt>かげ</rt></ruby>・<ruby>色<rt>いろ</rt></ruby>まぜ</span></button>
     <button class="stage" onclick="openLevel(2)"><b>🔦 レベル2<br>（7〜10歳）</b><span><ruby>立体<rt>りったい</rt></ruby>の<ruby>仕組<rt>しく</rt></ruby>み<br><ruby>光<rt>ひかり</rt></ruby>と<ruby>影<rt>かげ</rt></ruby></span></button>
