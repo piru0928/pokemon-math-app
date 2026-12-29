@@ -78,6 +78,23 @@ h2.unit-title{font-size:24px;font-weight:900;margin:2px 0 10px;line-height:1.65;
  .q-text{font-size:19px}.lesson p{font-size:16px;line-height:1.75}
  #bgm-vol{width:48px}
 }
+@media (max-height:820px){
+ .topbar{padding:4px 10px 2px}.iconbtn{min-height:40px;height:40px}
+ main{padding:2px 12px 10px}.card{padding:9px 12px 11px;margin-top:4px}
+ .progress{margin:3px 0 0}.dot{width:19px;height:19px}
+ .q-text{font-size:19px;line-height:1.75;margin:3px 2px}
+ .fig{margin:2px 0}.fig svg{max-height:92px;width:auto}
+ .choices{gap:8px;margin-top:7px}.choice{font-size:19px;padding:8px 5px;min-height:52px;line-height:1.6}
+ #explain{margin-top:8px;padding:8px 11px;font-size:15.5px;line-height:1.65}
+ .big-btn{font-size:19px;padding:11px 10px;margin-top:9px}
+}
+@media (max-height:620px){
+ .fig svg{max-height:64px}.q-text{font-size:17.5px;line-height:1.65}
+ .choice{min-height:46px;padding:5px;font-size:18px}
+ #explain{font-size:14.5px;line-height:1.55;padding:7px 10px}
+ .big-btn{padding:9px;font-size:18px}.card{padding:7px 10px 9px}
+ .q-label{font-size:13.5px}.dot{width:17px;height:17px;font-size:11px}
+}
 </style></head>
 <body><div id="app">
 <div class="topbar">
@@ -150,12 +167,12 @@ function showTitle(){
  main.innerHTML='<div class="logo"><div class="l1">'+R("わけよう！")+'</div><div class="l2">'+R("[分数|ぶんすう]・[小数|しょうすう]")+'</div></div>'
   +'<p class="sub">'+R("[分数|ぶんすう]と[小数|しょうすう]を マスターしよう！")+'</p>'
   +'<div class="unit-grid">'+cards+'</div>'
-  +'<div class="ver-wrap"><button id="ver-btn">β1.0 ▾</button><div id="ver-note" class="hidden">'+R("β1.0：4[単元|たんげん]（[分数|ぶんすう]の[意味|いみ]／大きさ[比|くら]べ／たし[算|ざん]・ひき[算|ざん]／[小数|しょうすう]）。[単元|たんげん][説明|せつめい]→[練習|れんしゅう]5[問|もん]、[全問正解|ぜんもんせいかい]で[単元|たんげん]マスター。")+'</div></div>';
+  +'<div class="ver-wrap"><button id="ver-btn">β1.1 ▾</button><div id="ver-note" class="hidden">'+R("β1.1：4[単元|たんげん]（[分数|ぶんすう]の[意味|いみ]／大きさ[比|くら]べ／たし[算|ざん]・ひき[算|ざん]／[小数|しょうすう]）。[単元|たんげん][説明|せつめい]→[練習|れんしゅう]5[問|もん]、[全問正解|ぜんもんせいかい]で[単元|たんげん]マスター。")+'</div></div>';
  main.scrollTop=0;
  main.querySelectorAll(".unit-card").forEach(c=>c.addEventListener("click",()=>{SE.tap();showLesson(+c.dataset.unit);}));
  document.getElementById("ver-btn").addEventListener("click",e=>{
   const n=document.getElementById("ver-note");const open=n.classList.toggle("hidden")===false;
-  e.currentTarget.textContent=open?"β1.0 ▴":"β1.0 ▾";SE.tap();});
+  e.currentTarget.textContent=open?"β1.1 ▴":"β1.1 ▾";SE.tap();});
 }
 function showLesson(i){
  curUnit=i;const u=UNITS[i];
@@ -208,9 +225,8 @@ function answer(i){
  const ex=document.getElementById("explain");
  ex.className=ok?"ok":"ng";
  ex.innerHTML=(ok?"⭕ "+R("[正解|せいかい]！"):"❌ "+R("[正解|せいかい]は ")+R(q.ans)+"。")+"<br>"+R(q.exp);
- const nb=document.getElementById("next-btn");nb.classList.remove("hidden");
- nb.textContent=qIdx+1>=quiz.length?R("[結果|けっか]を みる"):"つぎの"+R("[問題|もんだい]")+" →";
- nb.scrollIntoView({behavior:"smooth",block:"nearest"});
+ const nb=document.getElementById("next-btn");nb.classList.remove("hidden");document.getElementById("quit-btn").classList.add("hidden");
+ nb.innerHTML=qIdx+1>=quiz.length?R("[結果|けっか]を みる"):"つぎの"+R("[問題|もんだい]")+" →";
 }
 function showResult(){
  const u=UNITS[curUnit];const master=qScore===5;

@@ -68,6 +68,8 @@ th{background:#e3f0fa}
 .chip.q{background:#ffe0ec;border-color:#ec407a;color:#ad1457}
 .arrow{font-weight:900;color:#789;font-size:18px}
 @media(max-height:620px){.logo .l1{font-size:29px}.logo .l2{font-size:19px;line-height:1.5}.logo{padding:6px 4px 4px}.lead{margin:3px 2px;font-size:13.5px;line-height:2.05}.unit{min-height:60px;padding:7px 12px;margin:7px 0}.unit .num{width:42px;height:42px;font-size:21px}.unit .ut{font-size:18.5px;line-height:1.5}.unit .us{line-height:1.55}.qtext{font-size:18.5px}.choice{min-height:56px;font-size:18.5px}.fig svg{max-height:190px}}
+@media(max-height:820px){main{padding:2px 10px 8px}.qtext{font-size:18.5px;line-height:1.75}.choice{min-height:52px;font-size:18.5px;padding:7px 5px}.fig svg{max-height:110px}.explain{font-size:15.5px;line-height:1.65}.bigbtn{padding:11px 10px;font-size:19px}}
+@media(max-height:620px){.fig svg{max-height:80px}.qtext{font-size:17.5px;line-height:1.65}.choice{min-height:46px;font-size:18px}.explain{font-size:14.5px;line-height:1.55}}
 </style></head>
 <body>
 <header class="topbar">
@@ -75,8 +77,8 @@ th{background:#e3f0fa}
 <button class="iconbtn" id="bgmBtn" aria-label="BGM">♪ OFF</button>
 <input id="vol" type="range" min="0" max="100" value="50" aria-label="音量">
 <div class="spacer"></div>
-<button class="iconbtn" id="verBtn">β1.0 ▾</button>
-<div id="verPanel"><b>β1.0</b><br>・<ruby>新規<rt>しんき</rt></ruby><ruby>公開<rt>こうかい</rt></ruby><br>・みぬこう！<ruby>規則<rt>きそく</rt></ruby>と<ruby>数列<rt>すうれつ</rt></ruby>の<ruby>単元<rt>たんげん</rt></ruby>・<ruby>例題<rt>れいだい</rt></ruby>・<ruby>練習<rt>れんしゅう</rt></ruby>5<ruby>問<rt>もん</rt></ruby><br>・<ruby>全<rt>ぜん</rt></ruby><ruby>問<rt>もん</rt></ruby><ruby>正解<rt>せいかい</rt></ruby>で<ruby>単元<rt>たんげん</rt></ruby>マスター</div>
+<button class="iconbtn" id="verBtn">β1.1 ▾</button>
+<div id="verPanel"><b>β1.1</b><br>・<ruby>新規<rt>しんき</rt></ruby><ruby>公開<rt>こうかい</rt></ruby><br>・みぬこう！<ruby>規則<rt>きそく</rt></ruby>と<ruby>数列<rt>すうれつ</rt></ruby>の<ruby>単元<rt>たんげん</rt></ruby>・<ruby>例題<rt>れいだい</rt></ruby>・<ruby>練習<rt>れんしゅう</rt></ruby>5<ruby>問<rt>もん</rt></ruby><br>・<ruby>全<rt>ぜん</rt></ruby><ruby>問<rt>もん</rt></ruby><ruby>正解<rt>せいかい</rt></ruby>で<ruby>単元<rt>たんげん</rt></ruby>マスター</div>
 </header>
 <main id="main"><div class="wrap" id="app"></div></main>
 <script>
@@ -210,8 +212,7 @@ function answer(i){const q=qs[qi],ok=q.choices[i].ok;results.push(ok);if(ok)scor
  q.choices.forEach((c,j)=>{const b=$('ch'+j);b.disabled=true;if(c.ok)b.classList.add('correct');else if(j===i)b.classList.add('wrong');});
  const fb=$('feedback');fb.className=ok?'ok':'ng';
  fb.innerHTML='<div class="fh">'+(ok?'⭕ せいかい！':'❌ ざんねん…')+'</div>'+q.exp;
- $('nextWrap').innerHTML='<button class="bigbtn" onclick="nextQ()">'+(qi<4?'つぎの <ruby>問題<rt>もんだい</rt></ruby>へ →':'けっかを<ruby>見<rt>み</rt></ruby>る →')+'</button>';
- $('nextWrap').scrollIntoView({block:'nearest'});}
+ $('nextWrap').innerHTML='<button class="bigbtn" onclick="nextQ()">'+(qi<4?'つぎの <ruby>問題<rt>もんだい</rt></ruby>へ →':'けっかを<ruby>見<rt>み</rt></ruby>る →')+'</button>';}
 function nextQ(){qi++;if(qi<5)showQ();else result();}
 function result(){const prev=store.best[cur.id];if(prev==null||score>prev)store.best[cur.id]=score;
  const master=score===5;if(master)store.master[cur.id]=true;save();
