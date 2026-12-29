@@ -153,6 +153,15 @@
     .choice{min-height:88px}.choice .pic{font-size:46px}
     #titleChar{font-size:64px}
   }
+
+  #stageBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .stageBtn{padding:9px 4px 7px;font-size:14px}
+  .stageBtn .big{font-size:26px}
+  #titleChar{font-size:clamp(48px,13vw,64px)}
+  #howto{margin:2px 0 8px}
+  #choices.text{flex-direction:column;gap:8px}
+  #choices.text .choice{min-height:0;padding:11px 14px;font-size:19px;font-weight:900;color:#0b5fa5;justify-content:flex-start;text-align:left}
+  #quizText{font-size:24px}
 </style>
 </head>
 <body>
@@ -199,8 +208,8 @@
     </div>
     <div id="stageBtns"></div>
     <div id="titleMeta">
-      β1.2 ・ 2026-12-28<br>
-      あたらしい ゲーム！ もり・うみ・そらの 3つの しまを ぼうけんしよう<br>
+      β1.3 ・ 2026-12-29<br>
+      たんご・はつおん・かいわ・ぶんぽう 8つの たんげん！ クリアで「◯◯マスター」<br>
       <button id="resetBtn">さいしょから やりなおす</button>
     </div>
   </div>
@@ -268,16 +277,22 @@ const CATS = {
     ["I like cats.","🐱❤️","ねこが すき"],["Let's play!","⚽","あそぼう！"],["Happy birthday!","🎂","たんじょうび おめでとう"]]}
 };
 const STAGES = [
-  {name:"もりのしま",icon:"🌳",bg:"linear-gradient(180deg,#b2f2bb 0%,#8ce99a 55%,#69db7c 100%)",
-   decos:["🌲","🍄","🌸","🦋","🌻","🐿️"],cats:["animals","colors","food","numbers","phrases"],
-   goal:"🏰",btn:"linear-gradient(180deg,#51cf66,#2f9e44)"},
-  {name:"うみのしま",icon:"🌊",bg:"linear-gradient(180deg,#a5d8ff 0%,#74c0fc 55%,#4dabf7 100%)",
-   decos:["🐚","🏝️","🐠","⛵","🦀","🫧"],cats:["weather","body","vehicles","food","phrases"],
-   goal:"🏝️",btn:"linear-gradient(180deg,#4dabf7,#1971c2)"},
-  {name:"そらのしま",icon:"☁️",bg:"linear-gradient(180deg,#e5dbff 0%,#d0bfff 50%,#ffa8c5 100%)",
-   decos:["☁️","🌈","⭐","🎈","🪁","🌙"],cats:["animals","colors","weather","vehicles","numbers","body","phrases","food"],
-   goal:"🌈",btn:"linear-gradient(180deg,#b197fc,#7048e8)"}
+  {name:"たんご① どうぶつ・たべもの",icon:"🐶",unit:"pic1",bg:"linear-gradient(180deg,#b2f2bb,#69db7c)",decos:["🌲","🍄","🌸","🦋","🌻","🐿️"],cats:["animals","food"],goal:"🏰",btn:"linear-gradient(180deg,#51cf66,#2f9e44)"},
+  {name:"たんご② いろ・かず・からだ",icon:"🎨",unit:"pic2",bg:"linear-gradient(180deg,#ffe8cc,#ffa94d)",decos:["🎨","🌈","⭐","🎈","🖍️","☀️"],cats:["colors","numbers","body","weather","vehicles"],goal:"🌈",btn:"linear-gradient(180deg,#ffa94d,#e8590c)"},
+  {name:"はつおん ききわけ",icon:"👂",unit:"pairs",bg:"linear-gradient(180deg,#a5d8ff,#4dabf7)",decos:["🐚","🏝️","🐠","⛵","🦀","🫧"],cats:[],goal:"🏝️",btn:"linear-gradient(180deg,#4dabf7,#1971c2)"},
+  {name:"たんごの いみ",icon:"📖",unit:"meaning",bg:"linear-gradient(180deg,#d3f9d8,#63e6be)",decos:["📚","✏️","🌿","🦉","🍀","🔖"],cats:[],goal:"🏰",btn:"linear-gradient(180deg,#38d9a9,#0ca678)"},
+  {name:"あいさつ・かいわ",icon:"💬",unit:"talk",bg:"linear-gradient(180deg,#ffe3e3,#ff8787)",decos:["💬","🌸","🎈","🧁","🎵","🌷"],cats:[],goal:"🎪",btn:"linear-gradient(180deg,#ff8787,#e03131)"},
+  {name:"ぶんぽう① beどうし・ふくすう",icon:"✏️",unit:"gram1",bg:"linear-gradient(180deg,#e5dbff,#9775fa)",decos:["☁️","⭐","🪁","🌙","✨","🔭"],cats:[],goal:"🌈",btn:"linear-gradient(180deg,#b197fc,#7048e8)"},
+  {name:"ぶんぽう② かこ・しつもん",icon:"⏰",unit:"gram2",bg:"linear-gradient(180deg,#fff3bf,#ffd43b)",decos:["⏰","📅","🌞","🌙","⭐","🕰️"],cats:[],goal:"🏯",btn:"linear-gradient(180deg,#ffd43b,#f08c00)"},
+  {name:"ぶんぽう③ ごじゅん",icon:"🧩",unit:"order",bg:"linear-gradient(180deg,#c5f6fa,#3bc9db)",decos:["🧩","🚀","🌌","⭐","🛸","🌠"],cats:[],goal:"🚀",btn:"linear-gradient(180deg,#3bc9db,#1098ad)"}
 ];
+
+const PAIRS=[["ship","sheep","ふね","ひつじ"],["cat","cut","ねこ","きる"],["pen","pan","ペン","フライパン"],["bed","bad","ベッド","わるい"],["cup","cap","カップ","ぼうし"],["sit","seat","すわる","せき"],["live","leave","すむ","でる"],["full","fool","いっぱい","ばか"],["light","right","ひかり","みぎ"],["glass","grass","ガラス","くさ"],["collect","correct","あつめる","ただしい"],["rice","lice","ごはん","しらみ"],["think","sink","かんがえる","しずむ"],["three","tree","3","き"],["mouth","mouse","くち","ねずみ"],["work","walk","はたらく","あるく"],["bird","bud","とり","つぼみ"],["heart","hurt","こころ","いたい"],["boat","bought","ボート","かった"],["coat","caught","コート","つかまえた"],["fan","fun","せんぷうき","たのしい"],["hat","hot","ぼうし","あつい"],["map","mop","ちず","モップ"],["bag","bug","かばん","むし"]];
+const WORDS=[["apple","りんご"],["book","ほん"],["school","がっこう"],["friend","ともだち"],["water","みず"],["house","いえ"],["tree","き"],["sun","たいよう"],["moon","つき"],["star","ほし"],["sea","うみ"],["mountain","やま"],["river","かわ"],["flower","はな"],["music","おんがく"],["game","ゲーム"],["happy","うれしい"],["big","おおきい"],["small","ちいさい"],["fast","はやい"],["slow","おそい"],["hot","あつい"],["cold","さむい"],["new","あたらしい"],["old","ふるい"],["easy","かんたん"],["difficult","むずかしい"],["morning","あさ"],["night","よる"],["today","きょう"],["tomorrow","あした"],["yesterday","きのう"],["breakfast","あさごはん"],["dinner","ゆうごはん"],["teacher","せんせい"],["student","せいと"],["family","かぞく"],["money","おかね"],["time","じかん"],["question","しつもん"]];
+const TALK=[["あさの あいさつ","Good morning!"],["ねるまえの あいさつ","Good night!"],["ありがとうと いう","Thank you!"],["ごめんねと あやまる","I'm sorry."],["げんき？と きく","How are you?"],["なまえを きく","What's your name?"],["いくつ？と きく","How old are you?"],["どこから きたの？","Where are you from?"],["いくらですか？","How much is it?"],["トイレは どこですか？","Where is the toilet?"],["たすけて！","Help me!"],["がんばって！","Good luck!"],["おめでとう！","Congratulations!"],["また あした！","See you tomorrow!"],["いってきます","I'm going now."],["ただいま","I'm home!"],["いただきます","Let's eat!"],["おなかが すいた","I'm hungry."],["のどが かわいた","I'm thirsty."],["つかれた","I'm tired."],["わからない","I don't know."],["もういちど いって","Say it again, please."],["ゆっくり はなして","Please speak slowly."],["あいしてる","I love you."]];
+const GRAM1=[["I ___ a student.","am",["is","are"],"わたしは せいとです"],["She ___ my friend.","is",["am","are"],"かのじょは ともだち"],["They ___ happy.","are",["is","am"],"かれらは うれしい"],["He ___ a teacher.","is",["are","am"],"かれは せんせい"],["We ___ at school.","are",["is","am"],"わたしたちは がっこうにいる"],["You ___ kind.","are",["is","am"],"あなたは やさしい"],["It ___ a cat.","is",["are","am"],"それは ねこです"],["I have two ___.","dogs",["dog","doges"],"いぬを2ひき"],["She has three ___.","books",["book","bookes"],"ほんを3さつ"],["There are five ___.","apples",["apple","appleses"],"りんごが5こ"],["This is ___ egg.","an",["a","the"],"これは たまご"],["I see ___ bird.","a",["an","are"],"とりが みえる"],["He eats ___ orange.","an",["a","is"],"オレンジを たべる"],["That is ___ umbrella.","an",["a","am"],"あれは かさ"],["I ___ not busy.","am",["is","are"],"いそがしくない"],["She ___ not here.","is",["am","are"],"かのじょは いない"],["Are you ready? — Yes, I ___.","am",["is","are"],"じゅんびできた"],["Is he tall? — Yes, he ___.","is",["am","are"],"かれは せがたかい"],["My ___ are big.","feet",["foot","foots"],"あしが おおきい"],["Two ___ are playing.","children",["child","childs"],"こどもが2にん"],["I like ___ (ねずみたち).","mice",["mouse","mouses"],"ねずみが すき"],["These ___ my shoes.","are",["is","am"],"これは わたしの くつ"],["That ___ a bus.","is",["are","am"],"あれは バス"],["We ___ friends.","are",["is","am"],"わたしたちは ともだち"]];
+const GRAM2=[["I ___ soccer yesterday.","played",["play","plays"],"きのう サッカーした"],["She ___ to school yesterday.","went",["go","goes"],"きのう がっこうへ"],["He ___ breakfast at 7.","ate",["eat","eats"],"7じに あさごはん"],["We ___ a movie last night.","saw",["see","sees"],"ゆうべ えいがを"],["They ___ happy yesterday.","were",["was","are"],"きのう うれしかった"],["I ___ busy yesterday.","was",["were","am"],"きのう いそがしかった"],["___ you like cats?","Do",["Does","Is"],"ねこ すき？"],["___ she play tennis?","Does",["Do","Are"],"かのじょは テニスする？"],["What ___ your name?","is",["are","do"],"なまえは？"],["Where ___ you live?","do",["does","is"],"どこに すんでる？"],["When ___ your birthday?","is",["are","do"],"たんじょうびは いつ？"],["I can ___ fast.","run",["runs","running"],"はやく はしれる"],["She can ___ English.","speak",["speaks","spoke"],"えいごが はなせる"],["Can you swim? — Yes, I ___.","can",["do","am"],"およげる"],["He ___ play piano.","can",["cans","is can"],"ピアノが ひける"],["I ___ to the park tomorrow.","will go",["goes yesterday","went tomorrow"],"あした こうえんへ"],["She is ___ now.","singing",["sing","sings yesterday"],"いま うたってる"],["They are ___ soccer now.","playing",["play yesterday","plays"],"いま サッカーしてる"],["I don't ___ coffee.","like",["likes","liked yesterday"],"コーヒーは すきじゃない"],["He doesn't ___ TV.","watch",["watches","watching"],"テレビを みない"],["Did you ___ lunch?","eat",["ate","eats"],"ひるごはん たべた？"],["I ___ my homework last night.","did",["do","does"],"ゆうべ しゅくだいした"],["She ___ a letter yesterday.","wrote",["write","writes"],"きのう てがみを"],["We ___ very tired last night.","were",["was","is"],"ゆうべ つかれた"]];
+const ORDER=[["わたしは ねこが すきです","I like cats.","Cats I like.","Like I cats."],["かれは がっこうへ いきます","He goes to school.","To school he goes goes.","Goes he school to."],["これは わたしの ほんです","This is my book.","My this book is.","Book is this my."],["かのじょは えいごを はなします","She speaks English.","English she speaks speaks.","Speaks she English is."],["わたしは きのう サッカーを しました","I played soccer yesterday.","Yesterday soccer I play.","Played I yesterday soccer."],["あなたは どこに すんでいますか","Where do you live?","You live where do?","Live where you do?"],["わたしは はやく はしれます","I can run fast.","Fast run can I.","Run I can fast is."],["かれらは ともだちです","They are friends.","Friends they is.","Are they friend is."],["わたしは あさごはんを たべました","I ate breakfast.","Breakfast ate I is.","Ate I breakfast am."],["これは おおきい いぬです","This is a big dog.","Big this dog a is.","Dog big is this a."],["かのじょは まいにち ほんを よみます","She reads a book every day.","Every day book she read.","Reads she book every is."],["わたしたちは こうえんで あそびます","We play in the park.","Park in play we is.","Play we park the in."],["かれは せんせいでは ありません","He is not a teacher.","Teacher not he is a.","Not he a teacher is."],["あなたは げんきですか","How are you?","You how are?","Are how you is?"],["わたしは みずが ほしいです","I want some water.","Water want I some is.","Want I water some am."],["ねこは つくえの うえに います","The cat is on the desk.","Desk on cat the is.","On the cat desk is the."],["わたしは あした うみへ いきます","I will go to the sea tomorrow.","Tomorrow sea go will I.","Go I sea tomorrow will."],["かれは わたしより せが たかい","He is taller than me.","Than me taller he is.","Taller he me than is."],["これは いちばん おおきい りんごです","This is the biggest apple.","Biggest this apple the is.","Apple biggest is this the."],["わたしは えいごを べんきょうしています","I am studying English.","Studying I English am is.","English studying am I."]];
 const TILE_TYPES = ["start","quiz","quiz","treasure","quiz","quiz","quiz","treasure","quiz","quiz","quiz","goal"];
 const TILE_ICONS = {start:"🏠",quiz:"❓",treasure:"💎",goal:"🏁"};
 const POS = [[14,16],[38,16],[62,16],[86,16],[86,50],[62,50],[38,50],[14,50],[14,84],[38,84],[62,84],[86,84]];
@@ -419,7 +434,7 @@ function renderTitle(){
     b.style.background=st.btn;
     const started=(S.posByStage[i]||0)>0 && !S.cleared.includes(i);
     b.innerHTML='<span class="big">'+(unlocked?st.icon:"🔒")+"</span>"+st.name+
-      '<span class="clearMark">'+(S.cleared.includes(i)?"👑 クリア！":started?"▶ つづきから":"")+"</span>";
+      '<span class="clearMark">'+(S.cleared.includes(i)?"👑 マスター！":started?"▶ つづきから":"")+"</span>";
     b.onclick=()=>{ if(!unlocked){ setMsg(""); SE.wrong(); return; } startStage(i); };
     box.appendChild(b);
   });
@@ -485,13 +500,42 @@ $("diceBtn").onclick=async()=>{
 
 /* ================= quiz ================= */
 function pickQuiz(){
-  const st=STAGES[S.stage];
-  const catKey=st.cats[Math.floor(Math.random()*st.cats.length)];
-  const cat=CATS[catKey];
-  const items=shuffle(cat.items);
-  const answer=items[0];
-  const choices=shuffle(items.slice(0,3));
-  return {catKey,cat,answer,choices,tries:0,done:false};
+  const st=STAGES[S.stage],u=st.unit;
+  const mk=(catLabel,hint,text,speak,choices,ansText,ansJa)=>({catLabel,hint,text,speak,choices:shuffle(choices),ansText,ansJa,done:false,bonus:false});
+  if(u==="pic1"||u==="pic2"){
+    const catKey=st.cats[Math.floor(Math.random()*st.cats.length)],cat=CATS[catKey];
+    const items=shuffle(cat.items),ans=items[0];
+    const ch=items.slice(0,3).map(it=>({html:choiceHTML(catKey,it),label:it[2],ok:it===ans}));
+    return mk(cat.icon+" "+cat.label,"きいて、えを タップ！","",ans[0],ch,ans[0],ans[2]);
+  }
+  if(u==="pairs"){
+    const pr=PAIRS[Math.floor(Math.random()*PAIRS.length)],k=Math.random()<.5?0:1;
+    const ch=[0,1].map(i=>({html:"<span>"+pr[i]+"</span>",label:pr[i],ok:i===k}));
+    ch.push({html:"<span>"+shuffle(PAIRS)[0][0]+"</span>",label:"x",ok:false});
+    return mk("👂 はつおん ききわけ","きこえた たんごは どれ？","",pr[k],ch,pr[k],pr[k+2]);
+  }
+  if(u==="meaning"){
+    const items=shuffle(WORDS),ans=items[0];
+    if(Math.random()<.5){
+      const ch=items.slice(0,4).map(it=>({html:"<span>"+it[1]+"</span>",label:it[1],ok:it===ans}));
+      return mk("📖 たんごの いみ","いみは どれ？",ans[0],ans[0],ch,ans[0],ans[1]);
+    }
+    const ch=items.slice(0,4).map(it=>({html:"<span>"+it[0]+"</span>",label:it[0],ok:it===ans}));
+    return mk("📖 たんごの いみ","えいごは どれ？",ans[1],ans[0],ch,ans[0],ans[1]);
+  }
+  if(u==="talk"){
+    const items=shuffle(TALK),ans=items[0];
+    const ch=items.slice(0,4).map(it=>({html:"<span>"+it[1]+"</span>",label:it[1],ok:it===ans}));
+    return mk("💬 あいさつ・かいわ","なんて いう？",ans[0],ans[1],ch,ans[1],ans[0]);
+  }
+  if(u==="gram1"||u==="gram2"){
+    const pool=u==="gram1"?GRAM1:GRAM2,g=pool[Math.floor(Math.random()*pool.length)];
+    const ch=[g[1],...g[2]].map(w=>({html:"<span>"+w+"</span>",label:w,ok:w===g[1]}));
+    return mk(u==="gram1"?"✏️ ぶんぽう①":"⏰ ぶんぽう②","___ に はいるのは？",g[0],g[0].replace("___",g[1]),ch,g[0].replace("___",g[1]),g[3]);
+  }
+  const o=ORDER[Math.floor(Math.random()*ORDER.length)];
+  const ch=[o[1],o[2],o[3]].map(w=>({html:"<span>"+w+"</span>",label:w,ok:w===o[1]}));
+  return mk("🧩 ごじゅん","ただしい ぶんは どれ？",o[0],o[1],ch,o[1],o[0]);
 }
 function choiceHTML(catKey,item){
   if(catKey==="colors") return '<span class="swatch" style="background:'+item[1]+'"></span>';
@@ -500,61 +544,62 @@ function choiceHTML(catKey,item){
 }
 function openQuiz(){
   quiz=pickQuiz();
-  $("quizCat").textContent=quiz.cat.icon+" "+quiz.cat.label;
+  $("quizCat").textContent=quiz.catLabel;
   $("resultStars").textContent=""; $("resultWord").innerHTML="";
   $("quizNextBtn").classList.add("hidden");
   $("mimicBtn").style.display="none";
-  const showText=!canSpeak||!S.sound;
-  $("quizText").textContent=showText?quiz.answer[0]:"";
-  $("quizHint").textContent=showText?"えを タップ！":"きいて、えを タップ！";
+  $("quizText").textContent=quiz.text;
+  $("quizHint").textContent=quiz.hint;
   const box=$("choices"); box.innerHTML="";
-  quiz.choices.forEach(item=>{
+  const isText=quiz.choices.some(c=>c.html.includes("<span>"));
+  box.className=isText?"text":"";
+  quiz.choices.forEach(c=>{
     const b=document.createElement("button");
-    b.className="choice"; b.innerHTML=choiceHTML(quiz.catKey,item);
-    b.setAttribute("aria-label",item[2]);
-    b.onclick=()=>answerQuiz(b,item);
+    b.className="choice"; b.innerHTML=c.html;
+    b.setAttribute("aria-label",c.label);
+    b.onclick=()=>answerQuiz(b,c);
     box.appendChild(b);
   });
   $("quizOv").classList.remove("hidden");
-  setTimeout(()=>speak(quiz.answer[0]),350);
+  setTimeout(()=>speak(quiz.speak),350);
 }
-$("listenBtn").onclick=()=>{ if(quiz) speak(quiz.answer[0]); };
-$("mimicBtn").onclick=()=>{ if(quiz) speak(quiz.answer[0]); };
+$("listenBtn").onclick=()=>{ if(quiz) speak(quiz.speak); };
+$("mimicBtn").onclick=()=>{ if(quiz) speak(quiz.speak); };
 
 function finishQuizUI(stars,correct){
   quiz.done=true;
   $("resultStars").textContent="⭐".repeat(stars);
-  $("resultWord").innerHTML=quiz.answer[0]+' <span class="ja">（'+quiz.answer[2]+"）</span>";
+  $("resultWord").innerHTML=quiz.ansText+' <span class="ja">（'+quiz.ansJa+"）</span>";
   $("mimicBtn").style.display=canSpeak&&S.sound?"inline-block":"none";
   $("quizNextBtn").textContent=correct?"ボーナスで 1マス すすむ ▶":"すすむ ▶";
   $("quizNextBtn").classList.remove("hidden");
   quiz.bonus=correct;
 }
-function answerQuiz(btn,item){
+function answerQuiz(btn,c){
   if(!quiz||quiz.done||btn.classList.contains("wrong"))return;
-  if(item[0]===quiz.answer[0]){
+  if(c.ok){
     btn.classList.add("correct");
     SE.correct(); confetti(18);
     S.streak++; S.totalCorrect++;
-    let stars=quiz.tries===0?3:2;
+    let stars=3;
     if(S.streak>0&&S.streak%3===0) stars+=1;
     addStars(stars);
     $("quizHint").textContent=S.streak>=3?"🔥 "+S.streak+"れんぞく せいかい！":"🎉 せいかい！";
     finishQuizUI(stars,true);
-    setTimeout(()=>speak(quiz.answer[0]),450);
+    setTimeout(()=>speak(quiz.speak),450);
   }else{
     // 1問1回答: 正解を見せて次へ。スター-2、れんぞくリセット
     btn.classList.add("wrong");
     SE.wrong();
     S.streak=0;
     [...$("choices").children].forEach((el,i)=>{
-      if(quiz.choices[i][0]===quiz.answer[0]) el.classList.add("correct");
+      if(quiz.choices[i].ok) el.classList.add("correct");
     });
     addStars(-2);
     renderHeader(); save();
     $("quizHint").textContent="ざんねん！ こたえは これだよ。⭐-2";
     finishQuizUI(0,false);
-    setTimeout(()=>speak(quiz.answer[0]),450);
+    setTimeout(()=>speak(quiz.speak),450);
   }
   save();
 }
