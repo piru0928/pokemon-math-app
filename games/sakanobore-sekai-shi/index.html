@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>さかのぼれ！世界の歴史 β1.2</title>
+<title>さかのぼれ！世界の歴史 β1.3</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;height:100%;overscroll-behavior:none}
@@ -51,7 +51,7 @@ details.verNotes a{color:#2b7fc1;word-break:break-all}
 .unitBadge .best{color:#7a5518}
 /* unit */
 .unitTitle{padding:0 16px}
-.unitTitle h2{margin:2px 0 0;font-size:25px;color:#6b3f0e;line-height:1.3}
+.unitTitle h2{margin:2px 0 0;font-size:25px;color:#6b3f0e;line-height:1.75;word-break:keep-all}
 .unitTitle .catch{font-size:13.5px;font-weight:800;color:#c2541e;margin-top:2px}
 .unitTitle .when{font-size:12px;color:#8a6a3b;font-weight:700;margin-top:2px}
 .photoWrap{margin:9px 14px 0;border-radius:16px;overflow:hidden;border:3px solid #fff;box-shadow:0 4px 14px rgba(120,80,20,.25);height:min(27dvh,215px);flex:none;background:#ddd}
@@ -63,7 +63,7 @@ details.verNotes a{color:#2b7fc1;word-break:break-all}
 .pageDots span.on{background:#f07f13}
 .pageBody{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:2px 16px 10px}
 .pageBody h3{margin:6px 0 6px;font-size:18px;color:#a05a12}
-.pageBody p{margin:0 0 10px;font-size:15.5px;line-height:1.95;font-weight:600}
+.pageBody p{margin:0 0 10px;font-size:15.5px;line-height:2.35;font-weight:600}
 .box{background:#fff;border:2px solid #f0c75e;border-radius:14px;padding:9px 13px;font-size:14px;line-height:1.8;font-weight:700}
 .box .boxLabel{display:inline-block;background:#f0c75e;color:#6b3f0e;border-radius:999px;padding:1px 10px;font-size:12px;font-weight:900;margin-bottom:4px}
 .unitNav{display:flex;gap:9px;padding:9px 14px calc(11px + env(safe-area-inset-bottom));background:rgba(255,250,240,.92);border-top:2px solid #f0dcb0}
@@ -82,9 +82,9 @@ details.verNotes a{color:#2b7fc1;word-break:break-all}
 .quizMeta{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:13px;font-weight:900;color:#7a5518}
 .starBadge{background:#fff3d6;border:2px solid #f0c75e;border-radius:999px;padding:3px 12px;color:#a05a12}
 .streak{color:#e2574c}
-.qText{font-size:19px;font-weight:900;line-height:1.75;padding:12px 18px 4px;color:#3a2a18}
+.qText{font-size:19px;font-weight:900;line-height:1.9;padding:16px 18px 4px;color:#3a2a18}
 .choices{padding:8px 16px 4px;display:flex;flex-direction:column;gap:10px}
-.choice{background:#fff;border:3px solid #e8c98a;border-radius:16px;padding:14px 16px;font-size:16.5px;font-weight:800;text-align:left;color:#3a2a18;box-shadow:0 3px 0 #e8c98a;line-height:1.5}
+.choice{background:#fff;border:3px solid #e8c98a;border-radius:16px;padding:17px 16px 14px;font-size:16.5px;font-weight:800;text-align:left;color:#3a2a18;box-shadow:0 3px 0 #e8c98a;line-height:1.5}
 .choice:active{transform:translateY(2px);box-shadow:none}
 .choice.correct{background:#e3f7e5;border-color:#2f9e44;box-shadow:0 3px 0 #2f9e44}
 .choice.wrong{background:#fde8e6;border-color:#e2574c;box-shadow:0 3px 0 #e2574c}
@@ -122,7 +122,7 @@ details.verNotes a{color:#2b7fc1;word-break:break-all}
  .howto{margin-top:10px;font-size:12.5px;line-height:1.65}
  .photoWrap{height:min(20dvh,150px)}
  .unitTitle h2{font-size:21px}
- .pageBody p{font-size:14.5px;line-height:1.72;margin-bottom:7px}
+ .pageBody p{font-size:14.5px;line-height:2.3;margin-bottom:7px}
  .qText{font-size:17.5px;padding-top:8px}
  .choice{padding:11px 14px;font-size:15.5px}
  .feedback{min-height:74px;font-size:13.5px}
@@ -150,7 +150,7 @@ button{word-break:keep-all;overflow-wrap:normal}
   <div class="hero"><img id="heroImg" alt="ギザのピラミッド"><div class="shade"></div><div class="htext">
   <h1 class="logo">さかのぼれ！<br><span class="big">世界の歴史</span></h1>
   <p class="subCatch">ピラミッドからベルリンの壁まで、<br>26単元を旅してマスターになろう！</p>
-  <button class="verToggle" id="verBtn">β1.2 ▾</button></div></div>
+  <button class="verToggle" id="verBtn">β1.3 ▾</button></div></div>
   <div class="masterLine" id="masterLine"></div>
   <button class="startBtn" onclick="goList()">▶ 単元をえらぶ</button>
   <div class="howto">
@@ -160,8 +160,8 @@ button{word-break:keep-all;overflow-wrap:normal}
    ③ <b>全問正解で「◯◯マスター」🏆</b>の称号ゲット<br>
    ★の数が多い問題ほど大事で、配点も高いよ（★3は必ず出る！）
   </div>
-  <details class="verNotes" id="verNotes"><summary>β1.2 · 2026-12-28 更新メモ／写真クレジット</summary>
-   <div>β1.2：26単元に細分化し高校「世界史探究」同等以上に拡充。各単元4ページ＋テスト8問（因果・比較・史料、重要度★配点100点満点）。<br><br>
+  <details class="verNotes" id="verNotes"><summary>β1.3 ▾ 更新メモ／写真クレジット</summary>
+   <div>β1.3（2026-12-29）：単元ページの写真が表示されない不具合を修正、ふりがなの行間を広げて重なりを修正。<br>β1.2：26単元に細分化し高校「世界史探究」同等以上に拡充。各単元4ページ＋テスト8問（因果・比較・史料、重要度★配点100点満点）。<br><br>
    写真はすべて Wikimedia Commons の自由ライセンス画像を埋め込み表示しています。<br><span id="creditList"></span></div>
   </details>
   <button class="soundBtn" style="margin:12px auto 0" onclick="toggleSound()" id="soundBtnTitle" aria-label="音のオンオフ">🔊</button>
@@ -277,7 +277,7 @@ function openUnit(id){
  $("uCatch").textContent=plain(cur.catch);
  $("uWhen").innerHTML=esc(cur.years)+"　"+R(cur.place);
  const p=PHOTOS[cur.id];
- const img=$("uPhoto");img.src="data:image/jpeg;base64,"+p.b64;img.alt=plain(cur.cap);
+ const img=$("uPhoto");img.src=p.img;img.alt=plain(cur.cap);
  $("uCap").innerHTML="📷 "+R(cur.cap);
  $("uCredit").textContent="写真："+p.artist+"（"+p.license+"）／ Wikimedia Commons";
  renderPage();show("unitScreen");
