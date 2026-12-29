@@ -234,3 +234,7 @@ a.menu-item.game-wordmark.keisan-wordmark .hist-main{font-size:27px}
 
 a.oekaki-wordmark{--rim:#ffb3d1;--ink:#8a1c4d;--scene:linear-gradient(145deg,#fff0f6,#ffc2dd 55%,#f472b6)}
 a.menu-item.game-wordmark.oekaki-wordmark .hist-main{font-size:27px}
+a.shizen-wordmark{--rim:#9fe8b0;--ink:#14532d;--scene:radial-gradient(circle at 88% 14%,#fff8cf 0 9px,transparent 10px),linear-gradient(145deg,#e2f7d9,#8fe3a0 55%,#3fae6a)}
+a.kabu-wordmark{--rim:#ffe29a;--ink:#0b3d5c;--scene:radial-gradient(circle at 88% 14%,#fff8cf 0 9px,transparent 10px),linear-gradient(145deg,#dff6ff,#7fd8e8 55%,#2a9db8)}
+a.menu-item.game-wordmark.shizen-wordmark .hist-main,
+a.menu-item.game-wordmark.kabu-wordmark .hist-main{font-size:27px}

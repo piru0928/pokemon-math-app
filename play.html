@@ -26,7 +26,7 @@
   <script src="lock.js?v=3110"></script>
   <script>
     const path = new URLSearchParams(location.search).get("p") || "";
-    const ok = /^(games|simulator|hiragana-check|katakana-check|kanji-check)\/[\w\-.\/]*(\?[\w=&.\-]*)?$|^[\w\-]+\.html$/.test(path) && !path.includes("..");
+    const ok = /^(games|simulator|hiragana-check|katakana-check|kanji-check)\/[\w\-.\/]*(\?[\w=&.\-]*)?$|^[\w\-]+\.html(\?[\w=&.\-]*)?$/.test(path) && !path.includes("..");
     const frame = document.getElementById("frame");
     const root = new URL("./", location.href).pathname;
     const isTop = url => url.pathname === root || url.pathname === root + "index.html";
