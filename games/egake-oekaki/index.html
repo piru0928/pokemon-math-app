@@ -103,8 +103,8 @@ input[type=file]{display:none}
 <section class="screen on" id="scr-home">
   <h1><span class="lead">えがけ！</span><span class="main">おえかきのぼうけん</span></h1>
   <p class="sub"><ruby>見<rt>み</rt></ruby>て、まねして、じぶんの<ruby>絵<rt>え</rt></ruby>にしよう！<br>レベルは すきな ところから えらべるよ</p>
-  <button class="ver" id="verBtn">β1.4 ▾</button>
-  <div class="ver-notes" id="verNotes">β1.4（2026-12-29）色混ぜの「まぜた色」サークルの位置を固定し、お題の色サークルの見切れを修正。β1.3 箱・遠近法・部屋・構図・物語・名画構図に解説／正解イメージ画像を追加（タップで拡大）。スタンプゲット画面に戻るボタンを追加。β1.2 レベル1〜4を自由に選べるように。影さがしクイズ、果物モチーフ写真、ぬりえ見本、色混ぜ判定、レベル2〜4のお題を追加。β1.1 横はみ出し修正。β1.0 新規公開。</div>
+  <button class="ver" id="verBtn">β1.5 ▾</button>
+  <div class="ver-notes" id="verNotes">β1.5（2026-12-29）果物写真タップで拡大できるよう修正（選択と分離）。β1.4 色混ぜの「まぜた色」サークルの位置を固定し、お題の色サークルの見切れを修正。β1.3 箱・遠近法・部屋・構図・物語・名画構図に解説／正解イメージ画像を追加（タップで拡大）。スタンプゲット画面に戻るボタンを追加。β1.2 レベル1〜4を自由に選べるように。影さがしクイズ、果物モチーフ写真、ぬりえ見本、色混ぜ判定、レベル2〜4のお題を追加。β1.1 横はみ出し修正。β1.0 新規公開。</div>
   <div class="stages">
     <button class="stage" onclick="openLevel(1)"><b>🌱 レベル1<br>（5〜7歳）</b><span><ruby>見<rt>み</rt></ruby>る・まねする<br><ruby>影<rt>かげ</rt></ruby>・<ruby>色<rt>いろ</rt></ruby>まぜ</span></button>
     <button class="stage" onclick="openLevel(2)"><b>🔦 レベル2<br>（7〜10歳）</b><span><ruby>立体<rt>りったい</rt></ruby>の<ruby>仕組<rt>しく</rt></ruby>み<br><ruby>光<rt>ひかり</rt></ruby>と<ruby>影<rt>かげ</rt></ruby></span></button>
@@ -383,7 +383,7 @@ function openOdai(id){
   if(ex&&!ex.after)body+=explainImg(curOdai.id==='masterComp'?'hokusai':curOdai.id,ex.cap)+`<div class="explainBox">💡 ${ex.text}</div>`;
   if(ex&&ex.after)body+=`<button class="choice" style="width:100%" id="showAnswer" onclick="document.getElementById('answerBox').style.display='block';this.style.display='none'">👀 ${R('描','か')}き${R('終','お')}わったら ${R('正解','せいかい')}イメージと くらべよう</button><div id="answerBox" style="display:none">${explainImg('box',ex.cap)}<div class="explainBox">💡 ${ex.text}</div></div>`;
   if(curOdai.kind==='motif'){
-    body+=`<div class="motifGrid">${FRUITS.map((f,i)=>`<button class="motif" onclick="pickFruit(${i},this)"><img src="${FP(f.file)}" alt="" onerror="this.outerHTML='<div class=imgFallback>しゃしん</div>'">${f.name}</button>`).join('')}</div><div id="fruitLook">${R('果物','くだもの')}をタップしてえらんでね。しゃしんはもう${R('一度','いちど')}タップで${R('大','おお')}きくなるよ。</div>`;
+    body+=`<div class="motifGrid">${FRUITS.map((f,i)=>`<button class="motif" onclick="pickFruit(${i},this)"><img src="${FP(f.file)}" alt="" style="cursor:zoom-in" onclick="event.stopPropagation();zoomImg('${FP(f.file)}','${f.credit}')" onerror="this.outerHTML='<div class=imgFallback>しゃしん</div>'">${f.name} 🔍</button>`).join('')}</div><div id="fruitLook">${R('果物','くだもの')}をタップしてえらんでね。しゃしんをタップすると${R('大','おお')}きくなるよ。${R('名前','なまえ')}をタップしてえらんでね。</div>`;
   }
   if(curOdai.kind==='coloring'){
     body+=`<div class="motifGrid">${FRUITS.map((f,i)=>`<div class="motif">${OUTLINE[f.name]}${f.name}の${R('輪郭','りんかく')}<img src="${FP(f.file)}" alt="" style="height:74px;margin-top:4px" onclick="zoomImg('${FP(f.file)}','${f.credit}')" onerror="this.style.display='none'"><div class="credit">${f.credit}</div></div>`).join('')}</div>`;
@@ -597,7 +597,7 @@ async function renderAlbum(){
   try{const db=await idb();const req=db.transaction('works').objectStore('works').getAll();
     req.onsuccess=()=>{const items=req.result.sort((a,b)=>b.date-a.date);
       $('albumEmpty').style.display=items.length?'none':'block';
-      grid.innerHTML=items.map(it=>`<div class="albumItem"><img src="${it.data}">${new Date(it.date).toLocaleDateString('ja-JP')}</div>`).join('');};}
+      grid.innerHTML=items.map(it=>`<div class="albumItem"><img src="${it.data}" style="cursor:zoom-in" onclick="zoomImg(this.src,'')">${new Date(it.date).toLocaleDateString('ja-JP')}</div>`).join('');};}
   catch(e){$('albumEmpty').textContent='アルバムを 開けなかったみたい';}
 }
 addEventListener('resize',drawGuide);
