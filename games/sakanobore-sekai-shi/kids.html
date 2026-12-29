@@ -5,7 +5,7 @@
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;background:linear-gradient(180deg,#ffe8cc,#fff3bf 55%,#d3f9d8);color:#3b2f2f;overflow:hidden;-webkit-user-select:none;user-select:none}
-#app{max-width:520px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;padding:5px 10px calc(6px + env(safe-area-inset-bottom))}
+#app{max-width:520px;margin:0 auto;height:100%;display:flex;flex-direction:column;padding:5px 10px calc(6px + env(safe-area-inset-bottom))}
 .top{display:flex;align-items:center;gap:6px;flex:none}
 .top a,.top button.back{background:#fff;border:none;font-family:inherit;border-radius:999px;padding:5px 11px;font-weight:900;color:#d9480f;text-decoration:none;font-size:13px;white-space:nowrap;cursor:pointer;box-shadow:0 2px 0 #e8c98a}
 #bag{flex:1;text-align:center;font-size:14px;letter-spacing:1px;background:rgba(255,255,255,.8);border-radius:999px;padding:3px 2px;min-height:26px;white-space:nowrap;overflow:hidden}
@@ -27,8 +27,8 @@ ruby rt{font-size:.5em;color:#868e96;font-weight:700}
 #selNote{flex:none;text-align:center;font-size:12px;font-weight:800;color:#7a5518;padding-top:5px;line-height:1.6}
 /* theme */
 #themeView{display:none;flex:1;min-height:0;flex-direction:column}
-#photo{flex:none;display:block;margin:0 auto;height:min(23dvh,168px);width:auto;max-width:100%;object-fit:cover;background:#fff4e0;border-radius:16px;border:3px solid #fff;box-shadow:0 4px 14px rgba(0,0,0,.18);cursor:zoom-in}
-#photo.small{height:min(16dvh,120px)}
+#photo{flex:none;display:block;margin:0 auto;height:168px;width:auto;max-width:100%;object-fit:cover;background:#fff4e0;border-radius:16px;border:3px solid #fff;box-shadow:0 4px 14px rgba(0,0,0,.18);cursor:zoom-in}
+#photo.small{height:120px}
 #cap{flex:none;font-size:9.5px;text-align:center;color:#555;margin:2px 2px 0;line-height:1.45;overflow-wrap:anywhere}
 #cap a{color:#1971c2}
 .card{flex:1;min-height:0;background:#fffdf6;border-radius:18px;padding:7px 12px 9px;margin-top:4px;box-shadow:0 4px 14px rgba(0,0,0,.15);display:flex;flex-direction:column;overflow:hidden}
@@ -50,12 +50,12 @@ ruby rt{font-size:.5em;color:#868e96;font-weight:700}
 .choice:disabled{cursor:default}
 #zoom{position:fixed;inset:0;background:rgba(0,0,0,.93);display:none;flex-direction:column;align-items:center;justify-content:center;z-index:50;padding:14px;cursor:zoom-out}
 #zoom.on{display:flex}
-#zoom img{max-width:100%;max-height:calc(100dvh - 100px);object-fit:contain;border-radius:12px}
+#zoom img{max-width:100%;max-height:calc(100% - 100px);object-fit:contain;border-radius:12px}
 #zoomCap{color:#fff;font-size:12px;text-align:center;margin-top:10px;line-height:1.5;overflow-wrap:anywhere}
 #zoomCap a{color:#a5d8ff}
 #zoomHint{color:#ffd43b;font-weight:900;font-size:13px;margin-top:6px}
 @media (max-height:640px){
- #photo{height:min(19.5dvh,132px)}#photo.small{height:min(14.5dvh,104px)}
+ #photo{height:132px}#photo.small{height:104px}
  h1{font-size:15.5px;margin:3px 0 2px}#text{font-size:15.5px;line-height:1.72}
  #look{font-size:12.5px;line-height:1.6}#memo{font-size:13px;line-height:1.62}
  #feedback{font-size:12.5px;line-height:1.6}
@@ -201,4 +201,20 @@ showSel();
 try{const q=new URLSearchParams(location.search);const t=q.get("theme");
  if(t&&THEMES.some(x=>x.id===t)){openTheme(t);const st=parseInt(q.get("step")||"0",10);
   if(st>0&&st<totalSteps()){step=st;showStep();}}}catch(e){}
-</script></body></html>
+</script>
+<script>
+/* 初回表示で100dvhが小さい値になり文章カードが潰れる対策:
+   高さは%基準にし、表示直後と画面サイズ変化時に実高さへ合わせ直す */
+(function(){
+  var app=document.getElementById("app");
+  function fit(){ if(app) app.style.height=window.innerHeight+"px"; }
+  fit();
+  requestAnimationFrame(fit);
+  setTimeout(fit,60); setTimeout(fit,300);
+  window.addEventListener("resize",fit);
+  window.addEventListener("orientationchange",function(){setTimeout(fit,60);});
+  window.addEventListener("pageshow",fit);
+  if(window.visualViewport) window.visualViewport.addEventListener("resize",fit);
+})();
+</script>
+</body></html>
