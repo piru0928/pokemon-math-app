@@ -43,7 +43,7 @@ ruby{ruby-align:center}rt{color:#7a8a99;font-size:.5em;font-weight:700;line-heig
 .mc-sound{background:linear-gradient(150deg,#5b7a99,#123a5f)}
 .note{flex:0 0 auto;background:#fff4d6;border:2px solid #f2c94c;border-radius:12px;padding:7px 10px;font-size:10.5px;line-height:1.95;font-weight:700;color:#6b5300}
 .panel{background:#fff;border:3px solid var(--line);border-radius:18px;padding:10px;box-shadow:0 4px 0 rgba(18,58,95,.08)}
-.panel-title{margin:0 0 6px;color:var(--navy);font-size:15px;font-weight:1000;line-height:1.4}
+.panel-title{margin:0 0 6px;color:var(--navy);font-size:15px;font-weight:1000;line-height:1.9}
 .small{font-size:11px;line-height:1.95;color:var(--gray);font-weight:700}
 .big-btn{min-height:48px;padding:10px 12px;border:0;border-radius:18px;color:#fff;font-weight:1000;font-size:15px;box-shadow:0 5px 0 rgba(0,0,0,.16);flex:0 0 auto}
 .big-btn.green{background:var(--green)}.big-btn.blue{background:var(--blue)}.big-btn.orange{background:var(--orange)}.big-btn.purple{background:var(--purple)}.big-btn.gray{background:#78909c}.big-btn.red{background:var(--red)}
@@ -70,6 +70,17 @@ ruby{ruby-align:center}rt{color:#7a8a99;font-size:.5em;font-weight:700;line-heig
 .alloc-pct{min-width:44px;text-align:center;font-size:15px;font-weight:1000;color:var(--navy)}
 .add-btn{flex:0 0 auto;border:0;border-radius:12px;background:var(--sky);color:var(--navy);font-weight:1000;font-size:12px;padding:9px 10px}
 .stock-row.sel .add-btn{display:none}
+.market-row{display:flex;gap:6px;margin-bottom:6px}
+.market-btn{flex:1;border:3px solid var(--line);background:#fff;color:var(--navy);font-weight:1000;font-size:13px;border-radius:14px;padding:8px 4px}
+.market-btn.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.custom-row{display:flex;gap:6px;margin-top:6px}
+.custom-row input,.custom-row select{min-width:0;border:2px solid var(--line);border-radius:12px;padding:8px 7px;font-size:12px;font-weight:700;color:var(--ink);background:#fff}
+#custom-code{flex:0 0 84px;text-transform:uppercase}
+#custom-name{flex:1}
+#custom-kind{flex:0 0 98px}
+.custom-add{flex:0 0 auto;border:0;border-radius:12px;background:var(--green);color:#fff;font-weight:1000;font-size:13px;padding:8px 12px}
+.custom-hint{margin-top:5px;font-size:10.5px;line-height:1.7;color:var(--gray);font-weight:700}
+.del-btn{flex:0 0 auto;border:0;border-radius:10px;background:#ffe3e3;color:var(--red);font-weight:1000;font-size:11px;padding:7px 8px}
 .total-bar{flex:0 0 auto;background:#fff;border:3px solid var(--gold);border-radius:16px;padding:8px 10px}
 .total-line{display:flex;justify-content:space-between;align-items:center;font-weight:1000;color:var(--navy);font-size:13px}
 .meter{height:12px;border-radius:999px;background:#edf2f6;overflow:hidden;margin-top:6px;display:flex}
@@ -134,7 +145,7 @@ input[type=range]{width:100%;accent-color:var(--purple);height:34px}
 
 <!-- タイトル -->
 <section id="screen-home" class="screen active">
-  <div class="beta-row"><button class="beta-btn" onclick="toggleBeta()">β2.1 ▾</button></div>
+  <div class="beta-row"><button class="beta-btn" onclick="toggleBeta()">β2.2 ▾</button></div>
   <div class="beta-note" id="beta-note"></div>
   <div class="logo-card">
     <canvas id="logo-chart" width="700" height="128"></canvas>
@@ -172,9 +183,24 @@ input[type=range]{width:100%;accent-color:var(--purple);height:34px}
   <div class="topbar"><button class="back-btn" onclick="goHome()" data-ruby="戻る"></button><div class="top-title" data-ruby="配分を決めよう"></div><button class="icon-btn" onclick="openSound()">🎵</button></div>
   <div class="steps" id="steps-alloc"></div>
   <div class="panel" style="flex:0 0 auto;padding:8px 10px">
-    <div class="panel-title" style="margin-bottom:5px" data-ruby="仮想資金100万円・期間と作戦タイプ"></div>
+    <div class="market-row">
+      <button class="market-btn" id="market-jp" onclick="setMarket('jp')">🇯🇵 日本株</button>
+      <button class="market-btn" id="market-us" onclick="setMarket('us')">🇺🇸 米国株（ドル）</button>
+    </div>
+    <div class="panel-title" style="margin-bottom:5px" id="alloc-panel-title"></div>
     <div class="chips" id="horizon-chips"></div>
     <div class="chips" id="style-chips" style="margin-top:6px"></div>
+    <div class="custom-row">
+      <input id="custom-code" placeholder="証券コード" maxlength="12" autocomplete="off" oninput="customCodeInput()">
+      <input id="custom-name" placeholder="会社名（任意）" maxlength="24" autocomplete="off">
+      <select id="custom-kind">
+        <option value="stable">安定株</option>
+        <option value="balance" selected>バランス型</option>
+        <option value="growth">成長株</option>
+      </select>
+      <button class="custom-add" onclick="addCustomStock()">追加</button>
+    </div>
+    <div class="custom-hint" id="custom-hint"></div>
   </div>
   <div class="scroll" id="stock-list"></div>
   <div class="total-bar">
@@ -489,7 +515,7 @@ const RUBY={
 '作戦タイプ':'さくせんたいぷ','安定タイプ':'あんていたいぷ','攻めタイプ':'せめたいぷ','バランス型':'ばらんすがた','均等型':'きんとうがた','集中型':'しゅうちゅうがた',
 'シナリオ予測':'しなりおよそく','過去リプレイ風':'かこりぷれいふう','モンテカルロ1000回':'もんてかるろ1000かい','結果とふりかえり':'けっかとふりかえり','配分を決めよう':'はいぶんをきめよう','学べるモード':'まなべるもーど','プランを比べる':'ぷらんをくらべる','音の設定':'おとのせってい',
 '株ってなに？':'かぶってなに？','チャートの読み方':'ちゃーとのよみかた','分散の力':'ぶんさんのちから','リスクとリターン':'りすくとりたーん','会社の成績表':'かいしゃのせいせきひょう','未来の試し方':'みらいのためしかた',
-'トヨタ自動車':'とよたじどうしゃ','ソニーグループ':'そにーぐるーぷ','任天堂':'にんてんどう','三菱UFJ':'みつびしゆーえふじぇい','キーエンス':'きーえんす','東京エレクトロン':'とうきょうえれくとろん','日本たばこ産業':'にほんたばこさんぎょう'
+'日本株':'にほんかぶ','米国株':'べいこくかぶ','証券コード':'しょうけんこーど','候補':'こうほ','自分で追加':'じぶんでついか','会社名':'かいしゃめい','自由':'じゆう','仮想資金1万ドル':'かそうしきん1まんどる','ティッカー':'てぃっかー','ソフトバンクグループ':'そふとばんくぐるーぷ','リクルートホールディングス':'りくるーとほーるでぃんぐす','信越化学工業':'しんえつかがくこうぎょう','三菱商事':'みつびししょうじ','トヨタ自動車':'とよたじどうしゃ','ソニーグループ':'そにーぐるーぷ','任天堂':'にんてんどう','三菱UFJ':'みつびしゆーえふじぇい','キーエンス':'きーえんす','東京エレクトロン':'とうきょうえれくとろん','日本たばこ産業':'にほんたばこさんぎょう'
 };
 const RUBY_KEYS=Object.keys(RUBY).sort((a,b)=>b.length-a.length);
 function esc(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
@@ -536,34 +562,60 @@ function rubyize(text){
 function setRuby(id,text){const el=document.getElementById(id);if(el)el.innerHTML=rubyize(text)}
 document.querySelectorAll('[data-ruby]').forEach(el=>{el.innerHTML=rubyize(el.dataset.ruby)});
 setRuby('logo-tag','会社を選んで、配分を決めて、未来を1000通り試そう！');
-setRuby('beta-note','β2.1：ルビを漢字の部分だけに付け、送り仮名やひらがなには付けないよう直しました。価格・値動き・予測はすべてゲーム用の架空の計算です。');
+setRuby('beta-note','β2.2：証券コード・ティッカーを入れて任意の会社を選択肢に追加できるようにし、日本株／米国株（ドル表示）モードを付けました。価格・値動き・予測はすべてゲーム用の架空の計算です。');
 
 /* ===== データ（実在の会社名・コード／価格と値動きは架空パラメーター） =====
    drift=1年の平均的な増え方(架空), vol=波の大きさ(架空), price=架空コイン */
 const STOCKS=[
- {code:'7203',name:'トヨタ自動車',sector:'自動車・愛知',icon:'🚗',color:'#e5484d',price:2850,drift:.06,vol:.22,kind:'stable'},
- {code:'6758',name:'ソニーグループ',sector:'ゲーム・音楽・映画',icon:'🎧',color:'#2f7fe0',price:3200,drift:.08,vol:.26,kind:'balance'},
- {code:'7974',name:'任天堂',sector:'ゲーム',icon:'🎮',color:'#ff5252',price:7800,drift:.07,vol:.28,kind:'balance'},
- {code:'8306',name:'三菱UFJ',sector:'銀行',icon:'🏦',color:'#c62828',price:1650,drift:.05,vol:.20,kind:'stable'},
- {code:'6861',name:'キーエンス',sector:'製造の機械',icon:'🔍',color:'#7c5ce5',price:64000,drift:.10,vol:.30,kind:'growth'},
- {code:'8035',name:'東京エレクトロン',sector:'半導体の機械',icon:'🔬',color:'#159a8c',price:26000,drift:.11,vol:.36,kind:'growth'},
- {code:'9433',name:'KDDI',sector:'通信',icon:'📱',color:'#ff9f43',price:4400,drift:.04,vol:.15,kind:'stable'},
- {code:'2914',name:'日本たばこ産業',sector:'食品など',icon:'🌿',color:'#22a565',price:4200,drift:.05,vol:.16,kind:'stable'},
- {code:'AAPL',name:'Apple',sector:'テクノロジー・米国',icon:'🍎',color:'#37474f',price:230,drift:.09,vol:.25,kind:'balance'},
- {code:'NVDA',name:'NVIDIA',sector:'半導体・米国',icon:'🖥️',color:'#76b900',price:135,drift:.16,vol:.45,kind:'growth'},
- {code:'MSFT',name:'Microsoft',sector:'ソフトウェア・米国',icon:'🪟',color:'#00a4ef',price:420,drift:.09,vol:.22,kind:'balance'},
- {code:'TSLA',name:'Tesla',sector:'電気自動車・米国',icon:'⚡',color:'#d32f2f',price:250,drift:.10,vol:.55,kind:'growth'}
+ {code:'7203',name:'トヨタ自動車',sector:'自動車・愛知',icon:'🚗',color:'#e5484d',price:2850,drift:.06,vol:.22,market:'jp',kind:'stable'},
+ {code:'6758',name:'ソニーグループ',sector:'ゲーム・音楽・映画',icon:'🎧',color:'#2f7fe0',price:3200,drift:.08,vol:.26,market:'jp',kind:'balance'},
+ {code:'7974',name:'任天堂',sector:'ゲーム',icon:'🎮',color:'#ff5252',price:7800,drift:.07,vol:.28,market:'jp',kind:'balance'},
+ {code:'8306',name:'三菱UFJ',sector:'銀行',icon:'🏦',color:'#c62828',price:1650,drift:.05,vol:.20,market:'jp',kind:'stable'},
+ {code:'6861',name:'キーエンス',sector:'製造の機械',icon:'🔍',color:'#7c5ce5',price:64000,drift:.10,vol:.30,market:'jp',kind:'growth'},
+ {code:'8035',name:'東京エレクトロン',sector:'半導体の機械',icon:'🔬',color:'#159a8c',price:26000,drift:.11,vol:.36,market:'jp',kind:'growth'},
+ {code:'9433',name:'KDDI',sector:'通信',icon:'📱',color:'#ff9f43',price:4400,drift:.04,vol:.15,market:'jp',kind:'stable'},
+ {code:'2914',name:'日本たばこ産業',sector:'食品など',icon:'🌿',color:'#22a565',price:4200,drift:.05,vol:.16,market:'jp',kind:'stable'},
+ {code:'AAPL',name:'Apple',sector:'テクノロジー・米国',icon:'🍎',color:'#37474f',price:230,drift:.09,vol:.25,market:'us',kind:'balance'},
+ {code:'NVDA',name:'NVIDIA',sector:'半導体・米国',icon:'🖥️',color:'#76b900',price:135,drift:.16,vol:.45,market:'us',kind:'growth'},
+ {code:'MSFT',name:'Microsoft',sector:'ソフトウェア・米国',icon:'🪟',color:'#00a4ef',price:420,drift:.09,vol:.22,market:'us',kind:'balance'},
+ {code:'TSLA',name:'Tesla',sector:'電気自動車・米国',icon:'⚡',color:'#d32f2f',price:250,drift:.10,vol:.55,market:'us',kind:'growth'},
+ {code:'9984',name:'ソフトバンクグループ',sector:'通信・投資',icon:'📡',color:'#8e9aaf',price:9000,drift:.07,vol:.34,market:'jp',kind:'growth'},
+ {code:'6098',name:'リクルートホールディングス',sector:'人材・サービス',icon:'🧑‍💼',color:'#00a0e9',price:7500,drift:.08,vol:.28,market:'jp',kind:'balance'},
+ {code:'4063',name:'信越化学工業',sector:'化学',icon:'🧪',color:'#009944',price:6000,drift:.06,vol:.24,market:'jp',kind:'stable'},
+ {code:'8058',name:'三菱商事',sector:'商社',icon:'🌏',color:'#b71c1c',price:3000,drift:.05,vol:.22,market:'jp',kind:'stable'},
+ {code:'AMZN',name:'Amazon',sector:'ネット通販・米国',icon:'📦',color:'#ff9900',price:200,drift:.10,vol:.30,market:'us',kind:'growth'},
+ {code:'GOOGL',name:'Alphabet（Google）',sector:'検索・広告・米国',icon:'🔎',color:'#4285f4',price:170,drift:.09,vol:.24,market:'us',kind:'balance'},
+ {code:'META',name:'Meta Platforms',sector:'SNS・米国',icon:'👓',color:'#1877f2',price:580,drift:.11,vol:.34,market:'us',kind:'growth'},
+ {code:'AVGO',name:'Broadcom',sector:'半導体・米国',icon:'💡',color:'#cc092f',price:220,drift:.12,vol:.36,market:'us',kind:'growth'},
+ {code:'COST',name:'Costco',sector:'小売・米国',icon:'🛒',color:'#005dab',price:950,drift:.08,vol:.18,market:'us',kind:'stable'},
+ {code:'NFLX',name:'Netflix',sector:'動画配信・米国',icon:'🎬',color:'#e50914',price:900,drift:.11,vol:.34,market:'us',kind:'growth'},
+ {code:'AMD',name:'AMD',sector:'半導体・米国',icon:'🧠',color:'#ed1c24',price:130,drift:.10,vol:.42,market:'us',kind:'growth'},
+ {code:'KO',name:'Coca-Cola',sector:'飲料・米国',icon:'🥤',color:'#f40009',price:65,drift:.04,vol:.14,market:'us',kind:'stable'},
+ {code:'PG',name:'Procter & Gamble',sector:'日用品・米国',icon:'🧴',color:'#003da5',price:170,drift:.05,vol:.15,market:'us',kind:'stable'},
+ {code:'JPM',name:'JPMorgan Chase',sector:'銀行・米国',icon:'🏦',color:'#5b4a2f',price:240,drift:.06,vol:.20,market:'us',kind:'stable'},
+ {code:'DIS',name:'Disney',sector:'映画・テーマパーク・米国',icon:'🏰',color:'#113ccf',price:110,drift:.06,vol:.24,market:'us',kind:'balance'},
+ {code:'BRK.B',name:'Berkshire Hathaway',sector:'投資・米国',icon:'🦉',color:'#6d4c41',price:460,drift:.07,vol:.16,market:'us',kind:'stable'}
 ];
 const CAPITAL=1000000;
+let market='jp';         // jp / us
+/* 証券コード辞書（候補表示用。価格・値動きはすべて架空シミュレーション） */
+const CODE_DICT_JP={'7203':'トヨタ自動車','6758':'ソニーグループ','7974':'任天堂','8306':'三菱UFJ','6861':'キーエンス','8035':'東京エレクトロン','9433':'KDDI','2914':'日本たばこ産業','9984':'ソフトバンクグループ','6098':'リクルートホールディングス','4063':'信越化学工業','8058':'三菱商事','6501':'日立製作所','7267':'ホンダ','7201':'日産自動車','8316':'三井住友フィナンシャルグループ','8411':'みずほフィナンシャルグループ','9432':'NTT','9434':'ソフトバンク','9983':'ファーストリテイリング','3382':'セブン&アイ・ホールディングス','8267':'イオン','4661':'オリエンタルランド','4502':'武田薬品工業','4568':'第一三共','6902':'デンソー','6954':'ファナック','7741':'HOYA','8031':'三井物産','8001':'伊藤忠商事','6367':'ダイキン工業','6702':'富士通','6752':'パナソニックホールディングス','9020':'JR東日本','9022':'JR東海','9201':'日本航空','9202':'ANAホールディングス','5401':'日本製鉄','7011':'三菱重工業','8802':'三菱地所','4901':'富士フイルムホールディングス','5108':'ブリヂストン','4452':'花王','4911':'資生堂','2802':'味の素','2503':'キリンホールディングス','2502':'アサヒグループホールディングス','7532':'パン・パシフィック・インターナショナルホールディングス','9843':'ニトリホールディングス','3092':'ZOZO','4755':'楽天グループ','4385':'メルカリ','4478':'freee','6027':'弁護士ドットコム'};
+const CODE_DICT_US={'AAPL':'Apple','NVDA':'NVIDIA','MSFT':'Microsoft','TSLA':'Tesla','AMZN':'Amazon','GOOGL':'Alphabet（Google）','GOOG':'Alphabet（Google）','META':'Meta Platforms','AVGO':'Broadcom','COST':'Costco','NFLX':'Netflix','AMD':'AMD','KO':'Coca-Cola','PG':'Procter & Gamble','JPM':'JPMorgan Chase','DIS':'Disney','BRK.B':'Berkshire Hathaway','BRK':'Berkshire Hathaway','V':'Visa','MA':'Mastercard','WMT':'Walmart','XOM':'Exxon Mobil','CVX':'Chevron','LLY':'Eli Lilly','UNH':'UnitedHealth','HD':'Home Depot','BAC':'Bank of America','CRM':'Salesforce','ORCL':'Oracle','ADBE':'Adobe','INTC':'Intel','QCOM':'Qualcomm','TXN':'Texas Instruments','PEP':'PepsiCo','MCD':"McDonald's",'NKE':'Nike','SBUX':'Starbucks','BA':'Boeing','GE':'GE Aerospace','CAT':'Caterpillar','F':'Ford','GM':'General Motors','UBER':'Uber','ABNB':'Airbnb','SHOP':'Shopify','SQ':'Block','PYPL':'PayPal','PLTR':'Palantir','COIN':'Coinbase','MSTR':'Strategy（MicroStrategy）','IONQ':'IonQ','RBLX':'Roblox','SPOT':'Spotify'};
+const CUSTOM_KEY='kabu_custom_v1';
+function loadCustom(){try{const a=JSON.parse(localStorage.getItem(CUSTOM_KEY)||'[]');return Array.isArray(a)?a:[]}catch{return[]}}
+let customStocks=loadCustom();
+function saveCustom(){localStorage.setItem(CUSTOM_KEY,JSON.stringify(customStocks))}
+function allStocks(){return STOCKS.concat(customStocks)}
 let alloc={};            // code -> %
 let horizon=6;           // か月
 let style='balance';     // stable / balance / growth
 let lastMonte=null,lastReplay=null,lastScenario=null;
 let currentScreen='screen-home',soundReturn='screen-home';
 
-function stockBy(code){return STOCKS.find(s=>s.code===code)}
+function stockBy(code){return allStocks().find(s=>s.code===code)||{code,name:code,sector:'',icon:'⭐',color:'#999999',price:1000,drift:.06,vol:.25,market:'jp',kind:'balance'}}
 function totalAlloc(){return Object.values(alloc).reduce((a,b)=>a+b,0)}
-function fmtYen(v){return Math.round(v/10000).toLocaleString('ja-JP')+'万円'}
+function fmtYen(v){return market==='us'?'$'+Math.round(v/100).toLocaleString('en-US'):Math.round(v/10000).toLocaleString('ja-JP')+'万円'}
+function priceLabel(s){return s.market==='us'?'$'+s.price.toLocaleString('en-US')+'（架空）':s.price.toLocaleString()+'コイン'}
 function fmtPct(v,digits){const d=digits==null?1:digits;return (v>=0?'+':'')+(v*100).toFixed(d)+'%'}
 
 /* 乱数（種つきで再現可能） */
@@ -592,7 +644,22 @@ function openSim(){
   renderAllocControls();renderStockList();renderSteps('steps-alloc',0);
   showScreen('screen-alloc');
 }
+function setMarket(m){
+  if(market===m)return;
+  market=m;se('tap');
+  document.getElementById('custom-code').value='';
+  document.getElementById('custom-name').value='';
+  suggestAlloc(true);
+  renderAllocControls();renderStockList();
+}
 function renderAllocControls(){
+  document.getElementById('market-jp').classList.toggle('on',market==='jp');
+  document.getElementById('market-us').classList.toggle('on',market==='us');
+  setRuby('alloc-panel-title',market==='us'?'仮想資金1万ドル・期間と作戦タイプ':'仮想資金100万円・期間と作戦タイプ');
+  document.getElementById('custom-code').placeholder=market==='us'?'ティッカー（例 AAPL）':'証券コード（例 7203）';
+  document.getElementById('custom-hint').innerHTML=rubyize(market==='us'
+    ?'ティッカーを入れると会社名の候補が出ます。名前は自由に変えられます。価格と値動きは架空のシミュレーションです。'
+    :'証券コードを入れると会社名の候補が出ます。名前は自由に変えられます。価格と値動きは架空のシミュレーションです。');
   document.getElementById('horizon-chips').innerHTML=[3,6,12].map(m=>
     `<button class="chip ${horizon===m?'on':''}" onclick="setHorizon(${m})">${m}${rubyize('か月')}</button>`).join('');
   const styles=[['stable','安定タイプ'],['balance','バランス型'],['growth','攻めタイプ']];
@@ -604,14 +671,15 @@ function setStyle(s){style=s;se('tap');renderAllocControls()}
 function kindLabel(k){return k==='stable'?'安定株':k==='growth'?'成長株':'バランス型'}
 function renderStockList(){
   const list=document.getElementById('stock-list');
-  list.innerHTML=STOCKS.map(s=>{
+  list.innerHTML=allStocks().filter(s=>s.market===market).map(s=>{
     const pct=alloc[s.code]||0,sel=pct>0;
     return `<div class="stock-row ${sel?'sel':''}">
       <div class="stock-dot" style="background:${s.color}">${s.icon}</div>
       <div class="stock-main">
         <div class="stock-name">${rubyize(s.name)} <span style="color:var(--gray);font-size:11px">${s.code}</span></div>
-        <div class="stock-sub">${rubyize(s.sector)}／${rubyize(kindLabel(s.kind))}／<span style="white-space:nowrap">${s.price.toLocaleString()}コイン</span></div>
+        <div class="stock-sub">${rubyize(s.sector)}／${rubyize(kindLabel(s.kind))}／<span style="white-space:nowrap">${priceLabel(s)}</span></div>
       </div>
+      ${s.custom?`<button class="del-btn" onclick="deleteCustomStock('${s.code}')">消す</button>`:''}
       <button class="add-btn" onclick="addStock('${s.code}')">${rubyize('追加')}</button>
       <div class="alloc-ctl">
         <button class="step-btn" onclick="changeAlloc('${s.code}',-10)">−</button>
@@ -643,6 +711,46 @@ function changeAlloc(code,d){
   if(!alloc[code])delete alloc[code];
   renderStockList();
 }
+function customCodeInput(){
+  const code=document.getElementById('custom-code').value.trim().toUpperCase();
+  const dict=market==='us'?CODE_DICT_US:CODE_DICT_JP;
+  const hint=document.getElementById('custom-hint');
+  if(dict[code]){
+    document.getElementById('custom-name').value=dict[code];
+    hint.innerHTML=rubyize('候補：')+esc(dict[code])+'（'+esc(code)+'）'+rubyize('。名前は自由に変えられます。価格と値動きは架空のシミュレーションです。');
+  }else if(code){
+    hint.innerHTML=rubyize('候補にないコードです。会社名を自由に入れて追加できます。価格と値動きは架空のシミュレーションです。');
+  }else{
+    renderAllocControls();
+  }
+}
+function addCustomStock(){
+  const codeEl=document.getElementById('custom-code'),nameEl=document.getElementById('custom-name');
+  const code=codeEl.value.trim().toUpperCase();
+  if(!/^[A-Z0-9.\-]{1,12}$/.test(code)){toast(market==='us'?'ティッカーを入れてね。例：AAPL':'証券コードを入れてね。例：7203');return}
+  if(allStocks().some(s=>s.code===code&&s.market===market)){toast('その会社はもう選択肢にあります。');return}
+  const dict=market==='us'?CODE_DICT_US:CODE_DICT_JP;
+  const name=(nameEl.value.trim()||dict[code]||code).slice(0,24);
+  const kind=document.getElementById('custom-kind').value;
+  const h=seedOf(market+':'+code);
+  const base={stable:{drift:.04,vol:.16},balance:{drift:.07,vol:.26},growth:{drift:.11,vol:.40}}[kind];
+  const colors=['#e5484d','#2f7fe0','#22a565','#7c5ce5','#ff9f43','#159a8c','#d81b60','#5b7a99'];
+  customStocks.push({code,name,sector:market==='us'?'自分で追加・米国':'自分で追加',icon:'⭐',
+    color:colors[h%colors.length],
+    price:market==='us'?50+(h%450):500+(h%9500),
+    drift:base.drift+((h>>3)%5-2)*.01,vol:base.vol+((h>>5)%5-2)*.02,
+    market,kind,custom:true});
+  saveCustom();
+  codeEl.value='';nameEl.value='';
+  se('good');renderAllocControls();renderStockList();
+  const list=document.getElementById('stock-list');list.scrollTop=list.scrollHeight;
+  toast(name+'（'+code+'）を選択肢に追加しました。価格と値動きは架空です。');
+}
+function deleteCustomStock(code){
+  customStocks=customStocks.filter(s=>!(s.code===code&&s.market===market));
+  saveCustom();delete alloc[code];
+  se('tap');renderStockList();toast('追加した会社を消しました。');
+}
 function normalizeAlloc(){
   const codes=Object.keys(alloc);if(!codes.length)return;
   const total=totalAlloc()||1;let acc=0;
@@ -654,11 +762,15 @@ function normalizeAlloc(){
 }
 /* おまかせ配分（ゲーム内の提案。買うおすすめではない） */
 function suggestAlloc(silent){
-  const pool={
-    stable:['9433','2914','8306','7203','MSFT'],
-    balance:['7203','6758','7974','AAPL','MSFT','9433'],
-    growth:['NVDA','8035','6861','TSLA','7974','6758']
-  }[style];
+  const pool=(market==='us'?{
+    stable:['KO','PG','COST','BRK.B','MSFT'],
+    balance:['AAPL','MSFT','GOOGL','AMZN','COST','JPM'],
+    growth:['NVDA','TSLA','META','AVGO','NFLX','AMD']
+  }:{
+    stable:['9433','2914','8306','7203','8058'],
+    balance:['7203','6758','7974','6098','9433','4063'],
+    growth:['8035','6861','9984','6098','7974','6758']
+  })[style];
   const weights={stable:[30,25,20,15,10],balance:[20,20,15,15,15,15],growth:[25,20,20,15,10,10]}[style];
   alloc={};pool.forEach((c,i)=>alloc[c]=weights[i]);
   if(!silent){se('good');renderStockList();toast('おまかせ配分をしました。これはゲーム内の提案です。買うおすすめではありません。')}
@@ -785,7 +897,7 @@ function drawLineChart(cv,vals,maxX,color){
   const last=vals[vals.length-1];
   ctx.beginPath();ctx.arc(X(vals.length-1),Y(last),10,0,7);ctx.fillStyle=color;ctx.fill();
   ctx.lineWidth=4;ctx.strokeStyle='#fff';ctx.stroke();
-  ctx.fillStyle='#123a5f';ctx.font='bold 20px sans-serif';ctx.fillText('万円',8,26);
+  ctx.fillStyle='#123a5f';ctx.font='bold 20px sans-serif';ctx.fillText(market==='us'?'ドル':'万円',8,26);
   ctx.fillText('0か月',padL-14,H-8);ctx.fillText(maxX+'か月',W-padR-64,H-8);
 }
 
@@ -848,7 +960,7 @@ function drawFanChart(fan){
   const line=(arr,color,width)=>{ctx.beginPath();arr.forEach((v,i)=>i?ctx.lineTo(X(i),Y(v)):ctx.moveTo(X(i),Y(v)));
     ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineJoin='round';ctx.stroke()};
   line(fan.p90,'#b39ddb',3);line(fan.p10,'#b39ddb',3);line(fan.p50,'#7c5ce5',5);
-  ctx.fillStyle='#123a5f';ctx.font='bold 20px sans-serif';ctx.fillText('万円',8,26);
+  ctx.fillStyle='#123a5f';ctx.font='bold 20px sans-serif';ctx.fillText(market==='us'?'ドル':'万円',8,26);
   ctx.fillText('いま',padL-8,H-8);ctx.fillText(n+'か月後',W-padR-86,H-8);
   ctx.fillStyle='#7c5ce5';ctx.fillText('真ん中',X(n)-70,Y(fan.p50[n])-12);
 }
