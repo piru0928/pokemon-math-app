@@ -4,30 +4,30 @@
 
 | ゲーム | バージョン | 場所 |
 |---|---|---|
-| そよかぜポポ | Ver.59 | games/cloud-hoppers/archipelago/ |
-| それゆけ、スカンプーのぼうけん | β1.4.0 | games/skunkpoo/ |
-| とびだせ しんじゅのうみ | β1.9 | games/pearl-sea-sim/ |
-| はためけ！世界のこっき | β1.21 | games/hatameke-kokki/ |
-| めぐれ！にほんの都道府県 | β1.5 | games/megure-nippon/ |
-| でんき設計ラボ | β1.0 | simulator/ |
+| そよかぜポポ | Ver.60 | games/cloud-hoppers/archipelago/ |
+| それゆけ、スカンプーのぼうけん | β1.4.1 | games/skunkpoo/ |
+| とびだせ しんじゅのうみ | β1.10 | games/pearl-sea-sim/ |
+| はためけ！世界のこっき | β1.22 | games/hatameke-kokki/ |
+| めぐれ！にほんの都道府県 | β1.6 | games/megure-nippon/ |
+| でんき設計ラボ | β1.1 | simulator/ |
 | かんじチェック | β1.7 | kanji-check/ |
 | ひらがなチェック | β1.7 | hiragana-check/ |
 | カタカナチェック | β1.3 | katakana-check/ |
-| はばたけ！しゅうきゅーぶ | β2.1 | games/habatake-shukyubu/ |
+| はばたけ！しゅうきゅーぶ | β2.2 | games/habatake-shukyubu/ |
 | あつまれ！クラフトの森 | β0.1.29 | games/craft/preview/29/ |
-| つめろ！わくわく将棋 | β1.0 | games/tsumero-shogi/ |
+| つめろ！わくわく将棋 | β1.1 | games/tsumero-shogi/ |
 | ぶんしょうだい（1年生） | β1.0 | bunshodai.html, bunshodai-g1.js |
-| たたけ！ドラム | β1.8 | drum-test.html |
-| つのれ！ドキドキ将棋 | β1.3 | games/tsunore-shogi/ |
+| たたけ！ドラム | β1.9 | drum-test.html |
+| つのれ！ドキドキ将棋 | β1.4 | games/tsunore-shogi/ |
 | 盤面＆駒レンダリング確認用 | 確認用 | games/boardgame-render-check/ |
-| よびだせ！日本の歴史 | β1.2 | games/yobidase-nihon-shi/ |
-| さかのぼれ！世界の歴史 | β1.2 | games/sakanobore-sekai-shi/ |
-| とびだせ！えいごのぼうけん | β1.3 | games/tobidase-english/ |
+| よびだせ！日本の歴史 | β1.3 | games/yobidase-nihon-shi/ |
+| さかのぼれ！世界の歴史 | β1.3 | games/sakanobore-sekai-shi/ |
+| とびだせ！えいごのぼうけん | β1.4 | games/tobidase-english/ |
 | あつまれ！ことばのたからもの | β1.4 | games/atsumare-kotoba/ |
-| すすめ！けいさんのぼうけん | β1.2 | games/susume-keisan/ |
-| つめろ！詰め将棋道場 | β1.1 | games/tsume-shogi-dojo/ |
-| ひこう！ピアノのぼうけん | β1.1 | games/hikou-piano/ |
-| サイト全体 | Ver 3.12.2 | index.html |
+| すすめ！けいさんのぼうけん | β1.3 | games/susume-keisan/ |
+| つめろ！詰め将棋道場 | β1.2 | games/tsume-shogi-dojo/ |
+| ひこう！ピアノのぼうけん | β1.2 | games/hikou-piano/ |
+| サイト全体 | Ver 3.12.3 | index.html |
 
 表示ルール：トップの各カードに小さくバージョン、タイトル画面に「バージョン · 日付 更新」と数行の更新内容を小さく出す（そよぽぽの release-notes 方式）。
 
@@ -48,3 +48,4 @@
 - 2026-12-29 サイトVer 3.12.2／日本史β1.2・世界史β1.2・ことばβ1.4：日本史15→30単元・世界史15→26単元に細分化し高校「日本史探究/世界史探究」同等以上に拡充（各単元カード5枚/4ページ、テスト8問・因果/比較/史料・重要度★配点、写真はWikimedia Commons自由ライセンス・単元ごとに別写真）。タイトルは写真背景ヒーローにし絵文字羅列を廃止、バージョンは「βx.x」最小表示でタップ開閉、ボタン単語途中改行禁止。ことばは高さ600pxでも選択肢3つ全部が1画面に収まるよう再調整。
 - 2026-12-29 サイトVer 3.12.2／ドラムβ1.9：追加3曲メロディ作り直し（アイラブ言う=公開音域情報の音程に準拠、涙がこぼれそう=原曲キーAmに修正、エンジェルベイビー=A♭で音節合わせ）。バージョン表示を最小化しタップ開閉に。
 - 2026-12-29 サイトVer 3.12.2／こっきβ1.22：国別クイズで正解がその国名になる問題（くらし逆引き）を削除し、回答が国名の問題を生成段階でも除外。全体クイズは現状維持。
+- 2026-12-29 サイトVer 3.12.3：バージョン表示の最小化（「βx.x ▾」タップ開閉）を残り全タイトルに適用（けいさんβ1.3・えいごβ1.4・詰め将棋道場β1.2・ピアノβ1.2・めぐれβ1.6・つのれβ1.4・つめろβ1.1・しゅうきゅーぶβ2.2・しんじゅβ1.10・スカンプーβ1.4.1・ポポVer.60・でんきβ1.1）。えいごタイトルを高さ660pxで1画面に収まるよう圧縮。日本史β1.3・世界史β1.3：世界史単元写真が表示されない不具合（p.b64→p.img）修正、ふりがな行間拡大で重なり解消、日本史テスト表示を8問に統一。
