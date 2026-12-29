@@ -209,7 +209,7 @@
   </div>
   <div class="stage-grid" id="stage-grid"></div>
   <div class="title-foot">
-    <div class="ver">β1.1</div>
+    <div class="ver">β1.2 ・ 1問1回答！まちがえたら1マスもどるよ</div>
     <div class="memo">けいさんで すすんで、おしろを めざそう！</div>
   </div>
 </div>
@@ -242,7 +242,7 @@
       <div id="kp-display">？</div>
       <div id="kp-keys"></div>
     </div>
-    <div id="mode-row"><button id="mode-btn"></button></div>
+    <div id="mode-row"><button id="hint-btn">💡 ヒント</button><button id="mode-btn"></button></div>
   </div>
 </div>
 
@@ -602,7 +602,7 @@ function nextQuestion(){
   const stage=STAGES[G.stage];
   G.ev = EVENTS[G.pos];
   G.q = genQuestion(stage.op, G.pos+1);
-  G.firstTry = true; G.locked = false; G.kpVal = "";
+  G.firstTry = true; G.locked = false; G.kpVal = ""; G.hintUsed = false;
   const art=$("event-art");
   art.className=""; art.innerHTML = eventArt(G.ev, stage, false)
     + `<svg id="slash" viewBox="0 0 100 100"><path d="M14 84 L86 16" stroke="#fff" stroke-width="9" stroke-linecap="round"/><path d="M14 84 L86 16" stroke="#ffd23f" stroke-width="4.5" stroke-linecap="round"/></svg>`;
@@ -644,6 +644,7 @@ function renderAnswerUI(){
     keys.appendChild(ok);
   }
 }
+$("hint-btn").addEventListener("click", ()=>{ if(!G||G.locked) return; SE.tap(); G.hintUsed=true; $("hint").textContent=G.q.hint+"（コインは すこし へるよ）"; });
 $("mode-btn").addEventListener("click", ()=>{ if(!G||G.locked) return; SE.tap(); G.keypad=!G.keypad; renderAnswerUI(); });
 document.addEventListener("keydown", e=>{
   if(!G || G.locked || $("screen-game").classList.contains("hidden")) return;
@@ -710,7 +711,7 @@ function answer(val, btn){
     // れんぞく・コイン
     if(G.firstTry) G.streak++; else G.streak=0;
     updateStreak();
-    let gain = EVENT_REWARD[G.ev] + (G.streak>0 && G.streak%3===0 ? 3 : 0);
+    let gain = Math.max(1, EVENT_REWARD[G.ev] + (G.streak>0 && G.streak%3===0 ? 3 : 0) - (G.hintUsed?2:0));
     G.coinsEarned += gain; save.coins += gain; persist(); renderCoins();
     setTimeout(()=>{ SE.coin(); flyCoins(gain); }, 260);
     showFeedback(pick(PRAISE) + (G.streak>=3 ? ` 🔥${G.streak}れんぞく` : ""));
@@ -722,12 +723,23 @@ function answer(val, btn){
       setTimeout(()=>{ if(G.pos>=STEPS) stageClear(); else nextQuestion(); }, 720);
     }, 980);
   }else{
+    // 1問1回答: 正解を見せて、1マスもどって次の問題へ
+    G.locked = true;
     G.mistakes++; G.firstTry=false; G.streak=0; updateStreak();
     SE.wrong();
-    if(btn){ btn.classList.add("bad"); btn.disabled=true; }
-    if(G.keypad){ G.kpVal=""; $("kp-display").textContent="？"; }
+    if(btn) btn.classList.add("bad");
+    [...$("choices").children].forEach(b=>{ b.disabled=true; if(+b.dataset.val===G.q.ans) b.classList.add("good"); });
+    if(G.keypad) $("kp-display").textContent = val + " ✕ → " + G.q.ans;
+    $("question").innerHTML = `${G.q.a} ${G.q.sym} ${G.q.b} <span class="qmark">= ${G.q.ans}</span>`;
     $("hint").textContent = G.q.hint;
-    $("speech").textContent = pick(ENCOURAGE);
+    save.coins = Math.max(0, save.coins - 2); persist(); renderCoins();
+    const back = G.pos > 0;
+    $("speech").innerHTML = back ? "おしい！ こたえは これだよ。<br>1マス もどるよ…💦" : "おしい！ こたえは これだよ。";
+    showFeedback("ざんねん…");
+    setTimeout(()=>{
+      if(back){ G.pos--; moveToken(G.pos,false); paintCells(G.pos); }
+      setTimeout(()=>nextQuestion(), 650);
+    }, 1900);
   }
 }
 

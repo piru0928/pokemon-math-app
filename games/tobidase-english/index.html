@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>とびだせ！えいごのぼうけん β1.1</title>
+<title>とびだせ！えいごのぼうけん β1.2</title>
 <style>
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;
     -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
@@ -199,7 +199,7 @@
     </div>
     <div id="stageBtns"></div>
     <div id="titleMeta">
-      β1.1 ・ 2026-12-28<br>
+      β1.2 ・ 2026-12-28<br>
       あたらしい ゲーム！ もり・うみ・そらの 3つの しまを ぼうけんしよう<br>
       <button id="resetBtn">さいしょから やりなおす</button>
     </div>
@@ -404,7 +404,7 @@ function confetti(n){
 }
 function addStars(n){
   const before=evoIndex();
-  S.stars+=n;
+  S.stars=Math.max(0,S.stars+n);
   if(evoIndex()>before) pendingEvo=true;
   renderHeader(); save();
 }
@@ -543,22 +543,18 @@ function answerQuiz(btn,item){
     finishQuizUI(stars,true);
     setTimeout(()=>speak(quiz.answer[0]),450);
   }else{
-    quiz.tries++;
+    // 1問1回答: 正解を見せて次へ。スター-2、れんぞくリセット
     btn.classList.add("wrong");
     SE.wrong();
-    if(quiz.tries>=2){
-      S.streak=0; renderHeader(); save();
-      [...$("choices").children].forEach((el,i)=>{
-        if(quiz.choices[i][0]===quiz.answer[0]) el.classList.add("correct");
-      });
-      addStars(1);
-      $("quizHint").textContent="こたえは これだよ！";
-      finishQuizUI(1,false);
-      setTimeout(()=>speak(quiz.answer[0]),450);
-    }else{
-      $("quizHint").textContent="おしい！ もういちど きいてみよう👂";
-      setTimeout(()=>speak(quiz.answer[0]),500);
-    }
+    S.streak=0;
+    [...$("choices").children].forEach((el,i)=>{
+      if(quiz.choices[i][0]===quiz.answer[0]) el.classList.add("correct");
+    });
+    addStars(-2);
+    renderHeader(); save();
+    $("quizHint").textContent="ざんねん！ こたえは これだよ。⭐-2";
+    finishQuizUI(0,false);
+    setTimeout(()=>speak(quiz.answer[0]),450);
   }
   save();
 }
