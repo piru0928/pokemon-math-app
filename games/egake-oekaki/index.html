@@ -9,56 +9,56 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overscroll-behavior:none}
 body{font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",system-ui,sans-serif;background:linear-gradient(180deg,#fff7e0,#ffe3ef 55%,#d9f2ff);color:#4a2c14;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-#app{height:100dvh;display:flex;flex-direction:column;max-width:520px;margin:0 auto;padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+#app{width:100%;overflow-x:hidden;height:100dvh;display:flex;flex-direction:column;max-width:520px;margin:0 auto;padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
 .screen{display:none;flex:1;min-height:0;flex-direction:column;gap:8px}
 .screen.on{display:flex}
-h1{margin:2px 0 0;text-align:center;font-size:26px;line-height:1.25;word-break:keep-all}
+h1{margin:2px 0 0;text-align:center;font-size:26px;line-height:1.25;overflow-wrap:break-word;word-break:normal;line-break:strict}
 h1 .lead{color:#f59e0b;font-size:19px;display:block;text-shadow:1px 1px 0 #fff}
 h1 .main{color:#e11d78;text-shadow:2px 2px 0 #fff,-1px -1px 0 #fff}
-.sub{text-align:center;font-size:13px;font-weight:700;color:#7c4a1e;margin:0;word-break:keep-all}
+.sub{text-align:center;font-size:13px;font-weight:700;color:#7c4a1e;margin:0;overflow-wrap:break-word;word-break:normal;line-break:strict}
 .ver{align-self:center;background:#ffffffcc;border:2px solid #f5c26b;border-radius:999px;padding:2px 14px;font-weight:900;font-size:13px;cursor:pointer}
 .ver-notes{display:none;background:#fff;border-radius:14px;padding:8px 12px;font-size:12.5px;font-weight:700;line-height:1.6}
 .ver-notes.on{display:block}
-.stages{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.stage{background:#fff;border:3px solid #f5c26b;border-radius:18px;padding:8px 10px;min-height:74px}
+.stages{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.stage{min-width:0;background:#fff;border:3px solid #f5c26b;border-radius:18px;padding:8px 10px;min-height:74px}
 .stage.locked{opacity:.55;border-color:#cbd5e1;background:#f1f5f9}
-.stage b{font-size:15px;display:block;word-break:keep-all}
-.stage span{font-size:12px;font-weight:700;color:#7c4a1e;line-height:1.45;display:block;word-break:keep-all}
-.bigbtn{border:none;border-radius:20px;padding:14px 10px;font:900 19px inherit;color:#fff;cursor:pointer;box-shadow:0 4px 0 #0003;word-break:keep-all;width:100%}
+.stage b{font-size:15px;display:block;overflow-wrap:break-word;word-break:normal;line-break:strict}
+.stage span{font-size:12px;font-weight:700;color:#7c4a1e;line-height:1.45;display:block;overflow-wrap:break-word;word-break:normal;line-break:strict}
+.bigbtn{border:none;border-radius:20px;padding:16px 8px;font:900 23px/1.3 inherit;min-width:0;color:#fff;cursor:pointer;box-shadow:0 4px 0 #0003;overflow-wrap:break-word;word-break:normal;line-break:strict;width:100%}
 .bigbtn:active{transform:translateY(2px);box-shadow:0 2px 0 #0003}
 .b-orange{background:linear-gradient(180deg,#ffb03a,#f97316)}
 .b-pink{background:linear-gradient(180deg,#ff7eb6,#e11d78)}
 .b-blue{background:linear-gradient(180deg,#38bdf8,#2563eb)}
 .b-green{background:linear-gradient(180deg,#4ade80,#16a34a)}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 .back{align-self:flex-start;background:#fff;border:2.5px solid #f5c26b;border-radius:999px;padding:6px 16px;font:900 15px inherit;color:#7c4a1e;cursor:pointer}
-h2{margin:0;text-align:center;font-size:21px;color:#e11d78;word-break:keep-all}
-.scroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:8px;padding-bottom:4px}
-.card{background:#fff;border:3px solid #ffd6e8;border-radius:18px;padding:10px 12px;text-align:left;font:inherit;cursor:pointer;width:100%}
-.card b{font-size:16.5px;display:block;word-break:keep-all}
-.card span{font-size:13px;font-weight:700;color:#7c4a1e;line-height:1.5;display:block;word-break:keep-all}
+h2{margin:0;text-align:center;font-size:21px;color:#e11d78;overflow-wrap:break-word;word-break:normal;line-break:strict}
+.scroll{overflow-x:hidden;flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:8px;padding-bottom:4px}
+.card{min-width:0;background:#fff;border:3px solid #ffd6e8;border-radius:18px;padding:10px 12px;text-align:left;font:inherit;cursor:pointer;width:100%}
+.card b{font-size:16.5px;display:block;overflow-wrap:break-word;word-break:normal;line-break:strict}
+.card span{font-size:13px;font-weight:700;color:#7c4a1e;line-height:1.5;display:block;overflow-wrap:break-word;word-break:normal;line-break:strict}
 .card .stamp{float:right;font-size:20px}
-.detail{background:#fff;border-radius:18px;padding:10px 12px;font-size:15px;font-weight:700;line-height:1.75;word-break:keep-all}
+.detail{background:#fff;border-radius:18px;padding:10px 12px;font-size:15px;font-weight:700;line-height:1.75;overflow-wrap:break-word;word-break:normal;line-break:strict}
 .detail img{width:100%;max-height:210px;object-fit:contain;border-radius:12px;background:#f8fafc}
 .credit{font-size:11px;color:#94a3b8;font-weight:700}
-.modes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
-.mode{border:3px solid #f5c26b;background:#fff;border-radius:16px;padding:9px 2px;font:900 14.5px inherit;color:#7c4a1e;cursor:pointer;word-break:keep-all}
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.mode{border:3px solid #f5c26b;background:#fff;border-radius:16px;padding:9px 2px;font:900 14.5px inherit;color:#7c4a1e;cursor:pointer;overflow-wrap:break-word;word-break:normal;line-break:strict}
 .mode.on{background:#fff3d6;border-color:#f97316;color:#c2410c}
-#stageWrap{position:relative;width:min(100%,40dvh);aspect-ratio:1;margin:0 auto;background:#fff;border:3px dashed #f5c26b;border-radius:18px;overflow:hidden;touch-action:none;flex:none}
+#stageWrap{position:relative;width:min(100%,31dvh);aspect-ratio:1;margin:0 auto;background:#fff;border:3px dashed #f5c26b;border-radius:18px;overflow:hidden;touch-action:none;flex:none}
 #photo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
 #guide{position:absolute;inset:0;width:100%;height:100%}
-#emptyMsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:900;color:#b45309;padding:20px;line-height:1.7;word-break:keep-all}
-.sliderRow{display:flex;align-items:center;gap:8px;font-weight:900;font-size:13.5px;word-break:keep-all}
+#emptyMsg{flex-direction:column;position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:900;color:#b45309;padding:20px;line-height:1.7;overflow-wrap:break-word;word-break:normal;line-break:strict}
+.sliderRow{display:flex;align-items:center;gap:8px;font-weight:900;font-size:13.5px;overflow-wrap:break-word;word-break:normal;line-break:strict}
 .sliderRow input{flex:1;min-width:0}
-#scr-check .bigbtn{padding:10px 6px;font-size:17px}
-#result{background:#fff;border:3px solid #ffd6e8;border-radius:18px;padding:8px 12px;text-align:center;font-weight:900;line-height:1.6;word-break:keep-all;font-size:15px}
+#scr-check .bigbtn{padding:12px 4px;font-size:20px}
+#result{background:#fff;border:3px solid #ffd6e8;border-radius:18px;padding:8px 12px;text-align:center;font-weight:900;line-height:1.6;overflow-wrap:break-word;word-break:normal;line-break:strict;font-size:15px}
 #result .stars{font-size:26px;letter-spacing:4px}
-.albumGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.albumGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 .albumItem{background:#fff;border-radius:14px;padding:6px;text-align:center;font-size:12px;font-weight:900;color:#7c4a1e}
 .albumItem img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px}
 ruby rt{font-size:.55em;color:#b45309}
 input[type=file]{display:none}
-.guideBox{background:#fff;border-radius:18px;padding:12px;font-weight:700;line-height:1.8;font-size:14.5px;word-break:keep-all}
+.guideBox{background:#fff;border-radius:18px;padding:12px;font-weight:700;line-height:1.8;font-size:14.5px;overflow-wrap:break-word;word-break:normal;line-break:strict}
 </style>
 </head>
 <body>
@@ -68,13 +68,13 @@ input[type=file]{display:none}
 <section class="screen on" id="scr-home">
   <h1><span class="lead">えがけ！</span><span class="main">おえかきのぼうけん</span></h1>
   <p class="sub">みて、まねして、じぶんの<ruby>絵<rt>え</rt></ruby>にしよう！</p>
-  <button class="ver" id="verBtn">β1.0 ▾</button>
-  <div class="ver-notes" id="verNotes">β1.0（2026-12-29）新規公開。第1段階のお題、セルフチェック（まる・ぼう・ぬりえ）、作品アルバム。</div>
+  <button class="ver" id="verBtn">β1.1 ▾</button>
+  <div class="ver-notes" id="verNotes">β1.1（2026-12-29）横はみ出し修正、ボタン文字を大きく、写真はカメラ／アルバムを選べるように。β1.0 新規公開。</div>
   <div class="stages">
-    <div class="stage"><b>🌱 第1段階<br>（5〜7歳）</b><span>みる・まねする・かげ・いろまぜ</span></div>
-    <div class="stage locked"><b>🔒 第2段階<br>（7〜10歳）</b><span>立体の仕組み・光と影（準備中）</span></div>
-    <div class="stage locked"><b>🔒 第3段階<br>（10〜13歳）</b><span>遠近法・人体・色彩理論（準備中）</span></div>
-    <div class="stage locked"><b>🔒 第4段階<br>（13歳〜）</b><span>構図・自分の表現（準備中）</span></div>
+    <div class="stage"><b>🌱 第1段階<br>（5〜7歳）</b><span>みる・まねする<br>かげ・いろまぜ</span></div>
+    <div class="stage locked"><b>🔒 第2段階<br>（7〜10歳）</b><span>立体の仕組み<br>光と影（準備中）</span></div>
+    <div class="stage locked"><b>🔒 第3段階<br>（10〜13歳）</b><span>遠近法・人体<br>色彩理論（準備中）</span></div>
+    <div class="stage locked"><b>🔒 第4段階<br>（13歳〜）</b><span>構図・自分の表現<br>（準備中）</span></div>
   </div>
   <button class="bigbtn b-orange" onclick="show('odai')">🎨 きょうのお題</button>
   <button class="bigbtn b-pink" onclick="show('check')">📷 セルフチェック</button>
@@ -113,16 +113,19 @@ input[type=file]{display:none}
   <div id="stageWrap">
     <img id="photo" alt="">
     <canvas id="guide"></canvas>
-    <div id="emptyMsg">かいた<ruby>絵<rt>え</rt></ruby>を<br>しゃしんで とろう！</div>
+    <div id="emptyMsg"><span>かいた絵を</span><span>しゃしんで とろう！</span></div>
   </div>
   <div class="sliderRow"><span>おおきさ</span><input type="range" id="sizeSlider" min="15" max="95" value="70"></div>
   <div class="sliderRow" id="angleRow" style="display:none"><span>むき</span><input type="range" id="angleSlider" min="-80" max="80" value="0"></div>
   <p class="sub">ガイドは ゆびで うごかせるよ</p>
   <div class="row">
-    <button class="bigbtn b-blue" onclick="document.getElementById('fileIn').click()">📷 しゃしん</button>
-    <button class="bigbtn b-pink" id="judgeBtn">🌸 チェック！</button>
+    <button class="bigbtn b-blue" onclick="document.getElementById('camIn').click()">📷 カメラで<br>とる</button>
+    <button class="bigbtn b-blue" onclick="document.getElementById('fileIn').click()">🖼️ アルバム<br>から えらぶ</button>
   </div>
-  <input type="file" id="fileIn" accept="image/*" capture="environment">
+  <p class="sub">カメラが 真っ暗なら 先に撮って<br>「アルバムから えらぶ」を 使ってね</p>
+  <button class="bigbtn b-pink" id="judgeBtn">🌸 チェック！</button>
+  <input type="file" id="camIn" accept="image/*" capture="environment">
+  <input type="file" id="fileIn" accept="image/*">
   <div id="result">しゃしんを とって、ガイドを <ruby>絵<rt>え</rt></ruby>に あわせてね</div>
   <button class="bigbtn b-green" id="saveBtn" style="display:none">🖼️ アルバムに いれる</button>
 </section>
@@ -206,11 +209,11 @@ wrap.addEventListener('pointerdown',e=>{dragging=true;moveGuide(e);});
 wrap.addEventListener('pointermove',e=>{if(dragging)moveGuide(e);});
 addEventListener('pointerup',()=>dragging=false);
 function moveGuide(e){const r=wrap.getBoundingClientRect();guide.x=Math.min(.95,Math.max(.05,(e.clientX-r.left)/r.width));guide.y=Math.min(.95,Math.max(.05,(e.clientY-r.top)/r.height));drawGuide();}
-$('fileIn').onchange=e=>{
+['fileIn','camIn'].forEach(id=>$(id).onchange=e=>{
   const f=e.target.files[0];if(!f)return;
   const url=URL.createObjectURL(f);
   $('photo').src=url;$('photo').onload=()=>{imgLoaded=true;$('emptyMsg').style.display='none';$('saveBtn').style.display='block';drawGuide();};
-};
+});
 function inkPixels(){
   const S=360,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');
   x.fillStyle='#fff';x.fillRect(0,0,S,S);
