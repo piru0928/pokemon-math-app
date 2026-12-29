@@ -124,6 +124,70 @@
   .farrow{font-size:19px;color:#fff;font-weight:900;line-height:1.25;text-shadow:1px 1px 0 rgba(0,0,0,.4)}
   .card .farrow{color:#90a4ae;text-shadow:none}
   #flow-msg{font-size:15px;font-weight:900;color:#e65100;text-align:center;min-height:26px;line-height:1.5;margin-top:6px}
+
+  /* one-screen units */
+  #unit-scroll{overflow:hidden;display:flex;flex-direction:column;padding-bottom:10px}
+  .unit-head{flex:0 0 auto}
+  .purpose{word-break:keep-all;overflow-wrap:anywhere;background:#fff8e1;border:3px solid #ffd23f;border-radius:16px;
+    padding:7px 12px;font-size:14px;font-weight:900;color:#6a3d00;line-height:1.55;max-width:640px;width:100%;
+    margin:0 auto 7px;text-align:center;flex:0 0 auto}
+  .mchips{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;max-width:640px;width:100%;margin:0 auto 7px;flex:0 0 auto}
+  .mchip{background:rgba(255,255,255,.92);color:#789;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:900;line-height:1.55}
+  .mchip::before{content:"⬜ "}
+  .mchip.done{color:#2e7d32;background:#e8f5e9}
+  .mchip.done::before{content:"✅ "}
+  .utabs{display:flex;gap:8px;max-width:640px;width:100%;margin:0 auto 8px;flex:0 0 auto}
+  .utab{flex:1;min-height:44px;border-radius:14px;background:rgba(255,255,255,.25);color:#fff;font-size:15px;
+    font-weight:900;border:3px solid rgba(255,255,255,.6);line-height:1.3;padding:4px 6px;white-space:nowrap}
+  .utab.on{background:#ffd23f;color:#6a3d00;border-color:#fff}
+  .pane{flex:1;min-height:0;display:flex;flex-direction:column;width:100%;max-width:640px;margin:0 auto}
+  .pane.hidden{display:none!important}
+  .pane .card{flex:1;min-height:0;display:flex;flex-direction:column;width:100%;margin-bottom:0}
+  textarea.code{flex:1;min-height:0!important}
+  .clear-banner{flex:0 0 auto;padding:8px;font-size:15px;margin-bottom:7px}
+  .card h3{flex:0 0 auto}
+  @media (max-height:700px){
+    .topbar{padding:4px 10px 2px}.pill{min-height:36px}.iconbtn{min-height:38px;height:38px}
+    .unit-head{margin-bottom:4px}.unit-head h2{font-size:17px}
+    .purpose{font-size:13px;padding:6px 10px;margin-bottom:6px;line-height:1.5}
+    .mchips{margin-bottom:6px}.mchip{font-size:11.5px;padding:2px 8px}
+    .utabs{margin-bottom:6px}.utab{min-height:38px;font-size:14px}
+    .card{padding:9px 11px}
+    .bigbtn{min-height:46px;font-size:16px}
+    .preset{min-height:38px;padding:5px 11px;font-size:13px}
+    .preset-row{margin-bottom:6px}
+    .hint{font-size:12px;line-height:1.5;margin-top:6px}
+    .ctl-row{margin:6px 0}.ctl-row label{width:92px;font-size:13.5px}
+    .ctl-row input[type=text]{min-height:42px}
+    .sw{width:38px;height:38px}
+    #unit-scroll{padding-bottom:8px}
+  }
+
+  iframe#js-preview{flex:1;height:auto;min-height:0}
+  #data-chart{height:150px;flex:0 0 auto}
+  .stat{min-width:0}
+  .data-row{margin:5px 0}.data-row input[type=range]{height:30px}
+  .stat-row{margin-top:7px}.stat{padding:5px 6px}.stat b{font-size:18px}
+  #ml-canvas{flex:0 0 auto;height:230px}
+  .seg button{min-height:44px}
+  .mail{margin-bottom:0}
+  .mail.answered .judge{display:none}
+  .mail .body{font-size:14px;line-height:1.6}
+  .mail .explain{font-size:13.5px;line-height:1.6}
+  .mail .judge button{min-height:48px}
+  .pw-check{padding:2px 0 2px 30px}
+  @media (max-height:700px){
+    #data-chart{height:104px}
+    #ml-canvas{height:168px}
+    .data-row{margin:2px 0}.data-row input[type=range]{height:26px}
+    .data-row label{font-size:13.5px}
+    .stat{font-size:12.5px;padding:3px 4px}.stat b{font-size:16px}
+    .seg button{min-height:40px;font-size:14px}
+    .mail{padding:9px 11px}.mail .subj{font-size:15px}.mail .body{font-size:13.5px}
+    .mail .explain{font-size:13px;padding:8px 10px;margin-top:7px}
+    .mail .judge{margin-top:7px}.mail .judge button{min-height:44px;font-size:15px}
+    #pw-meter{margin:7px 0 4px}
+  }
   .clear-banner{background:linear-gradient(90deg,#ffd23f,#ffb300);border:3px solid #fff;border-radius:18px;color:#6a3d00;
     font-size:18px;font-weight:900;text-align:center;padding:12px;max-width:640px;margin:0 auto 12px;box-shadow:0 5px 0 rgba(0,0,0,.25);line-height:1.5}
   iframe#js-preview{width:100%;height:300px;border:4px dashed #90caf9;border-radius:16px;background:#fff}
@@ -166,16 +230,33 @@
     .unit-card .uc-s{margin-top:1px}
     .title-foot{padding-top:5px}
   }
+
+  /* one-screen overrides (must win over base rules) */
+  #data-chart{height:150px;flex:0 0 auto}
+  .stat{min-width:0}
+  #ml-canvas{height:230px;flex:0 0 auto}
+  iframe#js-preview{flex:1;height:auto;min-height:0}
+  @media (max-height:700px){
+    #data-chart{height:100px}
+    #ml-canvas{height:164px}
+    .mail .from{font-size:12px;line-height:1.4}
+    .mail .subj{font-size:14.5px;margin:2px 0}
+    .mail .body{font-size:13px;line-height:1.55}
+    .mail .explain{font-size:12.5px;line-height:1.55}
+    #data-chart{height:88px}
+    .data-row input[type=range]{height:24px}
+    #ml-canvas{height:150px}
+  }
 </style>
 </head>
 <body>
 <div class="topbar">
   <a class="pill" id="back-btn" href="index.html">◀ もどる</a>
   <div class="spacer"></div>
-  <button class="iconbtn" id="ver-btn" aria-label="バージョン">β1.0▾</button>
+  <button class="iconbtn" id="ver-btn" aria-label="バージョン">β1.1▾</button>
   <button class="iconbtn" id="sound-btn" aria-label="おと">🔊</button>
 </div>
-<div id="ver-note" class="hidden">β1.0（2026-12-29）<br>・<ruby>新<rt>あたら</rt></ruby>しく<ruby>公開<rt>こうかい</rt></ruby>！JavaScript・データ・<ruby>機械学習<rt>きかいがくしゅう</rt></ruby>・セキュリティの4<ruby>単元<rt>たんげん</rt></ruby></div>
+<div id="ver-note" class="hidden">β1.1（2026-12-30）<br>・<ruby>全単元<rt>ぜんたんげん</rt></ruby>をスクロールなし1<ruby>画面<rt>がめん</rt></ruby>に（タブ<ruby>切替<rt>きりかえ</rt></ruby>）<br>β1.0（2026-12-29）<br>・<ruby>新<rt>あたら</rt></ruby>しく<ruby>公開<rt>こうかい</rt></ruby>！JavaScript・データ・<ruby>機械学習<rt>きかいがくしゅう</rt></ruby>・セキュリティの4<ruby>単元<rt>たんげん</rt></ruby></div>
 <div id="sound-panel" class="hidden">
   <div class="row"><span>BGM</span><button class="tgl" id="bgm-tgl">ON</button><input type="range" id="bgm-vol" min="0" max="100" value="40"></div>
   <div class="row"><span>SE</span><button class="tgl" id="se-tgl">ON</button><input type="range" id="se-vol" min="0" max="100" value="70"></div>
@@ -189,7 +270,7 @@
   <p class="sub">Webアプリ・データ・AI・セキュリティ（13<ruby>歳<rt>さい</rt></ruby>〜）</p>
   <div class="unit-grid" id="unit-grid"></div>
   <div id="master-banner" class="hidden">🏆 プログラミングLv4 マスター！<br><span style="font-size:14px"><ruby>全<rt>ぜん</rt></ruby><ruby>単元<rt>たんげん</rt></ruby>クリアおめでとう！</span></div>
-  <div class="title-foot">β1.0 ・ <ruby>進<rt>すす</rt></ruby>み<ruby>具合<rt>ぐあい</rt></ruby>はこの<ruby>端末<rt>たんまつ</rt></ruby>に<ruby>保存<rt>ほぞん</rt></ruby>されます</div>
+  <div class="title-foot">β1.1 ・ <ruby>進<rt>すす</rt></ruby>み<ruby>具合<rt>ぐあい</rt></ruby>はこの<ruby>端末<rt>たんまつ</rt></ruby>に<ruby>保存<rt>ほぞん</rt></ruby>されます</div>
 </section>
 
 <section id="screen-unit" class="hidden">
@@ -258,8 +339,8 @@ function showClear(id){const sc=$("#unit-scroll");if(sc.querySelector(".clear-ba
   d.innerHTML="🎉 <ruby>単元<rt>たんげん</rt></ruby>クリア！よくできました！";
   sc.insertBefore(d,sc.firstChild);sc.scrollTop=0}
 function missionCard(id,items){
-  return `<div class="card mission"><h3>🎯 ミッション</h3><ul>${items.map(([k,txt])=>
-    `<li data-mission="${id}:${k}" class="${(prog[id]||{})[k]?"done":""}">${txt}</li>`).join("")}</ul></div>`}
+  return `<div class="mchips">${items.map(([k,txt])=>
+    `<span class="mchip ${(prog[id]||{})[k]?"done":""}" data-mission="${id}:${k}">${txt}</span>`).join("")}</div>`}
 let curUnit=null;
 function openUnit(id){curUnit=id;$("#screen-title").classList.add("hidden");$("#screen-unit").classList.remove("hidden");
   $("#back-btn").removeAttribute("href");$("#unit-scroll").scrollTop=0;
@@ -269,6 +350,14 @@ $("#back-btn").addEventListener("click",e=>{if(curUnit){e.preventDefault();curUn
   $("#screen-unit").classList.add("hidden");$("#screen-title").classList.remove("hidden");
   $("#back-btn").setAttribute("href","index.html");renderTitle();se("tap")}});
 function head(t){return `<div class="unit-head"><h2>${t}</h2></div>`}
+function wireTabs(){
+  document.querySelectorAll(".utab").forEach(b=>{b.onclick=()=>{
+    document.querySelectorAll(".utab").forEach(x=>x.classList.toggle("on",x===b));
+    document.querySelectorAll(".pane").forEach(p=>p.classList.toggle("hidden",p.id!==b.dataset.pane));
+    se("tap")}});
+}
+function showPane(id){const b=document.querySelector(`.utab[data-pane="${id}"]`);if(b)b.click()}
+
 </script>
 <script>
 /* ================= JavaScript Webアプリ ================= */
@@ -329,17 +418,22 @@ colors.forEach(c => {
 ];
 function buildJs(){
   $("#unit-scroll").innerHTML=head("① JavaScript Webアプリ")+
-  `<div class="card"><p>JavaScriptはWebページに「<ruby>動<rt>うご</rt></ruby>き」をつける<ruby>言語<rt>げんご</rt></ruby>。サンプルを<ruby>改造<rt>かいぞう</rt></ruby>して「▶ <ruby>実行<rt>じっこう</rt></ruby>」すると、プレビューの<ruby>中<rt>なか</rt></ruby>でアプリが<ruby>動<rt>うご</rt></ruby>くよ。<ruby>数字<rt>すうじ</rt></ruby>や<ruby>色<rt>いろ</rt></ruby>、<ruby>文字<rt>もじ</rt></ruby>を<ruby>変<rt>か</rt></ruby>えてみよう！</p></div>`+
-  missionCard("js",[["run","コードを<ruby>実行<rt>じっこう</rt></ruby>する"],
-    ["edit","コードを<ruby>書<rt>か</rt></ruby>き<ruby>換<rt>か</rt></ruby>えて<ruby>実行<rt>じっこう</rt></ruby>する"],
-    ["event","ボタンなどのイベント（addEventListener / onclick）を<ruby>使<rt>つか</rt></ruby>う"]])+
-  `<div class="card"><h3>💻 コード（HTML + JavaScript）</h3>
+  `<div class="purpose">🎯 <ruby>目的<rt>もくてき</rt></ruby>：JavaScriptでページに「<ruby>動<rt>うご</rt></ruby>き」をつけよう。サンプルを<ruby>改造<rt>かいぞう</rt></ruby>して<ruby>実行<rt>じっこう</rt></ruby>するとアプリが<ruby>動<rt>うご</rt></ruby>くよ！</div>`+
+  missionCard("js",[["run","<ruby>実行<rt>じっこう</rt></ruby>する"],
+    ["edit","<ruby>書<rt>か</rt></ruby>き<ruby>換<rt>か</rt></ruby>えて<ruby>実行<rt>じっこう</rt></ruby>"],
+    ["event","イベントを<ruby>使<rt>つか</rt></ruby>う"]])+
+  `<div class="utabs"><button class="utab on" data-pane="js-code-pane">💻 コード</button>
+   <button class="utab" data-pane="js-preview-pane">📱 プレビュー</button></div>
+  <div class="pane" id="js-code-pane"><div class="card">
    <div class="preset-row" id="js-presets"></div>
-   <textarea class="code" id="js-code" spellcheck="false" autocapitalize="off" autocomplete="off" style="min-height:230px"></textarea>
+   <textarea class="code" id="js-code" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+   <p class="hint">ヒント: <code>count + 1</code> を <code>count + 10</code> に。<code>strokeStyle</code> の<ruby>色<rt>いろ</rt></ruby>や <code>lineWidth</code>（<ruby>太<rt>ふと</rt></ruby>さ）も<ruby>変<rt>か</rt></ruby>えてみよう。</p>
    <div class="btn-row"><button class="bigbtn b-run" id="js-run">▶ <ruby>実行<rt>じっこう</rt></ruby>する</button></div>
-   <p class="hint"><ruby>改造<rt>かいぞう</rt></ruby>のヒント: カウンターなら <code>count + 1</code> を <code>count + 10</code> に。お<ruby>絵描<rt>えか</rt></ruby>きなら <code>strokeStyle</code> の<ruby>色<rt>いろ</rt></ruby>や <code>lineWidth</code>（<ruby>太<rt>ふと</rt></ruby>さ）を<ruby>変<rt>か</rt></ruby>えてみよう。</p></div>
-  <div class="card"><h3>📱 プレビュー（サンドボックスの<ruby>中<rt>なか</rt></ruby>で<ruby>実行<rt>じっこう</rt></ruby>）</h3>
-   <iframe id="js-preview" sandbox="allow-scripts" title="プレビュー"></iframe></div>`;
+  </div></div>
+  <div class="pane hidden" id="js-preview-pane"><div class="card">
+   <iframe id="js-preview" sandbox="allow-scripts" title="プレビュー"></iframe>
+  </div></div>`;
+  wireTabs();
   const ta=$("#js-code");let cur=0;ta.value=JS_PRESETS[0].code;
   const pr=$("#js-presets");
   JS_PRESETS.forEach((p,i)=>{const b=document.createElement("button");b.className="preset"+(i===0?" on":"");b.textContent=p.name;
@@ -351,7 +445,7 @@ function buildJs(){
 <style>body{font-family:sans-serif;text-align:center;padding:14px;color:#234}
 button{font-size:20px;font-weight:bold;padding:12px 26px;border-radius:14px;border:none;background:#1565c0;color:#fff}</style>
 </head><body>${code}</body></html>`;
-    $("#js-preview").srcdoc=doc;se("run");
+    $("#js-preview").srcdoc=doc;se("run");showPane("js-preview-pane");
     mark("js","run");
     if(code.trim()!==JS_PRESETS[cur].code.trim())mark("js","edit");
     if(/addEventListener|onclick/.test(code))mark("js","event");
@@ -360,23 +454,23 @@ button{font-size:20px;font-weight:bold;padding:12px 26px;border-radius:14px;bord
 /* ================= データ・グラフ ================= */
 function buildData(){
   const items=[{n:"りんご",v:42},{n:"みかん",v:65},{n:"バナナ",v:30},{n:"ぶどう",v:55},{n:"もも",v:48}];
-  $("#unit-scroll").innerHTML=head("② データ・グラフ<ruby>活用<rt>かつよう</rt></ruby>")+
-  `<div class="card"><p>クラスの<ruby>好<rt>す</rt></ruby>きな<ruby>果物<rt>くだもの</rt></ruby>アンケートの<ruby>結果<rt>けっか</rt></ruby>だよ。スライダーでデータを<ruby>変<rt>か</rt></ruby>えると、グラフ・<ruby>平均<rt>へいきん</rt></ruby>・<ruby>最大<rt>さいだい</rt></ruby>がすぐ<ruby>変<rt>か</rt></ruby>わるよ。</p></div>`+
+  $("#unit-scroll").innerHTML=
+  `<div class="purpose">🎯 <ruby>目的<rt>もくてき</rt></ruby>：データをグラフにすると「<ruby>差<rt>さ</rt></ruby>」が<ruby>目<rt>め</rt></ruby>で<ruby>見<rt>み</rt></ruby>えるよ。スライダーで<ruby>変<rt>か</rt></ruby>えて<ruby>平均<rt>へいきん</rt></ruby>も<ruby>確<rt>たし</rt></ruby>かめよう。</div>`+
   missionCard("data",[["change","データを<ruby>変<rt>か</rt></ruby>える"],
-    ["avg","<ruby>平均<rt>へいきん</rt></ruby>を60<ruby>以上<rt>いじょう</rt></ruby>にする"],
-    ["diff","<ruby>最大<rt>さいだい</rt></ruby>と<ruby>最小<rt>さいしょう</rt></ruby>の<ruby>差<rt>さ</rt></ruby>を40<ruby>以上<rt>いじょう</rt></ruby>にする"]])+
-  `<div class="card"><h3>📊 グラフ（<ruby>赤<rt>あか</rt></ruby>い<ruby>線<rt>せん</rt></ruby>＝<ruby>平均<rt>へいきん</rt></ruby>）</h3>
+    ["avg","<ruby>平均<rt>へいきん</rt></ruby>60<ruby>以上<rt>いじょう</rt></ruby>"],
+    ["diff","<ruby>差<rt>さ</rt></ruby>40<ruby>以上<rt>いじょう</rt></ruby>"]])+
+  `<div class="pane"><div class="card">
    <div id="data-chart"></div>
    <div class="stat-row">
      <div class="stat"><ruby>平均<rt>へいきん</rt></ruby><b id="d-avg">-</b></div>
      <div class="stat"><ruby>最大<rt>さいだい</rt></ruby><b id="d-max">-</b></div>
      <div class="stat"><ruby>最小<rt>さいしょう</rt></ruby><b id="d-min">-</b></div>
      <div class="stat"><ruby>合計<rt>ごうけい</rt></ruby><b id="d-sum">-</b></div>
-   </div></div>
-  <div class="card"><h3>🎚️ データを<ruby>入力<rt>にゅうりょく</rt></ruby>しよう（<ruby>人<rt>にん</rt></ruby>）</h3><div id="data-inputs"></div>
-   <div class="btn-row"><button class="bigbtn b-blue" id="d-sort">↕ <ruby>大<rt>おお</rt></ruby>きい<ruby>順<rt>じゅん</rt></ruby>に<ruby>並<rt>なら</rt></ruby>べる</button>
-   <button class="bigbtn b-orange" id="d-rand">🎲 ランダムデータ</button></div>
-   <p class="hint"><ruby>平均<rt>へいきん</rt></ruby>＝<ruby>合計<rt>ごうけい</rt></ruby>÷<ruby>個数<rt>こすう</rt></ruby>。グラフにすると、<ruby>数字<rt>すうじ</rt></ruby>だけでは<ruby>分<rt>わ</rt></ruby>かりにくい「<ruby>差<rt>さ</rt></ruby>」が<ruby>目<rt>め</rt></ruby>で<ruby>見<rt>み</rt></ruby>えるね。</p></div>`;
+   </div>
+   <div id="data-inputs" style="margin-top:6px"></div>
+   <div class="btn-row"><button class="bigbtn b-blue" id="d-sort">↕ <ruby>大<rt>おお</rt></ruby>きい<ruby>順<rt>じゅん</rt></ruby>に</button>
+   <button class="bigbtn b-orange" id="d-rand">🎲 ランダム</button></div>
+  </div></div>`;
   const inputs=$("#data-inputs");
   function buildInputs(){inputs.innerHTML="";items.forEach((it,i)=>{
     const row=document.createElement("div");row.className="data-row";
@@ -403,26 +497,26 @@ function buildData(){
 <script>
 /* ================= 機械学習 ================= */
 function buildMl(){
-  $("#unit-scroll").innerHTML=head("③ <ruby>機械学習<rt>きかいがくしゅう</rt></ruby><ruby>入門<rt>にゅうもん</rt></ruby>")+
-  `<div class="card"><p>AIは「<ruby>例<rt>れい</rt></ruby>」をたくさん<ruby>見<rt>み</rt></ruby>てルールを<ruby>学<rt>まな</rt></ruby>ぶよ。🔴と🔵の<ruby>点<rt>てん</rt></ruby>を<ruby>分<rt>わ</rt></ruby>ける<ruby>線<rt>せん</rt></ruby>を、AIが<ruby>少<rt>すこ</rt></ruby>しずつ<ruby>直<rt>なお</rt></ruby>しながら<ruby>学<rt>まな</rt></ruby>ぶ<ruby>様子<rt>ようす</rt></ruby>を<ruby>見<rt>み</rt></ruby>よう。</p></div>`+
-  missionCard("ml",[["acc","<ruby>正解率<rt>せいかいりつ</rt></ruby>90%<ruby>以上<rt>いじょう</rt></ruby>にする"],
-    ["learn","「<ruby>学習<rt>がくしゅう</rt></ruby>」ボタンで<ruby>正解率<rt>せいかいりつ</rt></ruby>を<ruby>上<rt>あ</rt></ruby>げる"],
-    ["add","<ruby>点<rt>てん</rt></ruby>を<ruby>追加<rt>ついか</rt></ruby>して、もう<ruby>一度<rt>いちど</rt></ruby><ruby>学習<rt>がくしゅう</rt></ruby>する"]])+
-  `<div class="card"><h3>🤖 <ruby>分類<rt>ぶんるい</rt></ruby>AIの<ruby>学習<rt>がくしゅう</rt></ruby></h3>
+  $("#unit-scroll").innerHTML=
+  `<div class="purpose">🎯 <ruby>目的<rt>もくてき</rt></ruby>：AIは「<ruby>例<rt>れい</rt></ruby>」を<ruby>見<rt>み</rt></ruby>てルールを<ruby>学<rt>まな</rt></ruby>ぶよ。🔴と🔵を<ruby>分<rt>わ</rt></ruby>ける<ruby>線<rt>せん</rt></ruby>を<ruby>直<rt>なお</rt></ruby>す<ruby>様子<rt>ようす</rt></ruby>を<ruby>見<rt>み</rt></ruby>よう。</div>`+
+  missionCard("ml",[["acc","<ruby>正解率<rt>せいかいりつ</rt></ruby>90%<ruby>以上<rt>いじょう</rt></ruby>"],
+    ["learn","<ruby>学習<rt>がくしゅう</rt></ruby>で<ruby>上<rt>あ</rt></ruby>げる"],
+    ["add","<ruby>点<rt>てん</rt></ruby>を<ruby>追加<rt>ついか</rt></ruby>して<ruby>学習<rt>がくしゅう</rt></ruby>"]])+
+  `<div class="pane"><div class="card">
    <canvas id="ml-canvas" width="640" height="600"></canvas>
    <div class="stat-row"><div class="stat"><ruby>正解率<rt>せいかいりつ</rt></ruby><b id="ml-acc">-</b></div>
    <div class="stat"><ruby>学習<rt>がくしゅう</rt></ruby>ステップ<b id="ml-steps">0</b></div></div>
-   <div class="ctl-row" style="margin-top:12px"><label>しきい<ruby>値<rt>ち</rt></ruby></label>
+   <div class="ctl-row" style="margin-top:6px"><label>しきい<ruby>値<rt>ち</rt></ruby></label>
      <input type="range" id="ml-th" min="-100" max="100" value="0"><b id="ml-th-val">0</b></div>
    <div class="btn-row">
      <button class="bigbtn b-run" id="ml-learn">🧠 <ruby>学習<rt>がくしゅう</rt></ruby>させる</button>
      <button class="bigbtn b-orange" id="ml-reset">↺ リセット</button>
    </div>
-   <p class="hint" style="margin-top:12px">キャンバスをタップすると<ruby>点<rt>てん</rt></ruby>を<ruby>追加<rt>ついか</rt></ruby>できるよ。どちらの<ruby>点<rt>てん</rt></ruby>を<ruby>足<rt>た</rt></ruby>す？</p>
-   <div class="seg" style="margin-top:8px">
+   <p class="hint" style="margin-top:8px">タップで<ruby>点<rt>てん</rt></ruby>を<ruby>追加<rt>ついか</rt></ruby>できるよ。どちらの<ruby>点<rt>てん</rt></ruby>を<ruby>足<rt>た</rt></ruby>す？</p>
+   <div class="seg" style="margin-top:6px">
      <button id="ml-add-red" class="on">🔴 あかい<ruby>点<rt>てん</rt></ruby></button>
      <button id="ml-add-blue">🔵 あおい<ruby>点<rt>てん</rt></ruby></button>
-   </div></div>`;
+   </div></div></div>`;
   let pts=[],w=[-0.35,0.25],b=0,steps=0,addCls=-1,added=false,learning=null;
   const cv=$("#ml-canvas"),ctx=cv.getContext("2d"),W=cv.width,H=cv.height;
   function seed(){pts=[];let s=42;const rnd=()=>{s=(s*1103515245+12345)%2147483648;return s/2147483648};
@@ -488,11 +582,13 @@ function buildMl(){
 }
 /* ================= セキュリティ ================= */
 function buildSec(){
-  $("#unit-scroll").innerHTML=head("④ <ruby>情報<rt>じょうほう</rt></ruby>モラル・セキュリティ")+
-  `<div class="card"><p><ruby>自分<rt>じぶん</rt></ruby>の<ruby>情報<rt>じょうほう</rt></ruby>を<ruby>守<rt>まも</rt></ruby>るのは、プログラマーにとっても<ruby>大事<rt>だいじ</rt></ruby>な<ruby>仕事<rt>しごと</rt></ruby>。まずは<ruby>強<rt>つよ</rt></ruby>いパスワードを<ruby>作<rt>つく</rt></ruby>ってみよう（<ruby>本物<rt>ほんもの</rt></ruby>のパスワードは<ruby>入<rt>い</rt></ruby>れないでね！<ruby>練習用<rt>れんしゅうよう</rt></ruby>だよ）。</p></div>`+
-  missionCard("sec",[["pw","<ruby>強<rt>つよ</rt></ruby>いパスワードを<ruby>作<rt>つく</rt></ruby>る（4つ<ruby>以上<rt>いじょう</rt></ruby>クリア）"],
-    ["phish","フィッシングを3<ruby>問<rt>もん</rt></ruby>とも<ruby>見分<rt>みわ</rt></ruby>ける"]])+
-  `<div class="card"><h3>🔐 パスワードの<ruby>強<rt>つよ</rt></ruby>さチェック</h3>
+  $("#unit-scroll").innerHTML=
+  `<div class="purpose">🎯 <ruby>目的<rt>もくてき</rt></ruby>：<ruby>自分<rt>じぶん</rt></ruby>の<ruby>情報<rt>じょうほう</rt></ruby>を<ruby>守<rt>まも</rt></ruby>ろう。<ruby>本物<rt>ほんもの</rt></ruby>のパスワードは<ruby>入<rt>い</rt></ruby>れないでね（<ruby>練習用<rt>れんしゅうよう</rt></ruby>だよ）！</div>`+
+  missionCard("sec",[["pw","<ruby>強<rt>つよ</rt></ruby>いパスワード（4つ<ruby>以上<rt>いじょう</rt></ruby>）"],
+    ["phish","フィッシング3<ruby>問<rt>もん</rt></ruby><ruby>見分<rt>みわ</rt></ruby>け"]])+
+  `<div class="utabs"><button class="utab on" data-pane="sec-pw-pane">🔐 パスワード</button>
+   <button class="utab" data-pane="sec-phish-pane">🎣 フィッシング</button></div>
+  <div class="pane" id="sec-pw-pane"><div class="card">
    <div class="ctl-row"><label>パスワード</label><input type="text" id="pw-in" placeholder="れんしゅう用に入力" autocomplete="off" autocapitalize="off"></div>
    <div id="pw-meter"><div id="pw-fill"></div></div>
    <p id="pw-label" style="font-weight:900;color:#789">まだ<ruby>入力<rt>にゅうりょく</rt></ruby>されていないよ</p>
@@ -503,10 +599,17 @@ function buildSec(){
      <li class="pw-check" data-k="sym"><ruby>記号<rt>きごう</rt></ruby>（! ? # など）を<ruby>入<rt>い</rt></ruby>れる</li>
      <li class="pw-check" data-k="weak">よくある<ruby>言葉<rt>ことば</rt></ruby>（password、1234、<ruby>誕生日<rt>たんじょうび</rt></ruby>など）でない</li>
    </ul>
-   <p class="hint"><ruby>入力<rt>にゅうりょく</rt></ruby>した<ruby>文字<rt>もじ</rt></ruby>はどこにも<ruby>送信<rt>そうしん</rt></ruby>されないよ。この<ruby>画面<rt>がめん</rt></ruby>の<ruby>中<rt>なか</rt></ruby>だけでチェックしているよ。</p></div>
-  <div class="card"><h3>🎣 フィッシング<ruby>見分<rt>みわ</rt></ruby>け</h3>
-   <p style="margin-bottom:11px">にせもののメールでパスワードを<ruby>盗<rt>ぬす</rt></ruby>むのがフィッシング。<ruby>送信元<rt>そうしんもと</rt></ruby>やURLをよく<ruby>見<rt>み</rt></ruby>て<ruby>判断<rt>はんだん</rt></ruby>しよう！</p>
-   <div id="phish-list"></div></div>`;
+   <p class="hint"><ruby>入力<rt>にゅうりょく</rt></ruby>した<ruby>文字<rt>もじ</rt></ruby>はどこにも<ruby>送信<rt>そうしん</rt></ruby>されないよ。</p>
+  </div></div>
+  <div class="pane hidden" id="sec-phish-pane"><div class="card">
+   <div id="phish-list"></div>
+   <div class="btn-row" style="align-items:center">
+     <button class="bigbtn b-gray" id="phish-prev">◀ <ruby>前<rt>まえ</rt></ruby>へ</button>
+     <b id="phish-pos" style="font-size:16px;color:#345;white-space:nowrap">1 / 3</b>
+     <button class="bigbtn b-blue" id="phish-next">つぎへ ▶</button>
+   </div>
+  </div></div>`;
+  wireTabs();
   const inp=$("#pw-in");
   inp.oninput=()=>{
     const v=inp.value;
@@ -545,12 +648,19 @@ function buildSec(){
       if(d.classList.contains("answered"))return;
       const ok=saidFake===m.fake;
       d.classList.add("answered",ok?"right":"wrong");
-      d.querySelector(".explain").textContent=(ok?"⭕ せいかい！":"❌ ざんねん…")+m.exp;
+      d.querySelector(".explain").innerHTML=(ok?"⭕ せいかい！":"❌ ざんねん…")+m.exp;
       bReal.disabled=bFake.disabled=true;bReal.style.opacity=bFake.style.opacity=.55;
       if(ok){correct++;se("ok");if(correct>=3)mark("sec","phish")}else se("err");
     }
     bReal.onclick=()=>judge(false);bFake.onclick=()=>judge(true);
     list.appendChild(d)});
+  let phishIdx=0;const mailEls=[...list.querySelectorAll(".mail")];
+  function showMail(){mailEls.forEach((el,i)=>el.style.display=i===phishIdx?"":"none");
+    $("#phish-pos").textContent=(phishIdx+1)+" / "+mailEls.length;
+    $("#phish-prev").disabled=phishIdx===0;$("#phish-next").disabled=phishIdx===mailEls.length-1}
+  $("#phish-prev").onclick=()=>{if(phishIdx>0){phishIdx--;se("tap");showMail()}};
+  $("#phish-next").onclick=()=>{if(phishIdx<mailEls.length-1){phishIdx++;se("tap");showMail()}};
+  showMail();
 }
 renderTitle();
 </script>

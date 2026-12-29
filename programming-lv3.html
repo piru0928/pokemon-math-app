@@ -153,6 +153,54 @@
     .fbranch .fnode{font-size:12.5px;padding:3px 4px}
     .algo-tab{white-space:nowrap}
   }
+
+  /* one-screen units */
+  #unit-scroll{overflow:hidden;display:flex;flex-direction:column;padding-bottom:10px}
+  .unit-head{flex:0 0 auto}
+  .purpose{word-break:keep-all;overflow-wrap:anywhere;background:#fff8e1;border:3px solid #ffd23f;border-radius:16px;
+    padding:7px 12px;font-size:14px;font-weight:900;color:#6a3d00;line-height:1.55;max-width:640px;width:100%;
+    margin:0 auto 7px;text-align:center;flex:0 0 auto}
+  .mchips{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;max-width:640px;width:100%;margin:0 auto 7px;flex:0 0 auto}
+  .mchip{background:rgba(255,255,255,.92);color:#789;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:900;line-height:1.55}
+  .mchip::before{content:"⬜ "}
+  .mchip.done{color:#2e7d32;background:#e8f5e9}
+  .mchip.done::before{content:"✅ "}
+  .utabs{display:flex;gap:8px;max-width:640px;width:100%;margin:0 auto 8px;flex:0 0 auto}
+  .utab{flex:1;min-height:44px;border-radius:14px;background:rgba(255,255,255,.25);color:#fff;font-size:15px;
+    font-weight:900;border:3px solid rgba(255,255,255,.6);line-height:1.3;padding:4px 6px;white-space:nowrap}
+  .utab.on{background:#ffd23f;color:#6a3d00;border-color:#fff}
+  .pane{flex:1;min-height:0;display:flex;flex-direction:column;width:100%;max-width:640px;margin:0 auto}
+  .pane.hidden{display:none!important}
+  .pane .card{flex:1;min-height:0;display:flex;flex-direction:column;width:100%;margin-bottom:0}
+  textarea.code{flex:1;min-height:0!important}
+  .clear-banner{flex:0 0 auto;padding:8px;font-size:15px;margin-bottom:7px}
+  .card h3{flex:0 0 auto}
+  @media (max-height:700px){
+    .topbar{padding:4px 10px 2px}.pill{min-height:36px}.iconbtn{min-height:38px;height:38px}
+    .unit-head{margin-bottom:4px}.unit-head h2{font-size:17px}
+    .purpose{font-size:13px;padding:6px 10px;margin-bottom:6px;line-height:1.5}
+    .mchips{margin-bottom:6px}.mchip{font-size:11.5px;padding:2px 8px}
+    .utabs{margin-bottom:6px}.utab{min-height:38px;font-size:14px}
+    .card{padding:9px 11px}
+    .bigbtn{min-height:46px;font-size:16px}
+    .preset{min-height:38px;padding:5px 11px;font-size:13px}
+    .preset-row{margin-bottom:6px}
+    .hint{font-size:12px;line-height:1.5;margin-top:6px}
+    .ctl-row{margin:6px 0}.ctl-row label{width:92px;font-size:13.5px}
+    .ctl-row input[type=text]{min-height:42px}
+    .sw{width:38px;height:38px}
+    #unit-scroll{padding-bottom:8px}
+  }
+
+  #py-out{flex:1;min-height:56px;overflow-y:auto;margin-top:0}
+  #py-canvas{height:210px;flex:0 0 auto}
+  #hp-preview{min-height:112px;flex:0 0 auto;padding:10px 12px;gap:6px}
+  .ctl-row{flex-wrap:nowrap}.ctl-row label{width:88px}
+  .swatches{flex-wrap:nowrap;gap:5px}
+  .hint{padding-top:4px;line-height:1.65}
+  pre.codeview{font-size:12.5px;padding:9px 11px;flex:0 0 auto}
+  .hint{flex:0 0 auto}
+  @media (max-height:700px){#py-canvas{height:150px}#hp-preview{min-height:92px;padding:8px}.sw{width:34px;height:34px}.ctl-row label{width:88px;white-space:nowrap;font-size:13px}}
   .clear-banner{background:linear-gradient(90deg,#ffd23f,#ffb300);border:3px solid #fff;border-radius:18px;color:#6a3d00;
     font-size:18px;font-weight:900;text-align:center;padding:12px;max-width:640px;margin:0 auto 12px;box-shadow:0 5px 0 rgba(0,0,0,.25);line-height:1.5}
 </style>
@@ -161,10 +209,10 @@
 <div class="topbar">
   <a class="pill" id="back-btn" href="index.html">◀ もどる</a>
   <div class="spacer"></div>
-  <button class="iconbtn" id="ver-btn" aria-label="バージョン">β1.1▾</button>
+  <button class="iconbtn" id="ver-btn" aria-label="バージョン">β1.2▾</button>
   <button class="iconbtn" id="sound-btn" aria-label="おと">🔊</button>
 </div>
-<div id="ver-note" class="hidden">β1.1（2026-12-30）<br>・フローチャートを<ruby>作<rt>つく</rt></ruby>り<ruby>直<rt>なお</rt></ruby>し：<ruby>目的<rt>もくてき</rt></ruby>を<ruby>明示<rt>めいじ</rt></ruby>し、はい／いいえで<ruby>道<rt>みち</rt></ruby>が<ruby>分<rt>わ</rt></ruby>かれる<ruby>形<rt>かたち</rt></ruby>に。1<ruby>画面<rt>がめん</rt></ruby>に<ruby>収<rt>おさ</rt></ruby>まるようにした<br>β1.0（2026-12-29）<br>・<ruby>新<rt>あたら</rt></ruby>しく<ruby>公開<rt>こうかい</rt></ruby>！Python・ページ<ruby>作<rt>づく</rt></ruby>り・アルゴリズムの3<ruby>単元<rt>たんげん</rt></ruby></div>
+<div id="ver-note" class="hidden">β1.2（2026-12-30）<br>・<ruby>全単元<rt>ぜんたんげん</rt></ruby>をスクロールなし1<ruby>画面<rt>がめん</rt></ruby>に（タブ<ruby>切替<rt>きりかえ</rt></ruby>）<br>β1.1（2026-12-30）<br>・フローチャートを<ruby>作<rt>つく</rt></ruby>り<ruby>直<rt>なお</rt></ruby>し：<ruby>目的<rt>もくてき</rt></ruby>を<ruby>明示<rt>めいじ</rt></ruby>し、はい／いいえで<ruby>道<rt>みち</rt></ruby>が<ruby>分<rt>わ</rt></ruby>かれる<ruby>形<rt>かたち</rt></ruby>に。1<ruby>画面<rt>がめん</rt></ruby>に<ruby>収<rt>おさ</rt></ruby>まるようにした<br>β1.0（2026-12-29）<br>・<ruby>新<rt>あたら</rt></ruby>しく<ruby>公開<rt>こうかい</rt></ruby>！Python・ページ<ruby>作<rt>づく</rt></ruby>り・アルゴリズムの3<ruby>単元<rt>たんげん</rt></ruby></div>
 <div id="sound-panel" class="hidden">
   <div class="row"><span>BGM</span><button class="tgl" id="bgm-tgl">ON</button><input type="range" id="bgm-vol" min="0" max="100" value="40"></div>
   <div class="row"><span>SE</span><button class="tgl" id="se-tgl">ON</button><input type="range" id="se-vol" min="0" max="100" value="70"></div>
@@ -178,7 +226,7 @@
   <p class="sub">コードを<ruby>書<rt>か</rt></ruby>いて<ruby>実行<rt>じっこう</rt></ruby>！<ruby>結果<rt>けっか</rt></ruby>がすぐ<ruby>見<rt>み</rt></ruby>えるよ（10〜13<ruby>歳<rt>さい</rt></ruby>）</p>
   <div class="unit-grid" id="unit-grid"></div>
   <div id="master-banner" class="hidden">🏆 プログラミングLv3 マスター！<br><span style="font-size:14px"><ruby>全<rt>ぜん</rt></ruby><ruby>単元<rt>たんげん</rt></ruby>クリアおめでとう！</span></div>
-  <div class="title-foot">β1.1 ・ <ruby>進<rt>すす</rt></ruby>み<ruby>具合<rt>ぐあい</rt></ruby>はこの<ruby>端末<rt>たんまつ</rt></ruby>に<ruby>保存<rt>ほぞん</rt></ruby>されます</div>
+  <div class="title-foot">β1.2 ・ <ruby>進<rt>すす</rt></ruby>み<ruby>具合<rt>ぐあい</rt></ruby>はこの<ruby>端末<rt>たんまつ</rt></ruby>に<ruby>保存<rt>ほぞん</rt></ruby>されます</div>
 </section>
 
 <section id="screen-unit" class="hidden">
@@ -246,8 +294,8 @@ function showClear(id){const sc=$("#unit-scroll");if(sc.querySelector(".clear-ba
   d.innerHTML="🎉 <ruby>単元<rt>たんげん</rt></ruby>クリア！よくできました！";
   sc.insertBefore(d,sc.firstChild);sc.scrollTop=0}
 function missionCard(id,items){
-  return `<div class="card mission"><h3>🎯 ミッション</h3><ul>${items.map(([k,txt])=>
-    `<li data-mission="${id}:${k}" class="${(prog[id]||{})[k]?"done":""}">${txt}</li>`).join("")}</ul></div>`}
+  return `<div class="mchips">${items.map(([k,txt])=>
+    `<span class="mchip ${(prog[id]||{})[k]?"done":""}" data-mission="${id}:${k}">${txt}</span>`).join("")}</div>`}
 let curUnit=null;
 function openUnit(id){curUnit=id;$("#screen-title").classList.add("hidden");$("#screen-unit").classList.remove("hidden");
   $("#back-btn").removeAttribute("href");$("#unit-scroll").scrollTop=0;
@@ -257,6 +305,14 @@ $("#back-btn").addEventListener("click",e=>{if(curUnit){e.preventDefault();curUn
   $("#screen-unit").classList.add("hidden");$("#screen-title").classList.remove("hidden");
   $("#back-btn").setAttribute("href","index.html");renderTitle();se("tap")}});
 function head(t){return `<div class="unit-head"><h2>${t}</h2></div>`}
+function wireTabs(){
+  document.querySelectorAll(".utab").forEach(b=>{b.onclick=()=>{
+    document.querySelectorAll(".utab").forEach(x=>x.classList.toggle("on",x===b));
+    document.querySelectorAll(".pane").forEach(p=>p.classList.toggle("hidden",p.id!==b.dataset.pane));
+    se("tap")}});
+}
+function showPane(id){const b=document.querySelector(`.utab[data-pane="${id}"]`);if(b)b.click()}
+
 </script>
 <script>
 /* ================= Python 簡易インタプリタ ================= */
@@ -286,24 +342,30 @@ for n in range(1, 21):
 ];
 function buildPy(){
   $("#unit-scroll").innerHTML=head("① Python<ruby>入門<rt>にゅうもん</rt></ruby>")+
-  `<div class="card"><p>Pythonは<ruby>世界中<rt>せかいじゅう</rt></ruby>で<ruby>使<rt>つか</rt></ruby>われている<ruby>言語<rt>げんご</rt></ruby>だよ。コードを<ruby>書<rt>か</rt></ruby>き<ruby>変<rt>か</rt></ruby>えて「▶ <ruby>実行<rt>じっこう</rt></ruby>」を<ruby>押<rt>お</rt></ruby>すと、<ruby>結果<rt>けっか</rt></ruby>がすぐ<ruby>出<rt>で</rt></ruby>るよ。まずは<ruby>名前<rt>なまえ</rt></ruby>や<ruby>数字<rt>すうじ</rt></ruby>を<ruby>変<rt>か</rt></ruby>えてみよう！</p></div>`+
-  missionCard("py",[["print","printで<ruby>文字<rt>もじ</rt></ruby>を<ruby>表示<rt>ひょうじ</rt></ruby>する"],
-    ["var","<ruby>変数<rt>へんすう</rt></ruby>（name = ...）を<ruby>使<rt>つか</rt></ruby>って<ruby>表示<rt>ひょうじ</rt></ruby>する"],
-    ["for","forで5<ruby>回<rt>かい</rt></ruby><ruby>以上<rt>いじょう</rt></ruby>くり<ruby>返<rt>かえ</rt></ruby>す"],
-    ["if","ifで<ruby>条件<rt>じょうけん</rt></ruby>によって<ruby>分<rt>わ</rt></ruby>ける"]])+
-  `<div class="card"><h3>💻 コード</h3>
+  `<div class="purpose">🎯 <ruby>目的<rt>もくてき</rt></ruby>：コードを<ruby>書<rt>か</rt></ruby>き<ruby>変<rt>か</rt></ruby>えて<ruby>実行<rt>じっこう</rt></ruby>し、<ruby>結果<rt>けっか</rt></ruby>を<ruby>確<rt>たし</rt></ruby>かめよう。<ruby>名前<rt>なまえ</rt></ruby>や<ruby>数字<rt>すうじ</rt></ruby>を<ruby>変<rt>か</rt></ruby>えてみよう！</div>`+
+  missionCard("py",[["print","printで<ruby>表示<rt>ひょうじ</rt></ruby>"],
+    ["var","<ruby>変数<rt>へんすう</rt></ruby>を<ruby>使<rt>つか</rt></ruby>う"],
+    ["for","forでくり<ruby>返<rt>かえ</rt></ruby>す"],
+    ["if","ifで<ruby>分<rt>わ</rt></ruby>ける"]])+
+  `<div class="utabs"><button class="utab on" data-pane="py-code-pane">💻 コード</button>
+   <button class="utab" data-pane="py-result-pane">▶ <ruby>結果<rt>けっか</rt></ruby></button></div>
+  <div class="pane" id="py-code-pane"><div class="card">
    <div class="preset-row" id="py-presets"></div>
    <textarea class="code" id="py-code" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+   <p class="hint"><ruby>使<rt>つか</rt></ruby>える<ruby>命令<rt>めいれい</rt></ruby>: <code>print()</code> <code>for i in range(5):</code> <code>if x &gt; 3:</code> <code>circle(x,y,r)</code> <code>forward(n)</code> <code>turn(deg)</code> <code>color("red")</code></p>
    <div class="btn-row"><button class="bigbtn b-run" id="py-run">▶ <ruby>実行<rt>じっこう</rt></ruby>する</button></div>
+  </div></div>
+  <div class="pane hidden" id="py-result-pane"><div class="card">
    <div id="py-out">ここに<ruby>結果<rt>けっか</rt></ruby>が<ruby>出<rt>で</rt></ruby>るよ</div>
    <canvas id="py-canvas" width="600" height="440"></canvas>
-   <p class="hint"><ruby>使<rt>つか</rt></ruby>える<ruby>命令<rt>めいれい</rt></ruby>: <code>print()</code> <code>for i in range(5):</code> <code>if x &gt; 3:</code> <code>circle(x,y,r)</code> <code>rect(x,y,w,h)</code> <code>line(x1,y1,x2,y2)</code> <code>forward(n)</code> <code>turn(deg)</code> <code>color("red")</code>。<ruby>図形<rt>ずけい</rt></ruby>の<ruby>座標<rt>ざひょう</rt></ruby>は<ruby>真<rt>ま</rt></ruby>ん<ruby>中<rt>なか</rt></ruby>が(0,0)だよ。</p></div>`;
+  </div></div>`;
+  wireTabs();
   const ta=$("#py-code");ta.value=PY_PRESETS[0].code;
   const pr=$("#py-presets");
   PY_PRESETS.forEach((p,i)=>{const b=document.createElement("button");b.className="preset"+(i===0?" on":"");b.textContent=p.name;
     b.onclick=()=>{ta.value=p.code;pr.querySelectorAll(".preset").forEach(x=>x.classList.remove("on"));b.classList.add("on");se("tap")};
     pr.appendChild(b)});
-  $("#py-run").onclick=()=>{se("run");runPy(ta.value)};
+  $("#py-run").onclick=()=>{se("run");runPy(ta.value);showPane("py-result-pane")};
 }
 function runPy(src){
   const out=$("#py-out"),cv=$("#py-canvas"),ctx=cv.getContext("2d");
@@ -459,22 +521,26 @@ function runPy(src){
 /* ================= HTML/CSS ================= */
 function buildHp(){
   $("#unit-scroll").innerHTML=head("② ページ<ruby>作<rt>づく</rt></ruby>り<ruby>体験<rt>たいけん</rt></ruby>")+
-  `<div class="card"><p>Webページは <b>HTML</b>（<ruby>中身<rt>なかみ</rt></ruby>）と <b>CSS</b>（<ruby>見<rt>み</rt></ruby>た<ruby>目<rt>め</rt></ruby>）でできているよ。下を<ruby>変<rt>か</rt></ruby>えると、プレビューとコードがすぐ<ruby>変<rt>か</rt></ruby>わるよ！</p></div>`+
-  missionCard("hp",[["title","タイトルを<ruby>自分<rt>じぶん</rt></ruby>の<ruby>言葉<rt>ことば</rt></ruby>に<ruby>変<rt>か</rt></ruby>える"],
+  `<div class="purpose">🎯 <ruby>目的<rt>もくてき</rt></ruby>：<b>HTML</b>（<ruby>中身<rt>なかみ</rt></ruby>）と<b>CSS</b>（<ruby>見<rt>み</rt></ruby>た<ruby>目<rt>め</rt></ruby>）でページを<ruby>作<rt>つく</rt></ruby>ろう。<ruby>変<rt>か</rt></ruby>えるとプレビューがすぐ<ruby>変<rt>か</rt></ruby>わるよ！</div>`+
+  missionCard("hp",[["title","タイトルを<ruby>変<rt>か</rt></ruby>える"],
     ["color","<ruby>色<rt>いろ</rt></ruby>を<ruby>変<rt>か</rt></ruby>える"],
-    ["size","<ruby>文字<rt>もじ</rt></ruby>を<ruby>大<rt>おお</rt></ruby>きくする（36px<ruby>以上<rt>いじょう</rt></ruby>）"],
-    ["msg","メッセージを<ruby>書<rt>か</rt></ruby>き<ruby>換<rt>か</rt></ruby>える"]])+
-  `<div class="card"><h3>🎨 デザインしよう</h3>
+    ["size","<ruby>文字<rt>もじ</rt></ruby>を<ruby>大<rt>おお</rt></ruby>きく"],
+    ["msg","メッセージを<ruby>変<rt>か</rt></ruby>える"]])+
+  `<div class="utabs"><button class="utab on" data-pane="hp-design-pane">🎨 デザイン</button>
+   <button class="utab" data-pane="hp-preview-pane">👀 プレビュー</button></div>
+  <div class="pane" id="hp-design-pane"><div class="card">
    <div class="ctl-row"><label>タイトル</label><input type="text" id="hp-in-title" value="わたしのページ" maxlength="24"></div>
    <div class="ctl-row"><label>メッセージ</label><input type="text" id="hp-in-msg" value="こんにちは！あそびにきてね" maxlength="40"></div>
    <div class="ctl-row"><label><ruby>文字<rt>もじ</rt></ruby>の<ruby>大<rt>おお</rt></ruby>きさ</label><input type="range" id="hp-in-size" min="18" max="52" value="28"><b id="hp-size-val">28px</b></div>
    <div class="ctl-row"><label><ruby>文字<rt>もじ</rt></ruby>の<ruby>色<rt>いろ</rt></ruby></label><div class="swatches" id="hp-fg"></div></div>
    <div class="ctl-row"><label><ruby>背景<rt>はいけい</rt></ruby>の<ruby>色<rt>いろ</rt></ruby></label><div class="swatches" id="hp-bg"></div></div>
-  </div>
-  <div class="card"><h3>👀 プレビュー</h3>
+  </div></div>
+  <div class="pane hidden" id="hp-preview-pane"><div class="card">
    <div id="hp-preview"><div id="hp-title"></div><div id="hp-msg"></div><button id="hp-btn">おしてね！</button></div>
    <pre class="codeview" id="hp-code"></pre>
-   <p class="hint">ボタンを<ruby>押<rt>お</rt></ruby>すと<ruby>星<rt>ほし</rt></ruby>が<ruby>増<rt>ふ</rt></ruby>えるよ。これはJavaScriptの<ruby>仕事<rt>しごと</rt></ruby>！Lv4で<ruby>作<rt>つく</rt></ruby>り方を<ruby>学<rt>まな</rt></ruby>ぼう。</p></div>`;
+   <p class="hint">ボタンで<ruby>星<rt>ほし</rt></ruby>が<ruby>増<rt>ふ</rt></ruby>えるのはJavaScript！</p>
+  </div></div>`;
+  wireTabs();
   const st={title:"わたしのページ",msg:"こんにちは！あそびにきてね",size:28,fg:"#1565c0",bg:"#e3f2fd",stars:0};
   const FGS=["#1565c0","#e53935","#2e7d32","#8e24aa","#ef6c00","#222222"];
   const BGS=["#e3f2fd","#fff8e1","#fce4ec","#e8f5e9","#ede7f6","#263238"];
