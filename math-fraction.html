@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>わけよう！分数・小数</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;background:linear-gradient(180deg,#fff3e0,#ffe0b2);color:#263238;user-select:none;-webkit-user-select:none;touch-action:manipulation;overflow:hidden}
+#app{max-width:520px;margin:0 auto;height:100dvh;display:flex;flex-direction:column}
+ruby rt{font-size:.46em;font-weight:700;line-height:1}
+button{font-family:inherit;cursor:pointer;border:none}
+.hidden{display:none!important}
+.topbar{display:flex;align-items:center;gap:8px;padding:8px 10px 4px;flex:0 0 auto}
+.iconbtn{min-width:46px;height:46px;padding:0 10px;border-radius:14px;background:#fff;border:3px solid #ffcc80;font-size:17px;font-weight:900;color:#e65100;box-shadow:0 3px 0 #ffcc80;display:flex;align-items:center;justify-content:center;text-decoration:none}
+.iconbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #ffcc80}
+.spacer{flex:1}
+#bgm-box{display:flex;align-items:center;gap:6px;background:#fff;border:3px solid #ffcc80;border-radius:999px;padding:4px 10px;box-shadow:0 3px 0 #ffcc80}
+#bgm-btn{font-size:15px;font-weight:900;color:#e65100;background:none;padding:4px 2px;white-space:nowrap}
+#bgm-vol{width:64px;accent-color:#e65100}
+main{flex:1;overflow-y:auto;overflow-x:hidden;padding:6px 14px 18px;-webkit-overflow-scrolling:touch}
+.logo{width:100%;text-align:center;background:linear-gradient(135deg,#e65100,#fb8c00);border:4px solid #fff;border-radius:26px;padding:16px 8px 13px;box-shadow:0 6px 0 rgba(0,0,0,.15);color:#fff}
+.logo .l1{font-size:clamp(30px,9vw,42px);font-weight:900;letter-spacing:2px;line-height:1.3;text-shadow:3px 3px 0 rgba(0,0,0,.18);white-space:nowrap}
+.logo .l2{font-size:clamp(24px,7.4vw,34px);font-weight:900;letter-spacing:1px;line-height:1.55;text-shadow:2px 2px 0 rgba(0,0,0,.18);white-space:nowrap}
+.sub{text-align:center;font-weight:800;font-size:16px;margin:10px 4px 2px;line-height:1.95}
+.ver-wrap{text-align:center;margin-top:10px}
+#ver-btn{background:#fff;border:3px solid #ffcc80;border-radius:999px;padding:6px 20px;font-size:15px;font-weight:900;color:#e65100;box-shadow:0 3px 0 #ffcc80}
+#ver-note{max-width:420px;margin:8px auto 0;background:#fff;border:3px solid #ffcc80;border-radius:16px;padding:10px 14px;font-size:14.5px;font-weight:700;line-height:1.7;text-align:left}
+.unit-grid{display:flex;flex-direction:column;gap:12px;margin-top:14px}
+.unit-card{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:4px solid #ffcc80;border-radius:22px;padding:13px 14px;box-shadow:0 5px 0 #ffcc80}
+.unit-card:active{transform:translateY(3px);box-shadow:0 2px 0 #ffcc80}
+.unit-num{flex:0 0 auto;width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#e65100,#fb8c00);color:#fff;font-size:24px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+.unit-txt{flex:1;min-width:0}
+.unit-name{font-size:20px;font-weight:900;line-height:1.65}
+.unit-desc{font-size:14px;font-weight:700;color:#607d8b;line-height:1.8;margin-top:0}
+.badge{flex:0 0 auto;font-size:13px;font-weight:900;border-radius:999px;padding:5px 11px;background:#eceff1;color:#78909c;white-space:nowrap}
+.badge.master{background:#fff3c4;color:#a86e00;border:2px solid #ffc107}
+.badge.best{background:#e3f2fd;color:#1565c0}
+.card{background:#fff;border:4px solid #ffcc80;border-radius:24px;padding:16px 16px 18px;box-shadow:0 5px 0 #ffcc80;margin-top:10px}
+h2.unit-title{font-size:24px;font-weight:900;margin:2px 0 10px;line-height:1.65;color:#e65100}
+.lesson p{font-size:17px;font-weight:700;line-height:1.85;margin:0 0 10px}
+.lesson .point{background:#fff8e1;border:3px dashed #ffb300;border-radius:16px;padding:10px 13px}
+.fig{text-align:center;margin:8px 0}
+.fig svg{max-width:100%;height:auto}
+.example{background:#f1f8ff;border:3px solid #bbdefb;border-radius:16px;padding:11px 13px;font-size:16.5px;font-weight:800;line-height:1.8;margin-top:10px}
+.big-btn{display:block;width:100%;border-radius:999px;font-size:20px;font-weight:900;color:#fff;padding:15px 10px;margin-top:14px;background:linear-gradient(180deg,#fb8c00,#e65100);box-shadow:0 5px 0 rgba(0,0,0,.25);line-height:1.35}
+.big-btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.big-btn.ghost{background:#eceff1;color:#546e7a;box-shadow:0 5px 0 #b0bec5}
+.progress{display:flex;gap:7px;justify-content:center;margin:8px 0 2px}
+.dot{width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid #ffcc80;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:#90a4ae}
+.dot.now{border-color:#e65100;color:#e65100;transform:scale(1.18)}
+.dot.ok{background:#43a047;border-color:#2e7d32;color:#fff}
+.dot.ng{background:#e53935;border-color:#b71c1c;color:#fff}
+.q-label{text-align:center;font-size:15px;font-weight:900;color:#e65100}
+.q-text{font-size:21px;font-weight:900;line-height:1.9;text-align:center;margin:8px 2px}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:12px}
+.choice{background:linear-gradient(180deg,#fff,#f4faff);border:4px solid #ffcc80;border-radius:18px;font-size:21px;font-weight:900;padding:14px 6px;box-shadow:0 4px 0 #ffcc80;color:#263238;line-height:1.75;min-height:64px;display:flex;align-items:center;justify-content:center}
+.choice:active{transform:translateY(3px);box-shadow:0 1px 0 #ffcc80}
+.choice.good{background:#c8e6c9;border-color:#43a047;box-shadow:0 4px 0 #2e7d32;color:#1b5e20}
+.choice.bad{background:#ffcdd2;border-color:#e53935;box-shadow:0 4px 0 #b71c1c;color:#b71c1c}
+.choice:disabled{opacity:1}
+#explain{margin-top:14px;border-radius:16px;padding:12px 14px;font-size:16.5px;font-weight:800;line-height:1.75}
+#explain.ok{background:#e8f5e9;border:3px solid #66bb6a}
+#explain.ng{background:#ffebee;border:3px solid #ef5350}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 3px;line-height:1.15;font-size:.92em}
+.frac .n{border-bottom:3px solid currentColor;padding:0 7px}
+.frac .d{padding:0 7px}
+.result-emoji{font-size:64px;text-align:center;line-height:1.2}
+.result-title{font-size:28px;font-weight:900;text-align:center;line-height:1.4}
+.result-msg{font-size:17px;font-weight:800;text-align:center;line-height:1.75;margin-top:8px}
+@media (max-height:640px){
+ .logo{padding:7px 8px 5px}.logo .l1{font-size:27px}.logo .l2{font-size:23px}
+ .sub{font-size:14.5px;margin:6px 2px 0;line-height:1.8}
+ .unit-grid{gap:8px;margin-top:8px}
+ .unit-card{padding:7px 12px}.unit-num{width:42px;height:42px;font-size:20px}
+ .unit-name{font-size:18px;line-height:1.55}.unit-desc{font-size:13px;line-height:1.65}
+ .ver-wrap{margin-top:8px}
+ .choice{font-size:19px;padding:10px 5px;min-height:54px}
+ .q-text{font-size:19px}.lesson p{font-size:16px;line-height:1.75}
+ #bgm-vol{width:48px}
+}
+</style></head>
+<body><div id="app">
+<div class="topbar">
+ <a class="iconbtn" href="index.html" aria-label="トップへもどる">⌂ もどる</a>
+ <div class="spacer"></div>
+ <div id="bgm-box"><button id="bgm-btn" aria-label="BGMのオンオフ">♪ BGM OFF</button><input id="bgm-vol" type="range" min="0" max="100" value="50" aria-label="BGMの音量"></div>
+</div>
+<main id="main"></main>
+</div>
+<script>
+"use strict";
+/* ルビ: [漢字|よみ] 形式。漢字部分だけに付ける */
+function R(s){return String(s).replace(/\[([^\]|]+)\|([^\]]+)\]/g,"<ruby>$1<rt>$2</rt></ruby>");}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function makeChoices(ans,wrong){ /* ans, wrong[] は表示文字列。重複を除いて4択 */
+ const seen=new Set([ans]);const ws=[];
+ for(const w of shuffle(wrong)){if(!seen.has(w)){seen.add(w);ws.push(w);}if(ws.length===3)break;}
+ const m=String(ans).match(/^(-?\d+(?:\.\d+)?)(.*)$/s);
+ if(m){for(const d of [1,2,-1,10,-2]){if(ws.length>=3)break;
+   const v=parseFloat(m[1])+d;if(v<0)continue;
+   const w=(m[1].includes(".")?v.toFixed(1):String(v))+m[2];
+   if(!seen.has(w)){seen.add(w);ws.push(w);}}}
+ return shuffle([ans,...ws]);
+}
+function frac(n,d){return '<span class="frac"><span class="n">'+n+'</span><span class="d">'+d+'</span></span>';}
+/* ---------- 保存 ---------- */
+const SAVE_KEY="math-fraction-v1";
+let save={master:{},best:{},bgm:false,vol:50};
+try{const s=JSON.parse(localStorage.getItem(SAVE_KEY));if(s)save=Object.assign(save,s);}catch(e){}
+function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save));}catch(e){}}
+/* ---------- おと / BGM ---------- */
+let AC=null,bgmTimer=null,bgmStep=0,bgmGain=null;
+function audio(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();bgmGain=AC.createGain();bgmGain.connect(AC.destination);}catch(e){}}
+ if(AC&&AC.state==="suspended")AC.resume();return AC;}
+function tone(f,t0,dur,type,vol,dest){const ac=audio();if(!ac)return;
+ const o=ac.createOscillator(),g=ac.createGain();o.type=type||"triangle";o.frequency.value=f;
+ const t=ac.currentTime+(t0||0);g.gain.setValueAtTime(vol||0.14,t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+ o.connect(g).connect(dest||ac.destination);o.start(t);o.stop(t+dur+0.03);}
+const SE={tap:()=>tone(660,0,.09,"triangle",.09),
+ good:()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.07,.22,"triangle",.15)),
+ bad:()=>tone(196,0,.28,"sine",.11),
+ fanfare:()=>[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,i*.13,.32,"triangle",.16))};
+const MELODY=[523,587,659,784,659,587,523,587,659,659,587,587,523,0,587,0,523,587,659,784,880,784,659,587,659,587,523,0,0,0,0,0];
+const BASS=[131,0,196,0,175,0,196,0,131,0,196,0,147,0,196,0,131,0,196,0,175,0,196,0,131,0,147,0,131,0,0,0];
+function bgmTick(){if(!save.bgm)return;const i=bgmStep%MELODY.length;
+ if(MELODY[i])tone(MELODY[i],0,.34,"triangle",.5,bgmGain);
+ if(BASS[i])tone(BASS[i],0,.4,"sine",.55,bgmGain);
+ bgmStep++;}
+function applyBgm(){const btn=document.getElementById("bgm-btn");
+ btn.textContent=save.bgm?"♪ BGM ON":"♪ BGM OFF";
+ document.getElementById("bgm-vol").value=save.vol;
+ if(save.bgm){audio();if(bgmGain)bgmGain.gain.value=(save.vol/100)*0.16;
+  if(!bgmTimer){bgmTick();bgmTimer=setInterval(bgmTick,360);}}
+ else if(bgmTimer){clearInterval(bgmTimer);bgmTimer=null;}}
+document.getElementById("bgm-btn").addEventListener("click",()=>{save.bgm=!save.bgm;persist();applyBgm();if(save.bgm)SE.tap();});
+document.getElementById("bgm-vol").addEventListener("input",e=>{save.vol=+e.target.value;persist();
+ if(bgmGain)bgmGain.gain.value=(save.vol/100)*0.16;});
+/* ---------- 画面 ---------- */
+const main=document.getElementById("main");
+let curUnit=0,quiz=[],qIdx=0,qScore=0,answered=false;
+function showTitle(){
+ const cards=UNITS.map((u,i)=>{
+  const m=save.master[u.id],b=save.best[u.id];
+  const badge=m?'<span class="badge master">★ マスター</span>':(b!=null?'<span class="badge best">ベスト '+b+'/5</span>':'<span class="badge">まだ</span>');
+  return '<button class="unit-card" data-unit="'+i+'"><span class="unit-num">'+(i+1)+'</span><span class="unit-txt"><span class="unit-name">'+R(u.name)+'</span><span class="unit-desc" style="display:block">'+R(u.desc)+'</span></span>'+badge+'</button>';
+ }).join("");
+ main.innerHTML='<div class="logo"><div class="l1">'+R("わけよう！")+'</div><div class="l2">'+R("[分数|ぶんすう]・[小数|しょうすう]")+'</div></div>'
+  +'<p class="sub">'+R("[分数|ぶんすう]と[小数|しょうすう]を マスターしよう！")+'</p>'
+  +'<div class="unit-grid">'+cards+'</div>'
+  +'<div class="ver-wrap"><button id="ver-btn">β1.0 ▾</button><div id="ver-note" class="hidden">'+R("β1.0：4[単元|たんげん]（[分数|ぶんすう]の[意味|いみ]／大きさ[比|くら]べ／たし[算|ざん]・ひき[算|ざん]／[小数|しょうすう]）。[単元|たんげん][説明|せつめい]→[練習|れんしゅう]5[問|もん]、[全問正解|ぜんもんせいかい]で[単元|たんげん]マスター。")+'</div></div>';
+ main.scrollTop=0;
+ main.querySelectorAll(".unit-card").forEach(c=>c.addEventListener("click",()=>{SE.tap();showLesson(+c.dataset.unit);}));
+ document.getElementById("ver-btn").addEventListener("click",e=>{
+  const n=document.getElementById("ver-note");const open=n.classList.toggle("hidden")===false;
+  e.currentTarget.textContent=open?"β1.0 ▴":"β1.0 ▾";SE.tap();});
+}
+function showLesson(i){
+ curUnit=i;const u=UNITS[i];
+ main.innerHTML='<div class="card lesson"><h2 class="unit-title">'+(i+1)+'. '+R(u.name)+'</h2>'
+  +u.lesson.map(p=>'<p>'+R(p)+'</p>').join("")
+  +(u.fig?'<div class="fig">'+R(u.fig())+'</div>':"")
+  +'<div class="example">'+R(u.example)+'</div>'
+  +'<button class="big-btn" id="start-btn">'+R("[練習|れんしゅう]クイズ スタート（5[問|もん]）")+'</button>'
+  +'<button class="big-btn ghost" id="back-btn">← '+R("[単元|たんげん]を えらぶ")+'</button></div>';
+ main.scrollTop=0;
+ document.getElementById("start-btn").addEventListener("click",()=>{SE.tap();startQuiz();});
+ document.getElementById("back-btn").addEventListener("click",()=>{SE.tap();showTitle();});
+}
+function startQuiz(){
+ const u=UNITS[curUnit];quiz=[];let guard=0;
+ while(quiz.length<5&&guard++<200){const q=u.gen();
+  if(!quiz.some(x=>x.key===q.key))quiz.push(q);}
+ qIdx=0;qScore=0;showQuestion();
+}
+function dotsHtml(){
+ return '<div class="progress">'+quiz.map((q,i)=>{
+  let cls="dot",t=i+1;
+  if(i<qIdx){cls+=q.correct?" ok":" ng";t=q.correct?"○":"×";}
+  else if(i===qIdx)cls+=" now";
+  return '<span class="'+cls+'">'+t+'</span>';}).join("")+'</div>';
+}
+function showQuestion(){
+ answered=false;const q=quiz[qIdx],u=UNITS[curUnit];
+ main.innerHTML='<div class="card"><div class="q-label">'+R(u.name)+'　'+(qIdx+1)+' / 5'+R("[問|もん]")+'</div>'
+  +dotsHtml()
+  +'<div class="q-text">'+R(q.q)+'</div>'
+  +(q.fig?'<div class="fig">'+q.fig+'</div>':"")
+  +'<div class="choices">'+q.choices.map((c,i)=>'<button class="choice" data-i="'+i+'">'+R(c)+'</button>').join("")+'</div>'
+  +'<div id="explain" class="hidden"></div>'
+  +'<button class="big-btn hidden" id="next-btn"></button>'
+  +'<button class="big-btn ghost" id="quit-btn">← '+R("[単元|たんげん]を えらぶ")+'</button></div>';
+ main.scrollTop=0;
+ main.querySelectorAll(".choice").forEach(b=>b.addEventListener("click",()=>answer(+b.dataset.i)));
+ document.getElementById("quit-btn").addEventListener("click",()=>{SE.tap();showTitle();});
+ document.getElementById("next-btn").addEventListener("click",()=>{
+  SE.tap();qIdx++;if(qIdx>=quiz.length)showResult();else showQuestion();});
+}
+function answer(i){
+ if(answered)return;answered=true;const q=quiz[qIdx];
+ const ok=q.choices[i]===q.ans;q.correct=ok;if(ok)qScore++;
+ main.querySelectorAll(".choice").forEach(b=>{
+  b.disabled=true;const c=q.choices[+b.dataset.i];
+  if(c===q.ans)b.classList.add("good");else if(+b.dataset.i===i)b.classList.add("bad");});
+ if(ok)SE.good();else SE.bad();
+ const ex=document.getElementById("explain");
+ ex.className=ok?"ok":"ng";
+ ex.innerHTML=(ok?"⭕ "+R("[正解|せいかい]！"):"❌ "+R("[正解|せいかい]は ")+R(q.ans)+"。")+"<br>"+R(q.exp);
+ const nb=document.getElementById("next-btn");nb.classList.remove("hidden");
+ nb.textContent=qIdx+1>=quiz.length?R("[結果|けっか]を みる"):"つぎの"+R("[問題|もんだい]")+" →";
+ nb.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+function showResult(){
+ const u=UNITS[curUnit];const master=qScore===5;
+ if(save.best[u.id]==null||qScore>save.best[u.id])save.best[u.id]=qScore;
+ if(master)save.master[u.id]=true;
+ persist();if(master)SE.fanfare();
+ const next=curUnit+1<UNITS.length?curUnit+1:null;
+ main.innerHTML='<div class="card"><div class="result-emoji">'+(master?"🏆":qScore>=3?"🎉":"💪")+'</div>'
+  +'<div class="result-title">'+(master?R("[単元|たんげん]マスター！"):qScore+" / 5 "+R("[問|もん][正解|せいかい]"))+'</div>'
+  +'<p class="result-msg">'+(master
+    ?R("5[問|もん]ぜんぶ[正解|せいかい]！すごいね！")
+    :R("あと "+(5-qScore)+" [問|もん]で マスター。もう[一度|いちど][挑戦|ちょうせん]してみよう！"))+'</p>'
+  +(next!=null&&master?'<button class="big-btn" id="next-unit-btn">'+R("つぎの[単元|たんげん]へ →")+'</button>':"")
+  +'<button class="big-btn'+(next!=null&&master?" ghost":"")+'" id="retry-btn">'+R("もう[一度|いちど][練習|れんしゅう]する")+'</button>'
+  +'<button class="big-btn ghost" id="back-btn">← '+R("[単元|たんげん]を えらぶ")+'</button></div>';
+ main.scrollTop=0;
+ const nb=document.getElementById("next-unit-btn");
+ if(nb)nb.addEventListener("click",()=>{SE.tap();showLesson(next);});
+ document.getElementById("retry-btn").addEventListener("click",()=>{SE.tap();startQuiz();});
+ document.getElementById("back-btn").addEventListener("click",()=>{SE.tap();showTitle();});
+}
+/* ===== 図解SVG ===== */
+function pieSVG(n,d,size){
+ size=size||150;const cx=size/2,cy=size/2,r=size/2-6;let s="";
+ for(let i=0;i<d;i++){
+  const a1=-Math.PI/2+i*2*Math.PI/d,a2=-Math.PI/2+(i+1)*2*Math.PI/d;
+  const x1=cx+r*Math.cos(a1),y1=cy+r*Math.sin(a1),x2=cx+r*Math.cos(a2),y2=cy+r*Math.sin(a2);
+  const large=(a2-a1)>Math.PI?1:0;
+  s+='<path d="M'+cx+' '+cy+' L'+x1.toFixed(1)+' '+y1.toFixed(1)+' A'+r+' '+r+' 0 '+large+' 1 '+x2.toFixed(1)+' '+y2.toFixed(1)+' Z" fill="'+(i<n?"#ff9800":"#fff3e0")+'" stroke="#e65100" stroke-width="2.5"/>';
+ }
+ return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 '+size+' '+size+'" role="img" aria-label="'+d+'ぶんの'+n+'">'+s+'</svg>';
+}
+function barSVG(n,d,w){
+ w=w||300;const h=52,seg=w/d;let s="";
+ for(let i=0;i<d;i++)s+='<rect x="'+(i*seg)+'" y="4" width="'+seg+'" height="'+(h-8)+'" fill="'+(i<n?"#42a5f5":"#e3f2fd")+'" stroke="#1565c0" stroke-width="2.5"/>';
+ return '<svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+d+'ぶんの'+n+'">'+s+'</svg>';
+}
+function lineSVG(val,maxV){ /* 0..maxV 数直線、0.1きざみ目盛り、valに▲ */
+ const w=320,x0=24,x1=w-24,y=44;let s='<line x1="'+x0+'" y1="'+y+'" x2="'+x1+'" y2="'+y+'" stroke="#37474f" stroke-width="3.5" stroke-linecap="round"/>';
+ const steps=Math.round(maxV*10);
+ for(let i=0;i<=steps;i++){const x=x0+(x1-x0)*i/steps;const big=i%10===0;
+  s+='<line x1="'+x+'" y1="'+(y-(big?13:7))+'" x2="'+x+'" y2="'+(y+(big?13:7))+'" stroke="#37474f" stroke-width="'+(big?3:2)+'"/>';
+  if(big)s+='<text x="'+x+'" y="'+(y+34)+'" font-size="19" font-weight="900" text-anchor="middle" fill="#37474f">'+(i/10)+'</text>';}
+ const vx=x0+(x1-x0)*val/maxV;
+ s+='<path d="M'+vx+' '+(y-16)+' L'+(vx-10)+' '+(y-34)+' L'+(vx+10)+' '+(y-34)+' Z" fill="#e53935"/>';
+ s+='<text x="'+vx+'" y="'+(y-40)+'" font-size="20" font-weight="900" text-anchor="middle" fill="#e53935">?</text>';
+ return '<svg width="'+w+'" height="92" viewBox="0 0 '+w+' 92" role="img" aria-label="すうちょくせん">'+s+'</svg>';
+}
+const fmt1=v=>(Math.round(v*10)/10).toFixed(1);
+/* ===== 単元 ===== */
+const UNITS=[
+{id:"frac-imi",name:"[分数|ぶんすう]の[意味|いみ]",desc:"わけた ぶんの いくつぶん？",
+ lesson:["[分数|ぶんすう]は、1つのものを [同|おな]じ 大きさに わけたときの、[何個分|なんこぶん]かを あらわす [数|かず]だよ。",
+  "たとえば、ピザを 4つに [同|おな]じ 大きさに わけて 3つ 食べたら "+frac(3,4)+"。下の[数|かず]（[分母|ぶんぼ]）は「いくつに わけたか」、上の[数|かず]（[分子|ぶんし]）は「いくつぶんか」だよ。",
+  '<span class="point">ポイント：[分母|ぶんぼ]＝わけた[数|かず]、[分子|ぶんし]＝とった[数|かず]。「4[分|ぶん]の3」と よむよ。</span>'],
+ fig:()=>pieSVG(3,4,150)+'<div style="font-weight:900;font-size:19px">'+frac(3,4)+'（4[分|ぶん]の3）</div>',
+ example:"[例題|れいだい]：テープを 5つに わけて 2つぶんに [色|いろ]を ぬると "+frac(2,5)+" だね。",
+ gen(){
+  const d=pick([2,3,4,5,6,8]);const n=ri(1,d-1);const usePie=Math.random()<0.5;
+  const ans=frac(n,d);
+  const wrong=[frac(n+1<=d?n+1:n-1,d),frac(n,d+1),frac(1,d),frac(d-1,d),frac(2,3),frac(3,5),frac(1,6)];
+  return{key:"imi"+d+"-"+n+"-"+usePie,
+   q:"[色|いろ]の ついた ところは、ぜんぶの どれだけ？",
+   fig:usePie?pieSVG(n,d,160):barSVG(n,d,300),
+   ans,choices:makeChoices(ans,wrong),
+   exp:d+"つに [同|おな]じ 大きさに わけて、[色|いろ]は "+n+"つぶん。だから "+ans+"（"+d+"[分|ぶん]の"+n+"）だよ。"};
+ }},
+{id:"frac-kurabe",name:"[分数|ぶんすう]の 大きさ[比|くら]べ",desc:"どちらが 大きい？",
+ lesson:["[分母|ぶんぼ]が [同|おな]じ [分数|ぶんすう]は、[分子|ぶんし]が 大きい ほうが 大きいよ。1つぶんの 大きさが [同|おな]じで、[数|かず]が [多|おお]いからだね。",
+  "[分子|ぶんし]と[分母|ぶんぼ]に [同|おな]じ[数|かず]を かけても、大きさは かわらないよ。"+frac(1,2)+" と "+frac(2,4)+" と "+frac(3,6)+" は みんな [同|おな]じ 大きさ！",
+  '<span class="point">ポイント：[分母|ぶんぼ]が[同|おな]じなら[分子|ぶんし]で[比|くら]べる。[分子|ぶんし]・[分母|ぶんぼ]に[同|おな]じ[数|かず]をかけても大きさは[同|おな]じ。</span>'],
+ fig:()=>barSVG(1,2,280)+'<br>'+barSVG(2,4,280)+'<br>'+barSVG(3,6,280)+'<div style="font-weight:900;font-size:18px">'+frac(1,2)+' ＝ '+frac(2,4)+' ＝ '+frac(3,6)+'</div>',
+ example:"[例題|れいだい]："+frac(3,5)+" と "+frac(4,5)+" では、[分子|ぶんし]の 大きい "+frac(4,5)+" の ほうが 大きいよ。",
+ gen(){
+  if(Math.random()<0.5){ /* 大小比較 */
+   const d=pick([4,5,6,7,8,9,10]);let a=ri(1,d-1),b=ri(1,d-1);
+   if(a===b)b=b<d-1?b+1:b-1;
+   const big=Math.max(a,b),ans=frac(big,d);
+   return{key:"cmp"+d+"-"+a+"-"+b,
+    q:frac(a,d)+" と "+frac(b,d)+"、大きいのは どちら？",
+    fig:barSVG(a,d,280)+'<br>'+barSVG(b,d,280),
+    ans,choices:makeChoices(ans,[frac(Math.min(a,b),d),frac(big,d+1),frac(1,d),frac(2,d),frac(3,d),frac(big,Math.max(2,d-1))]),
+    exp:"[分母|ぶんぼ]が [同|おな]じ ときは [分子|ぶんし]が 大きい ほうが 大きい。"+big+" の ほうが 大きいから "+ans+" だよ。"};
+  }
+  const d=pick([2,3,4,5]);const n=ri(1,d-1);const k=pick([2,3]);
+  const ans=frac(n*k,d*k);
+  return{key:"eq"+n+"-"+d+"-"+k,
+   q:frac(n,d)+" と [同|おな]じ 大きさの[分数|ぶんすう]は どれ？",
+   fig:barSVG(n,d,280),
+   ans,choices:makeChoices(ans,[frac(n+k,d+k),frac(n*k,d),frac(n,d*k)]),
+   exp:"[分子|ぶんし]と[分母|ぶんぼ]に [同|おな]じ "+k+" を かけると "+frac(n,d)+" ＝ "+ans+"。大きさは かわらないよ。"};
+ }},
+{id:"frac-keisan",name:"[分数|ぶんすう]の[計算|けいさん]",desc:"たし[算|ざん]・ひき[算|ざん]（[分母|ぶんぼ]が[同|おな]じ）",
+ lesson:["[分母|ぶんぼ]が [同|おな]じ [分数|ぶんすう]の たし[算|ざん]・ひき[算|ざん]は、[分子|ぶんし]どうしを [計算|けいさん]するよ。[分母|ぶんぼ]は そのまま！",
+  "たとえば "+frac(2,7)+" ＋ "+frac(3,7)+" は、7[分|ぶん]の1が 2こ＋3こで 5こ。だから "+frac(5,7)+" だね。",
+  '<span class="point">ポイント：[分母|ぶんぼ]は かえない。[分子|ぶんし]だけ たす・ひく。</span>'],
+ fig:()=>barSVG(2,7,280)+'<div style="font-weight:900;font-size:20px">＋</div>'+barSVG(3,7,280)+'<div style="font-weight:900;font-size:19px">'+frac(2,7)+' ＋ '+frac(3,7)+' ＝ '+frac(5,7)+'</div>',
+ example:"[例題|れいだい]："+frac(5,8)+" − "+frac(2,8)+" ＝ "+frac(3,8)+"。[分子|ぶんし]の 5−2＝3 だね。",
+ gen(){
+  const d=pick([5,6,7,8,9,10,12]);
+  if(Math.random()<0.55){
+   const a=ri(1,d-2),b=ri(1,d-1-a),s=a+b,ans=frac(s,d);
+   return{key:"add"+d+"-"+a+"-"+b,
+    q:frac(a,d)+" ＋ "+frac(b,d)+" ＝ ？",
+    fig:barSVG(a,d,260)+'<div style="font-weight:900;font-size:18px">＋</div>'+barSVG(b,d,260),
+    ans,choices:makeChoices(ans,[frac(s,d+d),frac(Math.abs(a-b)||1,d),frac(s+1<=d?s+1:s-1,d),frac(Math.max(1,s-1),d),frac(s,d+1)]),
+    exp:"[分母|ぶんぼ]は そのまま "+d+"、[分子|ぶんし]は "+a+"＋"+b+"＝"+s+"。だから "+ans+" だよ。"};
+  }
+  const a=ri(2,d-1),b=ri(1,a-1),s=a-b,ans=frac(s,d);
+  return{key:"sub"+d+"-"+a+"-"+b,
+   q:frac(a,d)+" − "+frac(b,d)+" ＝ ？",
+   fig:barSVG(a,d,280),
+   ans,choices:makeChoices(ans,[frac(a+b<=d?a+b:a,d),frac(s+1,d),frac(s,d-b),frac(Math.max(1,s-1),d),frac(s,d+1)]),
+   exp:"[分母|ぶんぼ]は そのまま "+d+"、[分子|ぶんし]は "+a+"−"+b+"＝"+s+"。だから "+ans+" だよ。"};
+ }},
+{id:"shosu",name:"[小数|しょうすう]",desc:"0.1の[世界|せかい]・[数直線|すうちょくせん]",
+ lesson:["1を 10こに [同|おな]じ 大きさに わけた 1つぶんが 0.1 だよ。0.1が 3こで 0.3、10こ あつまると 1に なるね。",
+  "[小数|しょうすう]の たし[算|ざん]・ひき[算|ざん]は、[小数点|しょうすうてん]の [位置|いち]を そろえて [計算|けいさん]するよ。0.4＋0.3 は 0.1が 4こ＋3こで 0.7 だね。",
+  '<span class="point">ポイント：0.1は 1を10にわけた1つぶん（'+frac(1,10)+'）。[小数点|しょうすうてん]をそろえて[計算|けいさん]しよう。</span>'],
+ fig:()=>lineSVG(0.7,1),
+ example:"[例題|れいだい]：[数直線|すうちょくせん]の ▲ は 0から 0.1ずつ 7つ すすんだ ところ。だから 0.7 だよ。",
+ gen(){
+  const kind=ri(0,2);
+  if(kind===0){const t=ri(1,19),v=t/10,ans=fmt1(v);
+   return{key:"line"+t,q:"[数直線|すうちょくせん]の ▲（？）は いくつ？",
+    fig:lineSVG(v,2),ans,
+    choices:makeChoices(ans,[fmt1(v+0.1),fmt1(Math.max(0,v-0.1)),fmt1(v+1<=2?v+1:v-0.5)]),
+    exp:"0から 0.1ずつ "+t+"こ すすんだ ところだから "+ans+" だよ。"};
+  }
+  if(kind===1){const a=ri(1,15)/10,b=ri(1,9)/10;
+   if(Math.random()<0.5){const s=Math.round((a+b)*10)/10,ans=fmt1(s);
+    return{key:"dadd"+a+"-"+b,q:fmt1(a)+" ＋ "+fmt1(b)+" ＝ ？",ans,
+     choices:makeChoices(ans,[fmt1(s+0.1),fmt1(Math.max(0,s-0.1)),fmt1(s+1)]),
+     exp:"0.1が "+Math.round(a*10)+"こ ＋ "+Math.round(b*10)+"こ ＝ "+Math.round(s*10)+"こ。だから "+ans+" だよ。"};
+   }
+   const hi=Math.max(a,b),lo=Math.min(a,b);if(hi===lo)return this.gen();
+   const s=Math.round((hi-lo)*10)/10,ans=fmt1(s);
+   return{key:"dsub"+hi+"-"+lo,q:fmt1(hi)+" − "+fmt1(lo)+" ＝ ？",ans,
+    choices:makeChoices(ans,[fmt1(s+0.1),fmt1(Math.max(0,s-0.1)),fmt1(hi+lo)]),
+    exp:"0.1が "+Math.round(hi*10)+"こ − "+Math.round(lo*10)+"こ ＝ "+Math.round(s*10)+"こ。だから "+ans+" だよ。"};
+  }
+  const d=pick([2,4,5,10]);const n=ri(1,d-1);const v=n/d;
+  if(Math.round(v*10)!==v*10)return this.gen();
+  const ans=fmt1(v);
+  return{key:"f2d"+n+"-"+d,q:frac(n,d)+" を [小数|しょうすう]で あらわすと？",
+   fig:barSVG(n,d,280),ans,
+   choices:makeChoices(ans,[fmt1(v+0.1),fmt1(Math.max(0,v-0.1)),fmt1(1-v),fmt1(v+0.2),fmt1(Math.max(0,v-0.2))]),
+   exp:frac(n,d)+" は 1を "+d+"に わけた "+n+"つぶん。[小数|しょうすう]では "+ans+" だよ。"};
+ }}
+];
+
+applyBgm();showTitle();
+</script></body></html>

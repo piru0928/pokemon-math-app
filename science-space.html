@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>みあげよう！宇宙・星空クイズ</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="icon" href="favicon.png" type="image/png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;font-family:"Hiragino Maru Gothic ProN","BIZ UDPGothic","Yu Gothic",sans-serif;
+ background:linear-gradient(180deg,#0d1b4c 0%,#1a2f6e 38%,#35508f 72%,#6a7fb8 100%);
+ color:#234;overflow:hidden}
+ruby{ruby-align:center}rt{font-size:.48em;color:#3949ab;font-weight:700}
+#nav-back{position:fixed;top:8px;left:8px;z-index:9000;display:flex;align-items:center;height:40px;padding:0 16px;
+ background:#fff;color:#444;border:3px solid #ffb74d;border-radius:999px;font-weight:900;font-size:15px;
+ text-decoration:none;box-shadow:0 3px 0 #e08a1e}
+#nav-back:active{transform:translateY(2px);box-shadow:0 1px 0 #e08a1e}
+#app{height:100dvh;width:100%;max-width:520px;margin:0 auto;padding:54px 10px 8px;display:flex;flex-direction:column;gap:6px;overflow:hidden}
+header{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:52px;min-width:0}
+.logo{line-height:1.02;text-align:left;filter:drop-shadow(0 2px 0 rgba(0,0,0,.18));flex:1 1 auto;min-width:0}
+.logo .sub{display:block;font-size:15px;font-weight:900;color:#ffd54f;letter-spacing:.08em;
+ -webkit-text-stroke:3px #fff;paint-order:stroke fill;text-shadow:2px 2px 0 #fff,-1px -1px 0 #fff,1px -1px 0 #fff,-1px 1px 0 #fff}
+.logo .main{display:block;font-size:clamp(19px,5.8vw,33px);font-weight:900;color:#82b1ff;letter-spacing:.02em;white-space:nowrap;
+ text-shadow:2px 2px 0 #fff,-2px -2px 0 #fff,2px -2px 0 #fff,-2px 2px 0 #fff,0 3px 0 #0d2a6e}
+.controls{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:0 1 auto;min-width:0}
+.pillbtn{border:3px solid #ffd54f;background:#fff;border-radius:999px;padding:3px 10px;font-weight:900;
+ font-size:13px;color:#5d4037;box-shadow:0 3px 0 #f0a500;cursor:pointer;font-family:inherit}
+.pillbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #f0a500}
+#bgm-row{display:flex;align-items:center;gap:4px;min-width:0;max-width:100%}
+#vol{width:clamp(34px,11vw,64px);min-width:0;flex:0 1 auto;accent-color:#ff8f00}
+#status{align-self:center;background:rgba(255,255,255,.92);border:2px solid #fff;border-radius:999px;
+ padding:2px 10px;font-size:13px;font-weight:900;color:#2e7d32;box-shadow:0 2px 6px rgba(0,0,0,.15);max-width:100%;text-align:center;overflow-wrap:break-word}
+#card{background:#fff;border:4px solid #fff;border-radius:22px;box-shadow:0 5px 0 rgba(46,125,50,.35),0 8px 18px rgba(0,0,0,.18);
+ padding:8px;display:flex;flex-direction:column;gap:6px;flex:1 1 auto;min-height:0}
+#photo-wrap{position:relative;flex:1 1 auto;min-height:44px;border-radius:16px;overflow:hidden;cursor:zoom-in;
+ background:linear-gradient(135deg,#a5d6a7,#4fc3f7);border:3px solid #ffe082}
+#photo{width:100%;height:100%;object-fit:cover;display:block}
+#photo-fallback{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:64px}
+#cat-badge{position:absolute;top:6px;left:6px;background:#3949ab;color:#fff;font-weight:900;font-size:13px;
+ padding:2px 10px;border-radius:999px;border:2px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,.3)}
+#zoom-hint{position:absolute;top:6px;right:6px;background:rgba(0,0,0,.45);color:#fff;font-size:12px;font-weight:700;
+ padding:2px 8px;border-radius:999px}
+#credit{position:absolute;right:6px;bottom:5px;max-width:calc(100% - 12px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:rgba(0,0,0,.5);color:#fff;font-size:10px;
+ padding:1px 7px;border-radius:999px;text-decoration:none}
+#question-text{font-size:clamp(15px,4.6vw,20px);font-weight:900;color:#263238;line-height:1.55;flex:none;text-align:center;
+ padding:0 4px;word-break:keep-all;overflow-wrap:break-word;line-break:strict;min-width:0}
+#choices{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;flex:none}
+.choice-btn{min-height:44px;min-width:0;padding:6px 4px;font-size:clamp(13px,3.9vw,17px);font-weight:900;font-family:inherit;
+ background:#fff;color:#234;border:3px solid #ffd54f;border-radius:16px;cursor:pointer;
+ box-shadow:0 4px 0 #f0a500;line-height:1.5;word-break:keep-all;overflow-wrap:break-word;line-break:strict}
+.choice-btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #f0a500}
+.choice-btn:disabled{cursor:default;opacity:.85}
+.choice-btn.correct{background:#c8f7c5;border-color:#43a047;box-shadow:0 4px 0 #2e7d32;opacity:1}
+.choice-btn.wrong{background:#ffd6d6;border-color:#e53935;box-shadow:0 4px 0 #b71c1c;opacity:1}
+#explain{line-height:1.9;flex:none;background:rgba(255,255,255,.95);border:3px solid #ffe082;border-radius:16px;padding:7px 12px;font-size:13.5px;font-weight:700;line-height:1.6;color:#37474f;overflow-wrap:break-word;word-break:keep-all}
+#master{position:fixed;inset:0;z-index:9700;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:16px}
+#master .box{background:#fff;border:5px solid #ffd54f;border-radius:26px;padding:22px 18px;text-align:center;max-width:min(400px,94vw);box-shadow:0 12px 32px rgba(0,0,0,.35)}
+#master .trophy{font-size:64px;line-height:1.1}
+#master h2{margin:4px 0;font-size:26px;color:#e65100;line-height:1.4}
+#master p{font-weight:800;line-height:1.7;color:#37474f;overflow-wrap:break-word}
+#master button{margin:6px 4px 0;padding:11px 20px;font-size:16px;font-weight:900;font-family:inherit;color:#fff;background:linear-gradient(180deg,#ffb300,#ff8f00);border:3px solid #fff;border-radius:999px;box-shadow:0 4px 0 #c66900;cursor:pointer}
+#bottom{flex:none;min-height:50px;width:100%;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px}
+#result{flex:1 1 auto;min-width:0;font-size:clamp(13px,3.9vw,17px);font-weight:900;text-align:center;word-break:keep-all;overflow-wrap:break-word;line-break:strict;line-height:1.45}
+#result.ok{color:#1b7a2e}#result.ng{color:#c62828}
+#next-button{display:none;flex:none;padding:10px 14px;font-size:clamp(14px,4.2vw,17px);font-weight:900;font-family:inherit;color:#fff;
+ background:linear-gradient(180deg,#ffb300,#ff8f00);border:3px solid #fff;border-radius:999px;cursor:pointer;
+ box-shadow:0 4px 0 #c66900;white-space:nowrap}
+#next-button:active{transform:translateY(3px);box-shadow:0 1px 0 #c66900}
+#beta-panel{position:fixed;inset:auto 10px 10px auto;z-index:9500;max-width:min(300px,calc(100vw - 20px));background:#fff;border:3px solid #ffd54f;
+ border-radius:16px;padding:12px 14px;font-size:13px;line-height:1.7;box-shadow:0 8px 24px rgba(0,0,0,.3);display:none;overflow-wrap:break-word}
+#modal{position:fixed;inset:0;z-index:9600;background:rgba(0,0,0,.85);display:none;flex-direction:column;
+ align-items:center;justify-content:center;gap:10px;padding:16px}
+#modal img{max-width:94vw;max-height:78dvh;border-radius:14px;border:4px solid #fff;object-fit:contain;background:#fff}
+#modal .cap{color:#fff;font-size:13px;text-align:center;line-height:1.6;max-width:94vw;overflow-wrap:break-word}
+#modal a{color:#ffe082}
+#modal-close{padding:9px 30px;font-size:16px;font-weight:900;font-family:inherit;border:3px solid #fff;border-radius:999px;
+ background:#ff8f00;color:#fff;box-shadow:0 4px 0 #c66900;cursor:pointer}
+.pop{animation:pop .35s ease}
+@keyframes pop{0%{transform:scale(.96)}60%{transform:scale(1.02)}100%{transform:scale(1)}}
+.confetti{position:fixed;top:-10px;z-index:9400;pointer-events:none;font-size:20px;animation:fall 1.4s ease-in forwards}
+@keyframes fall{to{transform:translateY(105dvh) rotate(300deg);opacity:.2}}
+
+@media (max-height:620px){#app{padding-top:50px;gap:4px}header{min-height:44px}.logo .main{font-size:19px}.logo .sub{font-size:13px;margin-bottom:10px}#status{font-size:12px;padding:1px 8px}#card{padding:6px;gap:4px}#photo-wrap{min-height:62px}#question-text{font-size:15px;line-height:1.45}.choice-btn{min-height:40px;padding:4px}#choices{gap:6px}#explain{font-size:12.5px;line-height:1.5;padding:6px 10px}#bottom{min-height:44px}}
+.logo{padding-top:4px}.logo .sub{margin-bottom:14px}.logo .main{line-height:1.32}.logo rt{font-size:.42em;color:#ffd54f}
+</style>
+<script src="wide.js?v=2"></script>
+</head>
+<body>
+<a id="nav-back" href="index.html">← もどる</a>
+<div id="app">
+  <header>
+    <div class="logo"><span class="sub">みあげよう！</span><span class="main"><ruby>宇宙<rt>うちゅう</rt></ruby>・<ruby>星空<rt>ほしぞら</rt></ruby>クイズ</span></div>
+    <div class="controls">
+      <div id="bgm-row">
+        <button class="pillbtn" id="bgm-btn" aria-label="BGMのオン・オフ">♪ BGM ON</button>
+        <input id="vol" type="range" min="0" max="100" value="50" aria-label="おとの おおきさ">
+      </div>
+      <div style="display:flex;gap:4px"><button class="pillbtn" id="beta-btn">β1.0 ▾</button><button class="pillbtn" id="reset-btn" aria-label="きろくを けす">↺</button></div>
+    </div>
+  </header>
+  <div id="status">よみこみちゅう…</div>
+  <div id="card">
+    <div id="photo-wrap" title="タップで おおきく">
+      <img id="photo" alt="もんだいと かんけいのある しゃしん">
+      <div id="photo-fallback">🪐</div>
+      <span id="cat-badge">クイズ</span>
+      <span id="zoom-hint">🔍 タップで拡大</span>
+      <a id="credit" href="#" target="_blank" rel="noopener">写真: Wikimedia Commons</a>
+    </div>
+    <div id="question-text">もんだい</div>
+  </div>
+  <div id="choices"></div>
+  <div id="explain" style="display:none"></div>
+  <div id="bottom">
+    <div id="result"></div>
+    <button id="next-button">つぎの もんだいへ！ ▶</button>
+  </div>
+</div>
+<div id="beta-panel"><b>β1.0</b><br>・あたらしく つくった クイズだよ<br>・こたえた あとに かいせつが でるよ<br>・せいかいした もんだいは もう でないよ<br>・30もん ぜんぶ せいかいで「うちゅうマスター」！<br>・もんだいに あわせて しゃしんが でるよ（タップで拡大）<br>・BGMと おとの おおきさを かえられるよ<br>・もんだいは ぜんぶで30もん</div>
+<div id="master" role="dialog" aria-label="うちゅうマスター">
+  <div class="box"><div class="trophy">🏆</div><h2>うちゅうマスター<br>ゲット！</h2>
+  <p>30もん ぜんぶ せいかいしたよ！<br><ruby>星<rt>ほし</rt></ruby>の ことを たくさん しっているね🚀</p>
+  <button id="master-close">やったー！</button><button id="master-reset">もういちど あそぶ</button></div>
+</div>
+<div id="modal" role="dialog" aria-label="しゃしんの拡大">
+  <img id="modal-img" alt="かくだいした しゃしん">
+  <div class="cap" id="modal-cap"></div>
+  <button id="modal-close">とじる</button>
+</div>
+<script>
+const QUESTIONS=[{"cat": "たいよう・つき・ちきゅう", "emoji": "☀️", "q": "<ruby>太陽<rt>たいよう</rt></ruby>は どんな <ruby>星<rt>ほし</rt></ruby>？", "a": ["じぶんで <ruby>光<rt>ひか</rt></ruby>る <ruby>星<rt>ほし</rt></ruby>", "<ruby>月<rt>つき</rt></ruby>の なかま", "<ruby>地球<rt>ちきゅう</rt></ruby>の なかま", "おおきな <ruby>雲<rt>くも</rt></ruby>"], "e": "<ruby>太陽<rt>たいよう</rt></ruby>は じぶんで <ruby>光<rt>ひか</rt></ruby>って あたためてくれる <ruby>星<rt>ほし</rt></ruby>だよ。<ruby>地球<rt>ちきゅう</rt></ruby>に いちばん ちかい <ruby>星<rt>ほし</rt></ruby>なんだ。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/The_Sun_by_the_Atmospheric_Imaging_Assembly_of_NASA%27s_Solar_Dynamics_Observatory_-_20100819.jpg/960px-The_Sun_by_the_Atmospheric_Imaging_Assembly_of_NASA%27s_Solar_Dynamics_Observatory_-_20100819.jpg", "credit": "https://commons.wikimedia.org/wiki/File:The_Sun_by_the_Atmospheric_Imaging_Assembly_of_NASA%27s_Solar_Dynamics_Observatory_-_20100819.jpg", "license": "Public domain", "fit": "cover"}, {"cat": "たいよう・つき・ちきゅう", "emoji": "☀️", "q": "<ruby>月<rt>つき</rt></ruby>が <ruby>光<rt>ひか</rt></ruby>って みえるのは なぜ？", "a": ["<ruby>太陽<rt>たいよう</rt></ruby>の <ruby>光<rt>ひかり</rt></ruby>を はねかえしているから", "じぶんで もえているから", "でんきが ついているから", "<ruby>星<rt>ほし</rt></ruby>が あつまっているから"], "e": "<ruby>月<rt>つき</rt></ruby>は じぶんでは <ruby>光<rt>ひか</rt></ruby>らず、<ruby>太陽<rt>たいよう</rt></ruby>の <ruby>光<rt>ひかり</rt></ruby>を はねかえして <ruby>光<rt>ひか</rt></ruby>って みえるよ。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/FullMoon2010.jpg/960px-FullMoon2010.jpg", "credit": "https://commons.wikimedia.org/wiki/File:FullMoon2010.jpg", "license": "CC BY-SA 3.0", "fit": "cover"}, {"cat": "たいよう・つき・ちきゅう", "emoji": "☀️", "q": "わたしたちが すむ <ruby>地球<rt>ちきゅう</rt></ruby>は、どんな かたち？", "a": ["まるい たまの かたち", "しかくい かたち", "たいらな いたの かたち", "さんかくの かたち"], "e": "<ruby>地球<rt>ちきゅう</rt></ruby>は おおきな まるい たまの かたちだよ。うちゅうから みると <ruby>青<rt>あお</rt></ruby>くて きれいなんだ。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/The_Earth_seen_from_Apollo_17_with_white_background.jpg/960px-The_Earth_seen_from_Apollo_17_with_white_background.jpg", "credit": "https://commons.wikimedia.org/wiki/File:The_Earth_seen_from_Apollo_17_with_white_background.jpg", "license": "Public domain", "fit": "cover"}, {"cat": "たいよう・つき・ちきゅう", "emoji": "☀️", "q": "<ruby>昼<rt>ひる</rt></ruby>と <ruby>夜<rt>よる</rt></ruby>が できるのは なぜ？", "a": ["<ruby>地球<rt>ちきゅう</rt></ruby>が くるくる まわるから", "<ruby>太陽<rt>たいよう</rt></ruby>が きえるから", "<ruby>月<rt>つき</rt></ruby>が かくすから", "<ruby>雲<rt>くも</rt></ruby>が おおうから"], "e": "<ruby>地球<rt>ちきゅう</rt></ruby>が まわって、<ruby>太陽<rt>たいよう</rt></ruby>に むいた ところが <ruby>昼<rt>ひる</rt></ruby>、うらがわが <ruby>夜<rt>よる</rt></ruby>に なるよ。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/NASA-Apollo8-Dec24-Earthrise.jpg/960px-NASA-Apollo8-Dec24-Earthrise.jpg", "credit": "https://commons.wikimedia.org/wiki/File:NASA-Apollo8-Dec24-Earthrise.jpg", "license": "Public domain", "fit": "cover"}, {"cat": "たいよう・つき・ちきゅう", "emoji": "☀️", "q": "1<ruby>年<rt>ねん</rt></ruby>は、<ruby>地球<rt>ちきゅう</rt></ruby>が なにを する じかん？", "a": ["<ruby>太陽<rt>たいよう</rt></ruby>の まわりを 1<ruby>周<rt>しゅう</rt></ruby>する", "<ruby>月<rt>つき</rt></ruby>の まわりを 1<ruby>周<rt>しゅう</rt></ruby>する", "1かい まわる", "<ruby>太陽<rt>たいよう</rt></ruby>に ちかづく"], "e": "<ruby>地球<rt>ちきゅう</rt></ruby>が <ruby>太陽<rt>たいよう</rt></ruby>の まわりを 1<ruby>周<rt>しゅう</rt></ruby>するのに やく 1<ruby>年<rt>ねん</rt></ruby> かかるよ。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/Seasons1.svg/960px-Seasons1.svg.png", "credit": "https://commons.wikimedia.org/wiki/File:Seasons1.svg", "license": "CC BY-SA 3.0", "fit": "cover"}, {"cat": "たいよう・つき・ちきゅう", "emoji": "☀️", "q": "<ruby>月<rt>つき</rt></ruby>の かたちが かわって みえるのは なぜ？", "a": ["<ruby>太陽<rt>たいよう</rt></ruby>に てらされる ところの みえかたが かわるから", "<ruby>月<rt>つき</rt></ruby>が へるから", "<ruby>雲<rt>くも</rt></ruby>が たべるから", "<ruby>月<rt>つき</rt></ruby>が うごくから"], "e": "<ruby>月<rt>つき</rt></ruby>は <ruby>地球<rt>ちきゅう</rt></ruby>の まわりを まわっていて、<ruby>太陽<rt>たいよう</rt></ruby>に てらされる ぶぶんの みえかたが かわるよ。まんまるは <ruby>満月<rt>まんげつ</rt></ruby>、ほそいのは <ruby>三日月<rt>みかづき</rt></ruby>だね。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Moon_phases_en.jpg/960px-Moon_phases_en.jpg", "credit": "https://commons.wikimedia.org/wiki/File:Moon_phases_en.jpg", "license": "CC BY-SA 3.0", "fit": "contain"}, {"cat": "たいよう・つき・ちきゅう", "emoji": "☀️", "q": "<ruby>昼間<rt>ひるま</rt></ruby>、<ruby>星<rt>ほし</rt></ruby>が みえないのは なぜ？", "a": ["<ruby>太陽<rt>たいよう</rt></ruby>が あかるすぎるから", "<ruby>星<rt>ほし</rt></ruby>が きえるから", "<ruby>星<rt>ほし</rt></ruby>が ねているから", "<ruby>雲<rt>くも</rt></ruby>に かくれるから"], "e": "<ruby>星<rt>ほし</rt></ruby>は <ruby>昼間<rt>ひるま</rt></ruby>も <ruby>空<rt>そら</rt></ruby>に あるけれど、<ruby>太陽<rt>たいよう</rt></ruby>が あかるくて みえないんだ。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/Starsinthesky.jpg/960px-Starsinthesky.jpg", "credit": "https://commons.wikimedia.org/wiki/File:Starsinthesky.jpg", "license": "CC BY 4.0", "fit": "cover"}, {"cat": "たいよう・つき・ちきゅう", "emoji": "☀️", "q": "<ruby>夜空<rt>よぞら</rt></ruby>に みえる <ruby>白<rt>しろ</rt></ruby>い <ruby>川<rt>かわ</rt></ruby>みたいな ものは なに？", "a": ["<ruby>天<rt>あま</rt></ruby>の<ruby>川<rt>がわ</rt></ruby>", "<ruby>雲<rt>くも</rt></ruby>", "<ruby>雪<rt>ゆき</rt></ruby>", "けむり"], "e": "<ruby>天<rt>あま</rt></ruby>の<ruby>川<rt>がわ</rt></ruby>は、たくさんの <ruby>星<rt>ほし</rt></ruby>が あつまって <ruby>川<rt>かわ</rt></ruby>みたいに みえるものだよ。わたしたちの <ruby>地球<rt>ちきゅう</rt></ruby>も その なかに いるんだ。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Milky_way_2_md.jpg/960px-Milky_way_2_md.jpg", "credit": "https://commons.wikimedia.org/wiki/File:Milky_way_2_md.jpg", "license": "CC BY-SA 2.5", "fit": "cover"}, {"cat": "たいよう・つき・ちきゅう", "emoji": "☀️", "q": "<ruby>太陽<rt>たいよう</rt></ruby>が のぼるのは どちらから？", "a": ["<ruby>東<rt>ひがし</rt></ruby>", "<ruby>西<rt>にし</rt></ruby>", "<ruby>北<rt>きた</rt></ruby>", "<ruby>南<rt>みなみ</rt></ruby>"], "e": "<ruby>太陽<rt>たいよう</rt></ruby>は <ruby>東<rt>ひがし</rt></ruby>から のぼって <ruby>西<rt>にし</rt></ruby>に しずむよ。<ruby>地球<rt>ちきゅう</rt></ruby>が まわっているから そう みえるんだ。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Sunrise.PNG/960px-Sunrise.PNG", "credit": "https://commons.wikimedia.org/wiki/File:Sunrise.PNG", "license": "CC BY-SA 2.0", "fit": "cover"}, {"cat": "たいよう・つき・ちきゅう", "emoji": "☀️", "q": "<ruby>太陽<rt>たいよう</rt></ruby>の <ruby>光<rt>ひかり</rt></ruby>が <ruby>地球<rt>ちきゅう</rt></ruby>に とどくまで、どれくらい かかる？", "a": ["やく 8<ruby>分<rt>ふん</rt></ruby>", "すぐ", "1<ruby>日<rt>にち</rt></ruby>", "1<ruby>年<rt>ねん</rt></ruby>"], "e": "<ruby>光<rt>ひかり</rt></ruby>は とっても はやいけれど、<ruby>太陽<rt>たいよう</rt></ruby>から <ruby>地球<rt>ちきゅう</rt></ruby>までは やく 8<ruby>分<rt>ふん</rt></ruby> かかるよ。それだけ とおいんだね。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Sunlight_over_Earth_as_seen_by_STS-29_crew_-_GPN-2003-00025.jpg/960px-Sunlight_over_Earth_as_seen_by_STS-29_crew_-_GPN-2003-00025.jpg", "credit": "https://commons.wikimedia.org/wiki/File:Sunlight_over_Earth_as_seen_by_STS-29_crew_-_GPN-2003-00025.jpg", "license": "Public domain", "fit": "cover"}, {"cat": "わくせい", "emoji": "🪐", "q": "<ruby>火星<rt>かせい</rt></ruby>は なに<ruby>色<rt>いろ</rt></ruby>に みえる <ruby>星<rt>ほし</rt></ruby>？", "a": ["<ruby>赤<rt>あか</rt></ruby>っぽい <ruby>色<rt>いろ</rt></ruby>", "<ruby>青<rt>あお</rt></ruby>い <ruby>色<rt>いろ</rt></ruby>", "みどり<ruby>色<rt>いろ</rt></ruby>", "<ruby>白<rt>しろ</rt></ruby>い <ruby>色<rt>いろ</rt></ruby>"], "e": "<ruby>火星<rt>かせい</rt></ruby>は <ruby>赤<rt>あか</rt></ruby>っぽい <ruby>色<rt>いろ</rt></ruby>を しているよ。つちに <ruby>鉄<rt>てつ</rt></ruby>が おおくて、さびた <ruby>色<rt>いろ</rt></ruby>に なっているんだ。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/OSIRIS_Mars_true_color.jpg/960px-OSIRIS_Mars_true_color.jpg", "credit": "https://commons.wikimedia.org/wiki/File:OSIRIS_Mars_true_color.jpg", "license": "CC BY-SA 3.0 igo", "fit": "cover"}, {"cat": "わくせい", "emoji": "🪐", "q": "いちばん おおきな わくせいは どれ？", "a": ["<ruby>木星<rt>もくせい</rt></ruby>", "<ruby>地球<rt>ちきゅう</rt></ruby>", "<ruby>火星<rt>かせい</rt></ruby>", "<ruby>水星<rt>すいせい</rt></ruby>"], "e": "<ruby>木星<rt>もくせい</rt></ruby>は わくせいの なかで いちばん おおきくて、<ruby>地球<rt>ちきゅう</rt></ruby>が たくさん はいるくらいだよ。しましまもようが めじるしだね。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/PIA22946-Jupiter-RedSpot-JunoSpacecraft-20190212.jpg/960px-PIA22946-Jupiter-RedSpot-JunoSpacecraft-20190212.jpg", "credit": "https://commons.wikimedia.org/wiki/File:PIA22946-Jupiter-RedSpot-JunoSpacecraft-20190212.jpg", "license": "", "fit": "cover"}, {"cat": "わくせい", "emoji": "🪐", "q": "おおきな わっかが ある わくせいは どれ？", "a": ["<ruby>土星<rt>どせい</rt></ruby>", "<ruby>金星<rt>きんせい</rt></ruby>", "<ruby>地球<rt>ちきゅう</rt></ruby>", "<ruby>火星<rt>かせい</rt></ruby>"], "e": "<ruby>土星<rt>どせい</rt></ruby>の わっかは、こおりや いしの つぶが あつまって できているよ。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/Saturn_during_Equinox.jpg/960px-Saturn_during_Equinox.jpg", "credit": "https://commons.wikimedia.org/wiki/File:Saturn_during_Equinox.jpg", "license": "Public domain", "fit": "cover"}, {"cat": "わくせい", "emoji": "🪐", "q": "<ruby>朝<rt>あさ</rt></ruby>や <ruby>夕方<rt>ゆうがた</rt></ruby>に いちばん あかるく みえる わくせいは？", "a": ["<ruby>金星<rt>きんせい</rt></ruby>", "<ruby>火星<rt>かせい</rt></ruby>", "<ruby>木星<rt>もくせい</rt></ruby>", "<ruby>土星<rt>どせい</rt></ruby>"], "e": "<ruby>金星<rt>きんせい</rt></ruby>は <ruby>朝<rt>あさ</rt></ruby>に みえると あけの<ruby>明星<rt>みょうじょう</rt></ruby>、<ruby>夕方<rt>ゆうがた</rt></ruby>に みえると よいの<ruby>明星<rt>みょうじょう</rt></ruby>と よばれるよ。", "img": "https://upload.wikimedia.org/wikipedia/commons/e/e5/Venus-real_color.jpg", "credit": "https://commons.wikimedia.org/wiki/File:Venus-real_color.jpg", "license": "Public domain", "fit": "cover"}, {"cat": "わくせい", "emoji": "🪐", "q": "<ruby>太陽<rt>たいよう</rt></ruby>に いちばん ちかい わくせいは？", "a": ["<ruby>水星<rt>すいせい</rt></ruby>", "<ruby>地球<rt>ちきゅう</rt></ruby>", "<ruby>火星<rt>かせい</rt></ruby>", "<ruby>木星<rt>もくせい</rt></ruby>"], "e": "<ruby>水星<rt>すいせい</rt></ruby>は <ruby>太陽<rt>たいよう</rt></ruby>に いちばん ちかい わくせいで、ちいさい <ruby>星<rt>ほし</rt></ruby>だよ。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/Mercury_in_color_-_Prockter07_centered.jpg/960px-Mercury_in_color_-_Prockter07_centered.jpg", "credit": "https://commons.wikimedia.org/wiki/File:Mercury_in_color_-_Prockter07_centered.jpg", "license": "Public domain", "fit": "cover"}, {"cat": "わくせい", "emoji": "🪐", "q": "<ruby>太陽<rt>たいよう</rt></ruby>から いちばん とおい わくせいは？", "a": ["<ruby>海王星<rt>かいおうせい</rt></ruby>", "<ruby>地球<rt>ちきゅう</rt></ruby>", "<ruby>金星<rt>きんせい</rt></ruby>", "<ruby>火星<rt>かせい</rt></ruby>"], "e": "<ruby>海王星<rt>かいおうせい</rt></ruby>は <ruby>太陽<rt>たいよう</rt></ruby>から いちばん とおくて、<ruby>青<rt>あお</rt></ruby>くて とっても つめたい <ruby>星<rt>ほし</rt></ruby>だよ。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/Neptune_-_Voyager_2_%2829347980845%29_flatten_crop.jpg/960px-Neptune_-_Voyager_2_%2829347980845%29_flatten_crop.jpg", "credit": "https://commons.wikimedia.org/wiki/File:Neptune_-_Voyager_2_(29347980845)_flatten_crop.jpg", "license": "Public domain", "fit": "cover"}, {"cat": "わくせい", "emoji": "🪐", "q": "わくせいは ぜんぶで いくつ ある？", "a": ["8つ", "5つ", "10こ", "100こ"], "e": "わくせいは <ruby>水星<rt>すいせい</rt></ruby>・<ruby>金星<rt>きんせい</rt></ruby>・<ruby>地球<rt>ちきゅう</rt></ruby>・<ruby>火星<rt>かせい</rt></ruby>・<ruby>木星<rt>もくせい</rt></ruby>・<ruby>土星<rt>どせい</rt></ruby>・<ruby>天王星<rt>てんのうせい</rt></ruby>・<ruby>海王星<rt>かいおうせい</rt></ruby>の 8つだよ。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Solar_system_scale.jpg/960px-Solar_system_scale.jpg", "credit": "https://commons.wikimedia.org/wiki/File:Solar_system_scale.jpg", "license": "Public domain", "fit": "contain"}, {"cat": "わくせい", "emoji": "🪐", "q": "<ruby>天王星<rt>てんのうせい</rt></ruby>は どんな すがたで まわっている？", "a": ["よこだおしに なって まわる", "まっすぐ まわる", "まわらない", "さかさまに とぶ"], "e": "<ruby>天王星<rt>てんのうせい</rt></ruby>は からだが よこだおしに なって ころがるように まわっているよ。めずらしい <ruby>星<rt>ほし</rt></ruby>だね。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Uranus2.jpg/960px-Uranus2.jpg", "credit": "https://commons.wikimedia.org/wiki/File:Uranus2.jpg", "license": "Public domain", "fit": "cover"}, {"cat": "うちゅうの たび", "emoji": "🚀", "q": "ながれ<ruby>星<rt>ぼし</rt></ruby>は なにが <ruby>光<rt>ひか</rt></ruby>っている？", "a": ["うちゅうの ちいさな つぶが <ruby>空気<rt>くうき</rt></ruby>に ぶつかって <ruby>光<rt>ひか</rt></ruby>る", "<ruby>星<rt>ほし</rt></ruby>が おちてくる", "<ruby>月<rt>つき</rt></ruby>の かけら", "ひこうきの <ruby>光<rt>ひかり</rt></ruby>"], "e": "ながれ<ruby>星<rt>ぼし</rt></ruby>は、うちゅうの ちいさな つぶが <ruby>地球<rt>ちきゅう</rt></ruby>の <ruby>空気<rt>くうき</rt></ruby>に ぶつかって あつくなり、<ruby>光<rt>ひか</rt></ruby>って みえるものだよ。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/Perseid_Meteor_Shower_%2820561156842%29.jpg/960px-Perseid_Meteor_Shower_%2820561156842%29.jpg", "credit": "https://commons.wikimedia.org/wiki/File:Perseid_Meteor_Shower_(20561156842).jpg", "license": "CC BY 2.0", "fit": "cover"}, {"cat": "うちゅうの たび", "emoji": "🚀", "q": "ほうき<ruby>星<rt>ぼし</rt></ruby>に ある ながい ものは なに？", "a": ["しっぽみたいな <ruby>尾<rt>お</rt></ruby>", "<ruby>翼<rt>つばさ</rt></ruby>", "わっか", "<ruby>雲<rt>くも</rt></ruby>"], "e": "ほうき<ruby>星<rt>ぼし</rt></ruby>は <ruby>太陽<rt>たいよう</rt></ruby>に ちかづくと、こおりや ちりが とけて ながい <ruby>尾<rt>お</rt></ruby>を ひくよ。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Comet_Hale-Bopp_1995O1.jpg/960px-Comet_Hale-Bopp_1995O1.jpg", "credit": "https://commons.wikimedia.org/wiki/File:Comet_Hale-Bopp_1995O1.jpg", "license": "CC BY-SA 3.0", "fit": "cover"}, {"cat": "うちゅうの たび", "emoji": "🚀", "q": "とおくの <ruby>星<rt>ほし</rt></ruby>を おおきく みる どうぐは？", "a": ["ぼうえんきょう", "<ruby>虫<rt>むし</rt></ruby>めがね", "かがみ", "ほういじしん"], "e": "ぼうえんきょうは とおくの <ruby>星<rt>ほし</rt></ruby>や <ruby>月<rt>つき</rt></ruby>を おおきく みせてくれるよ。おおきな ぼうえんきょうは てんもんだいに あるね。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Night_sky_over_the_WIYN_0_9-meter_Telescope_on_Kitt_Peak_National_Observatory_%28noirlab-img-4505%29.jpg/960px-Night_sky_over_the_WIYN_0_9-meter_Telescope_on_Kitt_Peak_National_Observatory_%28noirlab-img-4505%29.jpg", "credit": "https://commons.wikimedia.org/wiki/File:Night_sky_over_the_WIYN_0_9-meter_Telescope_on_Kitt_Peak_National_Observatory_(noirlab-img-4505).jpg", "license": "CC BY 4.0", "fit": "cover"}, {"cat": "うちゅうの たび", "emoji": "🚀", "q": "うちゅうひこうしが くらす、<ruby>地球<rt>ちきゅう</rt></ruby>の まわりを まわる たてものは？", "a": ["こくさいうちゅうステーション", "うちゅうホテル", "<ruby>月<rt>つき</rt></ruby>の おうち", "ロケットの へや"], "e": "こくさいうちゅうステーションは <ruby>地球<rt>ちきゅう</rt></ruby>の まわりを まわりながら、うちゅうひこうしが じっけんを する ところだよ。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/International_Space_Station_after_undocking_of_STS-132.jpg/960px-International_Space_Station_after_undocking_of_STS-132.jpg", "credit": "https://commons.wikimedia.org/wiki/File:International_Space_Station_after_undocking_of_STS-132.jpg", "license": "Public domain", "fit": "cover"}, {"cat": "うちゅうの たび", "emoji": "🚀", "q": "うちゅうへ いくのに のる のりものは？", "a": ["ロケット", "ひこうき", "しんかんせん", "ふね"], "e": "ロケットは つよい ちからで <ruby>空気<rt>くうき</rt></ruby>の ない うちゅうまで とんでいけるよ。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Space_Shuttle_Columbia_launching.jpg/960px-Space_Shuttle_Columbia_launching.jpg", "credit": "https://commons.wikimedia.org/wiki/File:Space_Shuttle_Columbia_launching.jpg", "license": "Public domain", "fit": "cover"}, {"cat": "うちゅうの たび", "emoji": "🚀", "q": "<ruby>月<rt>つき</rt></ruby>では、<ruby>地球<rt>ちきゅう</rt></ruby>より たかく ジャンプできるのは なぜ？", "a": ["<ruby>月<rt>つき</rt></ruby>の ひっぱる ちからが よわいから", "<ruby>月<rt>つき</rt></ruby>に <ruby>風<rt>かぜ</rt></ruby>が あるから", "うちゅうふくが かるいから", "<ruby>月<rt>つき</rt></ruby>が やわらかいから"], "e": "<ruby>月<rt>つき</rt></ruby>の じゅうりょくは <ruby>地球<rt>ちきゅう</rt></ruby>の やく 6<ruby>分<rt>ぶん</rt></ruby>の1しか ないので、からだが かるく かんじるよ。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/Aldrin_Apollo_11.jpg/960px-Aldrin_Apollo_11.jpg", "credit": "https://commons.wikimedia.org/wiki/File:Aldrin_Apollo_11.jpg", "license": "Public domain", "fit": "cover"}, {"cat": "うちゅうの たび", "emoji": "🚀", "q": "<ruby>月<rt>つき</rt></ruby>に ついた あしあとが ながく のこるのは なぜ？", "a": ["<ruby>風<rt>かぜ</rt></ruby>や <ruby>雨<rt>あめ</rt></ruby>が ないから", "つちが かたいから", "だれも さわらないから", "こおっているから"], "e": "<ruby>月<rt>つき</rt></ruby>には <ruby>空気<rt>くうき</rt></ruby>が ほとんど なくて <ruby>風<rt>かぜ</rt></ruby>も <ruby>雨<rt>あめ</rt></ruby>も ふらないので、あしあとが ながく のこるよ。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Apollo_11_bootprint.jpg/960px-Apollo_11_bootprint.jpg", "credit": "https://commons.wikimedia.org/wiki/File:Apollo_11_bootprint.jpg", "license": "Public domain", "fit": "cover"}, {"cat": "うちゅうの たび", "emoji": "🚀", "q": "<ruby>太陽<rt>たいよう</rt></ruby>が <ruby>月<rt>つき</rt></ruby>に かくれて くらいに なるのは なに？", "a": ["にっしょく", "げっしょく", "<ruby>夕方<rt>ゆうがた</rt></ruby>", "<ruby>雲<rt>くも</rt></ruby>"], "e": "<ruby>月<rt>つき</rt></ruby>が <ruby>太陽<rt>たいよう</rt></ruby>と <ruby>地球<rt>ちきゅう</rt></ruby>の あいだに はいると にっしょくに なるよ。<ruby>太陽<rt>たいよう</rt></ruby>を ちょくせつ みては だめだよ。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/Solar_eclipse_1999_4.jpg/960px-Solar_eclipse_1999_4.jpg", "credit": "https://commons.wikimedia.org/wiki/File:Solar_eclipse_1999_4.jpg", "license": "CC BY-SA 3.0", "fit": "cover"}, {"cat": "うちゅうの たび", "emoji": "🚀", "q": "<ruby>満月<rt>まんげつ</rt></ruby>が くらいに なる げっしょくは、なにの <ruby>影<rt>かげ</rt></ruby>に はいる？", "a": ["<ruby>地球<rt>ちきゅう</rt></ruby>の <ruby>影<rt>かげ</rt></ruby>", "<ruby>雲<rt>くも</rt></ruby>の <ruby>影<rt>かげ</rt></ruby>", "<ruby>山<rt>やま</rt></ruby>の <ruby>影<rt>かげ</rt></ruby>", "<ruby>星<rt>ほし</rt></ruby>の <ruby>影<rt>かげ</rt></ruby>"], "e": "<ruby>月<rt>つき</rt></ruby>が <ruby>地球<rt>ちきゅう</rt></ruby>の <ruby>影<rt>かげ</rt></ruby>に はいると げっしょくに なるよ。<ruby>月<rt>つき</rt></ruby>が <ruby>赤<rt>あか</rt></ruby>っぽく みえることも あるんだ。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/82/Total_lunar_eclipse.jpg/960px-Total_lunar_eclipse.jpg", "credit": "https://commons.wikimedia.org/wiki/File:Total_lunar_eclipse.jpg", "license": "CC BY-SA 4.0", "fit": "cover"}, {"cat": "うちゅうの たび", "emoji": "🚀", "q": "<ruby>冬<rt>ふゆ</rt></ruby>の <ruby>夜空<rt>よぞら</rt></ruby>で めだつ、3つの <ruby>星<rt>ほし</rt></ruby>が ならんだ せいざは？", "a": ["オリオンざ", "さそりざ", "はくちょうざ", "カシオペアざ"], "e": "オリオンざは 3つの <ruby>星<rt>ほし</rt></ruby>が ならんだ みつ<ruby>星<rt>ぼし</rt></ruby>が めじるしだよ。<ruby>冬<rt>ふゆ</rt></ruby>の <ruby>夜<rt>よる</rt></ruby>に みつけやすいね。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/Orion_3008_huge.jpg/960px-Orion_3008_huge.jpg", "credit": "https://commons.wikimedia.org/wiki/File:Orion_3008_huge.jpg", "license": "CC BY-SA 3.0", "fit": "cover"}, {"cat": "うちゅうの たび", "emoji": "🚀", "q": "<ruby>北<rt>きた</rt></ruby>の <ruby>空<rt>そら</rt></ruby>で ほとんど うごかない <ruby>星<rt>ほし</rt></ruby>は？", "a": ["ほくきょくせい", "<ruby>太陽<rt>たいよう</rt></ruby>", "<ruby>金星<rt>きんせい</rt></ruby>", "ながれ<ruby>星<rt>ぼし</rt></ruby>"], "e": "ほくきょくせいは <ruby>北<rt>きた</rt></ruby>の ほうに あって、<ruby>夜<rt>よる</rt></ruby>の あいだ ほとんど うごかないよ。<ruby>道<rt>みち</rt></ruby>を しらべる めじるしに なるね。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2e/Star_Trails_Above_Gemini_North_%28iotw2506a%29.jpg/960px-Star_Trails_Above_Gemini_North_%28iotw2506a%29.jpg", "credit": "https://commons.wikimedia.org/wiki/File:Star_Trails_Above_Gemini_North_(iotw2506a).jpg", "license": "CC BY 4.0", "fit": "cover"}, {"cat": "うちゅうの たび", "emoji": "🚀", "q": "ブラックホールは どんな ところ？", "a": ["ひっぱる ちからが とても つよくて <ruby>光<rt>ひかり</rt></ruby>も でられない ところ", "<ruby>黒<rt>くろ</rt></ruby>い あなの へや", "<ruby>星<rt>ほし</rt></ruby>の おうち", "<ruby>雲<rt>くも</rt></ruby>の かたまり"], "e": "ブラックホールは ものを ひっぱる ちからが とても つよくて、いちばん はやい <ruby>光<rt>ひかり</rt></ruby>も でてこられないよ。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Black_hole_-_Messier_87_crop_max_res.jpg/960px-Black_hole_-_Messier_87_crop_max_res.jpg", "credit": "https://commons.wikimedia.org/wiki/File:Black_hole_-_Messier_87_crop_max_res.jpg", "license": "CC BY 4.0", "fit": "cover"}];
+const TOTAL=QUESTIONS.length;
+const Sound={ctx:null,master:null,bgmOn:true,vol:.5,timer:null,step:0,
+ ensure(){if(!this.ctx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
+   this.ctx=new AC();this.master=this.ctx.createGain();this.master.gain.value=this.vol;
+   this.master.connect(this.ctx.destination);}
+  if(this.ctx.state==='suspended')this.ctx.resume();return true;},
+ note(freq,delay,dur,type,vol){if(!this.ensure())return;const t=this.ctx.currentTime+delay;
+  const o=this.ctx.createOscillator(),g=this.ctx.createGain();
+  o.type=type||'sine';o.frequency.setValueAtTime(freq,t);
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||.12,t+.03);
+  g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g);g.connect(this.master);o.start(t);o.stop(t+dur+.05);},
+ se(kind){if(kind==='correct'){this.note(880,0,.16,'sine',.16);this.note(1318,.11,.28,'sine',.16);}
+  else if(kind==='special'){[523,659,784,1046,1318].forEach((f,i)=>this.note(f,i*.1,.34,'triangle',.16));}
+  else if(kind==='wrong'){this.note(220,0,.28,'triangle',.13);this.note(185,.16,.34,'triangle',.13);}
+  else{this.note(660,0,.09,'sine',.07);}},
+ bgmTick(){if(!this.bgmOn)return;
+  const chords=[[261.6,329.6,392],[220,261.6,329.6],[174.6,220,261.6],[196,246.9,293.7]];
+  const mel=[392, 440, 523.3, 587.3, 523.3, 440, 392, 329.6];
+  const bar=Math.floor(this.step/8)%4,pos=this.step%8;
+  if(pos===0)chords[bar].forEach(f=>this.note(f,0,3.4,'triangle',.045));
+  if(pos%2===0)this.note(mel[(this.step/2)%8|0]*(bar===3?.89:1),0,1.1,'sine',.055);
+  this.step++;},
+ startBgm(){if(this.timer||!this.bgmOn)return;if(!this.ensure())return;
+  this.bgmTick();this.timer=setInterval(()=>this.bgmTick(),460);},
+ stopBgm(){if(this.timer){clearInterval(this.timer);this.timer=null;}}
+};
+const bgmBtn=document.getElementById('bgm-btn');
+bgmBtn.addEventListener('click',()=>{Sound.bgmOn=!Sound.bgmOn;
+ bgmBtn.textContent=Sound.bgmOn?'♪ BGM ON':'♪ BGM OFF';
+ if(Sound.bgmOn)Sound.startBgm();else Sound.stopBgm();});
+document.getElementById('vol').addEventListener('input',e=>{Sound.vol=e.target.value/100;
+ if(Sound.master)Sound.master.gain.value=Sound.vol;});
+document.addEventListener('pointerdown',()=>{if(Sound.bgmOn)Sound.startBgm();},{once:true});
+let correctStreak=0,currentAnswer='',lastIdx=-1,answered=false,currentIdx=-1;
+let solved=new Set();try{solved=new Set(JSON.parse(localStorage.getItem('science_space_solved_v1')||'[]').filter(i=>i<TOTAL));}catch(e){}
+function saveSolved(){try{localStorage.setItem('science_space_solved_v1',JSON.stringify([...solved]));}catch(e){}}
+function progressText(){return 'せいかい '+solved.size+'／'+TOTAL+'もん（あと'+(TOTAL-solved.size)+'もん）・'+correctStreak+'もん れんぞく';}
+const $=id=>document.getElementById(id);
+function setPhoto(q){
+ const img=$('photo');
+ $('cat-badge').textContent=q.emoji+' '+q.cat;
+ $('photo-fallback').textContent=q.emoji;
+ const cr=$('credit');
+ cr.style.display='';$('zoom-hint').style.display='';
+ $('photo-fallback').style.display='none';img.style.display='block';
+ img.onerror=()=>{img.style.display='none';$('photo-fallback').style.display='flex';cr.style.display='none';$('zoom-hint').style.display='none';};
+ img.style.objectFit=q.fit||'cover';
+ img.src=q.img;
+ cr.href=q.credit;
+ $('modal-img').src=q.img;
+ $('modal-cap').innerHTML='しゃしん: <a href="'+q.credit+'" target="_blank" rel="noopener">Wikimedia Commons</a>'+(q.license?'（'+q.license+'）':'（自由ライセンス）');
+}
+function generateQuiz(){
+ answered=false;
+ $('result').textContent='';$('result').className='';
+ $('explain').style.display='none';$('explain').textContent='';
+ $('next-button').style.display='none';
+ $('status').textContent=progressText();
+ const rest=QUESTIONS.map((_,i)=>i).filter(i=>!solved.has(i));
+ if(!rest.length){$('master').style.display='flex';return;}
+ let idx=rest[Math.floor(Math.random()*rest.length)];
+ if(rest.length>1&&idx===lastIdx)idx=rest[(rest.indexOf(idx)+1)%rest.length];
+ lastIdx=idx;currentIdx=idx;
+ const qData=QUESTIONS[idx];
+ $('question-text').innerHTML=qData.q;
+ currentAnswer=qData.a[0];
+ setPhoto(qData);
+ const card=$('card');card.classList.remove('pop');void card.offsetWidth;card.classList.add('pop');
+ const options=[...qData.a].sort(()=>Math.random()-.5);
+ const box=$('choices');box.innerHTML='';
+ options.forEach(opt=>{const b=document.createElement('button');
+  b.className='choice-btn';b.innerHTML=opt;b.dataset.value=opt;
+  b.addEventListener('click',()=>checkAnswer(opt,b));box.appendChild(b);});
+}
+function confetti(){const em=["⭐", "🌙", "🪐", "✨", "🚀"];
+ for(let i=0;i<18;i++){const s=document.createElement('span');s.className='confetti';
+  s.textContent=em[i%em.length];s.style.left=(Math.random()*96)+'vw';
+  s.style.animationDelay=(Math.random()*.4)+'s';document.body.appendChild(s);
+  setTimeout(()=>s.remove(),2200);}}
+function checkAnswer(selected,btn){
+ if(answered)return;answered=true;
+ document.querySelectorAll('.choice-btn').forEach(b=>{b.disabled=true;
+  if(b.dataset.value===currentAnswer)b.classList.add('correct');});
+ const res=$('result');
+ if(selected===currentAnswer){
+  correctStreak++;solved.add(currentIdx);saveSolved();
+  if(correctStreak%5===0){Sound.se('special');confetti();}else Sound.se('correct');
+  res.innerHTML='✨ せいかい！ うちゅう<ruby>博士<rt>はかせ</rt></ruby>だね！';res.className='ok';
+ }else{
+  correctStreak=0;btn.classList.add('wrong');Sound.se('wrong');
+  res.innerHTML='ざんねん… こたえは「'+currentAnswer+'」だよ';res.className='ng';
+ }
+ $('status').textContent=progressText();
+ const ex=$('explain');ex.innerHTML='💡 '+QUESTIONS[currentIdx].e;ex.style.display='block';
+ $('next-button').style.display='inline-block';
+ if(solved.size>=TOTAL){Sound.se('special');confetti();setTimeout(()=>{$('master').style.display='flex';},600);}
+}
+$('next-button').addEventListener('click',()=>{Sound.se('tap');generateQuiz();});
+function resetProgress(){solved.clear();saveSolved();correctStreak=0;lastIdx=-1;$('master').style.display='none';generateQuiz();}
+$('reset-btn').addEventListener('click',()=>{if(confirm('せいかいの きろくを けして、はじめから あそぶ？'))resetProgress();});
+$('master-close').addEventListener('click',()=>{$('master').style.display='none';});
+$('master-reset').addEventListener('click',resetProgress);
+$('photo-wrap').addEventListener('click',e=>{
+ if(e.target.id==='credit')return;
+ if($('photo').style.display==='none')return;
+ Sound.se('tap');$('modal').style.display='flex';});
+$('modal-close').addEventListener('click',()=>{$('modal').style.display='none';});
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal')$('modal').style.display='none';});
+$('beta-btn').addEventListener('click',()=>{const p=$('beta-panel');
+ p.style.display=p.style.display==='block'?'none':'block';Sound.se('tap');});
+generateQuiz();
+</script>
+</body>
+</html>

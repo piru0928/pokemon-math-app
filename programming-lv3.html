@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>かいてみよう！プログラミングLv3</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  html,body{height:100%}
+  body{font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;
+    background:linear-gradient(180deg,#1b2a6b 0%,#2b4c9b 45%,#7fd0ff 130%);color:#223;height:100dvh;
+    display:flex;flex-direction:column;overflow:hidden}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  ruby rt{font-size:.5em;font-weight:700;letter-spacing:-.08em}
+  ruby{ruby-align:center}
+  .hidden{display:none!important}
+  .topbar{display:flex;align-items:center;gap:7px;padding:8px 10px 4px;flex:0 0 auto;z-index:20}
+  .pill{white-space:nowrap;background:#fff;border:3px solid #ffd23f;border-radius:999px;padding:5px 12px;
+    font-weight:900;font-size:14px;color:#7a5200;box-shadow:0 3px 0 #d9a800;text-decoration:none;display:inline-flex;align-items:center;gap:4px;min-height:40px}
+  .pill:active{transform:translateY(2px);box-shadow:0 1px 0 #d9a800}
+  .iconbtn{min-width:44px;height:44px;border-radius:14px;background:#fff;border:3px solid #bfe3ff;font-size:20px;
+    display:flex;align-items:center;justify-content:center;box-shadow:0 3px 0 #9fd0f5;flex:0 0 auto;padding:0 8px;font-weight:900}
+  .iconbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #9fd0f5}
+  .spacer{flex:1}
+  #ver-note{position:absolute;top:56px;right:10px;z-index:30;background:#fff;border:3px solid #ffd23f;border-radius:16px;
+    padding:10px 14px;font-size:13px;font-weight:800;color:#665;line-height:1.6;box-shadow:0 6px 18px rgba(0,0,0,.3);max-width:300px}
+  #sound-panel{position:absolute;top:56px;right:10px;z-index:30;background:#fff;border:3px solid #bfe3ff;border-radius:16px;
+    padding:12px 14px;font-size:14px;font-weight:900;color:#345;box-shadow:0 6px 18px rgba(0,0,0,.3);width:250px}
+  #sound-panel .row{display:flex;align-items:center;gap:8px;margin:8px 0}
+  #sound-panel .row span{width:52px;flex:0 0 auto}
+  #sound-panel input[type=range]{flex:1;min-width:0;height:28px}
+  .tgl{min-width:58px;height:36px;border-radius:999px;background:#cfd8dc;color:#fff;font-weight:900;font-size:14px;flex:0 0 auto}
+  .tgl.on{background:#43a047}
+  /* title */
+  #screen-title{flex:1;display:flex;flex-direction:column;align-items:center;padding:2px 14px 12px;overflow-y:auto;min-height:0}
+  .logo{text-align:center;margin-top:2px}
+  .logo .l1{font-size:clamp(30px,8.6vw,42px);white-space:nowrap;font-weight:900;color:#ffd23f;letter-spacing:1px;line-height:1.15;
+    text-shadow:3px 3px 0 #1b2a6b,-2px -2px 0 #1b2a6b,2px -2px 0 #1b2a6b,-2px 2px 0 #1b2a6b,0 6px 0 rgba(0,0,0,.25)}
+  .logo .l2{font-size:clamp(27px,7.6vw,38px);white-space:nowrap;font-weight:900;color:#fff;letter-spacing:0;line-height:1.2;
+    text-shadow:3px 3px 0 #1565c0,-2px -2px 0 #1565c0,2px -2px 0 #1565c0,-2px 2px 0 #1565c0,0 6px 0 rgba(0,0,0,.25)}
+  .logo .l2 .lv{color:#7CFC9A}
+  .sub{color:#eaf6ff;font-weight:800;font-size:14px;margin:6px 0 10px;text-align:center;line-height:1.55}
+  .unit-grid{display:flex;flex-direction:column;gap:11px;width:100%;max-width:440px}
+  .unit-card{border-radius:22px;padding:13px 16px;color:#fff;text-align:left;position:relative;min-height:88px;
+    box-shadow:0 6px 0 rgba(0,0,0,.28);border:3px solid rgba(255,255,255,.7);width:100%}
+  .unit-card:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,.28)}
+  .unit-card .uc-t{font-size:21px;font-weight:900;white-space:nowrap;text-shadow:2px 2px 0 rgba(0,0,0,.22);line-height:1.25}
+  .unit-card .uc-s{font-size:13px;font-weight:800;opacity:.96;margin-top:3px;line-height:1.45;padding-right:82px}
+  .unit-card .uc-badge{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.92);
+    color:#999;border-radius:999px;padding:6px 10px;font-size:13px;font-weight:900;white-space:nowrap}
+  .unit-card.cleared .uc-badge{background:#ffd23f;color:#7a5200}
+  #master-banner{margin-top:12px;background:linear-gradient(90deg,#ffd23f,#ffb300);color:#6a3d00;border:3px solid #fff;
+    border-radius:18px;padding:10px 18px;font-size:18px;font-weight:900;box-shadow:0 5px 0 rgba(0,0,0,.25);text-align:center}
+  .title-foot{margin-top:auto;padding-top:10px;text-align:center;color:#dff2ff;font-size:12.5px;font-weight:800;line-height:1.6}
+  /* unit */
+  #screen-unit{flex:1;display:flex;flex-direction:column;min-height:0}
+  #unit-scroll{flex:1;overflow-y:auto;padding:4px 12px 18px;min-height:0;-webkit-overflow-scrolling:touch}
+  .unit-head{display:flex;align-items:center;gap:8px;max-width:640px;margin:2px auto 8px}
+  .unit-head h2{color:#fff;font-size:20px;font-weight:900;text-shadow:2px 2px 0 rgba(0,0,0,.3);line-height:1.3}
+  .card{background:#fff;border-radius:20px;border:3px solid rgba(255,255,255,.8);box-shadow:0 5px 0 rgba(0,0,0,.22);
+    padding:13px 14px;max-width:640px;margin:0 auto 12px}
+  .card h3{font-size:16.5px;font-weight:900;color:#1565c0;margin-bottom:6px;line-height:1.4}
+  .card p{font-size:14.5px;font-weight:700;line-height:1.65;color:#345}
+  .mission{background:#fff8e1;border:3px solid #ffd23f}
+  .mission h3{color:#8a5a00}
+  .mission li{list-style:none;font-size:14.5px;font-weight:800;color:#665;padding:3px 0 3px 30px;position:relative;line-height:1.5}
+  .mission li::before{content:"⬜";position:absolute;left:2px;top:2px;font-size:16px}
+  .mission li.done{color:#2e7d32}
+  .mission li.done::before{content:"✅"}
+  textarea.code{width:100%;min-height:190px;border:3px solid #37474f;border-radius:14px;background:#10222e;color:#d7ffd7;
+    font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;line-height:1.55;padding:11px;resize:vertical;
+    -webkit-user-select:text;user-select:text}
+  .btn-row{display:flex;gap:9px;flex-wrap:wrap;margin-top:10px}
+  .bigbtn{flex:1 1 130px;min-height:54px;border-radius:16px;font-size:17px;font-weight:900;color:#fff;padding:8px 10px;
+    box-shadow:0 5px 0 rgba(0,0,0,.3);line-height:1.3}
+  .bigbtn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.3)}
+  .bigbtn:disabled{filter:grayscale(.7);opacity:.6}
+  .b-run{background:linear-gradient(180deg,#66bb6a,#2e7d32)}
+  .b-blue{background:linear-gradient(180deg,#42a5f5,#1565c0)}
+  .b-orange{background:linear-gradient(180deg,#ffa726,#ef6c00)}
+  .b-pink{background:linear-gradient(180deg,#f06292,#c2185b)}
+  .b-gray{background:linear-gradient(180deg,#90a4ae,#546e7a)}
+  .preset-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:9px}
+  .preset{min-height:44px;padding:7px 13px;border-radius:999px;background:#e3f2fd;border:3px solid #90caf9;
+    font-size:14px;font-weight:900;color:#1565c0}
+  .preset.on{background:#1565c0;color:#fff}
+  #py-out{background:#10222e;color:#ffe082;border-radius:14px;padding:11px 13px;font-family:ui-monospace,Menlo,monospace;
+    font-size:15px;line-height:1.6;min-height:64px;white-space:pre-wrap;word-break:break-all;margin-top:10px}
+  #py-canvas{width:100%;height:220px;background:#fff;border:3px solid #37474f;border-radius:14px;margin-top:10px;display:block}
+  .hint{font-size:13px;font-weight:700;color:#789;line-height:1.6;margin-top:8px}
+  .hint code{background:#eceff1;border-radius:6px;padding:1px 6px;font-family:ui-monospace,monospace;color:#37474f}
+  /* html/css */
+  .ctl-row{display:flex;align-items:center;gap:9px;margin:10px 0;flex-wrap:wrap}
+  .ctl-row label{font-size:14.5px;font-weight:900;color:#345;width:104px;flex:0 0 auto;line-height:1.35}
+  .ctl-row input[type=text]{flex:1;min-width:140px;min-height:48px;border:3px solid #90caf9;border-radius:12px;
+    font-size:16px;font-weight:800;padding:6px 11px;font-family:inherit;color:#234}
+  .ctl-row input[type=range]{flex:1;min-width:120px;height:36px}
+  .swatches{display:flex;gap:8px;flex-wrap:wrap}
+  .sw{width:44px;height:44px;border-radius:50%;border:4px solid #eceff1;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+  .sw.on{border-color:#223;transform:scale(1.12)}
+  #hp-preview{border:4px dashed #90caf9;border-radius:16px;padding:18px 14px;text-align:center;transition:background .2s;min-height:170px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;overflow:hidden}
+  #hp-title{font-weight:900;line-height:1.3;word-break:break-word}
+  #hp-msg{font-weight:800;line-height:1.55;word-break:break-word}
+  #hp-btn{min-height:50px;padding:8px 26px;border-radius:999px;color:#fff;font-size:17px;font-weight:900;box-shadow:0 4px 0 rgba(0,0,0,.3)}
+  pre.codeview{background:#10222e;color:#b3e5fc;border-radius:14px;padding:11px 13px;font-family:ui-monospace,Menlo,monospace;
+    font-size:13.5px;line-height:1.6;overflow-x:auto;margin-top:10px;white-space:pre}
+  /* sort / flow */
+  #sort-bars{display:flex;align-items:flex-end;gap:6px;height:190px;background:#eceff1;border-radius:14px;padding:12px 10px 8px}
+  .bar{flex:1;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,#42a5f5,#1565c0);color:#fff;font-weight:900;
+    display:flex;align-items:flex-start;justify-content:center;padding-top:4px;font-size:15px;transition:height .35s,background .2s;min-width:0}
+  .bar.cmp{background:linear-gradient(180deg,#ffa726,#ef6c00)}
+  .bar.done{background:linear-gradient(180deg,#66bb6a,#2e7d32)}
+  .stat-row{display:flex;gap:9px;margin-top:10px;flex-wrap:wrap}
+  .stat{flex:1;min-width:90px;background:#e3f2fd;border-radius:13px;padding:7px 6px;text-align:center;font-weight:900;color:#1565c0;font-size:14px;line-height:1.4}
+  .stat b{font-size:20px;display:block}
+  .flow{display:flex;flex-direction:column;align-items:center;gap:0;padding:4px 0}
+  .fnode{border:3px solid #90caf9;background:#e3f2fd;border-radius:15px;padding:9px 16px;font-weight:900;font-size:15px;
+    color:#345;text-align:center;max-width:92%;line-height:1.45;opacity:.45;transition:all .25s}
+  .fnode.dia{background:#fff8e1;border-color:#ffd23f;border-radius:15px}
+  .fnode.goal{background:#e8f5e9;border-color:#66bb6a}
+  .fnode.on{opacity:1;transform:scale(1.05);box-shadow:0 4px 0 rgba(0,0,0,.2);border-color:#ef6c00}
+  .fnode.passed{opacity:1}
+  .farrow{font-size:19px;color:#fff;font-weight:900;line-height:1.25;text-shadow:1px 1px 0 rgba(0,0,0,.4)}
+  .card .farrow{color:#90a4ae;text-shadow:none}
+  #flow-msg{font-size:15px;font-weight:900;color:#e65100;text-align:center;min-height:26px;line-height:1.5;margin-top:6px}
+  .clear-banner{background:linear-gradient(90deg,#ffd23f,#ffb300);border:3px solid #fff;border-radius:18px;color:#6a3d00;
+    font-size:18px;font-weight:900;text-align:center;padding:12px;max-width:640px;margin:0 auto 12px;box-shadow:0 5px 0 rgba(0,0,0,.25);line-height:1.5}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="pill" id="back-btn" href="index.html">◀ もどる</a>
+  <div class="spacer"></div>
+  <button class="iconbtn" id="ver-btn" aria-label="バージョン">β1.0▾</button>
+  <button class="iconbtn" id="sound-btn" aria-label="おと">🔊</button>
+</div>
+<div id="ver-note" class="hidden">β1.0（2026-12-29）<br>・<ruby>新<rt>あたら</rt></ruby>しく<ruby>公開<rt>こうかい</rt></ruby>！Python・ページ<ruby>作<rt>づく</rt></ruby>り・アルゴリズムの3<ruby>単元<rt>たんげん</rt></ruby></div>
+<div id="sound-panel" class="hidden">
+  <div class="row"><span>BGM</span><button class="tgl" id="bgm-tgl">ON</button><input type="range" id="bgm-vol" min="0" max="100" value="40"></div>
+  <div class="row"><span>SE</span><button class="tgl" id="se-tgl">ON</button><input type="range" id="se-vol" min="0" max="100" value="70"></div>
+</div>
+
+<section id="screen-title">
+  <div class="logo">
+    <div class="l1">かいてみよう！</div>
+    <div class="l2">プログラミング<span class="lv">Lv3</span></div>
+  </div>
+  <p class="sub">コードを<ruby>書<rt>か</rt></ruby>いて<ruby>実行<rt>じっこう</rt></ruby>！<ruby>結果<rt>けっか</rt></ruby>がすぐ<ruby>見<rt>み</rt></ruby>えるよ（10〜13<ruby>歳<rt>さい</rt></ruby>）</p>
+  <div class="unit-grid" id="unit-grid"></div>
+  <div id="master-banner" class="hidden">🏆 プログラミングLv3 マスター！<br><span style="font-size:14px"><ruby>全<rt>ぜん</rt></ruby><ruby>単元<rt>たんげん</rt></ruby>クリアおめでとう！</span></div>
+  <div class="title-foot">β1.0 ・ <ruby>進<rt>すす</rt></ruby>み<ruby>具合<rt>ぐあい</rt></ruby>はこの<ruby>端末<rt>たんまつ</rt></ruby>に<ruby>保存<rt>ほぞん</rt></ruby>されます</div>
+</section>
+
+<section id="screen-unit" class="hidden">
+  <div id="unit-scroll"></div>
+</section>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const KEY="prog-lv3-progress-v1", SKEY="prog-lv3-sound-v1";
+let prog={}; try{prog=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(prog))}catch(e){}}
+/* ---- audio ---- */
+let snd={bgm:true,se:true,bvol:.4,svol:.7};
+try{Object.assign(snd,JSON.parse(localStorage.getItem(SKEY)||"{}"))}catch(e){}
+let AC=null,bgmTimer=null,bgmStep=0;
+function ac(){if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}
+function tone(f,t0,dur,type,vol){const a=ac(),o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;
+  g.gain.setValueAtTime(vol,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);o.connect(g).connect(a.destination);o.start(t0);o.stop(t0+dur+.02)}
+function se(kind){if(!snd.se)return;try{const t=ac().currentTime,v=.16*snd.svol;
+  if(kind==="tap")tone(660,t,.09,"sine",v);
+  else if(kind==="run"){tone(523,t,.1,"square",v*.6);tone(784,t+.09,.14,"square",v*.6)}
+  else if(kind==="ok"){[523,659,784].forEach((f,i)=>tone(f,t+i*.1,.16,"triangle",v))}
+  else if(kind==="clear"){[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,t+i*.13,.22,"triangle",v))}
+  else if(kind==="err")tone(196,t,.22,"sawtooth",v*.7);
+}catch(e){}}
+const BGM_NOTES=[262,330,392,523,392,330,294,392,262,330,392,587,523,392,330,294];
+function bgmTick(){if(!snd.bgm)return;try{tone(BGM_NOTES[bgmStep%BGM_NOTES.length],ac().currentTime,.34,"triangle",.05*snd.bvol);
+  if(bgmStep%4===0)tone(BGM_NOTES[bgmStep%BGM_NOTES.length]/2,ac().currentTime,.6,"sine",.045*snd.bvol);bgmStep++}catch(e){}}
+function startBgm(){if(bgmTimer||!snd.bgm)return;bgmTimer=setInterval(bgmTick,360)}
+document.addEventListener("pointerdown",()=>{try{ac();startBgm()}catch(e){}},{once:false});
+function syncSoundUI(){$("#bgm-tgl").textContent=snd.bgm?"ON":"OFF";$("#bgm-tgl").classList.toggle("on",snd.bgm);
+  $("#se-tgl").textContent=snd.se?"ON":"OFF";$("#se-tgl").classList.toggle("on",snd.se);
+  $("#bgm-vol").value=snd.bvol*100;$("#se-vol").value=snd.svol*100;
+  $("#sound-btn").textContent=(snd.bgm||snd.se)?"🔊":"🔇"}
+function saveSnd(){try{localStorage.setItem(SKEY,JSON.stringify(snd))}catch(e){}syncSoundUI()}
+$("#sound-btn").onclick=()=>{$("#sound-panel").classList.toggle("hidden");$("#ver-note").classList.add("hidden");se("tap")};
+$("#ver-btn").onclick=()=>{$("#ver-note").classList.toggle("hidden");$("#sound-panel").classList.add("hidden");se("tap")};
+$("#bgm-tgl").onclick=()=>{snd.bgm=!snd.bgm;if(snd.bgm)startBgm();saveSnd();se("tap")};
+$("#se-tgl").onclick=()=>{snd.se=!snd.se;saveSnd();se("tap")};
+$("#bgm-vol").oninput=e=>{snd.bvol=e.target.value/100;saveSnd()};
+$("#se-vol").oninput=e=>{snd.svol=e.target.value/100;saveSnd()};
+syncSoundUI();
+/* ---- units meta ---- */
+const UNITS=[
+ {id:"py",t:"① Python<ruby>入門<rt>にゅうもん</rt></ruby>",s:"コードを<ruby>書<rt>か</rt></ruby>いて<ruby>実行<rt>じっこう</rt></ruby>！<ruby>図形<rt>ずけい</rt></ruby>も<ruby>出<rt>で</rt></ruby>るよ",c:"linear-gradient(135deg,#3776ab,#ffd343)"},
+ {id:"hp",t:"② ページ<ruby>作<rt>づく</rt></ruby>り<ruby>体験<rt>たいけん</rt></ruby>",s:"HTML/CSSでページをデザイン",c:"linear-gradient(135deg,#e44d26,#f7b731)"},
+ {id:"algo",t:"③ アルゴリズム",s:"<ruby>並<rt>なら</rt></ruby>び<ruby>替<rt>か</rt></ruby>えとフローチャートを<ruby>見<rt>み</rt></ruby>てみよう",c:"linear-gradient(135deg,#7b1fa2,#26c6da)"},
+];
+function unitCleared(id){const m=prog[id]||{};return MISSIONS[id].every(k=>m[k])}
+function renderTitle(){
+  const g=$("#unit-grid");g.innerHTML="";
+  UNITS.forEach(u=>{const b=document.createElement("button");b.className="unit-card"+(unitCleared(u.id)?" cleared":"");
+    b.style.background=u.c;
+    b.innerHTML=`<div class="uc-t">${u.t}</div><div class="uc-s">${u.s}</div><div class="uc-badge">${unitCleared(u.id)?"🏆 クリア":"▶ スタート"}</div>`;
+    b.onclick=()=>{se("tap");openUnit(u.id)};g.appendChild(b)});
+  $("#master-banner").classList.toggle("hidden",!UNITS.every(u=>unitCleared(u.id)));
+}
+const MISSIONS={py:["print","var","for","if"],hp:["title","color","size","msg"],algo:["sort","flow"]};
+function mark(id,k){prog[id]=prog[id]||{};if(!prog[id][k]){prog[id][k]=1;save();
+  const li=document.querySelector(`[data-mission="${id}:${k}"]`);if(li)li.classList.add("done");
+  if(unitCleared(id)){se("clear");showClear(id)}else se("ok");renderTitle()}}
+function showClear(id){const sc=$("#unit-scroll");if(sc.querySelector(".clear-banner"))return;
+  const d=document.createElement("div");d.className="clear-banner";
+  d.innerHTML="🎉 <ruby>単元<rt>たんげん</rt></ruby>クリア！よくできました！";
+  sc.insertBefore(d,sc.firstChild);sc.scrollTop=0}
+function missionCard(id,items){
+  return `<div class="card mission"><h3>🎯 ミッション</h3><ul>${items.map(([k,txt])=>
+    `<li data-mission="${id}:${k}" class="${(prog[id]||{})[k]?"done":""}">${txt}</li>`).join("")}</ul></div>`}
+let curUnit=null;
+function openUnit(id){curUnit=id;$("#screen-title").classList.add("hidden");$("#screen-unit").classList.remove("hidden");
+  $("#back-btn").removeAttribute("href");$("#unit-scroll").scrollTop=0;
+  ({py:buildPy,hp:buildHp,algo:buildAlgo})[id]();
+  if(unitCleared(id))showClear(id)}
+$("#back-btn").addEventListener("click",e=>{if(curUnit){e.preventDefault();curUnit=null;
+  $("#screen-unit").classList.add("hidden");$("#screen-title").classList.remove("hidden");
+  $("#back-btn").setAttribute("href","index.html");renderTitle();se("tap")}});
+function head(t){return `<div class="unit-head"><h2>${t}</h2></div>`}
+</script>
+<script>
+/* ================= Python 簡易インタプリタ ================= */
+const PY_PRESETS=[
+ {name:"はじめのコード",code:`# あいさつしてみよう
+name = "プログラマー"
+print("こんにちは、" + name + "！")
+age = 11
+print("来年は " + str(age + 1) + " さい")`},
+ {name:"くりかえし図形",code:`# forで花をかこう
+color("hotpink")
+for i in range(12):
+    forward(70)
+    turn(150)
+color("orange")
+circle(0, 0, 18)`},
+ {name:"FizzBuzz",code:`# 3の倍数はFizz、5の倍数はBuzz
+for n in range(1, 21):
+    if n % 15 == 0:
+        print("FizzBuzz")
+    elif n % 3 == 0:
+        print("Fizz")
+    elif n % 5 == 0:
+        print("Buzz")
+    else:
+        print(n)`},
+];
+function buildPy(){
+  $("#unit-scroll").innerHTML=head("① Python<ruby>入門<rt>にゅうもん</rt></ruby>")+
+  `<div class="card"><p>Pythonは<ruby>世界中<rt>せかいじゅう</rt></ruby>で<ruby>使<rt>つか</rt></ruby>われている<ruby>言語<rt>げんご</rt></ruby>だよ。コードを<ruby>書<rt>か</rt></ruby>き<ruby>変<rt>か</rt></ruby>えて「▶ <ruby>実行<rt>じっこう</rt></ruby>」を<ruby>押<rt>お</rt></ruby>すと、<ruby>結果<rt>けっか</rt></ruby>がすぐ<ruby>出<rt>で</rt></ruby>るよ。まずは<ruby>名前<rt>なまえ</rt></ruby>や<ruby>数字<rt>すうじ</rt></ruby>を<ruby>変<rt>か</rt></ruby>えてみよう！</p></div>`+
+  missionCard("py",[["print","printで<ruby>文字<rt>もじ</rt></ruby>を<ruby>表示<rt>ひょうじ</rt></ruby>する"],
+    ["var","<ruby>変数<rt>へんすう</rt></ruby>（name = ...）を<ruby>使<rt>つか</rt></ruby>って<ruby>表示<rt>ひょうじ</rt></ruby>する"],
+    ["for","forで5<ruby>回<rt>かい</rt></ruby><ruby>以上<rt>いじょう</rt></ruby>くり<ruby>返<rt>かえ</rt></ruby>す"],
+    ["if","ifで<ruby>条件<rt>じょうけん</rt></ruby>によって<ruby>分<rt>わ</rt></ruby>ける"]])+
+  `<div class="card"><h3>💻 コード</h3>
+   <div class="preset-row" id="py-presets"></div>
+   <textarea class="code" id="py-code" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+   <div class="btn-row"><button class="bigbtn b-run" id="py-run">▶ <ruby>実行<rt>じっこう</rt></ruby>する</button></div>
+   <div id="py-out">ここに<ruby>結果<rt>けっか</rt></ruby>が<ruby>出<rt>で</rt></ruby>るよ</div>
+   <canvas id="py-canvas" width="600" height="440"></canvas>
+   <p class="hint"><ruby>使<rt>つか</rt></ruby>える<ruby>命令<rt>めいれい</rt></ruby>: <code>print()</code> <code>for i in range(5):</code> <code>if x &gt; 3:</code> <code>circle(x,y,r)</code> <code>rect(x,y,w,h)</code> <code>line(x1,y1,x2,y2)</code> <code>forward(n)</code> <code>turn(deg)</code> <code>color("red")</code>。<ruby>図形<rt>ずけい</rt></ruby>の<ruby>座標<rt>ざひょう</rt></ruby>は<ruby>真<rt>ま</rt></ruby>ん<ruby>中<rt>なか</rt></ruby>が(0,0)だよ。</p></div>`;
+  const ta=$("#py-code");ta.value=PY_PRESETS[0].code;
+  const pr=$("#py-presets");
+  PY_PRESETS.forEach((p,i)=>{const b=document.createElement("button");b.className="preset"+(i===0?" on":"");b.textContent=p.name;
+    b.onclick=()=>{ta.value=p.code;pr.querySelectorAll(".preset").forEach(x=>x.classList.remove("on"));b.classList.add("on");se("tap")};
+    pr.appendChild(b)});
+  $("#py-run").onclick=()=>{se("run");runPy(ta.value)};
+}
+function runPy(src){
+  const out=$("#py-out"),cv=$("#py-canvas"),ctx=cv.getContext("2d");
+  ctx.clearRect(0,0,cv.width,cv.height);
+  const env={},lines=[];let steps=0,printed=0,forCount=0,ifUsed=false,assigned=new Set(),printedVars=false;
+  const turtle={x:0,y:0,ang:-90,col:"#e91e63",w:4,pen:true};
+  const CX=cv.width/2,CY=cv.height/2;
+  function fmt(v){if(typeof v==="boolean")return v?"True":"False";
+    if(typeof v==="number")return Number.isInteger(v)?String(v):String(Math.round(v*10000)/10000);
+    return String(v)}
+  const COLORS={red:"#e53935",blue:"#1e88e5",green:"#43a047",orange:"#fb8c00",pink:"#ec407a",hotpink:"#ff1493",
+    purple:"#8e24aa",yellow:"#fdd835",black:"#222",skyblue:"#29b6f6",lime:"#9ccc65",gold:"#ffb300",teal:"#00897b"};
+  function col(c){return COLORS[String(c).toLowerCase()]||String(c)}
+  const FUNCS={
+    str:v=>fmt(v),int:v=>Math.trunc(+v),len:v=>String(v).length,abs:Math.abs,round:v=>Math.round(v),
+    print:(...a)=>{printed++;lines.push(a.map(fmt).join(" "));return null},
+    color:c=>{turtle.col=col(c);return null},
+    width:n=>{turtle.w=+n;return null},
+    penup:()=>{turtle.pen=false;return null},pendown:()=>{turtle.pen=true;return null},
+    goto:(x,y)=>{turtle.x=+x;turtle.y=+y;return null},
+    forward:n=>{const r=turtle.ang*Math.PI/180,nx=turtle.x+Math.cos(r)*n,ny=turtle.y+Math.sin(r)*n;
+      if(turtle.pen){ctx.strokeStyle=turtle.col;ctx.lineWidth=turtle.w;ctx.lineCap="round";
+        ctx.beginPath();ctx.moveTo(CX+turtle.x,CY+turtle.y);ctx.lineTo(CX+nx,CY+ny);ctx.stroke()}
+      turtle.x=nx;turtle.y=ny;return null},
+    turn:d=>{turtle.ang+=+d;return null},left:d=>{turtle.ang-=+d;return null},right:d=>{turtle.ang+=+d;return null},
+    circle:(x,y,r,c)=>{ctx.fillStyle=col(c||turtle.col);ctx.beginPath();ctx.arc(CX+x,CY+y,Math.abs(r),0,7);ctx.fill();return null},
+    rect:(x,y,w,h,c)=>{ctx.fillStyle=col(c||turtle.col);ctx.fillRect(CX+x,CY+y,w,h);return null},
+    line:(x1,y1,x2,y2,c)=>{ctx.strokeStyle=col(c||turtle.col);ctx.lineWidth=turtle.w;ctx.lineCap="round";
+      ctx.beginPath();ctx.moveTo(CX+x1,CY+y1);ctx.lineTo(CX+x2,CY+y2);ctx.stroke();return null},
+    star:(x,y,r,c)=>{ctx.fillStyle=col(c||turtle.col);ctx.beginPath();
+      for(let i=0;i<10;i++){const rr=i%2?r*.45:r,a=-Math.PI/2+i*Math.PI/5;
+        const px=CX+x+Math.cos(a)*rr,py=CY+y+Math.sin(a)*rr;i?ctx.lineTo(px,py):ctx.moveTo(px,py)}
+      ctx.closePath();ctx.fill();return null},
+  };
+  /* expression parser */
+  function tokenize(s,ln){
+    const tk=[];let i=0;
+    while(i<s.length){const ch=s[i];
+      if(ch===" "||ch==="\t"){i++;continue}
+      if(ch==='"'||ch==="'"){let j=i+1,str="";while(j<s.length&&s[j]!==ch){if(s[j]==="\\"){str+=s[j+1]==="n"?"\n":s[j+1];j+=2}else str+=s[j++]}
+        if(j>=s.length)throw err(ln,"「\"」が閉じていないよ");tk.push({t:"str",v:str});i=j+1;continue}
+      if(/[0-9]/.test(ch)||(ch==="."&&/[0-9]/.test(s[i+1]||""))){let j=i;while(j<s.length&&/[0-9.]/.test(s[j]))j++;
+        tk.push({t:"num",v:parseFloat(s.slice(i,j))});i=j;continue}
+      if(/[A-Za-z_]/.test(ch)){let j=i;while(j<s.length&&/[A-Za-z0-9_]/.test(s[j]))j++;
+        tk.push({t:"id",v:s.slice(i,j)});i=j;continue}
+      const two=s.slice(i,i+2);
+      if(["==","!=","<=",">=","//","**","+=","-=","*="].includes(two)){tk.push({t:"op",v:two});i+=2;continue}
+      if("+-*/%<>=(),".includes(ch)){tk.push({t:"op",v:ch});i++;continue}
+      throw err(ln,"「"+ch+"」は使えない文字だよ")}
+    return tk}
+  function err(ln,msg){const e=new Error(msg);e.line=ln;return e}
+  function parseExpr(tk,ln){
+    let p=0;const peek=()=>tk[p],next=()=>tk[p++];
+    function primary(){const t=next();if(!t)throw err(ln,"式が途中で終わっているよ");
+      if(t.t==="num"||t.t==="str")return t.v;
+      if(t.t==="op"&&t.v==="-")return -primary();
+      if(t.t==="op"&&t.v==="("){const v=orExpr();const c=next();if(!c||c.v!==")")throw err(ln,"「)」が足りないよ");return v}
+      if(t.t==="id"){
+        if(t.v==="True")return true;if(t.v==="False")return false;
+        if(peek()&&peek().v==="("){next();const args=[];
+          if(!(peek()&&peek().v===")")){args.push(orExpr());while(peek()&&peek().v===","){next();args.push(orExpr())}}
+          const c=next();if(!c||c.v!==")")throw err(ln,"「)」が足りないよ");
+          const f=FUNCS[t.v];if(!f)throw err(ln,"「"+t.v+"」という命令は知らないよ");
+          if(t.v==="print")args.forEach(()=>{});
+          return f(...args)}
+        if(!(t.v in env))throw err(ln,"「"+t.v+"」はまだ作られていない変数だよ");
+        return env[t.v]}
+      throw err(ln,"式の書き方を確認してね")}
+    function pow(){let v=primary();while(peek()&&peek().v==="**"){next();v=Math.pow(v,primary())}return v}
+    function term(){let v=pow();while(peek()&&["*","/","//","%"].includes(peek().v)){const op=next().v,r=pow();
+      if(op==="*")v=(typeof v==="string"&&typeof r==="number")?v.repeat(Math.min(r,100)):v*r;
+      else if(op==="/")v=v/r;else if(op==="//")v=Math.floor(v/r);else v=((v%r)+r)%r}return v}
+    function arith(){let v=term();while(peek()&&["+","-"].includes(peek().v)){const op=next().v,r=term();
+      v=op==="+"?((typeof v==="string"||typeof r==="string")?fmt(v)+fmt(r):v+r):v-r}return v}
+    function cmp(){let v=arith();while(peek()&&["==","!=","<",">","<=",">="].includes(peek().v)){const op=next().v,r=arith();
+      v=op==="=="?v===r:op==="!="?v!==r:op==="<"?v<r:op===">"?v>r:op==="<="?v<=r:v>=r}return v}
+    function notE(){if(peek()&&peek().t==="id"&&peek().v==="not"){next();return !notE()}return cmp()}
+    function andE(){let v=notE();while(peek()&&peek().t==="id"&&peek().v==="and"){next();const r=notE();v=!!v&&!!r}return v}
+    function orExpr(){let v=andE();while(peek()&&peek().t==="id"&&peek().v==="or"){next();const r=andE();v=!!v||!!r}return v}
+    const v=orExpr();
+    if(p<tk.length)throw err(ln,"式の後ろに余分なものがあるよ");
+    return v}
+  const evalStr=(s,ln)=>parseExpr(tokenize(s,ln),ln);
+  /* statements */
+  const raw=src.replace(/\t/g,"    ").split("\n").map((s,i)=>{
+    let noComment="",q=null;
+    for(const ch of s){if(q){noComment+=ch;if(ch===q)q=null}
+      else if(ch==='"'||ch==="'"){q=ch;noComment+=ch}
+      else if(ch==="#")break;else noComment+=ch}
+    return {indent:noComment.length-noComment.trimStart().length,text:noComment.trim(),ln:i+1}
+  }).filter(l=>l.text!=="");
+  function execBlock(start,indent){
+    let i=start;
+    while(i<raw.length&&raw[i].indent>=indent){
+      if(raw[i].indent>indent)throw err(raw[i].ln,"字下げ（スペース）が多すぎるよ");
+      const {text,ln}=raw[i];
+      if(++steps>20000)throw err(ln,"くり返しが多すぎるよ（止めたよ）");
+      let m;
+      if(m=text.match(/^for\s+([A-Za-z_]\w*)\s+in\s+range\((.*)\):$/)){
+        const args=m[2].split(",").map(a=>Math.trunc(evalStr(a.trim(),ln)));
+        let from=0,to=args[0],step=1;
+        if(args.length===2){from=args[0];to=args[1]} if(args.length>=3){from=args[0];to=args[1];step=args[2]||1}
+        const bodyStart=i+1;let end=bodyStart;
+        if(end>=raw.length||raw[end].indent<=indent)throw err(ln,"forの次の行は字下げして書いてね");
+        const bodyIndent=raw[end].indent;
+        let count=0;
+        for(let v=from;step>0?v<to:v>to;v+=step){
+          if(++count>500)throw err(ln,"くり返しは500回までだよ");
+          env[m[1]]=v;forCount++;end=execBlock(bodyStart,bodyIndent);
+          if(lines.length>200)throw err(ln,"表示が多すぎるよ")}
+        if(count===0){end=bodyStart;while(end<raw.length&&raw[end].indent>indent)end++}
+        i=end;continue}
+      if(m=text.match(/^if\s+(.+):$/)){
+        let cond=!!evalStr(m[1],ln);ifUsed=true;let j=i+1,done=false;
+        while(true){
+          if(j>=raw.length||raw[j].indent<=indent)throw err(ln,"ifの次の行は字下げして書いてね");
+          const bi=raw[j].indent;
+          if(cond&&!done){j=execBlock(j,bi);done=true}
+          else{while(j<raw.length&&raw[j].indent>indent)j++}
+          const nx=raw[j];
+          if(nx&&nx.indent===indent&&/^elif\s+.+:$/.test(nx.text)){cond=!!evalStr(nx.text.match(/^elif\s+(.+):$/)[1],nx.ln);j++;continue}
+          if(nx&&nx.indent===indent&&nx.text==="else:"){cond=true;j++;
+            if(j>=raw.length||raw[j].indent<=indent)throw err(nx.ln,"elseの次の行は字下げして書いてね");
+            const bi2=raw[j].indent;
+            if(!done){j=execBlock(j,bi2)}else{while(j<raw.length&&raw[j].indent>indent)j++}
+            break}
+          break}
+        i=j;continue}
+      if(/^(elif|else)\b/.test(text))throw err(ln,"elif/elseはifとセットで書いてね");
+      if(m=text.match(/^([A-Za-z_]\w*)\s*(\+|-|\*)?=(?!=)\s*(.+)$/)){
+        let v=evalStr(m[3],ln);
+        if(m[2]){const cur=env[m[1]]??0;v=m[2]==="+"?((typeof cur==="string"||typeof v==="string")?fmt(cur)+fmt(v):cur+v):m[2]==="-"?cur-v:cur*v}
+        env[m[1]]=v;assigned.add(m[1]);i++;continue}
+      if(text==="pass"){i++;continue}
+      if(/^print\s*\(/.test(text)){
+        for(const name of assigned)if(new RegExp("\\b"+name+"\\b").test(text))printedVars=true}
+      evalStr(text,ln);i++}
+    return i}
+  try{
+    if(!raw.length)throw err(1,"コードが空っぽだよ");
+    execBlock(0,raw[0].indent);
+    out.textContent=lines.length?lines.join("\n"):"（表示はなかったよ。printを書いてみよう）";
+    if(printed>0)mark("py","print");
+    if(printedVars)mark("py","var");
+    if(forCount>=5)mark("py","for");
+    if(ifUsed)mark("py","if");
+  }catch(e){
+    out.textContent=(lines.length?lines.join("\n")+"\n":"")+"⚠️ "+(e.line?e.line+"行目: ":"")+e.message;
+    se("err")}
+}
+</script>
+<script>
+/* ================= HTML/CSS ================= */
+function buildHp(){
+  $("#unit-scroll").innerHTML=head("② ページ<ruby>作<rt>づく</rt></ruby>り<ruby>体験<rt>たいけん</rt></ruby>")+
+  `<div class="card"><p>Webページは <b>HTML</b>（<ruby>中身<rt>なかみ</rt></ruby>）と <b>CSS</b>（<ruby>見<rt>み</rt></ruby>た<ruby>目<rt>め</rt></ruby>）でできているよ。下を<ruby>変<rt>か</rt></ruby>えると、プレビューとコードがすぐ<ruby>変<rt>か</rt></ruby>わるよ！</p></div>`+
+  missionCard("hp",[["title","タイトルを<ruby>自分<rt>じぶん</rt></ruby>の<ruby>言葉<rt>ことば</rt></ruby>に<ruby>変<rt>か</rt></ruby>える"],
+    ["color","<ruby>色<rt>いろ</rt></ruby>を<ruby>変<rt>か</rt></ruby>える"],
+    ["size","<ruby>文字<rt>もじ</rt></ruby>を<ruby>大<rt>おお</rt></ruby>きくする（36px<ruby>以上<rt>いじょう</rt></ruby>）"],
+    ["msg","メッセージを<ruby>書<rt>か</rt></ruby>き<ruby>換<rt>か</rt></ruby>える"]])+
+  `<div class="card"><h3>🎨 デザインしよう</h3>
+   <div class="ctl-row"><label>タイトル</label><input type="text" id="hp-in-title" value="わたしのページ" maxlength="24"></div>
+   <div class="ctl-row"><label>メッセージ</label><input type="text" id="hp-in-msg" value="こんにちは！あそびにきてね" maxlength="40"></div>
+   <div class="ctl-row"><label><ruby>文字<rt>もじ</rt></ruby>の<ruby>大<rt>おお</rt></ruby>きさ</label><input type="range" id="hp-in-size" min="18" max="52" value="28"><b id="hp-size-val">28px</b></div>
+   <div class="ctl-row"><label><ruby>文字<rt>もじ</rt></ruby>の<ruby>色<rt>いろ</rt></ruby></label><div class="swatches" id="hp-fg"></div></div>
+   <div class="ctl-row"><label><ruby>背景<rt>はいけい</rt></ruby>の<ruby>色<rt>いろ</rt></ruby></label><div class="swatches" id="hp-bg"></div></div>
+  </div>
+  <div class="card"><h3>👀 プレビュー</h3>
+   <div id="hp-preview"><div id="hp-title"></div><div id="hp-msg"></div><button id="hp-btn">おしてね！</button></div>
+   <pre class="codeview" id="hp-code"></pre>
+   <p class="hint">ボタンを<ruby>押<rt>お</rt></ruby>すと<ruby>星<rt>ほし</rt></ruby>が<ruby>増<rt>ふ</rt></ruby>えるよ。これはJavaScriptの<ruby>仕事<rt>しごと</rt></ruby>！Lv4で<ruby>作<rt>つく</rt></ruby>り方を<ruby>学<rt>まな</rt></ruby>ぼう。</p></div>`;
+  const st={title:"わたしのページ",msg:"こんにちは！あそびにきてね",size:28,fg:"#1565c0",bg:"#e3f2fd",stars:0};
+  const FGS=["#1565c0","#e53935","#2e7d32","#8e24aa","#ef6c00","#222222"];
+  const BGS=["#e3f2fd","#fff8e1","#fce4ec","#e8f5e9","#ede7f6","#263238"];
+  function swatches(el,colors,key){colors.forEach(c=>{const b=document.createElement("button");
+    b.className="sw"+(st[key]===c?" on":"");b.style.background=c;b.setAttribute("aria-label",c);
+    b.onclick=()=>{st[key]=c;el.querySelectorAll(".sw").forEach(x=>x.classList.remove("on"));b.classList.add("on");
+      mark("hp","color");se("tap");render()};el.appendChild(b)})}
+  swatches($("#hp-fg"),FGS,"fg");swatches($("#hp-bg"),BGS,"bg");
+  function render(){
+    $("#hp-preview").style.background=st.bg;
+    const t=$("#hp-title");t.textContent=st.title||"（タイトルなし）";t.style.fontSize=st.size+"px";t.style.color=st.fg;
+    const m=$("#hp-msg");m.textContent=st.msg;m.style.color=st.bg==="#263238"?"#fff":"#445";
+    $("#hp-btn").style.background=st.fg;
+    $("#hp-size-val").textContent=st.size+"px";
+    $("#hp-code").textContent=
+`<h1 style="color:${st.fg}; font-size:${st.size}px">
+  ${st.title}
+</h1>
+<p>${st.msg}</p>
+<body style="background:${st.bg}">`}
+  $("#hp-in-title").oninput=e=>{st.title=e.target.value;if(st.title.trim()&&st.title!=="わたしのページ")mark("hp","title");render()};
+  $("#hp-in-msg").oninput=e=>{st.msg=e.target.value;if(st.msg.trim()&&st.msg!=="こんにちは！あそびにきてね")mark("hp","msg");render()};
+  $("#hp-in-size").oninput=e=>{st.size=+e.target.value;if(st.size>=36)mark("hp","size");render()};
+  $("#hp-btn").onclick=()=>{st.stars++;$("#hp-btn").textContent="⭐".repeat(Math.min(st.stars,8))+" ありがとう！";se("ok")};
+  render();
+}
+/* ================= アルゴリズム ================= */
+function buildAlgo(){
+  $("#unit-scroll").innerHTML=head("③ アルゴリズム")+
+  `<div class="card"><p>アルゴリズムは「<ruby>問題<rt>もんだい</rt></ruby>の<ruby>解<rt>と</rt></ruby>き<ruby>方<rt>かた</rt></ruby>の<ruby>手順<rt>てじゅん</rt></ruby>」のこと。コンピュータは<ruby>手順<rt>てじゅん</rt></ruby>どおりに<ruby>動<rt>うご</rt></ruby>くよ。</p></div>`+
+  missionCard("algo",[["sort","<ruby>並<rt>なら</rt></ruby>び<ruby>替<rt>か</rt></ruby>えを<ruby>最後<rt>さいご</rt></ruby>まで<ruby>見<rt>み</rt></ruby>る"],
+    ["flow","フローチャートでゴールに<ruby>着<rt>つ</rt></ruby>く"]])+
+  `<div class="card"><h3>📊 <ruby>並<rt>なら</rt></ruby>び<ruby>替<rt>か</rt></ruby>え（バブルソート）</h3>
+   <p><ruby>隣<rt>となり</rt></ruby>どうしを<ruby>比<rt>くら</rt></ruby>べて、<ruby>大<rt>おお</rt></ruby>きい<ruby>方<rt>ほう</rt></ruby>を<ruby>右<rt>みぎ</rt></ruby>へ。くり<ruby>返<rt>かえ</rt></ruby>すと<ruby>小<rt>ちい</rt></ruby>さい<ruby>順<rt>じゅん</rt></ruby>に<ruby>並<rt>なら</rt></ruby>ぶよ。</p>
+   <div id="sort-bars" style="margin-top:10px"></div>
+   <div class="stat-row"><div class="stat"><ruby>比<rt>くら</rt></ruby>べた<ruby>回数<rt>かいすう</rt></ruby><b id="sort-cmp">0</b></div>
+   <div class="stat"><ruby>入<rt>い</rt></ruby>れ<ruby>替<rt>か</rt></ruby>えた<ruby>回数<rt>かいすう</rt></ruby><b id="sort-swp">0</b></div></div>
+   <div class="btn-row">
+     <button class="bigbtn b-blue" id="sort-step">▶ 1<ruby>歩<rt>ぽ</rt></ruby>すすむ</button>
+     <button class="bigbtn b-run" id="sort-play">⏩ <ruby>最後<rt>さいご</rt></ruby>まで</button>
+     <button class="bigbtn b-orange" id="sort-shuffle">🔀 シャッフル</button>
+   </div></div>
+  <div class="card"><h3>🔀 フローチャート「<ruby>朝<rt>あさ</rt></ruby>の<ruby>準備<rt>じゅんび</rt></ruby>」</h3>
+   <p>◇は<ruby>分<rt>わ</rt></ruby>かれ<ruby>道<rt>みち</rt></ruby>。<ruby>質問<rt>しつもん</rt></ruby>に<ruby>答<rt>こた</rt></ruby>えてゴールを<ruby>目指<rt>めざ</rt></ruby>そう！</p>
+   <div class="flow" id="flow"></div>
+   <div id="flow-msg"></div>
+   <div class="btn-row" id="flow-btns"></div></div>`;
+  /* sort */
+  let arr=[],cmp=0,swp=0,si=0,sj=0,sorted=false,playing=null;
+  const barsEl=$("#sort-bars");
+  function drawBars(hl){
+    barsEl.innerHTML=arr.map((v,i)=>`<div class="bar ${sorted?"done":hl&&hl.includes(i)?"cmp":""}" style="height:${v*11}%">${v}</div>`).join("");
+    $("#sort-cmp").textContent=cmp;$("#sort-swp").textContent=swp}
+  function shuffle(){arr=[3,8,1,6,9,2,7,4,5].sort(()=>Math.random()-.5);
+    cmp=swp=si=0;sj=0;sorted=false;stopPlay();drawBars()}
+  function stopPlay(){if(playing){clearInterval(playing);playing=null;$("#sort-play").innerHTML="⏩ <ruby>最後<rt>さいご</rt></ruby>まで"}}
+  function step(){
+    if(sorted)return;
+    const n=arr.length;
+    if(si>=n-1){sorted=true;drawBars();mark("algo","sort");se("ok");stopPlay();return}
+    if(sj>=n-1-si){si++;sj=0;step();return}
+    cmp++;const hl=[sj,sj+1];
+    if(arr[sj]>arr[sj+1]){[arr[sj],arr[sj+1]]=[arr[sj+1],arr[sj]];swp++;se("tap")}
+    sj++;drawBars(hl);
+    if(si>=n-2&&sj>=n-1-si){sorted=true;drawBars();mark("algo","sort");se("ok");stopPlay()}}
+  $("#sort-step").onclick=()=>{stopPlay();step()};
+  $("#sort-play").onclick=()=>{if(playing){stopPlay();return}
+    if(sorted)shuffle();
+    $("#sort-play").textContent="⏸ とめる";playing=setInterval(step,420);se("tap")};
+  $("#sort-shuffle").onclick=()=>{shuffle();se("tap")};
+  shuffle();
+  /* flowchart */
+  const NODES=[
+    {t:"🏁 スタート（<ruby>起<rt>お</rt></ruby>きる）"},
+    {t:"<ruby>顔<rt>かお</rt></ruby>を<ruby>洗<rt>あら</rt></ruby>う"},
+    {t:"◇ <ruby>雨<rt>あめ</rt></ruby>が<ruby>降<rt>ふ</rt></ruby>っている？",dia:1,q:"<ruby>雨<rt>あめ</rt></ruby>が<ruby>降<rt>ふ</rt></ruby>っている？",yes:"☂️ <ruby>傘<rt>かさ</rt></ruby>を<ruby>持<rt>も</rt></ruby>つ",no:"🧢 <ruby>帽子<rt>ぼうし</rt></ruby>をかぶる"},
+    {t:"",branch:1},
+    {t:"◇ <ruby>忘<rt>わす</rt></ruby>れ<ruby>物<rt>もの</rt></ruby>はない？",dia:1,q:"<ruby>忘<rt>わす</rt></ruby>れ<ruby>物<rt>もの</rt></ruby>はない？",yes:"👍 そのまま<ruby>進<rt>すす</rt></ruby>む",no:"🎒 かばんに<ruby>入<rt>い</rt></ruby>れる"},
+    {t:"",branch:1},
+    {t:"🏫 <ruby>学校<rt>がっこう</rt></ruby>へ<ruby>出発<rt>しゅっぱつ</rt></ruby>！ゴール",goal:1},
+  ];
+  let fi=0;
+  function drawFlow(){
+    $("#flow").innerHTML=NODES.map((n,i)=>{
+      const label=n.branch?(fi>i?n.chosen||"":n.branchLabel||"？"):n.t;
+      return (i?`<div class="farrow">▼</div>`:"")+
+      `<div class="fnode ${n.dia?"dia":""} ${n.goal?"goal":""} ${i===fi?"on":i<fi?"passed":""}">${label}</div>`}).join("");
+    const btns=$("#flow-btns"),msg=$("#flow-msg");btns.innerHTML="";
+    const cur=NODES[fi];
+    if(!cur){msg.innerHTML="🎉 ゴール！<ruby>手順<rt>てじゅん</rt></ruby>どおりに<ruby>進<rt>すす</rt></ruby>めたね";
+      const b=document.createElement("button");b.className="bigbtn b-blue";b.innerHTML="↺ もう<ruby>一度<rt>いちど</rt></ruby>";
+      b.onclick=()=>{fi=0;NODES.forEach(n=>delete n.chosen);drawFlow();se("tap")};btns.appendChild(b);return}
+    if(cur.dia){msg.innerHTML="◇ "+cur.q;
+      [["はい",cur.yes],["いいえ",cur.no]].forEach(([label,chosen])=>{
+        const b=document.createElement("button");b.className="bigbtn "+(label==="はい"?"b-run":"b-orange");
+        b.textContent=label;
+        b.onclick=()=>{NODES[fi+1].chosen=chosen;fi+=2;se("tap");drawFlow()};btns.appendChild(b)});
+    }else{msg.textContent="";
+      const b=document.createElement("button");b.className="bigbtn b-blue";
+      b.innerHTML=cur.goal?"🏁 ゴール！":"▶ つぎへ";
+      b.onclick=()=>{fi++;se("tap");if(fi>=NODES.length)mark("algo","flow");drawFlow()};btns.appendChild(b)}}
+  drawFlow();
+}
+renderTitle();
+</script>
+</body>
+</html>

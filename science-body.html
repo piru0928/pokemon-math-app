@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>しらべよう！からだのふしぎ</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="icon" href="favicon.png" type="image/png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;font-family:"Hiragino Maru Gothic ProN","BIZ UDPGothic","Yu Gothic",sans-serif;
+ background:linear-gradient(180deg,#ffcdd2 0%,#ffe3e3 34%,#fff3c4 72%,#d8f7c9 100%);
+ color:#234;overflow:hidden}
+ruby{ruby-align:center}rt{font-size:.48em;color:#c62828;font-weight:700}
+#nav-back{position:fixed;top:8px;left:8px;z-index:9000;display:flex;align-items:center;height:40px;padding:0 16px;
+ background:#fff;color:#444;border:3px solid #ffb74d;border-radius:999px;font-weight:900;font-size:15px;
+ text-decoration:none;box-shadow:0 3px 0 #e08a1e}
+#nav-back:active{transform:translateY(2px);box-shadow:0 1px 0 #e08a1e}
+#app{height:100dvh;width:100%;max-width:520px;margin:0 auto;padding:54px 10px 8px;display:flex;flex-direction:column;gap:6px;overflow:hidden}
+header{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:52px;min-width:0}
+.logo{line-height:1.02;text-align:left;filter:drop-shadow(0 2px 0 rgba(0,0,0,.18));flex:1 1 auto;min-width:0}
+.logo .sub{display:block;font-size:15px;font-weight:900;color:#c62828;letter-spacing:.08em;
+ -webkit-text-stroke:3px #fff;paint-order:stroke fill;text-shadow:2px 2px 0 #fff,-1px -1px 0 #fff,1px -1px 0 #fff,-1px 1px 0 #fff}
+.logo .main{display:block;font-size:clamp(19px,5.8vw,33px);font-weight:900;color:#ad1457;letter-spacing:.02em;white-space:nowrap;
+ text-shadow:2px 2px 0 #fff,-2px -2px 0 #fff,2px -2px 0 #fff,-2px 2px 0 #fff,0 3px 0 #6a0030}
+.controls{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:0 1 auto;min-width:0}
+.pillbtn{border:3px solid #ffd54f;background:#fff;border-radius:999px;padding:3px 10px;font-weight:900;
+ font-size:13px;color:#5d4037;box-shadow:0 3px 0 #f0a500;cursor:pointer;font-family:inherit}
+.pillbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #f0a500}
+#bgm-row{display:flex;align-items:center;gap:4px;min-width:0;max-width:100%}
+#vol{width:clamp(34px,11vw,64px);min-width:0;flex:0 1 auto;accent-color:#ff8f00}
+#status{align-self:center;background:rgba(255,255,255,.92);border:2px solid #fff;border-radius:999px;
+ padding:2px 10px;font-size:13px;font-weight:900;color:#2e7d32;box-shadow:0 2px 6px rgba(0,0,0,.15);max-width:100%;text-align:center;overflow-wrap:break-word}
+#card{background:#fff;border:4px solid #fff;border-radius:22px;box-shadow:0 5px 0 rgba(46,125,50,.35),0 8px 18px rgba(0,0,0,.18);
+ padding:8px;display:flex;flex-direction:column;gap:6px;flex:1 1 auto;min-height:0}
+#photo-wrap{position:relative;flex:1 1 auto;min-height:44px;border-radius:16px;overflow:hidden;cursor:zoom-in;
+ background:linear-gradient(135deg,#a5d6a7,#4fc3f7);border:3px solid #ffe082}
+#photo{width:100%;height:100%;object-fit:cover;display:block}
+#photo-fallback{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:64px}
+#cat-badge{position:absolute;top:6px;left:6px;background:#e53935;color:#fff;font-weight:900;font-size:13px;
+ padding:2px 10px;border-radius:999px;border:2px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,.3)}
+#zoom-hint{position:absolute;top:6px;right:6px;background:rgba(0,0,0,.45);color:#fff;font-size:12px;font-weight:700;
+ padding:2px 8px;border-radius:999px}
+#credit{position:absolute;right:6px;bottom:5px;max-width:calc(100% - 12px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:rgba(0,0,0,.5);color:#fff;font-size:10px;
+ padding:1px 7px;border-radius:999px;text-decoration:none}
+#question-text{font-size:clamp(15px,4.6vw,20px);font-weight:900;color:#263238;line-height:1.55;flex:none;text-align:center;
+ padding:0 4px;word-break:keep-all;overflow-wrap:break-word;line-break:strict;min-width:0}
+#choices{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;flex:none}
+.choice-btn{min-height:44px;min-width:0;padding:6px 4px;font-size:clamp(13px,3.9vw,17px);font-weight:900;font-family:inherit;
+ background:#fff;color:#234;border:3px solid #ffd54f;border-radius:16px;cursor:pointer;
+ box-shadow:0 4px 0 #f0a500;line-height:1.5;word-break:keep-all;overflow-wrap:break-word;line-break:strict}
+.choice-btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #f0a500}
+.choice-btn:disabled{cursor:default;opacity:.85}
+.choice-btn.correct{background:#c8f7c5;border-color:#43a047;box-shadow:0 4px 0 #2e7d32;opacity:1}
+.choice-btn.wrong{background:#ffd6d6;border-color:#e53935;box-shadow:0 4px 0 #b71c1c;opacity:1}
+#explain{line-height:1.9;flex:none;background:rgba(255,255,255,.95);border:3px solid #ffe082;border-radius:16px;padding:7px 12px;font-size:13.5px;font-weight:700;line-height:1.6;color:#37474f;overflow-wrap:break-word;word-break:keep-all}
+#master{position:fixed;inset:0;z-index:9700;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:16px}
+#master .box{background:#fff;border:5px solid #ffd54f;border-radius:26px;padding:22px 18px;text-align:center;max-width:min(400px,94vw);box-shadow:0 12px 32px rgba(0,0,0,.35)}
+#master .trophy{font-size:64px;line-height:1.1}
+#master h2{margin:4px 0;font-size:26px;color:#e65100;line-height:1.4}
+#master p{font-weight:800;line-height:1.7;color:#37474f;overflow-wrap:break-word}
+#master button{margin:6px 4px 0;padding:11px 20px;font-size:16px;font-weight:900;font-family:inherit;color:#fff;background:linear-gradient(180deg,#ffb300,#ff8f00);border:3px solid #fff;border-radius:999px;box-shadow:0 4px 0 #c66900;cursor:pointer}
+#bottom{flex:none;min-height:50px;width:100%;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px}
+#result{flex:1 1 auto;min-width:0;font-size:clamp(13px,3.9vw,17px);font-weight:900;text-align:center;word-break:keep-all;overflow-wrap:break-word;line-break:strict;line-height:1.45}
+#result.ok{color:#1b7a2e}#result.ng{color:#c62828}
+#next-button{display:none;flex:none;padding:10px 14px;font-size:clamp(14px,4.2vw,17px);font-weight:900;font-family:inherit;color:#fff;
+ background:linear-gradient(180deg,#ffb300,#ff8f00);border:3px solid #fff;border-radius:999px;cursor:pointer;
+ box-shadow:0 4px 0 #c66900;white-space:nowrap}
+#next-button:active{transform:translateY(3px);box-shadow:0 1px 0 #c66900}
+#beta-panel{position:fixed;inset:auto 10px 10px auto;z-index:9500;max-width:min(300px,calc(100vw - 20px));background:#fff;border:3px solid #ffd54f;
+ border-radius:16px;padding:12px 14px;font-size:13px;line-height:1.7;box-shadow:0 8px 24px rgba(0,0,0,.3);display:none;overflow-wrap:break-word}
+#modal{position:fixed;inset:0;z-index:9600;background:rgba(0,0,0,.85);display:none;flex-direction:column;
+ align-items:center;justify-content:center;gap:10px;padding:16px}
+#modal img{max-width:94vw;max-height:78dvh;border-radius:14px;border:4px solid #fff;object-fit:contain;background:#fff}
+#modal .cap{color:#fff;font-size:13px;text-align:center;line-height:1.6;max-width:94vw;overflow-wrap:break-word}
+#modal a{color:#ffe082}
+#modal-close{padding:9px 30px;font-size:16px;font-weight:900;font-family:inherit;border:3px solid #fff;border-radius:999px;
+ background:#ff8f00;color:#fff;box-shadow:0 4px 0 #c66900;cursor:pointer}
+.pop{animation:pop .35s ease}
+@keyframes pop{0%{transform:scale(.96)}60%{transform:scale(1.02)}100%{transform:scale(1)}}
+.confetti{position:fixed;top:-10px;z-index:9400;pointer-events:none;font-size:20px;animation:fall 1.4s ease-in forwards}
+@keyframes fall{to{transform:translateY(105dvh) rotate(300deg);opacity:.2}}
+
+@media (max-height:620px){#app{padding-top:50px;gap:4px}header{min-height:44px}.logo .main{font-size:19px}.logo .sub{font-size:13px;margin-bottom:10px}#status{font-size:12px;padding:1px 8px}#card{padding:6px;gap:4px}#photo-wrap{min-height:62px}#question-text{font-size:15px;line-height:1.45}.choice-btn{min-height:40px;padding:4px}#choices{gap:6px}#explain{font-size:12.5px;line-height:1.5;padding:6px 10px}#bottom{min-height:44px}}
+.logo{padding-top:4px}.logo .sub{margin-bottom:14px}.logo .main{line-height:1.32}.logo rt{font-size:.42em;color:#c62828}
+</style>
+<script src="wide.js?v=2"></script>
+</head>
+<body>
+<a id="nav-back" href="index.html">← もどる</a>
+<div id="app">
+  <header>
+    <div class="logo"><span class="sub">しらべよう！</span><span class="main">からだのふしぎ</span></div>
+    <div class="controls">
+      <div id="bgm-row">
+        <button class="pillbtn" id="bgm-btn" aria-label="BGMのオン・オフ">♪ BGM ON</button>
+        <input id="vol" type="range" min="0" max="100" value="50" aria-label="おとの おおきさ">
+      </div>
+      <div style="display:flex;gap:4px"><button class="pillbtn" id="beta-btn">β1.0 ▾</button><button class="pillbtn" id="reset-btn" aria-label="きろくを けす">↺</button></div>
+    </div>
+  </header>
+  <div id="status">よみこみちゅう…</div>
+  <div id="card">
+    <div id="photo-wrap" title="タップで おおきく">
+      <img id="photo" alt="もんだいと かんけいのある しゃしん">
+      <div id="photo-fallback">💪</div>
+      <span id="cat-badge">クイズ</span>
+      <span id="zoom-hint">🔍 タップで拡大</span>
+      <a id="credit" href="#" target="_blank" rel="noopener">写真: Wikimedia Commons</a>
+    </div>
+    <div id="question-text">もんだい</div>
+  </div>
+  <div id="choices"></div>
+  <div id="explain" style="display:none"></div>
+  <div id="bottom">
+    <div id="result"></div>
+    <button id="next-button">つぎの もんだいへ！ ▶</button>
+  </div>
+</div>
+<div id="beta-panel"><b>β1.0</b><br>・あたらしく つくった クイズだよ<br>・こたえた あとに かいせつが でるよ<br>・せいかいした もんだいは もう でないよ<br>・30もん ぜんぶ せいかいで「からだマスター」！<br>・もんだいに あわせて しゃしんが でるよ（タップで拡大）<br>・BGMと おとの おおきさを かえられるよ<br>・もんだいは ぜんぶで30もん</div>
+<div id="master" role="dialog" aria-label="からだマスター">
+  <div class="box"><div class="trophy">🏆</div><h2>からだマスター<br>ゲット！</h2>
+  <p>30もん ぜんぶ せいかいしたよ！<br>からだの ことを たくさん しっているね💪</p>
+  <button id="master-close">やったー！</button><button id="master-reset">もういちど あそぶ</button></div>
+</div>
+<div id="modal" role="dialog" aria-label="しゃしんの拡大">
+  <img id="modal-img" alt="かくだいした しゃしん">
+  <div class="cap" id="modal-cap"></div>
+  <button id="modal-close">とじる</button>
+</div>
+<script>
+const QUESTIONS=[{"cat": "からだの なか", "emoji": "🫀", "q": "むねの なかで ドキドキ うごいて、<ruby>血<rt>ち</rt></ruby>を おくりだすのは？", "a": ["<ruby>心臓<rt>しんぞう</rt></ruby>", "<ruby>肺<rt>はい</rt></ruby>", "<ruby>胃<rt>い</rt></ruby>", "<ruby>脳<rt>のう</rt></ruby>"], "e": "<ruby>心臓<rt>しんぞう</rt></ruby>は ポンプみたいに <ruby>血<rt>ち</rt></ruby>を ぜんしんに おくっているよ。てを むねに あてると ドキドキが わかるね。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Heart_frontally_PDA.jpg/960px-Heart_frontally_PDA.jpg", "credit": "https://commons.wikimedia.org/wiki/File:Heart_frontally_PDA.jpg", "license": "Public domain", "fit": "cover"}, {"cat": "からだの なか", "emoji": "🫀", "q": "いきを すったり はいたり する ところは？", "a": ["<ruby>肺<rt>はい</rt></ruby>", "<ruby>心臓<rt>しんぞう</rt></ruby>", "<ruby>骨<rt>ほね</rt></ruby>", "<ruby>目<rt>め</rt></ruby>"], "e": "<ruby>肺<rt>はい</rt></ruby>は <ruby>空気<rt>くうき</rt></ruby>の なかの さんそを とりいれて、いらなくなった <ruby>空気<rt>くうき</rt></ruby>を だすよ。ふくらんだり しぼんだり するんだ。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Human_Lungs_%28NIH_BioArt_231_-_630887%29.png/960px-Human_Lungs_%28NIH_BioArt_231_-_630887%29.png", "credit": "https://commons.wikimedia.org/wiki/File:Human_Lungs_(NIH_BioArt_231_-_630887).png", "license": "Public domain", "fit": "cover"}, {"cat": "からだの なか", "emoji": "🫀", "q": "かんがえたり おぼえたり する ところは？", "a": ["<ruby>脳<rt>のう</rt></ruby>", "<ruby>心臓<rt>しんぞう</rt></ruby>", "<ruby>足<rt>あし</rt></ruby>", "<ruby>耳<rt>みみ</rt></ruby>"], "e": "<ruby>脳<rt>のう</rt></ruby>は あたまの なかに あって、かんがえる・おぼえる・からだを うごかす しれいを だしているよ。", "img": "https://upload.wikimedia.org/wikipedia/commons/d/dc/Human_brain.jpg", "credit": "https://commons.wikimedia.org/wiki/File:Human_brain.jpg", "license": "CC BY-SA 3.0", "fit": "cover"}, {"cat": "からだの なか", "emoji": "🫀", "q": "からだを ささえる かたい ものは？", "a": ["<ruby>骨<rt>ほね</rt></ruby>", "<ruby>筋肉<rt>きんにく</rt></ruby>", "<ruby>皮膚<rt>ひふ</rt></ruby>", "<ruby>髪<rt>かみ</rt></ruby>"], "e": "<ruby>骨<rt>ほね</rt></ruby>は からだを ささえて、<ruby>脳<rt>のう</rt></ruby>や <ruby>心臓<rt>しんぞう</rt></ruby>などの だいじな ところを まもっているよ。おとなには やく 200この <ruby>骨<rt>ほね</rt></ruby>が あるんだ。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Skeleton_Model_5579_HaJN.jpg/960px-Skeleton_Model_5579_HaJN.jpg", "credit": "https://commons.wikimedia.org/wiki/File:Skeleton_Model_5579_HaJN.jpg", "license": "CC BY 4.0", "fit": "cover"}, {"cat": "からだの なか", "emoji": "🫀", "q": "うでを まげたり はしったり するのに つかうのは？", "a": ["<ruby>筋肉<rt>きんにく</rt></ruby>", "<ruby>骨<rt>ほね</rt></ruby>だけ", "<ruby>皮膚<rt>ひふ</rt></ruby>", "<ruby>血<rt>ち</rt></ruby>"], "e": "<ruby>筋肉<rt>きんにく</rt></ruby>が ちぢんだり のびたり して <ruby>骨<rt>ほね</rt></ruby>を うごかすよ。うんどうすると <ruby>筋肉<rt>きんにく</rt></ruby>は つよくなるね。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Biceps_brachii_supinated.png/960px-Biceps_brachii_supinated.png", "credit": "https://commons.wikimedia.org/wiki/File:Biceps_brachii_supinated.png", "license": "CC BY 4.0", "fit": "contain"}, {"cat": "からだの なか", "emoji": "🫀", "q": "たべものを かんで ちいさく するのは？", "a": ["<ruby>歯<rt>は</rt></ruby>", "した", "<ruby>鼻<rt>はな</rt></ruby>", "<ruby>耳<rt>みみ</rt></ruby>"], "e": "<ruby>歯<rt>は</rt></ruby>は たべものを かみくだくよ。まえの <ruby>歯<rt>は</rt></ruby>は きって、おくの <ruby>歯<rt>は</rt></ruby>は すりつぶす かたちを しているんだ。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Fais_Island%2C_A_island_child_smiles.jpg/960px-Fais_Island%2C_A_island_child_smiles.jpg", "credit": "https://commons.wikimedia.org/wiki/File:Fais_Island,_A_island_child_smiles.jpg", "license": "Public domain", "fit": "cover"}, {"cat": "からだの なか", "emoji": "🫀", "q": "あまい・しょっぱいなどの あじを かんじるのは？", "a": ["した", "<ruby>鼻<rt>はな</rt></ruby>", "<ruby>目<rt>め</rt></ruby>", "<ruby>手<rt>て</rt></ruby>"], "e": "したの ひょうめんで あじを かんじるよ。<ruby>鼻<rt>はな</rt></ruby>の においと あわせて、おいしさを かんじているんだ。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/Person_with_tongue_sticking_out.jpg/960px-Person_with_tongue_sticking_out.jpg", "credit": "https://commons.wikimedia.org/wiki/File:Person_with_tongue_sticking_out.jpg", "license": "CC BY-SA 4.0", "fit": "cover"}, {"cat": "からだの なか", "emoji": "🫀", "q": "<ruby>血<rt>ち</rt></ruby>の なかで さんそを はこぶのは？", "a": ["<ruby>赤<rt>あか</rt></ruby>い ちいさな つぶ（せっけっきゅう）", "<ruby>白<rt>しろ</rt></ruby>い つぶ", "<ruby>水<rt>みず</rt></ruby>だけ", "<ruby>骨<rt>ほね</rt></ruby>"], "e": "<ruby>血<rt>ち</rt></ruby>の なかの せっけっきゅうが、<ruby>肺<rt>はい</rt></ruby>から さんそを からだじゅうに はこんでいるよ。だから <ruby>血<rt>ち</rt></ruby>は <ruby>赤<rt>あか</rt></ruby>いんだ。", "img": "https://upload.wikimedia.org/wikipedia/commons/2/24/Red_White_Blood_cells.jpg", "credit": "https://commons.wikimedia.org/wiki/File:Red_White_Blood_cells.jpg", "license": "Public domain", "fit": "cover"}, {"cat": "からだの なか", "emoji": "🫀", "q": "ばいきんと たたかって からだを まもるのは？", "a": ["はっけっきゅう", "せっけっきゅう", "<ruby>髪<rt>かみ</rt></ruby>", "つめ"], "e": "はっけっきゅうは からだに はいった ばいきんを たべて たたかうよ。ねつが でるのは たたかっている しるしの ことも あるね。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f2/Neutrophil_with_anthrax_copy.jpg/960px-Neutrophil_with_anthrax_copy.jpg", "credit": "https://commons.wikimedia.org/wiki/File:Neutrophil_with_anthrax_copy.jpg", "license": "CC BY 2.5", "fit": "cover"}, {"cat": "からだの なか", "emoji": "🫀", "q": "たべたものを とかして しょうかする ところは？", "a": ["<ruby>胃<rt>い</rt></ruby>", "<ruby>肺<rt>はい</rt></ruby>", "<ruby>心臓<rt>しんぞう</rt></ruby>", "<ruby>脳<rt>のう</rt></ruby>"], "e": "<ruby>胃<rt>い</rt></ruby>は たべものを どろどろに して、つぎの ちょうへ おくるよ。たべすぎると <ruby>胃<rt>い</rt></ruby>が つかれちゃうね。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Stomach_%2827305858102%29.jpg/960px-Stomach_%2827305858102%29.jpg", "credit": "https://commons.wikimedia.org/wiki/File:Stomach_(27305858102).jpg", "license": "CC0", "fit": "cover"}, {"cat": "からだの なか", "emoji": "🫀", "q": "たべものの えいようを とりいれる ながい ところは？", "a": ["ちょう", "<ruby>肺<rt>はい</rt></ruby>", "<ruby>骨<rt>ほね</rt></ruby>", "<ruby>耳<rt>みみ</rt></ruby>"], "e": "ちょうは とっても ながくて、たべものの えいようや <ruby>水<rt>みず</rt></ruby>を とりいれるよ。のこりは うんちに なるんだ。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Digestive_system_diagram_en.svg/960px-Digestive_system_diagram_en.svg.png", "credit": "https://commons.wikimedia.org/wiki/File:Digestive_system_diagram_en.svg", "license": "Public domain", "fit": "cover"}, {"cat": "からだの なか", "emoji": "🫀", "q": "<ruby>血<rt>ち</rt></ruby>を きれいに して、おしっこを つくるのは？", "a": ["じんぞう", "<ruby>胃<rt>い</rt></ruby>", "<ruby>肺<rt>はい</rt></ruby>", "<ruby>目<rt>め</rt></ruby>"], "e": "じんぞうは <ruby>血<rt>ち</rt></ruby>の なかの いらないものを こして、おしっことして だすよ。せなかの ほうに 2つ あるんだ。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Kidney_anatomy_model.jpg/960px-Kidney_anatomy_model.jpg", "credit": "https://commons.wikimedia.org/wiki/File:Kidney_anatomy_model.jpg", "license": "CC0", "fit": "cover"}, {"cat": "かんじる ちから", "emoji": "👀", "q": "ものを みることが できるのは、<ruby>目<rt>め</rt></ruby>に なにが とどくから？", "a": ["<ruby>光<rt>ひかり</rt></ruby>", "<ruby>音<rt>おと</rt></ruby>", "<ruby>風<rt>かぜ</rt></ruby>", "におい"], "e": "ものに あたって はねかえった <ruby>光<rt>ひかり</rt></ruby>が <ruby>目<rt>め</rt></ruby>に とどくと みえるよ。まっくらだと <ruby>光<rt>ひかり</rt></ruby>が ないので みえないね。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Eye_iris.jpg/960px-Eye_iris.jpg", "credit": "https://commons.wikimedia.org/wiki/File:Eye_iris.jpg", "license": "CC BY-SA 2.5", "fit": "cover"}, {"cat": "かんじる ちから", "emoji": "👀", "q": "<ruby>音<rt>おと</rt></ruby>を きく ところは？", "a": ["<ruby>耳<rt>みみ</rt></ruby>", "<ruby>目<rt>め</rt></ruby>", "<ruby>鼻<rt>はな</rt></ruby>", "した"], "e": "<ruby>音<rt>おと</rt></ruby>の ふるえが <ruby>空気<rt>くうき</rt></ruby>を つたわって <ruby>耳<rt>みみ</rt></ruby>の なかの こまくを ふるわせると きこえるよ。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Close_up_of_man%27s_ear.jpg/960px-Close_up_of_man%27s_ear.jpg", "credit": "https://commons.wikimedia.org/wiki/File:Close_up_of_man%27s_ear.jpg", "license": "CC BY-SA 4.0", "fit": "cover"}, {"cat": "かんじる ちから", "emoji": "👀", "q": "においを かぐ ところは？", "a": ["<ruby>鼻<rt>はな</rt></ruby>", "<ruby>耳<rt>みみ</rt></ruby>", "した", "<ruby>手<rt>て</rt></ruby>"], "e": "<ruby>鼻<rt>はな</rt></ruby>の なかで においを かんじるよ。かぜで <ruby>鼻<rt>はな</rt></ruby>が つまると、たべものの あじも わかりにくくなるね。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Young_girl_smelling_the_flowers_at_the_Scandinavian_Festival.jpg/960px-Young_girl_smelling_the_flowers_at_the_Scandinavian_Festival.jpg", "credit": "https://commons.wikimedia.org/wiki/File:Young_girl_smelling_the_flowers_at_the_Scandinavian_Festival.jpg", "license": "CC BY 4.0", "fit": "cover"}, {"cat": "かんじる ちから", "emoji": "👀", "q": "あつい・つめたい・いたいを かんじるのは？", "a": ["<ruby>皮膚<rt>ひふ</rt></ruby>", "<ruby>髪<rt>かみ</rt></ruby>", "つめ", "<ruby>歯<rt>は</rt></ruby>"], "e": "<ruby>皮膚<rt>ひふ</rt></ruby>は からだを つつんで まもりながら、あつさや いたさを かんじて <ruby>脳<rt>のう</rt></ruby>に つたえるよ。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Hand_touching_water_spray_in_a_garden.jpg/960px-Hand_touching_water_spray_in_a_garden.jpg", "credit": "https://commons.wikimedia.org/wiki/File:Hand_touching_water_spray_in_a_garden.jpg", "license": "CC BY 2.0", "fit": "cover"}, {"cat": "かんじる ちから", "emoji": "👀", "q": "まばたきを するのは なぜ？", "a": ["<ruby>目<rt>め</rt></ruby>を うるおして ごみを はらうため", "ねむいからだけ", "<ruby>目<rt>め</rt></ruby>を おおきくするため", "<ruby>光<rt>ひかり</rt></ruby>を つくるため"], "e": "まばたきで なみだが <ruby>目<rt>め</rt></ruby>の ひょうめんに ひろがって、かわくのを ふせいだり ごみを はらったり するよ。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/Closed_human_eye%2C_superior_view.jpg/960px-Closed_human_eye%2C_superior_view.jpg", "credit": "https://commons.wikimedia.org/wiki/File:Closed_human_eye,_superior_view.jpg", "license": "CC BY-SA 4.0", "fit": "cover"}, {"cat": "かんじる ちから", "emoji": "👀", "q": "さむいときに とりはだが たつのは なぜ？", "a": ["からだの ねつを にがさないように するため", "こわいから", "<ruby>風<rt>かぜ</rt></ruby>が つよいから", "ねむいから"], "e": "さむくなると <ruby>皮膚<rt>ひふ</rt></ruby>の ちいさな <ruby>筋肉<rt>きんにく</rt></ruby>が ちぢんで とりはだに なるよ。からだを あたたかく まもろうと しているんだ。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Goose_bumps.jpg/960px-Goose_bumps.jpg", "credit": "https://commons.wikimedia.org/wiki/File:Goose_bumps.jpg", "license": "CC BY 2.0", "fit": "cover"}, {"cat": "かんじる ちから", "emoji": "👀", "q": "あせを かくのは なぜ？", "a": ["からだを ひやすため", "<ruby>水<rt>みず</rt></ruby>を だすためだけ", "つかれた しるし", "<ruby>雨<rt>あめ</rt></ruby>が ふるから"], "e": "あせが かわくときに からだの ねつを うばって ひやしてくれるよ。あせを かいたら <ruby>水<rt>みず</rt></ruby>を のもうね。", "img": "https://upload.wikimedia.org/wikipedia/commons/9/91/Eric_Decker_sweating_%281%29.JPG", "credit": "https://commons.wikimedia.org/wiki/File:Eric_Decker_sweating_(1).JPG", "license": "CC BY-SA 3.0", "fit": "cover"}, {"cat": "かんじる ちから", "emoji": "👀", "q": "くしゃみが でるのは なぜ？", "a": ["<ruby>鼻<rt>はな</rt></ruby>の ごみや ほこりを だすため", "ねむいから", "おなかが すいたから", "<ruby>耳<rt>みみ</rt></ruby>が かゆいから"], "e": "くしゃみは <ruby>鼻<rt>はな</rt></ruby>に はいった ほこりなどを、いきおいよく ふきだす からだの まもりだよ。ハンカチで おさえようね。", "img": "https://upload.wikimedia.org/wikipedia/commons/e/e1/Woman_sneezing.jpg", "credit": "https://commons.wikimedia.org/wiki/File:Woman_sneezing.jpg", "license": "CC BY-SA 2.0", "fit": "cover"}, {"cat": "げんきな からだ", "emoji": "💪", "q": "てくびで トクトク かんじる みゃくは、なにの うごき？", "a": ["<ruby>心臓<rt>しんぞう</rt></ruby>が <ruby>血<rt>ち</rt></ruby>を おくる うごき", "<ruby>肺<rt>はい</rt></ruby>の うごき", "<ruby>胃<rt>い</rt></ruby>の うごき", "<ruby>骨<rt>ほね</rt></ruby>の うごき"], "e": "みゃくは <ruby>心臓<rt>しんぞう</rt></ruby>が <ruby>血<rt>ち</rt></ruby>を おくりだす リズムだよ。はしった あとは はやくなるね。", "img": "https://upload.wikimedia.org/wikipedia/commons/3/3e/Measuring_pulse.jpg", "credit": "https://commons.wikimedia.org/wiki/File:Measuring_pulse.jpg", "license": "Public domain", "fit": "contain"}, {"cat": "げんきな からだ", "emoji": "💪", "q": "こどもの <ruby>歯<rt>は</rt></ruby>が ぬけて、また はえてくるのは なぜ？", "a": ["おとなの <ruby>歯<rt>は</rt></ruby>に はえかわるから", "<ruby>歯<rt>は</rt></ruby>が こわれるから", "あまいものを たべたから", "<ruby>歯<rt>は</rt></ruby>が ねむるから"], "e": "にゅうしが ぬけた あとに、えいきゅうしと いう おとなの <ruby>歯<rt>は</rt></ruby>が はえてくるよ。はえかわった <ruby>歯<rt>は</rt></ruby>は たいせつに しようね。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Lost_Tooth_Hike_%2832630148726%29.jpg/960px-Lost_Tooth_Hike_%2832630148726%29.jpg", "credit": "https://commons.wikimedia.org/wiki/File:Lost_Tooth_Hike_(32630148726).jpg", "license": "CC BY 2.0", "fit": "cover"}, {"cat": "げんきな からだ", "emoji": "💪", "q": "ゆびの さきの もよう（しもん）は、どんな とくちょうが ある？", "a": ["<ruby>人<rt>ひと</rt></ruby>によって ちがう", "みんな おなじ", "まいにち かわる", "<ruby>色<rt>いろ</rt></ruby>が ついている"], "e": "しもんは <ruby>人<rt>ひと</rt></ruby>によって ちがって、すべりにくく ものを つかむ やくにも たっているよ。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/Fingerprint.jpg/960px-Fingerprint.jpg", "credit": "https://commons.wikimedia.org/wiki/File:Fingerprint.jpg", "license": "CC BY-SA 3.0", "fit": "cover"}, {"cat": "げんきな からだ", "emoji": "💪", "q": "つめや <ruby>髪<rt>かみ</rt></ruby>は どうなる？", "a": ["すこしずつ のびる", "のびない", "ちぢむ", "<ruby>色<rt>いろ</rt></ruby>が かわる"], "e": "つめも <ruby>髪<rt>かみ</rt></ruby>も ねもとで つくられて すこしずつ のびるよ。だから ときどき きるんだね。", "img": "https://upload.wikimedia.org/wikipedia/commons/9/93/Fingernails.jpg", "credit": "https://commons.wikimedia.org/wiki/File:Fingernails.jpg", "license": "Public domain", "fit": "cover"}, {"cat": "げんきな からだ", "emoji": "💪", "q": "ねむることは からだに どう いい？", "a": ["<ruby>脳<rt>のう</rt></ruby>と からだが やすんで げんきに なる", "<ruby>背<rt>せ</rt></ruby>が ちぢむ", "<ruby>目<rt>め</rt></ruby>が よくなるだけ", "なにも かわらない"], "e": "ねている あいだに <ruby>脳<rt>のう</rt></ruby>が きおくを せいりして、からだも つかれを とるよ。こどもは たくさん ねむることが だいじだね。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/Sleeping_baby.jpg/960px-Sleeping_baby.jpg", "credit": "https://commons.wikimedia.org/wiki/File:Sleeping_baby.jpg", "license": "CC BY-SA 3.0", "fit": "cover"}, {"cat": "げんきな からだ", "emoji": "💪", "q": "うんどうすると からだは どうなる？", "a": ["<ruby>筋肉<rt>きんにく</rt></ruby>や <ruby>骨<rt>ほね</rt></ruby>が つよくなる", "<ruby>骨<rt>ほね</rt></ruby>が なくなる", "<ruby>心臓<rt>しんぞう</rt></ruby>が とまる", "<ruby>背<rt>せ</rt></ruby>が ちぢむ"], "e": "うんどうすると <ruby>筋肉<rt>きんにく</rt></ruby>や <ruby>骨<rt>ほね</rt></ruby>が つよくなって、<ruby>心臓<rt>しんぞう</rt></ruby>も きたえられるよ。あそんで うごくのが いちばんだね。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/Children_running_on_the_running_track_of_the_Baozhong_Junior_High_School_20130311.jpg/960px-Children_running_on_the_running_track_of_the_Baozhong_Junior_High_School_20130311.jpg", "credit": "https://commons.wikimedia.org/wiki/File:Children_running_on_the_running_track_of_the_Baozhong_Junior_High_School_20130311.jpg", "license": "CC BY 2.0", "fit": "cover"}, {"cat": "げんきな からだ", "emoji": "💪", "q": "やさいを たべると いいのは なぜ？", "a": ["からだの ちょうしを ととのえる えいようが あるから", "おなかが ふくらむだけ", "<ruby>歯<rt>は</rt></ruby>が ぬけるから", "<ruby>背<rt>せ</rt></ruby>が ちぢむから"], "e": "やさいには ビタミンなどが あって、からだの ちょうしを ととのえてくれるよ。いろいろな たべものを たべようね。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Vegetables.jpg/960px-Vegetables.jpg", "credit": "https://commons.wikimedia.org/wiki/File:Vegetables.jpg", "license": "Public domain", "fit": "cover"}, {"cat": "げんきな からだ", "emoji": "💪", "q": "からだの なかで いちばん おおいのは なに？", "a": ["<ruby>水<rt>みず</rt></ruby>", "<ruby>骨<rt>ほね</rt></ruby>", "<ruby>血<rt>ち</rt></ruby>", "<ruby>筋肉<rt>きんにく</rt></ruby>"], "e": "からだの やく 6わりは <ruby>水<rt>みず</rt></ruby>で できているよ。だから まいにち <ruby>水<rt>みず</rt></ruby>を のむことが だいじなんだ。", "img": "https://upload.wikimedia.org/wikipedia/commons/a/ae/Drinking_water.jpg", "credit": "https://commons.wikimedia.org/wiki/File:Drinking_water.jpg", "license": "CC BY-SA 3.0", "fit": "cover"}, {"cat": "げんきな からだ", "emoji": "💪", "q": "ごはんの まえに てを あらうのは なぜ？", "a": ["てに ついた ばいきんを おとすため", "てを つめたくするため", "おなかを すかせるため", "てを きれいに みせるため"], "e": "せっけんで てを あらうと、<ruby>目<rt>め</rt></ruby>に みえない ばいきんを ながせるよ。びょうきの よぼうに なるね。", "img": "https://upload.wikimedia.org/wikipedia/commons/9/97/Hand_washing_with_soap.jpg", "credit": "https://commons.wikimedia.org/wiki/File:Hand_washing_with_soap.jpg", "license": "CC BY-SA 4.0", "fit": "cover"}, {"cat": "げんきな からだ", "emoji": "💪", "q": "せきを するときに うでで くちを おさえるのは なぜ？", "a": ["ばいきんが ひろがらないように するため", "こえを おおきくするため", "<ruby>顔<rt>かお</rt></ruby>を かくすため", "ねむいから"], "e": "せきや くしゃみには ばいきんが ふくまれることが あるので、うでや ハンカチで おさえると まわりの <ruby>人<rt>ひと</rt></ruby>を まもれるよ。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Woman_coughing.png/960px-Woman_coughing.png", "credit": "https://commons.wikimedia.org/wiki/File:Woman_coughing.png", "license": "CC BY 4.0", "fit": "cover"}];
+const TOTAL=QUESTIONS.length;
+const Sound={ctx:null,master:null,bgmOn:true,vol:.5,timer:null,step:0,
+ ensure(){if(!this.ctx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
+   this.ctx=new AC();this.master=this.ctx.createGain();this.master.gain.value=this.vol;
+   this.master.connect(this.ctx.destination);}
+  if(this.ctx.state==='suspended')this.ctx.resume();return true;},
+ note(freq,delay,dur,type,vol){if(!this.ensure())return;const t=this.ctx.currentTime+delay;
+  const o=this.ctx.createOscillator(),g=this.ctx.createGain();
+  o.type=type||'sine';o.frequency.setValueAtTime(freq,t);
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||.12,t+.03);
+  g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g);g.connect(this.master);o.start(t);o.stop(t+dur+.05);},
+ se(kind){if(kind==='correct'){this.note(880,0,.16,'sine',.16);this.note(1318,.11,.28,'sine',.16);}
+  else if(kind==='special'){[523,659,784,1046,1318].forEach((f,i)=>this.note(f,i*.1,.34,'triangle',.16));}
+  else if(kind==='wrong'){this.note(220,0,.28,'triangle',.13);this.note(185,.16,.34,'triangle',.13);}
+  else{this.note(660,0,.09,'sine',.07);}},
+ bgmTick(){if(!this.bgmOn)return;
+  const chords=[[261.6,329.6,392],[220,261.6,329.6],[174.6,220,261.6],[196,246.9,293.7]];
+  const mel=[523.3, 587.3, 659.3, 587.3, 523.3, 440, 523.3, 587.3];
+  const bar=Math.floor(this.step/8)%4,pos=this.step%8;
+  if(pos===0)chords[bar].forEach(f=>this.note(f,0,3.4,'triangle',.045));
+  if(pos%2===0)this.note(mel[(this.step/2)%8|0]*(bar===3?.89:1),0,1.1,'sine',.055);
+  this.step++;},
+ startBgm(){if(this.timer||!this.bgmOn)return;if(!this.ensure())return;
+  this.bgmTick();this.timer=setInterval(()=>this.bgmTick(),460);},
+ stopBgm(){if(this.timer){clearInterval(this.timer);this.timer=null;}}
+};
+const bgmBtn=document.getElementById('bgm-btn');
+bgmBtn.addEventListener('click',()=>{Sound.bgmOn=!Sound.bgmOn;
+ bgmBtn.textContent=Sound.bgmOn?'♪ BGM ON':'♪ BGM OFF';
+ if(Sound.bgmOn)Sound.startBgm();else Sound.stopBgm();});
+document.getElementById('vol').addEventListener('input',e=>{Sound.vol=e.target.value/100;
+ if(Sound.master)Sound.master.gain.value=Sound.vol;});
+document.addEventListener('pointerdown',()=>{if(Sound.bgmOn)Sound.startBgm();},{once:true});
+let correctStreak=0,currentAnswer='',lastIdx=-1,answered=false,currentIdx=-1;
+let solved=new Set();try{solved=new Set(JSON.parse(localStorage.getItem('science_body_solved_v1')||'[]').filter(i=>i<TOTAL));}catch(e){}
+function saveSolved(){try{localStorage.setItem('science_body_solved_v1',JSON.stringify([...solved]));}catch(e){}}
+function progressText(){return 'せいかい '+solved.size+'／'+TOTAL+'もん（あと'+(TOTAL-solved.size)+'もん）・'+correctStreak+'もん れんぞく';}
+const $=id=>document.getElementById(id);
+function setPhoto(q){
+ const img=$('photo');
+ $('cat-badge').textContent=q.emoji+' '+q.cat;
+ $('photo-fallback').textContent=q.emoji;
+ const cr=$('credit');
+ cr.style.display='';$('zoom-hint').style.display='';
+ $('photo-fallback').style.display='none';img.style.display='block';
+ img.onerror=()=>{img.style.display='none';$('photo-fallback').style.display='flex';cr.style.display='none';$('zoom-hint').style.display='none';};
+ img.style.objectFit=q.fit||'cover';
+ img.src=q.img;
+ cr.href=q.credit;
+ $('modal-img').src=q.img;
+ $('modal-cap').innerHTML='しゃしん: <a href="'+q.credit+'" target="_blank" rel="noopener">Wikimedia Commons</a>'+(q.license?'（'+q.license+'）':'（自由ライセンス）');
+}
+function generateQuiz(){
+ answered=false;
+ $('result').textContent='';$('result').className='';
+ $('explain').style.display='none';$('explain').textContent='';
+ $('next-button').style.display='none';
+ $('status').textContent=progressText();
+ const rest=QUESTIONS.map((_,i)=>i).filter(i=>!solved.has(i));
+ if(!rest.length){$('master').style.display='flex';return;}
+ let idx=rest[Math.floor(Math.random()*rest.length)];
+ if(rest.length>1&&idx===lastIdx)idx=rest[(rest.indexOf(idx)+1)%rest.length];
+ lastIdx=idx;currentIdx=idx;
+ const qData=QUESTIONS[idx];
+ $('question-text').innerHTML=qData.q;
+ currentAnswer=qData.a[0];
+ setPhoto(qData);
+ const card=$('card');card.classList.remove('pop');void card.offsetWidth;card.classList.add('pop');
+ const options=[...qData.a].sort(()=>Math.random()-.5);
+ const box=$('choices');box.innerHTML='';
+ options.forEach(opt=>{const b=document.createElement('button');
+  b.className='choice-btn';b.innerHTML=opt;b.dataset.value=opt;
+  b.addEventListener('click',()=>checkAnswer(opt,b));box.appendChild(b);});
+}
+function confetti(){const em=["❤️", "⭐", "💪", "🌸", "✨"];
+ for(let i=0;i<18;i++){const s=document.createElement('span');s.className='confetti';
+  s.textContent=em[i%em.length];s.style.left=(Math.random()*96)+'vw';
+  s.style.animationDelay=(Math.random()*.4)+'s';document.body.appendChild(s);
+  setTimeout(()=>s.remove(),2200);}}
+function checkAnswer(selected,btn){
+ if(answered)return;answered=true;
+ document.querySelectorAll('.choice-btn').forEach(b=>{b.disabled=true;
+  if(b.dataset.value===currentAnswer)b.classList.add('correct');});
+ const res=$('result');
+ if(selected===currentAnswer){
+  correctStreak++;solved.add(currentIdx);saveSolved();
+  if(correctStreak%5===0){Sound.se('special');confetti();}else Sound.se('correct');
+  res.innerHTML='✨ せいかい！ からだ<ruby>博士<rt>はかせ</rt></ruby>だね！';res.className='ok';
+ }else{
+  correctStreak=0;btn.classList.add('wrong');Sound.se('wrong');
+  res.innerHTML='ざんねん… こたえは「'+currentAnswer+'」だよ';res.className='ng';
+ }
+ $('status').textContent=progressText();
+ const ex=$('explain');ex.innerHTML='💡 '+QUESTIONS[currentIdx].e;ex.style.display='block';
+ $('next-button').style.display='inline-block';
+ if(solved.size>=TOTAL){Sound.se('special');confetti();setTimeout(()=>{$('master').style.display='flex';},600);}
+}
+$('next-button').addEventListener('click',()=>{Sound.se('tap');generateQuiz();});
+function resetProgress(){solved.clear();saveSolved();correctStreak=0;lastIdx=-1;$('master').style.display='none';generateQuiz();}
+$('reset-btn').addEventListener('click',()=>{if(confirm('せいかいの きろくを けして、はじめから あそぶ？'))resetProgress();});
+$('master-close').addEventListener('click',()=>{$('master').style.display='none';});
+$('master-reset').addEventListener('click',resetProgress);
+$('photo-wrap').addEventListener('click',e=>{
+ if(e.target.id==='credit')return;
+ if($('photo').style.display==='none')return;
+ Sound.se('tap');$('modal').style.display='flex';});
+$('modal-close').addEventListener('click',()=>{$('modal').style.display='none';});
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal')$('modal').style.display='none';});
+$('beta-btn').addEventListener('click',()=>{const p=$('beta-panel');
+ p.style.display=p.style.display==='block'?'none':'block';Sound.se('tap');});
+generateQuiz();
+</script>
+</body>
+</html>

@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>つくりあげよう！プログラミングLv4</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  html,body{height:100%}
+  body{font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;
+    background:linear-gradient(180deg,#1b2a6b 0%,#2b4c9b 45%,#7fd0ff 130%);color:#223;height:100dvh;
+    display:flex;flex-direction:column;overflow:hidden}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  ruby rt{font-size:.5em;font-weight:700;letter-spacing:-.08em}
+  ruby{ruby-align:center}
+  .hidden{display:none!important}
+  .topbar{display:flex;align-items:center;gap:7px;padding:8px 10px 4px;flex:0 0 auto;z-index:20}
+  .pill{white-space:nowrap;background:#fff;border:3px solid #ffd23f;border-radius:999px;padding:5px 12px;
+    font-weight:900;font-size:14px;color:#7a5200;box-shadow:0 3px 0 #d9a800;text-decoration:none;display:inline-flex;align-items:center;gap:4px;min-height:40px}
+  .pill:active{transform:translateY(2px);box-shadow:0 1px 0 #d9a800}
+  .iconbtn{min-width:44px;height:44px;border-radius:14px;background:#fff;border:3px solid #bfe3ff;font-size:20px;
+    display:flex;align-items:center;justify-content:center;box-shadow:0 3px 0 #9fd0f5;flex:0 0 auto;padding:0 8px;font-weight:900}
+  .iconbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #9fd0f5}
+  .spacer{flex:1}
+  #ver-note{position:absolute;top:56px;right:10px;z-index:30;background:#fff;border:3px solid #ffd23f;border-radius:16px;
+    padding:10px 14px;font-size:13px;font-weight:800;color:#665;line-height:1.6;box-shadow:0 6px 18px rgba(0,0,0,.3);max-width:300px}
+  #sound-panel{position:absolute;top:56px;right:10px;z-index:30;background:#fff;border:3px solid #bfe3ff;border-radius:16px;
+    padding:12px 14px;font-size:14px;font-weight:900;color:#345;box-shadow:0 6px 18px rgba(0,0,0,.3);width:250px}
+  #sound-panel .row{display:flex;align-items:center;gap:8px;margin:8px 0}
+  #sound-panel .row span{width:52px;flex:0 0 auto}
+  #sound-panel input[type=range]{flex:1;min-width:0;height:28px}
+  .tgl{min-width:58px;height:36px;border-radius:999px;background:#cfd8dc;color:#fff;font-weight:900;font-size:14px;flex:0 0 auto}
+  .tgl.on{background:#43a047}
+  /* title */
+  #screen-title{flex:1;display:flex;flex-direction:column;align-items:center;padding:2px 14px 12px;overflow-y:auto;min-height:0}
+  .logo{text-align:center;margin-top:2px}
+  .logo .l1{font-size:clamp(30px,8.6vw,42px);white-space:nowrap;font-weight:900;color:#ffd23f;letter-spacing:1px;line-height:1.15;
+    text-shadow:3px 3px 0 #1b2a6b,-2px -2px 0 #1b2a6b,2px -2px 0 #1b2a6b,-2px 2px 0 #1b2a6b,0 6px 0 rgba(0,0,0,.25)}
+  .logo .l2{font-size:clamp(27px,7.6vw,38px);white-space:nowrap;font-weight:900;color:#fff;letter-spacing:0;line-height:1.2;
+    text-shadow:3px 3px 0 #1565c0,-2px -2px 0 #1565c0,2px -2px 0 #1565c0,-2px 2px 0 #1565c0,0 6px 0 rgba(0,0,0,.25)}
+  .logo .l2 .lv{color:#7CFC9A}
+  .sub{color:#eaf6ff;font-weight:800;font-size:14px;margin:6px 0 10px;text-align:center;line-height:1.55}
+  .unit-grid{display:flex;flex-direction:column;gap:11px;width:100%;max-width:440px}
+  .unit-card{border-radius:22px;padding:13px 16px;color:#fff;text-align:left;position:relative;min-height:88px;
+    box-shadow:0 6px 0 rgba(0,0,0,.28);border:3px solid rgba(255,255,255,.7);width:100%}
+  .unit-card:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,.28)}
+  .unit-card .uc-t{font-size:21px;font-weight:900;white-space:nowrap;text-shadow:2px 2px 0 rgba(0,0,0,.22);line-height:1.25}
+  .unit-card .uc-s{font-size:13px;font-weight:800;opacity:.96;margin-top:3px;line-height:1.45;padding-right:82px}
+  .unit-card .uc-badge{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.92);
+    color:#999;border-radius:999px;padding:6px 10px;font-size:13px;font-weight:900;white-space:nowrap}
+  .unit-card.cleared .uc-badge{background:#ffd23f;color:#7a5200}
+  #master-banner{margin-top:12px;background:linear-gradient(90deg,#ffd23f,#ffb300);color:#6a3d00;border:3px solid #fff;
+    border-radius:18px;padding:10px 18px;font-size:18px;font-weight:900;box-shadow:0 5px 0 rgba(0,0,0,.25);text-align:center}
+  .title-foot{margin-top:auto;padding-top:10px;text-align:center;color:#dff2ff;font-size:12.5px;font-weight:800;line-height:1.6}
+  /* unit */
+  #screen-unit{flex:1;display:flex;flex-direction:column;min-height:0}
+  #unit-scroll{flex:1;overflow-y:auto;padding:4px 12px 18px;min-height:0;-webkit-overflow-scrolling:touch}
+  .unit-head{display:flex;align-items:center;gap:8px;max-width:640px;margin:2px auto 8px}
+  .unit-head h2{color:#fff;font-size:20px;font-weight:900;text-shadow:2px 2px 0 rgba(0,0,0,.3);line-height:1.3}
+  .card{background:#fff;border-radius:20px;border:3px solid rgba(255,255,255,.8);box-shadow:0 5px 0 rgba(0,0,0,.22);
+    padding:13px 14px;max-width:640px;margin:0 auto 12px}
+  .card h3{font-size:16.5px;font-weight:900;color:#1565c0;margin-bottom:6px;line-height:1.4}
+  .card p{font-size:14.5px;font-weight:700;line-height:1.65;color:#345}
+  .mission{background:#fff8e1;border:3px solid #ffd23f}
+  .mission h3{color:#8a5a00}
+  .mission li{list-style:none;font-size:14.5px;font-weight:800;color:#665;padding:3px 0 3px 30px;position:relative;line-height:1.5}
+  .mission li::before{content:"⬜";position:absolute;left:2px;top:2px;font-size:16px}
+  .mission li.done{color:#2e7d32}
+  .mission li.done::before{content:"✅"}
+  textarea.code{width:100%;min-height:190px;border:3px solid #37474f;border-radius:14px;background:#10222e;color:#d7ffd7;
+    font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;line-height:1.55;padding:11px;resize:vertical;
+    -webkit-user-select:text;user-select:text}
+  .btn-row{display:flex;gap:9px;flex-wrap:wrap;margin-top:10px}
+  .bigbtn{flex:1 1 130px;min-height:54px;border-radius:16px;font-size:17px;font-weight:900;color:#fff;padding:8px 10px;
+    box-shadow:0 5px 0 rgba(0,0,0,.3);line-height:1.3}
+  .bigbtn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.3)}
+  .bigbtn:disabled{filter:grayscale(.7);opacity:.6}
+  .b-run{background:linear-gradient(180deg,#66bb6a,#2e7d32)}
+  .b-blue{background:linear-gradient(180deg,#42a5f5,#1565c0)}
+  .b-orange{background:linear-gradient(180deg,#ffa726,#ef6c00)}
+  .b-pink{background:linear-gradient(180deg,#f06292,#c2185b)}
+  .b-gray{background:linear-gradient(180deg,#90a4ae,#546e7a)}
+  .preset-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:9px}
+  .preset{min-height:44px;padding:7px 13px;border-radius:999px;background:#e3f2fd;border:3px solid #90caf9;
+    font-size:14px;font-weight:900;color:#1565c0}
+  .preset.on{background:#1565c0;color:#fff}
+  #py-out{background:#10222e;color:#ffe082;border-radius:14px;padding:11px 13px;font-family:ui-monospace,Menlo,monospace;
+    font-size:15px;line-height:1.6;min-height:64px;white-space:pre-wrap;word-break:break-all;margin-top:10px}
+  #py-canvas{width:100%;height:220px;background:#fff;border:3px solid #37474f;border-radius:14px;margin-top:10px;display:block}
+  .hint{font-size:13px;font-weight:700;color:#789;line-height:1.6;margin-top:8px}
+  .hint code{background:#eceff1;border-radius:6px;padding:1px 6px;font-family:ui-monospace,monospace;color:#37474f}
+  /* html/css */
+  .ctl-row{display:flex;align-items:center;gap:9px;margin:10px 0;flex-wrap:wrap}
+  .ctl-row label{font-size:14.5px;font-weight:900;color:#345;width:104px;flex:0 0 auto;line-height:1.35}
+  .ctl-row input[type=text]{flex:1;min-width:140px;min-height:48px;border:3px solid #90caf9;border-radius:12px;
+    font-size:16px;font-weight:800;padding:6px 11px;font-family:inherit;color:#234}
+  .ctl-row input[type=range]{flex:1;min-width:120px;height:36px}
+  .swatches{display:flex;gap:8px;flex-wrap:wrap}
+  .sw{width:44px;height:44px;border-radius:50%;border:4px solid #eceff1;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+  .sw.on{border-color:#223;transform:scale(1.12)}
+  #hp-preview{border:4px dashed #90caf9;border-radius:16px;padding:18px 14px;text-align:center;transition:background .2s;min-height:170px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;overflow:hidden}
+  #hp-title{font-weight:900;line-height:1.3;word-break:break-word}
+  #hp-msg{font-weight:800;line-height:1.55;word-break:break-word}
+  #hp-btn{min-height:50px;padding:8px 26px;border-radius:999px;color:#fff;font-size:17px;font-weight:900;box-shadow:0 4px 0 rgba(0,0,0,.3)}
+  pre.codeview{background:#10222e;color:#b3e5fc;border-radius:14px;padding:11px 13px;font-family:ui-monospace,Menlo,monospace;
+    font-size:13.5px;line-height:1.6;overflow-x:auto;margin-top:10px;white-space:pre}
+  /* sort / flow */
+  #sort-bars{display:flex;align-items:flex-end;gap:6px;height:190px;background:#eceff1;border-radius:14px;padding:12px 10px 8px}
+  .bar{flex:1;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,#42a5f5,#1565c0);color:#fff;font-weight:900;
+    display:flex;align-items:flex-start;justify-content:center;padding-top:4px;font-size:15px;transition:height .35s,background .2s;min-width:0}
+  .bar.cmp{background:linear-gradient(180deg,#ffa726,#ef6c00)}
+  .bar.done{background:linear-gradient(180deg,#66bb6a,#2e7d32)}
+  .stat-row{display:flex;gap:9px;margin-top:10px;flex-wrap:wrap}
+  .stat{flex:1;min-width:90px;background:#e3f2fd;border-radius:13px;padding:7px 6px;text-align:center;font-weight:900;color:#1565c0;font-size:14px;line-height:1.4}
+  .stat b{font-size:20px;display:block}
+  .flow{display:flex;flex-direction:column;align-items:center;gap:0;padding:4px 0}
+  .fnode{border:3px solid #90caf9;background:#e3f2fd;border-radius:15px;padding:9px 16px;font-weight:900;font-size:15px;
+    color:#345;text-align:center;max-width:92%;line-height:1.45;opacity:.45;transition:all .25s}
+  .fnode.dia{background:#fff8e1;border-color:#ffd23f;border-radius:15px}
+  .fnode.goal{background:#e8f5e9;border-color:#66bb6a}
+  .fnode.on{opacity:1;transform:scale(1.05);box-shadow:0 4px 0 rgba(0,0,0,.2);border-color:#ef6c00}
+  .fnode.passed{opacity:1}
+  .farrow{font-size:19px;color:#fff;font-weight:900;line-height:1.25;text-shadow:1px 1px 0 rgba(0,0,0,.4)}
+  .card .farrow{color:#90a4ae;text-shadow:none}
+  #flow-msg{font-size:15px;font-weight:900;color:#e65100;text-align:center;min-height:26px;line-height:1.5;margin-top:6px}
+  .clear-banner{background:linear-gradient(90deg,#ffd23f,#ffb300);border:3px solid #fff;border-radius:18px;color:#6a3d00;
+    font-size:18px;font-weight:900;text-align:center;padding:12px;max-width:640px;margin:0 auto 12px;box-shadow:0 5px 0 rgba(0,0,0,.25);line-height:1.5}
+  iframe#js-preview{width:100%;height:300px;border:4px dashed #90caf9;border-radius:16px;background:#fff}
+  .data-row{display:flex;align-items:center;gap:9px;margin:9px 0}
+  .data-row label{width:86px;flex:0 0 auto;font-weight:900;font-size:14.5px;color:#345;line-height:1.35}
+  .data-row input[type=range]{flex:1;min-width:0;height:36px}
+  .data-row b{width:44px;text-align:right;font-size:16px;color:#1565c0}
+  #data-chart{display:flex;align-items:flex-end;gap:8px;height:180px;background:#eceff1;border-radius:14px;padding:12px 10px 26px;position:relative}
+  .dbar{flex:1;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,#26c6da,#00838f);position:relative;min-width:0;transition:height .2s}
+  .dbar.max{background:linear-gradient(180deg,#ffa726,#ef6c00)}
+  .dbar span{position:absolute;bottom:-23px;left:0;right:0;text-align:center;font-size:12px;font-weight:900;color:#567;white-space:nowrap}
+  .dbar i{position:absolute;top:-22px;left:0;right:0;text-align:center;font-style:normal;font-weight:900;font-size:14px;color:#345}
+  #avg-line{position:absolute;left:6px;right:6px;border-top:3px dashed #e53935;pointer-events:none}
+  #avg-line em{position:absolute;right:0;top:-20px;font-style:normal;font-weight:900;color:#e53935;font-size:13px;background:#fff;padding:0 5px;border-radius:6px}
+  #ml-canvas{width:100%;height:300px;background:#fff;border:3px solid #37474f;border-radius:14px;display:block;touch-action:none}
+  .seg{display:flex;gap:8px;flex-wrap:wrap}
+  .seg button{flex:1;min-height:50px;border-radius:14px;font-size:15.5px;font-weight:900;border:3px solid #cfd8dc;background:#fff;color:#789;padding:6px}
+  .seg button.on{border-color:#4527a0;background:#ede7f6;color:#4527a0}
+  #pw-meter{height:22px;background:#eceff1;border-radius:999px;overflow:hidden;margin:10px 0 6px}
+  #pw-fill{height:100%;width:0;border-radius:999px;transition:width .3s,background .3s}
+  .pw-check{list-style:none;font-size:14.5px;font-weight:800;color:#999;padding:2.5px 0 2.5px 30px;position:relative;line-height:1.45}
+  .pw-check::before{content:"⬜";position:absolute;left:2px}
+  .pw-check.ok{color:#2e7d32}.pw-check.ok::before{content:"✅"}
+  .mail{border:3px solid #cfd8dc;border-radius:16px;padding:12px 14px;margin-bottom:12px;background:#fafafa}
+  .mail .from{font-size:13px;font-weight:800;color:#789;word-break:break-all;line-height:1.5}
+  .mail .subj{font-size:16px;font-weight:900;color:#234;margin:4px 0;line-height:1.45}
+  .mail .body{font-size:14.5px;font-weight:700;color:#456;line-height:1.65;word-break:break-word}
+  .mail .url{color:#1565c0;text-decoration:underline;word-break:break-all}
+  .mail .judge{display:flex;gap:9px;margin-top:10px}
+  .mail .judge button{flex:1;min-height:52px;border-radius:14px;font-size:16px;font-weight:900;color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+  .mail .explain{display:none;margin-top:10px;font-size:14.5px;font-weight:800;line-height:1.65;border-radius:12px;padding:10px 12px}
+  .mail.answered .explain{display:block}
+  .mail.right{border-color:#66bb6a}.mail.right .explain{background:#e8f5e9;color:#2e7d32}
+  .mail.wrong{border-color:#ef5350}.mail.wrong .explain{background:#ffebee;color:#c62828}
+  .unit-card .uc-t{font-size:19.5px}
+  @media (max-height:640px){
+    .logo .l1{font-size:30px}.logo .l2{font-size:27px}
+    .sub{margin:4px 0 7px;font-size:13px}
+    .unit-grid{gap:8px}.unit-card{min-height:70px;padding:9px 14px}
+    .unit-card .uc-s{margin-top:1px}
+    .title-foot{padding-top:5px}
+  }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="pill" id="back-btn" href="index.html">◀ もどる</a>
+  <div class="spacer"></div>
+  <button class="iconbtn" id="ver-btn" aria-label="バージョン">β1.0▾</button>
+  <button class="iconbtn" id="sound-btn" aria-label="おと">🔊</button>
+</div>
+<div id="ver-note" class="hidden">β1.0（2026-12-29）<br>・<ruby>新<rt>あたら</rt></ruby>しく<ruby>公開<rt>こうかい</rt></ruby>！JavaScript・データ・<ruby>機械学習<rt>きかいがくしゅう</rt></ruby>・セキュリティの4<ruby>単元<rt>たんげん</rt></ruby></div>
+<div id="sound-panel" class="hidden">
+  <div class="row"><span>BGM</span><button class="tgl" id="bgm-tgl">ON</button><input type="range" id="bgm-vol" min="0" max="100" value="40"></div>
+  <div class="row"><span>SE</span><button class="tgl" id="se-tgl">ON</button><input type="range" id="se-vol" min="0" max="100" value="70"></div>
+</div>
+
+<section id="screen-title">
+  <div class="logo">
+    <div class="l1">つくりあげよう！</div>
+    <div class="l2">プログラミング<span class="lv">Lv4</span></div>
+  </div>
+  <p class="sub">Webアプリ・データ・AI・セキュリティ（13<ruby>歳<rt>さい</rt></ruby>〜）</p>
+  <div class="unit-grid" id="unit-grid"></div>
+  <div id="master-banner" class="hidden">🏆 プログラミングLv4 マスター！<br><span style="font-size:14px"><ruby>全<rt>ぜん</rt></ruby><ruby>単元<rt>たんげん</rt></ruby>クリアおめでとう！</span></div>
+  <div class="title-foot">β1.0 ・ <ruby>進<rt>すす</rt></ruby>み<ruby>具合<rt>ぐあい</rt></ruby>はこの<ruby>端末<rt>たんまつ</rt></ruby>に<ruby>保存<rt>ほぞん</rt></ruby>されます</div>
+</section>
+
+<section id="screen-unit" class="hidden">
+  <div id="unit-scroll"></div>
+</section>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const KEY="prog-lv4-progress-v1", SKEY="prog-lv4-sound-v1";
+let prog={}; try{prog=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(prog))}catch(e){}}
+/* ---- audio ---- */
+let snd={bgm:true,se:true,bvol:.4,svol:.7};
+try{Object.assign(snd,JSON.parse(localStorage.getItem(SKEY)||"{}"))}catch(e){}
+let AC=null,bgmTimer=null,bgmStep=0;
+function ac(){if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}
+function tone(f,t0,dur,type,vol){const a=ac(),o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;
+  g.gain.setValueAtTime(vol,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);o.connect(g).connect(a.destination);o.start(t0);o.stop(t0+dur+.02)}
+function se(kind){if(!snd.se)return;try{const t=ac().currentTime,v=.16*snd.svol;
+  if(kind==="tap")tone(660,t,.09,"sine",v);
+  else if(kind==="run"){tone(523,t,.1,"square",v*.6);tone(784,t+.09,.14,"square",v*.6)}
+  else if(kind==="ok"){[523,659,784].forEach((f,i)=>tone(f,t+i*.1,.16,"triangle",v))}
+  else if(kind==="clear"){[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,t+i*.13,.22,"triangle",v))}
+  else if(kind==="err")tone(196,t,.22,"sawtooth",v*.7);
+}catch(e){}}
+const BGM_NOTES=[262,330,392,523,392,330,294,392,262,330,392,587,523,392,330,294];
+function bgmTick(){if(!snd.bgm)return;try{tone(BGM_NOTES[bgmStep%BGM_NOTES.length],ac().currentTime,.34,"triangle",.05*snd.bvol);
+  if(bgmStep%4===0)tone(BGM_NOTES[bgmStep%BGM_NOTES.length]/2,ac().currentTime,.6,"sine",.045*snd.bvol);bgmStep++}catch(e){}}
+function startBgm(){if(bgmTimer||!snd.bgm)return;bgmTimer=setInterval(bgmTick,360)}
+document.addEventListener("pointerdown",()=>{try{ac();startBgm()}catch(e){}},{once:false});
+function syncSoundUI(){$("#bgm-tgl").textContent=snd.bgm?"ON":"OFF";$("#bgm-tgl").classList.toggle("on",snd.bgm);
+  $("#se-tgl").textContent=snd.se?"ON":"OFF";$("#se-tgl").classList.toggle("on",snd.se);
+  $("#bgm-vol").value=snd.bvol*100;$("#se-vol").value=snd.svol*100;
+  $("#sound-btn").textContent=(snd.bgm||snd.se)?"🔊":"🔇"}
+function saveSnd(){try{localStorage.setItem(SKEY,JSON.stringify(snd))}catch(e){}syncSoundUI()}
+$("#sound-btn").onclick=()=>{$("#sound-panel").classList.toggle("hidden");$("#ver-note").classList.add("hidden");se("tap")};
+$("#ver-btn").onclick=()=>{$("#ver-note").classList.toggle("hidden");$("#sound-panel").classList.add("hidden");se("tap")};
+$("#bgm-tgl").onclick=()=>{snd.bgm=!snd.bgm;if(snd.bgm)startBgm();saveSnd();se("tap")};
+$("#se-tgl").onclick=()=>{snd.se=!snd.se;saveSnd();se("tap")};
+$("#bgm-vol").oninput=e=>{snd.bvol=e.target.value/100;saveSnd()};
+$("#se-vol").oninput=e=>{snd.svol=e.target.value/100;saveSnd()};
+syncSoundUI();
+/* ---- units meta ---- */
+const UNITS=[
+ {id:"js",t:"① JavaScript Webアプリ",s:"コードを<ruby>改造<rt>かいぞう</rt></ruby>してアプリを<ruby>動<rt>うご</rt></ruby>かそう",c:"linear-gradient(135deg,#b8860b,#f7df1e)"},
+ {id:"data",t:"② データ・グラフ<ruby>活用<rt>かつよう</rt></ruby>",s:"データを<ruby>変<rt>か</rt></ruby>えるとグラフと<ruby>平均<rt>へいきん</rt></ruby>が<ruby>変<rt>か</rt></ruby>わる",c:"linear-gradient(135deg,#00897b,#26c6da)"},
+ {id:"ml",t:"③ <ruby>機械学習<rt>きかいがくしゅう</rt></ruby><ruby>入門<rt>にゅうもん</rt></ruby>",s:"AIが<ruby>点<rt>てん</rt></ruby>の<ruby>分<rt>わ</rt></ruby>け<ruby>方<rt>かた</rt></ruby>を<ruby>学<rt>まな</rt></ruby>ぶ<ruby>様子<rt>ようす</rt></ruby>を<ruby>見<rt>み</rt></ruby>よう",c:"linear-gradient(135deg,#4527a0,#ec407a)"},
+ {id:"sec",t:"④ セキュリティ<ruby>入門<rt>にゅうもん</rt></ruby>",s:"パスワードとフィッシングの<ruby>見分<rt>みわ</rt></ruby>け<ruby>方<rt>かた</rt></ruby>",c:"linear-gradient(135deg,#37474f,#ef5350)"},
+];
+function unitCleared(id){const m=prog[id]||{};return MISSIONS[id].every(k=>m[k])}
+function renderTitle(){
+  const g=$("#unit-grid");g.innerHTML="";
+  UNITS.forEach(u=>{const b=document.createElement("button");b.className="unit-card"+(unitCleared(u.id)?" cleared":"");
+    b.style.background=u.c;
+    b.innerHTML=`<div class="uc-t">${u.t}</div><div class="uc-s">${u.s}</div><div class="uc-badge">${unitCleared(u.id)?"🏆 クリア":"▶ スタート"}</div>`;
+    b.onclick=()=>{se("tap");openUnit(u.id)};g.appendChild(b)});
+  $("#master-banner").classList.toggle("hidden",!UNITS.every(u=>unitCleared(u.id)));
+}
+const MISSIONS={js:["run","edit","event"],data:["change","avg","diff"],ml:["acc","learn","add"],sec:["pw","phish"]};
+function mark(id,k){prog[id]=prog[id]||{};if(!prog[id][k]){prog[id][k]=1;save();
+  const li=document.querySelector(`[data-mission="${id}:${k}"]`);if(li)li.classList.add("done");
+  if(unitCleared(id)){se("clear");showClear(id)}else se("ok");renderTitle()}}
+function showClear(id){const sc=$("#unit-scroll");if(sc.querySelector(".clear-banner"))return;
+  const d=document.createElement("div");d.className="clear-banner";
+  d.innerHTML="🎉 <ruby>単元<rt>たんげん</rt></ruby>クリア！よくできました！";
+  sc.insertBefore(d,sc.firstChild);sc.scrollTop=0}
+function missionCard(id,items){
+  return `<div class="card mission"><h3>🎯 ミッション</h3><ul>${items.map(([k,txt])=>
+    `<li data-mission="${id}:${k}" class="${(prog[id]||{})[k]?"done":""}">${txt}</li>`).join("")}</ul></div>`}
+let curUnit=null;
+function openUnit(id){curUnit=id;$("#screen-title").classList.add("hidden");$("#screen-unit").classList.remove("hidden");
+  $("#back-btn").removeAttribute("href");$("#unit-scroll").scrollTop=0;
+  ({js:buildJs,data:buildData,ml:buildMl,sec:buildSec})[id]();
+  if(unitCleared(id))showClear(id)}
+$("#back-btn").addEventListener("click",e=>{if(curUnit){e.preventDefault();curUnit=null;
+  $("#screen-unit").classList.add("hidden");$("#screen-title").classList.remove("hidden");
+  $("#back-btn").setAttribute("href","index.html");renderTitle();se("tap")}});
+function head(t){return `<div class="unit-head"><h2>${t}</h2></div>`}
+</script>
+<script>
+/* ================= JavaScript Webアプリ ================= */
+const JS_PRESETS=[
+ {name:"カウンター",code:`<h2>クリック カウンター</h2>
+<p id="n" style="font-size:64px;margin:8px">0</p>
+<button id="btn">おしてね！</button>
+<script>
+let count = 0;
+document.getElementById("btn")
+  .addEventListener("click", () => {
+    count = count + 1;
+    document.getElementById("n")
+      .textContent = count;
+  });
+<\/script>`},
+ {name:"お絵描き",code:`<h2>ゆびで おえかき</h2>
+<canvas id="cv" width="320" height="240"
+  style="border:3px solid #333;touch-action:none"></canvas>
+<script>
+const cv = document.getElementById("cv");
+const ctx = cv.getContext("2d");
+ctx.lineWidth = 6; ctx.lineCap = "round";
+ctx.strokeStyle = "#e91e63";
+let down = false;
+cv.addEventListener("pointerdown", e => {
+  down = true; ctx.beginPath();
+  ctx.moveTo(e.offsetX, e.offsetY);
+});
+cv.addEventListener("pointermove", e => {
+  if (!down) return;
+  ctx.lineTo(e.offsetX, e.offsetY);
+  ctx.stroke();
+});
+cv.addEventListener("pointerup", () => down = false);
+<\/script>`},
+ {name:"色あてゲーム",code:`<h2>あかい ボタンは どれ？</h2>
+<p id="msg">えらんでね</p>
+<div id="box"></div>
+<script>
+const colors = ["red","blue","green","orange"];
+const box = document.getElementById("box");
+colors.forEach(c => {
+  const b = document.createElement("button");
+  b.textContent = "●";
+  b.style.background = c;
+  b.style.color = "#fff";
+  b.style.fontSize = "28px";
+  b.style.margin = "6px";
+  b.style.padding = "14px 20px";
+  b.addEventListener("click", () => {
+    document.getElementById("msg").textContent =
+      c === "red" ? "せいかい！🎉" : "ざんねん…";
+  });
+  box.appendChild(b);
+});
+<\/script>`},
+];
+function buildJs(){
+  $("#unit-scroll").innerHTML=head("① JavaScript Webアプリ")+
+  `<div class="card"><p>JavaScriptはWebページに「<ruby>動<rt>うご</rt></ruby>き」をつける<ruby>言語<rt>げんご</rt></ruby>。サンプルを<ruby>改造<rt>かいぞう</rt></ruby>して「▶ <ruby>実行<rt>じっこう</rt></ruby>」すると、プレビューの<ruby>中<rt>なか</rt></ruby>でアプリが<ruby>動<rt>うご</rt></ruby>くよ。<ruby>数字<rt>すうじ</rt></ruby>や<ruby>色<rt>いろ</rt></ruby>、<ruby>文字<rt>もじ</rt></ruby>を<ruby>変<rt>か</rt></ruby>えてみよう！</p></div>`+
+  missionCard("js",[["run","コードを<ruby>実行<rt>じっこう</rt></ruby>する"],
+    ["edit","コードを<ruby>書<rt>か</rt></ruby>き<ruby>換<rt>か</rt></ruby>えて<ruby>実行<rt>じっこう</rt></ruby>する"],
+    ["event","ボタンなどのイベント（addEventListener / onclick）を<ruby>使<rt>つか</rt></ruby>う"]])+
+  `<div class="card"><h3>💻 コード（HTML + JavaScript）</h3>
+   <div class="preset-row" id="js-presets"></div>
+   <textarea class="code" id="js-code" spellcheck="false" autocapitalize="off" autocomplete="off" style="min-height:230px"></textarea>
+   <div class="btn-row"><button class="bigbtn b-run" id="js-run">▶ <ruby>実行<rt>じっこう</rt></ruby>する</button></div>
+   <p class="hint"><ruby>改造<rt>かいぞう</rt></ruby>のヒント: カウンターなら <code>count + 1</code> を <code>count + 10</code> に。お<ruby>絵描<rt>えか</rt></ruby>きなら <code>strokeStyle</code> の<ruby>色<rt>いろ</rt></ruby>や <code>lineWidth</code>（<ruby>太<rt>ふと</rt></ruby>さ）を<ruby>変<rt>か</rt></ruby>えてみよう。</p></div>
+  <div class="card"><h3>📱 プレビュー（サンドボックスの<ruby>中<rt>なか</rt></ruby>で<ruby>実行<rt>じっこう</rt></ruby>）</h3>
+   <iframe id="js-preview" sandbox="allow-scripts" title="プレビュー"></iframe></div>`;
+  const ta=$("#js-code");let cur=0;ta.value=JS_PRESETS[0].code;
+  const pr=$("#js-presets");
+  JS_PRESETS.forEach((p,i)=>{const b=document.createElement("button");b.className="preset"+(i===0?" on":"");b.textContent=p.name;
+    b.onclick=()=>{cur=i;ta.value=p.code;pr.querySelectorAll(".preset").forEach(x=>x.classList.remove("on"));b.classList.add("on");se("tap")};
+    pr.appendChild(b)});
+  $("#js-run").onclick=()=>{
+    const code=ta.value;
+    const doc=`<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{font-family:sans-serif;text-align:center;padding:14px;color:#234}
+button{font-size:20px;font-weight:bold;padding:12px 26px;border-radius:14px;border:none;background:#1565c0;color:#fff}</style>
+</head><body>${code}</body></html>`;
+    $("#js-preview").srcdoc=doc;se("run");
+    mark("js","run");
+    if(code.trim()!==JS_PRESETS[cur].code.trim())mark("js","edit");
+    if(/addEventListener|onclick/.test(code))mark("js","event");
+  };
+}
+/* ================= データ・グラフ ================= */
+function buildData(){
+  const items=[{n:"りんご",v:42},{n:"みかん",v:65},{n:"バナナ",v:30},{n:"ぶどう",v:55},{n:"もも",v:48}];
+  $("#unit-scroll").innerHTML=head("② データ・グラフ<ruby>活用<rt>かつよう</rt></ruby>")+
+  `<div class="card"><p>クラスの<ruby>好<rt>す</rt></ruby>きな<ruby>果物<rt>くだもの</rt></ruby>アンケートの<ruby>結果<rt>けっか</rt></ruby>だよ。スライダーでデータを<ruby>変<rt>か</rt></ruby>えると、グラフ・<ruby>平均<rt>へいきん</rt></ruby>・<ruby>最大<rt>さいだい</rt></ruby>がすぐ<ruby>変<rt>か</rt></ruby>わるよ。</p></div>`+
+  missionCard("data",[["change","データを<ruby>変<rt>か</rt></ruby>える"],
+    ["avg","<ruby>平均<rt>へいきん</rt></ruby>を60<ruby>以上<rt>いじょう</rt></ruby>にする"],
+    ["diff","<ruby>最大<rt>さいだい</rt></ruby>と<ruby>最小<rt>さいしょう</rt></ruby>の<ruby>差<rt>さ</rt></ruby>を40<ruby>以上<rt>いじょう</rt></ruby>にする"]])+
+  `<div class="card"><h3>📊 グラフ（<ruby>赤<rt>あか</rt></ruby>い<ruby>線<rt>せん</rt></ruby>＝<ruby>平均<rt>へいきん</rt></ruby>）</h3>
+   <div id="data-chart"></div>
+   <div class="stat-row">
+     <div class="stat"><ruby>平均<rt>へいきん</rt></ruby><b id="d-avg">-</b></div>
+     <div class="stat"><ruby>最大<rt>さいだい</rt></ruby><b id="d-max">-</b></div>
+     <div class="stat"><ruby>最小<rt>さいしょう</rt></ruby><b id="d-min">-</b></div>
+     <div class="stat"><ruby>合計<rt>ごうけい</rt></ruby><b id="d-sum">-</b></div>
+   </div></div>
+  <div class="card"><h3>🎚️ データを<ruby>入力<rt>にゅうりょく</rt></ruby>しよう（<ruby>人<rt>にん</rt></ruby>）</h3><div id="data-inputs"></div>
+   <div class="btn-row"><button class="bigbtn b-blue" id="d-sort">↕ <ruby>大<rt>おお</rt></ruby>きい<ruby>順<rt>じゅん</rt></ruby>に<ruby>並<rt>なら</rt></ruby>べる</button>
+   <button class="bigbtn b-orange" id="d-rand">🎲 ランダムデータ</button></div>
+   <p class="hint"><ruby>平均<rt>へいきん</rt></ruby>＝<ruby>合計<rt>ごうけい</rt></ruby>÷<ruby>個数<rt>こすう</rt></ruby>。グラフにすると、<ruby>数字<rt>すうじ</rt></ruby>だけでは<ruby>分<rt>わ</rt></ruby>かりにくい「<ruby>差<rt>さ</rt></ruby>」が<ruby>目<rt>め</rt></ruby>で<ruby>見<rt>み</rt></ruby>えるね。</p></div>`;
+  const inputs=$("#data-inputs");
+  function buildInputs(){inputs.innerHTML="";items.forEach((it,i)=>{
+    const row=document.createElement("div");row.className="data-row";
+    row.innerHTML=`<label>${it.n}</label><input type="range" min="0" max="100" value="${it.v}"><b>${it.v}</b>`;
+    row.querySelector("input").oninput=e=>{it.v=+e.target.value;row.querySelector("b").textContent=it.v;
+      mark("data","change");render()};
+    inputs.appendChild(row)})}
+  function render(){
+    const vs=items.map(i=>i.v),sum=vs.reduce((a,b)=>a+b,0),avg=sum/vs.length;
+    const mx=Math.max(...vs),mn=Math.min(...vs);
+    $("#d-avg").textContent=(Math.round(avg*10)/10);
+    $("#d-max").textContent=mx;$("#d-min").textContent=mn;$("#d-sum").textContent=sum;
+    const chart=$("#data-chart");
+    chart.innerHTML=items.map(it=>`<div class="dbar ${it.v===mx&&mx>0?"max":""}" style="height:${Math.max(it.v*0.92,2)}%"><i>${it.v}</i><span>${it.n}</span></div>`).join("")+
+      `<div id="avg-line" style="bottom:calc(26px + (100% - 38px) * ${avg/100*0.92})"><em><ruby>平均<rt>へいきん</rt></ruby> ${Math.round(avg*10)/10}</em></div>`;
+    if(avg>=60)mark("data","avg");
+    if(mx-mn>=40)mark("data","diff");
+  }
+  $("#d-sort").onclick=()=>{items.sort((a,b)=>b.v-a.v);buildInputs();render();se("tap")};
+  $("#d-rand").onclick=()=>{items.forEach(it=>it.v=5+Math.floor(Math.random()*91));buildInputs();mark("data","change");render();se("tap")};
+  buildInputs();render();
+}
+</script>
+<script>
+/* ================= 機械学習 ================= */
+function buildMl(){
+  $("#unit-scroll").innerHTML=head("③ <ruby>機械学習<rt>きかいがくしゅう</rt></ruby><ruby>入門<rt>にゅうもん</rt></ruby>")+
+  `<div class="card"><p>AIは「<ruby>例<rt>れい</rt></ruby>」をたくさん<ruby>見<rt>み</rt></ruby>てルールを<ruby>学<rt>まな</rt></ruby>ぶよ。🔴と🔵の<ruby>点<rt>てん</rt></ruby>を<ruby>分<rt>わ</rt></ruby>ける<ruby>線<rt>せん</rt></ruby>を、AIが<ruby>少<rt>すこ</rt></ruby>しずつ<ruby>直<rt>なお</rt></ruby>しながら<ruby>学<rt>まな</rt></ruby>ぶ<ruby>様子<rt>ようす</rt></ruby>を<ruby>見<rt>み</rt></ruby>よう。</p></div>`+
+  missionCard("ml",[["acc","<ruby>正解率<rt>せいかいりつ</rt></ruby>90%<ruby>以上<rt>いじょう</rt></ruby>にする"],
+    ["learn","「<ruby>学習<rt>がくしゅう</rt></ruby>」ボタンで<ruby>正解率<rt>せいかいりつ</rt></ruby>を<ruby>上<rt>あ</rt></ruby>げる"],
+    ["add","<ruby>点<rt>てん</rt></ruby>を<ruby>追加<rt>ついか</rt></ruby>して、もう<ruby>一度<rt>いちど</rt></ruby><ruby>学習<rt>がくしゅう</rt></ruby>する"]])+
+  `<div class="card"><h3>🤖 <ruby>分類<rt>ぶんるい</rt></ruby>AIの<ruby>学習<rt>がくしゅう</rt></ruby></h3>
+   <canvas id="ml-canvas" width="640" height="600"></canvas>
+   <div class="stat-row"><div class="stat"><ruby>正解率<rt>せいかいりつ</rt></ruby><b id="ml-acc">-</b></div>
+   <div class="stat"><ruby>学習<rt>がくしゅう</rt></ruby>ステップ<b id="ml-steps">0</b></div></div>
+   <div class="ctl-row" style="margin-top:12px"><label>しきい<ruby>値<rt>ち</rt></ruby></label>
+     <input type="range" id="ml-th" min="-100" max="100" value="0"><b id="ml-th-val">0</b></div>
+   <div class="btn-row">
+     <button class="bigbtn b-run" id="ml-learn">🧠 <ruby>学習<rt>がくしゅう</rt></ruby>させる</button>
+     <button class="bigbtn b-orange" id="ml-reset">↺ リセット</button>
+   </div>
+   <p class="hint" style="margin-top:12px">キャンバスをタップすると<ruby>点<rt>てん</rt></ruby>を<ruby>追加<rt>ついか</rt></ruby>できるよ。どちらの<ruby>点<rt>てん</rt></ruby>を<ruby>足<rt>た</rt></ruby>す？</p>
+   <div class="seg" style="margin-top:8px">
+     <button id="ml-add-red" class="on">🔴 あかい<ruby>点<rt>てん</rt></ruby></button>
+     <button id="ml-add-blue">🔵 あおい<ruby>点<rt>てん</rt></ruby></button>
+   </div></div>`;
+  let pts=[],w=[-0.35,0.25],b=0,steps=0,addCls=-1,added=false,learning=null;
+  const cv=$("#ml-canvas"),ctx=cv.getContext("2d"),W=cv.width,H=cv.height;
+  function seed(){pts=[];let s=42;const rnd=()=>{s=(s*1103515245+12345)%2147483648;return s/2147483648};
+    for(let i=0;i<16;i++)pts.push({x:.12+rnd()*.38,y:.55+rnd()*.38,c:-1});
+    for(let i=0;i<16;i++)pts.push({x:.52+rnd()*.38,y:.08+rnd()*.38,c:1});
+    pts.push({x:.55,y:.62,c:-1});pts.push({x:.45,y:.38,c:1});
+    w=[-0.35,0.25];b=0;steps=0;$("#ml-th").value=0;$("#ml-th-val").textContent="0"}
+  const score=p=>w[0]*p.x+w[1]*p.y+b;
+  function acc(){return pts.filter(p=>(score(p)>=0?1:-1)===p.c).length/pts.length}
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    // background regions
+    const img=ctx.createImageData(W,H);
+    for(let py=0;py<H;py+=4)for(let px=0;px<W;px+=4){
+      const v=w[0]*(px/W)+w[1]*(1-py/H)+b;
+      ctx.fillStyle=v>=0?"rgba(33,150,243,.13)":"rgba(244,67,54,.13)";
+      ctx.fillRect(px,py,4,4)}
+    // boundary line w0 x + w1 y + b = 0
+    ctx.strokeStyle="#4527a0";ctx.lineWidth=4;ctx.beginPath();
+    const ptsLine=[];
+    if(Math.abs(w[1])>1e-6){ptsLine.push([0,-b/w[1]],[1,-(w[0]+b)/w[1]])}
+    if(Math.abs(w[0])>1e-6){ptsLine.push([-b/w[0],0],[-(w[1]+b)/w[0],1])}
+    const inside=ptsLine.filter(([x,y])=>x>=-.01&&x<=1.01&&y>=-.01&&y<=1.01);
+    if(inside.length>=2){ctx.moveTo(inside[0][0]*W,(1-inside[0][1])*H);
+      ctx.lineTo(inside[1][0]*W,(1-inside[1][1])*H);ctx.stroke()}
+    pts.forEach(p=>{const ok=(score(p)>=0?1:-1)===p.c;
+      ctx.beginPath();ctx.arc(p.x*W,(1-p.y)*H,13,0,7);
+      ctx.fillStyle=p.c>0?"#1e88e5":"#e53935";ctx.fill();
+      ctx.lineWidth=ok?3:6;ctx.strokeStyle=ok?"#fff":"#222";ctx.stroke();
+      if(!ok){ctx.fillStyle="#222";ctx.font="bold 20px sans-serif";ctx.textAlign="center";
+        ctx.fillText("✕",p.x*W,(1-p.y)*H-18)}});
+    const a=Math.round(acc()*100);
+    $("#ml-acc").textContent=a+"%";$("#ml-steps").textContent=steps;
+    if(a>=90)mark("ml","acc");
+  }
+  $("#ml-th").oninput=e=>{b=+e.target.value/100;$("#ml-th-val").textContent=e.target.value;draw()};
+  $("#ml-learn").onclick=()=>{
+    if(learning)return;se("run");
+    const before=acc();let n=0;
+    learning=setInterval(()=>{
+      let moved=false;
+      for(const p of pts){if((score(p)>=0?1:-1)!==p.c){
+        w[0]+=0.08*p.c*p.x;w[1]+=0.08*p.c*p.y;b+=0.08*p.c;steps++;moved=true;break}}
+      $("#ml-th").value=Math.max(-100,Math.min(100,Math.round(b*100)));
+      $("#ml-th-val").textContent=$("#ml-th").value;
+      draw();n++;
+      if(!moved||n>160){clearInterval(learning);learning=null;
+        if(acc()>before)mark("ml","learn");
+        if(added&&acc()>=.85)mark("ml","add");
+        if(acc()>=.9)se("ok")}
+    },90)};
+  $("#ml-reset").onclick=()=>{if(learning){clearInterval(learning);learning=null}
+    seed();added=false;draw();se("tap")};
+  const br=$("#ml-add-red"),bb=$("#ml-add-blue");
+  br.onclick=()=>{addCls=-1;br.classList.add("on");bb.classList.remove("on");se("tap")};
+  bb.onclick=()=>{addCls=1;bb.classList.add("on");br.classList.remove("on");se("tap")};
+  cv.addEventListener("pointerdown",e=>{
+    const r=cv.getBoundingClientRect();
+    const x=(e.clientX-r.left)/r.width,y=1-(e.clientY-r.top)/r.height;
+    if(x<0||x>1||y<0||y>1)return;
+    pts.push({x,y,c:addCls});added=true;draw();se("tap")});
+  seed();draw();
+}
+/* ================= セキュリティ ================= */
+function buildSec(){
+  $("#unit-scroll").innerHTML=head("④ <ruby>情報<rt>じょうほう</rt></ruby>モラル・セキュリティ")+
+  `<div class="card"><p><ruby>自分<rt>じぶん</rt></ruby>の<ruby>情報<rt>じょうほう</rt></ruby>を<ruby>守<rt>まも</rt></ruby>るのは、プログラマーにとっても<ruby>大事<rt>だいじ</rt></ruby>な<ruby>仕事<rt>しごと</rt></ruby>。まずは<ruby>強<rt>つよ</rt></ruby>いパスワードを<ruby>作<rt>つく</rt></ruby>ってみよう（<ruby>本物<rt>ほんもの</rt></ruby>のパスワードは<ruby>入<rt>い</rt></ruby>れないでね！<ruby>練習用<rt>れんしゅうよう</rt></ruby>だよ）。</p></div>`+
+  missionCard("sec",[["pw","<ruby>強<rt>つよ</rt></ruby>いパスワードを<ruby>作<rt>つく</rt></ruby>る（4つ<ruby>以上<rt>いじょう</rt></ruby>クリア）"],
+    ["phish","フィッシングを3<ruby>問<rt>もん</rt></ruby>とも<ruby>見分<rt>みわ</rt></ruby>ける"]])+
+  `<div class="card"><h3>🔐 パスワードの<ruby>強<rt>つよ</rt></ruby>さチェック</h3>
+   <div class="ctl-row"><label>パスワード</label><input type="text" id="pw-in" placeholder="れんしゅう用に入力" autocomplete="off" autocapitalize="off"></div>
+   <div id="pw-meter"><div id="pw-fill"></div></div>
+   <p id="pw-label" style="font-weight:900;color:#789">まだ<ruby>入力<rt>にゅうりょく</rt></ruby>されていないよ</p>
+   <ul id="pw-checks" style="margin-top:8px">
+     <li class="pw-check" data-k="len">12<ruby>文字<rt>もじ</rt></ruby><ruby>以上<rt>いじょう</rt></ruby></li>
+     <li class="pw-check" data-k="mix"><ruby>大文字<rt>おおもじ</rt></ruby>と<ruby>小文字<rt>こもじ</rt></ruby>を<ruby>両方<rt>りょうほう</rt></ruby><ruby>使<rt>つか</rt></ruby>う</li>
+     <li class="pw-check" data-k="num"><ruby>数字<rt>すうじ</rt></ruby>を<ruby>入<rt>い</rt></ruby>れる</li>
+     <li class="pw-check" data-k="sym"><ruby>記号<rt>きごう</rt></ruby>（! ? # など）を<ruby>入<rt>い</rt></ruby>れる</li>
+     <li class="pw-check" data-k="weak">よくある<ruby>言葉<rt>ことば</rt></ruby>（password、1234、<ruby>誕生日<rt>たんじょうび</rt></ruby>など）でない</li>
+   </ul>
+   <p class="hint"><ruby>入力<rt>にゅうりょく</rt></ruby>した<ruby>文字<rt>もじ</rt></ruby>はどこにも<ruby>送信<rt>そうしん</rt></ruby>されないよ。この<ruby>画面<rt>がめん</rt></ruby>の<ruby>中<rt>なか</rt></ruby>だけでチェックしているよ。</p></div>
+  <div class="card"><h3>🎣 フィッシング<ruby>見分<rt>みわ</rt></ruby>け</h3>
+   <p style="margin-bottom:11px">にせもののメールでパスワードを<ruby>盗<rt>ぬす</rt></ruby>むのがフィッシング。<ruby>送信元<rt>そうしんもと</rt></ruby>やURLをよく<ruby>見<rt>み</rt></ruby>て<ruby>判断<rt>はんだん</rt></ruby>しよう！</p>
+   <div id="phish-list"></div></div>`;
+  const inp=$("#pw-in");
+  inp.oninput=()=>{
+    const v=inp.value;
+    const checks={len:v.length>=12,mix:/[a-z]/.test(v)&&/[A-Z]/.test(v),num:/[0-9]/.test(v),
+      sym:/[^A-Za-z0-9]/.test(v),weak:v.length>0&&!/(password|1234|abcd|qwerty|0000|1111)/i.test(v)};
+    let score=0;
+    document.querySelectorAll(".pw-check").forEach(li=>{
+      const ok=checks[li.dataset.k];li.classList.toggle("ok",!!ok);if(ok)score++});
+    const fill=$("#pw-fill");fill.style.width=(score*20)+"%";
+    fill.style.background=["#e53935","#fb8c00","#fdd835","#9ccc65","#43a047","#2e7d32"][score];
+    $("#pw-label").innerHTML=v.length===0?"まだ<ruby>入力<rt>にゅうりょく</rt></ruby>されていないよ":
+      ["とても<ruby>弱<rt>よわ</rt></ruby>い…","<ruby>弱<rt>よわ</rt></ruby>い","ふつう","まあまあ<ruby>強<rt>つよ</rt></ruby>い！","<ruby>強<rt>つよ</rt></ruby>い！","とても<ruby>強<rt>つよ</rt></ruby>い！🏆"][score];
+    if(score>=4)mark("sec","pw");
+  };
+  const MAILS=[
+   {from:"support@bank-secure-login.example.xyz",subj:"【<ruby>緊急<rt>きんきゅう</rt></ruby>】<ruby>口座<rt>こうざ</rt></ruby>が<ruby>凍結<rt>とうけつ</rt></ruby>されます！<ruby>今<rt>いま</rt></ruby>すぐ<ruby>確認<rt>かくにん</rt></ruby>を",
+    body:`お<ruby>客様<rt>きゃくさま</rt></ruby>の<ruby>口座<rt>こうざ</rt></ruby>で<ruby>異常<rt>いじょう</rt></ruby>が<ruby>見<rt>み</rt></ruby>つかりました。24<ruby>時間以内<rt>じかんいない</rt></ruby>に<ruby>下<rt>した</rt></ruby>のリンクからパスワードを<ruby>入力<rt>にゅうりょく</rt></ruby>してください。<br><span class="url">https://bank-secure-login.example.xyz/login</span>`,
+    fake:true,exp:"にせもの！<ruby>本物<rt>ほんもの</rt></ruby>の<ruby>銀行<rt>ぎんこう</rt></ruby>はメールでパスワード<ruby>入力<rt>にゅうりょく</rt></ruby>を<ruby>求<rt>もと</rt></ruby>めないよ。「<ruby>緊急<rt>きんきゅう</rt></ruby>」「<ruby>今<rt>いま</rt></ruby>すぐ」で<ruby>急<rt>いそ</rt></ruby>がせるのも<ruby>典型的<rt>てんけいてき</rt></ruby>な<ruby>手口<rt>てぐち</rt></ruby>。<ruby>送信元<rt>そうしんもと</rt></ruby>のドメインも<ruby>公式<rt>こうしき</rt></ruby>と<ruby>違<rt>ちが</rt></ruby>うね。"},
+   {from:"info@school.example.jp",subj:"<ruby>来週<rt>らいしゅう</rt></ruby>の<ruby>時間割<rt>じかんわり</rt></ruby>のお<ruby>知<rt>し</rt></ruby>らせ",
+    body:`<ruby>来週<rt>らいしゅう</rt></ruby>の<ruby>時間割<rt>じかんわり</rt></ruby>を<ruby>学校<rt>がっこう</rt></ruby>の<ruby>公式<rt>こうしき</rt></ruby>サイトに<ruby>掲載<rt>けいさい</rt></ruby>しました。<ruby>保護者<rt>ほごしゃ</rt></ruby>の<ruby>方<rt>かた</rt></ruby>はマイページからご<ruby>確認<rt>かくにん</rt></ruby>ください。（リンクでのパスワード<ruby>入力<rt>にゅうりょく</rt></ruby>はありません）`,
+    fake:false,exp:"<ruby>本物<rt>ほんもの</rt></ruby>らしいね。<ruby>急<rt>いそ</rt></ruby>がせず、パスワード<ruby>入力<rt>にゅうりょく</rt></ruby>も<ruby>求<rt>もと</rt></ruby>めていない。<ruby>心配<rt>しんぱい</rt></ruby>なときは、メール<ruby>内<rt>ない</rt></ruby>のリンクではなく<ruby>公式<rt>こうしき</rt></ruby>サイトを<ruby>自分<rt>じぶん</rt></ruby>で<ruby>開<rt>ひら</rt></ruby>いて<ruby>確認<rt>かくにん</rt></ruby>しよう。"},
+   {from:"present@you-won-prize.example.com",subj:"おめでとうございます！100<ruby>万円<rt>まんえん</rt></ruby>が<ruby>当<rt>あ</rt></ruby>たりました🎉",
+    body:`<ruby>抽選<rt>ちゅうせん</rt></ruby>に<ruby>当選<rt>とうせん</rt></ruby>しました！<ruby>受<rt>う</rt></ruby>け<ruby>取<rt>と</rt></ruby>りには、クレジットカード<ruby>番号<rt>ばんごう</rt></ruby>と<ruby>暗証番号<rt>あんしょうばんごう</rt></ruby>の<ruby>入力<rt>にゅうりょく</rt></ruby>が<ruby>必要<rt>ひつよう</rt></ruby>です。<br><span class="url">https://you-won-prize.example.com/claim</span>`,
+    fake:true,exp:"にせもの！<ruby>応募<rt>おうぼ</rt></ruby>していない<ruby>抽選<rt>ちゅうせん</rt></ruby>に<ruby>当<rt>あ</rt></ruby>たることはないよ。カード<ruby>番号<rt>ばんごう</rt></ruby>や<ruby>暗証番号<rt>あんしょうばんごう</rt></ruby>を<ruby>入力<rt>にゅうりょく</rt></ruby>させるのは<ruby>絶対<rt>ぜったい</rt></ruby>にダメ。うますぎる<ruby>話<rt>はなし</rt></ruby>は<ruby>疑<rt>うたが</rt></ruby>おう。"},
+  ];
+  const list=$("#phish-list");let correct=0;
+  MAILS.forEach(m=>{
+    const d=document.createElement("div");d.className="mail";
+    d.innerHTML=`<div class="from">From: ${m.from}</div><div class="subj">${m.subj}</div>
+      <div class="body">${m.body}</div>
+      <div class="judge"><button class="b-run" style="background:linear-gradient(180deg,#66bb6a,#2e7d32)">✅ <ruby>本物<rt>ほんもの</rt></ruby>らしい</button>
+      <button style="background:linear-gradient(180deg,#ef5350,#c62828)">🎣 にせもの</button></div>
+      <div class="explain"></div>`;
+    const [bReal,bFake]=d.querySelectorAll(".judge button");
+    function judge(saidFake){
+      if(d.classList.contains("answered"))return;
+      const ok=saidFake===m.fake;
+      d.classList.add("answered",ok?"right":"wrong");
+      d.querySelector(".explain").textContent=(ok?"⭕ せいかい！":"❌ ざんねん…")+m.exp;
+      bReal.disabled=bFake.disabled=true;bReal.style.opacity=bFake.style.opacity=.55;
+      if(ok){correct++;se("ok");if(correct>=3)mark("sec","phish")}else se("err");
+    }
+    bReal.onclick=()=>judge(false);bFake.onclick=()=>judge(true);
+    list.appendChild(d)});
+}
+renderTitle();
+</script>
+</body>
+</html>

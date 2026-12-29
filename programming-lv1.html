@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>うごかそう！プログラミングLv1</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+html,body{height:100%;overflow:hidden}
+body{font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;background:linear-gradient(180deg,#26348f 0%,#3d5af1 45%,#7ed6ff 100%);color:#234;height:100dvh;display:flex;flex-direction:column}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+.hidden{display:none!important}
+ruby rt{font-size:.42em;font-weight:800}
+.topbar{display:flex;align-items:center;gap:8px;padding:8px 10px 2px;flex:0 0 auto;z-index:5}
+.iconbtn{min-width:44px;height:44px;padding:0 10px;border-radius:14px;background:#fff;border:3px solid #bfe3ff;font-size:19px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 0 #9fd0f5;flex:0 0 auto;white-space:nowrap}
+.iconbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #9fd0f5}
+.spacer{flex:1}
+.pill{background:#fff;border:3px solid #ffd23f;border-radius:999px;padding:4px 13px;font-weight:900;font-size:15px;color:#8a5a00;box-shadow:0 2px 0 #e8b800;white-space:nowrap}
+#sound-panel{position:absolute;top:58px;right:10px;z-index:20;background:#fff;border:3px solid #bfe3ff;border-radius:16px;padding:10px 12px;box-shadow:0 6px 18px rgba(0,0,0,.25);width:230px}
+#sound-panel .row{display:flex;align-items:center;gap:8px;margin:6px 0;font-weight:900;font-size:15px;white-space:nowrap}
+#sound-panel input[type=range]{flex:1;min-width:0;height:28px}
+.tgl{min-width:58px;height:34px;border-radius:999px;background:#cfd8dc;color:#fff;font-weight:900;font-size:14px;padding:0 10px}
+.tgl.on{background:#43a047}
+/* title */
+#screen-title{flex:1;display:flex;flex-direction:column;align-items:center;padding:2px 12px 8px;min-height:0;position:relative}
+.logo{width:100%;max-width:460px;text-align:center;background:rgba(255,255,255,.94);border:4px solid #ffd23f;border-radius:24px;padding:7px 6px 9px;box-shadow:0 5px 0 rgba(0,0,0,.18)}
+.logo .l1{font-size:clamp(25px,7.6vw,36px);white-space:nowrap;font-weight:900;color:#ff6b35;letter-spacing:1px;line-height:1.15}
+.logo .l2{font-size:clamp(27px,8.4vw,40px);white-space:nowrap;font-weight:900;color:#26348f;letter-spacing:0;line-height:1.15}
+.logo .l2 .lv{background:#ff4081;color:#fff;border-radius:12px;padding:0 10px;margin-left:4px}
+.logo .sub{line-height:1.6;font-size:13px;font-weight:800;color:#5b7a99;white-space:nowrap}
+#master-banner{margin-top:7px;background:linear-gradient(90deg,#ffd23f,#ff9f43);color:#6a3d00;font-weight:900;font-size:16px;border-radius:999px;padding:5px 18px;border:3px solid #fff;box-shadow:0 3px 0 rgba(0,0,0,.2);white-space:nowrap}
+#progress-line{margin-top:6px;color:#fff;font-weight:900;font-size:15px;text-shadow:1px 1px 0 rgba(0,0,0,.3);white-space:nowrap}
+.unit-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;width:100%;max-width:460px;margin-top:8px}
+.unit-card{border-radius:20px;padding:9px 11px;color:#fff;text-align:left;position:relative;box-shadow:0 5px 0 rgba(0,0,0,.2);border:3px solid rgba(255,255,255,.7);min-height:78px}
+.unit-card:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.unit-card .uc-ic{font-size:27px;line-height:1}
+.unit-card .uc-name{font-size:16.5px;font-weight:900;white-space:nowrap;text-shadow:1px 1px 0 rgba(0,0,0,.25);margin-top:2px}
+.unit-card .uc-sub{line-height:1.65;font-size:11.5px;font-weight:800;white-space:nowrap;opacity:.96}
+.unit-card .uc-clear{position:absolute;top:7px;right:9px;background:#fff;color:#e65100;font-size:12px;font-weight:900;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.title-foot{margin-top:auto;text-align:center;padding-top:7px}
+.ver-btn{font-size:13px;font-weight:900;color:#fff;background:rgba(255,255,255,.22);border:2px solid rgba(255,255,255,.7);border-radius:999px;padding:3px 14px}
+#ver-note{font-size:12px;font-weight:800;color:#eaf6ff;margin-top:4px;white-space:nowrap}
+/* game */
+#screen-game{flex:1;display:flex;flex-direction:column;min-height:0;padding:0 10px 8px}
+#unit-title{font-weight:900;font-size:17px;color:#26348f;background:#fff;border:3px solid #ffd23f;border-radius:999px;padding:7px 16px 4px;box-shadow:0 2px 0 #e8b800;white-space:nowrap;overflow:hidden}
+#mission{word-break:keep-all;overflow-wrap:anywhere;margin-top:6px;background:rgba(255,255,255,.95);border-radius:16px;border:3px solid #bfe3ff;padding:9px 12px 7px;font-size:15.5px;font-weight:900;text-align:center;line-height:1.55;flex:0 0 auto}
+#stage{flex:1 1 auto;min-height:130px;margin-top:7px;background:linear-gradient(180deg,#e8fbff,#fff8e1);border:4px solid #fff;border-radius:22px;box-shadow:0 4px 14px rgba(10,30,90,.3);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+#msg{word-break:keep-all;overflow-wrap:anywhere;min-height:30px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;color:#fff;text-shadow:1px 1px 0 rgba(0,0,0,.35);text-align:center;padding:2px 4px;flex:0 0 auto}
+#controls{flex:0 0 auto}
+.prog-label{line-height:1.7;font-size:12.5px;font-weight:900;color:#fff;text-shadow:1px 1px 0 rgba(0,0,0,.3);margin:1px 2px 3px;white-space:nowrap}
+.prog{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:rgba(255,255,255,.92);border:3px dashed #90caf9;border-radius:16px;padding:6px 8px;min-height:54px}
+.prog .empty{font-size:14px;font-weight:800;color:#90a4ae;white-space:nowrap}
+.chip{min-width:46px;height:42px;padding:0 10px;border-radius:13px;font-size:21px;font-weight:900;color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;white-space:nowrap}
+.chip:active{transform:translateY(2px)}
+.chip.run-now{outline:4px solid #ffd23f;transform:scale(1.14)}
+.palette{display:flex;gap:8px;justify-content:center;margin-top:7px;flex-wrap:wrap}
+.pal-btn{min-width:62px;height:56px;padding:0 12px;border-radius:17px;font-size:26px;font-weight:900;color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.28);border:3px solid rgba(255,255,255,.75);white-space:nowrap}
+.pal-btn small{display:block;font-size:11px;line-height:1}
+.pal-btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.28)}
+.pal-btn:disabled{opacity:.45}
+.actions{display:flex;gap:9px;margin-top:8px}
+.big-btn{flex:1;height:56px;border-radius:18px;font-size:20px;font-weight:900;color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.28);border:3px solid rgba(255,255,255,.8);white-space:nowrap}
+.big-btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.28)}
+.big-btn:disabled{opacity:.5}
+.btn-run{background:linear-gradient(180deg,#66bb6a,#2e7d32)}
+.btn-reset{background:linear-gradient(180deg,#ffa726,#ef6c00);flex:0 0 118px}
+.btn-sub{background:linear-gradient(180deg,#42a5f5,#1565c0)}
+/* grid stage */
+.grid-board{position:relative;background:#c8f7c5;border-radius:14px;border:3px solid #66bb6a}
+.grid-cell{position:absolute;border:1.5px solid rgba(46,125,50,.3);display:flex;align-items:center;justify-content:center;font-size:26px}
+.actor{position:absolute;display:flex;align-items:center;justify-content:center;font-size:34px;transition:left .42s ease,top .42s ease,transform .2s;z-index:3;pointer-events:none}
+.actor.bump{animation:bump .35s}
+@keyframes bump{0%,100%{transform:translateX(0)}30%{transform:translateX(-6px) rotate(-8deg)}65%{transform:translateX(6px) rotate(8deg)}}
+.actor.happy{animation:happy .6s ease infinite alternate}
+@keyframes happy{from{transform:translateY(0) scale(1)}to{transform:translateY(-9px) scale(1.12)}}
+.confetti{position:absolute;font-size:22px;z-index:6;pointer-events:none;animation:fall 1.5s ease-in forwards}
+@keyframes fall{to{transform:translateY(190px) rotate(320deg);opacity:0}}
+/* loop / rule builders */
+.loop-box{display:flex;align-items:center;gap:7px;background:#fff3e0;border:3px solid #ff9f43;border-radius:16px;padding:6px 9px;flex-wrap:wrap;justify-content:center}
+.loop-box .lb-label{font-size:17px;font-weight:900;color:#e65100;white-space:nowrap}
+.slot{min-width:52px;height:46px;border-radius:13px;border:3px dashed #ffb74d;background:#fff;font-size:23px;font-weight:900;color:#b0bec5;display:flex;align-items:center;justify-content:center;padding:0 8px;white-space:nowrap}
+.slot.filled{border-style:solid;color:#fff}
+.stepper{display:flex;align-items:center;gap:6px}
+.step-btn{width:44px;height:44px;border-radius:13px;background:#ff9f43;color:#fff;font-size:24px;font-weight:900;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.step-val{min-width:58px;text-align:center;font-size:21px;font-weight:900;background:#fff;border:3px solid #ff9f43;border-radius:13px;padding:5px 4px;white-space:nowrap}
+.rule-row{display:flex;align-items:center;gap:7px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+.rule-label{font-size:16px;font-weight:900;background:#fff;border-radius:12px;padding:8px 10px;white-space:nowrap}
+.seg{display:flex;gap:5px}
+.seg button{min-height:46px;padding:5px 11px;border-radius:13px;background:#fff;border:3px solid #b0bec5;font-size:15.5px;font-weight:900;color:#607d8b;white-space:nowrap}
+.seg button.on{background:#3d5af1;border-color:#26348f;color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.shape-row{display:flex;gap:7px;justify-content:center;flex-wrap:wrap}
+.shape-btn{min-height:48px;padding:5px 14px;border-radius:14px;background:#fff;border:3px solid #b0bec5;font-size:16.5px;font-weight:900;color:#455a64;white-space:nowrap}
+.shape-btn.on{border-color:#ab47bc;background:#f3e5f5;color:#6a1b9a}
+.shape-btn.done{border-color:#43a047;background:#e8f5e9;color:#2e7d32}
+/* signal */
+.signal-wrap{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;padding:6px}
+.signal-box{display:flex;gap:16px;background:#37474f;border-radius:22px;padding:12px 22px;border:4px solid #263238;box-shadow:0 5px 0 rgba(0,0,0,.3)}
+.lamp{width:56px;height:56px;border-radius:50%;background:#546e7a;border:4px solid #263238;transition:all .2s}
+.lamp.red.on{background:#ff1744;box-shadow:0 0 26px #ff1744}
+.lamp.yellow.on{background:#ffea00;box-shadow:0 0 26px #ffea00}
+.lamp.green.on{background:#00e676;box-shadow:0 0 26px #00e676}
+.road{position:relative;width:92%;max-width:360px;height:64px;background:#607d8b;border-radius:14px;overflow:hidden}
+.road::after{content:"";position:absolute;left:0;right:0;top:50%;border-top:5px dashed #fff}
+#car{position:absolute;bottom:5px;left:8px;font-size:42px;transition:left 1.1s ease;z-index:2}
+@media (max-height:620px){
+ .unit-card{min-height:68px;padding:7px 10px}.unit-card .uc-ic{font-size:22px}.unit-card .uc-name{font-size:15px}
+ .logo .l1{font-size:23px}.logo .l2{font-size:25px}.logo .sub{font-size:11.5px}
+ #mission{font-size:14.5px;padding:5px 9px}.pal-btn{height:50px;min-width:56px;font-size:23px}
+ .big-btn{height:50px;font-size:18px}.prog{min-height:48px}.chip{height:38px;min-width:42px}
+}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <button class="iconbtn" id="btn-back" aria-label="もどる">◀</button>
+  <div id="unit-title" class="hidden"></div>
+  <div class="spacer"></div>
+  <div class="pill" id="star-pill">⭐ 0/6</div>
+  <button class="iconbtn" id="btn-sound" aria-label="おと">🔊</button>
+</div>
+<div id="sound-panel" class="hidden">
+  <div class="row"><span>🎵 BGM</span><div class="spacer"></div><button class="tgl" id="tgl-bgm">OFF</button></div>
+  <div class="row"><span>🔔 SE</span><div class="spacer"></div><button class="tgl" id="tgl-se">ON</button></div>
+  <div class="row"><span>おと</span><input type="range" id="vol" min="0" max="100" value="70"></div>
+</div>
+
+<div id="screen-title">
+  <div class="logo">
+    <div class="l1"><ruby>動<rt>うご</rt></ruby>かそう！</div>
+    <div class="l2">プログラミング<span class="lv">Lv1</span></div>
+    <div class="sub">ブロックを ならべて、ロボットを <ruby>動<rt>うご</rt></ruby>かそう！</div>
+  </div>
+  <div id="master-banner" class="hidden">🏆 プログラミング Lv1 マスター！</div>
+  <div id="progress-line"></div>
+  <div class="unit-grid" id="unit-grid"></div>
+  <div class="title-foot">
+    <button class="ver-btn" id="ver-btn">β1.0 ▾</button>
+    <div id="ver-note" class="hidden">β1.0：<ruby>最初<rt>さいしょ</rt></ruby>の バージョン（6<ruby>単元<rt>たんげん</rt></ruby>）</div>
+  </div>
+</div>
+
+<div id="screen-game" class="hidden">
+  <div id="mission"></div>
+  <div id="stage"></div>
+  <div id="msg"></div>
+  <div id="controls"></div>
+</div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const SAVE_KEY="programming-lv1-v1";
+let save={cleared:{},bgm:false,se:true,vol:70};
+try{const s=JSON.parse(localStorage.getItem(SAVE_KEY));if(s)save=Object.assign(save,s);}catch(e){}
+function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save));}catch(e){}}
+
+/* ---------- audio ---------- */
+let AC=null,bgmTimer=null,bgmStep=0;
+function audio(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(AC&&AC.state==="suspended")AC.resume();return AC;}
+function tone(freq,dur,type,vol,when){
+  const ac=audio();if(!ac)return;
+  const t=ac.currentTime+(when||0),o=ac.createOscillator(),g=ac.createGain();
+  o.type=type||"sine";o.frequency.value=freq;
+  g.gain.setValueAtTime((vol||.2)*(save.vol/100),t);
+  g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+dur+.02);
+}
+function se(name){
+  if(!save.se)return;
+  if(name==="tap")tone(660,.09,"triangle",.18);
+  else if(name==="add")tone(880,.1,"triangle",.2);
+  else if(name==="step")tone(520,.08,"square",.07);
+  else if(name==="bump")tone(150,.18,"sawtooth",.14);
+  else if(name==="star"){tone(1046,.14,"triangle",.22);tone(1568,.2,"triangle",.2,.09);}
+  else if(name==="clear")[523,659,784,1046].forEach((f,i)=>tone(f,.24,"triangle",.24,i*.13));
+  else if(name==="miss")tone(220,.25,"triangle",.16);
+}
+const BGM_NOTES=[523,587,659,784,659,587,523,440];
+function bgmStart(){
+  bgmStop();if(!save.bgm)return;audio();
+  bgmTimer=setInterval(()=>{tone(BGM_NOTES[bgmStep%BGM_NOTES.length],.32,"triangle",.055);bgmStep++;},360);
+}
+function bgmStop(){if(bgmTimer){clearInterval(bgmTimer);bgmTimer=null;}}
+function refreshSound(){
+  $("tgl-bgm").textContent=save.bgm?"ON":"OFF";$("tgl-bgm").classList.toggle("on",save.bgm);
+  $("tgl-se").textContent=save.se?"ON":"OFF";$("tgl-se").classList.toggle("on",save.se);
+  $("vol").value=save.vol;$("btn-sound").textContent=(save.bgm||save.se)?"🔊":"🔇";
+}
+$("btn-sound").onclick=()=>{audio();$("sound-panel").classList.toggle("hidden");se("tap");};
+$("tgl-bgm").onclick=()=>{save.bgm=!save.bgm;persist();refreshSound();bgmStart();};
+$("tgl-se").onclick=()=>{save.se=!save.se;persist();refreshSound();se("tap");};
+$("vol").oninput=e=>{save.vol=+e.target.value;persist();};
+$("ver-btn").onclick=()=>{$("ver-note").classList.toggle("hidden");se("tap");};
+document.addEventListener("pointerdown",()=>audio(),{once:true});
+
+/* ---------- common ---------- */
+const UNITS=[
+ {id:"robot",ic:"🤖",name:"ロボット<ruby>命令<rt>めいれい</rt></ruby>",sub:"やじるしを ならべよう",color:"linear-gradient(135deg,#42a5f5,#1565c0)"},
+ {id:"loop",ic:"🔁",name:"くりかえし",sub:"ほしを あつめよう",color:"linear-gradient(135deg,#ffa726,#ef6c00)"},
+ {id:"cond",ic:"🤔",name:"もし〜なら",sub:"かべで まがろう",color:"linear-gradient(135deg,#ab47bc,#6a1b9a)"},
+ {id:"bug",ic:"🐛",name:"バグ<ruby>探<rt>さが</rt></ruby>し",sub:"まちがいを なおそう",color:"linear-gradient(135deg,#ef5350,#c62828)"},
+ {id:"shape",ic:"⭐",name:"<ruby>形<rt>かたち</rt></ruby>を かこう",sub:"くりかえしで おえかき",color:"linear-gradient(135deg,#26a69a,#00695c)"},
+ {id:"signal",ic:"🚦",name:"<ruby>信号機<rt>しんごうき</rt></ruby>",sub:"じゅんばんに ひからせよう",color:"linear-gradient(135deg,#5c6bc0,#283593)"}
+];
+let current=null,cleanupFn=null,timers=[];
+function later(fn,ms){const t=setTimeout(fn,ms);timers.push(t);return t;}
+function clearTimers(){timers.forEach(clearTimeout);timers=[];}
+function msg(t){$("msg").innerHTML=t||"";}
+function confetti(stage){
+  const icons=["🎉","⭐","🎊","✨","🌟"];
+  for(let i=0;i<16;i++){const s=document.createElement("div");s.className="confetti";s.textContent=icons[i%icons.length];
+    s.style.left=(4+Math.random()*90)+"%";s.style.top=(-8-Math.random()*30)+"px";s.style.animationDelay=(Math.random()*.4)+"s";stage.appendChild(s);}
+}
+function clearUnit(id){
+  const first=!save.cleared[id];save.cleared[id]=true;persist();refreshTitle();se("clear");confetti($("stage"));
+  msg(first?"🎉 クリア！ すごい！":"🎉 クリア！");
+}
+function refreshTitle(){
+  const n=UNITS.filter(u=>save.cleared[u.id]).length;
+  $("star-pill").textContent="⭐ "+n+"/"+UNITS.length;
+  $("master-banner").classList.toggle("hidden",n<UNITS.length);
+  $("progress-line").textContent=n>=UNITS.length?"ぜんぶ クリア！ 🏆":"クリア "+n+" / "+UNITS.length+"　⭐を あつめよう！";
+  const grid=$("unit-grid");grid.innerHTML="";
+  UNITS.forEach((u,i)=>{
+    const b=document.createElement("button");b.className="unit-card";b.style.background=u.color;
+    b.innerHTML='<div class="uc-ic">'+u.ic+'</div><div class="uc-name">'+(i+1)+". "+u.name+'</div><div class="uc-sub">'+u.sub+'</div>'+
+      (save.cleared[u.id]?'<div class="uc-clear">⭐クリア</div>':"");
+    b.onclick=()=>{se("tap");openUnit(u);};grid.appendChild(b);
+  });
+}
+function showTitle(){
+  clearTimers();if(cleanupFn){cleanupFn();cleanupFn=null;}current=null;
+  $("screen-game").classList.add("hidden");$("screen-title").classList.remove("hidden");
+  $("unit-title").classList.add("hidden");refreshTitle();
+}
+$("btn-back").onclick=()=>{se("tap");if(current)showTitle();else location.href="index.html";};
+function openUnit(u){
+  clearTimers();if(cleanupFn){cleanupFn();cleanupFn=null;}
+  current=u;$("screen-title").classList.add("hidden");$("screen-game").classList.remove("hidden");
+  $("unit-title").classList.remove("hidden");$("unit-title").innerHTML=u.ic+" "+u.name;
+  $("stage").innerHTML="";$("controls").innerHTML="";msg("");
+  cleanupFn=RENDER[u.id]()||null;
+}
+function mkBtn(cls,html,fn){const b=document.createElement("button");b.className=cls;b.innerHTML=html;b.onclick=fn;return b;}
+function actions(runFn,resetFn,runLabel){
+  const a=document.createElement("div");a.className="actions";
+  const run=mkBtn("big-btn btn-run",runLabel||"▶ うごかす",runFn);
+  const rst=mkBtn("big-btn btn-reset","↩ もどす",resetFn);
+  a.appendChild(run);a.appendChild(rst);return{el:a,run:run,rst:rst};
+}
+const DIR={up:{dx:0,dy:-1,ic:"⬆",color:"#42a5f5"},down:{dx:0,dy:1,ic:"⬇",color:"#ab47bc"},
+           left:{dx:-1,dy:0,ic:"⬅",color:"#26a69a"},right:{dx:1,dy:0,ic:"➡",color:"#ffa726"}};
+
+/* grid board helper: returns {board,actor,place(x,y),cell} */
+function makeGrid(stage,cols,rows,walls,goal,stars){
+  stage.innerHTML="";
+  const availW=Math.min(stage.clientWidth-16,380),availH=Math.max(stage.clientHeight-16,120);
+  const cell=Math.max(38,Math.floor(Math.min(availW/cols,availH/rows)));
+  const board=document.createElement("div");board.className="grid-board";
+  board.style.width=cell*cols+"px";board.style.height=cell*rows+"px";
+  const starEls={};
+  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
+    const c=document.createElement("div");c.className="grid-cell";
+    c.style.cssText="left:"+(x*cell)+"px;top:"+(y*cell)+"px;width:"+cell+"px;height:"+cell+"px";
+    if(walls.some(w=>w[0]===x&&w[1]===y)){c.textContent="🧱";c.style.background="#d7ccc8";}
+    else if(goal&&goal[0]===x&&goal[1]===y){c.textContent="🏁";c.style.background="#fff9c4";}
+    else if(stars&&stars.some(s=>s[0]===x&&s[1]===y)){c.textContent="⭐";starEls[x+","+y]=c;}
+    board.appendChild(c);
+  }
+  const actor=document.createElement("div");actor.className="actor";actor.textContent="🤖";
+  actor.style.width=cell+"px";actor.style.height=cell+"px";actor.style.fontSize=Math.round(cell*.72)+"px";
+  board.appendChild(actor);stage.appendChild(board);
+  return{board:board,actor:actor,cell:cell,starEls:starEls,
+    place:function(x,y){actor.style.left=(x*cell)+"px";actor.style.top=(y*cell)+"px";}};
+}
+function runGridProgram(opts){
+  /* opts: prog[], start, cols,rows,walls,goal,stars,grid,chips,onDone(result) result: goal|wall|end, collected */
+  let x=opts.start[0],y=opts.start[1],collected=0;const got={};
+  opts.grid.place(x,y);opts.grid.actor.classList.remove("happy","bump");
+  Object.keys(opts.grid.starEls).forEach(k=>opts.grid.starEls[k].textContent="⭐");
+  let i=0;
+  function step(){
+    if(i>0&&opts.chips&&opts.chips[i-1])opts.chips[i-1].classList.remove("run-now");
+    if(opts.goal&&x===opts.goal[0]&&y===opts.goal[1]){opts.grid.actor.classList.add("happy");opts.onDone("goal",collected);return;}
+    if(i>=opts.prog.length){opts.onDone("end",collected);return;}
+    const d=DIR[opts.prog[i]];
+    if(opts.chips&&opts.chips[i])opts.chips[i].classList.add("run-now");
+    const nx=x+d.dx,ny=y+d.dy;
+    if(nx<0||ny<0||nx>=opts.cols||ny>=opts.rows||opts.walls.some(w=>w[0]===nx&&w[1]===ny)){
+      opts.grid.actor.classList.remove("bump");void opts.grid.actor.offsetWidth;opts.grid.actor.classList.add("bump");
+      se("bump");later(()=>{if(opts.chips&&opts.chips[i])opts.chips[i].classList.remove("run-now");opts.onDone("wall",collected);},480);return;
+    }
+    x=nx;y=ny;opts.grid.place(x,y);se("step");
+    const k=x+","+y;
+    if(opts.grid.starEls[k]&&!got[k]){got[k]=true;collected++;later(()=>{opts.grid.starEls[k].textContent="✨";se("star");},300);}
+    i++;later(step,470);
+  }
+  later(step,250);
+}
+
+/* ---------- 1 robot ---------- */
+function renderRobot(){
+  $("mission").innerHTML="やじるしブロックを ならべて、ロボットを 🏁 まで <ruby>連<rt>つ</rt></ruby>れて いこう！";
+  const cols=5,rows=4,walls=[[1,3],[1,2],[3,1],[3,2]],start=[0,3],goal=[4,0];
+  let grid;const buildGrid=()=>{grid=makeGrid($("stage"),cols,rows,walls,goal,null);grid.place(start[0],start[1]);};
+  let prog=[],running=false;
+  const ctl=$("controls");
+  ctl.innerHTML='<div class="prog-label">📋 プログラム（ブロックを タップで けせるよ）</div>';
+  const progEl=document.createElement("div");progEl.className="prog";ctl.appendChild(progEl);
+  const pal=document.createElement("div");pal.className="palette";ctl.appendChild(pal);
+  const act=actions(run,reset);ctl.appendChild(act.el);
+  function draw(){
+    progEl.innerHTML=prog.length?"":'<span class="empty">したの やじるしを タップして ならべよう</span>';
+    prog.forEach((d,i)=>{const c=mkBtn("chip",DIR[d].ic,()=>{if(running)return;prog.splice(i,1);se("tap");draw();});
+      c.style.background=DIR[d].color;progEl.appendChild(c);});
+  }
+  ["up","left","right","down"].forEach(d=>{
+    const b=mkBtn("pal-btn",DIR[d].ic,()=>{if(running)return;if(prog.length>=8){msg("ブロックは 8こまでだよ");return;}
+      prog.push(d);se("add");draw();});
+    b.style.background=DIR[d].color;pal.appendChild(b);
+  });
+  function reset(){if(running)return;clearTimers();grid.place(start[0],start[1]);grid.actor.classList.remove("happy");msg("");se("tap");}
+  function run(){
+    if(running)return;if(!prog.length){msg("まず やじるしを ならべてね");se("miss");return;}
+    running=true;act.run.disabled=true;msg("うごいてるよ…");
+    runGridProgram({prog:prog,start:start,cols:cols,rows:rows,walls:walls,goal:goal,grid:grid,
+      chips:Array.from(progEl.children),onDone:function(r){
+        running=false;act.run.disabled=false;
+        if(r==="goal")clearUnit("robot");
+        else if(r==="wall"){msg("🧱 かべに ぶつかった！ なおしてみよう");se("miss");}
+        else{msg("🏁 まだ とどいてないよ。つづきを たそう");se("miss");}
+      }});
+  }
+  buildGrid();draw();
+}
+
+/* ---------- 2 loop ---------- */
+function renderLoop(){
+  $("mission").innerHTML="🔁 くりかえしの なかに ブロックを 2こ いれて、⭐を ぜんぶ あつめよう！";
+  const cols=5,rows=2,start=[0,1],stars=[[1,1],[2,1],[3,1],[4,1]];
+  let grid;const buildGrid=()=>{grid=makeGrid($("stage"),cols,rows,[],null,stars);grid.place(start[0],start[1]);};
+  let slots=[null,null],count=2,running=false;
+  const ctl=$("controls");
+  const box=document.createElement("div");box.className="loop-box";ctl.appendChild(box);
+  const pal=document.createElement("div");pal.className="palette";ctl.appendChild(pal);
+  const act=actions(run,reset);ctl.appendChild(act.el);
+  const BLOCKS={right:{ic:"➡",label:"すすむ",color:"#ffa726"},star:{ic:"⭐",label:"とる",color:"#f9a825"},up:{ic:"⬆",label:"うえ",color:"#42a5f5"}};
+  function draw(){
+    box.innerHTML='<span class="lb-label">🔁 くりかえし</span>';
+    slots.forEach((s,i)=>{
+      const el=mkBtn("slot"+(s?" filled":""),s?BLOCKS[s].ic:"？",()=>{if(running)return;slots[i]=null;se("tap");draw();});
+      if(s)el.style.background=BLOCKS[s].color;box.appendChild(el);
+    });
+    const st=document.createElement("div");st.className="stepper";
+    st.appendChild(mkBtn("step-btn","−",()=>{if(running)return;count=Math.max(1,count-1);se("tap");draw();}));
+    const v=document.createElement("div");v.className="step-val";v.textContent="× "+count+"かい";st.appendChild(v);
+    st.appendChild(mkBtn("step-btn","＋",()=>{if(running)return;count=Math.min(6,count+1);se("tap");draw();}));
+    box.appendChild(st);
+  }
+  Object.keys(BLOCKS).forEach(k=>{
+    const b=mkBtn("pal-btn",BLOCKS[k].ic+"<small>"+BLOCKS[k].label+"</small>",()=>{
+      if(running)return;const i=slots.indexOf(null);
+      if(i<0){msg("ブロックを タップすると けせるよ");return;}
+      slots[i]=k;se("add");draw();});
+    b.style.background=BLOCKS[k].color;pal.appendChild(b);
+  });
+  function reset(){if(running)return;clearTimers();grid.place(start[0],start[1]);
+    Object.keys(grid.starEls).forEach(k=>grid.starEls[k].textContent="⭐");msg("");se("tap");}
+  function run(){
+    if(running)return;
+    if(slots.indexOf(null)>=0){msg("くりかえしの なかに 2こ いれてね");se("miss");return;}
+    running=true;act.run.disabled=true;msg("くりかえしてるよ…");
+    let x=start[0],y=start[1],collected=0;const got={};
+    grid.place(x,y);Object.keys(grid.starEls).forEach(k=>grid.starEls[k].textContent="⭐");
+    const seq=[];for(let r=0;r<count;r++)slots.forEach(s=>seq.push(s));
+    let i=0;
+    (function step(){
+      if(i>=seq.length){running=false;act.run.disabled=false;
+        if(collected>=4)clearUnit("loop");
+        else{msg("⭐ "+collected+" / 4こ。かいすうを かえてみよう");se("miss");}return;}
+      const s=seq[i];i++;
+      if(s==="star"){const k=x+","+y;
+        if(grid.starEls[k]&&!got[k]){got[k]=true;collected++;grid.starEls[k].textContent="✨";se("star");}
+        else se("step");}
+      else{const d=DIR[s];const nx=x+d.dx,ny=y+d.dy;
+        if(nx<0||ny<0||nx>=cols||ny>=rows){grid.actor.classList.remove("bump");void grid.actor.offsetWidth;grid.actor.classList.add("bump");se("bump");}
+        else{x=nx;y=ny;grid.place(x,y);se("step");}}
+      later(step,460);
+    })();
+    later(()=>{},10);
+  }
+  buildGrid();draw();
+}
+
+/* ---------- 3 condition ---------- */
+function renderCond(){
+  $("mission").innerHTML="ロボットに ルールを <ruby>教<rt>おし</rt></ruby>えよう。🧱かべが あったら どうする？";
+  const cols=5,rows=3,walls=[[3,1]],start=[0,1],goal=[2,2];
+  let grid;const buildGrid=()=>{grid=makeGrid($("stage"),cols,rows,walls,goal,null);grid.place(start[0],start[1]);};
+  let ruleWall="stop",ruleFree="forward",running=false;
+  const ctl=$("controls");
+  const OPTS=[["forward","➡ すすむ"],["down","⬇ したへ まがる"],["stop","✋ とまる"]];
+  function ruleRow(label,get,set){
+    const row=document.createElement("div");row.className="rule-row";
+    const lb=document.createElement("span");lb.className="rule-label";lb.innerHTML=label;row.appendChild(lb);
+    const seg=document.createElement("div");seg.className="seg";
+    OPTS.forEach(o=>{const b=mkBtn(get()===o[0]?"on":"",o[1],()=>{if(running)return;set(o[0]);se("tap");draw();});seg.appendChild(b);});
+    row.appendChild(seg);return row;
+  }
+  const rowsEl=document.createElement("div");ctl.appendChild(rowsEl);
+  const act=actions(run,reset);ctl.appendChild(act.el);
+  function draw(){
+    rowsEl.innerHTML="";
+    rowsEl.appendChild(ruleRow("🧱 かべが あったら",()=>ruleWall,v=>ruleWall=v));
+    rowsEl.appendChild(ruleRow("✨ かべが なければ",()=>ruleFree,v=>ruleFree=v));
+  }
+  function reset(){if(running)return;clearTimers();grid.place(start[0],start[1]);grid.actor.classList.remove("happy");msg("");se("tap");}
+  function run(){
+    if(running)return;running=true;act.run.disabled=true;msg("ルールどおりに うごくよ…");
+    let x=start[0],y=start[1],steps=0;grid.place(x,y);grid.actor.classList.remove("happy");
+    (function step(){
+      if(x===goal[0]&&y===goal[1]){running=false;act.run.disabled=false;grid.actor.classList.add("happy");clearUnit("cond");return;}
+      if(steps>=9){running=false;act.run.disabled=false;msg("🏁 とどかなかった… ルールを かえてみよう");se("miss");return;}
+      steps++;
+      const wallAhead=(x+1>=cols)||walls.some(w=>w[0]===x+1&&w[1]===y);
+      const actName=wallAhead?ruleWall:ruleFree;
+      msg(wallAhead?"🧱 かべが ある！ → ルールどおり！":"✨ かべは ないよ");
+      if(actName==="stop"){running=false;act.run.disabled=false;msg("✋ とまっちゃった。ルールを かえてみよう");se("miss");return;}
+      const d=actName==="down"?DIR.down:DIR.right;
+      const nx=x+d.dx,ny=y+d.dy;
+      if(nx<0||ny<0||nx>=cols||ny>=rows||walls.some(w=>w[0]===nx&&w[1]===ny)){
+        grid.actor.classList.remove("bump");void grid.actor.offsetWidth;grid.actor.classList.add("bump");se("bump");
+        later(()=>{running=false;act.run.disabled=false;msg("🧱 ぶつかった！ ルールを かえてみよう");},520);return;
+      }
+      x=nx;y=ny;grid.place(x,y);se("step");later(step,620);
+    })();
+  }
+  buildGrid();draw();
+}
+
+/* ---------- 4 bug ---------- */
+function renderBug(){
+  $("mission").innerHTML="🐛 プログラムに まちがいが 1こ あるよ。ブロックを タップして なおそう！";
+  const cols=5,rows=4,walls=[],start=[0,3],goal=[3,0];
+  let grid;const buildGrid=()=>{grid=makeGrid($("stage"),cols,rows,walls,goal,null);grid.place(start[0],start[1]);};
+  let prog=["right","right","up","up","right","down"],running=false;
+  const ORDER=["right","up","left","down"];
+  const ctl=$("controls");
+  ctl.innerHTML='<div class="prog-label">📋 プログラム（タップで やじるしが かわるよ）</div>';
+  const progEl=document.createElement("div");progEl.className="prog";ctl.appendChild(progEl);
+  const act=actions(run,reset,"▶ たしかめる");ctl.appendChild(act.el);
+  function draw(){
+    progEl.innerHTML="";
+    prog.forEach((d,i)=>{const c=mkBtn("chip",DIR[d].ic,()=>{
+      if(running)return;prog[i]=ORDER[(ORDER.indexOf(prog[i])+1)%4];se("add");draw();});
+      c.style.background=DIR[d].color;progEl.appendChild(c);});
+  }
+  function reset(){if(running)return;clearTimers();prog=["right","right","up","up","right","down"];
+    grid.place(start[0],start[1]);grid.actor.classList.remove("happy");draw();msg("");se("tap");}
+  function run(){
+    if(running)return;running=true;act.run.disabled=true;msg("うごかして たしかめるよ…");
+    runGridProgram({prog:prog,start:start,cols:cols,rows:rows,walls:walls,goal:goal,grid:grid,
+      chips:Array.from(progEl.children),onDone:function(r){
+        running=false;act.run.disabled=false;
+        if(r==="goal")clearUnit("bug");
+        else{msg("🐛 まだ バグが あるみたい。べつの ブロックも みてみよう");se("miss");}
+      }});
+  }
+  buildGrid();draw();
+}
+
+/* ---------- 5 shape ---------- */
+function renderShape(){
+  $("mission").innerHTML="🔁 くりかえしで <ruby>形<rt>かたち</rt></ruby>を かこう。3つ ぜんぶ かけたら クリア！";
+  const stage=$("stage");stage.innerHTML="";
+  const svgNS="http://www.w3.org/2000/svg";
+  const svg=document.createElementNS(svgNS,"svg");
+  svg.setAttribute("viewBox","0 0 300 220");svg.style.cssText="width:100%;height:100%;max-width:380px";
+  stage.appendChild(svg);
+  const SHAPES=[
+    {id:"tri",name:"△ さんかく",n:3,angle:120},
+    {id:"sq",name:"□ しかく",n:4,angle:90},
+    {id:"star",name:"⭐ ほし",n:5,angle:144}
+  ];
+  let target=SHAPES[0],count=3,angle=90,running=false;const done={};
+  const ctl=$("controls");
+  const shapeRow=document.createElement("div");shapeRow.className="shape-row";ctl.appendChild(shapeRow);
+  const box=document.createElement("div");box.className="loop-box";box.style.marginTop="7px";ctl.appendChild(box);
+  const act=actions(run,reset,"▶ かく");ctl.appendChild(act.el);
+  function shapePts(n,angle){
+    let x=0,y=0,dir=-90;const raw=[[0,0]];
+    for(let i=0;i<n;i++){const r=dir*Math.PI/180;x+=Math.cos(r);y+=Math.sin(r);raw.push([x,y]);dir+=angle;}
+    const xs=raw.map(p=>p[0]),ys=raw.map(p=>p[1]);
+    const minX=Math.min.apply(null,xs),maxX=Math.max.apply(null,xs),minY=Math.min.apply(null,ys),maxY=Math.max.apply(null,ys);
+    const sc=Math.min(230/Math.max(maxX-minX,.01),165/Math.max(maxY-minY,.01));
+    const ox=150-(minX+maxX)/2*sc,oy=112-(minY+maxY)/2*sc;
+    return raw.map(p=>[p[0]*sc+ox,p[1]*sc+oy]);
+  }
+  function guide(){
+    svg.innerHTML="";
+    const pts=shapePts(target.n,target.angle).map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ");
+    const p=document.createElementNS(svgNS,"polyline");
+    p.setAttribute("points",pts);p.setAttribute("fill","none");p.setAttribute("stroke","#b0bec5");
+    p.setAttribute("stroke-width","4");p.setAttribute("stroke-dasharray","8 7");p.setAttribute("stroke-linejoin","round");
+    svg.appendChild(p);
+    const t=document.createElementNS(svgNS,"text");
+    t.setAttribute("x","14");t.setAttribute("y","26");t.setAttribute("font-size","24");t.textContent="🐢";
+    t.setAttribute("id","turtle");svg.appendChild(t);
+  }
+  function draw(){
+    shapeRow.innerHTML="";
+    SHAPES.forEach(s=>{
+      const b=mkBtn("shape-btn"+(done[s.id]?" done":target===s?" on":""),s.name+(done[s.id]?" ⭐":""),
+        ()=>{if(running)return;target=s;guide();se("tap");draw();});
+      shapeRow.appendChild(b);
+    });
+    box.innerHTML='<span class="lb-label">🔁</span>';
+    const st=document.createElement("div");st.className="stepper";
+    st.appendChild(mkBtn("step-btn","−",()=>{if(running)return;count=Math.max(2,count-1);se("tap");draw();}));
+    const v=document.createElement("div");v.className="step-val";v.textContent=count+"かい";st.appendChild(v);
+    st.appendChild(mkBtn("step-btn","＋",()=>{if(running)return;count=Math.min(6,count+1);se("tap");draw();}));
+    box.appendChild(st);
+    const ab=mkBtn("slot filled","➡すすむ ↷"+angle+"°",()=>{
+      if(running)return;angle=angle===90?120:angle===120?144:90;se("add");draw();});
+    ab.style.background="#ab47bc";ab.style.fontSize="16px";box.appendChild(ab);
+  }
+  function reset(){if(running)return;clearTimers();guide();msg("");se("tap");}
+  function run(){
+    if(running)return;running=true;act.run.disabled=true;guide();msg("かいてるよ…");
+    const allPts=shapePts(count,angle);
+    const turtle=svg.querySelector("#turtle");
+    let pts=allPts[0][0].toFixed(1)+","+allPts[0][1].toFixed(1);const line=document.createElementNS(svgNS,"polyline");
+    line.setAttribute("fill","none");line.setAttribute("stroke","#ff4081");line.setAttribute("stroke-width","6");
+    line.setAttribute("stroke-linecap","round");line.setAttribute("stroke-linejoin","round");svg.appendChild(line);
+    let i=0;
+    (function step(){
+      if(i>=count){running=false;act.run.disabled=false;
+        if(count===target.n&&angle===target.angle){
+          done[target.id]=true;se("star");draw();
+          if(SHAPES.every(s=>done[s.id]))clearUnit("shape");
+          else msg("🎉 かけた！ つぎの <ruby>形<rt>かたち</rt></ruby>も かいてみよう");
+        }else{msg("うーん、<ruby>形<rt>かたち</rt></ruby>が ちがうみたい。かいすうと まわる <ruby>大<rt>おお</rt></ruby>きさを かえてみよう");se("miss");}
+        return;}
+      i++;const p=allPts[i];pts+=" "+p[0].toFixed(1)+","+p[1].toFixed(1);
+      line.setAttribute("points",pts);
+      if(turtle){turtle.setAttribute("x",p[0]-12);turtle.setAttribute("y",p[1]+8);}
+      se("step");later(step,520);
+    })();
+  }
+  guide();draw();
+}
+
+/* ---------- 6 signal ---------- */
+function renderSignal(){
+  $("mission").innerHTML="<ruby>信号<rt>しんごう</rt></ruby>の いろを じゅんばんに ならべよう：あか → あお → きいろ";
+  const stage=$("stage");
+  stage.innerHTML='<div class="signal-wrap"><div class="signal-box">'+
+    '<div class="lamp red" id="lamp-red"></div><div class="lamp yellow" id="lamp-yellow"></div><div class="lamp green" id="lamp-green"></div>'+
+    '</div><div class="road"><div id="car">🚗</div></div></div>';
+  const COLORS={red:{ic:"🔴",label:"あか",color:"#e53935"},green:{ic:"🟢",label:"あお",color:"#43a047"},yellow:{ic:"🟡",label:"きいろ",color:"#f9a825"}};
+  let prog=[],running=false;
+  const ctl=$("controls");
+  ctl.innerHTML='<div class="prog-label">📋 ひからせる じゅんばん（タップで けせるよ）</div>';
+  const progEl=document.createElement("div");progEl.className="prog";ctl.appendChild(progEl);
+  const pal=document.createElement("div");pal.className="palette";ctl.appendChild(pal);
+  const act=actions(run,reset,"▶ ひからせる");ctl.appendChild(act.el);
+  function draw(){
+    progEl.innerHTML=prog.length?"":'<span class="empty">したの いろを タップして ならべよう</span>';
+    prog.forEach((c,i)=>{const ch=mkBtn("chip",COLORS[c].ic+" "+COLORS[c].label,()=>{
+      if(running)return;prog.splice(i,1);se("tap");draw();});
+      ch.style.background=COLORS[c].color;ch.style.fontSize="16px";progEl.appendChild(ch);});
+  }
+  ["red","green","yellow"].forEach(c=>{
+    const b=mkBtn("pal-btn",COLORS[c].ic+"<small>"+COLORS[c].label+"</small>",()=>{
+      if(running)return;if(prog.length>=3){msg("3こ ならべたら ▶を おしてね");return;}
+      prog.push(c);se("add");draw();});
+    b.style.background=COLORS[c].color;pal.appendChild(b);
+  });
+  function lampsOff(){["red","yellow","green"].forEach(c=>$("lamp-"+c).classList.remove("on"));}
+  function reset(){if(running)return;clearTimers();lampsOff();$("car").style.left="8px";msg("");se("tap");}
+  function run(){
+    if(running)return;
+    if(prog.length<3){msg("いろを 3こ ならべてね");se("miss");return;}
+    running=true;act.run.disabled=true;lampsOff();$("car").style.left="8px";
+    const chips=Array.from(progEl.children);let i=0;
+    (function step(){
+      if(i>0)chips[i-1].classList.remove("run-now");
+      if(i>=prog.length){running=false;act.run.disabled=false;
+        if(prog.join()==="red,green,yellow")clearUnit("signal");
+        else{msg("じゅんばんが ちがうみたい。あか→あお→きいろだよ");se("miss");}
+        return;}
+      lampsOff();$("lamp-"+prog[i]).classList.add("on");chips[i].classList.add("run-now");
+      if(save.se)tone(prog[i]==="green"?880:prog[i]==="yellow"?660:440,.3,"triangle",.18);
+      if(prog[i]==="green")$("car").style.left="calc(100% - 58px)";
+      if(prog[i]==="red")$("car").style.left="8px";
+      msg(prog[i]==="red"?"🔴 あか：とまれ！":prog[i]==="green"?"🟢 あお：すすめ！":"🟡 きいろ：きをつけて！");
+      i++;later(step,1150);
+    })();
+  }
+  draw();
+}
+
+const RENDER={robot:renderRobot,loop:renderLoop,cond:renderCond,bug:renderBug,shape:renderShape,signal:renderSignal};
+refreshTitle();refreshSound();
+if(save.bgm)bgmStart();
+</script>
+</body>
+</html>

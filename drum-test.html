@@ -173,7 +173,86 @@
     #micOverlay .subbtn { padding: 8px 10px; font-size: 14px; }
     #micOverlay .strictLbl input { width: 18px; height: 18px; }
   }
-.verWrap{text-align:center}.verToggle{background:rgba(255,255,255,.92);border:none;border-radius:999px;padding:4px 16px;font-weight:900;font-size:13px;color:#8a5a00;cursor:pointer;white-space:nowrap}.verBody{display:none;background:rgba(255,255,255,.95);border-radius:14px;padding:9px 14px;font-size:13px;line-height:1.7;margin:7px auto 0;max-width:340px;text-align:left}.verBody.open{display:block}button{word-break:keep-all}</style>
+.verWrap{text-align:center}.verToggle{background:rgba(255,255,255,.92);border:none;border-radius:999px;padding:4px 16px;font-weight:900;font-size:13px;color:#8a5a00;cursor:pointer;white-space:nowrap}.verBody{display:none;background:rgba(255,255,255,.95);border-radius:14px;padding:9px 14px;font-size:13px;line-height:1.7;margin:7px auto 0;max-width:340px;text-align:left}.verBody.open{display:block}button{word-break:keep-all}
+/* 漢字＋ルビ／はみ出し対策 */
+ruby rt{font-size:.52em;font-weight:700;letter-spacing:0}
+body{word-break:auto-phrase;line-break:strict}
+button{word-break:auto-phrase}
+.logo .sub{line-height:1.75}
+.bigbtn,.subbtn,.modebtn,.backbtn{line-height:1.5}
+.modebtn small{line-height:1.6}
+.card .name{line-height:1.5}.card .desc{line-height:1.65}
+.sheet p{line-height:1.85}
+.verBody{line-height:1.85}
+#songs,#result{overflow-y:auto;-webkit-overflow-scrolling:touch}
+#result .menu{margin-top:18px!important}
+#test h1{flex:1;min-width:0;white-space:nowrap;font-size:clamp(17px,5.2vw,22px);line-height:1.5}
+#test .topbar{gap:8px}
+.micNote{line-height:1.75}
+#midiState,#micState,#ytState{line-height:1.7}
+.sheet{max-height:94svh}
+@media (max-height:700px){
+ #resultStars{font-size:52px;margin-top:0}
+ #resultMsg{font-size:28px;line-height:1.5}
+ .resultBox{padding:10px 22px;margin-top:10px}
+ .resultBox .row{font-size:17px;padding:3px 0;line-height:1.5}
+ #result .menu{gap:10px;margin-top:14px!important}
+ #result .bigbtn{padding:12px 30px}
+ #result .subbtn{padding:9px 22px}
+ #songCards .card{padding:7px 6px}
+ #songCards .card .icon{font-size:24px}
+ #songCards .card .name{font-size:16px}
+ #songCards .card .desc{font-size:11px}
+ .logo{margin-top:1svh}
+ .menu{gap:12px}
+}
+
+ruby rt{font-size:.45em}
+.strictLbl{display:block;text-align:left;line-height:1.8}
+.strictLbl input{vertical-align:middle;margin-right:8px}
+.card .name{line-height:1.65}.card .desc{line-height:1.75;margin-top:5px}
+.modebtn small{margin-top:5px}
+.sheet h3{line-height:1.6}
+.sheet p{font-size:15.5px;line-height:1.8}
+#micOverlay .sheet p{font-size:14px;line-height:1.65}
+#micOverlay .bigbtn{padding:12px 24px;font-size:20px}
+#micOverlay .subbtn{padding:9px 14px;font-size:15px}
+#test h2{line-height:1.65}
+#test label{line-height:1.85}
+.micNote{line-height:1.85}
+@media (max-height:700px){
+ #songs h2.ptitle{font-size:22px;margin:2px 0}
+ #modeBar{margin-top:4px}.modebtn{padding:6px;font-size:15px}
+ #songCards{gap:6px;margin-top:8px}
+ #songCards .card{padding:5px 6px;gap:0}
+ #songCards .card .icon{font-size:21px}
+ #songCards .card .name{font-size:15px}
+ #songCards .card .desc{font-size:10.5px;margin-top:2px;line-height:1.55}
+ #howOverlay .sheet p{font-size:13.5px;line-height:1.7;margin:5px 0}
+ #howOverlay .sheet{padding:16px 20px}
+ #micOverlay .sheet p{font-size:12.5px}
+}
+
+@media (max-height:700px){
+ #micOverlay .sheet{padding:12px 16px}
+ #micOverlay .sheet h3{font-size:20px;margin-bottom:4px}
+ #micOverlay .sheet p{font-size:12px;line-height:1.55;margin:3px 0}
+ #micOverlay input[type=range]{height:22px}
+ #micOverlay .micHitFlash{font-size:18px;min-height:26px}
+ #micOverlay .strictLbl{font-size:12px;line-height:1.6;margin-top:2px}
+ #micOverlay .rowbtns{gap:6px;margin-top:7px}
+ #micOverlay .bigbtn{padding:9px 20px;font-size:16.5px}
+ #micOverlay .subbtn{padding:7px 10px;font-size:13px}
+}
+
+@media (max-height:700px){
+ #micOverlay .meterWrap{height:20px;margin:6px 0 2px}
+ #micOverlay input[type=range]{height:18px}
+ #micOverlay .strictLbl{line-height:1.5}
+ #micOverlay .micHitFlash{min-height:22px;font-size:16px}
+ #micOverlay .rowbtns .bigbtn{padding:8px 18px}
+}
+</style>
 </head>
 <body>
 
@@ -184,9 +263,9 @@
   <div class="menu">
     <button class="bigbtn" id="toSongs">▶ あそぶ</button>
     <button class="subbtn" id="toHow">あそびかた</button>
-    <button class="subbtn" id="toTest">おためし（<ruby>設定<rt>せってい</rt></ruby>）</button>
+    <button class="subbtn" id="toTest">おためし（<ruby>設<rt>せっ</rt></ruby><ruby>定<rt>てい</rt></ruby>）</button>
   </div>
-  <div class="verWrap"><button class="verToggle" id="verBtn">β1.11 ▾</button><div class="verBody" id="verBody">β1.11（2026-12-29）「アイラブ言う」メロディを公式譜の五線位置から読み直して修正（アイ=ファ5、ラ=ミ5、ブ=ソ5、あなた/すきだ=ミ5ファ5ソ5、が/と=ソ5、いう/の=ラ5、さ=ラ5ソ5ファ5）。</div></div>
+  <div class="verWrap"><button class="verToggle" id="verBtn">β1.12 ▾</button><div class="verBody" id="verBody">β1.12（2026-12-29）漢字にルビを付け、画面のはみ出しを修正。<br>β1.11（2026-12-29）「アイラブ言う」メロディを公式譜の五線位置から読み直して修正（アイ=ファ5、ラ=ミ5、ブ=ソ5、あなた/すきだ=ミ5ファ5ソ5、が/と=ソ5、いう/の=ラ5、さ=ラ5ソ5ファ5）。</div></div>
 </section>
 
 <!-- 選曲 -->
@@ -204,7 +283,7 @@
 <!-- 難易度 -->
 <section class="screen" id="diffs">
   <div class="topbar"><button class="backbtn" data-back="songs">← もどる</button></div>
-  <h2 class="ptitle" id="diffTitle">むずかしさ</h2>
+  <h2 class="ptitle" id="diffTitle">難しさ</h2>
   <div class="cards" id="diffCards"></div>
 </section>
 
@@ -245,7 +324,7 @@
 <!-- おためし（接続テスト） -->
 <section class="screen" id="test">
   <div class="wrap">
-    <div class="topbar"><button class="backbtn" data-back="title">← もどる</button><h1>🥁 おためし（<ruby>接続<rt>せつぞく</rt></ruby>テスト）</h1></div>
+    <div class="topbar"><button class="backbtn" data-back="title">← もどる</button><h1>🥁 おためし（<ruby>接<rt>せつ</rt></ruby><ruby>続<rt>ぞく</rt></ruby>テスト）</h1></div>
     <div class="card">
       <h2>① コントローラー</h2>
       <div id="midiState">しらべています…</div>
@@ -258,7 +337,7 @@
       <div class="testPads" id="testPads"></div>
     </div>
     <div class="card">
-      <h2>③ マイク（音で<ruby>判定<rt>はんてい</rt></ruby>）</h2>
+      <h2>③ マイク（音で<ruby>判<rt>はん</rt></ruby><ruby>定<rt>てい</rt></ruby>）</h2>
       <div id="micState">マイクは まだ つかっていません</div>
       <div class="meterWrap"><div class="meterFill" id="micMeter"></div><div class="meterFloor" id="micFloorMark"></div><div class="meterThresh" id="micThreshMark"></div></div>
       <div class="micNote">あおい線＝まわりの音の おおきさ。ドラムを たたいて 線を こえたら 反応するよ。</div>
@@ -271,12 +350,12 @@
     </div>
     <div class="card">
       <h2>④ YouTube</h2>
-      <input id="url" type="url" placeholder="YouTubeの URLを はりつけてね">
+      <input id="url" type="url" placeholder="YouTubeの URLを 貼り付けてね">
       <button class="subbtn" id="load">どうがを よみこむ</button>
       <div id="video"><div id="player"></div></div>
-      <div id="ytState">どうがを <ruby>再生<rt>さいせい</rt></ruby>しながら パッドを たたいてみてね</div>
+      <div id="ytState">どうがを <ruby>再<rt>さい</rt></ruby><ruby>生<rt>せい</rt></ruby>しながら パッドを たたいてみてね</div>
     </div>
-    <div class="ver" style="color:#999;text-shadow:none;margin-top:10px">β1.6 · おためしモード</div>
+    <div class="ver" style="color:#999;text-shadow:none;margin-top:10px">β1.12 · おためしモード</div>
   </div>
 </section>
 
@@ -286,7 +365,7 @@
     <h3>あそびかた</h3>
     <p>① きょくと むずかしさを えらぶ</p>
     <p>② ノーツが うえから ながれてくるよ</p>
-    <p>③ <ruby>判定<rt>はんてい</rt></ruby>ラインに きたら、下のパッドを タップ！ レーンは左から ハイハット・スネア・タム・ライド・バスドラの 5つだよ。</p>
+    <p>③ <ruby>判<rt>はん</rt></ruby><ruby>定<rt>てい</rt></ruby>ラインに きたら、下のパッドを タップ！ レーンは左から ハイハット・スネア・タム・ライド・バスドラの 5つだよ。</p>
     <p>MIDIドラムを つなぐと、ほんものの パッドでも たたけるよ（おためしで かくにんしてね）。キーボードは S D F J K キーでもOK。</p>
     <p>🎤 マイクモードにすると、ほんものの ドラムを たたく音で はんていするよ。音色で スネアや バスドラも 聞き分けるよ（ちょうせい画面で パッドを 覚えさせると もっと正確）。イヤホンで きくと まちがいが へるよ。</p>
     <p>⭐ ぴったり だと コンボが ふえるよ。まちがえても きょくは とまらないから、あんしんして たたいてね。</p>
@@ -1528,6 +1607,66 @@ window.__drum = { game, SONGS, DIFFS, startGame, tapLane, show, mic, isOnset, on
   setDiff(id) { curDiff = DIFFS.find(d => d.id === id); },
   state() { return { playing: game.playing, score: game.score, combo: game.combo, counts: game.counts, notes: game.notes.length, now: game.playing ? songNow() : null }; } };
 document.getElementById("verBtn").onclick=()=>document.getElementById("verBody").classList.toggle("open");
+</script>
+
+<script>
+/* 漢字＋ルビ辞書: 画面の文章を漢字表記にし、漢字部分だけにルビを付ける。
+   駒・棋譜表記・曲名・ニックネーム等は除外セレクタ／保護パターンで触らない。 */
+(function(){
+const D=["あそびかた=遊:あそ|び|方:かた", "おためし=お|試:ため|し", "ながれてくる=流:なが|れて|来:く|る", "ながして=流:なが|して", "なってる=鳴:な|ってる", "うえから=上:うえ|から", "うえ=上:うえ", "あそぶ=遊:あそ|ぶ", "たたこう=叩:たた|こう", "たたいて=叩:たた|いて", "たたけた=叩:たた|けた", "たたいた=叩:たた|いた", "たたく=叩:たた|く", "たたける=叩:たた|ける", "きょくを えらんでね=曲:きょく|を |選:えら|んでね", "きょくを えらぶ=曲:きょく|を |選:えら|ぶ", "きょくと=曲:きょく|と", "きょくの=曲:きょく|の", "きょくは=曲:きょく|は", "きょくが=曲:きょく|が", "きょくを=曲:きょく|を", "きょく=曲:きょく", "えらんで=選:えら|んで", "えらぶ=選:えら|ぶ", "むずかしさ=難:むずか|しさ", "むずかしい=難:むずか|しい", "やさしい=易:やさ|しい", "れんしゅう=練:れん|習:しゅう", "ふつう=普:ふ|通:つう", "きほん=基:き|本:ほん", "つかうよ=使:つか|うよ", "つかって=使:つか|って", "つかえません=使:つか|えません", "つかわない=使:つか|わない", "つかう=使:つか|う", "ほんものの=本:ほん|物:もの|の", "ほんもの=本:ほん|物:もの", "がめんを=画:が|面:めん|を", "がめん=画:が|面:めん", "ちょうせい=調:ちょう|整:せい", "もどる=戻:もど|る", "とめる=止:と|める", "とめた=止:と|めた", "とまらない=止:と|まらない", "つづける=続:つづ|ける", "はじめから=初:はじ|めから", "きゅうけい=休:きゅう|憩:けい", "おおきさ=大:おお|きさ", "おおきい=大:おお|きい", "もういちど=もう|一:いち|度:ど", "さいこう=最:さい|高:こう", "さいご=最後:さいご", "じょうず=上手:じょうず", "かんど=感:かん|度:ど", "ひだり=左:ひだり", "みぎ=右:みぎ", "にぶい=鈍:にぶ|い", "びんかん=敏:びん|感:かん", "くろい=黒:くろ|い", "あおい=青:あお|い", "こえたら=超:こ|えたら", "こえると=超:こ|えると", "こえる=超:こ|える", "へらさない=減:へ|らさない", "へらす=減:へ|らす", "へるよ=減:へ|るよ", "へる=減:へ|る", "まわりの=周:まわ|りの", "まわり=周:まわり", "どうがを よみこむ=動画:どうが|を |読:よ|み|込:こ|む", "どうが=動画:どうが", "よみこみ中=読:よ|み|込:こ|み|中:ちゅう", "よみこみました=読:よ|み|込:こ|みました", "よみこむ=読:よ|み|込:こ|む", "はりつけて=貼:は|り|付:つ|けて", "しらべています=調:しら|べています", "さがす=探:さが|す", "つないで=繋:つな|いで", "つなぐと=繋:つな|ぐと", "つながり=繋:つな|がり", "つながりました=繋:つな|がりました", "つながりません=繋:つな|がりません", "ひらいて=開:ひら|いて", "ひらけません=開:ひら|けません", "ひらく=開:ひら|く", "おして=押:お|して", "ゆるして=許:ゆる|して", "きょかが=許:きょ|可:か|が", "きょか=許:きょ|可:か", "きこえなかった=聞:き|こえなかった", "ちかくで=近:ちか|くで", "びょう=秒:びょう", "かくにん=確:かく|認:にん", "きくと=聞:き|くと", "きいて=聞:き|いて", "きく=聞:き|く", "あわせる=合:あ|わせる", "きびしい=厳:きび|しい", "とばす=飛:と|ばす", "つぎへ=次:つぎ|へ", "つぎは=次:つぎ|は", "おぼえさせる=覚:おぼ|えさせる", "おぼえた=覚:おぼ|えた", "たしかめて=確:たし|かめて", "たしかめる=確:たし|かめる", "ばんごう=番:ばん|号:ごう", "つよさ=強:つよ|さ", "みつかりません=見:み|つかりません", "あんしん=安:あん|心:しん", "ふえる=増:ふ|える", "まちがえて=間:ま|違:ちが|えて", "まちがいが=間:ま|違:ちが|いが", "まちがい=間:ま|違:ちが|い", "きたら=来:き|たら", "がっしょう=合:がっ|唱:しょう", "よぞらの=夜:よ|空:ぞら|の", "ほしの=星:ほし|の", "はちが=蜂:はち|が", "とんでくる=飛:と|んで|来:く|る", "ひつじと=羊:ひつじ|と", "いっしょに=一:いっ|緒:しょ|に", "せってい=設:せっ|定:てい", "せつぞく=接:せつ|続:ぞく", "はんてい=判:はん|定:てい", "さいせい=再:さい|生:せい", "設定=設:せっ|定:てい", "接続=接:せつ|続:ぞく", "判定=判:はん|定:てい", "再生=再:さい|生:せい", "再生中=再:さい|生:せい|中:ちゅう", "反応=反:はん|応:のう", "音色=音:ね|色:いろ", "覚えさせる=覚:おぼ|えさせる", "覚えた=覚:おぼ|えた", "左から=左:ひだり|から", "左=左:ひだり", "下の=下:した|の", "下=下:した", "小さめ=小:ちい|さめ", "小さい=小:ちい|さい", "会話=会:かい|話:わ", "映像=映:えい|像:ぞう", "正確=正:せい|確:かく", "調整=調:ちょう|整:せい", "状態=状:じょう|態:たい", "自信なし=自:じ|信:しん|なし", "自信=自:じ|信:しん", "学習=学:がく|習:しゅう", "番号=番:ばん|号:ごう", "名前なし=名:な|前:まえ|なし", "名前=名:な|前:まえ", "対応=対:たい|応:おう", "許可=許:きょ|可:か", "音で=音:おと|で", "音が=音:おと|が", "音を=音:おと|を", "音の=音:おと|の", "音=音:おと", "線を=線:せん|を", "線=線:せん", "回=回:かい", "秒=秒:びょう", "中=中:ちゅう", "公式譜=公:こう|式:しき|譜:ふ", "五線=五:ご|線:せん", "位置=位:い|置:ち", "読み直して=読:よ|み|直:なお|して", "修正=修:しゅう|正:せい", "中心=中:ちゅう|心:しん", "漢字=漢:かん|字:じ", "画面=画:が|面:めん", "付け=付:つ|け", "はみ出し=はみ|出:だ|し", "今=今:いま", "後=後:あと", "方=方:ほう", "聞き分ける=聞:き|き|分:わ|ける", "聞き分け=聞:き|き|分:わ|け", "やり直す=やり|直:なお|す", "直す=直:なお|す","でるよ=出:で|るよ","埋め込み=埋:う|め|込:こ|み","ためして=試:ため|して","みてね=見:み|てね","みて=見:み|て","なってる=鳴:な|ってる","ひろって=拾:ひろ|って","ひろわない=拾:ひろ|わない","うごく=動:うご|く"];
+const EXCLUDE="script,style,ruby,input,textarea,#songCards .name,#diffTitle";
+const PROTECT=/「アイラブ言う」|忘れらんねぇよ|銀杏BOYZ/g;
+const byFirst={};
+for(const e of D){const i=e.indexOf('=');const m=e.slice(0,i),segs=e.slice(i+1).split('|');
+  (byFirst[m[0]]=byFirst[m[0]]||[]).push([m,segs]);}
+for(const k in byFirst)byFirst[k].sort((a,b)=>b[0].length-a[0].length);
+function excluded(node){let el=node.parentElement;
+  while(el){if(el.matches&&el.matches(EXCLUDE))return true;el=el.parentElement;}return false;}
+function convert(text){
+  let frag=null,buf='',i=0;
+  const flush=()=>{if(buf){if(!frag)frag=document.createDocumentFragment();
+    frag.appendChild(document.createTextNode(buf));buf='';}};
+  while(i<text.length){
+    if(PROTECT){PROTECT.lastIndex=i;const pm=PROTECT.exec(text);
+      if(pm&&pm.index===i){buf+=pm[0];i+=pm[0].length;continue;}}
+    const cands=byFirst[text[i]];let hit=null;
+    if(cands)for(const c of cands){if(text.startsWith(c[0],i)){hit=c;break;}}
+    if(!hit){buf+=text[i++];continue;}
+    flush();if(!frag)frag=document.createDocumentFragment();
+    for(const seg of hit[1]){const j=seg.indexOf(':');
+      if(j>0){const r=document.createElement('ruby');
+        r.appendChild(document.createTextNode(seg.slice(0,j)));
+        const rt=document.createElement('rt');rt.textContent=seg.slice(j+1);
+        r.appendChild(rt);frag.appendChild(r);}
+      else frag.appendChild(document.createTextNode(seg));}
+    i+=hit[0].length;
+  }
+  flush();return frag;
+}
+function process(root){
+  if(!root)return;
+  const nodes=[];
+  if(root.nodeType===3)nodes.push(root);
+  else{const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+    let n;while(n=w.nextNode())nodes.push(n);}
+  for(const node of nodes){
+    if(!node.parentNode||excluded(node))continue;
+    if(!/[ぁ-んァ-ヶ一-龯]/.test(node.nodeValue))continue;
+    const frag=convert(node.nodeValue);
+    if(frag)node.parentNode.replaceChild(frag,node);
+  }
+}
+let busy=false;
+const obs=new MutationObserver(muts=>{
+  if(busy)return;busy=true;obs.disconnect();
+  try{for(const m of muts){
+    if(m.type==='characterData')process(m.target);
+    else m.addedNodes.forEach(process);
+  }}finally{busy=false;obs.observe(document.body,{childList:true,subtree:true,characterData:true});}
+});
+process(document.body);
+obs.observe(document.body,{childList:true,subtree:true,characterData:true});
+})();
 </script>
 </body>
 </html>

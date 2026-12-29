@@ -1,108 +1,152 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8">
-  <title>ポケモン・ローマ字マスター</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="icon" href="favicon.png" type="image/png">
-  <style>
-    body {
-      font-family: 'Arial', sans-serif;
-      background: #fff3e0;
-      text-align: center;
-      padding: 20px;
-    }
-    h1 { color: #e65100; margin-bottom: 5px; }
-    #level-display { font-size: 20px; font-weight: bold; color: #bf360c; margin-bottom: 5px; }
-    #status { font-size: 16px; color: #666; margin-bottom: 15px; }
-
-    #pokemon-card {
-      background: white;
-      border-radius: 20px;
-      padding: 20px;
-      display: inline-block;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-      margin-bottom: 20px;
-      min-width: 280px;
-    }
-    #pokemon-img { width: 180px; height: 180px; min-height: 180px; background: #f9f9f9; border-radius: 10px; }
-    #jp-name { font-size: 28px; font-weight: bold; color: #333; margin-top: 10px; }
-    #ruby-name { font-size: 16px; color: #ff9800; font-weight: bold; }
-
-    .choices-container {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 15px;
-      max-width: 500px;
-      margin: 0 auto;
-      min-height: 150px;
-    }
-    .choice-btn {
-      padding: 15px 10px;
-      font-size: 18px;
-      font-weight: bold;
-      background-color: white;
-      border: 2px solid #ffb74d;
-      border-radius: 12px;
-      cursor: pointer;
-    }
-    .choice-btn:disabled { opacity: 0.5; cursor: default; }
-
-    #result { font-size: 22px; margin-top: 15px; font-weight: bold; min-height: 30px; }
-    #next-button {
-      margin-top: 20px; padding: 12px 40px; font-size: 18px;
-      background-color: #4caf50; color: white; border: none;
-      border-radius: 30px; cursor: pointer; display: none;
-    }
-    #version-info { position: fixed; bottom: 10px; right: 10px; font-size: 10px; color: #90a4ae; }
-  </style>
+<meta charset="UTF-8">
+<title>ポケモン・ローマ字マスター</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="icon" href="favicon.png" type="image/png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;font-family:"Hiragino Maru Gothic ProN","BIZ UDPGothic","Yu Gothic",sans-serif;
+ background:linear-gradient(180deg,#ffd54f 0%,#fff3e0 38%,#ffe0b2 72%,#ffcc80 100%);
+ color:#234;overflow:hidden}
+ruby{ruby-align:center}rt{font-size:.48em;color:#e65100;font-weight:700}
+#nav-back{position:fixed;top:8px;left:8px;z-index:9000;display:flex;align-items:center;height:40px;padding:0 16px;
+ background:#fff;color:#444;border:3px solid #ffb74d;border-radius:999px;font-weight:900;font-size:15px;
+ text-decoration:none;box-shadow:0 3px 0 #e08a1e}
+#nav-back:active{transform:translateY(2px);box-shadow:0 1px 0 #e08a1e}
+#app{height:100dvh;width:100%;max-width:520px;margin:0 auto;padding:54px 10px 8px;display:flex;flex-direction:column;gap:6px;overflow:hidden}
+header{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:52px;min-width:0}
+.logo{line-height:1.02;text-align:left;filter:drop-shadow(0 2px 0 rgba(0,0,0,.18));flex:1 1 auto;min-width:0}
+.logo .sub{display:block;font-size:15px;font-weight:900;color:#1565d8;letter-spacing:.08em;
+ -webkit-text-stroke:3px #fff;paint-order:stroke fill;text-shadow:2px 2px 0 #fff,-1px -1px 0 #fff,1px -1px 0 #fff,-1px 1px 0 #fff}
+.logo .main{display:block;font-size:clamp(18px,5.6vw,30px);font-weight:900;color:#e65100;letter-spacing:.02em;white-space:nowrap;
+ text-shadow:2px 2px 0 #fff,-2px -2px 0 #fff,2px -2px 0 #fff,-2px 2px 0 #fff,0 3px 0 #bf360c}
+.controls{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:0 0 auto;min-width:0}
+.pillbtn{border:3px solid #ffd54f;background:#fff;border-radius:999px;padding:3px 10px;font-weight:900;
+ font-size:13px;color:#5d4037;box-shadow:0 3px 0 #f0a500;cursor:pointer;font-family:inherit;white-space:nowrap}
+.pillbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #f0a500}
+#bgm-row{display:flex;align-items:center;gap:4px;min-width:0;max-width:100%}
+#vol{width:48px;min-width:0;flex:0 0 auto;accent-color:#ff8f00}
+#status{align-self:center;background:rgba(255,255,255,.92);border:2px solid #fff;border-radius:999px;
+ padding:2px 10px;font-size:13px;font-weight:900;color:#e65100;box-shadow:0 2px 6px rgba(0,0,0,.15);max-width:100%;text-align:center;overflow-wrap:break-word}
+#pokemon-card{position:relative;background:#fff;border:4px solid #fff;border-radius:22px;
+ box-shadow:0 5px 0 rgba(230,81,0,.35),0 8px 18px rgba(0,0,0,.18);
+ padding:8px;display:flex;flex-direction:column;align-items:center;gap:2px;flex:1 1 auto;min-height:0;overflow:hidden}
+#level-display{position:absolute;top:8px;left:8px;z-index:2;background:#ff8f00;color:#fff;font-weight:900;font-size:13px;
+ padding:2px 10px;border-radius:999px;border:2px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,.3);white-space:nowrap}
+#img-wrap{flex:1 1 auto;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;
+ background:linear-gradient(135deg,#fff8e1,#ffe0b2);border:3px solid #ffe082;border-radius:16px;overflow:hidden}
+#pokemon-img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block}
+#ruby-name{flex:none;font-size:16px;color:#ff9800;font-weight:900;line-height:1.3;text-align:center;max-width:100%;overflow-wrap:anywhere}
+#jp-name{flex:none;font-size:clamp(22px,6vw,30px);font-weight:900;color:#333;line-height:1.25;text-align:center;max-width:100%;overflow-wrap:anywhere}
+#question-text{flex:none;font-size:clamp(14px,4.2vw,18px);font-weight:900;color:#263238;line-height:1.5;text-align:center;
+ padding:0 4px;word-break:keep-all;overflow-wrap:break-word;line-break:strict;min-width:0}
+#choices{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;flex:none;min-height:100px;align-content:center}
+#loading{grid-column:1/-1;text-align:center;font-size:16px;font-weight:900;color:#8d6e63;padding:14px 4px}
+.choice-btn{min-height:46px;min-width:0;padding:8px 4px;font-size:clamp(15px,4.6vw,20px);font-weight:900;font-family:inherit;
+ letter-spacing:.04em;background:#fff;color:#234;border:3px solid #ffd54f;border-radius:16px;cursor:pointer;
+ box-shadow:0 4px 0 #f0a500;line-height:1.35;overflow-wrap:anywhere}
+.choice-btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #f0a500}
+.choice-btn:disabled{cursor:default;opacity:.85}
+.choice-btn.correct{background:#c8f7c5;border-color:#43a047;box-shadow:0 4px 0 #2e7d32;opacity:1}
+.choice-btn.wrong{background:#ffd6d6;border-color:#e53935;box-shadow:0 4px 0 #b71c1c;opacity:1}
+#bottom{flex:none;min-height:50px;width:100%;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px}
+#result{flex:1 1 auto;min-width:0;font-size:clamp(14px,4.2vw,18px);font-weight:900;text-align:center;word-break:keep-all;overflow-wrap:break-word;line-break:strict;line-height:1.45}
+#result.ok{color:#1b7a2e}#result.ng{color:#c62828}
+#next-button{display:none;flex:none;padding:10px 14px;font-size:clamp(14px,4.2vw,17px);font-weight:900;font-family:inherit;color:#fff;
+ background:linear-gradient(180deg,#ffb300,#ff8f00);border:3px solid #fff;border-radius:999px;cursor:pointer;
+ box-shadow:0 4px 0 #c66900;white-space:nowrap}
+#next-button:active{transform:translateY(3px);box-shadow:0 1px 0 #c66900}
+#beta-panel{position:fixed;inset:auto 10px 10px auto;z-index:9500;max-width:min(300px,calc(100vw - 20px));background:#fff;border:3px solid #ffd54f;
+ border-radius:16px;padding:12px 14px;font-size:13px;line-height:1.7;box-shadow:0 8px 24px rgba(0,0,0,.3);display:none;overflow-wrap:break-word;word-break:keep-all}
+.pop{animation:pop .35s ease}
+@keyframes pop{0%{transform:scale(.96)}60%{transform:scale(1.02)}100%{transform:scale(1)}}
+.confetti{position:fixed;top:-10px;z-index:9400;pointer-events:none;font-size:20px;animation:fall 1.4s ease-in forwards}
+@keyframes fall{to{transform:translateY(105dvh) rotate(300deg);opacity:.2}}
+</style>
 <script src="wide.js?v=2"></script>
 </head>
 <body>
-<style>
-  html { padding-top: 52px; }
-  #nav-back { position: fixed; top: 8px; left: 8px; z-index: 9000; display: flex; align-items: center; height: 40px; padding: 0 16px;
-    background: #fff; color: #444; border: 2px solid #ffb74d; border-radius: 20px; font: bold 15px sans-serif; text-decoration: none; box-shadow: 0 2px 6px rgba(0,0,0,.15); }
-</style>
 <a id="nav-back" href="index.html">← もどる</a>
-  <div id="version-info">Ver 1.1.4 | Updated: 2026-05-12 12:45</div>
-  <h1>⌨️ ローマ字マスター</h1>
-  <div id="level-display">レベル 1</div>
+<div id="app">
+  <header>
+    <h1 class="logo" style="margin:0"><span class="sub">ポケモン</span><span class="main">⌨️ ローマ字マスター</span></h1>
+    <div class="controls">
+      <div id="bgm-row">
+        <button class="pillbtn" id="bgm-btn" aria-label="BGMのオン・オフ">♪ BGM ON</button>
+        <input id="vol" type="range" min="0" max="100" value="50" aria-label="おとの おおきさ">
+      </div>
+      <div style="display:flex;gap:4px"><button class="pillbtn" id="beta-btn">β1.2 ▾</button></div>
+    </div>
+  </header>
   <div id="status">よみこみちゅう...</div>
-
   <div id="pokemon-card">
-    <img id="pokemon-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="pokemon">
+    <div id="level-display">レベル 1</div>
+    <div id="img-wrap"><img id="pokemon-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="pokemon"></div>
     <div id="ruby-name">よみかた</div>
     <div id="jp-name">？？？</div>
+    <div id="question-text">この ポケモンの <ruby>名前<rt>なまえ</rt></ruby>、ローマ字で どれ？</div>
   </div>
-  
-  <div class="choices-container" id="choices"></div>
-  <div id="result"></div>
-  <button id="next-button" onclick="generateQuiz()">つぎのもんだいへ！</button>
-  <br><br>
-  
+  <div id="choices"></div>
+  <div id="bottom">
+    <div id="result"></div>
+    <button id="next-button">つぎのもんだいへ！</button>
+  </div>
+</div>
+<div id="beta-panel"><b>β1.2</b><br>・ボタンや がめんの デザインを あたらしくしたよ<br>・BGMと おとの おおきさを かえられるよ<br>・せいかい・まちがいが いろで わかるよ<br>・もんだいと しゃしんは いままでと おなじだよ</div>
 
-  <script src="https://unpkg.com/wanakana"></script>
-
-  <script>
+<script src="https://unpkg.com/wanakana"></script>
+<script>
     let correctRomaji = "";
     let correctStreak = 0;
+    let answered = false;
 
     const dummyRomajiList = ["PIKACHU", "LUCARIO", "EIEVUI", "KABIGON", "GANGAR", "MEWTWO", "LUGIA", "RAYQUAZA", "MIMIKYU", "SYLVEON"];
 
-    const Buzzer = {
-      ctx: new (window.AudioContext || window.webkitAudioContext)(),
-      play(correct) {
-        if (this.ctx.state === 'suspended') this.ctx.resume();
-        const now = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.connect(gain); gain.connect(this.ctx.destination);
-        osc.frequency.setValueAtTime(correct ? 880 : 200, now);
-        gain.gain.setValueAtTime(0.05, now);
-        osc.start(now); osc.stop(now + 0.2);
-      }
+    /* ---- おと（Web Audio生成・ファイル不使用） ---- */
+    const Sound={ctx:null,master:null,bgmOn:true,vol:.5,timer:null,step:0,
+     ensure(){if(!this.ctx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
+       this.ctx=new AC();this.master=this.ctx.createGain();this.master.gain.value=this.vol;
+       this.master.connect(this.ctx.destination);}
+      if(this.ctx.state==='suspended')this.ctx.resume();return true;},
+     note(freq,delay,dur,type,vol){if(!this.ensure())return;const t=this.ctx.currentTime+delay;
+      const o=this.ctx.createOscillator(),g=this.ctx.createGain();
+      o.type=type||'sine';o.frequency.setValueAtTime(freq,t);
+      g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||.12,t+.03);
+      g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+      o.connect(g);g.connect(this.master);o.start(t);o.stop(t+dur+.05);},
+     se(kind){if(kind==='correct'){this.note(880,0,.16,'sine',.16);this.note(1318,.11,.28,'sine',.16);}
+      else if(kind==='special'){[523,659,784,1046,1318].forEach((f,i)=>this.note(f,i*.1,.34,'triangle',.16));}
+      else if(kind==='wrong'){this.note(220,0,.28,'triangle',.13);this.note(185,.16,.34,'triangle',.13);}
+      else{this.note(660,0,.09,'sine',.07);}},
+     bgmTick(){if(!this.bgmOn)return;
+      const chords=[[261.6,329.6,392],[220,261.6,329.6],[174.6,220,261.6],[196,246.9,293.7]];
+      const mel=[523.3,587.3,659.3,784,659.3,587.3,523.3,440];
+      const bar=Math.floor(this.step/8)%4,pos=this.step%8;
+      if(pos===0)chords[bar].forEach(f=>this.note(f,0,3.4,'triangle',.045));
+      if(pos%2===0)this.note(mel[(this.step/2)%8|0]*(bar===3?.89:1),0,1.1,'sine',.055);
+      this.step++;},
+     startBgm(){if(this.timer||!this.bgmOn)return;if(!this.ensure())return;
+      this.bgmTick();this.timer=setInterval(()=>this.bgmTick(),460);},
+     stopBgm(){if(this.timer){clearInterval(this.timer);this.timer=null;}}
     };
+    const bgmBtn=document.getElementById('bgm-btn');
+    bgmBtn.addEventListener('click',()=>{Sound.bgmOn=!Sound.bgmOn;
+     bgmBtn.textContent=Sound.bgmOn?'♪ BGM ON':'♪ BGM OFF';
+     if(Sound.bgmOn)Sound.startBgm();else Sound.stopBgm();});
+    document.getElementById('vol').addEventListener('input',e=>{Sound.vol=e.target.value/100;
+     if(Sound.master)Sound.master.gain.value=Sound.vol;});
+    document.addEventListener('pointerdown',()=>{if(Sound.bgmOn)Sound.startBgm();},{once:true});
+    document.getElementById('beta-btn').addEventListener('click',()=>{const p=document.getElementById('beta-panel');
+     p.style.display=p.style.display==='block'?'none':'block';Sound.se('tap');});
+
+    function confetti(){const em=['⭐','⌨️','🎉','✨','🔤'];
+     for(let i=0;i<18;i++){const s=document.createElement('span');s.className='confetti';
+      s.textContent=em[i%em.length];s.style.left=(Math.random()*96)+'vw';
+      s.style.animationDelay=(Math.random()*.4)+'s';document.body.appendChild(s);
+      setTimeout(()=>s.remove(),2200);}}
 
     async function generateQuiz() {
       // ライブラリの有無を確認
@@ -110,11 +154,13 @@
         setTimeout(generateQuiz, 200);
         return;
       }
-
-      document.getElementById("result").textContent = "";
-      document.getElementById("choices").innerHTML = "通信中...";
+      answered = false;
+      const resultEl = document.getElementById("result");
+      resultEl.textContent = "";
+      resultEl.className = "";
+      document.getElementById("choices").innerHTML = '<div id="loading"><ruby>通信<rt>つうしん</rt></ruby><ruby>中<rt>ちゅう</rt></ruby>...</div>';
       document.getElementById("next-button").style.display = "none";
-      
+
       const level = correctStreak < 5 ? correctStreak + 1 : Math.floor(Math.random() * 5) + 1;
       document.getElementById("level-display").textContent = `レベル ${level}`;
       document.getElementById("status").textContent = `ただいま ${correctStreak}もん れんぞくせいかい！`;
@@ -126,13 +172,15 @@
         const data = await res.json();
         const jpName = data.names.find(n => n.language.name === "ja").name;
         const hiraName = jpName.replace(/[ァ-ン]/g, s => String.fromCharCode(s.charCodeAt(0) - 0x60));
-        
+
         // 判定用のローマ字生成
         correctRomaji = wanakana.toRomaji(hiraName).toUpperCase().replace(/[^A-Z]/g, "");
 
         document.getElementById("pokemon-img").src = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${targetId}.png`;
         document.getElementById("jp-name").textContent = jpName;
         document.getElementById("ruby-name").textContent = hiraName;
+        const card = document.getElementById("pokemon-card");
+        card.classList.remove("pop"); void card.offsetWidth; card.classList.add("pop");
 
         let options = [correctRomaji];
         let dummys = [...dummyRomajiList].sort(() => Math.random() - 0.5);
@@ -148,18 +196,29 @@
           btn.className = "choice-btn";
           btn.textContent = opt;
           btn.onclick = () => {
-            document.querySelectorAll(".choice-btn").forEach(b => b.disabled = true);
+            if (answered) return;
+            answered = true;
+            document.querySelectorAll(".choice-btn").forEach(b => {
+              b.disabled = true;
+              if (b.textContent === correctRomaji) b.classList.add("correct");
+            });
+            const result = document.getElementById("result");
             if(opt === correctRomaji) {
               correctStreak++;
-              Buzzer.play(true);
-              document.getElementById("result").textContent = "✨ せいかい！";
+              if (correctStreak % 5 === 0) { Sound.se('special'); confetti(); }
+              else Sound.se('correct');
+              result.textContent = "✨ せいかい！";
+              result.className = "ok";
               document.body.style.backgroundColor = "#fff9c4";
-              setTimeout(() => document.body.style.backgroundColor = "#fff3e0", 500);
+              setTimeout(() => document.body.style.backgroundColor = "", 500);
             } else {
               correctStreak = 0;
-              Buzzer.play(false);
-              document.getElementById("result").textContent = `❌ ざんねん！ 正解は ${correctRomaji}`;
+              btn.classList.add("wrong");
+              Sound.se('wrong');
+              result.innerHTML = `❌ ざんねん！ <ruby>正解<rt>せいかい</rt></ruby>は ${correctRomaji}`;
+              result.className = "ng";
             }
+            document.getElementById("status").textContent = `ただいま ${correctStreak}もん れんぞくせいかい！`;
             document.getElementById("next-button").style.display = "inline-block";
           };
           choicesDiv.appendChild(btn);
@@ -171,8 +230,8 @@
       }
     }
 
+    document.getElementById("next-button").addEventListener("click", () => { Sound.se('tap'); generateQuiz(); });
     window.onload = generateQuiz;
-  </script>
-<script src="beta.js"></script>
+</script>
 </body>
 </html>

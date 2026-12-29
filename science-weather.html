@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>みつけよう！天気・季節クイズ</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="icon" href="favicon.png" type="image/png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;font-family:"Hiragino Maru Gothic ProN","BIZ UDPGothic","Yu Gothic",sans-serif;
+ background:linear-gradient(180deg,#7ed6f7 0%,#b8ecff 34%,#fff3c4 72%,#a5d6a7 100%);
+ color:#234;overflow:hidden}
+ruby{ruby-align:center}rt{font-size:.48em;color:#1565d8;font-weight:700}
+#nav-back{position:fixed;top:8px;left:8px;z-index:9000;display:flex;align-items:center;height:40px;padding:0 16px;
+ background:#fff;color:#444;border:3px solid #ffb74d;border-radius:999px;font-weight:900;font-size:15px;
+ text-decoration:none;box-shadow:0 3px 0 #e08a1e}
+#nav-back:active{transform:translateY(2px);box-shadow:0 1px 0 #e08a1e}
+#app{height:100dvh;width:100%;max-width:520px;margin:0 auto;padding:54px 10px 8px;display:flex;flex-direction:column;gap:6px;overflow:hidden}
+header{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:52px;min-width:0}
+.logo{line-height:1.02;text-align:left;filter:drop-shadow(0 2px 0 rgba(0,0,0,.18));flex:1 1 auto;min-width:0}
+.logo .sub{display:block;font-size:15px;font-weight:900;color:#ef6c00;letter-spacing:.08em;
+ -webkit-text-stroke:3px #fff;paint-order:stroke fill;text-shadow:2px 2px 0 #fff,-1px -1px 0 #fff,1px -1px 0 #fff,-1px 1px 0 #fff}
+.logo .main{display:block;font-size:clamp(19px,5.8vw,33px);font-weight:900;color:#1565d8;letter-spacing:.02em;white-space:nowrap;
+ text-shadow:2px 2px 0 #fff,-2px -2px 0 #fff,2px -2px 0 #fff,-2px 2px 0 #fff,0 3px 0 #0d47a1}
+.controls{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:0 1 auto;min-width:0}
+.pillbtn{border:3px solid #ffd54f;background:#fff;border-radius:999px;padding:3px 10px;font-weight:900;
+ font-size:13px;color:#5d4037;box-shadow:0 3px 0 #f0a500;cursor:pointer;font-family:inherit}
+.pillbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #f0a500}
+#bgm-row{display:flex;align-items:center;gap:4px;min-width:0;max-width:100%}
+#vol{width:clamp(34px,11vw,64px);min-width:0;flex:0 1 auto;accent-color:#ff8f00}
+#status{align-self:center;background:rgba(255,255,255,.92);border:2px solid #fff;border-radius:999px;
+ padding:2px 10px;font-size:13px;font-weight:900;color:#2e7d32;box-shadow:0 2px 6px rgba(0,0,0,.15);max-width:100%;text-align:center;overflow-wrap:break-word}
+#card{background:#fff;border:4px solid #fff;border-radius:22px;box-shadow:0 5px 0 rgba(46,125,50,.35),0 8px 18px rgba(0,0,0,.18);
+ padding:8px;display:flex;flex-direction:column;gap:6px;flex:1 1 auto;min-height:0}
+#photo-wrap{position:relative;flex:1 1 auto;min-height:44px;border-radius:16px;overflow:hidden;cursor:zoom-in;
+ background:linear-gradient(135deg,#a5d6a7,#4fc3f7);border:3px solid #ffe082}
+#photo{width:100%;height:100%;object-fit:cover;display:block}
+#photo-fallback{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:64px}
+#cat-badge{position:absolute;top:6px;left:6px;background:#fb8c00;color:#fff;font-weight:900;font-size:13px;
+ padding:2px 10px;border-radius:999px;border:2px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,.3)}
+#zoom-hint{position:absolute;top:6px;right:6px;background:rgba(0,0,0,.45);color:#fff;font-size:12px;font-weight:700;
+ padding:2px 8px;border-radius:999px}
+#credit{position:absolute;right:6px;bottom:5px;max-width:calc(100% - 12px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:rgba(0,0,0,.5);color:#fff;font-size:10px;
+ padding:1px 7px;border-radius:999px;text-decoration:none}
+#question-text{font-size:clamp(15px,4.6vw,20px);font-weight:900;color:#263238;line-height:1.55;flex:none;text-align:center;
+ padding:0 4px;word-break:keep-all;overflow-wrap:break-word;line-break:strict;min-width:0}
+#choices{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;flex:none}
+.choice-btn{min-height:44px;min-width:0;padding:6px 4px;font-size:clamp(13px,3.9vw,17px);font-weight:900;font-family:inherit;
+ background:#fff;color:#234;border:3px solid #ffd54f;border-radius:16px;cursor:pointer;
+ box-shadow:0 4px 0 #f0a500;line-height:1.5;word-break:keep-all;overflow-wrap:break-word;line-break:strict}
+.choice-btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #f0a500}
+.choice-btn:disabled{cursor:default;opacity:.85}
+.choice-btn.correct{background:#c8f7c5;border-color:#43a047;box-shadow:0 4px 0 #2e7d32;opacity:1}
+.choice-btn.wrong{background:#ffd6d6;border-color:#e53935;box-shadow:0 4px 0 #b71c1c;opacity:1}
+#explain{line-height:1.9;flex:none;background:rgba(255,255,255,.95);border:3px solid #ffe082;border-radius:16px;padding:7px 12px;font-size:13.5px;font-weight:700;line-height:1.6;color:#37474f;overflow-wrap:break-word;word-break:keep-all}
+#master{position:fixed;inset:0;z-index:9700;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:16px}
+#master .box{background:#fff;border:5px solid #ffd54f;border-radius:26px;padding:22px 18px;text-align:center;max-width:min(400px,94vw);box-shadow:0 12px 32px rgba(0,0,0,.35)}
+#master .trophy{font-size:64px;line-height:1.1}
+#master h2{margin:4px 0;font-size:26px;color:#e65100;line-height:1.4}
+#master p{font-weight:800;line-height:1.7;color:#37474f;overflow-wrap:break-word}
+#master button{margin:6px 4px 0;padding:11px 20px;font-size:16px;font-weight:900;font-family:inherit;color:#fff;background:linear-gradient(180deg,#ffb300,#ff8f00);border:3px solid #fff;border-radius:999px;box-shadow:0 4px 0 #c66900;cursor:pointer}
+#bottom{flex:none;min-height:50px;width:100%;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px}
+#result{flex:1 1 auto;min-width:0;font-size:clamp(13px,3.9vw,17px);font-weight:900;text-align:center;word-break:keep-all;overflow-wrap:break-word;line-break:strict;line-height:1.45}
+#result.ok{color:#1b7a2e}#result.ng{color:#c62828}
+#next-button{display:none;flex:none;padding:10px 14px;font-size:clamp(14px,4.2vw,17px);font-weight:900;font-family:inherit;color:#fff;
+ background:linear-gradient(180deg,#ffb300,#ff8f00);border:3px solid #fff;border-radius:999px;cursor:pointer;
+ box-shadow:0 4px 0 #c66900;white-space:nowrap}
+#next-button:active{transform:translateY(3px);box-shadow:0 1px 0 #c66900}
+#beta-panel{position:fixed;inset:auto 10px 10px auto;z-index:9500;max-width:min(300px,calc(100vw - 20px));background:#fff;border:3px solid #ffd54f;
+ border-radius:16px;padding:12px 14px;font-size:13px;line-height:1.7;box-shadow:0 8px 24px rgba(0,0,0,.3);display:none;overflow-wrap:break-word}
+#modal{position:fixed;inset:0;z-index:9600;background:rgba(0,0,0,.85);display:none;flex-direction:column;
+ align-items:center;justify-content:center;gap:10px;padding:16px}
+#modal img{max-width:94vw;max-height:78dvh;border-radius:14px;border:4px solid #fff;object-fit:contain;background:#fff}
+#modal .cap{color:#fff;font-size:13px;text-align:center;line-height:1.6;max-width:94vw;overflow-wrap:break-word}
+#modal a{color:#ffe082}
+#modal-close{padding:9px 30px;font-size:16px;font-weight:900;font-family:inherit;border:3px solid #fff;border-radius:999px;
+ background:#ff8f00;color:#fff;box-shadow:0 4px 0 #c66900;cursor:pointer}
+.pop{animation:pop .35s ease}
+@keyframes pop{0%{transform:scale(.96)}60%{transform:scale(1.02)}100%{transform:scale(1)}}
+.confetti{position:fixed;top:-10px;z-index:9400;pointer-events:none;font-size:20px;animation:fall 1.4s ease-in forwards}
+@keyframes fall{to{transform:translateY(105dvh) rotate(300deg);opacity:.2}}
+
+@media (max-height:620px){#app{padding-top:50px;gap:4px}header{min-height:44px}.logo .main{font-size:19px}.logo .sub{font-size:13px;margin-bottom:10px}#status{font-size:12px;padding:1px 8px}#card{padding:6px;gap:4px}#photo-wrap{min-height:62px}#question-text{font-size:15px;line-height:1.45}.choice-btn{min-height:40px;padding:4px}#choices{gap:6px}#explain{font-size:12.5px;line-height:1.5;padding:6px 10px}#bottom{min-height:44px}}
+.logo{padding-top:4px}.logo .sub{margin-bottom:14px}.logo .main{line-height:1.32}.logo rt{font-size:.42em;color:#ef6c00}
+</style>
+<script src="wide.js?v=2"></script>
+</head>
+<body>
+<a id="nav-back" href="index.html">← もどる</a>
+<div id="app">
+  <header>
+    <div class="logo"><span class="sub">みつけよう！</span><span class="main"><ruby>天気<rt>てんき</rt></ruby>・<ruby>季節<rt>きせつ</rt></ruby>クイズ</span></div>
+    <div class="controls">
+      <div id="bgm-row">
+        <button class="pillbtn" id="bgm-btn" aria-label="BGMのオン・オフ">♪ BGM ON</button>
+        <input id="vol" type="range" min="0" max="100" value="50" aria-label="おとの おおきさ">
+      </div>
+      <div style="display:flex;gap:4px"><button class="pillbtn" id="beta-btn">β1.0 ▾</button><button class="pillbtn" id="reset-btn" aria-label="きろくを けす">↺</button></div>
+    </div>
+  </header>
+  <div id="status">よみこみちゅう…</div>
+  <div id="card">
+    <div id="photo-wrap" title="タップで おおきく">
+      <img id="photo" alt="もんだいと かんけいのある しゃしん">
+      <div id="photo-fallback">🌈</div>
+      <span id="cat-badge">クイズ</span>
+      <span id="zoom-hint">🔍 タップで拡大</span>
+      <a id="credit" href="#" target="_blank" rel="noopener">写真: Wikimedia Commons</a>
+    </div>
+    <div id="question-text">もんだい</div>
+  </div>
+  <div id="choices"></div>
+  <div id="explain" style="display:none"></div>
+  <div id="bottom">
+    <div id="result"></div>
+    <button id="next-button">つぎの もんだいへ！ ▶</button>
+  </div>
+</div>
+<div id="beta-panel"><b>β1.0</b><br>・あたらしく つくった クイズだよ<br>・こたえた あとに かいせつが でるよ<br>・せいかいした もんだいは もう でないよ<br>・30もん ぜんぶ せいかいで「てんきマスター」！<br>・もんだいに あわせて しゃしんが でるよ（タップで拡大）<br>・BGMと おとの おおきさを かえられるよ<br>・もんだいは ぜんぶで30もん</div>
+<div id="master" role="dialog" aria-label="てんきマスター">
+  <div class="box"><div class="trophy">🏆</div><h2>てんきマスター<br>ゲット！</h2>
+  <p>30もん ぜんぶ せいかいしたよ！<br><ruby>空<rt>そら</rt></ruby>を みるのが じょうずだね🌈</p>
+  <button id="master-close">やったー！</button><button id="master-reset">もういちど あそぶ</button></div>
+</div>
+<div id="modal" role="dialog" aria-label="しゃしんの拡大">
+  <img id="modal-img" alt="かくだいした しゃしん">
+  <div class="cap" id="modal-cap"></div>
+  <button id="modal-close">とじる</button>
+</div>
+<script>
+const QUESTIONS=[{"cat": "てんきの ふしぎ", "emoji": "🌦️", "q": "<ruby>雨<rt>あめ</rt></ruby>は どうして ふる？", "a": ["<ruby>雲<rt>くも</rt></ruby>の なかの <ruby>水<rt>みず</rt></ruby>の つぶが おもくなって おちるから", "<ruby>空<rt>そら</rt></ruby>に あなが あくから", "<ruby>海<rt>うみ</rt></ruby>が あふれるから", "<ruby>風<rt>かぜ</rt></ruby>が <ruby>水<rt>みず</rt></ruby>を はこぶから"], "e": "<ruby>雲<rt>くも</rt></ruby>の なかの ちいさな <ruby>水<rt>みず</rt></ruby>の つぶが あつまって おもくなると、<ruby>雨<rt>あめ</rt></ruby>として おちてくるよ。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Happy_man_in_a_rainy_day.jpg/960px-Happy_man_in_a_rainy_day.jpg", "credit": "https://commons.wikimedia.org/wiki/File:Happy_man_in_a_rainy_day.jpg", "license": "CC BY-SA 2.0", "fit": "cover"}, {"cat": "てんきの ふしぎ", "emoji": "🌦️", "q": "<ruby>雪<rt>ゆき</rt></ruby>は どんなときに ふる？", "a": ["<ruby>空<rt>そら</rt></ruby>の <ruby>上<rt>うえ</rt></ruby>が とても つめたいとき", "あつい <ruby>夏<rt>なつ</rt></ruby>の <ruby>昼<rt>ひる</rt></ruby>", "<ruby>風<rt>かぜ</rt></ruby>が ないとき", "<ruby>夜<rt>よる</rt></ruby>だけ"], "e": "<ruby>雲<rt>くも</rt></ruby>の なかで <ruby>水<rt>みず</rt></ruby>が こおって <ruby>雪<rt>ゆき</rt></ruby>の けっしょうに なり、とけずに おちてくると <ruby>雪<rt>ゆき</rt></ruby>に なるよ。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Flocons_-_tombe_la_neige_%283235966422%29.jpg/960px-Flocons_-_tombe_la_neige_%283235966422%29.jpg", "credit": "https://commons.wikimedia.org/wiki/File:Flocons_-_tombe_la_neige_(3235966422).jpg", "license": "CC BY 2.0", "fit": "cover"}, {"cat": "てんきの ふしぎ", "emoji": "🌦️", "q": "にじが みえるのは どんなとき？", "a": ["<ruby>雨<rt>あめ</rt></ruby>あがりに <ruby>太陽<rt>たいよう</rt></ruby>の <ruby>光<rt>ひかり</rt></ruby>が <ruby>水<rt>みず</rt></ruby>の つぶに あたるとき", "<ruby>夜中<rt>よなか</rt></ruby>", "<ruby>雪<rt>ゆき</rt></ruby>の <ruby>日<rt>ひ</rt></ruby>の <ruby>朝<rt>あさ</rt></ruby>", "<ruby>風<rt>かぜ</rt></ruby>が つよいとき"], "e": "<ruby>空気<rt>くうき</rt></ruby>の なかの <ruby>水<rt>みず</rt></ruby>の つぶに <ruby>太陽<rt>たいよう</rt></ruby>の <ruby>光<rt>ひかり</rt></ruby>が あたって わかれると、にじ<ruby>色<rt>いろ</rt></ruby>に みえるよ。<ruby>太陽<rt>たいよう</rt></ruby>を せにして みようね。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Rainbow2.jpg/960px-Rainbow2.jpg", "credit": "https://commons.wikimedia.org/wiki/File:Rainbow2.jpg", "license": "CC0", "fit": "cover"}, {"cat": "てんきの ふしぎ", "emoji": "🌦️", "q": "かみなりの <ruby>音<rt>おと</rt></ruby>が なるのは なぜ？", "a": ["でんきが <ruby>空気<rt>くうき</rt></ruby>を きりさいて ふるわせるから", "<ruby>雲<rt>くも</rt></ruby>が ぶつかるから", "<ruby>雨<rt>あめ</rt></ruby>が たたくから", "<ruby>山<rt>やま</rt></ruby>が なくから"], "e": "かみなりの でんきが <ruby>空気<rt>くうき</rt></ruby>を いっしゅんで あたためて ふるわせるので、おおきな <ruby>音<rt>おと</rt></ruby>が なるよ。かみなりが きこえたら たてものに はいろうね。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/Lightning_%283762193048%29.jpg/960px-Lightning_%283762193048%29.jpg", "credit": "https://commons.wikimedia.org/wiki/File:Lightning_(3762193048).jpg", "license": "CC BY 2.0", "fit": "cover"}, {"cat": "てんきの ふしぎ", "emoji": "🌦️", "q": "<ruby>風<rt>かぜ</rt></ruby>は なにが うごいているもの？", "a": ["<ruby>空気<rt>くうき</rt></ruby>", "<ruby>雲<rt>くも</rt></ruby>だけ", "<ruby>光<rt>ひかり</rt></ruby>", "<ruby>音<rt>おと</rt></ruby>"], "e": "<ruby>風<rt>かぜ</rt></ruby>は <ruby>空気<rt>くうき</rt></ruby>が うごいているものだよ。あたたかい <ruby>空気<rt>くうき</rt></ruby>と つめたい <ruby>空気<rt>くうき</rt></ruby>の うごきで おきるんだ。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Kite_flying_over_Pasing_04.jpg/960px-Kite_flying_over_Pasing_04.jpg", "credit": "https://commons.wikimedia.org/wiki/File:Kite_flying_over_Pasing_04.jpg", "license": "CC BY-SA 4.0", "fit": "cover"}, {"cat": "てんきの ふしぎ", "emoji": "🌦️", "q": "もくもくした <ruby>白<rt>しろ</rt></ruby>い わたみたいな <ruby>雲<rt>くも</rt></ruby>は、どんな <ruby>日<rt>ひ</rt></ruby>に よく みえる？", "a": ["<ruby>晴<rt>は</rt></ruby>れた <ruby>昼間<rt>ひるま</rt></ruby>", "<ruby>雨<rt>あめ</rt></ruby>の <ruby>夜<rt>よる</rt></ruby>", "<ruby>雪<rt>ゆき</rt></ruby>の <ruby>朝<rt>あさ</rt></ruby>", "たいふうの とき"], "e": "わた<ruby>雲<rt>ぐも</rt></ruby>は <ruby>晴<rt>は</rt></ruby>れた <ruby>日<rt>ひ</rt></ruby>の <ruby>昼間<rt>ひるま</rt></ruby>に よく みえるよ。おおきく そだつと ゆうだちに なることも あるね。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Clouds_and_blue_sky_in_Russia._IMG_057.jpg/960px-Clouds_and_blue_sky_in_Russia._IMG_057.jpg", "credit": "https://commons.wikimedia.org/wiki/File:Clouds_and_blue_sky_in_Russia._IMG_057.jpg", "license": "CC BY-SA 4.0", "fit": "cover"}, {"cat": "てんきの ふしぎ", "emoji": "🌦️", "q": "たいふうは うちゅうから みると どんな かたち？", "a": ["うずを まいた かたち", "しかくい かたち", "まっすぐな せん", "<ruby>星<rt>ほし</rt></ruby>の かたち"], "e": "たいふうは うずを まきながら すすむ、あめと <ruby>風<rt>かぜ</rt></ruby>の つよい しくみだよ。まん<ruby>中<rt>なか</rt></ruby>は <ruby>目<rt>め</rt></ruby>と よばれるね。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Katrina_2005-08-28_1702Z.jpg/960px-Katrina_2005-08-28_1702Z.jpg", "credit": "https://commons.wikimedia.org/wiki/File:Katrina_2005-08-28_1702Z.jpg", "license": "Public domain", "fit": "cover"}, {"cat": "てんきの ふしぎ", "emoji": "🌦️", "q": "<ruby>空<rt>そら</rt></ruby>が <ruby>青<rt>あお</rt></ruby>く みえるのは なぜ？", "a": ["<ruby>太陽<rt>たいよう</rt></ruby>の <ruby>光<rt>ひかり</rt></ruby>の <ruby>青<rt>あお</rt></ruby>い ぶぶんが <ruby>空気<rt>くうき</rt></ruby>に ひろがるから", "<ruby>海<rt>うみ</rt></ruby>が うつるから", "<ruby>雲<rt>くも</rt></ruby>が <ruby>青<rt>あお</rt></ruby>いから", "<ruby>空<rt>そら</rt></ruby>に ペンキが ぬってあるから"], "e": "<ruby>太陽<rt>たいよう</rt></ruby>の <ruby>光<rt>ひかり</rt></ruby>が <ruby>空気<rt>くうき</rt></ruby>に あたると、<ruby>青<rt>あお</rt></ruby>い <ruby>光<rt>ひかり</rt></ruby>が いちばん ひろがって <ruby>目<rt>め</rt></ruby>に とどくので <ruby>青<rt>あお</rt></ruby>く みえるよ。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Clear_sky_over_Riga%2C_2008.jpg/960px-Clear_sky_over_Riga%2C_2008.jpg", "credit": "https://commons.wikimedia.org/wiki/File:Clear_sky_over_Riga,_2008.jpg", "license": "CC BY 3.0", "fit": "cover"}, {"cat": "てんきの ふしぎ", "emoji": "🌦️", "q": "<ruby>夕方<rt>ゆうがた</rt></ruby>、<ruby>空<rt>そら</rt></ruby>が <ruby>赤<rt>あか</rt></ruby>く みえるのは なぜ？", "a": ["<ruby>太陽<rt>たいよう</rt></ruby>の <ruby>光<rt>ひかり</rt></ruby>が ながい きょりを とおって <ruby>赤<rt>あか</rt></ruby>い <ruby>光<rt>ひかり</rt></ruby>が のこるから", "<ruby>太陽<rt>たいよう</rt></ruby>が もえるから", "<ruby>雲<rt>くも</rt></ruby>が <ruby>赤<rt>あか</rt></ruby>くなるから", "<ruby>山<rt>やま</rt></ruby>が <ruby>光<rt>ひか</rt></ruby>るから"], "e": "<ruby>夕方<rt>ゆうがた</rt></ruby>は <ruby>太陽<rt>たいよう</rt></ruby>の <ruby>光<rt>ひかり</rt></ruby>が <ruby>空気<rt>くうき</rt></ruby>の なかを ながく とおるので、<ruby>赤<rt>あか</rt></ruby>い <ruby>光<rt>ひかり</rt></ruby>が のこって ゆうやけに なるよ。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Sunset_over_Lake_Erie.jpg/960px-Sunset_over_Lake_Erie.jpg", "credit": "https://commons.wikimedia.org/wiki/File:Sunset_over_Lake_Erie.jpg", "license": "CC BY 2.0", "fit": "cover"}, {"cat": "てんきの ふしぎ", "emoji": "🌦️", "q": "あさ、くさに <ruby>水<rt>みず</rt></ruby>の つぶが ついているのを なんという？", "a": ["つゆ", "<ruby>雨<rt>あめ</rt></ruby>", "しも", "<ruby>雪<rt>ゆき</rt></ruby>"], "e": "<ruby>夜<rt>よる</rt></ruby>に ひえた くさや はっぱに、<ruby>空気<rt>くうき</rt></ruby>の なかの <ruby>水<rt>みず</rt></ruby>が つぶに なって ついたのが つゆだよ。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/Shining_grass_with_morning_dew_drops.jpg/960px-Shining_grass_with_morning_dew_drops.jpg", "credit": "https://commons.wikimedia.org/wiki/File:Shining_grass_with_morning_dew_drops.jpg", "license": "CC BY-SA 4.0", "fit": "cover"}, {"cat": "きせつ", "emoji": "🍂", "q": "きせつは 1<ruby>年<rt>ねん</rt></ruby>に いくつ ある？", "a": ["4つ（<ruby>春<rt>はる</rt></ruby>・<ruby>夏<rt>なつ</rt></ruby>・<ruby>秋<rt>あき</rt></ruby>・<ruby>冬<rt>ふゆ</rt></ruby>）", "2つ", "6つ", "12こ"], "e": "<ruby>日本<rt>にほん</rt></ruby>には <ruby>春<rt>はる</rt></ruby>・<ruby>夏<rt>なつ</rt></ruby>・<ruby>秋<rt>あき</rt></ruby>・<ruby>冬<rt>ふゆ</rt></ruby>の 4つの きせつが あるよ。<ruby>地球<rt>ちきゅう</rt></ruby>が かたむいて <ruby>太陽<rt>たいよう</rt></ruby>の まわりを まわるから できるんだ。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/B%C3%A4ume_Jahreszeit_2013.jpg/960px-B%C3%A4ume_Jahreszeit_2013.jpg", "credit": "https://commons.wikimedia.org/wiki/File:B%C3%A4ume_Jahreszeit_2013.jpg", "license": "CC BY-SA 3.0", "fit": "cover"}, {"cat": "きせつ", "emoji": "🍂", "q": "<ruby>春<rt>はる</rt></ruby>に さく、<ruby>日本<rt>にほん</rt></ruby>で ゆうめいな <ruby>花<rt>はな</rt></ruby>は？", "a": ["さくら", "ひまわり", "コスモス", "うめだけ"], "e": "さくらは <ruby>春<rt>はる</rt></ruby>に さいて、<ruby>南<rt>みなみ</rt></ruby>の ほうから さきはじめるよ。さくらの さく <ruby>日<rt>ひ</rt></ruby>を よそうする さくらぜんせんも あるね。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/2007_Sakura_of_Fukushima-e_007.jpg/960px-2007_Sakura_of_Fukushima-e_007.jpg", "credit": "https://commons.wikimedia.org/wiki/File:2007_Sakura_of_Fukushima-e_007.jpg", "license": "CC BY-SA 3.0", "fit": "cover"}, {"cat": "きせつ", "emoji": "🍂", "q": "<ruby>夏<rt>なつ</rt></ruby>に <ruby>木<rt>き</rt></ruby>で ジージー なく むしは？", "a": ["セミ", "コオロギ", "ホタルだけ", "トンボだけ"], "e": "セミは <ruby>夏<rt>なつ</rt></ruby>に なく むしだよ。ながい あいだ つちの なかで くらして、<ruby>夏<rt>なつ</rt></ruby>に そとへ でてくるんだ。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/Cicada_barbara-Cigale-20150716.jpg/960px-Cicada_barbara-Cigale-20150716.jpg", "credit": "https://commons.wikimedia.org/wiki/File:Cicada_barbara-Cigale-20150716.jpg", "license": "CC BY-SA 3.0", "fit": "cover"}, {"cat": "きせつ", "emoji": "🍂", "q": "<ruby>秋<rt>あき</rt></ruby>に はっぱが <ruby>赤<rt>あか</rt></ruby>や <ruby>黄色<rt>きいろ</rt></ruby>に なることを なんという？", "a": ["こうよう", "さくら", "つゆ", "しも"], "e": "<ruby>秋<rt>あき</rt></ruby>に さむくなると はっぱの <ruby>色<rt>いろ</rt></ruby>が かわって こうように なるよ。やがて はっぱは おちて <ruby>冬<rt>ふゆ</rt></ruby>を こすんだ。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Autumnnleaves.JPG/960px-Autumnnleaves.JPG", "credit": "https://commons.wikimedia.org/wiki/File:Autumnnleaves.JPG", "license": "CC BY-SA 3.0", "fit": "cover"}, {"cat": "きせつ", "emoji": "🍂", "q": "<ruby>冬<rt>ふゆ</rt></ruby>に <ruby>雪<rt>ゆき</rt></ruby>で つくる、まるい にんぎょうは？", "a": ["ゆきだるま", "かかし", "てるてるぼうず", "おひなさま"], "e": "ゆきだるまは <ruby>雪<rt>ゆき</rt></ruby>を まるめて つくるよ。<ruby>日本<rt>にほん</rt></ruby>では 2つの たまを かさねることが おおいね。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/Snowman_winter.jpg/960px-Snowman_winter.jpg", "credit": "https://commons.wikimedia.org/wiki/File:Snowman_winter.jpg", "license": "CC BY-SA 3.0", "fit": "cover"}, {"cat": "きせつ", "emoji": "🍂", "q": "<ruby>梅雨<rt>つゆ</rt></ruby>は どんな きせつ？", "a": ["<ruby>雨<rt>あめ</rt></ruby>の <ruby>日<rt>ひ</rt></ruby>が つづく きせつ", "<ruby>雪<rt>ゆき</rt></ruby>が ふる きせつ", "いちばん あつい きせつ", "<ruby>風<rt>かぜ</rt></ruby>だけの きせつ"], "e": "<ruby>梅雨<rt>つゆ</rt></ruby>は <ruby>初夏<rt>しょか</rt></ruby>に <ruby>雨<rt>あめ</rt></ruby>の <ruby>日<rt>ひ</rt></ruby>が つづく きせつだよ。アジサイが きれいに さくね。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Hydrangea_flowers.jpg/960px-Hydrangea_flowers.jpg", "credit": "https://commons.wikimedia.org/wiki/File:Hydrangea_flowers.jpg", "license": "CC BY-SA 4.0", "fit": "cover"}, {"cat": "きせつ", "emoji": "🍂", "q": "さむい <ruby>朝<rt>あさ</rt></ruby>、くさや くるまに <ruby>白<rt>しろ</rt></ruby>く つく こおりは？", "a": ["しも", "つゆ", "<ruby>雪<rt>ゆき</rt></ruby>", "あられ"], "e": "<ruby>夜<rt>よる</rt></ruby>に とても ひえると、<ruby>空気<rt>くうき</rt></ruby>の なかの <ruby>水<rt>みず</rt></ruby>が こおって しもに なるよ。つゆが こおったものじゃ ないんだ。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/Frost_on_grass.jpg/960px-Frost_on_grass.jpg", "credit": "https://commons.wikimedia.org/wiki/File:Frost_on_grass.jpg", "license": "CC BY-SA 4.0", "fit": "cover"}, {"cat": "きせつ", "emoji": "🍂", "q": "<ruby>夏<rt>なつ</rt></ruby>の <ruby>夕方<rt>ゆうがた</rt></ruby>に きゅうに ふる、つよい <ruby>雨<rt>あめ</rt></ruby>は？", "a": ["ゆうだち", "<ruby>梅雨<rt>つゆ</rt></ruby>", "しぐれ", "<ruby>雪<rt>ゆき</rt></ruby>"], "e": "ゆうだちは <ruby>夏<rt>なつ</rt></ruby>の <ruby>夕方<rt>ゆうがた</rt></ruby>に、そだった <ruby>雲<rt>くも</rt></ruby>から きゅうに ふる つよい <ruby>雨<rt>あめ</rt></ruby>だよ。かみなりが なることも あるね。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Cumulonimbus_cloud.jpg/960px-Cumulonimbus_cloud.jpg", "credit": "https://commons.wikimedia.org/wiki/File:Cumulonimbus_cloud.jpg", "license": "CC BY 3.0", "fit": "cover"}, {"cat": "きせつ", "emoji": "🍂", "q": "<ruby>雪<rt>ゆき</rt></ruby>の けっしょうは、どんな かたちを している？", "a": ["ろっかくけい（6つの かど）", "まる", "さんかく", "しかく"], "e": "<ruby>雪<rt>ゆき</rt></ruby>の けっしょうは 6つの かどが ある ろっかくけいだよ。ひとつひとつ かたちが ちがうんだ。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Snowflake_macro_photography_1.jpg/960px-Snowflake_macro_photography_1.jpg", "credit": "https://commons.wikimedia.org/wiki/File:Snowflake_macro_photography_1.jpg", "license": "CC BY-SA 4.0", "fit": "cover"}, {"cat": "きせつ", "emoji": "🍂", "q": "やねの さきから さがる、つららみたいな こおりは どうして できる？", "a": ["とけた <ruby>雪<rt>ゆき</rt></ruby>の <ruby>水<rt>みず</rt></ruby>が さきで こおるから", "<ruby>雨<rt>あめ</rt></ruby>が こおるだけ", "<ruby>風<rt>かぜ</rt></ruby>が つくるから", "<ruby>雲<rt>くも</rt></ruby>が おちるから"], "e": "やねの <ruby>雪<rt>ゆき</rt></ruby>が とけて ながれた <ruby>水<rt>みず</rt></ruby>が、さきっぽで こおって のびていくと つららに なるよ。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/Icicles_roof.jpg/960px-Icicles_roof.jpg", "credit": "https://commons.wikimedia.org/wiki/File:Icicles_roof.jpg", "license": "CC BY 2.0", "fit": "cover"}, {"cat": "しらべる どうぐ", "emoji": "🌡️", "q": "きおんを はかる どうぐは？", "a": ["<ruby>温度計<rt>おんどけい</rt></ruby>", "ものさし", "はかり", "とけい"], "e": "<ruby>温度計<rt>おんどけい</rt></ruby>で <ruby>空気<rt>くうき</rt></ruby>の あたたかさを はかるよ。<ruby>日<rt>ひ</rt></ruby>かげで はかるのが ただしい はかりかただね。", "img": "https://upload.wikimedia.org/wikipedia/commons/5/57/Mercury_Thermometer.jpg", "credit": "https://commons.wikimedia.org/wiki/File:Mercury_Thermometer.jpg", "license": "CC BY-SA 3.0", "fit": "contain"}, {"cat": "しらべる どうぐ", "emoji": "🌡️", "q": "<ruby>風<rt>かぜ</rt></ruby>の つよさを はかる どうぐは？", "a": ["ふうそくけい", "<ruby>温度計<rt>おんどけい</rt></ruby>", "うりょうけい", "ほういじしん"], "e": "ふうそくけいは <ruby>風<rt>かぜ</rt></ruby>で まわる はねの はやさで、<ruby>風<rt>かぜ</rt></ruby>の つよさを はかるよ。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Anemometer.jpg/960px-Anemometer.jpg", "credit": "https://commons.wikimedia.org/wiki/File:Anemometer.jpg", "license": "CC BY 3.0", "fit": "cover"}, {"cat": "しらべる どうぐ", "emoji": "🌡️", "q": "<ruby>雨<rt>あめ</rt></ruby>の りょうを はかる どうぐは？", "a": ["うりょうけい", "ふうそくけい", "<ruby>温度計<rt>おんどけい</rt></ruby>", "ぼうえんきょう"], "e": "うりょうけいに たまった <ruby>雨<rt>あめ</rt></ruby>の たかさで、どれくらい <ruby>雨<rt>あめ</rt></ruby>が ふったか わかるよ。ミリメートルで あらわすね。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/RAIN_GAUGE.jpg/960px-RAIN_GAUGE.jpg", "credit": "https://commons.wikimedia.org/wiki/File:RAIN_GAUGE.jpg", "license": "CC BY-SA 4.0", "fit": "cover"}, {"cat": "しらべる どうぐ", "emoji": "🌡️", "q": "てんきよほうで <ruby>雲<rt>くも</rt></ruby>の うごきを みるのに つかうのは？", "a": ["きしょうえいせい（ひまわり）", "ぼうえんきょう", "ひこうきだけ", "<ruby>山<rt>やま</rt></ruby>の うえの カメラだけ"], "e": "きしょうえいせい ひまわりは うちゅうから <ruby>地球<rt>ちきゅう</rt></ruby>の <ruby>雲<rt>くも</rt></ruby>を うつして、てんきよほうに やくだっているよ。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Himawari-8_true-color_earth_enhanced.jpg/960px-Himawari-8_true-color_earth_enhanced.jpg", "credit": "https://commons.wikimedia.org/wiki/File:Himawari-8_true-color_earth_enhanced.jpg", "license": "CC BY 4.0", "fit": "cover"}, {"cat": "しらべる どうぐ", "emoji": "🌡️", "q": "きりは どんなもの？", "a": ["じめんの ちかくに できた <ruby>雲<rt>くも</rt></ruby>みたいなもの", "けむり", "<ruby>雪<rt>ゆき</rt></ruby>", "<ruby>砂<rt>すな</rt></ruby>"], "e": "きりは じめんの ちかくの <ruby>空気<rt>くうき</rt></ruby>が ひえて、<ruby>水<rt>みず</rt></ruby>の つぶが うかんだものだよ。まわりが みえにくくなるね。", "img": "https://upload.wikimedia.org/wikipedia/commons/6/62/Mist_forest.jpg", "credit": "https://commons.wikimedia.org/wiki/File:Mist_forest.jpg", "license": "CC BY-SA 4.0", "fit": "cover"}, {"cat": "しらべる どうぐ", "emoji": "🌡️", "q": "ひょうは なにが ふってくるもの？", "a": ["こおりの つぶ", "<ruby>石<rt>いし</rt></ruby>", "<ruby>砂<rt>すな</rt></ruby>", "<ruby>雪<rt>ゆき</rt></ruby>の かたまりだけ"], "e": "ひょうは <ruby>雲<rt>くも</rt></ruby>の なかで そだった こおりの つぶが おちてくるものだよ。おおきいと あぶないので、たてものに はいろうね。", "img": "https://upload.wikimedia.org/wikipedia/commons/a/ac/Hail_stones.jpg", "credit": "https://commons.wikimedia.org/wiki/File:Hail_stones.jpg", "license": "CC0", "fit": "cover"}, {"cat": "しらべる どうぐ", "emoji": "🌡️", "q": "<ruby>海<rt>うみ</rt></ruby>の <ruby>水<rt>みず</rt></ruby>は どうやって <ruby>雲<rt>くも</rt></ruby>に なる？", "a": ["<ruby>太陽<rt>たいよう</rt></ruby>に あたためられて <ruby>空気<rt>くうき</rt></ruby>に なり、<ruby>空<rt>そら</rt></ruby>で ひえて <ruby>雲<rt>くも</rt></ruby>に なる", "<ruby>波<rt>なみ</rt></ruby>が とぶから", "<ruby>魚<rt>さかな</rt></ruby>が はこぶから", "<ruby>風<rt>かぜ</rt></ruby>が すくいあげるから"], "e": "<ruby>海<rt>うみ</rt></ruby>や <ruby>川<rt>かわ</rt></ruby>の <ruby>水<rt>みず</rt></ruby>は じょうはつして <ruby>空<rt>そら</rt></ruby>へ あがり、ひえて <ruby>雲<rt>くも</rt></ruby>に なり、<ruby>雨<rt>あめ</rt></ruby>として もどってくるよ。これが <ruby>水<rt>みず</rt></ruby>の じゅんかんだね。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/Water_Cycle.jpg/960px-Water_Cycle.jpg", "credit": "https://commons.wikimedia.org/wiki/File:Water_Cycle.jpg", "license": "CC BY-SA 4.0", "fit": "cover"}, {"cat": "しらべる どうぐ", "emoji": "🌡️", "q": "さばくは どんな ところ？", "a": ["<ruby>雨<rt>あめ</rt></ruby>が とても すくない ところ", "<ruby>雨<rt>あめ</rt></ruby>が まいにち ふる ところ", "<ruby>雪<rt>ゆき</rt></ruby>ばかりの ところ", "<ruby>海<rt>うみ</rt></ruby>の なか"], "e": "さばくは <ruby>雨<rt>あめ</rt></ruby>が とても すくなくて、<ruby>砂<rt>すな</rt></ruby>や いわが ひろがる ところだよ。<ruby>昼<rt>ひる</rt></ruby>は あつくて <ruby>夜<rt>よる</rt></ruby>は さむいことが おおいね。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/07/Sand_dunes_desert.jpg/960px-Sand_dunes_desert.jpg", "credit": "https://commons.wikimedia.org/wiki/File:Sand_dunes_desert.jpg", "license": "Public domain", "fit": "cover"}, {"cat": "しらべる どうぐ", "emoji": "🌡️", "q": "オーロラは どこで みられることが おおい？", "a": ["<ruby>北<rt>きた</rt></ruby>や <ruby>南<rt>みなみ</rt></ruby>の さむい ところの <ruby>夜空<rt>よぞら</rt></ruby>", "あつい <ruby>島<rt>しま</rt></ruby>の <ruby>昼間<rt>ひるま</rt></ruby>", "<ruby>海<rt>うみ</rt></ruby>の なか", "<ruby>山<rt>やま</rt></ruby>の なか"], "e": "オーロラは うちゅうからの つぶが <ruby>空気<rt>くうき</rt></ruby>に あたって <ruby>光<rt>ひか</rt></ruby>るもので、<ruby>北<rt>きた</rt></ruby>の さむい ちいきの <ruby>夜空<rt>よぞら</rt></ruby>で よく みられるよ。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Aurora_borealis_over_Eielson_Air_Force_Base%2C_Alaska.jpg/960px-Aurora_borealis_over_Eielson_Air_Force_Base%2C_Alaska.jpg", "credit": "https://commons.wikimedia.org/wiki/File:Aurora_borealis_over_Eielson_Air_Force_Base,_Alaska.jpg", "license": "Public domain", "fit": "cover"}, {"cat": "しらべる どうぐ", "emoji": "🌡️", "q": "<ruby>夏<rt>なつ</rt></ruby>に <ruby>昼間<rt>ひるま</rt></ruby>が ながくて あついのは なぜ？", "a": ["<ruby>太陽<rt>たいよう</rt></ruby>が たかく のぼって ながく てらすから", "<ruby>太陽<rt>たいよう</rt></ruby>が ちかづくから", "<ruby>雲<rt>くも</rt></ruby>が ないからだけ", "<ruby>海<rt>うみ</rt></ruby>が あたたかいから"], "e": "<ruby>夏<rt>なつ</rt></ruby>は <ruby>太陽<rt>たいよう</rt></ruby>が たかく のぼって <ruby>昼間<rt>ひるま</rt></ruby>も ながいので、じめんが よく あたためられて あつくなるよ。<ruby>冬<rt>ふゆ</rt></ruby>は その ぎゃくだね。", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/Summer_beach.jpg/960px-Summer_beach.jpg", "credit": "https://commons.wikimedia.org/wiki/File:Summer_beach.jpg", "license": "CC BY-SA 4.0", "fit": "cover"}];
+const TOTAL=QUESTIONS.length;
+const Sound={ctx:null,master:null,bgmOn:true,vol:.5,timer:null,step:0,
+ ensure(){if(!this.ctx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
+   this.ctx=new AC();this.master=this.ctx.createGain();this.master.gain.value=this.vol;
+   this.master.connect(this.ctx.destination);}
+  if(this.ctx.state==='suspended')this.ctx.resume();return true;},
+ note(freq,delay,dur,type,vol){if(!this.ensure())return;const t=this.ctx.currentTime+delay;
+  const o=this.ctx.createOscillator(),g=this.ctx.createGain();
+  o.type=type||'sine';o.frequency.setValueAtTime(freq,t);
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||.12,t+.03);
+  g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g);g.connect(this.master);o.start(t);o.stop(t+dur+.05);},
+ se(kind){if(kind==='correct'){this.note(880,0,.16,'sine',.16);this.note(1318,.11,.28,'sine',.16);}
+  else if(kind==='special'){[523,659,784,1046,1318].forEach((f,i)=>this.note(f,i*.1,.34,'triangle',.16));}
+  else if(kind==='wrong'){this.note(220,0,.28,'triangle',.13);this.note(185,.16,.34,'triangle',.13);}
+  else{this.note(660,0,.09,'sine',.07);}},
+ bgmTick(){if(!this.bgmOn)return;
+  const chords=[[261.6,329.6,392],[220,261.6,329.6],[174.6,220,261.6],[196,246.9,293.7]];
+  const mel=[659.3, 587.3, 523.3, 587.3, 659.3, 784, 659.3, 587.3];
+  const bar=Math.floor(this.step/8)%4,pos=this.step%8;
+  if(pos===0)chords[bar].forEach(f=>this.note(f,0,3.4,'triangle',.045));
+  if(pos%2===0)this.note(mel[(this.step/2)%8|0]*(bar===3?.89:1),0,1.1,'sine',.055);
+  this.step++;},
+ startBgm(){if(this.timer||!this.bgmOn)return;if(!this.ensure())return;
+  this.bgmTick();this.timer=setInterval(()=>this.bgmTick(),460);},
+ stopBgm(){if(this.timer){clearInterval(this.timer);this.timer=null;}}
+};
+const bgmBtn=document.getElementById('bgm-btn');
+bgmBtn.addEventListener('click',()=>{Sound.bgmOn=!Sound.bgmOn;
+ bgmBtn.textContent=Sound.bgmOn?'♪ BGM ON':'♪ BGM OFF';
+ if(Sound.bgmOn)Sound.startBgm();else Sound.stopBgm();});
+document.getElementById('vol').addEventListener('input',e=>{Sound.vol=e.target.value/100;
+ if(Sound.master)Sound.master.gain.value=Sound.vol;});
+document.addEventListener('pointerdown',()=>{if(Sound.bgmOn)Sound.startBgm();},{once:true});
+let correctStreak=0,currentAnswer='',lastIdx=-1,answered=false,currentIdx=-1;
+let solved=new Set();try{solved=new Set(JSON.parse(localStorage.getItem('science_weather_solved_v1')||'[]').filter(i=>i<TOTAL));}catch(e){}
+function saveSolved(){try{localStorage.setItem('science_weather_solved_v1',JSON.stringify([...solved]));}catch(e){}}
+function progressText(){return 'せいかい '+solved.size+'／'+TOTAL+'もん（あと'+(TOTAL-solved.size)+'もん）・'+correctStreak+'もん れんぞく';}
+const $=id=>document.getElementById(id);
+function setPhoto(q){
+ const img=$('photo');
+ $('cat-badge').textContent=q.emoji+' '+q.cat;
+ $('photo-fallback').textContent=q.emoji;
+ const cr=$('credit');
+ cr.style.display='';$('zoom-hint').style.display='';
+ $('photo-fallback').style.display='none';img.style.display='block';
+ img.onerror=()=>{img.style.display='none';$('photo-fallback').style.display='flex';cr.style.display='none';$('zoom-hint').style.display='none';};
+ img.style.objectFit=q.fit||'cover';
+ img.src=q.img;
+ cr.href=q.credit;
+ $('modal-img').src=q.img;
+ $('modal-cap').innerHTML='しゃしん: <a href="'+q.credit+'" target="_blank" rel="noopener">Wikimedia Commons</a>'+(q.license?'（'+q.license+'）':'（自由ライセンス）');
+}
+function generateQuiz(){
+ answered=false;
+ $('result').textContent='';$('result').className='';
+ $('explain').style.display='none';$('explain').textContent='';
+ $('next-button').style.display='none';
+ $('status').textContent=progressText();
+ const rest=QUESTIONS.map((_,i)=>i).filter(i=>!solved.has(i));
+ if(!rest.length){$('master').style.display='flex';return;}
+ let idx=rest[Math.floor(Math.random()*rest.length)];
+ if(rest.length>1&&idx===lastIdx)idx=rest[(rest.indexOf(idx)+1)%rest.length];
+ lastIdx=idx;currentIdx=idx;
+ const qData=QUESTIONS[idx];
+ $('question-text').innerHTML=qData.q;
+ currentAnswer=qData.a[0];
+ setPhoto(qData);
+ const card=$('card');card.classList.remove('pop');void card.offsetWidth;card.classList.add('pop');
+ const options=[...qData.a].sort(()=>Math.random()-.5);
+ const box=$('choices');box.innerHTML='';
+ options.forEach(opt=>{const b=document.createElement('button');
+  b.className='choice-btn';b.innerHTML=opt;b.dataset.value=opt;
+  b.addEventListener('click',()=>checkAnswer(opt,b));box.appendChild(b);});
+}
+function confetti(){const em=["🌈", "☀️", "⭐", "🍃", "❄️"];
+ for(let i=0;i<18;i++){const s=document.createElement('span');s.className='confetti';
+  s.textContent=em[i%em.length];s.style.left=(Math.random()*96)+'vw';
+  s.style.animationDelay=(Math.random()*.4)+'s';document.body.appendChild(s);
+  setTimeout(()=>s.remove(),2200);}}
+function checkAnswer(selected,btn){
+ if(answered)return;answered=true;
+ document.querySelectorAll('.choice-btn').forEach(b=>{b.disabled=true;
+  if(b.dataset.value===currentAnswer)b.classList.add('correct');});
+ const res=$('result');
+ if(selected===currentAnswer){
+  correctStreak++;solved.add(currentIdx);saveSolved();
+  if(correctStreak%5===0){Sound.se('special');confetti();}else Sound.se('correct');
+  res.innerHTML='✨ せいかい！ てんき<ruby>博士<rt>はかせ</rt></ruby>だね！';res.className='ok';
+ }else{
+  correctStreak=0;btn.classList.add('wrong');Sound.se('wrong');
+  res.innerHTML='ざんねん… こたえは「'+currentAnswer+'」だよ';res.className='ng';
+ }
+ $('status').textContent=progressText();
+ const ex=$('explain');ex.innerHTML='💡 '+QUESTIONS[currentIdx].e;ex.style.display='block';
+ $('next-button').style.display='inline-block';
+ if(solved.size>=TOTAL){Sound.se('special');confetti();setTimeout(()=>{$('master').style.display='flex';},600);}
+}
+$('next-button').addEventListener('click',()=>{Sound.se('tap');generateQuiz();});
+function resetProgress(){solved.clear();saveSolved();correctStreak=0;lastIdx=-1;$('master').style.display='none';generateQuiz();}
+$('reset-btn').addEventListener('click',()=>{if(confirm('せいかいの きろくを けして、はじめから あそぶ？'))resetProgress();});
+$('master-close').addEventListener('click',()=>{$('master').style.display='none';});
+$('master-reset').addEventListener('click',resetProgress);
+$('photo-wrap').addEventListener('click',e=>{
+ if(e.target.id==='credit')return;
+ if($('photo').style.display==='none')return;
+ Sound.se('tap');$('modal').style.display='flex';});
+$('modal-close').addEventListener('click',()=>{$('modal').style.display='none';});
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal')$('modal').style.display='none';});
+$('beta-btn').addEventListener('click',()=>{const p=$('beta-panel');
+ p.style.display=p.style.display==='block'?'none':'block';Sound.se('tap');});
+generateQuiz();
+</script>
+</body>
+</html>

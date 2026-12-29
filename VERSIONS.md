@@ -4,7 +4,7 @@
 
 | ゲーム | バージョン | 場所 |
 |---|---|---|
-| そよかぜポポ | Ver.60 | games/cloud-hoppers/archipelago/ |
+| そよかぜポポ | Ver.61 | games/cloud-hoppers/archipelago/ |
 | それゆけ、スカンプーのぼうけん | β1.4.1 | games/skunkpoo/ |
 | とびだせ しんじゅのうみ | β1.10 | games/pearl-sea-sim/ |
 | はためけ！世界のこっき | β1.22 | games/hatameke-kokki/ |
@@ -16,22 +16,38 @@
 | はばたけ！しゅうきゅーぶ | β2.2 | games/habatake-shukyubu/ |
 | あつまれ！クラフトの森 | β0.1.29 | games/craft/preview/29/ |
 | つめろ！わくわく将棋 | β1.2 | games/tsumero-shogi/ |
-| ぶんしょうだい（1年生） | β1.0 | bunshodai.html, bunshodai-g1.js |
-| たたけ！ドラム | β1.11 | drum-test.html |
-| つのれ！ドキドキ将棋 | β1.5 | games/tsunore-shogi/ |
+| たたけ！ドラム | β1.12 | drum-test.html |
+| つのれ！ドキドキ将棋 | β1.6 | games/tsunore-shogi/ |
 | 盤面＆駒レンダリング確認用 | 確認用 | games/boardgame-render-check/ |
-| よびだせ！日本の歴史 | β1.7 | games/yobidase-nihon-shi/ |
-| さかのぼれ！世界の歴史 | β1.3 | games/sakanobore-sekai-shi/ |
-| とびだせ！えいごのぼうけん | β1.5 | games/tobidase-english/ |
-| あつまれ！ことばのたからもの | β1.5 | games/atsumare-kotoba/ |
-| すすめ！けいさんのぼうけん | β1.4 | games/susume-keisan/ |
-| つめろ！詰め将棋道場 | β1.3 | games/tsume-shogi-dojo/ |
-| ひこう！ピアノのぼうけん | β1.2 | games/hikou-piano/ |
+| よびだせ！日本の歴史 | β1.8 | games/yobidase-nihon-shi/ |
+| さかのぼれ！世界の歴史 | β1.4 | games/sakanobore-sekai-shi/ |
+| とびだせ！えいごのぼうけん | β1.6 | games/tobidase-english/ |
+| あつまれ！ことばのたからもの | β1.6 | games/atsumare-kotoba/ |
+| すすめ！けいさんのぼうけん | β1.5 | games/susume-keisan/ |
+| つめろ！詰め将棋道場 | β1.4 | games/tsume-shogi-dojo/ |
+| ひこう！ピアノのぼうけん | β1.3 | games/hikou-piano/ |
 | えがけ！おえかきのぼうけん | β1.9 | games/egake-oekaki/ |
 | みつけよう！しぜんのふしぎ | β1.4 | nature-quiz.html |
 | あつまれ！かぶのぼうけん | β2.2 | kabu.html |
-| サイト全体 | Ver 3.14.13 | index.html |
+| ローマ字マスター | β1.2 | pokemon-romaji.html |
+| ためそう！なんで？実験クイズ | β1.0 | science-experiment.html |
+| みあげよう！宇宙・星空クイズ | β1.0 | science-space.html |
+| しらべよう！からだのふしぎ | β1.0 | science-body.html |
+| みつけよう！天気・季節クイズ | β1.0 | science-weather.html |
+| あつめよう！生きもの図鑑 | β1.0 | ikimono-zukan.html |
+| わけよう！分数・小数 | β1.0 | math-fraction.html |
+| みつけよう！図形のぼうけん | β1.0 | math-shape.html |
+| よもう！時計と時間 | β1.0 | math-clock.html |
+| はかろう！長さ・重さ・かさ | β1.0 | math-measure.html |
+| よみとろう！グラフと表 | β1.0 | math-graph.html |
+| みぬこう！規則と数列 | β1.0 | math-sequence.html |
+| うごかそう！プログラミングLv1 | β1.0 | programming-lv1.html |
+| つくろう！プログラミングLv2 | β1.0 | programming-lv2.html |
+| かいてみよう！プログラミングLv3 | β1.0 | programming-lv3.html |
+| つくりあげよう！プログラミングLv4 | β1.0 | programming-lv4.html |
+| サイト全体 | Ver 3.15.0 | index.html |
 
+- 2026-12-29 サイトVer 3.15.0：全体を漢字＋ルビに統一（えいごβ1.6単語マスターモード追加・ことばβ1.6・けいさんβ1.5・ピアノβ1.3・詰め将棋道場β1.4・ドラムβ1.12、はみ出し修正）。かがくに実験/宇宙/からだ/天気クイズ・生きもの図鑑追加、でんき設計ラボをかがくへ移動。さんすうに分数小数/図形/時計時間/長さ重さかさ/グラフ表/規則数列追加、文章題カード削除。プログラミングLv1〜4追加。ローマ字β1.2デザイン刷新。つのれβ1.6麻雀要素削除し1回勝負に。ポポVer.61すごろくUI刷新。日本史β1.8こどもモード全14時代、世界史β1.4こどもモード9テーマ。トップ各タブ2列表示、バージョン履歴タップ開閉。
 - 2026-12-29 サイトVer 3.14.13：かぶのぼうけんβ2.2、証券コード／ティッカー入力で任意の会社を選択肢に追加（候補表示・任意入力・localStorage保存・削除可、価格と値動きは架空）、日本株／米国株（ドル表示）モード切替。
 - 2026-12-29 サイトVer 3.14.12：かぶのぼうけんβ2.1、ルビを漢字の部分だけに付け送り仮名・ひらがなには付けないよう修正（学べるモード含む全画面）。
 - 2026-12-29 サイトVer 3.14.6：おえかきβ1.6 解説画像キャッシュ対策。

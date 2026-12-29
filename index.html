@@ -261,10 +261,10 @@
   .container > .category h2 { font-size: 17px; margin: 0 0 8px; }
   .container > .category h2 img { width: 32px; height: 32px; }
   .container ul { gap: 8px; margin: 0; }
-  #tab-game ul, #tab-special ul, #tab-shakai ul { display: grid; grid-template-columns: 1fr 1fr; }
-  #tab-game li, #tab-special li, #tab-shakai li { grid-column: auto; margin: 0; min-width: 0; }
-  #tab-game .menu-item, #tab-special .menu-item, #tab-shakai .menu-item { height: clamp(62px, calc((100vh - 330px) / 4), 120px); min-height: 0; box-sizing: border-box; padding: 4px; gap: 2px; align-content: center; overflow: hidden; }
-  #tab-game .game-wordmark small, #tab-special .game-wordmark small, #tab-shakai .game-wordmark small { font-size: 9px; line-height: 1.3; }
+  #tab-game ul, #tab-special ul, #tab-shakai ul, #tab-sansu ul, #tab-kagaku ul, #tab-programming ul { display: grid; grid-template-columns: 1fr 1fr; }
+  #tab-game li, #tab-special li, #tab-shakai li, #tab-sansu li, #tab-kagaku li, #tab-programming li { grid-column: auto; margin: 0; min-width: 0; }
+  #tab-game .menu-item, #tab-special .menu-item, #tab-shakai .menu-item, #tab-sansu .menu-item, #tab-kagaku .menu-item, #tab-programming .menu-item { height: clamp(62px, calc((100vh - 330px) / 4), 120px); min-height: 0; box-sizing: border-box; padding: 4px; gap: 2px; align-content: center; overflow: hidden; }
+  #tab-game .game-wordmark small, #tab-special .game-wordmark small, #tab-shakai .game-wordmark small, #tab-sansu .game-wordmark small, #tab-kagaku .game-wordmark small, #tab-programming .game-wordmark small { font-size: 9px; line-height: 1.3; }
   .disclaimer { position: fixed; left: 0; right: 0; bottom: 60px; margin: 0; padding: 3px 8px; font-size: 7.5px; line-height: 1.35; background: rgba(255,248,238,.95); }
   .disclaimer p { margin: 0; }
   #tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 100; display: flex; background: #fff; border-top: 2px solid #ffd59a; padding-bottom: env(safe-area-inset-bottom); }
@@ -276,22 +276,24 @@
 <script src="wide.js?v=2" data-w="480"></script>
 </head>
 <body>
-  <div id="version-info">Ver 3.14.13 | 2026-12-29</div>
+  <details id="version-info" style="text-align:right"><summary style="cursor:pointer;font-weight:900">Ver 3.15.0 ▾ | 2026-12-29</summary>
+<ul style="text-align:left;max-width:520px;margin:6px auto;padding:10px 14px 10px 28px;background:#fff;border:2px solid #ffd59a;border-radius:14px;font-size:11px;line-height:1.7;max-height:46vh;overflow:auto">
+<li><b>Ver 3.15.0</b> 全体を漢字＋ルビに統一（えいご・ことば・けいさん・ピアノ・詰め将棋・ドラム）。えいご単語マスターモード、かがく・さんすう・プログラミング新アプリ、ローマ字デザイン刷新、つのれ麻雀要素削除、ポポすごろくUI刷新、日本史・世界史こどもモード拡張、トップ各タブ2列表示、文章題カード削除。</li>
+<li><b>Ver 3.14.13</b> かぶのぼうけんβ2.2、証券コード／ティッカー入力で任意の会社を選択肢に追加（候補表示・任意入力・localStorage保存・削除可、価格と値動きは架空）、日本株／米国株（ドル表示）モード切替。</li><li><b>Ver 3.14.12</b> かぶのぼうけんβ2.1、ルビを漢字の部分だけに付け送り仮名・ひらがなには付けないよう修正（学べるモード含む全画面）。</li><li><b>Ver 3.14.6</b> おえかきβ1.6 解説画像キャッシュ対策。</li><li><b>Ver 3.14.5</b> おえかきβ1.5 果物写真タップ拡大修正。</li><li><b>Ver 3.14.4</b> おえかきβ1.4 色混ぜサークル位置固定・見切れ修正。</li><li><b>Ver 3.14.9</b> おえかきβ1.8 遠近法・構図クイズの問題中は文字なし絵、回答後に文字入り解説画像。</li><li><b>Ver 3.14.8</b> しぜんのふしぎβ1.3（写真不一致修正・回答後解説100問・正解済み再出題なし・100問で「しぜんマスター」・進捗/リセット）。おえかきβ1.7（色まぜは重ね塗りで作れる色だけ・組み合わせ判定・1画面収容）。</li><li><b>Ver 3.14.7</b> しぜんのふしぎβ1.2、回答後の解説文とBGM音量スライダーの横見切れ修正（長い答えでも折り返して1画面に収容）。</li><li><b>Ver 3.14.3</b> しぜんのふしぎ／かぶのぼうけんが起動できない不具合修正（play.htmlの許可パターンがクエリ付きルートHTMLを弾いていた）。両カードに背景色追加。</li><li><b>Ver 3.14.0</b> トップに「科学」タブ新設し「しぜん」をスペシャルから移動（みつけよう！しぜんのふしぎβ1.1、問題100問はそのまま、デザイン刷新・BGM・関連写真＋タップ拡大）。スペシャルをゲームタブ同様2列表示に。「かぶ」を株価シミュレーターゲームに入れ替え（あつまれ！かぶのぼうけんβ2.0、学べるモード追加）。</li><li><b>Ver 3.11.4</b> トップの「たたけ！ドラム」カードを他のゲームと同じ横長ロゴカード化（小さい白ボタンのままだったのを修正）。</li><li><b>Ver 3.12.3</b> バージョン表示の最小化（「βx.x ▾」タップ開閉）を残り全タイトルに適用（けいさんβ1.3・えいごβ1.4・詰め将棋道場β1.2・ピアノβ1.2・めぐれβ1.6・つのれβ1.4・つめろβ1.1・しゅうきゅーぶβ2.2・しんじゅβ1.10・スカンプーβ1.4.1・ポポVer.60・でんきβ1.1）。えいごタイトルを高さ660pxで1画面に収まるよう圧縮。日本史β1.3・世界史β1.3：世界史単元写真が表示されない不具合（p.b64→p.img）修正、ふりがな行間拡大で重なり解消、日本史テスト表示を8問に統一。</li></ul></details>
   <h1 id="main-title">ポケモンおべんきょう</h1>
 
   <div class="container">
     <div class="category">
       <h2><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/1.png" class="cat-icon" alt=""> さんすう</h2>
       <ul>
-        <li class="game-wordmark-entry"><a href="play.html?v=3123&p=games/susume-keisan/%3Fv%3D1.4" class="menu-item game-wordmark keisan-wordmark" aria-label="すすめ！けいさんのぼうけん"><span aria-hidden="true"><span class="hist-logo"><span class="hist-icon">🧮</span><span class="hist-name"><span class="hist-lead">すすめ！</span><span class="hist-main">けいさんのぼうけん</span></span></span></span><small>四則演算で冒険すごろく · β1.3</small></a></li>
-        <li><a href="bunshodai.html" class="menu-item"><span>📝 ぶんしょうだい <small style="font-size:10px">β1.0</small></span></a></li>
-        <li><a href="zukan.html" class="menu-item"><span>📖 ずかん</span></a></li>
+        <li class="game-wordmark-entry"><a href="play.html?v=3123&p=games/susume-keisan/%3Fv%3D1.5" class="menu-item game-wordmark keisan-wordmark" aria-label="すすめ！けいさんのぼうけん"><span aria-hidden="true"><span class="hist-logo"><span class="hist-icon">🧮</span><span class="hist-name"><span class="hist-lead">すすめ！</span><span class="hist-main">けいさんのぼうけん</span></span></span></span><small>四則演算で冒険すごろく · β1.5</small></a></li>
+        <li class="game-wordmark-entry"><a href="play.html?v=3150&p=math-fraction.html%3Fv%3D1.0" class="menu-item game-wordmark" style="background:linear-gradient(150deg,#ff9f43,#e5484d);color:#fff" aria-label="わけよう！分数・小数"><span aria-hidden="true"><span class="hist-logo"><span class="hist-icon">🍰</span><span class="hist-name"><span class="hist-lead">わけよう！</span><span class="hist-main">分数・小数</span></span></span></span><small>単元クイズ・マスター判定 · β1.0</small></a></li><li class="game-wordmark-entry"><a href="play.html?v=3150&p=math-shape.html%3Fv%3D1.0" class="menu-item game-wordmark" style="background:linear-gradient(150deg,#2f7fe0,#7c5ce5);color:#fff" aria-label="みつけよう！図形のぼうけん"><span aria-hidden="true"><span class="hist-logo"><span class="hist-icon">🔷</span><span class="hist-name"><span class="hist-lead">みつけよう！</span><span class="hist-main">図形のぼうけん</span></span></span></span><small>形・角・面積 · β1.0</small></a></li><li class="game-wordmark-entry"><a href="play.html?v=3150&p=math-clock.html%3Fv%3D1.0" class="menu-item game-wordmark" style="background:linear-gradient(150deg,#22a565,#159a8c);color:#fff" aria-label="よもう！時計と時間"><span aria-hidden="true"><span class="hist-logo"><span class="hist-icon">🕐</span><span class="hist-name"><span class="hist-lead">よもう！</span><span class="hist-main">時計と時間</span></span></span></span><small>時刻・経過時間 · β1.0</small></a></li><li class="game-wordmark-entry"><a href="play.html?v=3150&p=math-measure.html%3Fv%3D1.0" class="menu-item game-wordmark" style="background:linear-gradient(150deg,#f59e0b,#d97706);color:#fff" aria-label="はかろう！長さ・重さ・かさ"><span aria-hidden="true"><span class="hist-logo"><span class="hist-icon">📏</span><span class="hist-name"><span class="hist-lead">はかろう！</span><span class="hist-main">長さ・重さ・かさ</span></span></span></span><small>単位の換算 · β1.0</small></a></li><li class="game-wordmark-entry"><a href="play.html?v=3150&p=math-graph.html%3Fv%3D1.0" class="menu-item game-wordmark" style="background:linear-gradient(150deg,#06b6d4,#2563eb);color:#fff" aria-label="よみとろう！グラフと表"><span aria-hidden="true"><span class="hist-logo"><span class="hist-icon">📊</span><span class="hist-name"><span class="hist-lead">よみとろう！</span><span class="hist-main">グラフと表</span></span></span></span><small>棒・折れ線・平均 · β1.0</small></a></li><li class="game-wordmark-entry"><a href="play.html?v=3150&p=math-sequence.html%3Fv%3D1.0" class="menu-item game-wordmark" style="background:linear-gradient(150deg,#a855f7,#ec4899);color:#fff" aria-label="みぬこう！規則と数列"><span aria-hidden="true"><span class="hist-logo"><span class="hist-icon">🔢</span><span class="hist-name"><span class="hist-lead">みぬこう！</span><span class="hist-main">規則と数列</span></span></span></span><small>きまりを見つけよう · β1.0</small></a></li><li><a href="zukan.html" class="menu-item"><span>📖 ずかん</span></a></li>
       </ul>
     </div>
     <div class="category">
       <h2><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/4.png" class="cat-icon" alt=""> こくご</h2>
       <ul>
-        <li class="game-wordmark-entry"><a href="play.html?v=3123&p=games/atsumare-kotoba/%3Fv%3D1.5" class="menu-item game-wordmark kotoba-wordmark" aria-label="あつまれ！ことばのたからもの"><span aria-hidden="true"><span class="hist-logo"><span class="hist-icon">💎</span><span class="hist-name"><span class="hist-lead">あつまれ！</span><span class="hist-main">ことばのたからもの</span></span></span></span><small>単文とことわざで冒険 · β1.4</small></a></li>
+        <li class="game-wordmark-entry"><a href="play.html?v=3123&p=games/atsumare-kotoba/%3Fv%3D1.6" class="menu-item game-wordmark kotoba-wordmark" aria-label="あつまれ！ことばのたからもの"><span aria-hidden="true"><span class="hist-logo"><span class="hist-icon">💎</span><span class="hist-name"><span class="hist-lead">あつまれ！</span><span class="hist-main">ことばのたからもの</span></span></span></span><small>単文とことわざで冒険 · β1.6</small></a></li>
         <li><a href="play.html?v=3123&p=hiragana-check/%3Fv%3D1.8" class="menu-item" style="background:linear-gradient(135deg,#ff9eb5,#ffb86b);border:2px solid #fff;box-shadow:0 3px 0 #e0708a"><span style="color:#fff;font-size:17px;text-shadow:0 1px 0 #c94f6d,0 0 6px #c94f6d66">✏️ ひらがな <small style="font-size:10px;color:#fff">β1.9</small></span></a></li>
         <li><a href="play.html?v=3123&p=katakana-check/%3Fv%3D1.4" class="menu-item" style="background:linear-gradient(135deg,#b388ff,#ffd54f);border:2px solid #fff;box-shadow:0 3px 0 #8e63d2"><span style="color:#fff;font-size:17px;text-shadow:0 1px 0 #7b4bb5,0 0 6px #7b4bb566">✏️ カタカナ <small style="font-size:10px;color:#fff">β1.4</small></span></a></li>
         <li><a href="play.html?v=3123&p=kanji-check/%3Fv%3D1.8" class="menu-item" style="background:linear-gradient(135deg,#6fd3c9,#7fb5f0);border:2px solid #fff;box-shadow:0 3px 0 #4a9db8"><span style="color:#fff;font-size:17px;text-shadow:0 1px 0 #2f7d99,0 0 6px #2f7d9966">✏️ かんじ <small style="font-size:10px;color:#fff">β1.9</small></span></a></li>
@@ -300,8 +302,8 @@
     <div class="category">
       <h2><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/25.png" class="cat-icon" alt=""> えいご</h2>
       <ul>
-        <li class="game-wordmark-entry"><a href="play.html?v=3123&p=games/tobidase-english/%3Fv%3D1.5" class="menu-item game-wordmark english-wordmark" aria-label="とびだせ！えいごのぼうけん"><span aria-hidden="true"><span class="hist-logo"><span class="hist-icon">🦅</span><span class="hist-name"><span class="hist-lead">とびだせ！</span><span class="hist-main">えいごのぼうけん</span></span></span></span><small>8単元すごろく冒険 · β1.4</small></a></li>
-        <li><a href="pokemon-romaji.html" class="menu-item"><span>ローマ字</span></a></li>
+        <li class="game-wordmark-entry"><a href="play.html?v=3123&p=games/tobidase-english/%3Fv%3D1.6" class="menu-item game-wordmark english-wordmark" aria-label="とびだせ！えいごのぼうけん"><span aria-hidden="true"><span class="hist-logo"><span class="hist-icon">🦅</span><span class="hist-name"><span class="hist-lead">とびだせ！</span><span class="hist-main">えいごのぼうけん</span></span></span></span><small>8単元＋単語マスター · β1.6</small></a></li>
+        <li><a href="play.html?v=3146&p=pokemon-romaji.html%3Fv%3D1.2" class="menu-item" style="background:linear-gradient(135deg,#ffb300,#ff7043);border:2px solid #fff;box-shadow:0 3px 0 #d84315"><span style="color:#fff;font-size:17px;text-shadow:0 1px 0 #bf360c,0 0 6px #bf360c66">⌨️ ローマ字 <small style="font-size:10px;color:#fff">β1.2</small></span></a></li>
         <li><a href="formality-ranking.html" class="menu-item"><span>Formality Ranking</span></a></li>
       </ul>
     </div>
@@ -316,14 +318,14 @@
           <span aria-hidden="true"><span class="megure-logo"><span class="megure-map">🗾</span><span class="megure-name"><span class="megure-lead">めぐれ！</span><span class="megure-main">にほんの都道府県</span></span></span></span>
           <small>地図をタップして47の県を巡ろう · β1.6</small>
         </a></li>
-        <li class="game-wordmark-entry"><a href="play.html?v=3123&p=games/yobidase-nihon-shi/%3Fv%3D1.7" class="menu-item game-wordmark nihonshi-wordmark" aria-label="よびだせ！日本の歴史"><span aria-hidden="true"><span class="hist-logo"><span class="hist-icon">🏯</span><span class="hist-name"><span class="hist-lead">よびだせ！</span><span class="hist-main">日本の歴史</span></span></span></span><small>30単元・高校レベル＋こどもモード · β1.7</small></a></li>
-        <li class="game-wordmark-entry"><a href="play.html?v=3123&p=games/sakanobore-sekai-shi/%3Fv%3D1.3" class="menu-item game-wordmark sekaishi-wordmark" aria-label="さかのぼれ！世界の歴史"><span aria-hidden="true"><span class="hist-logo"><span class="hist-icon">🌍</span><span class="hist-name"><span class="hist-lead">さかのぼれ！</span><span class="hist-main">世界の歴史</span></span></span></span><small>26単元・高校レベル · β1.3</small></a></li>
+        <li class="game-wordmark-entry"><a href="play.html?v=3123&p=games/yobidase-nihon-shi/%3Fv%3D1.8" class="menu-item game-wordmark nihonshi-wordmark" aria-label="よびだせ！日本の歴史"><span aria-hidden="true"><span class="hist-logo"><span class="hist-icon">🏯</span><span class="hist-name"><span class="hist-lead">よびだせ！</span><span class="hist-main">日本の歴史</span></span></span></span><small>30単元＋こどもモード全14時代 · β1.8</small></a></li>
+        <li class="game-wordmark-entry"><a href="play.html?v=3123&p=games/sakanobore-sekai-shi/%3Fv%3D1.4" class="menu-item game-wordmark sekaishi-wordmark" aria-label="さかのぼれ！世界の歴史"><span aria-hidden="true"><span class="hist-logo"><span class="hist-icon">🌍</span><span class="hist-name"><span class="hist-lead">さかのぼれ！</span><span class="hist-main">世界の歴史</span></span></span></span><small>26単元＋こどもモード9テーマ · β1.4</small></a></li>
       </ul>
     </div>
     <div class="category">
       <h2><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/149.png" class="cat-icon" alt=""> プログラミング</h2>
       <ul>
-        <li><a href="maze.html" class="menu-item"><span>めいろ</span></a></li>
+        <li class="game-wordmark-entry"><a href="play.html?v=3150&p=programming-lv1.html%3Fv%3D1.0" class="menu-item game-wordmark" style="background:linear-gradient(150deg,#22a565,#84cc16);color:#fff" aria-label="うごかそう！プログラミングLv1"><span aria-hidden="true"><span class="hist-logo"><span class="hist-icon">🤖</span><span class="hist-name"><span class="hist-lead">うごかそう！</span><span class="hist-main">プログラミングLv1</span></span></span></span><small>5〜7歳・命令ブロック · β1.0</small></a></li><li class="game-wordmark-entry"><a href="play.html?v=3150&p=programming-lv2.html%3Fv%3D1.0" class="menu-item game-wordmark" style="background:linear-gradient(150deg,#2f7fe0,#06b6d4);color:#fff" aria-label="つくろう！プログラミングLv2"><span aria-hidden="true"><span class="hist-logo"><span class="hist-icon">🎮</span><span class="hist-name"><span class="hist-lead">つくろう！</span><span class="hist-main">プログラミングLv2</span></span></span></span><small>7〜10歳・ゲーム作り · β1.0</small></a></li><li class="game-wordmark-entry"><a href="play.html?v=3150&p=programming-lv3.html%3Fv%3D1.0" class="menu-item game-wordmark" style="background:linear-gradient(150deg,#7c5ce5,#a855f7);color:#fff" aria-label="かいてみよう！プログラミングLv3"><span aria-hidden="true"><span class="hist-logo"><span class="hist-icon">💻</span><span class="hist-name"><span class="hist-lead">かいてみよう！</span><span class="hist-main">プログラミングLv3</span></span></span></span><small>10〜13歳・Python入門 · β1.0</small></a></li><li class="game-wordmark-entry"><a href="play.html?v=3150&p=programming-lv4.html%3Fv%3D1.0" class="menu-item game-wordmark" style="background:linear-gradient(150deg,#123a5f,#2f7fe0);color:#fff" aria-label="つくりあげよう！プログラミングLv4"><span aria-hidden="true"><span class="hist-logo"><span class="hist-icon">🚀</span><span class="hist-name"><span class="hist-lead">つくりあげよう！</span><span class="hist-main">プログラミングLv4</span></span></span></span><small>13歳〜・Webアプリ · β1.0</small></a></li><li><a href="maze.html" class="menu-item"><span>めいろ</span></a></li>
         <li><a href="battle.html" class="menu-item"><span>ポケモンバトル</span></a></li>
         <li><a href="calc.html" class="menu-item"><span>ダメージ計算</span></a></li>
         <li><a href="step.html" class="menu-item"><span>ならべかえ</span></a></li>
@@ -333,20 +335,23 @@
     <div class="category">
       <h2><span aria-hidden="true" style="font-size:32px;margin:8px">🔬</span> かがく</h2>
       <ul>
-        <li class="game-wordmark-entry"><a href="play.html?v=3143&p=nature-quiz.html%3Fv%3D1.4" class="menu-item game-wordmark shizen-wordmark" aria-label="みつけよう！しぜんのふしぎ"><span aria-hidden="true"><span class="hist-logo"><span class="hist-icon">🌿</span><span class="hist-name"><span class="hist-lead">みつけよう！</span><span class="hist-main">しぜんのふしぎ</span></span></span></span><small>どうぶつ・うみ・そらのクイズ100問 · β1.4</small></a></li>
+        <li class="game-wordmark-entry"><a href="play.html?v=3143&p=nature-quiz.html%3Fv%3D1.4" class="menu-item game-wordmark shizen-wordmark" aria-label="みつけよう！しぜんのふしぎ"><span aria-hidden="true"><span class="hist-logo"><span class="hist-icon">🌿</span><span class="hist-name"><span class="hist-lead">みつけよう！</span><span class="hist-main">しぜんのふしぎ</span></span></span></span><small>どうぶつ・うみ・そらのクイズ100問 · β1.4</small></a></li><li class="game-wordmark-entry"><a href="play.html?v=3150&p=science-experiment.html%3Fv%3D1.0" class="menu-item game-wordmark" style="background:linear-gradient(150deg,#ff9f43,#f97316);color:#fff" aria-label="ためそう！なんで？実験クイズ"><span aria-hidden="true"><span class="hist-logo"><span class="hist-icon">🧪</span><span class="hist-name"><span class="hist-lead">ためそう！</span><span class="hist-main">なんで？実験クイズ</span></span></span></span><small>30問・マスター称号 · β1.0</small></a></li><li class="game-wordmark-entry"><a href="play.html?v=3150&p=science-space.html%3Fv%3D1.0" class="menu-item game-wordmark" style="background:linear-gradient(150deg,#1e3a8a,#7c5ce5);color:#fff" aria-label="みあげよう！宇宙・星空クイズ"><span aria-hidden="true"><span class="hist-logo"><span class="hist-icon">🌌</span><span class="hist-name"><span class="hist-lead">みあげよう！</span><span class="hist-main">宇宙・星空クイズ</span></span></span></span><small>30問・マスター称号 · β1.0</small></a></li><li class="game-wordmark-entry"><a href="play.html?v=3150&p=science-body.html%3Fv%3D1.0" class="menu-item game-wordmark" style="background:linear-gradient(150deg,#e5484d,#ec4899);color:#fff" aria-label="しらべよう！からだのふしぎ"><span aria-hidden="true"><span class="hist-logo"><span class="hist-icon">🫀</span><span class="hist-name"><span class="hist-lead">しらべよう！</span><span class="hist-main">からだのふしぎ</span></span></span></span><small>30問・マスター称号 · β1.0</small></a></li><li class="game-wordmark-entry"><a href="play.html?v=3150&p=science-weather.html%3Fv%3D1.0" class="menu-item game-wordmark" style="background:linear-gradient(150deg,#0ea5e9,#22c55e);color:#fff" aria-label="みつけよう！天気・季節クイズ"><span aria-hidden="true"><span class="hist-logo"><span class="hist-icon">🌦️</span><span class="hist-name"><span class="hist-lead">みつけよう！</span><span class="hist-main">天気・季節クイズ</span></span></span></span><small>30問・マスター称号 · β1.0</small></a></li><li class="game-wordmark-entry"><a href="play.html?v=3150&p=ikimono-zukan.html%3Fv%3D1.0" class="menu-item game-wordmark" style="background:linear-gradient(150deg,#16a34a,#65a30d);color:#fff" aria-label="あつめよう！生きもの図鑑"><span aria-hidden="true"><span class="hist-logo"><span class="hist-icon">🦁</span><span class="hist-name"><span class="hist-lead">あつめよう！</span><span class="hist-main">生きもの図鑑</span></span></span></span><small>77種・しぜんクイズ連携 · β1.0</small></a></li><li class="game-wordmark-entry"><a href="play.html?v=3150&p=simulator/%3Fv%3D1.1" class="menu-item game-wordmark denki-wordmark" aria-label="でんき設計ラボ">
+          <span aria-hidden="true"><span class="denki-logo"><span class="denki-bolt"></span><span class="denki-name"><span class="denki-kana">でんき</span><span class="denki-kanji">設計</span><span class="denki-labo">ラボ</span></span></span></span>
+          <small>つくって、ためして、直そう · 電気機器の製品設計 · β1.1</small>
+        </a></li>
       </ul>
     </div>
     <div class="category">
       <h2><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/52.png" class="cat-icon" alt=""> スペシャル</h2>
       <ul>
         <li class="game-wordmark-entry"><a href="play.html?v=3143&p=kabu.html%3Fv%3D2.2" class="menu-item game-wordmark kabu-wordmark" aria-label="あつまれ！かぶのぼうけん"><span aria-hidden="true"><span class="hist-logo"><span class="hist-icon">📈</span><span class="hist-name"><span class="hist-lead">あつまれ！</span><span class="hist-main">かぶのぼうけん</span></span></span></span><small>株価シミュレーター・学べるモード · β2.2</small></a></li>
-        <li class="game-wordmark-entry"><a href="play.html?v=3123&p=games/tsume-shogi-dojo/%3Fv%3D1.3" class="menu-item game-wordmark tsume-wordmark" aria-label="つめろ！詰め将棋道場"><span aria-hidden="true"><span class="hist-logo"><span class="hist-icon">☖</span><span class="hist-name"><span class="hist-lead">つめろ！</span><span class="hist-main">詰め将棋道場</span></span></span></span><small>基礎レッスン・テスト・ランキング · β1.2</small></a></li>
-        <li class="game-wordmark-entry"><a href="play.html?v=3123&p=games/hikou-piano/%3Fv%3D1.2" class="menu-item game-wordmark piano-wordmark" aria-label="ひこう！ピアノのぼうけん"><span aria-hidden="true"><span class="hist-logo"><span class="hist-icon">🎹</span><span class="hist-name"><span class="hist-lead">ひこう！</span><span class="hist-main">ピアノのぼうけん</span></span></span></span><small>単元学習・テスト・リズムゲーム · β1.2</small></a></li>
+        <li class="game-wordmark-entry"><a href="play.html?v=3123&p=games/tsume-shogi-dojo/%3Fv%3D1.4" class="menu-item game-wordmark tsume-wordmark" aria-label="つめろ！詰め将棋道場"><span aria-hidden="true"><span class="hist-logo"><span class="hist-icon">☖</span><span class="hist-name"><span class="hist-lead">つめろ！</span><span class="hist-main">詰め将棋道場</span></span></span></span><small>基礎レッスン・テスト・ランキング · β1.4</small></a></li>
+        <li class="game-wordmark-entry"><a href="play.html?v=3123&p=games/hikou-piano/%3Fv%3D1.3" class="menu-item game-wordmark piano-wordmark" aria-label="ひこう！ピアノのぼうけん"><span aria-hidden="true"><span class="hist-logo"><span class="hist-icon">🎹</span><span class="hist-name"><span class="hist-lead">ひこう！</span><span class="hist-main">ピアノのぼうけん</span></span></span></span><small>単元学習・テスト・リズムゲーム · β1.3</small></a></li>
         <li class="game-wordmark-entry"><a href="play.html?v=3146&p=games/egake-oekaki/%3Fv%3D1.9" class="menu-item game-wordmark oekaki-wordmark" aria-label="えがけ！おえかきのぼうけん"><span aria-hidden="true"><span class="hist-logo"><span class="hist-icon">🎨</span><span class="hist-name"><span class="hist-lead">えがけ！</span><span class="hist-main">おえかきのぼうけん</span></span></span></span><small>レベル1〜4・解説イメージ · β1.9</small></a></li>
-        <li class="game-wordmark-entry"><a href="drum-test.html?v=1.11" target="_top" class="menu-item game-wordmark drum-wordmark" aria-label="たたけ！ドラム"><span aria-hidden="true"><span class="hist-logo"><span class="hist-icon">🥁</span><span class="hist-name"><span class="hist-lead">たたけ！</span><span class="hist-main">ドラム</span></span></span></span><small>リズムに合わせてたたこう · β1.11</small></a></li>
-        <li class="game-wordmark-entry"><a href="play.html?v=3123&p=games/tsunore-shogi/%3Fv%3D1.5" class="menu-item game-wordmark tsunore-wordmark" aria-label="つのれ！ドキドキ将棋">
+        <li class="game-wordmark-entry"><a href="drum-test.html?v=1.12" target="_top" class="menu-item game-wordmark drum-wordmark" aria-label="たたけ！ドラム"><span aria-hidden="true"><span class="hist-logo"><span class="hist-icon">🥁</span><span class="hist-name"><span class="hist-lead">たたけ！</span><span class="hist-main">ドラム</span></span></span></span><small>リズムに合わせてたたこう · β1.12</small></a></li>
+        <li class="game-wordmark-entry"><a href="play.html?v=3123&p=games/tsunore-shogi/%3Fv%3D1.6" class="menu-item game-wordmark tsunore-wordmark" aria-label="つのれ！ドキドキ将棋">
           <span aria-hidden="true"><span class="shogi-logo"><span class="shogi-piece">王</span><span class="shogi-name"><span class="shogi-lead">つのれ！</span><span class="shogi-main">ドキドキ将棋</span></span></span></span>
-          <small>家族で3〜4人 · イメージ盤で対局 · β1.4</small>
+          <small>家族で3〜4人 · 1回勝負 · β1.6</small>
         </a></li>
       </ul>
     </div>
@@ -358,9 +363,9 @@
           <span aria-hidden="true"><span class="forest-logo"><span class="forest-tag">あつまれ！</span><span class="forest-plank"><b>クラフト</b><i>の</i><b>森</b></span></span></span>
           <small>素材を集めて、冒険へ · β 0.1.29</small>
         </a></li>
-        <li class="game-wordmark-entry"><a href="play.html?v=3123&p=games/cloud-hoppers/archipelago/?v=60" class="menu-item game-wordmark popo-wordmark" aria-label="そよかぜポポ">
+        <li class="game-wordmark-entry"><a href="play.html?v=3123&p=games/cloud-hoppers/archipelago/?v=61" class="menu-item game-wordmark popo-wordmark" aria-label="そよかぜポポ">
           <span aria-hidden="true"><span class="popo-logo"><span class="popo-breeze">そよかぜ</span><b>ポポ</b></span></span>
-          <small>風めぐる空の島 · QRで最大4人 · Ver. 60</small>
+          <small>風めぐる空の島 · すごろくUI刷新 · Ver. 61</small>
         </a></li>
         <li class="game-wordmark-entry"><a href="play.html?v=3123&p=games/skunkpoo/?v=141" class="menu-item game-wordmark skunk-wordmark" aria-label="それゆけ、スカンプーのぼうけん">
           <span aria-hidden="true"><span class="skunk-logo"><span class="skunk-tag">それゆけ、</span><span class="skunk-main"><span class="skunk-tail"></span><b>スカンプー</b><span class="skunk-sub">のぼうけん</span></span></span></span>
@@ -377,16 +382,7 @@
         </a></li>
       </ul>
     </div>
-    <div class="category">
-      <h2>シミュレーター</h2>
-      <ul>
-        <li class="game-wordmark-entry"><a href="play.html?v=3123&p=simulator/%3Fv%3D1.1" class="menu-item game-wordmark denki-wordmark" aria-label="でんき設計ラボ">
-          <span aria-hidden="true"><span class="denki-logo"><span class="denki-bolt"></span><span class="denki-name"><span class="denki-kana">でんき</span><span class="denki-kanji">設計</span><span class="denki-labo">ラボ</span></span></span></span>
-          <small>つくって、ためして、直そう · 電気機器の製品設計 · β1.1</small>
-        </a></li>
-      </ul>
-    </div>
-  </div>
+</div>
 
   <footer class="disclaimer">
     <p>
@@ -2048,8 +2044,10 @@
   game.id = "tab-game";
   const special = find("スペシャル"); if (special) special.id = "tab-special";
   const shakai = find("しゃかい"); if (shakai) shakai.id = "tab-shakai";
-  game.querySelector("ul").append(...sim.querySelectorAll("li"));
-  sim.remove();
+  const sansu = find("さんすう"); if (sansu) sansu.id = "tab-sansu";
+  const kagaku = find("かがく"); if (kagaku) kagaku.id = "tab-kagaku";
+  const programming = find("プログラミング"); if (programming) programming.id = "tab-programming";
+  if (sim) { game.querySelector("ul").append(...sim.querySelectorAll("li")); sim.remove(); }
   const bar = document.getElementById("tabbar");
   function show(key) {
     if (key === "ゲーム" && !Lock.open()) return Lock.ask(() => { show(key); check(); });

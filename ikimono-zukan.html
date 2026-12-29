@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>あつめよう！生きもの図鑑</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="icon" href="favicon.png" type="image/png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;font-family:"Hiragino Maru Gothic ProN","BIZ UDPGothic","Yu Gothic",sans-serif;
+ background:linear-gradient(180deg,#7ed6f7 0%,#b8ecff 34%,#d8f7c9 72%,#8ed081 100%);color:#234;overflow:hidden}
+ruby{ruby-align:center}rt{font-size:.48em;color:#2e7d32;font-weight:700}
+#nav-back{position:fixed;top:8px;left:8px;z-index:9000;display:flex;align-items:center;height:40px;padding:0 16px;
+ background:#fff;color:#444;border:3px solid #ffb74d;border-radius:999px;font-weight:900;font-size:15px;
+ text-decoration:none;box-shadow:0 3px 0 #e08a1e}
+#nav-back:active{transform:translateY(2px);box-shadow:0 1px 0 #e08a1e}
+#app{height:100dvh;width:100%;max-width:560px;margin:0 auto;padding:54px 10px 8px;display:flex;flex-direction:column;gap:6px;overflow:hidden}
+header{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:64px;min-width:0}
+.logo{line-height:1.02;text-align:left;filter:drop-shadow(0 2px 0 rgba(0,0,0,.18));flex:1 1 auto;min-width:0}
+.logo .sub{display:block;margin-bottom:13px;font-size:15px;font-weight:900;color:#ff7a00;letter-spacing:.08em;
+ -webkit-text-stroke:3px #fff;paint-order:stroke fill;text-shadow:2px 2px 0 #fff,-1px -1px 0 #fff,1px -1px 0 #fff,-1px 1px 0 #fff}
+.logo .main{display:block;padding-top:5px;line-height:1.15;font-size:clamp(20px,6.2vw,32px);font-weight:900;color:#1565d8;letter-spacing:.02em;white-space:nowrap;
+ text-shadow:2px 2px 0 #fff,-2px -2px 0 #fff,2px -2px 0 #fff,-2px 2px 0 #fff,0 3px 0 #0d47a1}
+.controls{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:0 1 auto;min-width:0}
+.pillbtn{border:3px solid #ffd54f;background:#fff;border-radius:999px;padding:3px 10px;font-weight:900;
+ font-size:13px;color:#5d4037;box-shadow:0 3px 0 #f0a500;cursor:pointer;font-family:inherit;white-space:nowrap}
+.pillbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #f0a500}
+#bgm-row{display:flex;align-items:center;gap:4px;min-width:0;max-width:100%}
+#vol{width:clamp(34px,11vw,64px);min-width:0;flex:0 1 auto;accent-color:#ff8f00}
+#status{background:rgba(255,255,255,.94);border:3px solid #fff;border-radius:18px;padding:6px 10px;
+ box-shadow:0 3px 0 rgba(46,125,50,.35);display:flex;align-items:center;gap:8px;min-width:0}
+#count{font-weight:900;font-size:15px;color:#2e7d32;white-space:nowrap;line-height:1.5}
+#bar-wrap{flex:1 1 auto;min-width:0;height:14px;background:#e0f2e4;border-radius:999px;overflow:hidden;border:2px solid #a5d6a7}
+#bar{height:100%;width:0;background:linear-gradient(90deg,#66bb6a,#ffb300);border-radius:999px;transition:width .4s}
+#quiz-link{flex:none;background:linear-gradient(180deg,#ffb300,#ff8f00);color:#fff;border:3px solid #fff;border-radius:999px;
+ padding:5px 10px;font-weight:900;font-size:13px;text-decoration:none;box-shadow:0 3px 0 #c66900;white-space:nowrap;line-height:1.5}
+#chips{display:flex;flex-wrap:wrap;gap:5px;padding:2px 1px 4px;flex:none}
+#chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:3px solid #ffd54f;background:#fff;border-radius:999px;padding:3px 9px;font-weight:900;
+ font-size:12.5px;color:#5d4037;box-shadow:0 3px 0 #f0a500;cursor:pointer;font-family:inherit;white-space:nowrap;line-height:1.6}
+.chip.on{background:#43a047;border-color:#fff;color:#fff;box-shadow:0 3px 0 #2e7d32}
+.chip rt{color:inherit}
+#grid-wrap{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;border-radius:20px;padding:2px 1px 8px;
+ -webkit-overflow-scrolling:touch}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.card{background:#fff;border:3px solid #fff;border-radius:18px;box-shadow:0 4px 0 rgba(46,125,50,.3),0 6px 14px rgba(0,0,0,.14);
+ overflow:hidden;cursor:pointer;padding:0;font-family:inherit;text-align:center;min-width:0}
+.card:active{transform:scale(.97)}
+.card .ph{position:relative;aspect-ratio:4/3;background:linear-gradient(135deg,#a5d6a7,#4fc3f7);overflow:hidden}
+.card img{width:100%;height:100%;object-fit:cover;display:block}
+.card.notyet img{filter:grayscale(.55) brightness(1.05)}
+.card .fb{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:44px}
+.badge{position:absolute;top:4px;left:4px;font-size:11px;font-weight:900;padding:1px 7px;border-radius:999px;
+ border:2px solid #fff;box-shadow:0 2px 4px rgba(0,0,0,.3);white-space:nowrap;line-height:1.5}
+.badge.found{background:#ff8f00;color:#fff}
+.badge.yet{background:rgba(0,0,0,.45);color:#fff}
+.card .nm{font-weight:900;font-size:15px;color:#263238;padding:4px 2px 3px;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .cl{font-size:11px;font-weight:700;color:#558b2f;padding:3px 2px 6px;line-height:1.95;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#empty{display:none;text-align:center;font-weight:900;color:#33691e;background:rgba(255,255,255,.92);
+ border-radius:18px;padding:22px 12px;line-height:1.9;word-break:keep-all;overflow-wrap:break-word}
+#beta-panel{position:fixed;inset:auto 10px 10px auto;z-index:9500;max-width:min(310px,calc(100vw - 20px));background:#fff;
+ border:3px solid #ffd54f;border-radius:16px;padding:12px 14px;font-size:13px;line-height:1.8;
+ box-shadow:0 8px 24px rgba(0,0,0,.3);display:none;overflow-wrap:break-word;word-break:keep-all}
+#detail{position:fixed;inset:0;z-index:9600;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:12px}
+#detail .box{background:#fff;border:5px solid #ffd54f;border-radius:26px;max-width:min(430px,96vw);max-height:94dvh;
+ overflow-y:auto;overflow-x:hidden;box-shadow:0 12px 32px rgba(0,0,0,.35);padding:10px}
+#d-photo-wrap{position:relative;border-radius:18px;overflow:hidden;border:3px solid #ffe082;cursor:zoom-in;
+ background:linear-gradient(135deg,#a5d6a7,#4fc3f7)}
+#d-photo{width:100%;aspect-ratio:16/10;object-fit:cover;display:block}
+#d-zoom{position:absolute;top:6px;right:6px;background:rgba(0,0,0,.45);color:#fff;font-size:12px;font-weight:700;
+ padding:2px 8px;border-radius:999px;white-space:nowrap}
+#d-credit{position:absolute;right:6px;bottom:5px;max-width:calc(100% - 12px);overflow:hidden;text-overflow:ellipsis;
+ white-space:nowrap;background:rgba(0,0,0,.5);color:#fff;font-size:10px;padding:1px 7px;border-radius:999px;text-decoration:none}
+#d-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 4px 0;min-width:0}
+#d-name{font-size:26px;font-weight:900;color:#1565d8;line-height:1.35;min-width:0;word-break:keep-all;overflow-wrap:break-word}
+#d-badge{flex:none;font-size:13px;font-weight:900;padding:3px 11px;border-radius:999px;border:2px solid #ffd54f;white-space:nowrap;line-height:1.6}
+#d-badge.found{background:#ff8f00;color:#fff}
+#d-badge.yet{background:#eceff1;color:#607d8b}
+#d-cls{font-weight:900;color:#558b2f;font-size:14px;padding:2px 4px;line-height:1.9;word-break:keep-all;overflow-wrap:break-word}
+#d-point{background:#fff8e1;border:3px solid #ffe082;border-radius:16px;padding:8px 12px;margin-top:4px}
+#d-point .t{font-weight:900;color:#e65100;font-size:14px;line-height:1.6}
+#d-expl{font-size:14.5px;font-weight:700;color:#37474f;line-height:1.9;word-break:keep-all;overflow-wrap:break-word}
+#d-actions{display:flex;gap:8px;justify-content:center;padding:12px 0 4px;flex-wrap:wrap}
+#d-actions a,#d-close{padding:9px 18px;font-size:15px;font-weight:900;font-family:inherit;border:3px solid #fff;
+ border-radius:999px;cursor:pointer;text-decoration:none;white-space:nowrap;line-height:1.5}
+#d-quiz{background:linear-gradient(180deg,#66bb6a,#43a047);color:#fff;box-shadow:0 4px 0 #2e7d32}
+#d-close{background:#ff8f00;color:#fff;box-shadow:0 4px 0 #c66900}
+#zoom{position:fixed;inset:0;z-index:9700;background:rgba(0,0,0,.88);display:none;flex-direction:column;
+ align-items:center;justify-content:center;gap:10px;padding:16px}
+#zoom img{max-width:94vw;max-height:78dvh;border-radius:14px;border:4px solid #fff;object-fit:contain;background:#fff}
+#zoom .cap{color:#fff;font-size:13px;text-align:center;line-height:1.7;max-width:94vw;overflow-wrap:break-word;word-break:keep-all}
+#zoom a{color:#ffe082}
+#zoom-close{padding:9px 30px;font-size:16px;font-weight:900;font-family:inherit;border:3px solid #fff;border-radius:999px;
+ background:#ff8f00;color:#fff;box-shadow:0 4px 0 #c66900;cursor:pointer}
+</style>
+<script src="wide.js?v=2"></script>
+</head>
+<body>
+<a id="nav-back" href="index.html">← もどる</a>
+<div id="app">
+  <header>
+    <div class="logo"><span class="sub">あつめよう！</span><span class="main"><ruby>生<rt>い</rt></ruby>きもの<ruby>図鑑<rt>ずかん</rt></ruby></span></div>
+    <div class="controls">
+      <div id="bgm-row">
+        <button class="pillbtn" id="bgm-btn" aria-label="BGMのオン・オフ">♪ BGM ON</button>
+        <input id="vol" type="range" min="0" max="100" value="50" aria-label="おとの おおきさ">
+      </div>
+      <div><button class="pillbtn" id="beta-btn">β1.0 ▾</button></div>
+    </div>
+  </header>
+  <div id="status">
+    <div id="count">みつけた 0／0</div>
+    <div id="bar-wrap"><div id="bar"></div></div>
+    <a id="quiz-link" href="nature-quiz.html">クイズへ ▶</a>
+  </div>
+  <div id="chips"></div>
+  <div id="grid-wrap">
+    <div id="grid"></div>
+    <div id="empty">まだ みつけてないよ。<br>しぜんクイズで <ruby>正解<rt>せいかい</rt></ruby>すると、<br>ここに あつまるよ！</div>
+  </div>
+</div>
+<div id="beta-panel"><b>β1.0</b><br>・しぜんクイズに でてくる <ruby>生<rt>い</rt></ruby>きもの 77<ruby>種<rt>しゅ</rt></ruby>の <ruby>図鑑<rt>ずかん</rt></ruby>だよ<br>・クイズで <ruby>正解<rt>せいかい</rt></ruby>すると「みつけた！」になるよ<br>・カードを タップすると <ruby>写真<rt>しゃしん</rt></ruby>と ふしぎポイントが <ruby>見<rt>み</rt></ruby>られるよ<br>・<ruby>写真<rt>しゃしん</rt></ruby>を もういちど タップで おおきくなるよ<br>・BGMと おとの おおきさを かえられるよ</div>
+<div id="detail" role="dialog" aria-label="いきものの くわしい せつめい">
+  <div class="box">
+    <div id="d-photo-wrap" title="タップで おおきく">
+      <img id="d-photo" alt="いきものの しゃしん">
+      <span id="d-zoom">🔍 タップで<ruby>拡大<rt>かくだい</rt></ruby></span>
+      <a id="d-credit" href="#" target="_blank" rel="noopener"><ruby>写真<rt>しゃしん</rt></ruby>: Wikimedia Commons</a>
+    </div>
+    <div id="d-head"><div id="d-name"></div><span id="d-badge"></span></div>
+    <div id="d-cls"></div>
+    <div id="d-point"><div class="t">★ ふしぎポイント</div><div id="d-expl"></div></div>
+    <div id="d-actions">
+      <a id="d-quiz" href="nature-quiz.html">しぜんクイズへ ▶</a>
+      <button id="d-close">とじる</button>
+    </div>
+  </div>
+</div>
+<div id="zoom" role="dialog" aria-label="しゃしんの拡大">
+  <img id="zoom-img" alt="かくだいした しゃしん">
+  <div class="cap" id="zoom-cap"></div>
+  <button id="zoom-close">とじる</button>
+</div>
+<script>
+const CATS=[
+ {name:'ぜんぶ',emoji:'🌿'},
+ {name:'どうぶつ',emoji:'🦁'},
+ {name:'とり',emoji:'🐧'},
+ {name:'むし・ちいさな<ruby>生<rt>い</rt></ruby>きもの',emoji:'🦋'},
+ {name:'うみの <ruby>生<rt>い</rt></ruby>きもの',emoji:'🐙'},
+ {name:'しょくぶつ',emoji:'🌻'}
+];
+const ENTRIES=[{"name": "ゾウ", "cat": 0, "cls": "<ruby>哺乳類<rt>ほにゅうるい</rt></ruby>・<ruby>草食<rt>そうしょく</rt></ruby>", "emoji": "🐘", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/African_elephant.jpg/500px-African_elephant.jpg", "qs": [0], "expl": "ゾウは<ruby>長<rt>なが</rt></ruby>い<ruby>鼻<rt>はな</rt></ruby>で<ruby>草<rt>くさ</rt></ruby>を<ruby>掴<rt>つか</rt></ruby>んでお<ruby>口<rt>くち</rt></ruby>に<ruby>運<rt>はこ</rt></ruby>ぶよ。お<ruby>水<rt>みず</rt></ruby>も<ruby>吸<rt>す</rt></ruby>い<ruby>上<rt>あ</rt></ruby>げて<ruby>飲<rt>の</rt></ruby>むんだ。"}, {"name": "カンガルー", "cat": 0, "cls": "<ruby>哺乳類<rt>ほにゅうるい</rt></ruby>・<ruby>有袋類<rt>ゆうたいるい</rt></ruby>", "emoji": "🦘", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/34/Eastern_grey_kangaroo_dec07.jpg/500px-Eastern_grey_kangaroo_dec07.jpg", "qs": [2], "expl": "カンガルーの<ruby>赤<rt>あか</rt></ruby>ちゃんはお<ruby>腹<rt>なか</rt></ruby>の<ruby>袋<rt>ふくろ</rt></ruby>の<ruby>中<rt>なか</rt></ruby>で<ruby>大<rt>おお</rt></ruby>きく<ruby>育<rt>そだ</rt></ruby>つよ。"}, {"name": "キリン", "cat": 0, "cls": "<ruby>哺乳類<rt>ほにゅうるい</rt></ruby>・<ruby>草食<rt>そうしょく</rt></ruby>", "emoji": "🦒", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/07/Giraffe08_-_melbourne_zoo.jpg/500px-Giraffe08_-_melbourne_zoo.jpg", "qs": [3], "expl": "キリンは<ruby>長<rt>なが</rt></ruby>い<ruby>首<rt>くび</rt></ruby>で<ruby>高<rt>たか</rt></ruby>い<ruby>木<rt>き</rt></ruby>の<ruby>葉<rt>は</rt></ruby>っぱを<ruby>食<rt>た</rt></ruby>べられるよ。<ruby>他<rt>ほか</rt></ruby>の<ruby>動物<rt>どうぶつ</rt></ruby>と<ruby>食<rt>た</rt></ruby>べ<ruby>物<rt>もの</rt></ruby>がかぶらないんだ。"}, {"name": "ライオン", "cat": 0, "cls": "<ruby>哺乳類<rt>ほにゅうるい</rt></ruby>・<ruby>肉食<rt>にくしょく</rt></ruby>", "emoji": "🦁", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2c/Lion-1.jpg/500px-Lion-1.jpg", "qs": [4], "expl": "ライオンは<ruby>強<rt>つよ</rt></ruby>くて<ruby>堂々<rt>どうどう</rt></ruby>としているので「<ruby>百獣<rt>ひゃくじゅう</rt></ruby>の<ruby>王<rt>おう</rt></ruby>」と<ruby>呼<rt>よ</rt></ruby>ばれるよ。"}, {"name": "シマウマ", "cat": 0, "cls": "<ruby>哺乳類<rt>ほにゅうるい</rt></ruby>・<ruby>草食<rt>そうしょく</rt></ruby>", "emoji": "🦓", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/Zebra_in_Kruger_%2829813731467%29.jpg/500px-Zebra_in_Kruger_%2829813731467%29.jpg", "qs": [5], "expl": "シマウマの<ruby>縞模様<rt>しまもよう</rt></ruby>は<ruby>仲間<rt>なかま</rt></ruby>を<ruby>見分<rt>みわ</rt></ruby>けたり、<ruby>敵<rt>てき</rt></ruby>の<ruby>目<rt>め</rt></ruby>をくらませたりするよ。"}, {"name": "パンダ", "cat": 0, "cls": "<ruby>哺乳類<rt>ほにゅうるい</rt></ruby>・<ruby>雑食<rt>ざっしょく</rt></ruby>", "emoji": "🐼", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0f/Grosser_Panda.JPG/500px-Grosser_Panda.JPG", "qs": [6], "expl": "パンダは<ruby>竹<rt>たけ</rt></ruby>をバリバリ<ruby>食<rt>た</rt></ruby>べるよ。<ruby>手<rt>て</rt></ruby>には<ruby>竹<rt>たけ</rt></ruby>を<ruby>掴<rt>つか</rt></ruby>むための<ruby>指<rt>ゆび</rt></ruby>もあるんだ。"}, {"name": "ウサギ", "cat": 0, "cls": "<ruby>哺乳類<rt>ほにゅうるい</rt></ruby>・<ruby>草食<rt>そうしょく</rt></ruby>", "emoji": "🐰", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/37/Oryctolagus_cuniculus_Tasmania_2.jpg/330px-Oryctolagus_cuniculus_Tasmania_2.jpg", "qs": [7], "expl": "ウサギの<ruby>長<rt>なが</rt></ruby>い<ruby>耳<rt>みみ</rt></ruby>は<ruby>遠<rt>とお</rt></ruby>くの<ruby>音<rt>おと</rt></ruby>を<ruby>聞<rt>き</rt></ruby>いて、<ruby>敵<rt>てき</rt></ruby>が<ruby>来<rt>き</rt></ruby>たらすぐ<ruby>逃<rt>に</rt></ruby>げるためだよ。"}, {"name": "サル", "cat": 0, "cls": "<ruby>哺乳類<rt>ほにゅうるい</rt></ruby>・<ruby>霊長類<rt>れいちょうるい</rt></ruby>", "emoji": "🐵", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8b/Macaca-fascicularis_flk18447014.jpg/500px-Macaca-fascicularis_flk18447014.jpg", "qs": [8], "expl": "サルはしっぽを<ruby>木<rt>き</rt></ruby>の<ruby>枝<rt>えだ</rt></ruby>に<ruby>巻<rt>ま</rt></ruby>きつけて、<ruby>体<rt>からだ</rt></ruby>を<ruby>支<rt>ささ</rt></ruby>えることができるよ。"}, {"name": "リス", "cat": 0, "cls": "<ruby>哺乳類<rt>ほにゅうるい</rt></ruby>・<ruby>齧歯類<rt>げっしるい</rt></ruby>", "emoji": "🐿️", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/07/Grey_squirrel_%28Sciurus_carolinensis%29_02.jpg/500px-Grey_squirrel_%28Sciurus_carolinensis%29_02.jpg", "qs": [9], "expl": "リスは<ruby>頬袋<rt>ほおぶくろ</rt></ruby>に<ruby>木<rt>き</rt></ruby>の<ruby>実<rt>み</rt></ruby>を<ruby>詰<rt>つ</rt></ruby>めて<ruby>運<rt>はこ</rt></ruby>び、<ruby>土<rt>つち</rt></ruby>に<ruby>埋<rt>う</rt></ruby>めて<ruby>冬<rt>ふゆ</rt></ruby>のごはんにするよ。"}, {"name": "コアラ", "cat": 0, "cls": "<ruby>哺乳類<rt>ほにゅうるい</rt></ruby>・<ruby>有袋類<rt>ゆうたいるい</rt></ruby>", "emoji": "🐨", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/Coala_Bear_In_Zoo_%28174217065%29.jpeg/500px-Coala_Bear_In_Zoo_%28174217065%29.jpeg", "qs": [10], "expl": "コアラはユーカリの<ruby>葉<rt>は</rt></ruby>っぱだけを<ruby>食<rt>た</rt></ruby>べるよ。<ruby>眠<rt>ねむ</rt></ruby>くなる<ruby>成分<rt>せいぶん</rt></ruby>があるのでよく<ruby>寝<rt>ね</rt></ruby>るんだ。"}, {"name": "ラクダ", "cat": 0, "cls": "<ruby>哺乳類<rt>ほにゅうるい</rt></ruby>・<ruby>草食<rt>そうしょく</rt></ruby>", "emoji": "🐪", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/43/07._Camel_Profile%2C_near_Silverton%2C_NSW%2C_07.07.2007.jpg/500px-07._Camel_Profile%2C_near_Silverton%2C_NSW%2C_07.07.2007.jpg", "qs": [11], "expl": "ラクダのコブには<ruby>脂肪<rt>しぼう</rt></ruby>が<ruby>詰<rt>つ</rt></ruby>まっていて、ごはんがないときのエネルギーになるよ。"}, {"name": "カメレオン", "cat": 0, "cls": "<ruby>爬虫類<rt>はちゅうるい</rt></ruby>", "emoji": "🦎", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Chameleon_%28478889251%29.jpg/500px-Chameleon_%28478889251%29.jpg", "qs": [12], "expl": "カメレオンは<ruby>回<rt>まわ</rt></ruby>りの<ruby>色<rt>いろ</rt></ruby>に<ruby>合<rt>あ</rt></ruby>わせて<ruby>体<rt>からだ</rt></ruby>の<ruby>色<rt>いろ</rt></ruby>を<ruby>変<rt>か</rt></ruby>え、<ruby>見<rt>み</rt></ruby>つかりにくくなるよ。"}, {"name": "ゴリラ", "cat": 0, "cls": "<ruby>哺乳類<rt>ほにゅうるい</rt></ruby>・<ruby>霊長類<rt>れいちょうるい</rt></ruby>", "emoji": "🦍", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5d/N%27Tami%2C_Western_Gorilla.jpg/500px-N%27Tami%2C_Western_Gorilla.jpg", "qs": [13], "expl": "ゴリラは<ruby>胸<rt>むね</rt></ruby>をたたいて「<ruby>強<rt>つよ</rt></ruby>いぞ」と<ruby>仲間<rt>なかま</rt></ruby>や<ruby>敵<rt>てき</rt></ruby>に<ruby>伝<rt>つた</rt></ruby>えるよ。"}, {"name": "ナマケモノ", "cat": 0, "cls": "<ruby>哺乳類<rt>ほにゅうるい</rt></ruby>・<ruby>草食<rt>そうしょく</rt></ruby>", "emoji": "🦥", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/31/SlothDWA.jpg/500px-SlothDWA.jpg", "qs": [14], "expl": "ナマケモノは<ruby>動<rt>うご</rt></ruby>きがゆっくりでエネルギーを<ruby>使<rt>つか</rt></ruby>わないので、<ruby>長<rt>なが</rt></ruby>く<ruby>寝<rt>ね</rt></ruby>て<ruby>過<rt>す</rt></ruby>ごすよ。"}, {"name": "カバ", "cat": 0, "cls": "<ruby>哺乳類<rt>ほにゅうるい</rt></ruby>・<ruby>草食<rt>そうしょく</rt></ruby>", "emoji": "🦛", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Tinga_2012_05_20_1105_%287407646954%29.jpg/500px-Tinga_2012_05_20_1105_%287407646954%29.jpg", "qs": [18], "expl": "カバは<ruby>昼間<rt>ひるま</rt></ruby><ruby>水<rt>みず</rt></ruby>の<ruby>中<rt>なか</rt></ruby>で<ruby>寝<rt>ね</rt></ruby>たり<ruby>歩<rt>ある</rt></ruby>いたりして、<ruby>夜<rt>よる</rt></ruby>に<ruby>陸<rt>りく</rt></ruby>へ<ruby>上<rt>あ</rt></ruby>がって<ruby>草<rt>くさ</rt></ruby>を<ruby>食<rt>た</rt></ruby>べるよ。"}, {"name": "チーター", "cat": 0, "cls": "<ruby>哺乳類<rt>ほにゅうるい</rt></ruby>・<ruby>肉食<rt>にくしょく</rt></ruby>", "emoji": "🐆", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/92/Male_cheetah_facing_left_in_South_Africa.jpg/500px-Male_cheetah_facing_left_in_South_Africa.jpg", "qs": [19], "expl": "チーターは<ruby>陸<rt>りく</rt></ruby>の<ruby>動物<rt>どうぶつ</rt></ruby>で<ruby>一番<rt>いちばん</rt></ruby><ruby>速<rt>はや</rt></ruby>く<ruby>走<rt>はし</rt></ruby>れるよ。でも<ruby>長<rt>なが</rt></ruby>くは<ruby>走<rt>はし</rt></ruby>れないんだ。"}, {"name": "モグラ", "cat": 0, "cls": "<ruby>哺乳類<rt>ほにゅうるい</rt></ruby>・<ruby>食虫類<rt>しょくちゅうるい</rt></ruby>", "emoji": "🕳️", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8b/Close-up_of_mole_%28cropped%29.jpg/500px-Close-up_of_mole_%28cropped%29.jpg", "qs": [22], "expl": "モグラは<ruby>土<rt>つち</rt></ruby>の<ruby>中<rt>なか</rt></ruby>にトンネルを<ruby>掘<rt>ほ</rt></ruby>って<ruby>住<rt>す</rt></ruby>み、ミミズなどを<ruby>食<rt>た</rt></ruby>べるよ。"}, {"name": "ウシ", "cat": 0, "cls": "<ruby>哺乳類<rt>ほにゅうるい</rt></ruby>・<ruby>草食<rt>そうしょく</rt></ruby>", "emoji": "🐄", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b8/Holstein_Cow_in_Mont%C3%A9r%C3%A9gie%2C_Quebec.jpg/500px-Holstein_Cow_in_Mont%C3%A9r%C3%A9gie%2C_Quebec.jpg", "qs": [23], "expl": "ウシの<ruby>胃袋<rt>いぶくろ</rt></ruby>は4つに<ruby>分<rt>わ</rt></ruby>かれていて、<ruby>草<rt>くさ</rt></ruby>をゆっくり<ruby>消化<rt>しょうか</rt></ruby>するよ。"}, {"name": "ヒツジ", "cat": 0, "cls": "<ruby>哺乳類<rt>ほにゅうるい</rt></ruby>・<ruby>草食<rt>そうしょく</rt></ruby>", "emoji": "🐑", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0b/Sheep-1822137_1920.jpg/500px-Sheep-1822137_1920.jpg", "qs": [24], "expl": "ヒツジのもこもこの<ruby>毛<rt>け</rt></ruby>は<ruby>体<rt>からだ</rt></ruby>を<ruby>温<rt>あたた</rt></ruby>かく<ruby>守<rt>まも</rt></ruby>るよ。<ruby>毛<rt>け</rt></ruby>を<ruby>刈<rt>か</rt></ruby>ってセーターにもなるんだ。"}, {"name": "ブタ", "cat": 0, "cls": "<ruby>哺乳類<rt>ほにゅうるい</rt></ruby>・<ruby>雑食<rt>ざっしょく</rt></ruby>", "emoji": "🐷", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bf/Pig_farm_Vampula_9.jpg/500px-Pig_farm_Vampula_9.jpg", "qs": [26], "expl": "ブタの<ruby>丸<rt>まる</rt></ruby>い<ruby>鼻<rt>はな</rt></ruby>は<ruby>土<rt>つち</rt></ruby>を<ruby>掘<rt>ほ</rt></ruby>ったり、<ruby>臭<rt>にお</rt></ruby>いを<ruby>嗅<rt>か</rt></ruby>いだりするのに<ruby>役立<rt>やくだ</rt></ruby>つよ。"}, {"name": "スカンク", "cat": 0, "cls": "<ruby>哺乳類<rt>ほにゅうるい</rt></ruby>・<ruby>雑食<rt>ざっしょく</rt></ruby>", "emoji": "🦨", "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/Striped_Skunk_%28Mephitis_mephitis%29_01_%28cropped%29.jpg/500px-Striped_Skunk_%28Mephitis_mephitis%29_01_%28cropped%29.jpg", "qs": [27], "expl": "スカンクは<ruby>敵<rt>てき</rt></ruby>が<ruby>近<rt>ちか</rt></ruby>づくと<ruby>臭<rt>くさ</rt></ruby>い<ruby>臭<rt>にお</rt></ruby>いを<ruby>出<rt>だ</rt></ruby>して<ruby>驚<rt>おどろ</rt></ruby>かせ、その<ruby>隙<rt>すき</rt></ruby>に<ruby>逃<rt>に</rt></ruby>げるよ。"}, {"name": "コウモリ", "cat": 0, "cls": "<ruby>哺乳類<rt>ほにゅうるい</rt></ruby>・<ruby>翼手類<rt>よくしゅるい</rt></ruby>", "emoji": "🦇", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/29/Bat_flying_in_the_darkness.jpg/500px-Bat_flying_in_the_darkness.jpg", "qs": [29], "expl": "コウモリは<ruby>逆<rt>さか</rt></ruby>さまに<ruby>吊<rt>つ</rt></ruby>る<ruby>下<rt>さ</rt></ruby>がって<ruby>寝<rt>ね</rt></ruby>るよ。<ruby>飛<rt>と</rt></ruby>び<ruby>立<rt>た</rt></ruby>つときそのまま<ruby>落<rt>お</rt></ruby>ちて<ruby>羽<rt>は</rt></ruby>ばたけるんだ。"}, {"name": "ペンギン", "cat": 1, "cls": "<ruby>鳥類<rt>ちょうるい</rt></ruby>・<ruby>海鳥<rt>うみどり</rt></ruby>", "emoji": "🐧", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/be/SGI-2016-South_Georgia_%28Fortuna_Bay%29%E2%80%93King_penguin_%28Aptenodytes_patagonicus%29_04.jpg/500px-SGI-2016-South_Georgia_%28Fortuna_Bay%29%E2%80%93King_penguin_%28Aptenodytes_patagonicus%29_04.jpg", "qs": [1, 20], "expl": "ペンギンの<ruby>翼<rt>つばさ</rt></ruby>は<ruby>泳<rt>およ</rt></ruby>ぐためのヒレになったよ。<ruby>飛<rt>と</rt></ruby>ぶ<ruby>代<rt>か</rt></ruby>わりに<ruby>海<rt>うみ</rt></ruby>をすいすい<ruby>泳<rt>およ</rt></ruby>ぐんだ。 ペンギンの<ruby>卵<rt>たまご</rt></ruby>はパパとママが<ruby>交代<rt>こうたい</rt></ruby>で<ruby>温<rt>あたた</rt></ruby>めて、<ruby>雛<rt>ひな</rt></ruby>が<ruby>孵<rt>かえ</rt></ruby>るまで<ruby>守<rt>まも</rt></ruby>るよ。"}, {"name": "フラミンゴ", "cat": 1, "cls": "<ruby>鳥類<rt>ちょうるい</rt></ruby>・<ruby>水鳥<rt>みずどり</rt></ruby>", "emoji": "🦩", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Greater_flamingo_galapagos.JPG/500px-Greater_flamingo_galapagos.JPG", "qs": [17], "expl": "フラミンゴは<ruby>食<rt>た</rt></ruby>べる<ruby>藻<rt>も</rt></ruby>や<ruby>小<rt>ちい</rt></ruby>さな<ruby>海老<rt>えび</rt></ruby>の<ruby>色<rt>いろ</rt></ruby>の<ruby>成分<rt>せいぶん</rt></ruby>でピンクになるよ。<ruby>食<rt>た</rt></ruby>べ<ruby>物<rt>もの</rt></ruby>が<ruby>変<rt>か</rt></ruby>わると<ruby>白<rt>しろ</rt></ruby>くなるんだ。"}, {"name": "ダチョウ", "cat": 1, "cls": "<ruby>鳥類<rt>ちょうるい</rt></ruby>・<ruby>走鳥類<rt>そうちょうるい</rt></ruby>", "emoji": "🪶", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/North_African_Ostrich_-_Masai_Ostrich_%28Struthio_camelus_massaicus%29_-_Flickr_-_Lip_Kee.jpg/500px-North_African_Ostrich_-_Masai_Ostrich_%28Struthio_camelus_massaicus%29_-_Flickr_-_Lip_Kee.jpg", "qs": [21], "expl": "ダチョウは<ruby>飛<rt>と</rt></ruby>べないけれど、<ruby>足<rt>あし</rt></ruby>が<ruby>強<rt>つよ</rt></ruby>くて<ruby>速<rt>はや</rt></ruby>く<ruby>走<rt>はし</rt></ruby>れる<ruby>鳥<rt>とり</rt></ruby>だよ。"}, {"name": "ニワトリ", "cat": 1, "cls": "<ruby>鳥類<rt>ちょうるい</rt></ruby>・<ruby>家禽<rt>かきん</rt></ruby>", "emoji": "🐔", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/36/G._gallus_domesticus%2C_Neuss_%28DE%29_--_2023_--_0063.jpg/500px-G._gallus_domesticus%2C_Neuss_%28DE%29_--_2023_--_0063.jpg", "qs": [25], "expl": "ニワトリのオスは<ruby>朝<rt>あさ</rt></ruby>にコケコッコーと<ruby>鳴<rt>な</rt></ruby>いて、<ruby>回<rt>まわ</rt></ruby>りに<ruby>朝<rt>あさ</rt></ruby>が<ruby>来<rt>き</rt></ruby>たことを<ruby>知<rt>し</rt></ruby>らせるよ。"}, {"name": "フクロウ", "cat": 1, "cls": "<ruby>鳥類<rt>ちょうるい</rt></ruby>・<ruby>猛禽類<rt>もうきんるい</rt></ruby>", "emoji": "🦉", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7d/Eagle_Owl_IMG_9203.JPG/500px-Eagle_Owl_IMG_9203.JPG", "qs": [28], "expl": "フクロウは<ruby>夜<rt>よる</rt></ruby>に<ruby>動<rt>うご</rt></ruby>く<ruby>鳥<rt>とり</rt></ruby>で、<ruby>暗<rt>くら</rt></ruby>いところでもよく<ruby>見<rt>み</rt></ruby>える<ruby>目<rt>め</rt></ruby>を<ruby>持<rt>も</rt></ruby>っているよ。"}, {"name": "カブトムシ", "cat": 2, "cls": "<ruby>昆虫<rt>こんちゅう</rt></ruby>・<ruby>甲虫<rt>こうちゅう</rt></ruby>", "emoji": "🪲", "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Kabutomushi-JapaneseBeetle-July2004.jpg/500px-Kabutomushi-JapaneseBeetle-July2004.jpg", "qs": [30], "expl": "カブトムシの<ruby>角<rt>つの</rt></ruby>は<ruby>敵<rt>てき</rt></ruby>と<ruby>戦<rt>たたか</rt></ruby>ったり、<ruby>樹液<rt>じゅえき</rt></ruby>の<ruby>場所<rt>ばしょ</rt></ruby>を<ruby>取<rt>と</rt></ruby>り<ruby>合<rt>あ</rt></ruby>ったりするのに<ruby>使<rt>つか</rt></ruby>うよ。"}, {"name": "セミ", "cat": 2, "cls": "<ruby>昆虫<rt>こんちゅう</rt></ruby>・<ruby>半翅類<rt>はんしるい</rt></ruby>", "emoji": "🌳", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/Cicada_barbara-Cigale-20150716.jpg/500px-Cicada_barbara-Cigale-20150716.jpg", "qs": [31], "expl": "セミは<ruby>木<rt>き</rt></ruby>に<ruby>止<rt>と</rt></ruby>まって<ruby>大<rt>おお</rt></ruby>きな<ruby>声<rt>こえ</rt></ruby>で<ruby>鳴<rt>な</rt></ruby>くよ。<ruby>鳴<rt>な</rt></ruby>くのはオスで、メスを<ruby>呼<rt>よ</rt></ruby>んでいるんだ。"}, {"name": "チョウ", "cat": 2, "cls": "<ruby>昆虫<rt>こんちゅう</rt></ruby>・<ruby>鱗翅類<rt>りんしるい</rt></ruby>", "emoji": "🦋", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/94/Black_Butterfly.jpg/500px-Black_Butterfly.jpg", "qs": [32], "expl": "チョウは<ruby>青虫<rt>あおむし</rt></ruby>から<ruby>蛹<rt>さなぎ</rt></ruby>になって、<ruby>最後<rt>さいご</rt></ruby>に<ruby>羽<rt>はね</rt></ruby>のあるチョウに<ruby>変<rt>か</rt></ruby>わるよ。"}, {"name": "ハチ", "cat": 2, "cls": "<ruby>昆虫<rt>こんちゅう</rt></ruby>・<ruby>膜翅類<rt>まくしるい</rt></ruby>", "emoji": "🐝", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/32/Bee-apis.jpg/500px-Bee-apis.jpg", "qs": [33], "expl": "ハチは<ruby>花<rt>はな</rt></ruby>の<ruby>蜜<rt>みつ</rt></ruby>を<ruby>集<rt>あつ</rt></ruby>めて<ruby>蜂蜜<rt>はちみつ</rt></ruby>を<ruby>作<rt>つく</rt></ruby>るよ。<ruby>花<rt>はな</rt></ruby>の<ruby>粉<rt>こな</rt></ruby>を<ruby>運<rt>はこ</rt></ruby>ぶ<ruby>役割<rt>やくわり</rt></ruby>もあるんだ。"}, {"name": "アリ", "cat": 2, "cls": "<ruby>昆虫<rt>こんちゅう</rt></ruby>・<ruby>膜翅類<rt>まくしるい</rt></ruby>", "emoji": "🐜", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/Red_Weaver_Ant%2C_Oecophylla_smaragdina.jpg/500px-Red_Weaver_Ant%2C_Oecophylla_smaragdina.jpg", "qs": [34], "expl": "アリは<ruby>臭<rt>にお</rt></ruby>いの<ruby>道<rt>みち</rt></ruby>を<ruby>残<rt>のこ</rt></ruby>して、<ruby>仲間<rt>なかま</rt></ruby>がごはんの<ruby>場所<rt>ばしょ</rt></ruby>まで<ruby>辿<rt>たど</rt></ruby>れるようにするよ。"}, {"name": "クモ", "cat": 2, "cls": "<ruby>鋏角類<rt>きょうかくるい</rt></ruby>", "emoji": "🕷️", "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Wasp_spider_%28Argiope_bruennichi%29_female_ventral_Hrdovicka.jpg/500px-Wasp_spider_%28Argiope_bruennichi%29_female_ventral_Hrdovicka.jpg", "qs": [35], "expl": "クモは<ruby>糸<rt>いと</rt></ruby>で<ruby>網<rt>あみ</rt></ruby>を<ruby>張<rt>は</rt></ruby>って、かかった<ruby>虫<rt>むし</rt></ruby>を<ruby>捕<rt>つか</rt></ruby>まえて<ruby>食<rt>た</rt></ruby>べるよ。"}, {"name": "ダンゴムシ", "cat": 2, "cls": "<ruby>甲殻類<rt>こうかくるい</rt></ruby>", "emoji": "🪨", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/Porcellio_laevis_-_Bouxweerd20090527_897.jpg/500px-Porcellio_laevis_-_Bouxweerd20090527_897.jpg", "qs": [36], "expl": "ダンゴムシは<ruby>敵<rt>てき</rt></ruby>に<ruby>襲<rt>おそ</rt></ruby>われると<ruby>丸<rt>まる</rt></ruby>くなって、<ruby>硬<rt>かた</rt></ruby>い<ruby>背中<rt>せなか</rt></ruby>で<ruby>体<rt>からだ</rt></ruby>を<ruby>守<rt>まも</rt></ruby>るよ。"}, {"name": "ホタル", "cat": 2, "cls": "<ruby>昆虫<rt>こんちゅう</rt></ruby>・<ruby>甲虫<rt>こうちゅう</rt></ruby>", "emoji": "✨", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/81/Photinus_pyralis_Firefly_2.jpg/500px-Photinus_pyralis_Firefly_2.jpg", "qs": [37], "expl": "ホタルはお<ruby>尻<rt>しり</rt></ruby>を<ruby>光<rt>ひか</rt></ruby>らせて、<ruby>仲間<rt>なかま</rt></ruby>とお<ruby>話<rt>はな</rt></ruby>ししたり<ruby>相手<rt>あいて</rt></ruby>を<ruby>見<rt>み</rt></ruby>つけたりするよ。"}, {"name": "カマキリ", "cat": 2, "cls": "<ruby>昆虫<rt>こんちゅう</rt></ruby>・<ruby>蟷螂類<rt>とうろうるい</rt></ruby>", "emoji": "🌿", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/10/Mantis_%28European%29.jpg/500px-Mantis_%28European%29.jpg", "qs": [38], "expl": "カマキリの<ruby>手<rt>て</rt></ruby>はカマの<ruby>形<rt>かたち</rt></ruby>で、<ruby>虫<rt>むし</rt></ruby>を<ruby>挟<rt>はさ</rt></ruby>んで<ruby>捕<rt>つか</rt></ruby>まえるのにぴったりだよ。"}, {"name": "テントウムシ", "cat": 2, "cls": "<ruby>昆虫<rt>こんちゅう</rt></ruby>・<ruby>甲虫<rt>こうちゅう</rt></ruby>", "emoji": "🐞", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f2/Coccinella_magnifica01.jpg/500px-Coccinella_magnifica01.jpg", "qs": [39], "expl": "テントウムシのてんてんは<ruby>敵<rt>てき</rt></ruby>に「まずいよ」と<ruby>知<rt>し</rt></ruby>らせる<ruby>目印<rt>めじるし</rt></ruby>になるよ。"}, {"name": "カエル", "cat": 2, "cls": "<ruby>両生類<rt>りょうせいるい</rt></ruby>", "emoji": "🐸", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/39/European_Common_Frog_Rana_temporaria.jpg/500px-European_Common_Frog_Rana_temporaria.jpg", "qs": [40], "expl": "おたまじゃくしは<ruby>足<rt>あし</rt></ruby>が<ruby>生<rt>は</rt></ruby>えてしっぽがなくなって、カエルに<ruby>変<rt>か</rt></ruby>わるよ。"}, {"name": "カタツムリ", "cat": 2, "cls": "<ruby>軟体動物<rt>なんたいどうぶつ</rt></ruby>", "emoji": "🐌", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/db/Helix_pomatia_89a.jpg/500px-Helix_pomatia_89a.jpg", "qs": [41], "expl": "カタツムリの<ruby>殻<rt>から</rt></ruby>は<ruby>体<rt>からだ</rt></ruby>を<ruby>守<rt>まも</rt></ruby>るお<ruby>家<rt>うち</rt></ruby>だよ。<ruby>殻<rt>から</rt></ruby>と<ruby>体<rt>からだ</rt></ruby>はくっついているんだ。"}, {"name": "ミミズ", "cat": 2, "cls": "<ruby>環形動物<rt>かんけいどうぶつ</rt></ruby>", "emoji": "🪱", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/MinhocaDSC6461.jpg/500px-MinhocaDSC6461.jpg", "qs": [53], "expl": "ミミズは<ruby>土<rt>つち</rt></ruby>の<ruby>中<rt>なか</rt></ruby>に<ruby>住<rt>す</rt></ruby>んで、<ruby>土<rt>つち</rt></ruby>を<ruby>食<rt>た</rt></ruby>べて<ruby>畑<rt>はたけ</rt></ruby>の<ruby>土<rt>つち</rt></ruby>を<ruby>良<rt>よ</rt></ruby>くしてくれるよ。"}, {"name": "アメンボ", "cat": 2, "cls": "<ruby>昆虫<rt>こんちゅう</rt></ruby>・<ruby>半翅類<rt>はんしるい</rt></ruby>", "emoji": "💧", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1d/Water_strider_Gerris_lacustris.jpg/500px-Water_strider_Gerris_lacustris.jpg", "qs": [54], "expl": "アメンボは<ruby>足<rt>あし</rt></ruby>に<ruby>水<rt>みず</rt></ruby>をはじく<ruby>毛<rt>け</rt></ruby>があって、<ruby>水<rt>みず</rt></ruby>の<ruby>上<rt>うえ</rt></ruby>に<ruby>浮<rt>う</rt></ruby>いて<ruby>歩<rt>ある</rt></ruby>けるよ。"}, {"name": "トンボ", "cat": 2, "cls": "<ruby>昆虫<rt>こんちゅう</rt></ruby>・<ruby>蜻蛉類<rt>せいれいるい</rt></ruby>", "emoji": "🪽", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0a/Dragonfly_9-13-05_Morro_Bay%2C_CA_cce2-dragonfly-3829-9-13-05-20x16.jpg/500px-Dragonfly_9-13-05_Morro_Bay%2C_CA_cce2-dragonfly-3829-9-13-05-20x16.jpg", "qs": [55], "expl": "トンボの<ruby>目<rt>め</rt></ruby>は<ruby>小<rt>ちい</rt></ruby>さな<ruby>目<rt>め</rt></ruby>がたくさん<ruby>集<rt>あつ</rt></ruby>まった<ruby>複眼<rt>ふくがん</rt></ruby>で、<ruby>回<rt>まわ</rt></ruby>りがよく<ruby>見<rt>み</rt></ruby>えるよ。"}, {"name": "クワガタ", "cat": 2, "cls": "<ruby>昆虫<rt>こんちゅう</rt></ruby>・<ruby>甲虫<rt>こうちゅう</rt></ruby>", "emoji": "🪲", "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Prosopocoilus_inclinatus_by_OpenCage.jpg/500px-Prosopocoilus_inclinatus_by_OpenCage.jpg", "qs": [56], "expl": "クワガタの<ruby>大<rt>おお</rt></ruby>きな<ruby>顎<rt>あご</rt></ruby>は、<ruby>敵<rt>てき</rt></ruby>を<ruby>挟<rt>はさ</rt></ruby>んで<ruby>投<rt>な</rt></ruby>げたり<ruby>戦<rt>たたか</rt></ruby>ったりするのに<ruby>使<rt>つか</rt></ruby>うよ。"}, {"name": "ハエ", "cat": 2, "cls": "<ruby>昆虫<rt>こんちゅう</rt></ruby>・<ruby>双翅類<rt>そうしるい</rt></ruby>", "emoji": "🪰", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ed/Housefly_on_a_leaf_crop.jpg/500px-Housefly_on_a_leaf_crop.jpg", "qs": [57], "expl": "ハエは<ruby>足<rt>あし</rt></ruby>の<ruby>先<rt>さき</rt></ruby>で<ruby>味<rt>あじ</rt></ruby>を<ruby>感<rt>かん</rt></ruby>じるよ。<ruby>食<rt>た</rt></ruby>べ<ruby>物<rt>もの</rt></ruby>に<ruby>止<rt>と</rt></ruby>まって<ruby>味見<rt>あじみ</rt></ruby>するんだ。"}, {"name": "ミノムシ", "cat": 2, "cls": "<ruby>昆虫<rt>こんちゅう</rt></ruby>・<ruby>鱗翅類<rt>りんしるい</rt></ruby>", "emoji": "🍂", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/94/Bagworm%2C_Liothula_omnivora.jpg/500px-Bagworm%2C_Liothula_omnivora.jpg", "qs": [58], "expl": "ミノムシは<ruby>葉<rt>は</rt></ruby>っぱや<ruby>小枝<rt>こえだ</rt></ruby>で<ruby>蓑<rt>みの</rt></ruby>を<ruby>作<rt>つく</rt></ruby>って、その<ruby>中<rt>なか</rt></ruby>で<ruby>暮<rt>く</rt></ruby>らすよ。"}, {"name": "カイコ", "cat": 2, "cls": "<ruby>昆虫<rt>こんちゅう</rt></ruby>・<ruby>鱗翅類<rt>りんしるい</rt></ruby>", "emoji": "🐛", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fa/Silk_Pavilion_silkworm2.jpg/500px-Silk_Pavilion_silkworm2.jpg", "qs": [59], "expl": "カイコは<ruby>糸<rt>いと</rt></ruby>を<ruby>出<rt>だ</rt></ruby>して<ruby>繭<rt>まゆ</rt></ruby>を<ruby>作<rt>つく</rt></ruby>り、その<ruby>中<rt>なか</rt></ruby>でチョウの<ruby>仲間<rt>なかま</rt></ruby>に<ruby>変<rt>か</rt></ruby>わるよ。"}, {"name": "クジラ", "cat": 3, "cls": "<ruby>哺乳類<rt>ほにゅうるい</rt></ruby>・<ruby>鯨類<rt>げいるい</rt></ruby>", "emoji": "🐳", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/Humpback_stellwagen_edit.jpg/500px-Humpback_stellwagen_edit.jpg", "qs": [15], "expl": "クジラは<ruby>魚<rt>さかな</rt></ruby>じゃなく、<ruby>子<rt>こ</rt></ruby>どもにお<ruby>乳<rt>ちち</rt></ruby>をあげる<ruby>哺乳類<rt>ほにゅうるい</rt></ruby>だよ。<ruby>息<rt>いき</rt></ruby>も<ruby>空気<rt>くうき</rt></ruby>でするんだ。"}, {"name": "イルカ", "cat": 3, "cls": "<ruby>哺乳類<rt>ほにゅうるい</rt></ruby>・<ruby>鯨類<rt>げいるい</rt></ruby>", "emoji": "🐬", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/74/Common_dolphin_noaa.jpg/500px-Common_dolphin_noaa.jpg", "qs": [16], "expl": "イルカは<ruby>声<rt>こえ</rt></ruby>や<ruby>音<rt>おと</rt></ruby>を<ruby>出<rt>だ</rt></ruby>して<ruby>仲間<rt>なかま</rt></ruby>とお<ruby>話<rt>はな</rt></ruby>しするよ。<ruby>音<rt>おと</rt></ruby>で<ruby>回<rt>まわ</rt></ruby>りも<ruby>調<rt>しら</rt></ruby>べるんだ。"}, {"name": "ザリガニ", "cat": 3, "cls": "<ruby>甲殻類<rt>こうかくるい</rt></ruby>", "emoji": "🦞", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f6/Rode_amerikaanse_rivierkreeft%2C_Red_Swamp_Crayfish%2C_Procambarus_clarkii_04.jpg/500px-Rode_amerikaanse_rivierkreeft%2C_Red_Swamp_Crayfish%2C_Procambarus_clarkii_04.jpg", "qs": [42], "expl": "ザリガニのハサミはごはんを<ruby>掴<rt>つか</rt></ruby>んだり、<ruby>敵<rt>てき</rt></ruby>と<ruby>戦<rt>たたか</rt></ruby>ったりするのに<ruby>使<rt>つか</rt></ruby>うよ。"}, {"name": "タコ", "cat": 3, "cls": "<ruby>頭足類<rt>とうそくるい</rt></ruby>", "emoji": "🐙", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/57/Octopus2.jpg/500px-Octopus2.jpg", "qs": [43], "expl": "タコの<ruby>足<rt>あし</rt></ruby>は8<ruby>本<rt>ほん</rt></ruby>。<ruby>吸<rt>す</rt></ruby>いつく<ruby>吸盤<rt>きゅうばん</rt></ruby>がついていて、<ruby>物<rt>もの</rt></ruby>を<ruby>掴<rt>つか</rt></ruby>めるよ。"}, {"name": "イカ", "cat": 3, "cls": "<ruby>頭足類<rt>とうそくるい</rt></ruby>", "emoji": "🦑", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9a/Histioteuthis_reversa_%28Michael_Vecchione%2C_NOAA%29.JPG/500px-Histioteuthis_reversa_%28Michael_Vecchione%2C_NOAA%29.JPG", "qs": [44], "expl": "イカの<ruby>足<rt>あし</rt></ruby>は10<ruby>本<rt>ほん</rt></ruby>。うち2<ruby>本<rt>ほん</rt></ruby>は<ruby>長<rt>なが</rt></ruby>くて、<ruby>獲物<rt>えもの</rt></ruby>を<ruby>捕<rt>つか</rt></ruby>まえるのに<ruby>使<rt>つか</rt></ruby>うよ。"}, {"name": "サメ", "cat": 3, "cls": "<ruby>魚類<rt>ぎょるい</rt></ruby>・<ruby>軟骨魚類<rt>なんこつぎょるい</rt></ruby>", "emoji": "🦈", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/46/Great_White_Shark_%2814914314711%29.jpg/500px-Great_White_Shark_%2814914314711%29.jpg", "qs": [45], "expl": "サメの<ruby>歯<rt>は</rt></ruby>は<ruby>鋭<rt>するど</rt></ruby>くて、<ruby>抜<rt>ぬ</rt></ruby>けても<ruby>新<rt>あたら</rt></ruby>しい<ruby>歯<rt>は</rt></ruby>が<ruby>生<rt>は</rt></ruby>えてくるよ。"}, {"name": "カニ", "cat": 3, "cls": "<ruby>甲殻類<rt>こうかくるい</rt></ruby>", "emoji": "🦀", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Fresh_Crab.jpg/500px-Fresh_Crab.jpg", "qs": [46], "expl": "カニは<ruby>足<rt>あし</rt></ruby>のつき<ruby>方<rt>かた</rt></ruby>のせいで、<ruby>横<rt>よこ</rt></ruby>に<ruby>歩<rt>ある</rt></ruby>くのが<ruby>得意<rt>とくい</rt></ruby>だよ。"}, {"name": "クラゲ", "cat": 3, "cls": "<ruby>刺胞動物<rt>しほうどうぶつ</rt></ruby>", "emoji": "🪼", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/Aurelia_aurita_%28Cnidaria%29_Luc_Viatour.jpg/500px-Aurelia_aurita_%28Cnidaria%29_Luc_Viatour.jpg", "qs": [47], "expl": "クラゲの<ruby>体<rt>からだ</rt></ruby>はほとんど<ruby>水<rt>みず</rt></ruby>でできていて、<ruby>骨<rt>ほね</rt></ruby>もないよ。"}, {"name": "ヒトデ", "cat": 3, "cls": "<ruby>棘皮動物<rt>きょくひどうぶつ</rt></ruby>", "emoji": "⭐", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0d/Starfish.jpg/500px-Starfish.jpg", "qs": [48], "expl": "ヒトデは<ruby>星<rt>ほし</rt></ruby>の<ruby>形<rt>かたち</rt></ruby>をしているよ。<ruby>足<rt>あし</rt></ruby>が<ruby>切<rt>き</rt></ruby>れてもまた<ruby>生<rt>は</rt></ruby>えてくることがあるんだ。"}, {"name": "タツノオトシゴ", "cat": 3, "cls": "<ruby>魚類<rt>ぎょるい</rt></ruby>・<ruby>海水魚<rt>かいすいぎょ</rt></ruby>", "emoji": "🐠", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8c/Seepferd.jpg/500px-Seepferd.jpg", "qs": [49], "expl": "タツノオトシゴは<ruby>海<rt>うみ</rt></ruby>に<ruby>住<rt>す</rt></ruby>む<ruby>魚<rt>さかな</rt></ruby>だよ。しっぽを<ruby>海藻<rt>うみそう</rt></ruby>に<ruby>巻<rt>ま</rt></ruby>きつけて<ruby>流<rt>なが</rt></ruby>されないようにするんだ。"}, {"name": "サカナ", "cat": 3, "cls": "<ruby>魚類<rt>ぎょるい</rt></ruby>", "emoji": "🐟", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/Poissons_r%C3%A9cifaux_de_Mayotte.jpg/500px-Poissons_r%C3%A9cifaux_de_Mayotte.jpg", "qs": [50], "expl": "<ruby>魚<rt>さかな</rt></ruby>は<ruby>鰓<rt>えら</rt></ruby>で<ruby>水<rt>みず</rt></ruby>の<ruby>中<rt>なか</rt></ruby>の<ruby>空気<rt>くうき</rt></ruby>を<ruby>取<rt>と</rt></ruby>り<ruby>入<rt>い</rt></ruby>れて<ruby>息<rt>いき</rt></ruby>をするよ。"}, {"name": "トビウオ", "cat": 3, "cls": "<ruby>魚類<rt>ぎょるい</rt></ruby>・<ruby>海水魚<rt>かいすいぎょ</rt></ruby>", "emoji": "🐟", "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Exocoetus%20volitans.jpg?width=500", "qs": [51], "expl": "トビウオは<ruby>胸鰭<rt>むなびれ</rt></ruby>を<ruby>羽<rt>はね</rt></ruby>のように<ruby>広<rt>ひろ</rt></ruby>げて、<ruby>海<rt>うみ</rt></ruby>の<ruby>上<rt>うえ</rt></ruby>を<ruby>滑<rt>すべ</rt></ruby>るように<ruby>飛<rt>と</rt></ruby>ぶよ。"}, {"name": "ヤドカリ", "cat": 3, "cls": "<ruby>甲殻類<rt>こうかくるい</rt></ruby>", "emoji": "🐚", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/71/Pagurus_prideaux.jpg/500px-Pagurus_prideaux.jpg", "qs": [52], "expl": "ヤドカリは<ruby>空<rt>あ</rt></ruby>いた<ruby>貝殻<rt>かいがら</rt></ruby>をお<ruby>家<rt>うち</rt></ruby>にして、<ruby>柔<rt>やわ</rt></ruby>らかいお<ruby>腹<rt>なか</rt></ruby>を<ruby>守<rt>まも</rt></ruby>るよ。"}, {"name": "ヒマワリ", "cat": 4, "cls": "<ruby>植物<rt>しょくぶつ</rt></ruby>・<ruby>花<rt>はな</rt></ruby>", "emoji": "🌻", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/26/Ay%C3%A7i%C3%A7e%C4%9Fi_-_Common_Sunflower_-_Helianthus_annuus.jpg/500px-Ay%C3%A7i%C3%A7e%C4%9Fi_-_Common_Sunflower_-_Helianthus_annuus.jpg", "qs": [60], "expl": "ヒマワリの<ruby>蕾<rt>つぼみ</rt></ruby>はお<ruby>日<rt>ひ</rt></ruby>さまの<ruby>方<rt>ほう</rt></ruby>を<ruby>向<rt>む</rt></ruby>いて<ruby>動<rt>うご</rt></ruby>くよ。<ruby>咲<rt>さ</rt></ruby>いた<ruby>花<rt>はな</rt></ruby>は<ruby>東<rt>ひがし</rt></ruby>の<ruby>方<rt>ほう</rt></ruby>を<ruby>向<rt>む</rt></ruby>くことが<ruby>多<rt>おお</rt></ruby>いんだ。"}, {"name": "タンポポ", "cat": 4, "cls": "<ruby>植物<rt>しょくぶつ</rt></ruby>・<ruby>花<rt>はな</rt></ruby>", "emoji": "🌼", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/35/Taraxacum_officinale_%28inflorescense%29.jpg/500px-Taraxacum_officinale_%28inflorescense%29.jpg", "qs": [61], "expl": "タンポポの<ruby>綿毛<rt>わたげ</rt></ruby>は<ruby>風<rt>かぜ</rt></ruby>に<ruby>乗<rt>の</rt></ruby>って<ruby>飛<rt>と</rt></ruby>んでいき、<ruby>遠<rt>とお</rt></ruby>くで<ruby>新<rt>あたら</rt></ruby>しい<ruby>花<rt>はな</rt></ruby>が<ruby>咲<rt>さ</rt></ruby>くよ。"}, {"name": "サクラ", "cat": 4, "cls": "<ruby>植物<rt>しょくぶつ</rt></ruby>・<ruby>木<rt>き</rt></ruby>", "emoji": "🌸", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/2007_Sakura_of_Fukushima-e_007.jpg/500px-2007_Sakura_of_Fukushima-e_007.jpg", "qs": [62], "expl": "サクラは<ruby>春<rt>はる</rt></ruby>に<ruby>咲<rt>さ</rt></ruby>く<ruby>花<rt>はな</rt></ruby>だよ。<ruby>寒<rt>さむ</rt></ruby>い<ruby>冬<rt>ふゆ</rt></ruby>を<ruby>越<rt>こ</rt></ruby>えた<ruby>後<rt>あと</rt></ruby>に<ruby>蕾<rt>つぼみ</rt></ruby>が<ruby>開<rt>ひら</rt></ruby>くんだ。"}, {"name": "リンゴ", "cat": 4, "cls": "<ruby>植物<rt>しょくぶつ</rt></ruby>・<ruby>果物<rt>くだもの</rt></ruby>", "emoji": "🍎", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/61/Apples_on_tree_2011_G1.jpg/500px-Apples_on_tree_2011_G1.jpg", "qs": [63], "expl": "リンゴは<ruby>木<rt>き</rt></ruby>の<ruby>枝<rt>えだ</rt></ruby>に<ruby>実<rt>み</rt></ruby>がなるよ。<ruby>赤<rt>あか</rt></ruby>くなったら<ruby>食<rt>た</rt></ruby>べ<ruby>頃<rt>ごろ</rt></ruby>だね。"}, {"name": "サツマイモ", "cat": 4, "cls": "<ruby>植物<rt>しょくぶつ</rt></ruby>・<ruby>野菜<rt>やさい</rt></ruby>", "emoji": "🍠", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/74/Sweet_potatoes_2.jpg/500px-Sweet_potatoes_2.jpg", "qs": [64], "expl": "サツマイモは<ruby>土<rt>つち</rt></ruby>の<ruby>中<rt>なか</rt></ruby>で<ruby>大<rt>おお</rt></ruby>きくなるよ。<ruby>葉<rt>は</rt></ruby>っぱにできた<ruby>栄養<rt>えいよう</rt></ruby>を<ruby>溜<rt>た</rt></ruby>めるんだ。"}, {"name": "アサガオ", "cat": 4, "cls": "<ruby>植物<rt>しょくぶつ</rt></ruby>・<ruby>花<rt>はな</rt></ruby>", "emoji": "💜", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/49/Morning_Glory_%282%29.jpg/500px-Morning_Glory_%282%29.jpg", "qs": [65], "expl": "アサガオは<ruby>朝<rt>あさ</rt></ruby>に<ruby>花<rt>はな</rt></ruby>が<ruby>開<rt>ひら</rt></ruby>いて、<ruby>昼頃<rt>ひるごろ</rt></ruby>には<ruby>萎<rt>しぼ</rt></ruby>んでしまうよ。"}, {"name": "サボテン", "cat": 4, "cls": "<ruby>植物<rt>しょくぶつ</rt></ruby>・<ruby>多肉植物<rt>たにくしょくぶつ</rt></ruby>", "emoji": "🌵", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/Carnegiea_gigantea_01_ies.jpg/500px-Carnegiea_gigantea_01_ies.jpg", "qs": [66], "expl": "サボテンの<ruby>棘<rt>とげ</rt></ruby>は<ruby>敵<rt>てき</rt></ruby>から<ruby>身<rt>み</rt></ruby>を<ruby>守<rt>まも</rt></ruby>ったり、<ruby>水<rt>みず</rt></ruby>がなくなるのを<ruby>減<rt>へ</rt></ruby>らしたりするよ。"}, {"name": "スイカ", "cat": 4, "cls": "<ruby>植物<rt>しょくぶつ</rt></ruby>・<ruby>果物<rt>くだもの</rt></ruby>", "emoji": "🍉", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ae/Watermelon_cross_BNC.jpg/500px-Watermelon_cross_BNC.jpg", "qs": [67], "expl": "スイカの<ruby>縞模様<rt>しまもよう</rt></ruby>は、<ruby>葉<rt>は</rt></ruby>っぱの<ruby>中<rt>なか</rt></ruby>で<ruby>見<rt>み</rt></ruby>つかりにくくするためと<ruby>言<rt>い</rt></ruby>われているよ。"}, {"name": "どんぐり", "cat": 4, "cls": "<ruby>植物<rt>しょくぶつ</rt></ruby>・クヌギの<ruby>実<rt>み</rt></ruby>", "emoji": "🌰", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2e/Quercus_robur_acorn_-_Keila.jpg/500px-Quercus_robur_acorn_-_Keila.jpg", "qs": [68], "expl": "どんぐりはクヌギなどの<ruby>木<rt>き</rt></ruby>の<ruby>実<rt>み</rt></ruby>だよ。<ruby>土<rt>つち</rt></ruby>に<ruby>落<rt>お</rt></ruby>ちて<ruby>新<rt>あたら</rt></ruby>しい<ruby>木<rt>き</rt></ruby>になるんだ。"}, {"name": "イチゴ", "cat": 4, "cls": "<ruby>植物<rt>しょくぶつ</rt></ruby>・<ruby>果物<rt>くだもの</rt></ruby>", "emoji": "🍓", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Starr_080704-9078_Fragaria_x_ananassa.jpg/500px-Starr_080704-9078_Fragaria_x_ananassa.jpg", "qs": [69], "expl": "イチゴのつぶつぶは<ruby>種<rt>たね</rt></ruby>だよ。<ruby>赤<rt>あか</rt></ruby>いところは<ruby>花<rt>はな</rt></ruby>の<ruby>根元<rt>ねもと</rt></ruby>が<ruby>膨<rt>ふく</rt></ruby>らんだものなんだ。"}, {"name": "タケノコ", "cat": 4, "cls": "<ruby>植物<rt>しょくぶつ</rt></ruby>・<ruby>竹<rt>たけ</rt></ruby>", "emoji": "🎋", "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Bamboo%20Shoot.jpg?width=500", "qs": [72], "expl": "タケノコはぐんぐん<ruby>伸<rt>の</rt></ruby>びて、<ruby>硬<rt>かた</rt></ruby>い<ruby>竹<rt>たけ</rt></ruby>になるよ。1<ruby>日<rt>にち</rt></ruby>にたくさん<ruby>伸<rt>の</rt></ruby>びることもあるんだ。"}, {"name": "クリ", "cat": 4, "cls": "<ruby>植物<rt>しょくぶつ</rt></ruby>・<ruby>木<rt>き</rt></ruby>の<ruby>実<rt>み</rt></ruby>", "emoji": "🌰", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9d/Chestnuts.jpg/500px-Chestnuts.jpg", "qs": [73], "expl": "クリのイガイガは<ruby>中<rt>なか</rt></ruby>の<ruby>実<rt>み</rt></ruby>を<ruby>敵<rt>てき</rt></ruby>から<ruby>守<rt>まも</rt></ruby>るよ。<ruby>熟<rt>じゅく</rt></ruby>すと<ruby>割<rt>わ</rt></ruby>れて<ruby>実<rt>み</rt></ruby>が<ruby>出<rt>で</rt></ruby>てくるんだ。"}, {"name": "チューリップ", "cat": 4, "cls": "<ruby>植物<rt>しょくぶつ</rt></ruby>・<ruby>花<rt>はな</rt></ruby>", "emoji": "🌷", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/74/Tulipa_%27Apeldoorn_Elite%27_a1.jpg/500px-Tulipa_%27Apeldoorn_Elite%27_a1.jpg", "qs": [74], "expl": "チューリップは<ruby>球根<rt>きゅうこん</rt></ruby>から<ruby>芽<rt>め</rt></ruby>が<ruby>出<rt>で</rt></ruby>て<ruby>花<rt>はな</rt></ruby>が<ruby>咲<rt>さ</rt></ruby>くよ。<ruby>球根<rt>きゅうこん</rt></ruby>には<ruby>栄養<rt>えいよう</rt></ruby>が<ruby>詰<rt>つ</rt></ruby>まっているんだ。"}, {"name": "モモ", "cat": 4, "cls": "<ruby>植物<rt>しょくぶつ</rt></ruby>・<ruby>果物<rt>くだもの</rt></ruby>", "emoji": "🍑", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/89/Yellow_peach_and_cross_section.jpg/500px-Yellow_peach_and_cross_section.jpg", "qs": [75], "expl": "モモの<ruby>中<rt>なか</rt></ruby>には<ruby>大<rt>おお</rt></ruby>きな<ruby>種<rt>たね</rt></ruby>があって、その<ruby>中<rt>なか</rt></ruby>に<ruby>新<rt>あたら</rt></ruby>しい<ruby>木<rt>き</rt></ruby>の<ruby>元<rt>もと</rt></ruby>があるよ。"}, {"name": "まつぼっくり", "cat": 4, "cls": "<ruby>植物<rt>しょくぶつ</rt></ruby>・<ruby>松<rt>まつ</rt></ruby>の<ruby>実<rt>み</rt></ruby>", "emoji": "🌲", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/16/Focus_stacked_pine_cone.jpg/500px-Focus_stacked_pine_cone.jpg", "qs": [76], "expl": "まつぼっくりは<ruby>松<rt>まつ</rt></ruby>の<ruby>木<rt>き</rt></ruby>の<ruby>実<rt>み</rt></ruby>だよ。<ruby>乾<rt>かわ</rt></ruby>くと<ruby>傘<rt>かさ</rt></ruby>が<ruby>開<rt>ひら</rt></ruby>いて<ruby>種<rt>たね</rt></ruby>が<ruby>飛<rt>と</rt></ruby>び<ruby>出<rt>だ</rt></ruby>すんだ。"}, {"name": "バナナ", "cat": 4, "cls": "<ruby>植物<rt>しょくぶつ</rt></ruby>・<ruby>果物<rt>くだもの</rt></ruby>", "emoji": "🍌", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/Bananas_%2848585009292%29.jpg/500px-Bananas_%2848585009292%29.jpg", "qs": [77], "expl": "バナナは<ruby>暖<rt>あたた</rt></ruby>かい<ruby>国<rt>くに</rt></ruby>で<ruby>育<rt>そだ</rt></ruby>つよ。<ruby>寒<rt>さむ</rt></ruby>いところでは<ruby>育<rt>そだ</rt></ruby>ちにくいんだ。"}, {"name": "イネ", "cat": 4, "cls": "<ruby>植物<rt>しょくぶつ</rt></ruby>・<ruby>穀物<rt>こくもつ</rt></ruby>", "emoji": "🌾", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/Byeo_%28Japonica_rice%29.jpg/500px-Byeo_%28Japonica_rice%29.jpg", "qs": [78], "expl": "お<ruby>米<rt>こめ</rt></ruby>はイネという<ruby>植物<rt>しょくぶつ</rt></ruby>の<ruby>種<rt>たね</rt></ruby>だよ。<ruby>水田<rt>みずた</rt></ruby>で<ruby>育<rt>そだ</rt></ruby>てられるんだ。"}, {"name": "クローバー", "cat": 4, "cls": "<ruby>植物<rt>しょくぶつ</rt></ruby>・<ruby>草<rt>くさ</rt></ruby>", "emoji": "🍀", "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Trevos_Bastavales_Galicia_063.jpg/500px-Trevos_Bastavales_Galicia_063.jpg", "qs": [79], "expl": "クローバーの<ruby>葉<rt>は</rt></ruby>は<ruby>普通<rt>ふつう</rt></ruby>3<ruby>枚<rt>まい</rt></ruby>。<ruby>四<rt>よ</rt></ruby>つ<ruby>葉<rt>ば</rt></ruby>は<ruby>珍<rt>めずら</rt></ruby>しいので、<ruby>見<rt>み</rt></ruby>つけると<ruby>幸<rt>しあわ</rt></ruby>せと<ruby>言<rt>い</rt></ruby>われるよ。"}];
+/* しぜんクイズの正解記録と連携: localStorage 'shizen_solved_v1' は正解した問題番号(0-99)の配列 */
+let solved=new Set();
+try{solved=new Set(JSON.parse(localStorage.getItem('shizen_solved_v1')||'[]'));}catch(e){}
+function isFound(en){return en.qs.some(q=>solved.has(q));}
+function creditUrl(url){try{
+ if(url.includes('Special:FilePath/'))return 'https://commons.wikimedia.org/wiki/File:'+url.split('Special:FilePath/')[1].split('?')[0];
+ const p=url.split('/thumb/')[1].split('/');return 'https://commons.wikimedia.org/wiki/File:'+p[p.length-2];
+}catch(e){return 'https://commons.wikimedia.org/';}}
+const $=id=>document.getElementById(id);
+let filterCat=-1,foundOnly=false,current=null;
+
+function renderChips(){
+ const box=$('chips');box.innerHTML='';
+ CATS.forEach((c,i)=>{
+  const b=document.createElement('button');b.className='chip'+(filterCat===i-1?' on':'');
+  b.innerHTML=c.emoji+' '+c.name;
+  b.addEventListener('click',()=>{filterCat=i-1;Sound.se('tap');render();});
+  box.appendChild(b);
+ });
+ const f=document.createElement('button');f.className='chip'+(foundOnly?' on':'');
+ f.textContent='★ みつけた！だけ';
+ f.addEventListener('click',()=>{foundOnly=!foundOnly;Sound.se('tap');render();});
+ box.appendChild(f);
+}
+function render(){
+ renderChips();
+ const total=ENTRIES.length,found=ENTRIES.filter(isFound).length;
+ $('count').textContent='みつけた '+found+'／'+total;
+ $('bar').style.width=(total?Math.round(found/total*100):0)+'%';
+ const grid=$('grid');grid.innerHTML='';
+ const list=ENTRIES.filter(en=>(filterCat<0||en.cat===filterCat)&&(!foundOnly||isFound(en)));
+ $('empty').style.display=list.length?'none':'block';
+ list.forEach(en=>{
+  const ok=isFound(en);
+  const card=document.createElement('button');card.className='card'+(ok?'':' notyet');
+  card.setAttribute('aria-label',en.name);
+  const ph=document.createElement('div');ph.className='ph';
+  const img=document.createElement('img');img.loading='lazy';img.alt=en.name+'の しゃしん';img.src=en.photo;
+  const fb=document.createElement('div');fb.className='fb';fb.textContent=en.emoji;
+  img.onerror=()=>{img.style.display='none';fb.style.display='flex';};
+  const bd=document.createElement('span');bd.className='badge '+(ok?'found':'yet');
+  bd.textContent=ok?'★ みつけた！':'まだ';
+  ph.appendChild(img);ph.appendChild(fb);ph.appendChild(bd);
+  const nm=document.createElement('div');nm.className='nm';nm.textContent=en.emoji+' '+en.name;
+  const cl=document.createElement('div');cl.className='cl';cl.innerHTML=en.cls;
+  card.appendChild(ph);card.appendChild(nm);card.appendChild(cl);
+  card.addEventListener('click',()=>openDetail(en));
+  grid.appendChild(card);
+ });
+}
+function openDetail(en){
+ current=en;Sound.se('tap');
+ const ok=isFound(en);
+ $('d-photo').src=en.photo;$('d-photo').alt=en.name+'の しゃしん';
+ $('d-credit').href=creditUrl(en.photo);
+ $('d-name').textContent=en.emoji+' '+en.name;
+ const bd=$('d-badge');bd.className=ok?'found':'yet';bd.id='d-badge';
+ bd.textContent=ok?'★ みつけた！':'まだ みつけてないよ';
+ $('d-cls').innerHTML=CATS[en.cat+1].emoji+' '+CATS[en.cat+1].name+' ・ '+en.cls;
+ $('d-expl').innerHTML=en.expl;
+ $('detail').style.display='flex';
+}
+$('d-close').addEventListener('click',()=>{$('detail').style.display='none';});
+$('detail').addEventListener('click',e=>{if(e.target.id==='detail')$('detail').style.display='none';});
+$('d-photo-wrap').addEventListener('click',e=>{
+ if(e.target.id==='d-credit')return;
+ if(!current)return;
+ $('zoom-img').src=current.photo.replace('/500px-','/960px-').replace('width=500','width=960');
+ $('zoom-cap').innerHTML=current.name+'　しゃしん: <a href="'+creditUrl(current.photo)+'" target="_blank" rel="noopener">Wikimedia Commons</a>（自由ライセンス）';
+ $('zoom').style.display='flex';
+});
+$('zoom-close').addEventListener('click',()=>{$('zoom').style.display='none';});
+$('zoom').addEventListener('click',e=>{if(e.target.id==='zoom')$('zoom').style.display='none';});
+$('beta-btn').addEventListener('click',()=>{
+ const p=$('beta-panel');p.style.display=p.style.display==='block'?'none':'block';});
+
+/* ---- おと（Web Audio生成・ファイル不使用） ---- */
+const Sound={ctx:null,master:null,bgmOn:true,vol:.5,timer:null,step:0,
+ ensure(){if(!this.ctx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
+   this.ctx=new AC();this.master=this.ctx.createGain();this.master.gain.value=this.vol;
+   this.master.connect(this.ctx.destination);}
+  if(this.ctx.state==='suspended')this.ctx.resume();return true;},
+ note(freq,delay,dur,type,vol){if(!this.ensure())return;const t=this.ctx.currentTime+delay;
+  const o=this.ctx.createOscillator(),g=this.ctx.createGain();
+  o.type=type||'sine';o.frequency.setValueAtTime(freq,t);
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||.12,t+.03);
+  g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g);g.connect(this.master);o.start(t);o.stop(t+dur+.05);},
+ se(kind){if(kind==='tap')this.note(660,0,.09,'sine',.07);},
+ bgmTick(){if(!this.bgmOn)return;
+  const chords=[[261.6,329.6,392],[220,261.6,329.6],[174.6,220,261.6],[196,246.9,293.7]];
+  const mel=[523.3,587.3,659.3,784,659.3,587.3,523.3,440];
+  const bar=Math.floor(this.step/8)%4,pos=this.step%8;
+  if(pos===0)chords[bar].forEach(f=>this.note(f,0,3.4,'triangle',.045));
+  if(pos%2===0)this.note(mel[(this.step/2)%8|0]*(bar===3?.89:1),0,1.1,'sine',.055);
+  this.step++;},
+ startBgm(){if(this.timer||!this.bgmOn)return;if(!this.ensure())return;
+  this.bgmTick();this.timer=setInterval(()=>this.bgmTick(),460);},
+ stopBgm(){if(this.timer){clearInterval(this.timer);this.timer=null;}}
+};
+const bgmBtn=$('bgm-btn');
+bgmBtn.addEventListener('click',()=>{Sound.bgmOn=!Sound.bgmOn;
+ bgmBtn.textContent=Sound.bgmOn?'♪ BGM ON':'♪ BGM OFF';
+ if(Sound.bgmOn)Sound.startBgm();else Sound.stopBgm();});
+$('vol').addEventListener('input',e=>{Sound.vol=e.target.value/100;
+ if(Sound.master)Sound.master.gain.value=Sound.vol;});
+document.addEventListener('pointerdown',()=>{if(Sound.bgmOn)Sound.startBgm();},{once:true});
+render();
+</script>
+</body>
+</html>
