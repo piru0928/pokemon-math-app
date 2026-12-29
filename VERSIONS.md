@@ -17,7 +17,7 @@
 | あつまれ！クラフトの森 | β0.1.29 | games/craft/preview/29/ |
 | つめろ！わくわく将棋 | β1.1 | games/tsumero-shogi/ |
 | ぶんしょうだい（1年生） | β1.0 | bunshodai.html, bunshodai-g1.js |
-| たたけ！ドラム | β1.9 | drum-test.html |
+| たたけ！ドラム | β1.10 | drum-test.html |
 | つのれ！ドキドキ将棋 | β1.4 | games/tsunore-shogi/ |
 | 盤面＆駒レンダリング確認用 | 確認用 | games/boardgame-render-check/ |
 | よびだせ！日本の歴史 | β1.3 | games/yobidase-nihon-shi/ |
@@ -27,7 +27,7 @@
 | すすめ！けいさんのぼうけん | β1.3 | games/susume-keisan/ |
 | つめろ！詰め将棋道場 | β1.2 | games/tsume-shogi-dojo/ |
 | ひこう！ピアノのぼうけん | β1.2 | games/hikou-piano/ |
-| サイト全体 | Ver 3.12.3 | index.html |
+| サイト全体 | Ver 3.12.4 | index.html |
 
 表示ルール：トップの各カードに小さくバージョン、タイトル画面に「バージョン · 日付 更新」と数行の更新内容を小さく出す（そよぽぽの release-notes 方式）。
 
