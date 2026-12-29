@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>よびだせ！日本の歴史 β1.0</title>
+<title>よびだせ！日本の歴史 β1.1</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%}
 body{font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;background:linear-gradient(180deg,#fdf6e3,#f7e8c9);color:#2b2118;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;overflow:hidden}
 #app{max-width:480px;margin:0 auto;height:100dvh;display:flex;flex-direction:column}
-ruby rt{font-size:.44em;color:#7a5b3a;font-weight:600}
+ruby rt{font-size:.44em;color:#7a5b3a;font-weight:600;line-height:1}
 button{font-family:inherit;cursor:pointer;border:none}
 .topbar{display:flex;align-items:center;gap:8px;padding:10px 14px 6px}
 .back{background:#fff;border:2px solid #e3d3ae;border-radius:999px;padding:7px 14px;font-size:15px;font-weight:700;color:#5b4326;box-shadow:0 2px 0 #e3d3ae}
@@ -27,7 +27,7 @@ h1.title{margin:2px 14px 0;font-size:30px;letter-spacing:.02em;color:#8c2f1b;tex
 .unit-card:active{transform:translateY(2px);box-shadow:0 1px 0 #e7d6ae}
 .dot{position:absolute;left:2px;top:50%;transform:translateY(-50%);width:24px;height:24px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #d9bd83;display:flex;align-items:center;justify-content:center;font-size:11px}
 .unit-card .uicon{font-size:26px}
-.unit-card .uname{font-size:19px;font-weight:900;line-height:1.25}
+.unit-card .uname{font-size:19px;font-weight:900;line-height:1.9}
 .unit-card .uyears{font-size:12px;color:#8a7452;font-weight:700}
 .unit-card .ucatch{font-size:12.5px;color:#6b5636}
 .unit-card .ubadge{margin-left:auto;text-align:center;font-size:22px;min-width:52px}
@@ -120,7 +120,7 @@ function showHome(){
   <div class="topbar"><span style="font-size:13px;font-weight:800;color:#8a7452">しゃかい・れきし</span>${soundBtn()}</div>
   <h1 class="title">よびだせ！日本の歴史</h1>
   <div class="subtitle">縄文から令和まで、時代をよびだそう！</div>
-  <div class="ver">β1.0（2026-12-28）更新メモ：15単元を新しく追加。写真とお話を読んで、5問テスト全問正解で「マスター」になれるよ。</div>
+  <div class="ver">β1.1（2026-12-28）更新メモ：15単元を新しく追加。写真とお話を読んで、5問テスト全問正解で「マスター」になれるよ。</div>
   <div class="progress"><span>🏆 ${mc} / ${UNITS.length}</span><div class="bar"><div class="fill" style="width:${mc/UNITS.length*100}%"></div></div><span class="streak">🔥連続${save.streak}問</span></div>
   <div id="list"><div class="timeline">
   ${UNITS.map(u=>{const s=save.units[u.id]||{};return `<button class="unit-card" data-id="${u.id}">
