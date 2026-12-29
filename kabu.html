@@ -3,683 +3,1179 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#FFF8E7">
-<title>おかね探検隊</title>
+<meta name="theme-color" content="#0e2a47">
+<title>あつまれ！かぶのぼうけん</title>
 <style>
 *,*::before,*::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-:root{
-  --cream:#FFF8E7;--paper:#fff;--navy:#17466E;--blue:#3B82F6;--gold:#FFD54A;
-  --green:#39A96B;--red:#EF5350;--orange:#FF9F43;--purple:#7C5CE5;
-  --gray:#667085;--line:#DCE5EC;--shadow:0 5px 0 rgba(23,70,110,.13)
-}
-html,body{margin:0;width:100%;min-height:100%;overflow-x:hidden;background:var(--cream)}
-body{
-  font-family:"Hiragino Maru Gothic ProN","BIZ UDPGothic","Yu Gothic",sans-serif;
-  color:#243443;display:flex;justify-content:center;touch-action:manipulation
-}
-button,input,select{font:inherit}
-button{cursor:pointer}
-#app{width:100%;max-width:520px;min-height:100dvh;padding:10px}
-.screen{
-  display:none;flex-direction:column;gap:10px;width:100%;
-  min-height:calc(100dvh - 20px);overflow-x:hidden
-}
+:root{--navy:#123a5f;--deep:#0e2a47;--sky:#e8f6ff;--cream:#fff8e7;--gold:#ffd54a;--green:#22a565;--red:#e5484d;--blue:#2f7fe0;--purple:#7c5ce5;--orange:#ff9f43;--ink:#243443;--gray:#667085;--line:#d7e4ee}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:linear-gradient(180deg,#bfe6ff,#fff8e7)}
+body{font-family:"Hiragino Maru Gothic ProN","BIZ UDPGothic","Yu Gothic",sans-serif;color:var(--ink);touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;padding-top:52px}
+button,input,select{font:inherit}button{cursor:pointer}
+#nav-back{position:fixed;top:8px;left:8px;z-index:9000;display:flex;align-items:center;height:40px;padding:0 16px;background:#fff;color:#444;border:2px solid #ffb74d;border-radius:20px;font:bold 15px sans-serif;text-decoration:none;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+#app{width:100%;max-width:520px;height:calc(100dvh - 52px);margin:0 auto;padding:6px 10px 8px}
+.screen{display:none;flex-direction:column;gap:7px;height:100%;overflow:hidden}
 .screen.active{display:flex}
-.topbar{
-  display:grid;grid-template-columns:minmax(62px,76px) minmax(0,1fr) minmax(62px,76px);
-  align-items:center;gap:6px;min-height:46px;width:100%
-}
-.top-title{
-  min-width:0;text-align:center;color:var(--navy);font-size:clamp(16px,5vw,20px);
-  line-height:1.2;font-weight:900;overflow-wrap:anywhere
-}
-.back-btn,.icon-btn,.big-btn,.mini-btn,.choice-btn,.menu-card,.step-btn,.pin-btn,.stock-choice{
-  border:0;font-weight:900
-}
-.back-btn,.icon-btn{
-  min-height:40px;padding:7px 8px;border-radius:18px;color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.15)
-}
-.back-btn{background:#78909C}
-.icon-btn{background:var(--purple)}
-.back-btn:active,.icon-btn:active,.big-btn:active,.menu-card:active,.choice-btn:active,.step-btn:active,.stock-choice:active{
-  transform:translateY(3px);box-shadow:none
-}
-.hero{
-  position:relative;overflow:hidden;min-height:140px;padding:14px 110px 12px 14px;
-  border:3px solid #9BD6F6;border-radius:22px;
-  background:linear-gradient(145deg,#E9F8FF,#FFF8D7);box-shadow:var(--shadow)
-}
-.hero h1{margin:0;color:var(--navy);font-size:clamp(23px,7vw,30px);line-height:1.25}
-.hero p{margin:8px 0 0;color:#4B6274;font-size:13px;line-height:1.65;font-weight:700}
-.pokemon-wrap{
-  position:absolute;right:8px;bottom:4px;width:98px;height:98px;
-  display:flex;align-items:center;justify-content:center
-}
-.pokemon-img{
-  width:92px;height:92px;object-fit:contain;filter:drop-shadow(0 5px 5px rgba(0,0,0,.16));
-  animation:pokemonMove 2.2s ease-in-out infinite
-}
-@keyframes pokemonMove{
-  0%,100%{transform:translateY(0) rotate(-2deg)}
-  45%{transform:translateY(-8px) rotate(2deg)}
-}
-.menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;width:100%}
-.menu-card{
-  min-width:0;width:100%;min-height:126px;padding:10px 7px;border:3px solid var(--gold);
-  border-radius:18px;background:#fff;box-shadow:var(--shadow);color:var(--navy);text-align:center;
-  overflow:hidden
-}
-.menu-card .emoji{display:block;font-size:32px;margin-bottom:4px}
-.menu-title{font-size:clamp(14px,4.3vw,17px);line-height:1.35;overflow-wrap:anywhere}
-.menu-desc{margin-top:5px;color:#6B7785;font-size:clamp(9px,2.7vw,11px);line-height:1.45;overflow-wrap:anywhere}
-.panel{
-  width:100%;padding:12px;border:3px solid var(--line);border-radius:18px;
-  background:#fff;box-shadow:0 4px 0 rgba(23,70,110,.08);overflow:hidden
-}
-.panel-title{margin:0 0 8px;color:var(--navy);font-size:17px;font-weight:1000}
-.small-note{color:var(--gray);font-size:11px;line-height:1.55}
-.warning{
-  padding:9px 10px;border:2px solid #F2C94C;border-radius:12px;
-  background:#FFF4D6;color:#6B5300;font-size:10px;line-height:1.55;font-weight:700
-}
-.big-btn{
-  min-height:48px;padding:10px 12px;border-radius:18px;color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.15)
-}
-.big-btn.green{background:var(--green)} .big-btn.blue{background:var(--blue)}
-.big-btn.orange{background:var(--orange)} .big-btn.purple{background:var(--purple)}
-.big-btn.gray{background:#78909C}.big-btn.red{background:var(--red)}
-.big-btn:disabled{opacity:.45;box-shadow:none;transform:none}
-.button-row{display:flex;gap:8px;width:100%}.button-row>*{flex:1;min-width:0}
-.jars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
-.jar{
-  min-width:0;min-height:150px;padding:9px 4px;border:3px solid var(--line);
-  border-radius:16px 16px 23px 23px;background:linear-gradient(#fff,#F8FBFD);text-align:center
-}
-.jar.spend{border-color:#FFB4A8}.jar.save{border-color:#91C9FF}.jar.invest{border-color:#98DCB0}
-.jar-icon{font-size:28px}.jar-name{margin-top:2px;color:var(--navy);font-size:13px;font-weight:1000}
-.jar-value{margin:5px 0;font-size:20px;font-weight:1000}
-.stepper{display:flex;justify-content:center;gap:5px}.step-btn{
-  width:32px;height:32px;border-radius:50%;background:var(--navy);color:#fff;font-size:20px
-}
-.summary-strip{display:flex;justify-content:center;gap:7px;flex-wrap:wrap}
-.pill{
-  padding:6px 10px;border:2px solid var(--gold);border-radius:999px;background:#fff;
-  color:var(--navy);font-size:12px;font-weight:900
-}
-.quiz-question{
-  min-height:84px;display:flex;align-items:center;color:var(--navy);
-  font-size:18px;line-height:1.55;font-weight:1000
-}
-.choice-list{display:grid;gap:8px}.choice-btn{
-  min-height:52px;padding:9px;border:3px solid #9CCBFF;border-radius:15px;
-  background:#fff;color:var(--navy);box-shadow:0 3px 0 rgba(23,70,110,.12)
-}
-.choice-btn.correct{background:#CFF5DA;border-color:var(--green)}
-.choice-btn.wrong{background:#FFD5D3;border-color:var(--red)}
-.feedback{display:none;padding:10px;border-radius:14px;font-size:12px;line-height:1.65;font-weight:700}
-.feedback.good{display:block;background:#E8F9EE;border:2px solid var(--green)}
-.feedback.bad{display:block;background:#FFF0EF;border:2px solid var(--red)}
-.ledger-total{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
-.total-card{padding:9px 4px;border:2px solid var(--line);border-radius:13px;background:#F8FBFD;text-align:center}
-.total-label{color:var(--gray);font-size:10px;font-weight:900}.total-number{margin-top:3px;color:var(--navy);font-size:16px;font-weight:1000}
-.history-list{display:grid;gap:7px}.history-item{padding:8px;border:2px solid var(--line);border-radius:12px;font-size:11px}
-.history-main{color:var(--navy);font-weight:900}.history-sub{margin-top:3px;color:var(--gray)}
-.form-grid,.settings-list{display:grid;gap:8px}
-label{color:var(--navy);font-size:12px;font-weight:900}
-input,select{width:100%;min-height:43px;padding:8px 10px;border:2px solid var(--line);border-radius:12px;background:#fff}
-.setting{padding:9px;border:2px solid var(--line);border-radius:12px}
-.setting-title{color:var(--navy);font-size:12px;font-weight:1000}
-.setting-desc{margin:4px 0 7px;color:var(--gray);font-size:10px;line-height:1.5}
-.parent-lock{text-align:center;padding:20px 12px}
-.pin-dots{min-height:36px;color:var(--purple);font-size:24px;letter-spacing:8px}
-.pin-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;max-width:260px;margin:10px auto 0}
-.pin-btn{min-height:50px;border:2px solid #BCA7FF;border-radius:14px;background:#fff;color:var(--purple);font-size:18px}
-.footer-info{margin-top:auto;padding:10px 0 4px;color:#8A98A5;font-size:10px;line-height:1.5;text-align:center}
-ruby{ruby-align:center}rt{color:#6B7785;font-size:.52em;font-weight:700}
-.hidden{display:none!important}
-.floating-pokemon-wrap{
-  position:fixed;right:max(8px,calc((100vw - 520px)/2 + 8px));bottom:6px;z-index:20;
-  width:62px;height:62px;pointer-events:none;opacity:.92
-}
-.floating-pokemon{width:62px;height:62px}
-
-/* 株ゲーム：1画面完結 */
-.stock-setup-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.stock-company-btn{
-  min-width:0;min-height:76px;padding:8px;border:3px solid var(--line);border-radius:15px;
-  background:#fff;color:var(--navy);font-weight:900;text-align:left
-}
-.stock-company-btn.selected{border-color:var(--green);background:#F1FFF6}
-.stock-company-name{font-size:13px}.stock-company-type{margin-top:3px;color:var(--gray);font-size:9px}
-.stock-game-screen{
-  height:calc(100dvh - 20px);min-height:0;overflow:hidden;gap:7px
-}
-.stock-game-screen .topbar{flex:0 0 auto}
-.stock-board{
-  flex:1;min-height:0;display:grid;grid-template-rows:auto auto 1fr auto;gap:7px;
-  padding:9px;border:3px solid #91C9FF;border-radius:18px;background:linear-gradient(#EAF8FF,#fff);
-  overflow:hidden
-}
-.stock-head{text-align:center}.stock-day{color:var(--navy);font-size:18px;font-weight:1000}
-.stock-company-line{margin-top:2px;color:var(--purple);font-size:13px;font-weight:900}
-.stock-event{
-  min-height:0;padding:9px;border:3px solid var(--gold);border-radius:15px;background:#fff;overflow:auto
-}
-.stock-event h2{margin:0;color:var(--navy);font-size:clamp(17px,5vw,21px);line-height:1.35}
-.stock-event p{margin:6px 0 0;font-size:12px;line-height:1.55;font-weight:700}
-.stock-price{
-  display:flex;align-items:center;justify-content:center;gap:9px;
-  color:var(--navy);font-size:clamp(20px,7vw,29px);font-weight:1000
-}
-.stock-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
-.stock-choice{
-  min-width:0;min-height:54px;padding:6px 3px;border-radius:14px;color:#fff;
-  box-shadow:0 4px 0 rgba(0,0,0,.14);font-size:clamp(11px,3vw,14px)
-}
-.stock-choice.up{background:var(--green)}.stock-choice.flat{background:#78909C}.stock-choice.down{background:var(--red)}
-.stock-feedback{
-  min-height:46px;padding:8px;border-radius:12px;background:#F5F7F9;
-  color:var(--navy);font-size:11px;line-height:1.45;font-weight:800
-}
-.stock-bottom{display:grid;grid-template-columns:1fr 1fr;gap:7px}
-.info-btn{
-  min-height:38px;border:0;border-radius:12px;background:#EFF3F6;color:var(--navy);font-weight:900
-}
-.modal{
-  position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;
-  padding:18px;background:rgba(0,0,0,.48)
-}
-.modal.show{display:flex}
-.modal-box{
-  width:min(420px,100%);max-height:78dvh;overflow:auto;padding:16px;border-radius:20px;background:#fff;
-  box-shadow:0 10px 35px rgba(0,0,0,.25)
-}
-.modal-title{margin:0 0 8px;color:var(--navy);font-size:18px}.modal-text{font-size:13px;line-height:1.7}
-.modal-close{width:100%;margin-top:12px}
-@media(max-width:360px){
-  #app{padding:7px}.hero{padding-right:95px}.pokemon-wrap{width:86px;height:86px}.pokemon-img{width:82px;height:82px}
-  .menu-card{min-height:116px;padding:8px 5px}.jars{gap:5px}.jar{padding:7px 2px}
+ruby{ruby-align:center}rt{color:#7a8a99;font-size:.5em;font-weight:700;line-height:1}
+.topbar{display:grid;grid-template-columns:74px 1fr 74px;align-items:center;gap:6px;flex:0 0 auto}
+.top-title{text-align:center;color:var(--navy);font-size:17px;font-weight:1000;line-height:1.25;white-space:nowrap}
+.back-btn,.icon-btn{min-height:38px;padding:6px 4px;border:0;border-radius:16px;color:#fff;font-weight:900;font-size:13px;box-shadow:0 4px 0 rgba(0,0,0,.16)}
+.back-btn{background:#78909c}.icon-btn{background:var(--purple)}
+.back-btn:active,.icon-btn:active,.big-btn:active,.menu-card:active,.chip:active{transform:translateY(3px);box-shadow:none}
+.beta-row{display:flex;justify-content:flex-end;flex:0 0 auto}
+.beta-btn{border:0;background:rgba(255,255,255,.75);color:var(--gray);font-size:11px;font-weight:900;border-radius:999px;padding:3px 10px}
+.beta-note{display:none;background:#fff;border:2px solid var(--line);border-radius:12px;padding:8px 10px;font-size:11px;line-height:1.6;color:var(--gray);font-weight:700}
+.beta-note.open{display:block}
+/* タイトル */
+.logo-card{position:relative;flex:0 0 auto;overflow:hidden;border:4px solid #fff;border-radius:24px;padding:14px 12px 10px;text-align:center;color:#fff;background:linear-gradient(150deg,#123a5f 0%,#1d6fb8 55%,#22a565 130%);box-shadow:0 6px 0 rgba(14,42,71,.25)}
+.logo-card canvas{position:absolute;inset:auto 0 0 0;width:100%;height:64px;opacity:.5;pointer-events:none}
+.logo-sub{font-size:11px;font-weight:900;letter-spacing:.18em;color:#ffe9a8}
+.logo-main{margin:2px 0 0;font-size:clamp(24px,7.4vw,34px);letter-spacing:-.02em;font-weight:1000;line-height:1.18;text-shadow:0 3px 0 rgba(0,0,0,.28);white-space:nowrap}
+.logo-main .accent{color:var(--gold)}
+.logo-tag{position:relative;margin-top:4px;font-size:12px;font-weight:900;color:#dff2ff;line-height:1.5}
+.menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;flex:1;min-height:0}
+.menu-card{border:3px solid #fff;border-radius:20px;padding:10px 6px;color:#fff;text-align:center;box-shadow:0 5px 0 rgba(14,42,71,.22);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:0}
+.menu-card .emoji{font-size:34px;line-height:1.1}
+.menu-title{font-size:clamp(15px,4.6vw,18px);font-weight:1000;line-height:1.65;text-shadow:0 2px 0 rgba(0,0,0,.2)}
+.menu-desc{font-size:10.5px;font-weight:800;line-height:1.85;color:rgba(255,255,255,.92)}
+.mc-sim{background:linear-gradient(150deg,#ff9f43,#e5484d)}
+.mc-learn{background:linear-gradient(150deg,#2f7fe0,#7c5ce5)}
+.mc-plan{background:linear-gradient(150deg,#22a565,#159a8c)}
+.mc-sound{background:linear-gradient(150deg,#5b7a99,#123a5f)}
+.note{flex:0 0 auto;background:#fff4d6;border:2px solid #f2c94c;border-radius:12px;padding:7px 10px;font-size:10.5px;line-height:1.95;font-weight:700;color:#6b5300}
+.panel{background:#fff;border:3px solid var(--line);border-radius:18px;padding:10px;box-shadow:0 4px 0 rgba(18,58,95,.08)}
+.panel-title{margin:0 0 6px;color:var(--navy);font-size:15px;font-weight:1000;line-height:1.4}
+.small{font-size:11px;line-height:1.95;color:var(--gray);font-weight:700}
+.big-btn{min-height:48px;padding:10px 12px;border:0;border-radius:18px;color:#fff;font-weight:1000;font-size:15px;box-shadow:0 5px 0 rgba(0,0,0,.16);flex:0 0 auto}
+.big-btn.green{background:var(--green)}.big-btn.blue{background:var(--blue)}.big-btn.orange{background:var(--orange)}.big-btn.purple{background:var(--purple)}.big-btn.gray{background:#78909c}.big-btn.red{background:var(--red)}
+.big-btn:disabled{opacity:.45;box-shadow:none}
+.btn-row{display:flex;gap:8px;flex:0 0 auto}.btn-row>*{flex:1;min-width:0}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:2px solid var(--line);background:#fff;color:var(--navy);font-weight:900;font-size:12px;border-radius:999px;padding:6px 12px;box-shadow:0 3px 0 rgba(18,58,95,.12)}
+.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.steps{display:flex;gap:4px;flex:0 0 auto}
+.step{flex:1;text-align:center;font-size:10px;font-weight:900;color:var(--gray);background:rgba(255,255,255,.7);border-radius:10px;padding:5px 1px;line-height:1.3}
+.step.on{background:var(--gold);color:var(--navy)}
+.step.done{background:#c9f2da;color:#14663c}
+.scroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:7px;padding-bottom:2px}
+/* 銘柄・配分 */
+.stock-row{display:flex;align-items:center;gap:7px;background:#fff;border:3px solid var(--line);border-radius:16px;padding:7px 9px}
+.stock-row.sel{border-color:var(--green);background:#f2fff7}
+.stock-dot{width:34px;height:34px;flex:0 0 auto;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff}
+.stock-main{flex:1;min-width:0}
+.stock-name{font-size:13.5px;font-weight:1000;color:var(--navy);line-height:1.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stock-sub{font-size:10px;color:var(--gray);font-weight:800;line-height:1.75}
+.alloc-ctl{display:none;align-items:center;gap:5px;flex:0 0 auto}
+.stock-row.sel .alloc-ctl{display:flex}
+.step-btn{width:32px;height:32px;border:0;border-radius:50%;background:var(--navy);color:#fff;font-size:18px;font-weight:900;line-height:1}
+.alloc-pct{min-width:44px;text-align:center;font-size:15px;font-weight:1000;color:var(--navy)}
+.add-btn{flex:0 0 auto;border:0;border-radius:12px;background:var(--sky);color:var(--navy);font-weight:1000;font-size:12px;padding:9px 10px}
+.stock-row.sel .add-btn{display:none}
+.total-bar{flex:0 0 auto;background:#fff;border:3px solid var(--gold);border-radius:16px;padding:8px 10px}
+.total-line{display:flex;justify-content:space-between;align-items:center;font-weight:1000;color:var(--navy);font-size:13px}
+.meter{height:12px;border-radius:999px;background:#edf2f6;overflow:hidden;margin-top:6px;display:flex}
+.meter>div{height:100%}
+canvas.chart{width:100%;display:block;background:linear-gradient(180deg,#f4fbff,#fff);border:2px solid var(--line);border-radius:14px}
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;flex:0 0 auto}
+.stat{background:#fff;border:2px solid var(--line);border-radius:14px;padding:7px 3px;text-align:center}
+.stat-label{font-size:9.5px;color:var(--gray);font-weight:900;line-height:1.35}
+.stat-num{font-size:16px;font-weight:1000;color:var(--navy);line-height:1.35}
+.stat-num.up{color:var(--green)}.stat-num.down{color:var(--red)}
+.scen{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;flex:0 0 auto}
+.scen-card{border-radius:16px;padding:8px 4px;text-align:center;color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.14)}
+.scen-card .s-name{font-size:12px;font-weight:1000}
+.scen-card .s-pct{font-size:19px;font-weight:1000;line-height:1.3}
+.scen-card .s-prob{font-size:10px;font-weight:900;opacity:.95}
+.grade-badge{width:74px;height:74px;flex:0 0 auto;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:38px;font-weight:1000;color:#fff;background:linear-gradient(150deg,#ffb300,#ff7a45);box-shadow:0 5px 0 rgba(0,0,0,.18);border:4px solid #fff}
+.feedback-line{font-size:12px;line-height:1.95;font-weight:800}
+.plan-row{background:#fff;border:3px solid var(--line);border-radius:16px;padding:9px 10px}
+.plan-head{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.plan-name{font-weight:1000;color:var(--navy);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini-btn{border:0;border-radius:10px;padding:7px 9px;font-weight:900;font-size:11px;color:#fff;background:var(--blue);flex:0 0 auto}
+.mini-btn.gray{background:#90a4ae}.mini-btn.red{background:var(--red)}.mini-btn.green{background:var(--green)}
+/* 学べるモード */
+.unit-grid{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:9px;min-height:100%}
+.unit-card{border:3px solid #fff;border-radius:18px;padding:11px 7px;color:#fff;text-align:center;box-shadow:0 5px 0 rgba(14,42,71,.2);min-height:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.unit-card .emoji{font-size:30px;line-height:1.1}
+.unit-title{font-size:14px;font-weight:1000;line-height:1.65;text-shadow:0 2px 0 rgba(0,0,0,.2)}
+.unit-stars{font-size:12px;letter-spacing:2px;color:#ffe9a8}
+.lesson-body{flex:1;min-height:0;overflow-y:auto;background:#fff;border:3px solid var(--line);border-radius:18px;padding:12px}
+.lesson-body h2{margin:0 0 8px;color:var(--navy);font-size:18px;line-height:1.45}
+.lesson-body p{margin:0 0 9px;font-size:13.5px;line-height:2.05;font-weight:700}
+.lesson-body .point{background:var(--sky);border:2px solid #b9def7;border-radius:12px;padding:8px 10px;font-size:12.5px;line-height:1.7;font-weight:900;color:var(--navy)}
+.lesson-art{margin:14px auto 4px;width:150px;height:150px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:76px;background:radial-gradient(circle at 35% 30%,#fff,#dff2ff 70%);border:4px dashed #b9def7;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-8px) rotate(2deg)}}
+.lesson-try{margin-top:12px;text-align:center;font-size:11.5px;font-weight:900;color:var(--gray);line-height:1.9}
+.dots{display:flex;justify-content:center;gap:6px;flex:0 0 auto}
+.dot{width:9px;height:9px;border-radius:50%;background:#c3d3df}.dot.on{background:var(--orange)}
+.choice-list{display:grid;gap:8px}
+.choice-btn{min-height:54px;padding:13px 10px 9px;line-height:1.9;border:3px solid #9ccbff;border-radius:15px;background:#fff;color:var(--navy);font-weight:900;font-size:13.5px;line-height:1.5;box-shadow:0 3px 0 rgba(18,58,95,.12);text-align:left}
+.choice-btn.correct{background:#cff5da;border-color:var(--green)}
+.choice-btn.wrong{background:#ffd5d3;border-color:var(--red)}
+.quiz-fb{display:none;border-radius:14px;padding:9px 10px;font-size:12px;line-height:1.95;font-weight:800}
+.quiz-fb.good{display:block;background:#e8f9ee;border:2px solid var(--green)}
+.quiz-fb.bad{display:block;background:#fff0ef;border:2px solid var(--red)}
+input[type=range]{width:100%;accent-color:var(--purple);height:34px}
+.sound-row{display:flex;align-items:center;gap:10px}
+.sound-row .lab{flex:0 0 auto;font-weight:1000;color:var(--navy);font-size:13px}
+.toggle{min-width:74px;min-height:40px;border:0;border-radius:999px;background:#90a4ae;color:#fff;font-weight:1000}
+.toggle.on{background:var(--green)}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:9500}
+@media(max-height:620px){
+  .logo-main{font-size:clamp(22px,6.8vw,30px)}
+  .logo-card{padding:9px 10px 8px}
+  .menu-card .emoji{font-size:27px}
+  .unit-card{min-height:92px}
 }
 </style>
-<script src="wide.js?v=2"></script>
 </head>
 <body>
-<style>
-  html { padding-top: 52px; }
-  #nav-back { position: fixed; top: 8px; left: 8px; z-index: 9000; display: flex; align-items: center; height: 40px; padding: 0 16px;
-    background: #fff; color: #444; border: 2px solid #ffb74d; border-radius: 20px; font: bold 15px sans-serif; text-decoration: none; box-shadow: 0 2px 6px rgba(0,0,0,.15); }
-</style>
 <a id="nav-back" href="index.html">← もどる</a>
 <div id="app">
-  <section id="screen-home" class="screen active">
-    <div class="hero">
-      <h1 id="home-title"></h1>
-      <p id="home-copy"></p>
-      <div class="pokemon-wrap"><img id="pokemon-home" class="pokemon-img" alt="ポケモン"></div>
-    </div>
 
-    <div class="menu-grid">
-      <button class="menu-card" onclick="openScreen('screen-split')">
-        <span class="emoji">🍭🐷🌱</span>
-        <div class="menu-title" data-ruby="お金を分けよう"></div>
-        <div class="menu-desc" data-ruby="使う・貯める・育てるの違いを学ぼう"></div>
-      </button>
-      <button class="menu-card" onclick="openStockSetup()">
-        <span class="emoji">📈</span>
-        <div class="menu-title" data-ruby="株ゲーム"></div>
-        <div class="menu-desc" data-ruby="一つの会社を選んで値動きを考えよう"></div>
-      </button>
-      <button class="menu-card" onclick="startQuiz()">
-        <span class="emoji">❓</span>
-        <div class="menu-title" data-ruby="お金クイズ"></div>
-        <div class="menu-desc" data-ruby="使う・貯める・育てるを考えよう"></div>
-      </button>
-      <button class="menu-card" onclick="openAllowance()">
-        <span class="emoji">🪙</span>
-        <div class="menu-title" data-ruby="お小遣い帳"></div>
-        <div class="menu-desc" data-ruby="本物のお小遣いを三つの箱で見てみよう"></div>
-      </button>
-    </div>
-
-    <div class="warning" data-ruby="このゲームの株価は架空です。実際の株価や会社の成績とは関係ありません。"></div>
-    <button class="big-btn purple" onclick="openParentGate()" data-ruby="保護者モード"></button>
-    <footer class="footer-info"><div id="version-home"></div><div id="updated-home"></div></footer>
-  </section>
-
-  <section id="screen-split" class="screen">
-    <div class="topbar">
-      <button class="back-btn" onclick="goBack()" data-ruby="戻る"></button>
-      <div class="top-title" data-ruby="お金を分けよう"></div>
-      <div></div>
-    </div>
-    <div class="panel">
-      <h2 class="panel-title" data-ruby="三百コインを三つに分けよう"></h2>
-      <div class="small-note" data-ruby="使うお金、貯めるお金、育てるお金を考えてみよう。百コインずつ動かせるよ。"></div>
-    </div>
-    <div class="jars">
-      <div class="jar spend"><div class="jar-icon">🍭</div><div class="jar-name" data-ruby="使う"></div><div class="jar-value" id="split-spend">100</div><div class="stepper"><button class="step-btn" onclick="changeSplit('spend',-100)">−</button><button class="step-btn" onclick="changeSplit('spend',100)">＋</button></div></div>
-      <div class="jar save"><div class="jar-icon">🐷</div><div class="jar-name" data-ruby="貯める"></div><div class="jar-value" id="split-save">100</div><div class="stepper"><button class="step-btn" onclick="changeSplit('save',-100)">−</button><button class="step-btn" onclick="changeSplit('save',100)">＋</button></div></div>
-      <div class="jar invest"><div class="jar-icon">🌱</div><div class="jar-name" data-ruby="育てる"></div><div class="jar-value" id="split-invest">100</div><div class="stepper"><button class="step-btn" onclick="changeSplit('invest',-100)">−</button><button class="step-btn" onclick="changeSplit('invest',100)">＋</button></div></div>
-    </div>
-    <div class="panel"><div class="panel-title" id="split-left"></div><div class="small-note" id="split-message"></div></div>
-    <button class="big-btn green" onclick="finishSplit()" data-ruby="これで決める"></button>
-    <footer class="footer-info version-footer"></footer>
-  </section>
-
-  <section id="screen-stock-setup" class="screen">
-    <div class="topbar">
-      <button class="back-btn" onclick="goBack()" data-ruby="戻る"></button>
-      <div class="top-title" data-ruby="会社を選ぼう"></div>
-      <div></div>
-    </div>
-    <div class="panel">
-      <h2 class="panel-title" data-ruby="応援する会社を一つ選ぼう"></h2>
-      <div class="small-note" data-ruby="会社を一つ選ぶだけで、すぐに遊べるよ。"></div>
-    </div>
-    <div id="stock-setup-list" class="stock-setup-list"></div>
-    <button class="big-btn green" id="start-stock-btn" onclick="startStockGame()" disabled data-ruby="ゲームを始める"></button>
-    <footer class="footer-info version-footer"></footer>
-  </section>
-
-  <section id="screen-stock-game" class="screen stock-game-screen">
-    <div class="topbar">
-      <button class="back-btn" onclick="confirmLeaveGame()" data-ruby="戻る"></button>
-      <div class="top-title" data-ruby="株ゲーム"></div>
-      <div></div>
-    </div>
-    <div class="stock-board">
-      <div class="stock-head">
-        <div class="stock-day" id="stock-day"></div>
-        <div class="stock-company-line" id="stock-company"></div>
-      </div>
-      <div class="stock-price"><span id="stock-before"></span><span>→</span><span id="stock-after">？</span></div>
-      <div class="stock-event">
-        <h2 id="stock-event-title"></h2>
-        <p id="stock-event-text"></p>
-        <div id="stock-feedback" class="stock-feedback" style="margin-top:8px"></div>
-      </div>
-      <div>
-        <div class="stock-choices" id="stock-choices">
-          <button class="stock-choice up" onclick="answerStock('up')" data-ruby="上がる"></button>
-          <button class="stock-choice flat" onclick="answerStock('flat')" data-ruby="変わらない"></button>
-          <button class="stock-choice down" onclick="answerStock('down')" data-ruby="下がる"></button>
-        </div>
-        <div class="stock-bottom" style="margin-top:7px">
-          <button class="info-btn" onclick="openInfo('why')" data-ruby="どうして？"></button>
-          <button class="info-btn" onclick="openInfo('parent')" data-ruby="大人向け"></button>
-        </div>
-        <button class="big-btn orange hidden" id="stock-next" style="width:100%;margin-top:7px" onclick="nextStockRound()" data-ruby="次へ"></button>
-      </div>
-    </div>
-  </section>
-
-  <section id="screen-result" class="screen">
-    <div class="topbar"><button class="back-btn" onclick="goHome()" data-ruby="戻る"></button><div class="top-title" data-ruby="結果"></div><div></div></div>
-    <div class="hero"><h1 id="result-title"></h1><p id="result-copy"></p><div class="pokemon-wrap"><img id="pokemon-result" class="pokemon-img" alt="ポケモン"></div></div>
-    <div class="panel"><h2 class="panel-title" data-ruby="今回の学び"></h2><div id="result-learning" class="small-note"></div></div>
-    <button class="big-btn blue" onclick="openStockSetup()" data-ruby="もう一度遊ぶ"></button>
-    <button class="big-btn gray" onclick="goHome()" data-ruby="ホームへ戻る"></button>
-    <footer class="footer-info version-footer"></footer>
-  </section>
-
-  <section id="screen-quiz" class="screen">
-    <div class="topbar"><button class="back-btn" onclick="goBack()" data-ruby="戻る"></button><div class="top-title" data-ruby="お金クイズ"></div><div></div></div>
-    <div class="summary-strip"><div class="pill" id="quiz-number"></div><div class="pill" id="quiz-score"></div></div>
-    <div class="panel"><div class="quiz-question" id="quiz-question"></div><div class="choice-list" id="quiz-choices"></div><div class="feedback" id="quiz-feedback"></div></div>
-    <button class="big-btn blue hidden" id="quiz-next" onclick="nextQuiz()" data-ruby="次の問題"></button>
-    <footer class="footer-info version-footer"></footer>
-  </section>
-
-  <section id="screen-allowance" class="screen">
-    <div class="topbar"><button class="back-btn" onclick="goBack()" data-ruby="戻る"></button><div class="top-title" data-ruby="お小遣い帳"></div><div></div></div>
-    <div class="ledger-total">
-      <div class="total-card"><div class="total-label" data-ruby="使った"></div><div class="total-number" id="allow-spend">0</div></div>
-      <div class="total-card"><div class="total-label" data-ruby="貯めた"></div><div class="total-number" id="allow-save">0</div></div>
-      <div class="total-card"><div class="total-label" data-ruby="育てる分"></div><div class="total-number" id="allow-invest">0</div></div>
-    </div>
-    <div class="panel"><h2 class="panel-title" data-ruby="これまでの記録"></h2><div id="allowance-history" class="history-list"></div></div>
-    <div class="warning" data-ruby="金額の追加や削除は保護者モードで行います。実際の株の購入記録は保存しません。"></div>
-    <button class="big-btn purple" onclick="openParentGate()" data-ruby="保護者モードを開く"></button>
-    <footer class="footer-info version-footer"></footer>
-  </section>
-
-  <section id="screen-parent-gate" class="screen">
-    <div class="topbar"><button class="back-btn" onclick="goBack()" data-ruby="戻る"></button><div class="top-title" data-ruby="保護者モード"></div><div></div></div>
-    <div class="panel parent-lock"><h2 class="panel-title" id="pin-title"></h2><div class="small-note" id="pin-desc"></div><div class="pin-dots" id="pin-dots"></div><div class="pin-grid" id="pin-grid"></div><div class="feedback" id="pin-feedback"></div></div>
-    <footer class="footer-info version-footer"></footer>
-  </section>
-
-  <section id="screen-parent" class="screen">
-    <div class="topbar"><button class="back-btn" onclick="goHome()" data-ruby="戻る"></button><div class="top-title" data-ruby="保護者設定"></div><button class="icon-btn" onclick="lockParent()">🔒</button></div>
-    <div class="panel">
-      <h2 class="panel-title" data-ruby="お小遣いを記録する"></h2>
-      <div class="form-grid">
-        <div><label data-ruby="金額"></label><input id="entry-amount" type="number" min="1" step="10" inputmode="numeric" placeholder="100"></div>
-        <div><label data-ruby="分け方"></label><select id="entry-category"><option value="spend">つかった</option><option value="save">ためた</option><option value="invest">そだてる</option></select></div>
-        <div><label data-ruby="内容"></label><select id="entry-note"><option value="おこづかい">おこづかい</option><option value="おてつだい">おてつだい</option><option value="おかいもの">おかいもの</option><option value="プレゼント">プレゼント</option><option value="そのほか">そのほか</option></select></div>
-        <button class="big-btn green" onclick="addAllowanceEntry()" data-ruby="記録を追加する"></button>
-      </div>
-    </div>
-    <div class="panel">
-      <h2 class="panel-title" data-ruby="暗証番号を変える"></h2>
-      <div class="button-row"><input id="new-pin" type="password" maxlength="4" inputmode="numeric" placeholder="4けた"><button class="big-btn purple" onclick="changePin()" data-ruby="変更"></button></div>
-    </div>
-    <div class="panel">
-      <h2 class="panel-title" data-ruby="データ管理"></h2>
-      <div class="button-row"><button class="big-btn red" onclick="resetGameData()" data-ruby="ゲームを初期化"></button><button class="big-btn red" onclick="resetAllowanceData()" data-ruby="お小遣い帳を初期化"></button></div>
-    </div>
-    <div class="panel"><h2 class="panel-title" data-ruby="保護者向けの注意"></h2><div class="small-note" data-ruby="この教材は、使う・貯める・育てるの違いを体験する学習用ゲームです。実在する会社名を使っていますが、出来事と値動きはすべて架空です。実際の投資判断には使わないでください。"></div></div>
-    <footer class="footer-info version-footer"></footer>
-  </section>
-
-  <div id="floating-pokemon-wrap" class="floating-pokemon-wrap hidden"><img id="pokemon-floating" class="pokemon-img floating-pokemon" alt="ポケモン"></div>
-</div>
-
-<div id="info-modal" class="modal" onclick="closeInfo(event)">
-  <div class="modal-box" onclick="event.stopPropagation()">
-    <h2 class="modal-title" id="modal-title"></h2>
-    <div class="modal-text" id="modal-text"></div>
-    <button class="big-btn blue modal-close" onclick="closeInfo()" data-ruby="閉じる"></button>
+<!-- タイトル -->
+<section id="screen-home" class="screen active">
+  <div class="beta-row"><button class="beta-btn" onclick="toggleBeta()">β2.0 ▾</button></div>
+  <div class="beta-note" id="beta-note"></div>
+  <div class="logo-card">
+    <canvas id="logo-chart" width="700" height="128"></canvas>
+    <div class="logo-sub">か ぶ シ ミ ュ レ ー タ ー</div>
+    <h1 class="logo-main">あつまれ！<span class="accent">かぶ</span>のぼうけん</h1>
+    <div class="logo-tag" id="logo-tag"></div>
   </div>
+  <div class="menu-grid">
+    <button class="menu-card mc-sim" onclick="openSim()">
+      <span class="emoji">📈</span>
+      <span class="menu-title" data-ruby="シミュレーター"></span>
+      <span class="menu-desc" data-ruby="会社を選んで配分を決め、未来を1000通り試そう"></span>
+    </button>
+    <button class="menu-card mc-learn" onclick="openLearn()">
+      <span class="emoji">🎓</span>
+      <span class="menu-title" data-ruby="学べるモード"></span>
+      <span class="menu-desc" data-ruby="株の仕組みをクイズで楽しく学ぼう"></span>
+    </button>
+    <button class="menu-card mc-plan" onclick="openPlans()">
+      <span class="emoji">🗂️</span>
+      <span class="menu-title" data-ruby="プランを比べる"></span>
+      <span class="menu-desc" data-ruby="保存した作戦とペーパートレードを見る"></span>
+    </button>
+    <button class="menu-card mc-sound" onclick="openSound()">
+      <span class="emoji">🎵</span>
+      <span class="menu-title" data-ruby="音の設定"></span>
+      <span class="menu-desc" data-ruby="BGMのオン・オフと音量"></span>
+    </button>
+  </div>
+  <div class="note" data-ruby="会社名とコードは実在のものですが、価格と値動きはゲーム用の架空コインです。実際の株価ではありません。上がる約束も、買うおすすめもありません。"></div>
+</section>
+
+<!-- シミュレーター 1: 配分 -->
+<section id="screen-alloc" class="screen">
+  <div class="topbar"><button class="back-btn" onclick="goHome()" data-ruby="戻る"></button><div class="top-title" data-ruby="配分を決めよう"></div><button class="icon-btn" onclick="openSound()">🎵</button></div>
+  <div class="steps" id="steps-alloc"></div>
+  <div class="panel" style="flex:0 0 auto;padding:8px 10px">
+    <div class="panel-title" style="margin-bottom:5px" data-ruby="仮想資金100万円・期間と作戦タイプ"></div>
+    <div class="chips" id="horizon-chips"></div>
+    <div class="chips" id="style-chips" style="margin-top:6px"></div>
+  </div>
+  <div class="scroll" id="stock-list"></div>
+  <div class="total-bar">
+    <div class="total-line"><span id="total-label"></span><span id="total-pct"></span></div>
+    <div class="meter" id="alloc-meter"></div>
+  </div>
+  <div class="btn-row">
+    <button class="big-btn purple" onclick="suggestAlloc()" data-ruby="おまかせ配分"></button>
+    <button class="big-btn green" id="to-scenario-btn" onclick="openScenario()" data-ruby="予測を見る →"></button>
+  </div>
+</section>
+
+<!-- 2: シナリオ予測 -->
+<section id="screen-scenario" class="screen">
+  <div class="topbar"><button class="back-btn" onclick="showScreen('screen-alloc')" data-ruby="戻る"></button><div class="top-title" data-ruby="シナリオ予測"></div><button class="icon-btn" onclick="openSound()">🎵</button></div>
+  <div class="steps" id="steps-scenario"></div>
+  <div class="scen" id="scen-cards"></div>
+  <canvas class="chart" id="scen-chart" width="700" height="330" style="flex:1;min-height:0"></canvas>
+  <div class="note" id="scen-note"></div>
+  <button class="big-btn blue" onclick="openReplay()" data-ruby="過去リプレイ風を再生 →"></button>
+</section>
+
+<!-- 3: リプレイ -->
+<section id="screen-replay" class="screen">
+  <div class="topbar"><button class="back-btn" onclick="showScreen('screen-scenario')" data-ruby="戻る"></button><div class="top-title" data-ruby="過去リプレイ風"></div><button class="icon-btn" onclick="openSound()">🎵</button></div>
+  <div class="steps" id="steps-replay"></div>
+  <div class="stat-grid">
+    <div class="stat"><div class="stat-label" data-ruby="いまの資産"></div><div class="stat-num" id="replay-value">100万円</div></div>
+    <div class="stat"><div class="stat-label" data-ruby="増えた・減った"></div><div class="stat-num" id="replay-ret">±0%</div></div>
+    <div class="stat"><div class="stat-label" data-ruby="月"></div><div class="stat-num" id="replay-month">0 / 12</div></div>
+  </div>
+  <canvas class="chart" id="replay-chart" width="700" height="360" style="flex:1;min-height:0"></canvas>
+  <div class="note" data-ruby="架空の値動きを12か月分、再生しています。実際の過去の株価ではありません。"></div>
+  <div class="btn-row">
+    <button class="big-btn orange" id="replay-play" onclick="playReplay()" data-ruby="▶ 再生する"></button>
+    <button class="big-btn green" onclick="openMonte()" data-ruby="1000通り試す →"></button>
+  </div>
+</section>
+
+<!-- 4: モンテカルロ -->
+<section id="screen-monte" class="screen">
+  <div class="topbar"><button class="back-btn" onclick="showScreen('screen-replay')" data-ruby="戻る"></button><div class="top-title" data-ruby="モンテカルロ1000回"></div><button class="icon-btn" onclick="openSound()">🎵</button></div>
+  <div class="steps" id="steps-monte"></div>
+  <canvas class="chart" id="monte-chart" width="700" height="340" style="flex:1;min-height:0"></canvas>
+  <div class="stat-grid">
+    <div class="stat"><div class="stat-label" data-ruby="真ん中の結果"></div><div class="stat-num" id="mc-median">-</div></div>
+    <div class="stat"><div class="stat-label" data-ruby="増えた割合"></div><div class="stat-num" id="mc-profit">-</div></div>
+    <div class="stat"><div class="stat-label" data-ruby="大きく減る割合"></div><div class="stat-num" id="mc-loss">-</div></div>
+  </div>
+  <div class="note" data-ruby="未来を1000通り、コンピューターで試した結果です。帯が広いほど、結果のばらつきが大きいという意味です。"></div>
+  <div class="btn-row">
+    <button class="big-btn purple" onclick="runMonte(true)" data-ruby="もう一度試す"></button>
+    <button class="big-btn green" onclick="openResult()" data-ruby="結果を見る →"></button>
+  </div>
+</section>
+
+<!-- 5: 結果 -->
+<section id="screen-result" class="screen">
+  <div class="topbar"><button class="back-btn" onclick="showScreen('screen-monte')" data-ruby="戻る"></button><div class="top-title" data-ruby="結果とふりかえり"></div><button class="icon-btn" onclick="openSound()">🎵</button></div>
+  <div class="steps" id="steps-result"></div>
+  <div class="panel" style="display:flex;gap:11px;align-items:center;flex:0 0 auto">
+    <div class="grade-badge" id="grade-badge">B</div>
+    <div style="min-width:0">
+      <div class="panel-title" id="grade-title" style="margin-bottom:3px"></div>
+      <div class="small" id="grade-sub"></div>
+    </div>
+  </div>
+  <div class="scroll">
+    <div class="panel"><div class="panel-title" data-ruby="よかった点"></div><div id="fb-good"></div></div>
+    <div class="panel"><div class="panel-title" data-ruby="気をつけたい点"></div><div id="fb-caution"></div></div>
+    <div class="panel"><div class="panel-title" data-ruby="次に試すと面白いこと"></div><div id="fb-next"></div></div>
+  </div>
+  <div class="btn-row">
+    <button class="big-btn blue" onclick="savePlan()" data-ruby="プランを保存"></button>
+    <button class="big-btn green" onclick="startPaper()" data-ruby="ペーパー開始"></button>
+  </div>
+  <button class="big-btn gray" onclick="openSim()" data-ruby="配分を変えてもう一度"></button>
+</section>
+
+<!-- プラン比較 -->
+<section id="screen-plans" class="screen">
+  <div class="topbar"><button class="back-btn" onclick="goHome()" data-ruby="戻る"></button><div class="top-title" data-ruby="プランを比べる"></div><button class="icon-btn" onclick="openSound()">🎵</button></div>
+  <div id="paper-card"></div>
+  <div class="scroll" id="plan-list"></div>
+  <button class="big-btn orange" onclick="openSim()" data-ruby="新しいプランを作る"></button>
+</section>
+
+<!-- 学べるモード -->
+<section id="screen-learn" class="screen">
+  <div class="topbar"><button class="back-btn" onclick="goHome()" data-ruby="戻る"></button><div class="top-title" data-ruby="学べるモード"></div><button class="icon-btn" onclick="openSound()">🎵</button></div>
+  <div class="panel" style="flex:0 0 auto;padding:8px 10px"><div class="small" id="learn-progress"></div></div>
+  <div class="scroll"><div class="unit-grid" id="unit-grid"></div></div>
+</section>
+
+<section id="screen-lesson" class="screen">
+  <div class="topbar"><button class="back-btn" onclick="openLearn()" data-ruby="戻る"></button><div class="top-title" id="lesson-title"></div><button class="icon-btn" onclick="openSound()">🎵</button></div>
+  <div class="lesson-body" id="lesson-body"></div>
+  <div class="dots" id="lesson-dots"></div>
+  <div class="btn-row">
+    <button class="big-btn gray" id="lesson-prev" onclick="lessonMove(-1)" data-ruby="← 前へ"></button>
+    <button class="big-btn blue" id="lesson-next" onclick="lessonMove(1)" data-ruby="次へ →"></button>
+  </div>
+</section>
+
+<!-- 音の設定 -->
+<section id="screen-sound" class="screen">
+  <div class="topbar"><button class="back-btn" onclick="soundBack()" data-ruby="戻る"></button><div class="top-title" data-ruby="音の設定"></div><div></div></div>
+  <div class="panel">
+    <div class="sound-row"><span class="lab" data-ruby="BGM"></span><button class="toggle" id="bgm-toggle" onclick="toggleBgm()">OFF</button></div>
+    <div style="height:10px"></div>
+    <div class="sound-row"><span class="lab" data-ruby="音量"></span><input type="range" id="bgm-vol" min="0" max="100" value="50" oninput="setVol(this.value)"></div>
+    <div class="small" data-ruby="BGMはこのアプリの中で作っている音です。"></div>
+  </div>
+  <div class="panel">
+    <div class="panel-title" data-ruby="このゲームについて"></div>
+    <div class="small" data-ruby="会社名とコードは実在のものですが、価格・値動き・予測はすべてゲーム用の架空の計算です。実際の投資の判断には使えません。株は増えることも減ることもあります。"></div>
+  </div>
+</section>
+
 </div>
-
-<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<canvas id="confetti"></canvas>
 <script>
-const APP_VERSION='Ver. 1.1.0';
-const UPDATED_AT='更新日時：2026年6月10日';
-
-/* 漢字を含む語だけにルビを付けます。ひらがなやカタカナには付けません。 */
-const RUBY_WORDS={
-  'お金':'おかね','探検隊':'たんけんたい','分ける':'わける','使う':'つかう','貯める':'ためる','育てる':'そだてる',
-  '違い':'ちがい','学ぶ':'まなぶ','株':'かぶ','会社':'かいしゃ','応援':'おうえん','値動き':'ねうごき','考える':'かんがえる',
-  'お小遣い帳':'おこづかいちょう','本物':'ほんもの','三つ':'みっつ','箱':'はこ','保護者':'ほごしゃ','戻る':'もどる',
-  '三百':'さんびゃく','百':'ひゃく','全部':'ぜんぶ','決める':'きめる','選ぶ':'えらぶ','一つ':'ひとつ','始める':'はじめる',
-  '上がる':'あがる','下がる':'さがる','変わらない':'かわらない','大人向け':'おとなむけ','説明':'せつめい','次':'つぎ',
-  '結果':'けっか','今回':'こんかい','学び':'まなび','もう一度':'もういちど','遊ぶ':'あそぶ','問題':'もんだい',
-  '記録':'きろく','使った':'つかった','貯めた':'ためた','育てる分':'そだてるぶん','開く':'ひらく','金額':'きんがく',
-  '分け方':'わけかた','内容':'ないよう','追加':'ついか','暗証番号':'あんしょうばんごう','変更':'へんこう',
-  'データ管理':'でーたかんり','初期化':'しょきか','注意':'ちゅうい','実際':'じっさい','株価':'かぶか','架空':'かくう',
-  '成績':'せいせき','関係':'かんけい','投資判断':'とうしはんだん','出来事':'できごと','閉じる':'とじる',
-  '任天堂':'にんてんどう','良品計画':'りょうひんけいかく','トヨタ自動車':'とよたじどうしゃ',
-  '名古屋鉄道':'なごやてつどう','ブラザー工業':'ぶらざーこうぎょう','スギホールディングス':'すぎほーるでぃんぐす',
-  '中部電力':'ちゅうぶでんりょく','豊田通商':'とよたつうしょう','東京エレクトロン':'とうきょうえれくとろん',
-  '発売':'はつばい','遅れた':'おくれた','人気':'にんき','海外':'かいがい','新しい':'あたらしい','お店':'おみせ',
-  '材料':'ざいりょう','値段':'ねだん','部品':'ぶひん','工場':'こうじょう','電車':'でんしゃ','修理':'しゅうり',
-  '必要':'ひつよう','商品':'しょうひん','電気':'でんき','燃料':'ねんりょう','発電設備':'はつでんせつび',
-  '機械':'きかい','注文':'ちゅうもん','世界':'せかい','増えた':'ふえた','減った':'へった','同じ':'おなじ',
-  '正解':'せいかい','来月':'らいげつ','絵本':'えほん','取っておく':'とっておく','必ず':'かならず',
-  '絶対':'ぜったい','二つ':'ふたつ','影響':'えいきょう','小さく':'ちいさく','良い':'よい','最初':'さいしょ',
-  '四桁':'よんけた','入力':'にゅうりょく','保存':'ほぞん','好き':'すき','数字':'すうじ','設定':'せってい'
+'use strict';
+/* ===== ルビ（漢字の語だけに付ける） ===== */
+const RUBY={
+'配分':'はいぶん','決める':'きめる','決めよう':'きめよう','戻る':'もどる','仮想資金':'かそうしきん','期間':'きかん','作戦':'さくせん',
+'予測':'よそく','見る':'みる','過去':'かこ','再生':'さいせい','再生する':'さいせいする','回':'かい','結果':'けっか','比べる':'くらべる',
+'学べる':'まなべる','株':'かぶ','仕組み':'しくみ','楽しく':'たのしく','学ぼう':'まなぼう','会社':'かいしゃ','選んで':'えらんで',
+'未来':'みらい','通り':'とおり','試そう':'ためそう','保存':'ほぞん','作戦タイプ':'さくせんたいぷ','音':'おと','設定':'せってい','音量':'おんりょう',
+'実在':'じつざい','価格':'かかく','値動き':'ねうごき','架空':'かくう','実際':'じっさい','株価':'かぶか','約束':'やくそく',
+'おすすめ':'おすすめ','合計':'ごうけい','残り':'のこり','現金':'げんきん','追加':'ついか','外す':'はずす','真ん中':'まんなか',
+'増えた':'ふえた','割合':'わりあい','大きく':'おおきく','減る':'へる','帯':'おび','広い':'ひろい','意味':'いみ',
+'試した':'ためした','試す':'ためす','変わる':'かわる','気をつけたい点':'きをつけたいてん','点':'てん','次':'つぎ','面白い':'おもしろい',
+'変えて':'かえて','新しい':'あたらしい','作る':'つくる','前':'まえ','進む':'すすむ','問題':'もんだい','正解':'せいかい',
+'全部':'ぜんぶ','単元':'たんげん','制覇':'せいは','挑戦':'ちょうせん','資産':'しさん','月':'つき','万円':'まんえん','円':'えん',
+'増減':'ぞうげん','減った':'へった','投資':'とうし','判断':'はんだん','使えません':'つかえません','増える':'ふえる',
+'分散':'ぶんさん','分ける':'わける','力':'ちから','成績表':'せいせきひょう','売上':'うりあげ','利益':'りえき','読み方':'よみかた',
+'基本':'きほん','持ち主':'もちぬし','一部':'いちぶ','応援':'おうえん','値段':'ねだん','人気':'にんき','期待':'きたい',
+'心配':'しんぱい','世の中':'よのなか','出来事':'できごと','線':'せん','右':'みぎ','左':'ひだり','時間':'じかん','上':'うえ','下':'した',
+'山':'やま','谷':'たに','波':'なみ','一度':'いちど','全部で':'ぜんぶで','一つ':'ひとつ','二つ':'ふたつ','三つ':'みっつ','四つ':'よっつ',
+'同じ':'おなじ','違う':'ちがう','種類':'しゅるい','安心':'あんしん','卵':'たまご','籠':'かご','言葉':'ことば','大事':'だいじ',
+'危険':'きけん','安全':'あんぜん','銀行':'ぎんこう','預金':'よきん','少しずつ':'すこしずつ','幅':'はば','予想':'よそう',
+'正しい':'ただしい','間違い':'まちがい','当たる':'あたる','外れる':'はずれる','確率':'かくりつ','何回':'なんかい','平均':'へいきん',
+'会社名':'かいしゃめい','材料':'ざいりょう','費用':'ひよう','残る':'のこる','成長':'せいちょう','商品':'しょうひん','売れる':'うれる',
+'増やす':'ふやす','減らす':'へらす','最初':'さいしょ','最後':'さいご','途中':'とちゅう','今日':'きょう','明日':'あした',
+'自動車':'じどうしゃ','半導体':'はんどうたい','通信':'つうしん','銀行業':'ぎんこうぎょう','製造':'せいぞう','食品':'しょくひん',
+'安定':'あんてい','攻め':'せめ','守り':'まもり','均等':'きんとう','集中':'しゅうちゅう','開始':'かいし','見る':'みる',
+'日目':'にちめ','始めた日':'はじめたひ','評価':'ひょうか','読み込む':'よみこむ','消す':'けす','日':'ひ','年':'ねん','週間':'しゅうかん',
+'横ばい':'よこばい','上がる':'あがる','下がる':'さがる','強気':'つよき','弱気':'よわき','確率つき':'かくりつつき',
+'計算':'けいさん','保証':'ほしょう','将来':'しょうらい','幅で':'はばで','表す':'あらわす','当たらない':'あたらない',
+'自動車・愛知':'じどうしゃ・あいち','成長株':'せいちょうかぶ','安定株':'あんていかぶ','波が大きい':'なみがおおきい','波が小さい':'なみがちいさい',
+'配分の合計':'はいぶんのごうけい','作戦の名前':'さくせんのなまえ','保存した':'ほぞんした','まだありません':'まだありません',
+'まずシミュレーターで':'まずしみゅれーたーで','遊んでみよう':'あそんでみよう','終わった':'おわった','制覇した':'せいはした',
+'挑戦中':'ちょうせんちゅう','星':'ほし','集めよう':'あつめよう','読み終えたら':'よみおえたら','答えよう':'こたえよう',
+'学んだこと':'まなんだこと','使ってみよう':'つかってみよう','確かめる':'たしかめる','考える':'かんがえる','考えよう':'かんがえよう',
+'選び方':'えらびかた','組み合わせ':'くみあわせ','全体':'ぜんたい','動き':'うごき','小さく':'ちいさく','大きくなる':'おおきくなる',
+'一つの会社':'ひとつのかいしゃ','何社':'なんしゃ','分けた':'わけた','偏り':'かたより','強い':'つよい','弱い':'よわい',
+'真ん中の結果':'まんなかのけっか','増えた割合':'ふえたわりあい','大きく減る割合':'おおきくへるわりあい','いまの資産':'いまのしさん',
+'増えた・減った':'ふえた・へった','このゲームについて':'このげーむについて','の中で':'のなかで','作っている':'つくっている',
+'会社を選んで配分を決め':'かいしゃをえらんではいぶんをきめ','保存した作戦と':'ほぞんしたさくせんと','音の設定':'おとのせってい',
+'株の仕組みをクイズで':'かぶのしくみをくいずで','会社名とコードは':'かいしゃめいとこーどは','価格と値動きは':'かかくとねうごきは',
+'ゲーム用の':'げーむようの','実際の株価ではありません':'じっさいのかぶかではありません','上がる約束も':'あがるやくそくも','買うおすすめもありません':'かうおすすめもありません',
+'仮想資金100万円・期間と':'かそうしきん100まんえん・きかんと','予測を見る':'よそくをみる','過去リプレイ風を':'かこりぷれいふうを',
+'架空の値動きを':'かくうのねうごきを','か月分':'かげつぶん','実際の過去の株価ではありません':'じっさいのかこのかぶかではありません',
+'未来を1000通り':'みらいを1000とおり','コンピューターで試した結果です':'こんぴゅーたーでためしたけっかです','帯が広いほど':'おびがひろいほど',
+'結果のばらつきが大きいという意味です':'けっかのばらつきがおおきいといういみです','もう一度試す':'もういちどためす','結果を見る':'けっかをみる',
+'結果とふりかえり':'けっかとふりかえり','よかった点':'よかったてん','次に試すと面白いこと':'つぎにためすとおもしろいこと',
+'プランを保存':'ぷらんをほぞん','開始':'かいし','配分を変えてもう一度':'はいぶんをかえてもういちど','プランを比べる':'ぷらんをくらべる',
+'新しいプランを作る':'あたらしいぷらんをつくる','前へ':'まえへ','次へ':'つぎへ','価格・値動き・予測はすべて':'かかく・ねうごき・よそくはすべて',
+'ゲーム用の架空の計算です':'げーむようのかくうのけいさんです','実際の投資の判断には使えません':'じっさいのとうしのはんだんにはつかえません',
+'株は増えることも減ることもあります':'かぶはふえることもへることもあります','会社を選んで':'かいしゃをえらんで','月後':'つきご',
+'か月':'かげつ','月目':'つきめ','日後':'にちご','開始日':'かいしび','日目':'にちめ','本日':'ほんじつ','評価額':'ひょうかがく',
+'分散できている':'ぶんさんできている','集中している':'しゅうちゅうしている','配分が':'はいぶんが','結果の幅が':'けっかのはばが',
+'下がる場面も':'さがるばめんも','考えておこう':'かんがえておこう','期間を長く':'きかんをながく','会社を増やして':'かいしゃをふやして',
+'安定タイプを混ぜて':'あんていたいぷをまぜて','攻めタイプを混ぜて':'せめたいぷをまぜて','保存しました':'ほぞんしました',
+'開始しました':'かいししました','毎日少しずつ':'まいにちすこしずつ','値動きします':'ねうごきします','読み込みました':'よみこみました',
+'消しました':'けしました','保存できるのは':'ほぞんできるのは','個までです':'こまでです','古いプランを消してね':'ふるいぷらんをけしてね',
+'合計を100%にしよう':'ごうけいを100%にしよう','会社を1つ以上選ぼう':'かいしゃを1ついじょうえらぼう','以上':'いじょう',
+'おまかせ配分':'おまかせはいぶん','作戦タイプに合わせて':'さくせんたいぷにあわせて','自動で配分しました':'じどうではいぶんしました',
+'これはゲーム内の提案で':'これはげーむないのていあんで','買うおすすめではありません':'かうおすすめではありません','提案':'ていあん','自動':'じどう',
+'シナリオ予測':'しなりおよそく','架空のパラメーターから':'かくうのぱらめーたーから','計算した':'けいさんした','将来の保証ではありません':'しょうらいのほしょうではありません',
+'過去リプレイ風':'かこりぷれいふう','モンテカルロ':'もんてかるろ','学べるモード':'まなべるもーど','配分を決めよう':'はいぶんをきめよう',
+'おまかせ':'おまかせ','真ん中':'まんなか','幅':'はば','確率':'かくりつ','強気シナリオ':'つよきしなりお','弱気シナリオ':'よわきしなりお','横ばいシナリオ':'よこばいしなりお',
+'株ってなに':'かぶってなに','チャートの読み方':'ちゃーとのよみかた','分散の力':'ぶんさんのちから','会社の成績表':'かいしゃのせいせきひょう',
+'未来の試し方':'みらいのためしかた','制覇':'せいは','星':'ほし','全部で':'ぜんぶで','個':'こ','集めた':'あつめた',
+'読み終えたらクイズに答えよう':'よみおえたらくいずにこたえよう','クイズ':'くいず','答える':'こたえる','選ぶ':'えらぶ',
+'持ち主':'もちぬし','分け合う':'わけあう','応援する':'おうえんする','値段が動く':'ねだんがうごく','理由':'りゆう','理由は':'りゆうは',
+'買いたい人':'かいたいひと','売りたい人':'うりたいひと','多い':'おおい','少ない':'すくない','人気が出る':'にんきがでる',
+'新しい商品':'あたらしいしょうひん','売れた':'うれた','利益が増える':'りえきがふえる','材料が高くなる':'ざいりょうがたかくなる',
+'事故':'じこ','問題が起きる':'もんだいがおきる','世の中全体':'よのなかぜんたい','景気':'けいき','良い':'よい','悪い':'わるい',
+'線グラフ':'せんぐらふ','横の向き':'よこのむき','縦の向き':'たてのむき','右へ行くほど':'みぎへいくほど','新しい日':'あたらしいひ',
+'上へ行くほど':'うえへいくほど','値段が高い':'ねだんがたかい','右上がり':'みぎあがり','右下がり':'みぎさがり','ぎざぎざ':'ぎざぎざ',
+'波の大きさ':'なみのおおきさ','急に':'きゅうに','跳ねる':'はねる','落ちる':'おちる','長い目':'ながいめ','短い目':'みじかいめ',
+'卵を一つの籠に':'たまごをひとつのかごに','入れない':'いれない','落としたら':'おとしたら','全部割れる':'ぜんぶわれる',
+'分けて入れる':'わけていれる','会社が困っても':'かいしゃがこまっても','他が助ける':'ほかのがたすける','種類を分ける':'しゅるいをわける',
+'車の会社':'くるまのかいしゃ','食べ物の会社':'たべもののかいしゃ','国の会社':'くにのかいしゃ','外国の会社':'がいこくのかいしゃ',
+'リスク':'りすく','リターン':'りたーん','増える力':'ふえるちから','減る心配':'へるしんぱい','表と裏':'おもてとうら',
+'預金は':'よきんは','ほとんど動かない':'ほとんどどうかない','少しだけ増える':'すこしだけふえる','大きく増えることも':'おおきくふえることも',
+'大きく減ることも':'おおきくへることも','自分が':'じぶんが','耐えられる':'たえられる','大きさ':'おおきさ','選ぶことが大事':'えらぶことがだいじ',
+'売上は':'うりあげは','売ったお金':'うったおかね','利益は':'りえきは','残ったお金':'のこったおかね','材料費':'ざいりょうひ',
+'人件費':'じんけんひ','引いた':'ひいた','売上が増えても':'うりあげがふえても','費用が増えると':'ひようがふえると','利益は減る':'りえきはへる',
+'成績が良い':'せいせきがよい','会社は':'かいしゃは','応援したい人が':'おうえんしたいひとが','増えやすい':'ふえやすい','必ずではない':'かならずではない',
+'未来は':'みらいは','誰にも分からない':'だれにもわからない','一つの予想':'ひとつのよそう','三つの場面':'みっつのばめん','考える':'かんがえる',
+'上がる場面':'あがるばめん','横ばいの場面':'よこばいのばめん','下がる場面':'さがるばめん','それぞれに':'それぞれに','確率を付ける':'かくりつをつける',
+'1000通り試す':'1000とおりためす','結果の集まり':'けっかのあつまり','見る方法':'みるほうほう','真ん中あたり':'まんなかあたり',
+'端っこ':'はしっこ','悪い結果':'わるいけっか','備える':'そなえる','道具':'どうぐ','当てる魔法':'あてるまほう','ではない':'ではない',
+'大事なのは':'だいじなのは','幅を知ること':'はばをしること','点':'てん','ポイント':'ぽいんと','覚えよう':'おぼえよう','覚える':'おぼえる',
+'会社の一部':'かいしゃのいちぶ','買いたい人が多いと':'かいたいひとがおおいと','売りたい人が多いと':'うりたいひとがおおいと',
+'分けるほど':'わけるほど','一つの会社が困っても':'ひとつのかいしゃがこまっても','全体への影響は':'ぜんたいへのえいきょうは','小さくなる':'ちいさくなる',
+'大きく増える力と':'おおきくふえるちからと','大きく減る心配は':'おおきくへるしんぱいは','セット':'せっと',
+'売ったお金から費用を引いて':'うったおかねからひようをひいて','残った分':'のこったぶん','予測は':'よそくは','幅で考える':'はばでかんがえる',
+'結果の集まりを見る':'けっかのあつまりをみる','真ん中と端っこの両方':'まんなかとはしっこのりょうほう','両方':'りょうほう','大事':'だいじ',
+'期間が長いほど':'きかんがながいほど','結果の幅は':'けっかのはばは','広くなる':'ひろくなる','広い':'ひろい','狭い':'せまい',
+'何社に分けたか':'なんしゃにわけたか','偏りが':'かたよりが','小さい':'ちいさい','大きい':'おおきい','バランス':'ばらんす',
+'真ん中の結果が':'まんなかのけっかが','増える割合が':'ふえるわりあいが','大きく減る割合も':'おおきくへるわりあいも','見ておこう':'みておこう',
+'安定タイプ中心':'あんていたいぷちゅうしん','攻めタイプ中心':'せめたいぷちゅうしん','バランス型':'ばらんすがた','中心':'ちゅうしん','型':'がた',
+'毎日の':'まいにちの','架空の値動きで':'かくうのねうごきで','評価します':'ひょうかします','開始日':'かいしび','評価額':'ひょうかがく',
+'プランがまだありません':'ぷらんがまだありません','シミュレーターで結果を出して':'しみゅれーたーでけっかをだして','保存してみよう':'ほぞんしてみよう',
+'読み込む':'よみこむ','消す':'けす','真ん中':'まんなか','増える割合':'ふえるわりあい','作戦':'さくせん','か月':'かげつ',
+'株の持ち主':'かぶのもちぬし','会社を応援する':'かいしゃをおうえんする','値段が':'ねだんが','動く':'うごく','理由':'りゆう',
+'右上がりは':'みぎあがりは','値段が上がっている':'ねだんがあがっている','右下がりは':'みぎさがりは','下がっている':'さがっている',
+'波が大きい会社は':'なみがおおきいかいしゃは','結果の幅も':'けっかのはばも','広い':'ひろい','一つの籠に':'ひとつのかごに','卵を全部':'たまごをぜんぶ',
+'入れると':'いれると','危ない':'あぶない','分けて入れるのが':'わけていれるのが','分散':'ぶんさん','リスクとリターンは':'りすくとりたーんは',
+'表と裏のセット':'おもてとうらのせっと','利益は売ったお金から':'りえきはうったおかねから','費用を引いた残り':'ひようをひいたのこり',
+'未来の予測は':'みらいのよそくは','一つの点ではなく':'ひとつのてんではなく','幅で考える':'はばでかんがえる','1000通り試して':'1000とおりためして',
+'結果の集まりを見るのが':'けっかのあつまりをみるのが','モンテカルロ':'もんてかるろ','全問正解':'ぜんもんせいかい','マスター':'ますたー',
+'もう一度':'もういちど','学べるモードへ':'まなべるもーどへ','シミュレーターで試す':'しみゅれーたーでためす','答え':'こたえ',
+'会社の一部を持っている':'かいしゃのいちぶをもっている','お店の商品':'おみせのしょうひん','銀行の預金':'ぎんこうのよきん','宝くじ':'たからくじ',
+'買いたい人が':'かいたいひとが','多いとき':'おおいとき','少ないとき':'すくないとき','どちらでも同じ':'どちらでもおなじ',
+'右へ行くほど新しい日':'みぎへいくほどあたらしいひ','上へ行くほど高い値段':'うえへいくほどたかいねだん','下へ行くほど安い値段':'したへいくほどやすいねだん',
+'左へ行くほど新しい日':'ひだりへいくほどあたらしいひ','安い':'やすい','高い':'たかい','一つの会社に全部':'ひとつのかいしゃにぜんぶ',
+'何社かに分ける':'なんしゃかにわける','現金に全部':'げんきんにぜんぶ','大きく増える力':'おおきくふえるちから','大きく減る心配':'おおきくへるしんぱい',
+'どちらも小さい':'どちらもちいさい','どちらも大きい':'どちらもおおきい','増える力だけ大きい':'ふえるちからだけおおきい',
+'売上':'うりあげ','利益':'りえき','費用':'ひよう','株価':'かぶか','真ん中の結果だけ':'まんなかのけっかだけ','端っこの悪い結果も':'はしっこのわるいけっかも',
+'当たる予想':'あたるよそう','会社名':'かいしゃめい','自動車':'じどうしゃ','ゲーム':'げーむ','半導体':'はんどうたい','通信':'つうしん',
+'銀行':'ぎんこう','製造':'せいぞう','テクノロジー':'てくのろじー','電気自動車':'でんきじどうしゃ','ソフトウェア':'そふとうぇあ',
+'安定':'あんてい','攻め':'せめ','バランス':'ばらんす','均等':'きんとう','集中':'しゅうちゅう','守り':'まもり',
+'仮想資金':'かそうしきん','期間':'きかん','作戦タイプ':'さくせんたいぷ','配分':'はいぶん','合計':'ごうけい','残り':'のこり','現金':'げんきん',
+'真ん中の結果':'まんなかのけっか','増える割合':'ふえるわりあい','大きく減る割合':'おおきくへるわりあい','結果の幅':'けっかのはば',
+'何社に分けたか':'なんしゃにわけたか','偏り':'かたより','期間が長いほど':'きかんがながいほど','広くなる':'ひろくなる',
+'安定タイプを混ぜる':'あんていたいぷをまぜる','会社を増やす':'かいしゃをふやす','期間を変える':'きかんをかえる','配分を均等に近づける':'はいぶんをきんとうにちかづける',
+'攻めタイプを混ぜる':'せめたいぷをまぜる','真ん中の結果は':'まんなかのけっかは','増える割合は':'ふえるわりあいは','大きく減る割合は':'おおきくへるわりあいは',
+'分散は':'ぶんさんは','できている':'できている','偏りが大きい':'かたよりがおおきい','一つの会社の動きに':'ひとつのかいしゃのうごきに',
+'全体が引っぱられる':'ぜんたいがひっぱられる','何社かに分けて':'なんしゃかにわけて','影響を小さくできている':'えいきょうをちいさくできている',
+'結果の幅が広い':'けっかのはばがひろい','下がる場面の備えも':'さがるばめんのそなえも','考えておきたい':'かんがえておきたい',
+'結果の幅はほどほど':'けっかのはばはほどほど','真ん中だけでなく':'まんなかだけでなく','端っこも見られている':'はしっこもみられている',
+'期間が長い分':'きかんがながいぶん','結果の幅は広め':'けっかのはばはひろめ','短い期間と比べてみよう':'みじかいきかんとくらべてみよう',
+'作戦のバランスが':'さくせんのばらんすが','とても良い':'とてもよい','作戦は':'さくせんは','なかなか良い':'なかなかよい',
+'もう少し分散すると':'もうすこしぶんさんすると','安定しそう':'あんていしそう','攻めすぎに注意':'せめすぎにちゅうい','守りを混ぜてみよう':'まもりをまぜてみよう',
+'保存しました':'ほぞんしました','ペーパートレードを開始しました':'ぺーぱーとれーどをかいししました','プランを読み込みました':'ぷらんをよみこみました',
+'プランを消しました':'ぷらんをけしました','おまかせ配分をしました':'おまかせはいぶんをしました','これはゲーム内の提案です':'これはげーむないのていあんです',
+'買うおすすめではありません':'かうおすすめではありません','合計を100%にしよう':'ごうけいを100%にしよう','会社を選ぼう':'かいしゃをえらぼう',
+'保存できるプランは':'ほぞんできるぷらんは','個までです':'こまでです','古いプランを消してね':'ふるいぷらんをけしてね',
+'ペーパートレード':'ぺーぱーとれーど','開始日':'かいしび','日目':'にちめ','評価額':'ひょうかがく','架空の値動きで毎日評価します':'かくうのねうごきでまいにちひょうかします',
+'プランがまだありません':'ぷらんがまだありません','結果を出して保存してみよう':'けっかをだしてほぞんしてみよう','読み込む':'よみこむ','消す':'けす',
+'真ん中':'まんなか','増える割合':'ふえるわりあい','作戦':'さくせん','か月':'かげつ','星':'ほし','集めた':'あつめた','単元制覇':'たんげんせいは',
+'読み終えたらクイズ':'よみおえたらくいず','クイズに答えよう':'くいずにこたえよう','全問正解でマスター':'ぜんもんせいかいでますたー',
+'正解':'せいかい','もう一歩':'もういっぽ','学んだこと':'まなんだこと','シミュレーターで使ってみよう':'しみゅれーたーでつかってみよう',
+'学べるモードへ戻る':'まなべるもーどへもどる','もう一度挑戦':'もういちどちょうせん','会社の一部':'かいしゃのいちぶ','持ち主':'もちぬし',
+'応援':'おうえん','値段':'ねだん','買いたい人':'かいたいひと','売りたい人':'うりたいひと','人気':'にんき','期待':'きたい','心配':'しんぱい',
+'新しい商品が売れた':'あたらしいしょうひんがうれた','材料が高くなった':'ざいりょうがたかくなった','世の中の景気':'よのなかのけいき',
+'線グラフ':'せんぐらふ','右へ行くほど':'みぎへいくほど','新しい日':'あたらしいひ','上へ行くほど':'うえへいくほど','高い値段':'たかいねだん',
+'右上がり':'みぎあがり','右下がり':'みぎさがり','ぎざぎざ':'ぎざぎざ','波の大きさ':'なみのおおきさ','長い目で見る':'ながいめでみる',
+'卵を一つの籠に全部入れない':'たまごをひとつのかごにぜんぶいれない','分けて入れる':'わけていれる','一つの会社が困っても':'ひとつのかいしゃがこまっても',
+'他が助けてくれる':'ほかのがたすけてくれる','種類も分けると':'しゅるいもわけると','もっと安心':'もっとあんしん','車の会社と食べ物の会社':'くるまのかいしゃとたべもののかいしゃ',
+'日本の会社と外国の会社':'にほんのかいしゃとがいこくのかいしゃ','リスクは減る心配':'りすくはへるしんぱい','リターンは増える力':'りたーんはふえるちから',
+'表と裏のセット':'おもてとうらのせっと','預金はほとんど動かない':'よきんはほとんどどうかない','少しだけ増える':'すこしだけふえる',
+'株は大きく増えることも大きく減ることもある':'かぶはおおきくふえることもおおきくへることもある','自分が耐えられる大きさを選ぶ':'じぶんがたえられるおおきさをえらぶ',
+'売上は売ったお金':'うりあげはうったおかね','利益は材料費や人件費を引いて残ったお金':'りえきはざいりょうひやじんけんひをひいてのこったおかね',
+'売上が増えても費用が増えると利益は減る':'うりあげがふえてもひようがふえるとりえきはへる','成績が良い会社は応援したい人が増えやすい':'せいせきがよいかいしゃはおうえんしたいひとがふえやすい',
+'でも必ず上がるわけではない':'でもかならずあがるわけではない','未来は誰にも分からない':'みらいはだれにもわからない','一つの予想ではなく三つの場面で考える':'ひとつのよそうではなくみっつのばめんでかんがえる',
+'上がる場面・横ばいの場面・下がる場面':'あがるばめん・よこばいのばめん・さがるばめん','それぞれに確率を付ける':'それぞれにかくりつをつける',
+'1000通り試して結果の集まりを見る':'1000とおりためしてけっかのあつまりをみる','真ん中あたりだけでなく端っこの悪い結果にも備える':'まんなかあたりだけでなくはしっこのわるいけっかにもそなえる',
+'当てる魔法ではなく幅を知る道具':'あてるまほうではなくはばをしるどうぐ','株を持つということは':'かぶをもつということは','会社の一部を持っていること':'かいしゃのいちぶをもっていること',
+'お店の商品を買うこと':'おみせのしょうひんをかうこと','銀行にお金を預けること':'ぎんこうにおかねをあずけること','宝くじを買うこと':'たからくじをかうこと',
+'株価が上がりやすいのは':'かぶかがあがりやすいのは','買いたい人が多いとき':'かいたいひとがおおいとき','売りたい人が多いとき':'うりたいひとがおおいとき',
+'チャートで右へ行くほど':'ちゃーとでみぎへいくほど','新しい日になる':'あたらしいひになる','高い値段になる':'たかいねだんになる','安い値段になる':'やすいねだんになる',
+'分散の考え方として正しいのは':'ぶんさんのかんがえかたとしてただしいのは','一つの会社に全部入れる':'ひとつのかいしゃにぜんぶいれる','何社かに分けて入れる':'なんしゃかにわけていれる','現金に全部する':'げんきんにぜんぶする',
+'リスクとリターンの関係は':'りすくとりたーんのかんけいは','大きく増える力と大きく減る心配はセット':'おおきくふえるちからとおおきくへるしんぱいはせっと',
+'どちらも小さい':'どちらもちいさい','増える力だけが大きい':'ふえるちからだけがおおきい','利益とは':'りえきとは','売ったお金から費用を引いて残った分':'うったおかねからひようをひいてのこったぶん',
+'売ったお金の全部':'うったおかねのぜんぶ','株価そのもの':'かぶかそのもの','未来の予測で大事なのは':'みらいのよそくでだいじなのは',
+'一つの点ではなく幅で考えること':'ひとつのてんではなくはばでかんがえること','当たる予想を一つ選ぶこと':'あたるよそうをひとつえらぶこと',
+'会社名だけで決めること':'かいしゃめいできめること','モンテカルロで見るのは':'もんてかるろでみるのは','1000通り試した結果の集まり':'1000とおりためしたけっかのあつまり',
+'真ん中の結果だけ':'まんなかのけっかだけ','当たる未来':'あたるみらい','正解':'せいかい','もう一歩':'もういっぽ',
+'株は会社の一部':'かぶはかいしゃのいちぶ','買いたい人が多いと値段は上がりやすい':'かいたいひとがおおいとねだんはあがりやすい',
+'右は新しい日、上は高い値段':'みぎはあたらしいひ、うえはたかいねだん','分けて入れるのが分散':'わけていれるのがぶんさん',
+'リスクとリターンは表と裏':'りすくとりたーんはおもてとうら','利益は費用を引いた残り':'りえきはひようをひいたのこり',
+'予測は幅で考える':'よそくははばでかんがえる','結果の集まりを見るのがモンテカルロ':'けっかのあつまりをみるのがもんてかるろ',
+'全問正解！マスターだね':'ぜんもんせいかい！ますたーだね','あと少し！もう一度挑戦してみよう':'あとすこし！もういちどちょうせんしてみよう',
+'学んだことをシミュレーターで使ってみよう':'まなんだことをしみゅれーたーでつかってみよう','答えを見る':'こたえをみる','問題':'もんだい',
+'問目':'もんめ','問':'もん','正解した':'せいかいした','会社':'かいしゃ','株':'かぶ','未来':'みらい','結果':'けっか','配分':'はいぶん',
+'安定':'あんてい','攻め':'せめ','守り':'まもり','均等':'きんとう','集中':'しゅうちゅう','分散':'ぶんさん','偏り':'かたより',
+'期間':'きかん','合計':'ごうけい','残り':'のこり','現金':'げんきん','真ん中':'まんなか','割合':'わりあい','幅':'はば','確率':'かくりつ',
+'強気':'つよき','弱気':'よわき','横ばい':'よこばい','上がる':'あがる','下がる':'さがる','増える':'ふえる','減る':'へる','大きい':'おおきい','小さい':'ちいさい',
+'新しい':'あたらしい','古い':'ふるい','良い':'よい','悪い':'わるい','高い':'たかい','安い':'やすい','多い':'おおい','少ない':'すくない',
+'会社名':'かいしゃめい','自動車':'じどうしゃ','半導体':'はんどうたい','通信':'つうしん','銀行':'ぎんこう','製造':'せいぞう','電気自動車':'でんきじどうしゃ',
+'安定株':'あんていかぶ','成長株':'せいちょうかぶ','波が大きい':'なみがおおきい','波が小さい':'なみがちいさい','愛知':'あいち','日本':'にほん','外国':'がいこく',
+'売上':'うりあげ','利益':'りえき','費用':'ひよう','材料':'ざいりょう','商品':'しょうひん','成績':'せいせき','期待':'きたい','心配':'しんぱい',
+'景気':'けいき','世の中':'よのなか','出来事':'できごと','時間':'じかん','今日':'きょう','明日':'あした','最初':'さいしょ','最後':'さいご','途中':'とちゅう',
+'卵':'たまご','籠':'かご','言葉':'ことば','道具':'どうぐ','魔法':'まほう','端':'はし','集まり':'あつまり','場面':'ばめん','予想':'よそう','予測':'よそく',
+'投資':'とうし','判断':'はんだん','保証':'ほしょう','将来':'しょうらい','架空':'かくう','実際':'じっさい','株価':'かぶか','価格':'かかく','値動き':'ねうごき','値段':'ねだん',
+'仮想資金':'かそうしきん','資産':'しさん','評価':'ひょうか','開始':'かいし','保存':'ほぞん','提案':'ていあん','自動':'じどう','合計':'ごうけい',
+'学ぶ':'まなぶ','学べる':'まなべる','覚える':'おぼえる','考える':'かんがえる','選ぶ':'えらぶ','決める':'きめる','分ける':'わける','比べる':'くらべる','試す':'ためす','見る':'みる','戻る':'もどる','進む':'すすむ','答える':'こたえる',
+'正解':'せいかい','問題':'もんだい','単元':'たんげん','制覇':'せいは','星':'ほし','全部':'ぜんぶ','一つ':'ひとつ','二つ':'ふたつ','三つ':'みっつ','何社':'なんしゃ','何回':'なんかい',
+'万円':'まんえん','円':'えん','月':'つき','日':'ひ','年':'ねん','回':'かい','個':'こ','点':'てん','型':'がた','中心':'ちゅうしん','全体':'ぜんたい','一部':'いちぶ','両方':'りょうほう',
+'右':'みぎ','左':'ひだり','上':'うえ','下':'した','前':'まえ','次':'つぎ','山':'やま','谷':'たに','波':'なみ','線':'せん','帯':'おび',
+'持ち主':'もちぬし','応援':'おうえん','人気':'にんき','理由':'りゆう','種類':'しゅるい','安心':'あんしん','危険':'きけん','安全':'あんぜん','預金':'よきん','平均':'へいきん','確率':'かくりつ',
+'材料費':'ざいりょうひ','人件費':'じんけんひ','成績表':'せいせきひょう','読み方':'よみかた','仕組み':'しくみ','力':'ちから','大きさ':'おおきさ','動き':'うごき','組み合わせ':'くみあわせ','選び方':'えらびかた',
+'耐えられる':'たえられる','助ける':'たすける','困る':'こまる','割れる':'われる','落とす':'おとす','入れる':'いれる','預ける':'あずける','買う':'かう','売る':'うる','持つ':'もつ','知る':'しる','備える':'そなえる','当てる':'あてる','外れる':'はずれる','当たる':'あたる',
+'増やす':'ふやす','減らす':'へらす','引く':'ひく','残る':'のこる','売れる':'うれる','成長':'せいちょう','安定する':'あんていする','引っぱる':'ひっぱる','近づける':'ちかづける','混ぜる':'まぜる','変える':'かえる','比べる':'くらべる','消す':'けす','読み込む':'よみこむ','集める':'あつめる','集めた':'あつめた','終わる':'おわる','始める':'はじめる','続ける':'つづける',
+'毎月':'まいつき','毎日':'まいにち','少しずつ':'すこしずつ','少し':'すこし','ほどほど':'ほどほど','なかなか':'なかなか','とても':'とても','もっと':'もっと','もう一度':'もういちど','もう少し':'もうすこし','あと少し':'あとすこし',
+'作戦タイプ':'さくせんたいぷ','安定タイプ':'あんていたいぷ','攻めタイプ':'せめたいぷ','バランス型':'ばらんすがた','均等型':'きんとうがた','集中型':'しゅうちゅうがた',
+'シナリオ予測':'しなりおよそく','過去リプレイ風':'かこりぷれいふう','モンテカルロ1000回':'もんてかるろ1000かい','結果とふりかえり':'けっかとふりかえり','配分を決めよう':'はいぶんをきめよう','学べるモード':'まなべるもーど','プランを比べる':'ぷらんをくらべる','音の設定':'おとのせってい',
+'株ってなに？':'かぶってなに？','チャートの読み方':'ちゃーとのよみかた','分散の力':'ぶんさんのちから','リスクとリターン':'りすくとりたーん','会社の成績表':'かいしゃのせいせきひょう','未来の試し方':'みらいのためしかた',
+'トヨタ自動車':'とよたじどうしゃ','ソニーグループ':'そにーぐるーぷ','任天堂':'にんてんどう','三菱UFJ':'みつびしゆーえふじぇい','キーエンス':'きーえんす','東京エレクトロン':'とうきょうえれくとろん','日本たばこ産業':'にほんたばこさんぎょう'
 };
-const RUBY_KEYS=Object.keys(RUBY_WORDS).sort((a,b)=>b.length-a.length);
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+const RUBY_KEYS=Object.keys(RUBY).sort((a,b)=>b.length-a.length);
+function esc(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
 function rubyize(text){
-  let src=String(text??''),out='',i=0;
+  const src=String(text??'');let out='',i=0;
   while(i<src.length){
     let found='';
-    for(const key of RUBY_KEYS){if(src.startsWith(key,i)){found=key;break}}
-    if(found){out+=`<ruby>${escapeHtml(found)}<rt>${escapeHtml(RUBY_WORDS[found])}</rt></ruby>`;i+=found.length}
-    else{out+=escapeHtml(src[i]);i++}
+    for(const k of RUBY_KEYS){if(src.startsWith(k,i)){found=k;break}}
+    if(found){out+='<ruby>'+esc(found)+'<rt>'+esc(RUBY[found])+'</rt></ruby>';i+=found.length}
+    else{out+=esc(src[i]);i++}
   }
   return out;
 }
 function setRuby(id,text){const el=document.getElementById(id);if(el)el.innerHTML=rubyize(text)}
-function applyStaticRuby(){document.querySelectorAll('[data-ruby]').forEach(el=>el.innerHTML=rubyize(el.dataset.ruby))}
+document.querySelectorAll('[data-ruby]').forEach(el=>{el.innerHTML=rubyize(el.dataset.ruby)});
+setRuby('logo-tag','会社を選んで、配分を決めて、未来を1000通り試そう！');
+setRuby('beta-note','β2.0：株価シミュレーターゲームを移植し、学べるモードを追加しました。価格・値動き・予測はすべてゲーム用の架空の計算です。');
 
-const companies=[
-  {id:'nintendo',icon:'🎮',name:'任天堂',type:'ゲーム会社',events:[
-    {title:'新しいゲームが人気になった！',text:'たくさんの人がゲームを買ってくれたよ。',why:'売れる商品が増えると、会社の売上や利益が増えそうだと考える人がいるからだよ。',parent:'人気が出ても、開発費や広告費が大きいと利益が伸びない場合があります。',change:10},
-    {title:'新しいゲームの発売が遅れた',text:'楽しみにしていた人へ届ける日が先になったよ。',why:'商品を売れる日が遅くなると、会社にお金が入る時期も遅くなるかもしれないからだよ。',parent:'発売延期は売上の時期へ影響します。ただし、品質向上への期待から大きく下がらない場合もあります。',change:-10}
-  ]},
-  {id:'muji',icon:'🧺',name:'良品計画',type:'生活用品のお店',events:[
-    {title:'新しいお店ができた！',text:'買い物に来る人が増えるかもしれないね。',why:'お店が増えると、商品を買える場所も増えるからだよ。',parent:'新規出店には家賃、人件費、工事費が必要です。出店だけで株価が上がるとは限りません。',change:10},
-    {title:'材料の値段が高くなった',text:'同じ商品を作るのに、前よりお金がかかったよ。',why:'作るためのお金が増えると、会社に残る利益が少なくなることがあるからだよ。',parent:'値上げできるか、仕入れ方法を変えられるかによって影響は変わります。',change:-10}
-  ]},
-  {id:'toyota',icon:'🚗',name:'トヨタ自動車',type:'自動車・愛知',events:[
-    {title:'新しい車が人気になった！',text:'車を買いたい人が増えたよ。',why:'たくさん売れると、会社の売上や利益が増えるかもしれないからだよ。',parent:'販売台数だけでなく、車種ごとの利益や材料費も業績へ影響します。',change:10},
-    {title:'車を作る部品が足りない',text:'予定どおり車を作れなかったよ。',why:'商品を作れないと、売る数が減るかもしれないからだよ。',parent:'部品不足の影響は、在庫や代わりの仕入れ先によって変わります。',change:-10}
-  ]},
-  {id:'meitetsu',icon:'🚃',name:'名古屋鉄道',type:'鉄道・愛知',events:[
-    {title:'電車に乗る人が増えた！',text:'運賃のお金がたくさん入ったよ。',why:'利用する人が増えると、会社の売上も増えることがあるからだよ。',parent:'利用者が増えても、安全対策や車両整備などの費用が必要です。',change:10},
-    {title:'大きな修理が必要になった',text:'安全に走るため、たくさんのお金を使ったよ。',why:'修理のお金が増えると、会社に残る利益が少なくなることがあるからだよ。',parent:'安全への投資は長く続けるために必要です。短期の費用だけで会社の価値は決まりません。',change:-10}
-  ]},
-  {id:'brother',icon:'🖨️',name:'ブラザー工業',type:'機械・愛知',events:[
-    {title:'新しいプリンターが売れた！',text:'家や会社で使う人が増えたよ。',why:'商品が売れると、会社に入るお金が増えるかもしれないからだよ。',parent:'本体だけでなく、インクや保守サービスの利益も大切です。',change:10},
-    {title:'部品の値段が高くなった',text:'機械を作るためのお金が増えたよ。',why:'同じ値段で売ると、会社に残る利益が少なくなるかもしれないからだよ。',parent:'販売価格や仕入れ先を変えられるかで影響は変わります。',change:-10}
-  ]},
-  {id:'sugi',icon:'💊',name:'スギホールディングス',type:'薬局・愛知',events:[
-    {title:'薬や日用品がよく売れた！',text:'必要な物を買う人が増えたよ。',why:'売上や利益が増えるかもしれないと考える人がいるからだよ。',parent:'商品によって利益率が違うため、売上増加と利益増加は同じではありません。',change:10},
-    {title:'お店を作る費用が増えた',text:'新しいお店の準備に、予定よりお金がかかったよ。',why:'使うお金が増えると、しばらく利益が少なくなることがあるからだよ。',parent:'先に使うお金が、将来の成長につながる場合もあります。',change:-10}
-  ]},
-  {id:'kagome',icon:'🍅',name:'カゴメ',type:'食品・愛知',events:[
-    {title:'トマトジュースが人気になった！',text:'買って飲む人が増えたよ。',why:'商品がたくさん売れると、会社に入るお金が増えるかもしれないからだよ。',parent:'原料価格や広告費、物流費も利益へ影響します。',change:10},
-    {title:'トマトの値段が高くなった',text:'商品を作る材料に、前よりお金がかかったよ。',why:'作るお金が増えると、会社に残る利益が少なくなるかもしれないからだよ。',parent:'値上げや長期契約によって影響を小さくできる場合があります。',change:-10}
-  ]},
-  {id:'chuden',icon:'💡',name:'中部電力',type:'電力・愛知',events:[
-    {title:'電気を使う人が増えた',text:'売る電気の量が増えたよ。',why:'売上が増えることがあるからだよ。',parent:'使用量が増えても、燃料費や料金制度によって利益が増えない場合があります。',change:5},
-    {title:'燃料の値段が高くなった',text:'電気を作るためのお金が増えたよ。',why:'電気を作る費用が増えると、会社に残る利益が少なくなることがあるからだよ。',parent:'燃料費調整制度や発電方法によって影響は変わります。',change:-10}
-  ]},
-  {id:'toyotsu',icon:'🚢',name:'豊田通商',type:'商社・愛知',events:[
-    {title:'海外の仕事が増えた！',text:'世界のいろいろな場所で、品物を届ける仕事が増えたよ。',why:'仕事が増えると、会社の売上や利益が増えるかもしれないからだよ。',parent:'取引量だけでなく、為替や事業投資の結果も利益へ影響します。',change:10},
-    {title:'運ぶための費用が高くなった',text:'船や飛行機で届けるお金が増えたよ。',why:'品物を運ぶお金が増えると、利益が少なくなることがあるからだよ。',parent:'増えた費用を販売価格へ反映できるかで影響は変わります。',change:-10}
-  ]},
-  {id:'tel',icon:'🔬',name:'東京エレクトロン',type:'半導体の機械',events:[
-    {title:'機械の注文が増えた！',text:'小さな部品を作る会社が、新しい機械を欲しがったよ。',why:'注文が増えると、これから売上が増えるかもしれないからだよ。',parent:'注文があっても、納期やキャンセル、利益率の確認が必要です。',change:10},
-    {title:'世界で機械を買う会社が減った',text:'新しい工場を作る人が少なくなったよ。',why:'機械を売る相手が減ると、売上も少なくなるかもしれないからだよ。',parent:'半導体の市場は上がったり下がったりする波が大きい産業です。',change:-10}
-  ]}
+/* ===== データ（実在の会社名・コード／価格と値動きは架空パラメーター） =====
+   drift=1年の平均的な増え方(架空), vol=波の大きさ(架空), price=架空コイン */
+const STOCKS=[
+ {code:'7203',name:'トヨタ自動車',sector:'自動車・愛知',icon:'🚗',color:'#e5484d',price:2850,drift:.06,vol:.22,kind:'stable'},
+ {code:'6758',name:'ソニーグループ',sector:'ゲーム・音楽・映画',icon:'🎧',color:'#2f7fe0',price:3200,drift:.08,vol:.26,kind:'balance'},
+ {code:'7974',name:'任天堂',sector:'ゲーム',icon:'🎮',color:'#ff5252',price:7800,drift:.07,vol:.28,kind:'balance'},
+ {code:'8306',name:'三菱UFJ',sector:'銀行',icon:'🏦',color:'#c62828',price:1650,drift:.05,vol:.20,kind:'stable'},
+ {code:'6861',name:'キーエンス',sector:'製造の機械',icon:'🔍',color:'#7c5ce5',price:64000,drift:.10,vol:.30,kind:'growth'},
+ {code:'8035',name:'東京エレクトロン',sector:'半導体の機械',icon:'🔬',color:'#159a8c',price:26000,drift:.11,vol:.36,kind:'growth'},
+ {code:'9433',name:'KDDI',sector:'通信',icon:'📱',color:'#ff9f43',price:4400,drift:.04,vol:.15,kind:'stable'},
+ {code:'2914',name:'日本たばこ産業',sector:'食品など',icon:'🌿',color:'#22a565',price:4200,drift:.05,vol:.16,kind:'stable'},
+ {code:'AAPL',name:'Apple',sector:'テクノロジー・米国',icon:'🍎',color:'#37474f',price:230,drift:.09,vol:.25,kind:'balance'},
+ {code:'NVDA',name:'NVIDIA',sector:'半導体・米国',icon:'🖥️',color:'#76b900',price:135,drift:.16,vol:.45,kind:'growth'},
+ {code:'MSFT',name:'Microsoft',sector:'ソフトウェア・米国',icon:'🪟',color:'#00a4ef',price:420,drift:.09,vol:.22,kind:'balance'},
+ {code:'TSLA',name:'Tesla',sector:'電気自動車・米国',icon:'⚡',color:'#d32f2f',price:250,drift:.10,vol:.55,kind:'growth'}
 ];
+const CAPITAL=1000000;
+let alloc={};            // code -> %
+let horizon=6;           // か月
+let style='balance';     // stable / balance / growth
+let lastMonte=null,lastReplay=null,lastScenario=null;
+let currentScreen='screen-home',soundReturn='screen-home';
 
-const quizData=[
-  {q:'おもちゃを買うために、今日使ったお金はどれ？',opts:['使うお金','貯めるお金','育てるお金'],ans:0,explain:'今すぐ物を買ったり、楽しいことに使ったりするお金だよ。'},
-  {q:'来月ほしい絵本のために、取っておくお金はどれ？',opts:['使うお金','貯めるお金','育てるお金'],ans:1,explain:'あとで使うために残しておくのが、貯めるお金だよ。'},
-  {q:'会社を応援して、増えたり減ったりするお金はどれ？',opts:['使うお金','貯めるお金','育てるお金'],ans:2,explain:'育てるお金は、増えることも減ることもあるよ。'},
-  {q:'株は、いつでも必ず増える？',opts:['必ず増える','増える時も減る時もある','絶対に減らない'],ans:1,explain:'会社や世の中の出来事で、株の値段は上がったり下がったりするよ。'},
-  {q:'新しいお店ができたら、株は必ず上がる？',opts:['必ず上がる','必ず下がる','上がる時も下がる時もある'],ans:2,explain:'お客さんが増える期待もあるけれど、お店を作る費用もかかるよ。'}
-];
+function stockBy(code){return STOCKS.find(s=>s.code===code)}
+function totalAlloc(){return Object.values(alloc).reduce((a,b)=>a+b,0)}
+function fmtYen(v){return Math.round(v/10000).toLocaleString('ja-JP')+'万円'}
+function fmtPct(v,digits){const d=digits==null?1:digits;return (v>=0?'+':'')+(v*100).toFixed(d)+'%'}
 
-let navStack=['screen-home'];
-let splitState={spend:100,save:100,invest:100};
-let selectedCompanyId='';
-let stockGame=null;
-let quizIndex=0,quizScore=0,quizLocked=false,pinInput='';
-const defaultSettings={pin:'2580',pinInitialized:false};
-function loadSettings(){return {...defaultSettings,...JSON.parse(localStorage.getItem('moneyExplorerSettings')||'{}')}}
-let settings=loadSettings();
+/* 乱数（種つきで再現可能） */
+function mulberry32(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6d2b79f5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function gauss(rng){let u=0,v=0;while(!u)u=rng();while(!v)v=rng();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+function seedOf(str){let h=2166136261;for(const c of str){h^=c.codePointAt(0);h=Math.imul(h,16777619)}return h>>>0}
 
-function showScreen(id,push=true){
+/* ===== 画面遷移 ===== */
+function showScreen(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
-  if(push&&navStack.at(-1)!==id)navStack.push(id);
-  window.scrollTo(0,0);
-  const floatWrap=document.getElementById('floating-pokemon-wrap');
-  const floating=!['screen-home','screen-result','screen-stock-game'].includes(id);
-  floatWrap.classList.toggle('hidden',!floating);
-  if(floating)fetchPokemon('pokemon-floating');
-  if(id==='screen-home')fetchPokemon('pokemon-home');
-  if(id==='screen-result')fetchPokemon('pokemon-result');
+  currentScreen=id;
+  if(id==='screen-home')drawLogoChart();
 }
-function openScreen(id){showScreen(id)}
-function goBack(){if(navStack.length>1)navStack.pop();showScreen(navStack.at(-1)||'screen-home',false)}
-function goHome(){navStack=['screen-home'];showScreen('screen-home',false);renderAllowance()}
-function addVersionInfo(){
-  document.getElementById('version-home').textContent=APP_VERSION;
-  setRuby('updated-home',UPDATED_AT);
-  document.querySelectorAll('.version-footer').forEach(el=>el.innerHTML=`${APP_VERSION}<br>${rubyize(UPDATED_AT)}`);
+function goHome(){showScreen('screen-home')}
+function toggleBeta(){document.getElementById('beta-note').classList.toggle('open');se('tap')}
+const STEP_NAMES=['配分','予測','リプレイ','1000回','結果'];
+function renderSteps(id,idx){
+  document.getElementById(id).innerHTML=STEP_NAMES.map((n,i)=>
+    `<div class="step ${i===idx?'on':i<idx?'done':''}">${i+1}. ${rubyize(n)}</div>`).join('');
 }
-async function fetchPokemon(imgId){
-  const img=document.getElementById(imgId);if(!img)return;
-  try{
-    const id=Math.floor(Math.random()*151)+1;
-    const res=await fetch(`https://pokeapi.co/api/v2/pokemon/${id}`);if(!res.ok)throw Error();
-    const d=await res.json();
-    img.src=d.sprites?.versions?.['generation-v']?.['black-white']?.animated?.front_default||d.sprites?.front_default||'';
-  }catch{img.removeAttribute('src');img.alt='ポケモンを読み込めませんでした'}
-}
-function changeSplit(type,amount){
-  if(amount>0){
-    const donors=['spend','save','invest'].filter(t=>t!==type&&splitState[t]>=100);
-    if(!donors.length)return;
-    const donor=donors.sort((a,b)=>splitState[b]-splitState[a])[0];
-    splitState[donor]-=100;splitState[type]+=100;
-  }else{
-    if(splitState[type]<100)return;
-    const receiver=['spend','save','invest'].filter(t=>t!==type).sort((a,b)=>splitState[a]-splitState[b])[0];
-    splitState[type]-=100;splitState[receiver]+=100;
-  }
-  renderSplit();
-}
-function renderSplit(){
-  ['spend','save','invest'].forEach(k=>document.getElementById('split-'+k).textContent=splitState[k]);
-  setRuby('split-left',`全部で${splitState.spend+splitState.save+splitState.invest}コイン`);
-  let msg='三つの使い方を考えられているね。';
-  if(splitState.invest===300)msg='全部を育てるお金にすると、使いたい時のお金がなくなるよ。';
-  if(splitState.spend===300)msg='全部使うと、あとで使うお金や育てるお金が残らないよ。';
-  if(splitState.save===300)msg='全部貯めるのも一つの考え方。使う楽しみや育てる体験も考えてみよう。';
-  setRuby('split-message',msg);
-}
-function finishSplit(){confetti({particleCount:80,spread:60,origin:{y:.65}});localStorage.setItem('lastSplit',JSON.stringify(splitState));goHome()}
 
-function openStockSetup(){
-  selectedCompanyId='';
-  renderStockSetup();
-  showScreen('screen-stock-setup');
+/* ===== 配分画面 ===== */
+function openSim(){
+  if(!Object.keys(alloc).length)suggestAlloc(true);
+  renderAllocControls();renderStockList();renderSteps('steps-alloc',0);
+  showScreen('screen-alloc');
 }
-function renderStockSetup(){
-  const list=document.getElementById('stock-setup-list');
-  list.innerHTML=companies.map(c=>`
-    <button class="stock-company-btn ${selectedCompanyId===c.id?'selected':''}" onclick="selectCompany('${c.id}')">
-      <div class="stock-company-name">${c.icon} ${rubyize(c.name)}</div>
-      <div class="stock-company-type">${rubyize(c.type)}</div>
-    </button>`).join('');
-  document.getElementById('start-stock-btn').disabled=!selectedCompanyId;
+function renderAllocControls(){
+  document.getElementById('horizon-chips').innerHTML=[3,6,12].map(m=>
+    `<button class="chip ${horizon===m?'on':''}" onclick="setHorizon(${m})">${m}${rubyize('か月')}</button>`).join('');
+  const styles=[['stable','安定タイプ'],['balance','バランス型'],['growth','攻めタイプ']];
+  document.getElementById('style-chips').innerHTML=styles.map(([k,n])=>
+    `<button class="chip ${style===k?'on':''}" onclick="setStyle('${k}')">${rubyize(n)}</button>`).join('');
 }
-function selectCompany(id){selectedCompanyId=id;renderStockSetup()}
-function startStockGame(){
-  if(!selectedCompanyId)return;
-  stockGame={company:companies.find(c=>c.id===selectedCompanyId),round:0,score:0,current:null,answered:false,price:500};
-  showScreen('screen-stock-game');nextStockRound();
+function setHorizon(m){horizon=m;se('tap');renderAllocControls()}
+function setStyle(s){style=s;se('tap');renderAllocControls()}
+function kindLabel(k){return k==='stable'?'安定株':k==='growth'?'成長株':'バランス型'}
+function renderStockList(){
+  const list=document.getElementById('stock-list');
+  list.innerHTML=STOCKS.map(s=>{
+    const pct=alloc[s.code]||0,sel=pct>0;
+    return `<div class="stock-row ${sel?'sel':''}">
+      <div class="stock-dot" style="background:${s.color}">${s.icon}</div>
+      <div class="stock-main">
+        <div class="stock-name">${rubyize(s.name)} <span style="color:var(--gray);font-size:11px">${s.code}</span></div>
+        <div class="stock-sub">${rubyize(s.sector)}／${rubyize(kindLabel(s.kind))}／<span style="white-space:nowrap">${s.price.toLocaleString()}コイン</span></div>
+      </div>
+      <button class="add-btn" onclick="addStock('${s.code}')">${rubyize('追加')}</button>
+      <div class="alloc-ctl">
+        <button class="step-btn" onclick="changeAlloc('${s.code}',-10)">−</button>
+        <div class="alloc-pct">${pct}%</div>
+        <button class="step-btn" onclick="changeAlloc('${s.code}',10)">＋</button>
+      </div>
+    </div>`;
+  }).join('');
+  const total=totalAlloc();
+  setRuby('total-label','配分の合計');
+  const tp=document.getElementById('total-pct');
+  tp.textContent=total+'%'+(total<100?'（残り'+(100-total)+'%は現金）':total>100?'（多すぎ！）':'');
+  tp.style.color=total===100?'var(--green)':'var(--red)';
+  document.getElementById('alloc-meter').innerHTML=
+    Object.entries(alloc).filter(([,p])=>p>0).map(([c,p])=>`<div style="width:${p}%;background:${stockBy(c).color}"></div>`).join('')+
+    (total<100?`<div style="width:${100-total}%;background:#cfd8dc"></div>`:'');
+  document.getElementById('to-scenario-btn').disabled=!(total>0&&total<=100);
 }
-function nextStockRound(){
-  if(stockGame.round>=3){finishStockGame();return}
-  stockGame.round++;stockGame.answered=false;
-  stockGame.current=stockGame.company.events[Math.floor(Math.random()*stockGame.company.events.length)];
-  document.getElementById('stock-day').innerHTML=rubyize(`${stockGame.round}問目 / 3問`);
-  document.getElementById('stock-company').innerHTML=`${stockGame.company.icon} ${rubyize(stockGame.company.name)}`;
-  document.getElementById('stock-before').textContent=`${stockGame.price}コイン`;
-  document.getElementById('stock-after').textContent='？';
-  setRuby('stock-event-title',stockGame.current.title);
-  setRuby('stock-event-text',stockGame.current.text);
-  setRuby('stock-feedback','上がる・変わらない・下がるのどれかを選んでね。');
-  document.querySelectorAll('.stock-choice').forEach(b=>b.disabled=false);
-  document.getElementById('stock-next').classList.add('hidden');
+function addStock(code){
+  se('tap');
+  const remain=100-totalAlloc();
+  alloc[code]=Math.max(10,Math.min(30,remain>0?remain:10));
+  if(totalAlloc()>100)normalizeAlloc();
+  renderStockList();
 }
-function answerStock(choice){
-  if(stockGame.answered)return;
-  stockGame.answered=true;
-  const change=stockGame.current.change;
-  const correct=change>0?'up':change<0?'down':'flat';
-  const old=stockGame.price;
-  stockGame.price=Math.max(10,Math.round(old*(1+change/100)));
-  document.getElementById('stock-after').textContent=`${stockGame.price}コイン`;
-  document.querySelectorAll('.stock-choice').forEach(b=>b.disabled=true);
-  if(choice===correct){stockGame.score++;setRuby('stock-feedback','正解！ '+stockGame.current.why);confetti({particleCount:45,spread:50,origin:{y:.72}})}
-  else setRuby('stock-feedback','今回は「'+(correct==='up'?'上がる':correct==='down'?'下がる':'変わらない')+'」だよ。'+stockGame.current.why);
-  const next=document.getElementById('stock-next');
-  next.classList.remove('hidden');
-  next.innerHTML=rubyize(stockGame.round>=3?'結果を見る':'次へ');
+function changeAlloc(code,d){
+  se('tap');
+  alloc[code]=Math.max(0,Math.min(100,(alloc[code]||0)+d));
+  if(!alloc[code])delete alloc[code];
+  renderStockList();
 }
-function openInfo(type){
-  if(!stockGame?.current)return;
-  setRuby('modal-title',type==='why'?'どうして？':'大人向けの説明');
-  setRuby('modal-text',type==='why'?stockGame.current.why:stockGame.current.parent);
-  document.getElementById('info-modal').classList.add('show');
+function normalizeAlloc(){
+  const codes=Object.keys(alloc);if(!codes.length)return;
+  const total=totalAlloc()||1;let acc=0;
+  codes.forEach((c,i)=>{
+    if(i===codes.length-1)alloc[c]=100-acc;
+    else{alloc[c]=Math.max(10,Math.round(alloc[c]/total*10)*10);acc+=alloc[c]}
+  });
+  Object.keys(alloc).forEach(c=>{if(alloc[c]<=0)delete alloc[c]});
 }
-function closeInfo(e){if(e&&e.target!==document.getElementById('info-modal'))return;document.getElementById('info-modal').classList.remove('show')}
-function finishStockGame(){
-  setRuby('result-title',stockGame.score===3?'ぜんぶ正解！':'よく考えたね！');
-  setRuby('result-copy',`3問のうち${stockGame.score}問正解したよ。最後は${stockGame.price}コインになったよ。`);
-  setRuby('result-learning','株価は、会社の出来事だけでなく、みんなの予想や費用などでも動くよ。良いニュースでも、必ず上がるわけではないんだ。');
-  confetti({particleCount:130,spread:85,origin:{y:.58}});
+/* おまかせ配分（ゲーム内の提案。買うおすすめではない） */
+function suggestAlloc(silent){
+  const pool={
+    stable:['9433','2914','8306','7203','MSFT'],
+    balance:['7203','6758','7974','AAPL','MSFT','9433'],
+    growth:['NVDA','8035','6861','TSLA','7974','6758']
+  }[style];
+  const weights={stable:[30,25,20,15,10],balance:[20,20,15,15,15,15],growth:[25,20,20,15,10,10]}[style];
+  alloc={};pool.forEach((c,i)=>alloc[c]=weights[i]);
+  if(!silent){se('good');renderStockList();toast('おまかせ配分をしました。これはゲーム内の提案です。買うおすすめではありません。')}
+}
+
+/* ===== ポートフォリオの架空パラメーター ===== */
+function portfolioParams(){
+  const total=totalAlloc()/100||1;
+  let drift=0,varSum=0;
+  const entries=Object.entries(alloc).filter(([,p])=>p>0);
+  for(const [c,p] of entries){const s=stockBy(c),w=p/100;drift+=w*s.drift}
+  for(const [c1,p1] of entries)for(const [c2,p2] of entries){
+    const s1=stockBy(c1),s2=stockBy(c2);
+    const rho=c1===c2?1:0.35;
+    varSum+=(p1/100)*(p2/100)*s1.vol*s2.vol*rho;
+  }
+  return{drift,vol:Math.sqrt(Math.max(varSum,0.0004)),cash:1-total,count:entries.length,
+    maxWeight:Math.max(...entries.map(([,p])=>p),0)};
+}
+
+/* ===== シナリオ予測 ===== */
+function openScenario(){
+  if(totalAlloc()<=0||totalAlloc()>100){toast('会社を選ぼう。合計を100%にしよう。');return}
+  se('tap');renderSteps('steps-scenario',1);
+  const {drift,vol}=portfolioParams();
+  const t=horizon/12,mu=drift*t,sd=vol*Math.sqrt(t);
+  const scen=[
+    {name:'強気シナリオ',ret:mu+sd,prob:25,color:'#e5484d',icon:'☀️'},
+    {name:'横ばいシナリオ',ret:mu,prob:50,color:'#ff9f43',icon:'⛅'},
+    {name:'弱気シナリオ',ret:mu-sd,prob:25,color:'#2f7fe0',icon:'🌧️'}
+  ];
+  lastScenario=scen;
+  document.getElementById('scen-cards').innerHTML=scen.map(s=>
+    `<div class="scen-card" style="background:${s.color}">
+       <div class="s-name">${s.icon} ${rubyize(s.name)}</div>
+       <div class="s-pct">${fmtPct(s.ret)}</div>
+       <div class="s-prob">${rubyize('確率')} ${s.prob}%</div>
+     </div>`).join('');
+  setRuby('scen-note',`${horizon}か月後の予測です。架空のパラメーターから計算した幅で、将来の保証ではありません。当たらないこともあります。`);
+  showScreen('screen-scenario');
+  drawScenarioChart(mu,sd);
+}
+function drawScenarioChart(mu,sd){
+  const cv=document.getElementById('scen-chart'),ctx=cv.getContext('2d');
+  const W=cv.width,H=cv.height;ctx.clearRect(0,0,W,H);
+  const padL=54,padR=16,padT=26,padB=34,iw=W-padL-padR,ih=H-padT-padB;
+  const months=horizon,steps=24;
+  const top=mu+sd*1.5,bot=mu-sd*1.5,range=Math.max(top-bot,.05);
+  const X=i=>padL+iw*i/steps, Y=r=>padT+ih*(1-(r-bot)/range);
+  ctx.strokeStyle='#d7e4ee';ctx.lineWidth=1;ctx.fillStyle='#667085';ctx.font='bold 19px sans-serif';
+  for(let g=0;g<=4;g++){const r=bot+range*g/4,y=Y(r);ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(W-padR,y);ctx.stroke();ctx.fillText(fmtPct(r,0),4,y+6)}
+  ctx.strokeStyle='#90a4ae';ctx.setLineDash([6,5]);ctx.beginPath();ctx.moveTo(padL,Y(0));ctx.lineTo(W-padR,Y(0));ctx.stroke();ctx.setLineDash([]);
+  // 帯（±1σ）
+  ctx.beginPath();
+  for(let i=0;i<=steps;i++){const f=i/steps,r=mu*f+sd*Math.sqrt(f);i?ctx.lineTo(X(i),Y(r)):ctx.moveTo(X(i),Y(r))}
+  for(let i=steps;i>=0;i--){const f=i/steps;ctx.lineTo(X(i),Y(mu*f-sd*Math.sqrt(f)))}
+  ctx.closePath();ctx.fillStyle='rgba(255,159,67,.30)';ctx.fill();
+  const line=(fn,color,dash)=>{ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=4;ctx.setLineDash(dash||[]);
+    for(let i=0;i<=steps;i++){const f=i/steps;i?ctx.lineTo(X(i),Y(fn(f))):ctx.moveTo(X(i),Y(fn(f)))}ctx.stroke();ctx.setLineDash([])};
+  line(f=>mu*f+sd*Math.sqrt(f),'#e5484d',[8,6]);
+  line(f=>mu*f,'#ff9f43');
+  line(f=>mu*f-sd*Math.sqrt(f),'#2f7fe0',[8,6]);
+  ctx.fillStyle='#123a5f';ctx.font='bold 20px sans-serif';
+  ctx.fillText('いま',padL-8,H-8);ctx.fillText(months+'か月後',W-padR-86,H-8);
+}
+
+/* ===== 過去リプレイ風（架空の値動き再生） ===== */
+function replaySeries(){
+  const entries=Object.entries(alloc).filter(([,p])=>p>0);
+  const values=[CAPITAL];
+  const prices={};entries.forEach(([c])=>prices[c]=stockBy(c).price);
+  let cash=CAPITAL*(1-totalAlloc()/100);
+  const shares={};entries.forEach(([c,p])=>shares[c]=CAPITAL*p/100/prices[c]);
+  let peak=CAPITAL,maxDD=0;
+  for(let m=1;m<=12;m++){
+    const market=gauss(mulberry32(seedOf('replay-market-'+m)));
+    for(const [c] of entries){
+      const s=stockBy(c),rng=mulberry32(seedOf('replay-'+c+'-'+m));
+      const shock=0.6*market+0.8*gauss(rng);
+      prices[c]*=Math.exp((s.drift-0.5*s.vol*s.vol)/12+s.vol/Math.sqrt(12)*shock);
+    }
+    const v=cash+entries.reduce((a,[c])=>a+shares[c]*prices[c],0);
+    values.push(v);peak=Math.max(peak,v);maxDD=Math.max(maxDD,1-v/peak);
+  }
+  return{values,ret:values[12]/CAPITAL-1,maxDD};
+}
+let replayTimer=null;
+function openReplay(){
+  se('tap');renderSteps('steps-replay',2);
+  lastReplay=replaySeries();
+  showScreen('screen-replay');
+  drawReplay(0);
+  document.getElementById('replay-play').innerHTML=rubyize('▶ 再生する');
+}
+function drawReplay(upto){
+  const vals=lastReplay.values;
+  const v=vals[upto];
+  document.getElementById('replay-value').textContent=fmtYen(v);
+  const r=document.getElementById('replay-ret');
+  r.textContent=fmtPct(v/CAPITAL-1);r.className='stat-num '+(v>=CAPITAL?'up':'down');
+  document.getElementById('replay-month').textContent=upto+' / 12';
+  drawLineChart(document.getElementById('replay-chart'),vals.slice(0,upto+1),12,'#2f7fe0');
+}
+function playReplay(){
+  if(replayTimer){clearInterval(replayTimer);replayTimer=null}
+  se('tap');let m=0;drawReplay(0);
+  replayTimer=setInterval(()=>{
+    m++;drawReplay(m);
+    if(m>=12){clearInterval(replayTimer);replayTimer=null;se(lastReplay.ret>=0?'good':'bad');
+      document.getElementById('replay-play').innerHTML=rubyize('▶ もう一度再生');}
+  },420);
+}
+function drawLineChart(cv,vals,maxX,color){
+  const ctx=cv.getContext('2d'),W=cv.width,H=cv.height;ctx.clearRect(0,0,W,H);
+  const padL=64,padR=16,padT=42,padB=34,iw=W-padL-padR,ih=H-padT-padB;
+  const all=vals.concat([CAPITAL]);
+  let hi=Math.max(...all)*1.03,lo=Math.min(...all)*0.97;if(hi-lo<CAPITAL*.04){hi+=CAPITAL*.02;lo-=CAPITAL*.02}
+  const X=i=>padL+iw*i/maxX,Y=v=>padT+ih*(1-(v-lo)/(hi-lo));
+  ctx.strokeStyle='#d7e4ee';ctx.fillStyle='#667085';ctx.font='bold 19px sans-serif';
+  for(let g=0;g<=4;g++){const v=lo+(hi-lo)*g/4,y=Y(v);ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(W-padR,y);ctx.stroke();ctx.fillText(Math.round(v/10000)+'',8,y+6)}
+  ctx.strokeStyle='#90a4ae';ctx.setLineDash([6,5]);ctx.beginPath();ctx.moveTo(padL,Y(CAPITAL));ctx.lineTo(W-padR,Y(CAPITAL));ctx.stroke();ctx.setLineDash([]);
+  ctx.beginPath();vals.forEach((v,i)=>i?ctx.lineTo(X(i),Y(v)):ctx.moveTo(X(i),Y(v)));
+  ctx.strokeStyle=color;ctx.lineWidth=5;ctx.lineJoin='round';ctx.stroke();
+  const last=vals[vals.length-1];
+  ctx.beginPath();ctx.arc(X(vals.length-1),Y(last),10,0,7);ctx.fillStyle=color;ctx.fill();
+  ctx.lineWidth=4;ctx.strokeStyle='#fff';ctx.stroke();
+  ctx.fillStyle='#123a5f';ctx.font='bold 20px sans-serif';ctx.fillText('万円',8,26);
+  ctx.fillText('0か月',padL-14,H-8);ctx.fillText(maxX+'か月',W-padR-64,H-8);
+}
+
+/* ===== モンテカルロ1000回 ===== */
+function openMonte(){se('tap');renderSteps('steps-monte',3);showScreen('screen-monte');runMonte(false)}
+function runMonte(again){
+  if(again)se('tap');
+  const entries=Object.entries(alloc).filter(([,p])=>p>0);
+  const cashW=1-totalAlloc()/100;
+  const rng=mulberry32(again?(Math.random()*1e9|0):seedOf(JSON.stringify(alloc)+horizon));
+  const PATHS=1000,steps=horizon;
+  const sampled=Array.from({length:steps+1},()=>[]);
+  const finals=[];
+  for(let p=0;p<PATHS;p++){
+    const vals={};entries.forEach(([c,pc])=>vals[c]=CAPITAL*pc/100);
+    let cash=CAPITAL*cashW;
+    sampled[0].push(CAPITAL);
+    for(let m=1;m<=steps;m++){
+      const market=gauss(rng);
+      for(const [c] of entries){
+        const s=stockBy(c);
+        const shock=Math.sqrt(.35)*market+Math.sqrt(.65)*gauss(rng);
+        vals[c]*=Math.exp((s.drift-0.5*s.vol*s.vol)/12+s.vol/Math.sqrt(12)*shock);
+      }
+      sampled[m].push(cash+Object.values(vals).reduce((a,b)=>a+b,0));
+    }
+    finals.push(sampled[steps][p]/CAPITAL-1);
+  }
+  const pct=(arr,q)=>{const a=[...arr].sort((x,y)=>x-y);return a[Math.min(a.length-1,Math.floor(q*a.length))]};
+  const fan={p10:sampled.map(a=>pct(a,.10)),p50:sampled.map(a=>pct(a,.50)),p90:sampled.map(a=>pct(a,.90))};
+  const sorted=[...finals].sort((a,b)=>a-b);
+  lastMonte={
+    median:sorted[500],p10:sorted[100],p90:sorted[900],
+    probProfit:finals.filter(r=>r>0).length/PATHS,
+    probLoss10:finals.filter(r=>r<=-.10).length/PATHS,fan
+  };
+  const med=document.getElementById('mc-median');
+  med.textContent=fmtPct(lastMonte.median);med.className='stat-num '+(lastMonte.median>=0?'up':'down');
+  document.getElementById('mc-profit').textContent=Math.round(lastMonte.probProfit*100)+'%';
+  const loss=document.getElementById('mc-loss');
+  loss.textContent=Math.round(lastMonte.probLoss10*100)+'%';loss.className='stat-num '+(lastMonte.probLoss10>.25?'down':'');
+  drawFanChart(fan);
+  se('good');
+}
+function drawFanChart(fan){
+  const cv=document.getElementById('monte-chart'),ctx=cv.getContext('2d');
+  const W=cv.width,H=cv.height;ctx.clearRect(0,0,W,H);
+  const padL=64,padR=16,padT=42,padB=34,iw=W-padL-padR,ih=H-padT-padB;
+  const n=fan.p50.length-1;
+  let hi=Math.max(...fan.p90)*1.02,lo=Math.min(...fan.p10)*0.98;
+  if(hi-lo<CAPITAL*.05){hi+=CAPITAL*.025;lo-=CAPITAL*.025}
+  const X=i=>padL+iw*i/n,Y=v=>padT+ih*(1-(v-lo)/(hi-lo));
+  ctx.strokeStyle='#d7e4ee';ctx.fillStyle='#667085';ctx.font='bold 19px sans-serif';
+  for(let g=0;g<=4;g++){const v=lo+(hi-lo)*g/4,y=Y(v);ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(W-padR,y);ctx.stroke();ctx.fillText(Math.round(v/10000)+'',8,y+6)}
+  ctx.strokeStyle='#90a4ae';ctx.setLineDash([6,5]);ctx.beginPath();ctx.moveTo(padL,Y(CAPITAL));ctx.lineTo(W-padR,Y(CAPITAL));ctx.stroke();ctx.setLineDash([]);
+  ctx.beginPath();
+  fan.p90.forEach((v,i)=>i?ctx.lineTo(X(i),Y(v)):ctx.moveTo(X(i),Y(v)));
+  for(let i=n;i>=0;i--)ctx.lineTo(X(i),Y(fan.p10[i]));
+  ctx.closePath();ctx.fillStyle='rgba(124,92,229,.25)';ctx.fill();
+  const line=(arr,color,width)=>{ctx.beginPath();arr.forEach((v,i)=>i?ctx.lineTo(X(i),Y(v)):ctx.moveTo(X(i),Y(v)));
+    ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineJoin='round';ctx.stroke()};
+  line(fan.p90,'#b39ddb',3);line(fan.p10,'#b39ddb',3);line(fan.p50,'#7c5ce5',5);
+  ctx.fillStyle='#123a5f';ctx.font='bold 20px sans-serif';ctx.fillText('万円',8,26);
+  ctx.fillText('いま',padL-8,H-8);ctx.fillText(n+'か月後',W-padR-86,H-8);
+  ctx.fillStyle='#7c5ce5';ctx.fillText('真ん中',X(n)-70,Y(fan.p50[n])-12);
+}
+
+/* ===== 結果フィードバック ===== */
+function gradeOf(){
+  const pp=portfolioParams(),mc=lastMonte;
+  let score=50;
+  score+=Math.min(20,mc.median*120);
+  score+=(mc.probProfit-.5)*40;
+  score-=mc.probLoss10*45;
+  score+=Math.min(12,(pp.count-1)*3);
+  score-=Math.max(0,pp.maxWeight-40)*0.5;
+  score=Math.max(5,Math.min(98,Math.round(score)));
+  const grade=score>=80?'S':score>=65?'A':score>=50?'B':'C';
+  return{score,grade,pp};
+}
+function openResult(){
+  se('tap');renderSteps('steps-result',4);
+  if(!lastMonte)runMonte(false);
+  if(!lastReplay)lastReplay=replaySeries();
+  const{score,grade,pp}=gradeOf(),mc=lastMonte;
+  document.getElementById('grade-badge').textContent=grade;
+  const titles={S:'作戦のバランスがとても良い！',A:'作戦はなかなか良い！',B:'もう少し分散すると安定しそう',C:'攻めすぎに注意。守りを混ぜてみよう'};
+  setRuby('grade-title',titles[grade]);
+  setRuby('grade-sub',`スコア ${score}点／真ん中 ${fmtPct(mc.median)}／増える割合 ${Math.round(mc.probProfit*100)}%`);
+  const good=[],caution=[],next=[];
+  if(pp.count>=4)good.push(`何社かに分けて、分散ができている（${pp.count}社）。`);
+  if(mc.probProfit>=.6)good.push(`1000通りのうち、増える割合が${Math.round(mc.probProfit*100)}%と多め。`);
+  if(pp.cash>0)good.push(`現金も${Math.round(pp.cash*100)}%残して、守りがある。`);
+  if(lastReplay.ret>0)good.push(`過去リプレイ風では${fmtPct(lastReplay.ret)}だった。`);
+  good.push(mc.median>=0?`真ん中の結果は${fmtPct(mc.median)}と、増える側にある。`:`真ん中の結果は${fmtPct(mc.median)}。守りを増やす余地がある。`);
+  if(pp.maxWeight>=50)caution.push(`一つの会社に${pp.maxWeight}%と偏りが大きい。その会社の動きに全体が引っぱられる。`);
+  if(mc.probLoss10>=.2)caution.push(`大きく減る割合が${Math.round(mc.probLoss10*100)}%。下がる場面の備えも考えておきたい。`);
+  if(mc.p90-mc.p10>=.45)caution.push('結果の幅が広い。真ん中だけでなく、端っこの悪い結果も見ておこう。');
+  if(horizon>=12)caution.push('期間が長い分、結果の幅は広め。短い期間と比べてみよう。');
+  if(!caution.length)caution.push('結果の幅はほどほど。端っこの悪い結果も見ておこう。');
+  if(pp.count<4)next.push('会社を増やして、分散を強くしてみよう。');
+  if(style==='growth')next.push('安定タイプを混ぜて、大きく減る割合がどう変わるか見よう。');
+  if(style==='stable')next.push('攻めタイプを少し混ぜて、真ん中の結果がどう変わるか見よう。');
+  next.push('期間を変えて、結果の幅の違いを比べてみよう。');
+  const fill=(id,arr)=>document.getElementById(id).innerHTML=arr.map(t=>`<div class="feedback-line">・${rubyize(t)}</div>`).join('');
+  fill('fb-good',good);fill('fb-caution',caution);fill('fb-next',next.slice(0,3));
   showScreen('screen-result');
+  if(grade==='S'||grade==='A')confettiBurst();
 }
-function confirmLeaveGame(){if(confirm('株ゲームをやめますか？'))openStockSetup()}
 
-function startQuiz(){quizIndex=0;quizScore=0;showScreen('screen-quiz');renderQuiz()}
-function renderQuiz(){
-  if(quizIndex>=quizData.length){
-    setRuby('quiz-question',`おしまい！ ${quizData.length}問のうち${quizScore}問正解したよ。`);
-    document.getElementById('quiz-choices').innerHTML='';
-    const fb=document.getElementById('quiz-feedback');fb.className='feedback good';fb.innerHTML=rubyize('使う・貯める・育てるの違いを、これからも考えてみよう。');
-    document.getElementById('quiz-next').classList.add('hidden');confetti({particleCount:110,spread:70,origin:{y:.6}});return
+/* ===== プラン保存・比較／ペーパートレード ===== */
+const PLAN_KEY='kabu_plans_v2',PAPER_KEY='kabu_paper_v2';
+function loadPlans(){try{return JSON.parse(localStorage.getItem(PLAN_KEY)||'[]')}catch{return[]}}
+function planName(){
+  const names={stable:'安定タイプ中心',balance:'バランス型',growth:'攻めタイプ中心'};
+  return names[style]+'・'+horizon+'か月';
+}
+function savePlan(){
+  const plans=loadPlans();
+  if(plans.length>=8){toast('保存できるプランは8個までです。古いプランを消してね。');return}
+  const{score,grade}=gradeOf();
+  plans.unshift({id:Date.now(),name:planName(),alloc:{...alloc},horizon,style,grade,score,
+    median:lastMonte.median,probProfit:lastMonte.probProfit,probLoss10:lastMonte.probLoss10,
+    date:new Date().toLocaleDateString('ja-JP')});
+  localStorage.setItem(PLAN_KEY,JSON.stringify(plans));
+  se('good');toast('プランを保存しました。');
+}
+function startPaper(){
+  localStorage.setItem(PAPER_KEY,JSON.stringify({alloc:{...alloc},horizon,style,
+    start:new Date().toISOString().slice(0,10),name:planName()}));
+  se('good');toast('ペーパートレードを開始しました。架空の値動きで毎日評価します。');
+  openPlans();
+}
+function paperValue(paper){
+  const start=new Date(paper.start+'T00:00:00'),now=new Date();
+  const days=Math.max(0,Math.floor((now-start)/86400000));
+  const entries=Object.entries(paper.alloc).filter(([,p])=>p>0);
+  const prices={};entries.forEach(([c])=>prices[c]=stockBy(c).price);
+  const shares={};entries.forEach(([c,p])=>shares[c]=CAPITAL*p/100/prices[c]);
+  const cash=CAPITAL*(1-Object.values(paper.alloc).reduce((a,b)=>a+b,0)/100);
+  for(let d=1;d<=days;d++){
+    const market=gauss(mulberry32(seedOf('paper-market-'+paper.start+'-'+d)));
+    for(const [c] of entries){
+      const s=stockBy(c),rng=mulberry32(seedOf('paper-'+c+'-'+paper.start+'-'+d));
+      const shock=Math.sqrt(.35)*market+Math.sqrt(.65)*gauss(rng);
+      prices[c]*=Math.exp((s.drift-0.5*s.vol*s.vol)/252+s.vol/Math.sqrt(252)*shock);
+    }
   }
-  quizLocked=false;const q=quizData[quizIndex];
-  setRuby('quiz-number',`${quizIndex+1}問目 / ${quizData.length}問`);setRuby('quiz-score',`${quizScore}問正解`);setRuby('quiz-question',q.q);
-  const choices=document.getElementById('quiz-choices');choices.innerHTML='';
-  q.opts.forEach((opt,i)=>{const b=document.createElement('button');b.className='choice-btn';b.innerHTML=rubyize(opt);b.onclick=()=>answerQuiz(i,b);choices.appendChild(b)});
-  const fb=document.getElementById('quiz-feedback');fb.className='feedback';fb.innerHTML='';document.getElementById('quiz-next').classList.add('hidden')
+  const value=cash+entries.reduce((a,[c])=>a+shares[c]*prices[c],0);
+  return{days,value,ret:value/CAPITAL-1};
+}
+function openPlans(){
+  se('tap');showScreen('screen-plans');
+  const paper=JSON.parse(localStorage.getItem(PAPER_KEY)||'null');
+  const pc=document.getElementById('paper-card');
+  if(paper){
+    const pv=paperValue(paper);
+    pc.innerHTML=`<div class="panel" style="border-color:var(--green)">
+      <div class="plan-head"><div class="plan-name">📄 ${rubyize('ペーパートレード')}：${rubyize(paper.name)}</div>
+      <button class="mini-btn red" onclick="stopPaper()">${rubyize('消す')}</button></div>
+      <div class="small" style="margin-top:4px">${rubyize('開始日')} ${paper.start}（${pv.days+1}${rubyize('日目')}）／${rubyize('評価額')} <b style="color:${pv.ret>=0?'var(--green)':'var(--red)'}">${fmtYen(pv.value)}（${fmtPct(pv.ret)}）</b><br>${rubyize('架空の値動きで毎日評価します。')}</div>
+    </div>`;
+  }else pc.innerHTML='';
+  const plans=loadPlans(),list=document.getElementById('plan-list');
+  if(!plans.length){
+    list.innerHTML=`<div class="panel"><div class="small">${rubyize('プランがまだありません。シミュレーターで結果を出して、保存してみよう。')}</div></div>`;
+    return;
+  }
+  list.innerHTML=plans.map(p=>`
+    <div class="plan-row">
+      <div class="plan-head">
+        <div class="plan-name">${p.grade}・${rubyize(p.name)}</div>
+        <div style="display:flex;gap:5px">
+          <button class="mini-btn" onclick="loadPlan(${p.id})">${rubyize('読み込む')}</button>
+          <button class="mini-btn red" onclick="deletePlan(${p.id})">${rubyize('消す')}</button>
+        </div>
+      </div>
+      <div class="meter" style="margin:7px 0">${Object.entries(p.alloc).map(([c,pc])=>`<div style="width:${pc}%;background:${stockBy(c)?stockBy(c).color:'#999'}"></div>`).join('')}</div>
+      <div class="small">${Object.entries(p.alloc).map(([c,pc])=>rubyize(stockBy(c)?stockBy(c).name:c)+' '+pc+'%').join('／')}<br>
+      ${rubyize('真ん中')} <b>${fmtPct(p.median)}</b>／${rubyize('増える割合')} ${Math.round(p.probProfit*100)}%／${rubyize('大きく減る割合')} ${Math.round(p.probLoss10*100)}%（${p.date}）</div>
+    </div>`).join('');
+}
+function loadPlan(id){
+  const p=loadPlans().find(x=>x.id===id);if(!p)return;
+  alloc={...p.alloc};horizon=p.horizon;style=p.style;lastMonte=null;lastReplay=null;
+  se('good');toast('プランを読み込みました。');openSim();
+}
+function deletePlan(id){
+  localStorage.setItem(PLAN_KEY,JSON.stringify(loadPlans().filter(x=>x.id!==id)));
+  se('tap');toast('プランを消しました。');openPlans();
+}
+function stopPaper(){localStorage.removeItem(PAPER_KEY);se('tap');openPlans()}
+
+/* ===== 学べるモード ===== */
+const UNITS=[
+ {id:'what',icon:'🌱',color:'linear-gradient(150deg,#22a565,#159a8c)',title:'株ってなに？',
+  pages:[
+   {h:'株は、会社の一部',p:'株を持つということは、会社の一部を持っていることです。会社を応援する持ち主のひとりになります。',point:'ポイント：株＝会社の一部。持ち主の仲間入りだね。'},
+   {h:'値段は、なぜ動くの？',p:'買いたい人が多いと値段は上がりやすく、売りたい人が多いと下がりやすくなります。人気や期待、心配の気持ちで動きます。',point:'新しい商品が売れたら期待が増える。材料が高くなったら心配が増える。'},
+   {h:'世の中の出来事でも動く',p:'その会社だけでなく、世の中の景気や大きな出来事でも、たくさんの会社の株が一緒に動くことがあります。',point:'会社を見る目と、世の中を見る目。両方が大事だよ。'}],
+  quiz:[
+   {q:'株を持つということは？',opts:['会社の一部を持っていること','お店の商品を買うこと','銀行にお金を預けること'],ans:0,ex:'株は会社の一部。持ち主の仲間入りだよ。'},
+   {q:'株価が上がりやすいのは？',opts:['売りたい人が多いとき','買いたい人が多いとき','どちらでも同じ'],ans:1,ex:'買いたい人が多いと値段は上がりやすいよ。'}]},
+ {id:'chart',icon:'📊',color:'linear-gradient(150deg,#2f7fe0,#159a8c)',title:'チャートの読み方',
+  pages:[
+   {h:'線グラフの見方',p:'チャートは値段の線グラフです。右へ行くほど新しい日、上へ行くほど高い値段を表します。',point:'右＝新しい日、上＝高い値段。この2つを覚えよう。'},
+   {h:'右上がりと右下がり',p:'線が右上がりなら値段が上がっている途中、右下がりなら下がっている途中です。ぎざぎざの波の大きさも見てみよう。',point:'波が大きい会社は、結果の幅も広いよ。'},
+   {h:'長い目で見る',p:'1日だけ見ると波にびっくりします。長い目で見ると、山と谷をくり返しながら進んでいることが分かります。',point:'短い目と長い目、両方で見よう。'}],
+  quiz:[
+   {q:'チャートで右へ行くほど？',opts:['新しい日になる','高い値段になる','安い値段になる'],ans:0,ex:'右は新しい日、上は高い値段だよ。'},
+   {q:'波が大きい会社の結果は？',opts:['幅が広い','幅が狭い','いつも同じ'],ans:0,ex:'波が大きいと、結果の幅も広くなるよ。'}]},
+ {id:'diversify',icon:'🧺',color:'linear-gradient(150deg,#ff9f43,#e5484d)',title:'分散の力',
+  pages:[
+   {h:'卵と籠の言葉',p:'「卵を一つの籠に全部入れない」という言葉があるよ。落としたら全部割れるからね。株も同じだよ。',point:'分けて入れるのが分散だよ。'},
+   {h:'会社を分ける',p:'何社かに分けると、一つの会社が困っても、他が助けてくれることがあります。全体への影響は小さくなります。',point:'分けるほど、一つの会社の動きに引っぱられにくい。'},
+   {h:'種類も分ける',p:'車の会社と食べ物の会社、日本の会社と外国の会社。種類も分けると、もっと安心な組み合わせになります。',point:'会社も種類も分けるのがコツだよ。'}],
+  quiz:[
+   {q:'分散の考え方として正しいのは？',opts:['一つの会社に全部入れる','何社かに分けて入れる','現金に全部する'],ans:1,ex:'分けて入れるのが分散だよ。'},
+   {q:'分散すると、全体への影響は？',opts:['小さくなる','大きくなる','変わらない'],ans:0,ex:'一つの会社が困っても、全体への影響は小さくなるよ。'}]},
+ {id:'risk',icon:'⚖️',color:'linear-gradient(150deg,#7c5ce5,#2f7fe0)',title:'リスクとリターン',
+  pages:[
+   {h:'表と裏のセット',p:'リスクは減る心配、リターンは増える力です。この2つは表と裏のセットで、片方だけ大きくはなりにくいものです。',point:'大きく増える力と、大きく減る心配はセット。'},
+   {h:'預金と株の違い',p:'銀行の預金はほとんど動かず、少しだけ増えます。株は大きく増えることも、大きく減ることもあります。',point:'動きが小さい分、増える力も小さい。'},
+   {h:'自分に合う大きさ',p:'大事なのは、自分が耐えられる大きさを選ぶことです。夜に心配で眠れないほどは、大きすぎるかもしれません。',point:'安心できる大きさが、自分に合う大きさだよ。'}],
+  quiz:[
+   {q:'リスクとリターンの関係は？',opts:['大きく増える力と大きく減る心配はセット','どちらも小さい','増える力だけが大きい'],ans:0,ex:'リスクとリターンは表と裏のセットだよ。'},
+   {q:'預金は株と比べて？',opts:['動きが小さい','動きが大きい','同じ動き'],ans:0,ex:'預金はほとんど動かず、少しだけ増えるよ。'}]},
+ {id:'report',icon:'🧾',color:'linear-gradient(150deg,#159a8c,#22a565)',title:'会社の成績表',
+  pages:[
+   {h:'売上と利益',p:'売上は売ったお金、利益は材料費や人件費を引いて残ったお金です。売上が増えても、費用が増えると利益は減ります。',point:'利益は、費用を引いた残りだよ。'},
+   {h:'成績と株価',p:'成績が良い会社は、応援したい人が増えやすくなります。でも、必ず上がるわけではありません。期待が先に進んでいることもあります。',point:'成績は大事。でも株価は気持ちでも動くよ。'},
+   {h:'材料と費用を見る',p:'材料が高くなると、作る費用が増えます。値段を上げられるか、作り方を変えられるかで、影響は変わります。',point:'売る力と、費用を抑える力。両方見よう。'}],
+  quiz:[
+   {q:'利益とは？',opts:['売ったお金から費用を引いて残った分','売ったお金の全部','株価そのもの'],ans:0,ex:'利益は費用を引いた残りだよ。'},
+   {q:'成績が良い会社の株価は？',opts:['必ず上がる','上がりやすいが必ずではない','必ず下がる'],ans:1,ex:'応援したい人は増えやすいけど、必ずではないよ。'}]},
+ {id:'future',icon:'🔮',color:'linear-gradient(150deg,#e5484d,#7c5ce5)',title:'未来の試し方',
+  pages:[
+   {h:'未来は分からない',p:'未来は誰にも分かりません。だから一つの予想ではなく、三つの場面で考えます。上がる場面、横ばいの場面、下がる場面です。',point:'予測は、幅で考えるのがコツだよ。'},
+   {h:'確率を付ける',p:'それぞれの場面に確率を付けると、「どのくらい起きそうか」が見えます。確率の合計は100%になります。',point:'当てるためではなく、備えるための確率だよ。'},
+   {h:'1000通り試す',p:'コンピューターで未来を1000通り試して、結果の集まりを見る方法がモンテカルロです。真ん中だけでなく、端っこの悪い結果にも備えられます。',point:'当てる魔法ではなく、幅を知る道具だよ。'}],
+  quiz:[
+   {q:'未来の予測で大事なのは？',opts:['一つの点ではなく幅で考えること','当たる予想を一つ選ぶこと','会社名だけで決めること'],ans:0,ex:'予測は幅で考えるのがコツだよ。'},
+   {q:'モンテカルロで見るのは？',opts:['1000通り試した結果の集まり','真ん中の結果だけ','当たる未来'],ans:0,ex:'結果の集まりを見るのがモンテカルロだよ。'}]}
+];
+const LEARN_KEY='kabu_learn_v2';
+function loadLearn(){try{return JSON.parse(localStorage.getItem(LEARN_KEY)||'{}')}catch{return{}}}
+function openLearn(){
+  se('tap');showScreen('screen-learn');
+  const prog=loadLearn();
+  const stars=UNITS.reduce((a,u)=>a+(prog[u.id]||0),0);
+  setRuby('learn-progress',`星を ${stars} / ${UNITS.length*2} 個集めたよ。読み終えたらクイズに答えよう。全問正解でマスター！`);
+  document.getElementById('unit-grid').innerHTML=UNITS.map(u=>{
+    const s=prog[u.id]||0;
+    return `<button class="unit-card" style="background:${u.color}" onclick="openUnit('${u.id}')">
+      <span class="emoji">${u.icon}</span>
+      <span class="unit-title">${rubyize(u.title)}</span>
+      <span class="unit-stars">${'★'.repeat(s)}${'☆'.repeat(2-s)}${s===2?' 🏆':''}</span>
+    </button>`;
+  }).join('');
+}
+let lesson=null;
+function openUnit(id){
+  se('tap');
+  const unit=UNITS.find(u=>u.id===id);
+  lesson={unit,page:0,quizIdx:0,score:0,locked:false};
+  setRuby('lesson-title',unit.title);
+  showScreen('screen-lesson');
+  renderLesson();
+}
+function lessonTotal(){return lesson.unit.pages.length+lesson.unit.quiz.length+1}
+function renderLesson(){
+  const{unit,page}=lesson,body=document.getElementById('lesson-body');
+  const np=unit.pages.length;
+  if(page<np){
+    const p=unit.pages[page];
+    body.innerHTML=`<h2>${unit.icon} ${rubyize(p.h)}</h2><p>${rubyize(p.p)}</p><div class="point">${rubyize(p.point)}</div><div class="lesson-art">${unit.icon}</div><div class="lesson-try">${rubyize('読み終えたらクイズに答えよう。学んだことはシミュレーターで試せるよ。')}</div>`;
+  }else if(page<np+unit.quiz.length){
+    const qi=page-np,q=unit.quiz[qi];
+    lesson.quizIdx=qi;lesson.locked=false;
+    body.innerHTML=`<h2>❓ ${rubyize('クイズ')} ${qi+1} / ${unit.quiz.length}</h2>
+      <p style="font-size:15px;font-weight:1000;color:var(--navy)">${rubyize(q.q)}</p>
+      <div class="choice-list">${q.opts.map((o,i)=>`<button class="choice-btn" onclick="answerQuiz(${i},this)">${rubyize(o)}</button>`).join('')}</div>
+      <div class="quiz-fb" id="quiz-fb" style="margin-top:9px"></div>`;
+  }else{
+    const perfect=lesson.score===unit.quiz.length;
+    body.innerHTML=`<h2>${perfect?'🏆':'🌱'} ${rubyize(perfect?'全問正解！マスターだね':'あと少し！もう一度挑戦してみよう')}</h2>
+      <p>${rubyize(`${unit.quiz.length}問のうち${lesson.score}問正解したよ。`)}</p>
+      <div class="point">${rubyize('学んだことをシミュレーターで使ってみよう。')}</div>
+      <div class="btn-row" style="margin-top:11px">
+        <button class="big-btn purple" onclick="openLearn()">${rubyize('学べるモードへ戻る')}</button>
+        <button class="big-btn orange" onclick="openSim()">${rubyize('シミュレーターで試す')}</button>
+      </div>`;
+  }
+  document.getElementById('lesson-dots').innerHTML=
+    Array.from({length:lessonTotal()},(_,i)=>`<div class="dot ${i===page?'on':''}"></div>`).join('');
+  document.getElementById('lesson-prev').disabled=page===0;
+  const next=document.getElementById('lesson-next');
+  const inQuiz=page>=np&&page<np+unit.quiz.length;
+  next.disabled=inQuiz&&!lesson.locked;
+  next.innerHTML=rubyize(page>=lessonTotal()-1?'おしまい':'次へ →');
+  body.scrollTop=0;
 }
 function answerQuiz(i,btn){
-  if(quizLocked)return;quizLocked=true;const q=quizData[quizIndex];const buttons=[...document.querySelectorAll('#quiz-choices .choice-btn')];
-  const fb=document.getElementById('quiz-feedback');
-  if(i===q.ans){quizScore++;btn.classList.add('correct');fb.className='feedback good';fb.innerHTML=rubyize('正解！ '+q.explain);confetti({particleCount:45,spread:50,origin:{y:.7}})}
-  else{btn.classList.add('wrong');buttons[q.ans]?.classList.add('correct');fb.className='feedback bad';fb.innerHTML=rubyize('もう一歩！ '+q.explain)}
-  setRuby('quiz-score',`${quizScore}問正解`);document.getElementById('quiz-next').classList.remove('hidden')
+  if(lesson.locked)return;lesson.locked=true;
+  const q=lesson.unit.quiz[lesson.quizIdx];
+  const buttons=[...document.querySelectorAll('#lesson-body .choice-btn')];
+  const fb=document.getElementById('quiz-fb');
+  if(i===q.ans){lesson.score++;btn.classList.add('correct');fb.className='quiz-fb good';fb.innerHTML=rubyize('正解！ '+q.ex);se('good')}
+  else{btn.classList.add('wrong');buttons[q.ans].classList.add('correct');fb.className='quiz-fb bad';fb.innerHTML=rubyize('もう一歩！ '+q.ex);se('bad')}
+  document.getElementById('lesson-next').disabled=false;
 }
-function nextQuiz(){quizIndex++;renderQuiz()}
+function lessonMove(d){
+  se('tap');
+  const nextPage=lesson.page+d;
+  if(nextPage<0)return;
+  if(nextPage>=lessonTotal()){openLearn();return}
+  lesson.page=nextPage;
+  if(lesson.page===lessonTotal()-1){
+    const prog=loadLearn();
+    prog[lesson.unit.id]=Math.max(prog[lesson.unit.id]||0,lesson.score);
+    localStorage.setItem(LEARN_KEY,JSON.stringify(prog));
+    if(lesson.score===lesson.unit.quiz.length)confettiBurst();
+  }
+  renderLesson();
+}
 
-function loadAllowance(){return JSON.parse(localStorage.getItem('allowanceEntries')||'[]')}
-function saveAllowance(entries){localStorage.setItem('allowanceEntries',JSON.stringify(entries))}
-function openAllowance(){renderAllowance();showScreen('screen-allowance')}
-function renderAllowance(){
-  const entries=loadAllowance(),totals={spend:0,save:0,invest:0};entries.forEach(e=>totals[e.category]=(totals[e.category]||0)+e.amount);
-  setRuby('allow-spend',`${totals.spend}円`);setRuby('allow-save',`${totals.save}円`);setRuby('allow-invest',`${totals.invest}円`);
-  const list=document.getElementById('allowance-history');if(!list)return;
-  if(!entries.length){list.innerHTML=`<div class="small-note">${rubyize('まだ記録はありません。保護者モードから追加できます。')}</div>`;return}
-  const names={spend:'つかった',save:'ためた',invest:'そだてる'};
-  list.innerHTML=entries.slice().reverse().map(e=>`<div class="history-item"><div class="history-main">${rubyize(`${names[e.category]}：${e.amount}円`)}</div><div class="history-sub">${rubyize(`${e.note}・${e.date}`)}</div></div>`).join('')
+/* ===== 音（Web Audio生成BGM＋SE） ===== */
+let audioCtx=null,bgmTimer=null,bgmOn=false,bgmVol=.5,bgmStep=0;
+const SOUND_KEY='kabu_sound_v2';
+try{const s=JSON.parse(localStorage.getItem(SOUND_KEY)||'{}');bgmOn=!!s.on;bgmVol=s.vol==null?.5:s.vol}catch{}
+function ensureAudio(){
+  if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+  if(audioCtx.state==='suspended')audioCtx.resume();
+  return audioCtx;
 }
-function addAllowanceEntry(){
-  const amount=Number(document.getElementById('entry-amount').value),category=document.getElementById('entry-category').value,note=document.getElementById('entry-note').value;
-  if(!Number.isFinite(amount)||amount<=0){alert('金額を入力してください。');return}
-  const entries=loadAllowance();entries.push({id:Date.now(),amount:Math.round(amount),category,note,date:new Date().toLocaleDateString('ja-JP')});saveAllowance(entries);
-  document.getElementById('entry-amount').value='';renderAllowance();alert('記録を追加しました。')
+function tone(freq,time,dur,type,gain){
+  const ctx=ensureAudio(),o=ctx.createOscillator(),g=ctx.createGain();
+  o.type=type||'sine';o.frequency.value=freq;
+  g.gain.setValueAtTime(0,time);
+  g.gain.linearRampToValueAtTime(gain,time+.02);
+  g.gain.exponentialRampToValueAtTime(.0001,time+dur);
+  o.connect(g).connect(ctx.destination);o.start(time);o.stop(time+dur+.05);
 }
-function openParentGate(){pinInput='';renderPinGate();showScreen('screen-parent-gate')}
-function renderPinGate(){
-  settings=loadSettings();const first=!settings.pinInitialized;
-  setRuby('pin-title',first?'最初の暗証番号を決めよう':'暗証番号を入れてください');
-  setRuby('pin-desc',first?'好きな四桁を入力すると、保護者用の暗証番号として保存します。':'四桁の暗証番号を入力してください。');
-  document.getElementById('pin-dots').textContent='●'.repeat(pinInput.length)+'○'.repeat(4-pinInput.length);
-  const keys=[1,2,3,4,5,6,7,8,9,'消す',0,'決定'];
-  document.getElementById('pin-grid').innerHTML=keys.map(k=>`<button class="pin-btn" onclick="pressPin('${k}')">${rubyize(k)}</button>`).join('');
-  const fb=document.getElementById('pin-feedback');fb.className='feedback';fb.innerHTML=''
+const BGM_NOTES=[523.25,587.33,659.25,783.99,659.25,587.33,523.25,440,493.88,587.33,659.25,587.33,523.25,587.33,440,392];
+function bgmTick(){
+  if(!bgmOn)return;
+  const ctx=ensureAudio(),t=ctx.currentTime+.05;
+  tone(BGM_NOTES[bgmStep%BGM_NOTES.length],t,.42,'triangle',.10*bgmVol);
+  if(bgmStep%4===0)tone(BGM_NOTES[bgmStep%BGM_NOTES.length]/2,t,1.5,'sine',.07*bgmVol);
+  bgmStep++;
 }
-function pressPin(key){if(key==='消す')pinInput=pinInput.slice(0,-1);else if(key==='決定'){submitPin();return}else if(pinInput.length<4)pinInput+=key;renderPinGate()}
-function submitPin(){
-  if(pinInput.length!==4){const fb=document.getElementById('pin-feedback');fb.className='feedback bad';fb.innerHTML=rubyize('四桁を入力してください。');return}
-  settings=loadSettings();
-  if(!settings.pinInitialized){settings.pin=pinInput;settings.pinInitialized=true;localStorage.setItem('moneyExplorerSettings',JSON.stringify(settings));openParentPanel()}
-  else if(pinInput===settings.pin)openParentPanel();
-  else{const fb=document.getElementById('pin-feedback');fb.className='feedback bad';fb.innerHTML=rubyize('暗証番号が違います。');pinInput='';setTimeout(renderPinGate,700)}
+function startBgm(){ensureAudio();if(bgmTimer)clearInterval(bgmTimer);bgmTick();bgmTimer=setInterval(bgmTick,430)}
+function stopBgm(){if(bgmTimer){clearInterval(bgmTimer);bgmTimer=null}}
+function saveSound(){localStorage.setItem(SOUND_KEY,JSON.stringify({on:bgmOn,vol:bgmVol}))}
+function renderSound(){
+  const t=document.getElementById('bgm-toggle');
+  t.textContent=bgmOn?'ON':'OFF';t.classList.toggle('on',bgmOn);
+  document.getElementById('bgm-vol').value=Math.round(bgmVol*100);
 }
-function openParentPanel(){showScreen('screen-parent')}
-function lockParent(){pinInput='';goHome()}
-function changePin(){
-  const v=document.getElementById('new-pin').value.trim();if(!/^\d{4}$/.test(v)){alert('四桁の数字を入力してください。');return}
-  settings=loadSettings();settings.pin=v;settings.pinInitialized=true;localStorage.setItem('moneyExplorerSettings',JSON.stringify(settings));
-  document.getElementById('new-pin').value='';alert('暗証番号を変更しました。')
+function toggleBgm(){
+  bgmOn=!bgmOn;saveSound();renderSound();
+  if(bgmOn)startBgm();else stopBgm();
+  se('tap');
 }
-function resetGameData(){if(!confirm('ゲームの記録を初期化しますか？'))return;localStorage.removeItem('lastSplit');splitState={spend:100,save:100,invest:100};renderSplit();alert('ゲームを初期化しました。')}
-function resetAllowanceData(){if(!confirm('お小遣い帳の記録をすべて削除しますか？'))return;localStorage.removeItem('allowanceEntries');renderAllowance();alert('お小遣い帳を初期化しました。')}
+function setVol(v){bgmVol=v/100;saveSound();if(bgmOn&&!bgmTimer)startBgm()}
+function openSound(){soundReturn=currentScreen;se('tap');renderSound();showScreen('screen-sound')}
+function soundBack(){se('tap');showScreen(soundReturn==='screen-sound'?'screen-home':soundReturn)}
+function se(kind){
+  try{
+    const ctx=ensureAudio(),t=ctx.currentTime;
+    if(kind==='tap')tone(880,t,.09,'sine',.05);
+    else if(kind==='good'){tone(659.25,t,.16,'triangle',.09);tone(987.77,t+.11,.24,'triangle',.09)}
+    else if(kind==='bad')tone(220,t,.28,'sawtooth',.035);
+  }catch{}
+}
+document.addEventListener('pointerdown',()=>{if(bgmOn&&!bgmTimer)startBgm()},{once:true});
 
-function init(){
-  applyStaticRuby();
-  setRuby('home-title','🪙 お金探検隊');
-  setRuby('home-copy','使う、貯める、育てる。三つのお金を、ゲームで楽しく学ぼう！');
-  addVersionInfo();renderSplit();renderAllowance();fetchPokemon('pokemon-home');
+/* ===== トースト／紙吹雪／ロゴ ===== */
+let toastTimer=null;
+function toast(msg){
+  let el=document.getElementById('toast');
+  if(!el){
+    el=document.createElement('div');el.id='toast';
+    el.style.cssText='position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:9600;max-width:88vw;background:rgba(14,42,71,.94);color:#fff;font-weight:800;font-size:12.5px;line-height:1.6;border-radius:16px;padding:11px 15px;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.3)';
+    document.body.appendChild(el);
+  }
+  el.innerHTML=rubyize(msg);el.style.display='block';
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.display='none',3200);
 }
-init();
+function confettiBurst(){
+  const cv=document.getElementById('confetti'),ctx=cv.getContext('2d');
+  cv.width=innerWidth;cv.height=innerHeight;
+  const colors=['#ffd54a','#22a565','#2f7fe0','#e5484d','#7c5ce5','#ff9f43'];
+  const parts=Array.from({length:110},()=>({x:Math.random()*cv.width,y:-20-Math.random()*cv.height*.35,
+    vx:(Math.random()-.5)*3,vy:2.5+Math.random()*3.5,s:6+Math.random()*7,
+    c:colors[Math.random()*colors.length|0],r:Math.random()*Math.PI,vr:(Math.random()-.5)*.25}));
+  let frames=0;
+  (function anim(){
+    ctx.clearRect(0,0,cv.width,cv.height);
+    for(const p of parts){
+      p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;
+      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.fillStyle=p.c;
+      ctx.fillRect(-p.s/2,-p.s/2,p.s,p.s*.62);ctx.restore();
+    }
+    if(++frames<130)requestAnimationFrame(anim);else ctx.clearRect(0,0,cv.width,cv.height);
+  })();
+}
+function drawLogoChart(){
+  const cv=document.getElementById('logo-chart');if(!cv)return;
+  const ctx=cv.getContext('2d'),W=cv.width,H=cv.height;ctx.clearRect(0,0,W,H);
+  const rng=mulberry32(20261229);let v=.78;const pts=[];
+  for(let i=0;i<=36;i++){pts.push(v);v=Math.max(.12,Math.min(.95,v-(rng()-.42)*.09))}
+  ctx.beginPath();
+  pts.forEach((p,i)=>{const x=W*i/36,y=H*p;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});
+  ctx.strokeStyle='#ffd54a';ctx.lineWidth=6;ctx.lineJoin='round';ctx.stroke();
+  ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.closePath();
+  ctx.fillStyle='rgba(255,213,74,.20)';ctx.fill();
+}
+drawLogoChart();
+renderSound();
 </script>
-<script src="beta.js"></script>
 </body>
 </html>

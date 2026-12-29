@@ -1,93 +1,118 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8">
-  <title>ポケモン・しぜんマスター</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="icon" href="favicon.png" type="image/png">
-  <style>
-    body {
-      font-family: 'Arial', sans-serif;
-      background: #e8f5e9;
-      text-align: center;
-      padding: 10px;
-      transition: 0.3s;
-    }
-    ruby { ruby-align: center; }
-    rt { font-size: 0.5em; color: #2e7d32; font-weight: normal; }
-
-    h1 { color: #2e7d32; margin-bottom: 5px; font-size: 24px; }
-    #status { font-size: 16px; color: #388e3c; margin-bottom: 10px; font-weight: bold; }
-
-    #quiz-card {
-      background: white;
-      border-radius: 20px;
-      padding: 15px;
-      display: inline-block;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-      margin-bottom: 15px;
-      width: 95%;
-      max-width: 400px;
-    }
-    
-    #pokemon-img { width: 140px; height: 140px; background: #f1f8e9; border-radius: 50%; border: 4px solid #a5d6a7; margin-bottom: 10px; }
-    #question-text { font-size: 18px; font-weight: bold; color: #333; margin: 10px 0; line-height: 1.8; padding: 0 5px; }
-
-    .choices-container {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      max-width: 500px;
-      margin: 10px auto;
-    }
-    .choice-btn {
-      padding: 15px 5px;
-      font-size: 15px;
-      font-weight: bold;
-      background-color: white;
-      border: 3px solid #a5d6a7;
-      border-radius: 12px;
-      cursor: pointer;
-      transition: 0.2s;
-      box-shadow: 0 4px #81c784;
-    }
-    .choice-btn:active { transform: translateY(2px); box-shadow: 0 2px #81c784; }
-    .choice-btn:disabled { opacity: 0.7; cursor: default; }
-
-    #result { font-size: 20px; margin-top: 10px; font-weight: bold; min-height: 30px; }
-    #next-button {
-      margin-top: 15px; padding: 12px 40px; font-size: 18px;
-      background-color: #4caf50; color: white; border: none;
-      border-radius: 30px; cursor: pointer; display: none; font-weight: bold;
-    }
-    #version-info { position: fixed; bottom: 5px; right: 5px; font-size: 9px; color: #9e9e9e; }
-  </style>
+<meta charset="UTF-8">
+<title>みつけよう！しぜんのふしぎ</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="icon" href="favicon.png" type="image/png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;font-family:"Hiragino Maru Gothic ProN","BIZ UDPGothic","Yu Gothic",sans-serif;
+ background:linear-gradient(180deg,#7ed6f7 0%,#b8ecff 34%,#d8f7c9 72%,#8ed081 100%);
+ color:#234;overflow:hidden}
+ruby{ruby-align:center}rt{font-size:.48em;color:#2e7d32;font-weight:700}
+#nav-back{position:fixed;top:8px;left:8px;z-index:9000;display:flex;align-items:center;height:40px;padding:0 16px;
+ background:#fff;color:#444;border:3px solid #ffb74d;border-radius:999px;font-weight:900;font-size:15px;
+ text-decoration:none;box-shadow:0 3px 0 #e08a1e}
+#nav-back:active{transform:translateY(2px);box-shadow:0 1px 0 #e08a1e}
+#app{height:100dvh;max-width:520px;margin:0 auto;padding:54px 10px 8px;display:flex;flex-direction:column;gap:6px}
+header{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:52px}
+.logo{line-height:1.02;text-align:left;filter:drop-shadow(0 2px 0 rgba(0,0,0,.18))}
+.logo .sub{display:block;font-size:15px;font-weight:900;color:#ff7a00;letter-spacing:.08em;
+ -webkit-text-stroke:3px #fff;paint-order:stroke fill;text-shadow:2px 2px 0 #fff,-1px -1px 0 #fff,1px -1px 0 #fff,-1px 1px 0 #fff}
+.logo .main{display:block;font-size:clamp(24px,7.2vw,34px);font-weight:900;color:#1565d8;letter-spacing:.02em;white-space:nowrap;
+ text-shadow:2px 2px 0 #fff,-2px -2px 0 #fff,2px -2px 0 #fff,-2px 2px 0 #fff,0 3px 0 #0d47a1}
+.controls{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}
+.pillbtn{border:3px solid #ffd54f;background:#fff;border-radius:999px;padding:3px 10px;font-weight:900;
+ font-size:13px;color:#5d4037;box-shadow:0 3px 0 #f0a500;cursor:pointer;font-family:inherit}
+.pillbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #f0a500}
+#bgm-row{display:flex;align-items:center;gap:4px}
+#vol{width:64px;accent-color:#ff8f00}
+#status{align-self:center;background:rgba(255,255,255,.92);border:2px solid #fff;border-radius:999px;
+ padding:2px 14px;font-size:14px;font-weight:900;color:#2e7d32;box-shadow:0 2px 6px rgba(0,0,0,.15);white-space:nowrap}
+#card{background:#fff;border:4px solid #fff;border-radius:22px;box-shadow:0 5px 0 rgba(46,125,50,.35),0 8px 18px rgba(0,0,0,.18);
+ padding:8px;display:flex;flex-direction:column;gap:6px;flex:1 1 auto;min-height:0}
+#photo-wrap{position:relative;flex:1 1 auto;min-height:84px;border-radius:16px;overflow:hidden;cursor:zoom-in;
+ background:linear-gradient(135deg,#a5d6a7,#4fc3f7);border:3px solid #ffe082}
+#photo{width:100%;height:100%;object-fit:cover;display:block}
+#photo-fallback{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:64px}
+#cat-badge{position:absolute;top:6px;left:6px;background:#ff8f00;color:#fff;font-weight:900;font-size:13px;
+ padding:2px 10px;border-radius:999px;border:2px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,.3)}
+#zoom-hint{position:absolute;top:6px;right:6px;background:rgba(0,0,0,.45);color:#fff;font-size:12px;font-weight:700;
+ padding:2px 8px;border-radius:999px}
+#credit{position:absolute;right:6px;bottom:5px;background:rgba(0,0,0,.5);color:#fff;font-size:10px;
+ padding:1px 7px;border-radius:999px;text-decoration:none}
+#question-text{font-size:clamp(17px,5vw,21px);font-weight:900;color:#263238;line-height:1.65;text-align:center;
+ padding:0 4px;word-break:keep-all;overflow-wrap:normal;line-break:strict}
+#choices{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:none}
+.choice-btn{min-height:52px;padding:6px 4px;font-size:clamp(14px,4.2vw,17px);font-weight:900;font-family:inherit;
+ background:#fff;color:#234;border:3px solid #ffd54f;border-radius:16px;cursor:pointer;
+ box-shadow:0 4px 0 #f0a500;line-height:1.5;word-break:keep-all;overflow-wrap:normal;line-break:strict}
+.choice-btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #f0a500}
+.choice-btn:disabled{cursor:default;opacity:.85}
+.choice-btn.correct{background:#c8f7c5;border-color:#43a047;box-shadow:0 4px 0 #2e7d32;opacity:1}
+.choice-btn.wrong{background:#ffd6d6;border-color:#e53935;box-shadow:0 4px 0 #b71c1c;opacity:1}
+#bottom{flex:none;min-height:50px;display:flex;align-items:center;justify-content:center;gap:10px}
+#result{font-size:17px;font-weight:900;text-align:center;word-break:keep-all;line-height:1.5}
+#result.ok{color:#1b7a2e}#result.ng{color:#c62828}
+#next-button{display:none;padding:10px 22px;font-size:17px;font-weight:900;font-family:inherit;color:#fff;
+ background:linear-gradient(180deg,#ffb300,#ff8f00);border:3px solid #fff;border-radius:999px;cursor:pointer;
+ box-shadow:0 4px 0 #c66900;white-space:nowrap}
+#next-button:active{transform:translateY(3px);box-shadow:0 1px 0 #c66900}
+#beta-panel{position:fixed;inset:auto 10px 10px auto;z-index:9500;max-width:300px;background:#fff;border:3px solid #ffd54f;
+ border-radius:16px;padding:12px 14px;font-size:13px;line-height:1.7;box-shadow:0 8px 24px rgba(0,0,0,.3);display:none}
+#modal{position:fixed;inset:0;z-index:9600;background:rgba(0,0,0,.85);display:none;flex-direction:column;
+ align-items:center;justify-content:center;gap:10px;padding:16px}
+#modal img{max-width:94vw;max-height:78dvh;border-radius:14px;border:4px solid #fff;object-fit:contain;background:#fff}
+#modal .cap{color:#fff;font-size:13px;text-align:center;line-height:1.6}
+#modal a{color:#ffe082}
+#modal-close{padding:9px 30px;font-size:16px;font-weight:900;font-family:inherit;border:3px solid #fff;border-radius:999px;
+ background:#ff8f00;color:#fff;box-shadow:0 4px 0 #c66900;cursor:pointer}
+.pop{animation:pop .35s ease}
+@keyframes pop{0%{transform:scale(.96)}60%{transform:scale(1.02)}100%{transform:scale(1)}}
+.confetti{position:fixed;top:-10px;z-index:9400;pointer-events:none;font-size:20px;animation:fall 1.4s ease-in forwards}
+@keyframes fall{to{transform:translateY(105dvh) rotate(300deg);opacity:.2}}
+</style>
 <script src="wide.js?v=2"></script>
 </head>
 <body>
-<style>
-  html { padding-top: 52px; }
-  #nav-back { position: fixed; top: 8px; left: 8px; z-index: 9000; display: flex; align-items: center; height: 40px; padding: 0 16px;
-    background: #fff; color: #444; border: 2px solid #ffb74d; border-radius: 20px; font: bold 15px sans-serif; text-decoration: none; box-shadow: 0 2px 6px rgba(0,0,0,.15); }
-</style>
 <a id="nav-back" href="index.html">← もどる</a>
-  <div id="version-info">Ver 1.0.0</div>
-  <h1>🌿 <ruby>自然<rt>しぜん</rt></ruby>マスター</h1>
-  <div id="status">よみこみちゅう...</div>
-
-  <div id="quiz-card">
-    <img id="pokemon-img" src="" alt="pokemon">
+<div id="app">
+  <header>
+    <div class="logo"><span class="sub">みつけよう！</span><span class="main">しぜんのふしぎ</span></div>
+    <div class="controls">
+      <div id="bgm-row">
+        <button class="pillbtn" id="bgm-btn" aria-label="BGMのオン・オフ">♪ BGM ON</button>
+        <input id="vol" type="range" min="0" max="100" value="50" aria-label="おとの おおきさ">
+      </div>
+      <button class="pillbtn" id="beta-btn">β1.1 ▾</button>
+    </div>
+  </header>
+  <div id="status">よみこみちゅう…</div>
+  <div id="card">
+    <div id="photo-wrap" title="タップで おおきく">
+      <img id="photo" alt="もんだいと かんけいのある しゃしん">
+      <div id="photo-fallback">🌿</div>
+      <span id="cat-badge">しぜん</span>
+      <span id="zoom-hint">🔍 タップで拡大</span>
+      <a id="credit" href="#" target="_blank" rel="noopener">写真: Wikimedia Commons</a>
+    </div>
     <div id="question-text">もんだい</div>
   </div>
-  
-  <div class="choices-container" id="choices"></div>
-  <div id="result"></div>
-  
-  <button id="next-button" onclick="generateQuiz()"><ruby>次<rt>つぎ</rt></ruby>のもんだいへ！</button>
-  <br><br>
-  
-
-  <script>
+  <div id="choices"></div>
+  <div id="bottom">
+    <div id="result"></div>
+    <button id="next-button">つぎの もんだいへ！ ▶</button>
+  </div>
+</div>
+<div id="beta-panel"><b>β1.1</b><br>・デザインを あたらしくしたよ<br>・もんだいに あわせて しゃしんが でるよ（タップで拡大）<br>・BGMと おとの おおきさを かえられるよ<br>・もんだいは ぜんぶで100もん</div>
+<div id="modal" role="dialog" aria-label="しゃしんの拡大">
+  <img id="modal-img" alt="かくだいした しゃしん">
+  <div class="cap" id="modal-cap"></div>
+  <button id="modal-close">とじる</button>
+</div>
+<script>
     const natureQuestions = [
       // --- 1. どうぶつの ふしぎ（30問） ---
       { q: "ゾウさんの ながい おはなは、なにを するために <ruby>使<rt>つか</rt></ruby>う？", a: ["ごはんを <ruby>食<rt>た</rt></ruby>べる", "ピアノを <ruby>弾<rt>ひ</rt></ruby>く", "ジャンプする", "<ruby>空<rt>そら</rt></ruby>を <ruby>飛<rt>と</rt></ruby>ぶ"] },
@@ -198,82 +223,227 @@
       { q: "わたしたちが いきをするのに、ひつようなのは？", a: ["<ruby>空気<rt>くうき</rt></ruby>", "お<ruby>菓子<rt>かし</rt></ruby>", "ジュース", "おもちゃ"] }
     ];
 
-    let correctStreak = 0;
-    let currentAnswer = "";
+const W='https://upload.wikimedia.org/wikipedia/commons/';
+const PHOTOS=[
+ ['ゾウ',W+'thumb/e/ec/African_elephant.jpg/960px-African_elephant.jpg'],
+ ['ペンギン',W+'thumb/b/be/SGI-2016-South_Georgia_%28Fortuna_Bay%29%E2%80%93King_penguin_%28Aptenodytes_patagonicus%29_04.jpg/960px-SGI-2016-South_Georgia_%28Fortuna_Bay%29%E2%80%93King_penguin_%28Aptenodytes_patagonicus%29_04.jpg'],
+ ['カンガルー',W+'thumb/3/34/Eastern_grey_kangaroo_dec07.jpg/960px-Eastern_grey_kangaroo_dec07.jpg'],
+ ['キリン',W+'thumb/0/07/Giraffe08_-_melbourne_zoo.jpg/960px-Giraffe08_-_melbourne_zoo.jpg'],
+ ['ライオン',W+'thumb/2/2c/Lion-1.jpg/960px-Lion-1.jpg'],
+ ['シマウマ',W+'thumb/2/23/Zebra_in_Kruger_%2829813731467%29.jpg/960px-Zebra_in_Kruger_%2829813731467%29.jpg'],
+ ['パンダ',W+'thumb/0/0f/Grosser_Panda.JPG/960px-Grosser_Panda.JPG'],
+ ['ウサギ',W+'thumb/3/37/Oryctolagus_cuniculus_Tasmania_2.jpg/330px-Oryctolagus_cuniculus_Tasmania_2.jpg'],
+ ['サル',W+'thumb/8/8b/Macaca-fascicularis_flk18447014.jpg/960px-Macaca-fascicularis_flk18447014.jpg'],
+ ['リス',W+'thumb/0/07/Grey_squirrel_%28Sciurus_carolinensis%29_02.jpg/960px-Grey_squirrel_%28Sciurus_carolinensis%29_02.jpg'],
+ ['コアラ',W+'thumb/6/69/Coala_Bear_In_Zoo_%28174217065%29.jpeg/960px-Coala_Bear_In_Zoo_%28174217065%29.jpeg'],
+ ['ラクダ',W+'thumb/4/43/07._Camel_Profile%2C_near_Silverton%2C_NSW%2C_07.07.2007.jpg/960px-07._Camel_Profile%2C_near_Silverton%2C_NSW%2C_07.07.2007.jpg'],
+ ['カメレオン',W+'thumb/c/c5/Chameleon_%28478889251%29.jpg/960px-Chameleon_%28478889251%29.jpg'],
+ ['ゴリラ',W+'thumb/5/5d/N%27Tami%2C_Western_Gorilla.jpg/960px-N%27Tami%2C_Western_Gorilla.jpg'],
+ ['ナマケモノ',W+'thumb/3/31/SlothDWA.jpg/960px-SlothDWA.jpg'],
+ ['クジラ',W+'thumb/9/9e/Humpback_stellwagen_edit.jpg/960px-Humpback_stellwagen_edit.jpg'],
+ ['イルカ',W+'thumb/7/74/Common_dolphin_noaa.jpg/960px-Common_dolphin_noaa.jpg'],
+ ['フラミンゴ',W+'thumb/4/4e/Greater_flamingo_galapagos.JPG/960px-Greater_flamingo_galapagos.JPG'],
+ ['カバ',W+'thumb/6/60/Tinga_2012_05_20_1105_%287407646954%29.jpg/960px-Tinga_2012_05_20_1105_%287407646954%29.jpg'],
+ ['チーター',W+'thumb/9/92/Male_cheetah_facing_left_in_South_Africa.jpg/960px-Male_cheetah_facing_left_in_South_Africa.jpg'],
+ ['ダチョウ',W+'thumb/8/87/North_African_Ostrich_-_Masai_Ostrich_%28Struthio_camelus_massaicus%29_-_Flickr_-_Lip_Kee.jpg/960px-North_African_Ostrich_-_Masai_Ostrich_%28Struthio_camelus_massaicus%29_-_Flickr_-_Lip_Kee.jpg'],
+ ['モグラ',W+'thumb/8/8b/Close-up_of_mole_%28cropped%29.jpg/960px-Close-up_of_mole_%28cropped%29.jpg'],
+ ['ウシ',W+'thumb/b/b8/Holstein_Cow_in_Mont%C3%A9r%C3%A9gie%2C_Quebec.jpg/960px-Holstein_Cow_in_Mont%C3%A9r%C3%A9gie%2C_Quebec.jpg'],
+ ['ヒツジ',W+'thumb/0/0b/Sheep-1822137_1920.jpg/960px-Sheep-1822137_1920.jpg'],
+ ['ニワトリ',W+'thumb/3/36/G._gallus_domesticus%2C_Neuss_%28DE%29_--_2023_--_0063.jpg/960px-G._gallus_domesticus%2C_Neuss_%28DE%29_--_2023_--_0063.jpg'],
+ ['ブタ',W+'thumb/b/bf/Pig_farm_Vampula_9.jpg/960px-Pig_farm_Vampula_9.jpg'],
+ ['スカンク',W+'thumb/0/0a/Hooded_Skunk_%28Gelsenkirchen%29.jpg/960px-Hooded_Skunk_%28Gelsenkirchen%29.jpg'],
+ ['フクロウ',W+'thumb/7/7d/Eagle_Owl_IMG_9203.JPG/960px-Eagle_Owl_IMG_9203.JPG'],
+ ['コウモリ',W+'thumb/2/29/Bat_flying_in_the_darkness.jpg/960px-Bat_flying_in_the_darkness.jpg'],
+ ['カブトムシ',W+'thumb/3/3f/Oryctes_nasicornis_%2850982864828%29.jpg/960px-Oryctes_nasicornis_%2850982864828%29.jpg'],
+ ['セミ',W+'thumb/5/50/Cicada_barbara-Cigale-20150716.jpg/960px-Cicada_barbara-Cigale-20150716.jpg'],
+ ['チョウチョ',W+'thumb/9/94/Black_Butterfly.jpg/960px-Black_Butterfly.jpg'],
+ ['ハチ',W+'thumb/3/32/Bee-apis.jpg/960px-Bee-apis.jpg'],
+ ['アリ',W+'thumb/5/55/Red_Weaver_Ant%2C_Oecophylla_smaragdina.jpg/960px-Red_Weaver_Ant%2C_Oecophylla_smaragdina.jpg'],
+ ['クモ',W+'thumb/7/79/Spider_web_with_dew_drops03.jpg/960px-Spider_web_with_dew_drops03.jpg'],
+ ['ダンゴムシ',W+'thumb/4/4b/Porcellio_laevis_-_Bouxweerd20090527_897.jpg/960px-Porcellio_laevis_-_Bouxweerd20090527_897.jpg'],
+ ['ホタル',W+'thumb/8/81/Photinus_pyralis_Firefly_2.jpg/960px-Photinus_pyralis_Firefly_2.jpg'],
+ ['カマキリ',W+'thumb/1/10/Mantis_%28European%29.jpg/960px-Mantis_%28European%29.jpg'],
+ ['テントウムシ',W+'thumb/f/f2/Coccinella_magnifica01.jpg/960px-Coccinella_magnifica01.jpg'],
+ ['おたまじゃくし',W+'thumb/3/39/European_Common_Frog_Rana_temporaria.jpg/960px-European_Common_Frog_Rana_temporaria.jpg'],
+ ['カエル',W+'thumb/3/39/European_Common_Frog_Rana_temporaria.jpg/960px-European_Common_Frog_Rana_temporaria.jpg'],
+ ['カタツムリ',W+'thumb/d/db/Helix_pomatia_89a.jpg/500px-Helix_pomatia_89a.jpg'],
+ ['ザリガニ',W+'thumb/f/f6/Rode_amerikaanse_rivierkreeft%2C_Red_Swamp_Crayfish%2C_Procambarus_clarkii_04.jpg/960px-Rode_amerikaanse_rivierkreeft%2C_Red_Swamp_Crayfish%2C_Procambarus_clarkii_04.jpg'],
+ ['タコ',W+'thumb/5/57/Octopus2.jpg/960px-Octopus2.jpg'],
+ ['イカ',W+'thumb/9/9a/Histioteuthis_reversa_%28Michael_Vecchione%2C_NOAA%29.JPG/960px-Histioteuthis_reversa_%28Michael_Vecchione%2C_NOAA%29.JPG'],
+ ['サメ',W+'thumb/4/46/Great_White_Shark_%2814914314711%29.jpg/960px-Great_White_Shark_%2814914314711%29.jpg'],
+ ['カニ',W+'thumb/5/5e/Fresh_Crab.jpg/960px-Fresh_Crab.jpg'],
+ ['クラゲ',W+'thumb/f/f9/Aurelia_aurita_%28Cnidaria%29_Luc_Viatour.jpg/960px-Aurelia_aurita_%28Cnidaria%29_Luc_Viatour.jpg'],
+ ['ヒトデ',W+'thumb/0/0d/Starfish.jpg/960px-Starfish.jpg'],
+ ['タツノオトシゴ',W+'thumb/8/8c/Seepferd.jpg/960px-Seepferd.jpg'],
+ ['サカナ',W+'thumb/9/9e/Poissons_r%C3%A9cifaux_de_Mayotte.jpg/960px-Poissons_r%C3%A9cifaux_de_Mayotte.jpg'],
+ ['トビウオ',W+'thumb/e/e8/Flying_Fish_%28PSF%29.png/960px-Flying_Fish_%28PSF%29.png'],
+ ['ヤドカリ',W+'thumb/7/71/Pagurus_prideaux.jpg/960px-Pagurus_prideaux.jpg'],
+ ['ミミズ',W+'thumb/f/f9/MinhocaDSC6461.jpg/960px-MinhocaDSC6461.jpg'],
+ ['アメンボ',W+'thumb/1/1d/Water_strider_Gerris_lacustris.jpg/960px-Water_strider_Gerris_lacustris.jpg'],
+ ['トンボ',W+'thumb/0/0a/Dragonfly_9-13-05_Morro_Bay%2C_CA_cce2-dragonfly-3829-9-13-05-20x16.jpg/960px-Dragonfly_9-13-05_Morro_Bay%2C_CA_cce2-dragonfly-3829-9-13-05-20x16.jpg'],
+ ['クワガタ',W+'thumb/3/3f/Oryctes_nasicornis_%2850982864828%29.jpg/960px-Oryctes_nasicornis_%2850982864828%29.jpg'],
+ ['ハエ',W+'thumb/e/ed/Housefly_on_a_leaf_crop.jpg/960px-Housefly_on_a_leaf_crop.jpg'],
+ ['ミノムシ',W+'thumb/9/94/Bagworm%2C_Liothula_omnivora.jpg/500px-Bagworm%2C_Liothula_omnivora.jpg'],
+ ['カイコ',W+'thumb/f/fa/Silk_Pavilion_silkworm2.jpg/960px-Silk_Pavilion_silkworm2.jpg'],
+ ['ヒマワリ',W+'thumb/2/26/Ay%C3%A7i%C3%A7e%C4%9Fi_-_Common_Sunflower_-_Helianthus_annuus.jpg/960px-Ay%C3%A7i%C3%A7e%C4%9Fi_-_Common_Sunflower_-_Helianthus_annuus.jpg'],
+ ['タンポポ',W+'thumb/3/35/Taraxacum_officinale_%28inflorescense%29.jpg/960px-Taraxacum_officinale_%28inflorescense%29.jpg'],
+ ['サクラ',W+'thumb/e/e9/2007_Sakura_of_Fukushima-e_007.jpg/960px-2007_Sakura_of_Fukushima-e_007.jpg'],
+ ['リンゴ',W+'thumb/6/61/Apples_on_tree_2011_G1.jpg/960px-Apples_on_tree_2011_G1.jpg'],
+ ['サツマイモ',W+'thumb/7/74/Sweet_potatoes_2.jpg/960px-Sweet_potatoes_2.jpg'],
+ ['アサガオ',W+'thumb/4/49/Morning_Glory_%282%29.jpg/960px-Morning_Glory_%282%29.jpg'],
+ ['サボテン',W+'thumb/5/5a/Carnegiea_gigantea_01_ies.jpg/960px-Carnegiea_gigantea_01_ies.jpg'],
+ ['スイカ',W+'thumb/a/ae/Watermelon_cross_BNC.jpg/960px-Watermelon_cross_BNC.jpg'],
+ ['どんぐり',W+'thumb/2/2e/Quercus_robur_acorn_-_Keila.jpg/960px-Quercus_robur_acorn_-_Keila.jpg'],
+ ['イチゴ',W+'thumb/e/e1/Starr_080704-9078_Fragaria_x_ananassa.jpg/960px-Starr_080704-9078_Fragaria_x_ananassa.jpg'],
+ ['はっぱ',W+'thumb/c/cd/Autumnnleaves.JPG/960px-Autumnnleaves.JPG'],
+ ['タケノコ',W+'thumb/d/df/Bamboo_forest_in_Guangde.jpg/960px-Bamboo_forest_in_Guangde.jpg'],
+ ['クリ',W+'thumb/9/9d/Chestnuts.jpg/960px-Chestnuts.jpg'],
+ ['チューリップ',W+'thumb/7/74/Tulipa_%27Apeldoorn_Elite%27_a1.jpg/960px-Tulipa_%27Apeldoorn_Elite%27_a1.jpg'],
+ ['モモ',W+'thumb/8/89/Yellow_peach_and_cross_section.jpg/960px-Yellow_peach_and_cross_section.jpg'],
+ ['松',W+'thumb/1/16/Focus_stacked_pine_cone.jpg/960px-Focus_stacked_pine_cone.jpg'],
+ ['バナナ',W+'thumb/2/27/Bananas_%2848585009292%29.jpg/960px-Bananas_%2848585009292%29.jpg'],
+ ['米',W+'thumb/5/55/Byeo_%28Japonica_rice%29.jpg/960px-Byeo_%28Japonica_rice%29.jpg'],
+ ['クローバー',W+'thumb/e/ec/Trevos_Bastavales_Galicia_063.jpg/960px-Trevos_Bastavales_Galicia_063.jpg'],
+ ['にじ',W+'thumb/b/b5/Rainbow2.jpg/960px-Rainbow2.jpg'],
+ ['ゆき',W+'thumb/5/5b/Flocons_-_tombe_la_neige_%283235966422%29.jpg/960px-Flocons_-_tombe_la_neige_%283235966422%29.jpg'],
+ ['かみなり',W+'thumb/b/b6/Lightning_%283762193048%29.jpg/960px-Lightning_%283762193048%29.jpg'],
+ ['地球',W+'thumb/7/7e/The_Earth_seen_from_Apollo_17_with_white_background.jpg/960px-The_Earth_seen_from_Apollo_17_with_white_background.jpg'],
+ ['雲',W+'thumb/6/69/Clouds_and_blue_sky_in_Russia._IMG_057.jpg/960px-Clouds_and_blue_sky_in_Russia._IMG_057.jpg'],
+ ['流れ星',W+'thumb/1/18/Milky_way_2_md.jpg/960px-Milky_way_2_md.jpg'],
+ ['こおり',W+'thumb/4/49/Arctic_Ice_2.JPG/960px-Arctic_Ice_2.JPG'],
+ ['月',W+'thumb/e/e4/Moon_merged_small.jpg/960px-Moon_merged_small.jpg'],
+ ['日さま',W+'thumb/c/c8/Sunrise.PNG/960px-Sunrise.PNG'],
+ ['太陽',W+'thumb/c/c8/Sunrise.PNG/960px-Sunrise.PNG'],
+ ['海',W+'thumb/9/9e/Humpback_stellwagen_edit.jpg/960px-Humpback_stellwagen_edit.jpg'],
+ ['花',W+'thumb/7/74/Tulipa_%27Apeldoorn_Elite%27_a1.jpg/960px-Tulipa_%27Apeldoorn_Elite%27_a1.jpg'],
+ ['四つ葉',W+'thumb/e/ec/Trevos_Bastavales_Galicia_063.jpg/960px-Trevos_Bastavales_Galicia_063.jpg'],
+ ['7色',W+'thumb/b/b5/Rainbow2.jpg/960px-Rainbow2.jpg'],
+ ['夜のお空',W+'thumb/e/e4/Moon_merged_small.jpg/960px-Moon_merged_small.jpg'],
+ ['白いもの',W+'thumb/5/5b/Flocons_-_tombe_la_neige_%283235966422%29.jpg/960px-Flocons_-_tombe_la_neige_%283235966422%29.jpg'],
+ ['ゴロゴロ',W+'thumb/b/b6/Lightning_%283762193048%29.jpg/960px-Lightning_%283762193048%29.jpg'],
+ ['星のなまえ',W+'thumb/7/7e/The_Earth_seen_from_Apollo_17_with_white_background.jpg/960px-The_Earth_seen_from_Apollo_17_with_white_background.jpg'],
+ ['青いのは',W+'thumb/6/69/Clouds_and_blue_sky_in_Russia._IMG_057.jpg/960px-Clouds_and_blue_sky_in_Russia._IMG_057.jpg'],
+ ['冬になると',W+'thumb/5/5b/Flocons_-_tombe_la_neige_%283235966422%29.jpg/960px-Flocons_-_tombe_la_neige_%283235966422%29.jpg'],
+ ['夏になると',W+'thumb/c/c8/Sunrise.PNG/960px-Sunrise.PNG'],
+ ['冷やす',W+'thumb/4/49/Arctic_Ice_2.JPG/960px-Arctic_Ice_2.JPG'],
+ ['わかす',W+'thumb/6/69/Clouds_and_blue_sky_in_Russia._IMG_057.jpg/960px-Clouds_and_blue_sky_in_Russia._IMG_057.jpg'],
+ ['いきをする',W+'thumb/d/df/Bamboo_forest_in_Guangde.jpg/960px-Bamboo_forest_in_Guangde.jpg']
+];
+const CATS=[
+ {name:'どうぶつ',emoji:'🦁',pool:[0,3,6,9,16,19]},
+ {name:'むし・うみの いきもの',emoji:'🦋',pool:[32,34,38,44,47,50]},
+ {name:'しょくぶつ',emoji:'🌻',pool:[60,62,67,72,76,79]},
+ {name:'そら・てんき',emoji:'🌈',pool:[80,82,83,84,85,87]}
+];
+function plain(html){const d=document.createElement('div');d.innerHTML=html;
+ d.querySelectorAll('rt').forEach(e=>e.remove());return d.textContent;}
+function creditUrl(url){try{const p=url.split('/thumb/')[1].split('/');const f=p[p.length-2];
+ return 'https://commons.wikimedia.org/wiki/File:'+f;}catch(e){return 'https://commons.wikimedia.org/';}}
+function photoFor(idx,q){
+ const t=plain(q);
+ for(const [k,u] of PHOTOS){if(t.includes(k))return u;}
+ const cat=idx<30?0:idx<60?1:idx<80?2:3;
+ const pool=CATS[cat].pool;return PHOTOS[pool[idx%pool.length]][1];
+}
+function catFor(idx){return idx<30?0:idx<60?1:idx<80?2:3;}
 
-    const Buzzer = {
-      ctx: new (window.AudioContext || window.webkitAudioContext)(),
-      _note(freq, start, duration) {
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.connect(gain); gain.connect(this.ctx.destination);
-        osc.frequency.setValueAtTime(freq, start);
-        gain.gain.setValueAtTime(0.05, start);
-        gain.gain.exponentialRampToValueAtTime(0.01, start + duration);
-        osc.start(start); osc.stop(start + duration);
-      },
-      play(type) {
-        if (this.ctx.state === 'suspended') this.ctx.resume();
-        const now = this.ctx.currentTime;
-        if (type === 'correct') {
-          this._note(880, now, 0.1); this._note(1100, now + 0.1, 0.2);
-        } else if (type === 'special') {
-          [523, 659, 783, 1046].forEach((f, i) => this._note(f, now + (i * 0.1), 0.3));
-        } else {
-          this._note(200, now, 0.3);
-        }
-      }
-    };
+/* ---- おと（Web Audio生成・ファイル不使用） ---- */
+const Sound={ctx:null,master:null,bgmOn:true,vol:.5,timer:null,step:0,
+ ensure(){if(!this.ctx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
+   this.ctx=new AC();this.master=this.ctx.createGain();this.master.gain.value=this.vol;
+   this.master.connect(this.ctx.destination);}
+  if(this.ctx.state==='suspended')this.ctx.resume();return true;},
+ note(freq,delay,dur,type,vol){if(!this.ensure())return;const t=this.ctx.currentTime+delay;
+  const o=this.ctx.createOscillator(),g=this.ctx.createGain();
+  o.type=type||'sine';o.frequency.setValueAtTime(freq,t);
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||.12,t+.03);
+  g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g);g.connect(this.master);o.start(t);o.stop(t+dur+.05);},
+ se(kind){if(kind==='correct'){this.note(880,0,.16,'sine',.16);this.note(1318,.11,.28,'sine',.16);}
+  else if(kind==='special'){[523,659,784,1046,1318].forEach((f,i)=>this.note(f,i*.1,.34,'triangle',.16));}
+  else if(kind==='wrong'){this.note(220,0,.28,'triangle',.13);this.note(185,.16,.34,'triangle',.13);}
+  else{this.note(660,0,.09,'sine',.07);}},
+ bgmTick(){if(!this.bgmOn)return;
+  const chords=[[261.6,329.6,392],[220,261.6,329.6],[174.6,220,261.6],[196,246.9,293.7]];
+  const mel=[523.3,587.3,659.3,784,659.3,587.3,523.3,440];
+  const bar=Math.floor(this.step/8)%4,pos=this.step%8;
+  if(pos===0)chords[bar].forEach(f=>this.note(f,0,3.4,'triangle',.045));
+  if(pos%2===0)this.note(mel[(this.step/2)%8|0]*(bar===3?.89:1),0,1.1,'sine',.055);
+  this.step++;},
+ startBgm(){if(this.timer||!this.bgmOn)return;if(!this.ensure())return;
+  this.bgmTick();this.timer=setInterval(()=>this.bgmTick(),460);},
+ stopBgm(){if(this.timer){clearInterval(this.timer);this.timer=null;}}
+};
+const bgmBtn=document.getElementById('bgm-btn');
+bgmBtn.addEventListener('click',()=>{Sound.bgmOn=!Sound.bgmOn;
+ bgmBtn.textContent=Sound.bgmOn?'♪ BGM ON':'♪ BGM OFF';
+ if(Sound.bgmOn)Sound.startBgm();else Sound.stopBgm();});
+document.getElementById('vol').addEventListener('input',e=>{Sound.vol=e.target.value/100;
+ if(Sound.master)Sound.master.gain.value=Sound.vol;});
+document.addEventListener('pointerdown',()=>{if(Sound.bgmOn)Sound.startBgm();},{once:true});
 
-    function generateQuiz() {
-      document.getElementById("result").textContent = "";
-      document.getElementById("next-button").style.display = "none";
-      document.body.style.backgroundColor = "#e8f5e9";
-      document.getElementById("status").textContent = `ただいま ${correctStreak}もん れんぞくせいかい！`;
-
-      const qData = natureQuestions[Math.floor(Math.random() * natureQuestions.length)];
-      document.getElementById("question-text").innerHTML = qData.q;
-      currentAnswer = qData.a[0];
-
-      // いきもの系のポケモンを表示
-      const naturePoke = [1, 4, 7, 10, 16, 25, 43, 50, 60, 129, 131]; 
-      const pokeId = naturePoke[Math.floor(Math.random() * naturePoke.length)];
-      document.getElementById("pokemon-img").src = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${pokeId}.png`;
-
-      let options = [...qData.a].sort(() => Math.random() - 0.5);
-      const choicesDiv = document.getElementById("choices");
-      choicesDiv.innerHTML = "";
-      options.forEach(opt => {
-        const btn = document.createElement("button");
-        btn.className = "choice-btn";
-        btn.innerHTML = opt;
-        btn.onclick = () => checkAnswer(opt);
-        choicesDiv.appendChild(btn);
-      });
-    }
-
-    function checkAnswer(selected) {
-      document.querySelectorAll(".choice-btn").forEach(b => b.disabled = true);
-      const resArea = document.getElementById("result");
-
-      if (selected === currentAnswer) {
-        correctStreak++;
-        if (correctStreak % 5 === 0) Buzzer.play('special');
-        else Buzzer.play('correct');
-        resArea.textContent = "✨ せいかい！ しぜん博士だね！";
-        document.body.style.backgroundColor = "#f1f8e9";
-      } else {
-        correctStreak = 0;
-        Buzzer.play('wrong');
-        resArea.textContent = `❌ こたえは「${currentAnswer}」だよ`;
-        document.body.style.backgroundColor = "#ffebee";
-      }
-      document.getElementById("status").textContent = `ただいま ${correctStreak}もん れんぞくせいかい！`;
-      document.getElementById("next-button").style.display = "inline-block";
-    }
-
-    window.onload = generateQuiz;
-  </script>
-<script src="beta.js"></script>
+let correctStreak=0,currentAnswer='',lastIdx=-1,answered=false;
+const $=id=>document.getElementById(id);
+function setPhoto(idx,q){
+ const url=photoFor(idx,q),cat=CATS[catFor(idx)],img=$('photo');
+ $('cat-badge').textContent=cat.emoji+' '+cat.name;
+ $('photo-fallback').textContent=cat.emoji;
+ $('photo-fallback').style.display='none';img.style.display='block';
+ img.onerror=()=>{img.style.display='none';$('photo-fallback').style.display='flex';};
+ img.src=url;
+ const cr=$('credit');cr.href=creditUrl(url);
+ $('modal-img').src=url;
+ $('modal-cap').innerHTML='しゃしん: <a href="'+creditUrl(url)+'" target="_blank" rel="noopener">Wikimedia Commons</a>（自由ライセンス）';
+}
+function generateQuiz(){
+ answered=false;
+ $('result').textContent='';$('result').className='';
+ $('next-button').style.display='none';
+ $('status').textContent='ただいま '+correctStreak+'もん れんぞく せいかい！';
+ let idx;do{idx=Math.floor(Math.random()*natureQuestions.length);}while(idx===lastIdx);
+ lastIdx=idx;
+ const qData=natureQuestions[idx];
+ $('question-text').innerHTML=qData.q;
+ currentAnswer=qData.a[0];
+ setPhoto(idx,qData.q);
+ const card=$('card');card.classList.remove('pop');void card.offsetWidth;card.classList.add('pop');
+ const options=[...qData.a].sort(()=>Math.random()-.5);
+ const box=$('choices');box.innerHTML='';
+ options.forEach(opt=>{const b=document.createElement('button');
+  b.className='choice-btn';b.innerHTML=opt;b.dataset.value=opt;
+  b.addEventListener('click',()=>checkAnswer(opt,b));box.appendChild(b);});
+}
+function confetti(){const em=['🌿','🌸','⭐','🍃','🌼'];
+ for(let i=0;i<18;i++){const s=document.createElement('span');s.className='confetti';
+  s.textContent=em[i%em.length];s.style.left=(Math.random()*96)+'vw';
+  s.style.animationDelay=(Math.random()*.4)+'s';document.body.appendChild(s);
+  setTimeout(()=>s.remove(),2200);}}
+function checkAnswer(selected,btn){
+ if(answered)return;answered=true;
+ document.querySelectorAll('.choice-btn').forEach(b=>{b.disabled=true;
+  if(b.dataset.value===currentAnswer)b.classList.add('correct');});
+ const res=$('result');
+ if(selected===currentAnswer){
+  correctStreak++;
+  if(correctStreak%5===0){Sound.se('special');confetti();}else Sound.se('correct');
+  res.innerHTML='✨ せいかい！ しぜん<ruby>博士<rt>はかせ</rt></ruby>だね！';res.className='ok';
+ }else{
+  correctStreak=0;btn.classList.add('wrong');Sound.se('wrong');
+  res.innerHTML='ざんねん… こたえは「'+currentAnswer+'」だよ';res.className='ng';
+ }
+ $('status').textContent='ただいま '+correctStreak+'もん れんぞく せいかい！';
+ $('next-button').style.display='inline-block';
+}
+$('next-button').addEventListener('click',()=>{Sound.se('tap');generateQuiz();});
+$('photo-wrap').addEventListener('click',e=>{
+ if(e.target.id==='credit')return;
+ if($('photo').style.display==='none')return;
+ Sound.se('tap');$('modal').style.display='flex';});
+$('modal-close').addEventListener('click',()=>{$('modal').style.display='none';});
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal')$('modal').style.display='none';});
+$('beta-btn').addEventListener('click',()=>{const p=$('beta-panel');
+ p.style.display=p.style.display==='block'?'none':'block';Sound.se('tap');});
+generateQuiz();
+</script>
 </body>
 </html>
