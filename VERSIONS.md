@@ -27,7 +27,7 @@
 | すすめ！けいさんのぼうけん | β1.4 | games/susume-keisan/ |
 | つめろ！詰め将棋道場 | β1.3 | games/tsume-shogi-dojo/ |
 | ひこう！ピアノのぼうけん | β1.2 | games/hikou-piano/ |
-| えがけ！おえかきのぼうけん | β1.2 | games/egake-oekaki/ |
+| えがけ！おえかきのぼうけん | β1.3 | games/egake-oekaki/ |
 | みつけよう！しぜんのふしぎ | β1.1 | nature-quiz.html |
 | あつまれ！かぶのぼうけん | β2.0 | kabu.html |
 | サイト全体 | Ver 3.14.0 | index.html |

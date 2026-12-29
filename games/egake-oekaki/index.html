@@ -68,6 +68,11 @@ input[type=file]{display:none}
 .quizScene{background:#fff;border-radius:18px;padding:8px;text-align:center}
 .quizScene svg{width:min(100%,300px);height:auto}
 .quizScene img{width:100%;max-height:190px;object-fit:contain;border-radius:12px;cursor:zoom-in}
+.detail img.explain,.quizScene img.explain{max-height:250px}
+.explainBox{background:#fff7ed;border:3px solid #f5c26b;border-radius:16px;padding:9px 12px;margin-top:8px;font-size:15px;font-weight:700;line-height:1.8}
+.stampBanner{display:none;background:#fff1f2;border:3px solid #e11d78;border-radius:18px;padding:10px;text-align:center;font-weight:900;font-size:17px;line-height:1.6}
+.stampBanner.on{display:block}
+.stampBanner .row{margin-top:8px}
 .quizQ{font-size:17px;font-weight:900;text-align:center;line-height:1.65;overflow-wrap:break-word;word-break:normal;line-break:strict}
 .choices{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 .choice{background:#fff;border:3px solid #f5c26b;border-radius:16px;padding:13px 6px;font:900 17px/1.45 inherit;color:#7c4a1e;cursor:pointer;min-width:0;overflow-wrap:break-word;word-break:normal;line-break:strict}
@@ -96,8 +101,8 @@ input[type=file]{display:none}
 <section class="screen on" id="scr-home">
   <h1><span class="lead">えがけ！</span><span class="main">おえかきのぼうけん</span></h1>
   <p class="sub"><ruby>見<rt>み</rt></ruby>て、まねして、じぶんの<ruby>絵<rt>え</rt></ruby>にしよう！<br>レベルは すきな ところから えらべるよ</p>
-  <button class="ver" id="verBtn">β1.2 ▾</button>
-  <div class="ver-notes" id="verNotes">β1.2（2026-12-29）レベル1〜4を自由に選べるように。影さがしクイズ、果物モチーフ写真、ぬりえ見本、色混ぜ判定、レベル2〜4のお題を追加。β1.1 横はみ出し修正。β1.0 新規公開。</div>
+  <button class="ver" id="verBtn">β1.3 ▾</button>
+  <div class="ver-notes" id="verNotes">β1.3（2026-12-29）箱・遠近法・部屋・構図・物語・名画構図に解説／正解イメージ画像を追加（タップで拡大）。スタンプゲット画面に戻るボタンを追加。β1.2 レベル1〜4を自由に選べるように。影さがしクイズ、果物モチーフ写真、ぬりえ見本、色混ぜ判定、レベル2〜4のお題を追加。β1.1 横はみ出し修正。β1.0 新規公開。</div>
   <div class="stages">
     <button class="stage" onclick="openLevel(1)"><b>🌱 レベル1<br>（5〜7歳）</b><span><ruby>見<rt>み</rt></ruby>る・まねする<br><ruby>影<rt>かげ</rt></ruby>・<ruby>色<rt>いろ</rt></ruby>まぜ</span></button>
     <button class="stage" onclick="openLevel(2)"><b>🔦 レベル2<br>（7〜10歳）</b><span><ruby>立体<rt>りったい</rt></ruby>の<ruby>仕組<rt>しく</rt></ruby>み<br><ruby>光<rt>ひかり</rt></ruby>と<ruby>影<rt>かげ</rt></ruby></span></button>
@@ -124,7 +129,8 @@ input[type=file]{display:none}
 <section class="screen" id="scr-odaiDetail">
   <button class="back" onclick="show('odai')">← お題へ</button>
   <h2 id="odaiTitle"></h2>
-  <div class="scroll"><div class="detail" id="odaiBody"></div></div>
+  <div class="scroll"><div class="detail" id="odaiBody"></div>
+  <div class="stampBanner" id="stampBanner">🌸 スタンプ ゲット！<div class="row"><button class="bigbtn b-orange" onclick="show('odai')">← お題へ もどる</button><button class="bigbtn b-green" onclick="show('home')">🏠 ホームへ</button></div></div></div>
   <button class="bigbtn b-pink" id="odaiDone">🌸 できた！</button>
   <button class="bigbtn b-orange" onclick="show('check')">📷 セルフチェックへ</button>
 </section>
@@ -140,6 +146,7 @@ input[type=file]{display:none}
     <div id="quizFb" style="display:none"></div>
   </div>
   <button class="bigbtn b-pink" id="quizNext" style="display:none">つぎへ →</button>
+  <div class="row" id="quizBackRow" style="display:none"><button class="bigbtn b-orange" onclick="show('odai')">← お題へ もどる</button><button class="bigbtn b-green" onclick="show('home')">🏠 ホームへ</button></div>
 </section>
 
 <!-- 色混ぜ -->
@@ -217,12 +224,14 @@ input[type=file]{display:none}
 
 </div>
 <div id="zoom" onclick="this.classList.remove('on')"><img id="zoomImg" alt=""><div class="credit" id="zoomCredit"></div><p>タップで とじる</p></div>
+<script src="images.js?v=1.3"></script>
 <script>
 const $=id=>document.getElementById(id);
 function show(n){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));$('scr-'+n).classList.add('on');if(n==='check')requestAnimationFrame(drawGuide);}
 $('verBtn').onclick=()=>$('verNotes').classList.toggle('on');
 function zoomImg(src,credit){$('zoomImg').src=src;$('zoomCredit').textContent=credit||'';$('zoom').classList.add('on');}
 const FP=f=>`https://commons.wikimedia.org/wiki/Special:FilePath/${f}?width=700`;
+const explainImg=(key,cap)=>`<img class="explain" src="${IMG[key]}" alt="" onclick="zoomImg(IMG['${key}'],'${cap}（タップでとじる）')"><div class="credit">${cap}（タップで大きくなるよ）</div>`;
 const imgTag=(f,credit)=>`<img src="${FP(f)}" alt="" onclick="zoomImg('${FP(f)}','${credit}')" onerror="this.outerHTML='<div class=imgFallback>しゃしんを よみこめなかったよ</div>'"><div class="credit">${credit}（タップで大きくなるよ）</div>`;
 
 /* ===== モチーフ写真 ===== */
@@ -256,26 +265,13 @@ function overlapScene(){
   <circle cx="185" cy="90" r="52" fill="#38bdf8"/><circle cx="118" cy="105" r="52" fill="#f97316"/>
   <circle cx="100" cy="88" r="13" fill="#fff" opacity=".7"/></svg>`;
 }
-function perspScene(){
-  return `<svg viewBox="0 0 300 190"><rect width="300" height="120" fill="#bae6fd"/><rect y="120" width="300" height="70" fill="#86efac"/>
-  <polygon points="118,190 142,118 158,118 182,190" fill="#d6d3d1"/>
-  <line x1="20" y1="190" x2="146" y2="118" stroke="#78716c" stroke-width="3"/><line x1="280" y1="190" x2="154" y2="118" stroke="#78716c" stroke-width="3"/>
-  <rect x="38" y="82" width="34" height="52" fill="#fca5a5"/><rect x="92" y="98" width="22" height="34" fill="#fca5a5"/>
-  <rect x="228" y="82" width="34" height="52" fill="#93c5fd"/><rect x="186" y="98" width="22" height="34" fill="#93c5fd"/>
-  <circle cx="150" cy="118" r="5" fill="#e11d78"/></svg>`;
-}
+function perspScene(){return explainImg('persp','一点透視図法の解説');}
 function proportionScene(){
   let lines='';for(let i=0;i<=8;i++)lines+=`<line x1="90" y1="${14+i*20}" x2="210" y2="${14+i*20}" stroke="#f5c26b" stroke-dasharray="4 4"/>`;
   return `<svg viewBox="0 0 300 190"><rect width="300" height="190" fill="#fff7ed"/>${lines}
   <circle cx="150" cy="24" r="10" fill="#fbbf24"/><path d="M150 34 L150 105 M150 55 L118 82 M150 55 L182 82 M150 105 L128 172 M150 105 L172 172" stroke="#334155" stroke-width="7" stroke-linecap="round" fill="none"/></svg>`;
 }
-function compositionScene(){
-  return `<svg viewBox="0 0 300 190"><rect width="300" height="190" fill="#bae6fd"/><rect y="128" width="300" height="62" fill="#4ade80"/>
-  <line x1="100" y1="0" x2="100" y2="190" stroke="#fff" stroke-dasharray="5 5"/><line x1="200" y1="0" x2="200" y2="190" stroke="#fff" stroke-dasharray="5 5"/>
-  <line x1="0" y1="63" x2="300" y2="63" stroke="#fff" stroke-dasharray="5 5"/><line x1="0" y1="127" x2="300" y2="127" stroke="#fff" stroke-dasharray="5 5"/>
-  <rect x="88" y="88" width="10" height="42" fill="#92400e"/><circle cx="93" cy="70" r="34" fill="#16a34a"/>
-  <circle cx="248" cy="36" r="18" fill="#facc15"/></svg>`;
-}
+function compositionScene(){return explainImg('comp','構図のきほん（三分割法と視線の動き）');}
 function valueScene(){
   const cols=['#111827','#374151','#6b7280','#d1d5db'];
   return `<svg viewBox="0 0 300 150"><rect width="300" height="150" fill="#fff"/>${cols.map((c,i)=>`<rect x="${22+i*68}" y="35" width="56" height="80" rx="10" fill="${c}"/><text x="${50+i*68}" y="138" text-anchor="middle" font-size="17" font-weight="900" fill="#4a2c14">${'ABCD'[i]}</text>`).join('')}</svg>`;
@@ -293,6 +289,12 @@ function complementScene(){
 }
 /* ===== お題データ ===== */
 const R=(k,r)=>`<ruby>${k}<rt>${r}</rt></ruby>`;
+const EXPLAIN={
+box:{cap:'箱の正解イメージ',after:true,text:`${R('光','ひかり')}が${R('当','あ')}たる${R('面','めん')}が${R('一番明','いちばんあか')}るく、${R('反対','はんたい')}がわが${R('一番暗','いちばんくら')}いよ。${R('真','ま')}ん${R('中','なか')}の${R('明','あか')}るさの${R('面','めん')}と、${R('床','ゆか')}にできる${R('影','かげ')}まで${R('描','か')}くと、${R('箱','はこ')}が${R('立体','りったい')}に${R('見','み')}えるよ。じぶんの${R('絵','え')}とくらべてみよう。`},
+room:{cap:'部屋の奥行き 正解イメージ',text:`${R('消失点','しょうしつてん')}は${R('奥','おく')}の${R('壁','かべ')}の${R('真','ま')}ん${R('中','なか')}あたり。${R('天井','てんじょう')}・${R('床','ゆか')}・${R('左','ひだり')}と${R('右','みぎ')}の${R('壁','かべ')}の${R('線','せん')}が、ぜんぶそこに${R('集','あつ')}まっているよ。ドアや${R('窓','まど')}の${R('横','よこ')}の${R('線','せん')}も${R('同','おな')}じ${R('点','てん')}に${R('向','む')}かうよ。`},
+story:{cap:'物語の1場面 正解例（桃太郎）',text:`だれが（${R('桃太郎','ももたろう')}と なかまたち）・どこで（おにがしまへ${R('向','む')}かう${R('道','みち')}）・なにをしているか（おにがしまへ${R('出発','しゅっぱつ')}）が、${R('絵','え')}だけで${R('伝','つた')}わるね。${R('主役','しゅやく')}を${R('大','おお')}きく${R('描','か')}いて、${R('背景','はいけい')}はシンプルにしよう。`},
+masterComp:{cap:'名画の構図解説（北斎）',text:`${R('巨大','きょだい')}な${R('波','なみ')}のカーブで${R('目','め')}をぐるっと${R('回','まわ')}して、${R('中心','ちゅうしん')}に${R('小','ちい')}さく${R('置','お')}かれた${R('富士山','ふじさん')}に${R('視線','しせん')}を${R('集','あつ')}める${R('仕掛','しか')}けだよ。${R('手前','てまえ')}に${R('大','おお')}きなもの、${R('奥','おく')}の${R('中心','ちゅうしん')}に${R('小','ちい')}さな${R('主役','しゅやく')}を${R('置','お')}いて、じぶんの${R('好','す')}きなもので${R('描','か')}いてみよう。`}
+};
 const ODAI=[
 /* レベル1 */
 {id:'wave',lv:1,kind:'detail',t:'🌊 めいがを まねしよう（なみ）',d:`${R('葛飾北斎','かつしかほくさい')}「${R('神奈川沖浪裏','かながわおきなみうら')}」。${R('大','おお')}きな${R('波','なみ')}の${R('形','かたち')}を、よく${R('見','み')}てまねして${R('描','か')}いてみよう。${R('波','なみ')}の${R('先','さき')}が${R('爪','つめ')}みたいになっているところを${R('見','み')}てね。`,img:'The_Great_Wave_off_Kanagawa.jpg',credit:'葛飾北斎（パブリックドメイン）/ Wikimedia Commons'},
@@ -343,7 +345,7 @@ const ODAI=[
  {scene:()=>compositionScene(),q:`${R('太陽','たいよう')}と${R('木','き')}がななめに${R('向','む')}かい${R('合','あ')}うと、${R('目','め')}はどう${R('動','うご')}く？`,choices:[`2つを${R('行','い')}ったり${R('来','き')}たりする`,`どちらも${R('見','み')}ない`],ans:0,ex:`${R('目','め')}の${R('動','うご')}きができると、${R('絵','え')}に${R('広','ひろ')}がりと${R('物語','ものがたり')}が${R('生','う')}まれるよ。`}
 ]},
 {id:'story',lv:4,kind:'detail',t:`📖 ${R('物語','ものがたり')}の1${R('場面','ばめん')}を${R('描','か')}こう`,d:`${R('好','す')}きな${R('物語','ものがたり')}や、じぶんで${R('考','かんが')}えたお${R('話','はなし')}の1${R('場面','ばめん')}を${R('描','か')}こう。だれが・どこで・なにをしているかが、${R('絵','え')}だけで${R('伝','つた')}わるかな？${R('主役','しゅやく')}を${R('大','おお')}きく、${R('背景','はいけい')}はシンプルにすると${R('伝','つた')}わりやすいよ。`},
-{id:'masterComp',lv:4,kind:'detail',t:`🌊 ${R('名画','めいが')}の${R('構図','こうず')}を${R('盗','ぬす')}もう`,d:`${R('北斎','ほくさい')}の${R('波','なみ')}は、${R('画面','がめん')}の${R('大','おお')}きな${R('曲線','きょくせん')}で${R('目','め')}を${R('回','まわ')}して、${R('小','ちい')}さな${R('富士山','ふじさん')}に${R('目','め')}を${R('止','と')}める${R('仕掛','しか')}けだよ。${R('同','おな')}じ${R('構図','こうず')}で、じぶんの${R('好','す')}きなものを${R('描','か')}いてみよう。`,img:'The_Great_Wave_off_Kanagawa.jpg',credit:'葛飾北斎（パブリックドメイン）/ Wikimedia Commons'},
+{id:'masterComp',lv:4,kind:'detail',t:`🌊 ${R('名画','めいが')}の${R('構図','こうず')}を${R('盗','ぬす')}もう`,d:`${R('北斎','ほくさい')}の${R('波','なみ')}は、${R('画面','がめん')}の${R('大','おお')}きな${R('曲線','きょくせん')}で${R('目','め')}を${R('回','まわ')}して、${R('小','ちい')}さな${R('富士山','ふじさん')}に${R('目','め')}を${R('止','と')}める${R('仕掛','しか')}けだよ。${R('同','おな')}じ${R('構図','こうず')}で、じぶんの${R('好','す')}きなものを${R('描','か')}いてみよう。`},
 {id:'free',lv:4,kind:'detail',t:`🖼️ じぶんのテーマで${R('描','か')}こう`,d:`テーマを1つ${R('決','き')}めて、${R('下書','したが')}き→${R('色','いろ')}→${R('仕上','しあ')}げの${R('順','じゅん')}で${R('描','か')}こう。できたら${R('題名','だいめい')}をつけて、アルバムに${R('入','い')}れてね。Museに${R('見','み')}せると、${R('次','つぎ')}の${R('一手','いって')}も${R('教','おし')}えてくれるよ。`}
 ];
 let done=JSON.parse(localStorage.getItem('oekaki_done')||'{}');
@@ -375,6 +377,9 @@ function openOdai(id){
   let body='';
   if(curOdai.img)body+=imgTag(curOdai.img,curOdai.credit);
   body+=`<p style="margin:6px 0">${curOdai.d}</p>`;
+  const ex=EXPLAIN[curOdai.id];
+  if(ex&&!ex.after)body+=explainImg(curOdai.id==='masterComp'?'hokusai':curOdai.id,ex.cap)+`<div class="explainBox">💡 ${ex.text}</div>`;
+  if(ex&&ex.after)body+=`<button class="choice" style="width:100%" id="showAnswer" onclick="document.getElementById('answerBox').style.display='block';this.style.display='none'">👀 ${R('描','か')}き${R('終','お')}わったら ${R('正解','せいかい')}イメージと くらべよう</button><div id="answerBox" style="display:none">${explainImg('box',ex.cap)}<div class="explainBox">💡 ${ex.text}</div></div>`;
   if(curOdai.kind==='motif'){
     body+=`<div class="motifGrid">${FRUITS.map((f,i)=>`<button class="motif" onclick="pickFruit(${i},this)"><img src="${FP(f.file)}" alt="" onerror="this.outerHTML='<div class=imgFallback>しゃしん</div>'">${f.name}</button>`).join('')}</div><div id="fruitLook">${R('果物','くだもの')}をタップしてえらんでね。しゃしんはもう${R('一度','いちど')}タップで${R('大','おお')}きくなるよ。</div>`;
   }
@@ -382,6 +387,7 @@ function openOdai(id){
     body+=`<div class="motifGrid">${FRUITS.map((f,i)=>`<div class="motif">${OUTLINE[f.name]}${f.name}の${R('輪郭','りんかく')}<img src="${FP(f.file)}" alt="" style="height:74px;margin-top:4px" onclick="zoomImg('${FP(f.file)}','${f.credit}')" onerror="this.style.display='none'"><div class="credit">${f.credit}</div></div>`).join('')}</div>`;
   }
   $('odaiBody').innerHTML=body;
+  $('stampBanner').classList.remove('on');
   $('odaiDone').textContent=done[id]?'🌸 できた！（もう一度）':'🌸 できた！';
   show('odaiDetail');
 }
@@ -390,7 +396,7 @@ function pickFruit(i,el){
   const f=FRUITS[i];
   $('fruitLook').innerHTML=`<b>${f.name}</b>：${f.look}<br><button class="choice" style="margin-top:6px" onclick="zoomImg('${FP(f.file)}','${f.credit}')">🔍 しゃしんを${R('大','おお')}きく${R('見','み')}る</button><div class="credit">${f.credit}</div>`;
 }
-$('odaiDone').onclick=()=>{if(curOdai){markDone(curOdai.id);$('odaiDone').textContent='🌸 スタンプ ゲット！';}};
+$('odaiDone').onclick=()=>{if(curOdai){markDone(curOdai.id);$('odaiDone').textContent='🌸 スタンプ ゲット！';$('stampBanner').classList.add('on');const ab=document.getElementById('answerBox');if(ab){ab.style.display='block';const sb=document.getElementById('showAnswer');if(sb)sb.style.display='none';}$('stampBanner').scrollIntoView({block:'end'});}};
 stampInfo();
 
 /* ===== クイズ ===== */
@@ -401,7 +407,7 @@ function renderQuiz(){
   $('quizScene').innerHTML=q.scene();
   $('quizQ').innerHTML=`${quizIdx+1} / ${quiz.quiz.length}<br>${q.q}`;
   $('quizChoices').innerHTML=q.choices.map((c,i)=>`<button class="choice" onclick="answerQuiz(${i},this)">${c}</button>`).join('');
-  $('quizFb').style.display='none';$('quizNext').style.display='none';
+  $('quizFb').style.display='none';$('quizNext').style.display='none';$('quizBackRow').style.display='none';
 }
 function answerQuiz(i,el){
   if(quizAnswered)return;quizAnswered=true;
@@ -419,7 +425,7 @@ $('quizNext').onclick=()=>{
   if(all)markDone(quiz.id);
   $('quizScene').innerHTML=`<div style="font-size:44px">${all?'🏆':'🌸'}</div>`;
   $('quizQ').innerHTML=`${quiz.quiz.length}もん中 ${quizScore}もん せいかい！`+(all?'<br>スタンプ ゲット！':`<br>もう${R('一度','いちど')}やるとスタンプがもらえるよ`);
-  $('quizChoices').innerHTML='';$('quizFb').style.display='none';$('quizNext').style.display='none';
+  $('quizChoices').innerHTML='';$('quizFb').style.display='none';$('quizNext').style.display='none';$('quizBackRow').style.display='grid';
 };
 
 /* ===== 色混ぜ ===== */
@@ -471,10 +477,10 @@ $('mixJudge').onclick=()=>{
   if(mixSel.length<2){fb.innerHTML=`${R('色鉛筆','いろえんぴつ')}を2${R('色','いろ')}えらんでね🎨`;return;}
   const m=hexRgb(mixHex(PENS[mixSel[0]].hex,PENS[mixSel[1]].hex)),t=hexRgb(mixTarget.hex);
   const dist=Math.hypot(m[0]-t[0],m[1]-t[1],m[2]-t[2]);
-  if(dist<85){fb.innerHTML=`🎉 すごい！ ${mixTarget.name}に そっくりだね！ ${R('紙','かみ')}でも${R('重','かさ')}ねてぬってみよう。`;markDone('mix');}
+  if(dist<85){fb.innerHTML=`🎉 すごい！ ${mixTarget.name}に そっくりだね！ ${R('紙','かみ')}でも${R('重','かさ')}ねてぬってみよう。🌸 スタンプ ゲット！<br><button class="choice" style="margin-top:8px" onclick="show('odai')">← お題へ もどる</button> <button class="choice" style="margin-top:8px" onclick="show('home')">🏠 ホームへ</button>`;markDone('mix');}
   else if(dist<150){fb.innerHTML=`🌸 いい${R('感','かん')}じ！ かなり${R('近','ちか')}いよ。${mixTarget.hint}`;}
   else{fb.innerHTML=`🌱 おもしろい${R('色','いろ')}ができたね！ お${R('題','だい')}に${R('近','ちか')}づくヒント：${mixTarget.hint}`;}
-  fb.scrollIntoView({behavior:'smooth',block:'nearest'});
+  fb.scrollIntoView({block:'end'});
 };
 
 /* ===== セルフチェック ===== */
