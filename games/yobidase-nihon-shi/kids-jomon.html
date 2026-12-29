@@ -12,25 +12,28 @@ body{font-family:"Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;backgrou
 #bag .off{opacity:.25;filter:grayscale(1)}
 #prog{flex:none;font-size:12.5px;font-weight:900;color:#5f3dc4;background:rgba(255,255,255,.78);border-radius:999px;padding:6px 9px;white-space:nowrap}
 h1{flex:none;font-size:19px;text-align:center;margin:5px 0 4px;color:#5f3dc4;white-space:nowrap}
-#photo{flex:none;width:100%;height:min(21dvh,150px);object-fit:cover;border-radius:18px;border:3.5px solid #fff;box-shadow:0 3px 12px rgba(0,0,0,.2)}
-#photo.small{height:min(13dvh,92px)}
-#photo.posTop{object-position:center 22%}
-#cap{flex:none;font-size:10.5px;text-align:right;color:#555;margin:2px 2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#photo{flex:none;display:block;margin:0 auto;width:min(100%,calc(31dvh*1.6));aspect-ratio:16/10;object-fit:cover;background:#e7f5ff;border-radius:18px;border:3.5px solid #fff;box-shadow:0 3px 12px rgba(0,0,0,.2)}
+#photo.small{width:min(72%,calc(20dvh*1.6))}
+#photo.posTop{object-fit:contain}
+#cap{flex:none;font-size:10px;text-align:center;color:#555;margin:2px 2px 0;line-height:1.35;overflow-wrap:anywhere}
 .card{flex:1;min-height:0;background:#fffdf6;border-radius:20px;padding:9px 14px 11px;margin-top:5px;box-shadow:0 4px 14px rgba(0,0,0,.15);display:flex;flex-direction:column}
 .row{display:flex;align-items:center;justify-content:space-between;flex:none}
 #who{font-size:14.5px;font-weight:900;color:#e8590c}
 #readBtn{border:none;background:#e7f5ff;color:#1971c2;font-family:inherit;font-weight:900;border-radius:999px;padding:5px 13px;font-size:13.5px;cursor:pointer}
-#text{font-size:clamp(17.5px,5vw,21px);font-weight:800;line-height:1.62;word-break:keep-all;margin-top:3px}
+#text{font-size:clamp(17.5px,5vw,21px);font-weight:800;line-height:1.62;line-break:strict;overflow-wrap:break-word;margin-top:3px}
 #text ul{list-style:none;font-size:16.5px;line-height:1.75}
 ruby rt{font-size:.48em;color:#868e96}
-#memo{flex:none;margin-top:8px;background:#fff3bf;border:2px dashed #f08c00;border-radius:14px;padding:7px 11px;font-size:15.5px;font-weight:900;line-height:1.55;word-break:keep-all}
+#look{flex:none;margin-top:6px;background:#e7f5ff;border-radius:12px;padding:5px 10px;font-size:14.5px;font-weight:900;line-height:1.5;color:#1864ab;overflow-wrap:break-word}
+#memo{flex:none;margin-top:8px;background:#fff3bf;border:2px dashed #f08c00;border-radius:14px;padding:7px 11px;font-size:15.5px;font-weight:900;line-height:1.55;line-break:strict;overflow-wrap:break-word}
 #memo .tag{color:#d9480f}
+#choices.row{flex-direction:row}#choices.row .choice{flex:1;font-size:15.5px}
 #choices{display:flex;flex-direction:column;gap:7px;margin-top:auto;padding-top:9px;flex:none}
-.choice{border:none;cursor:pointer;font-family:inherit;font-size:17.5px;font-weight:900;padding:10px 8px;border-radius:999px;color:#fff;background:linear-gradient(180deg,#ffa94d,#f76707);box-shadow:0 4px 0 #d9480f;word-break:keep-all;line-height:1.45}
+.choice{border:none;cursor:pointer;font-family:inherit;font-size:17.5px;font-weight:900;padding:10px 8px;border-radius:999px;color:#fff;background:linear-gradient(180deg,#ffa94d,#f76707);box-shadow:0 4px 0 #d9480f;line-break:strict;overflow-wrap:break-word;line-height:1.4}
 .choice:active{transform:translateY(3px);box-shadow:none}
 .choice.right{background:linear-gradient(180deg,#69db7c,#2f9e44);box-shadow:0 4px 0 #1e6b2e}
 .choice.wrong{opacity:.4}
-@media (max-height:640px){#photo{height:min(17dvh,112px)}#photo.small{height:70px}h1{font-size:17.5px}#text{font-size:17px;line-height:1.55}#text ul{font-size:15.5px;line-height:1.65}#memo{font-size:14.5px;padding:6px 10px}.choice{padding:8px 6px;font-size:16.5px}}
+@media (max-height:640px){#photo{width:min(100%,calc(27dvh*1.6))}#photo.small{width:min(64%,calc(17dvh*1.6))}#look{font-size:13.5px;padding:4px 9px}h1{font-size:17.5px}#text{font-size:17px;line-height:1.55}#text ul{font-size:15.5px;line-height:1.65}#look{flex:none;margin-top:6px;background:#e7f5ff;border-radius:12px;padding:5px 10px;font-size:14.5px;font-weight:900;line-height:1.5;color:#1864ab;overflow-wrap:break-word}
+#memo{font-size:14.5px;padding:6px 10px}.choice{padding:8px 6px;font-size:16.5px}}
 </style></head><body><div id="app">
 <div class="top"><a href="./">← もどる</a><div id="bag"></div><div id="prog"></div></div>
 <h1>🐾 しちみと じょうもん タイムスリップ</h1>
@@ -39,6 +42,7 @@ ruby rt{font-size:.48em;color:#868e96}
 <div class="card">
 <div class="row"><div id="who"></div><button id="readBtn">🔊 よみあげ</button></div>
 <div id="text"></div>
+<div id="look"></div>
 <div id="memo"></div>
 <div id="choices"></div>
 </div>
@@ -55,34 +59,42 @@ stone:"石鏃（いしの やじり） Wikimedia Commons / Saigen Jiro（PD）"}
 const ALT={sannai:"三内丸山遺跡の復元された村",pottery:"火焔型土器",kaizuka:"大森貝塚の貝層",house:"復元された竪穴住居",dogu:"遮光器土偶",stone:"石鏃（石の矢じり）"};
 const SCENES=[
 {who:"しちみ🐾",item:"🌀",name:"タイムスリップ",img:"sannai",
+look:`👀 しゃしんを みてね。たかい はしらの たてものと、くさの やねの おうちが あるよ。`,
 text:`わん！ ぼくは しちみ。${R("今日","きょう")}は ずーっと むかしの ${R("日本","にほん")}、<b>${R("縄文","じょうもん")}${R("時代","じだい")}</b>へ タイムスリップだよ！`,
 memo:`${R("縄文","じょうもん")}${R("時代","じだい")}は、やく1${R("万年","まんねん")}も つづいた ながい ${R("時代","じだい")}だよ。`,
 choices:[["いっしょに いく！",1]]},
 {who:"しちみ🐾",item:"🏺",name:"土器",img:"pottery",
+look:`👀 しゃしんを みてね。ほのおみたいに ゆれた かたちと、なわの もようが わかるかな？`,
 text:`おなかが すいたね。${R("縄文","じょうもん")}の ひとは、${R("土","つち")}を やいて つくった <b>${R("土器","どき")}</b>で、どんぐりや かいを にて たべたよ。ごはん、どうする？`,
 memo:`${R("土器","どき")}で にるから、かたい どんぐりも たべられるように なったよ。なわの もようが「${R("縄文","じょうもん")}」の なまえの ゆらいだよ。`,
 choices:[["🏺 土器で にて たべる",1],["🍣 おすしを かう",0]]},
 {who:"しちみ🐾",item:"🐚",name:"貝塚",img:"kaizuka",
+look:`👀 しゃしんを みてね。しろい かいがらが、そうに なって つもっているのが みえる？`,
 text:`たべた かいの からや、どうぶつの ほねは、きまった ばしょに すてたよ。ここを <b>${R("貝塚","かいづか")}</b>と いうんだ。しゃしんの しろい ところが かいの そうだよ。`,
 memo:`${R("貝塚","かいづか")}を しらべると、むかしの ひとが なにを たべていたか わかるよ。`,
 choices:[["🐚 かいづか、みつけた！",1]]},
 {who:"しちみ🐾",item:"🛖",name:"竪穴住居",img:"house",
+look:`👀 しゃしんを みてね。みぎしたの ちいさな いりぐちを みてね。やねは つちと くさで できているよ。`,
 text:`よるに なったよ。${R("地面","じめん")}を ほって、はしらと やねを つけた <b>${R("竪穴住居","たてあなじゅうきょ")}</b>だよ。${R("中","なか")}では ひを たいて、あたたかく くらしたんだ。`,
 memo:`おうちを つくって、ひとつの ばしょに ながく すむことを「${R("定住","ていじゅう")}」と いうよ。`,
 choices:[["🛖 おうちに はいる",1],["🏨 ホテルに とまる",0]]},
 {who:"しちみ🐾",item:"🏹",name:"弓矢",img:"stone",
+look:`👀 しゃしんを みてね。いしを けずって、とがった やじりに してあるよ。`,
 text:`もりでは <b>${R("弓矢","ゆみや")}</b>で しかや いのししを おいかけ、うみや かわでは さかなを とり、きの みも あつめたよ。しゃしんは、いしで つくった やじりだよ。`,
 memo:`かり・さかなとり・きの み あつめで くらすことを「${R("狩猟","しゅりょう")}と ${R("採集","さいしゅう")}」と いうよ。`,
 choices:[["🏹 もりへ いく",1]]},
 {who:"しちみ🐾",item:"🗿",name:"土偶",img:"dogu",
+look:`👀 しゃしんを みてね。おおきな めと、からだの もようを よく みてね。`,
 text:`これは <b>${R("土偶","どぐう")}</b>。${R("土","つち")}で つくった、ひとの かたちの にんぎょうだよ。おおきな めが とくちょうだね。`,
 memo:`「ごはんが たくさん とれますように」と おいのりするために つくったと かんがえられているよ。`,
 choices:[["🙏 おいのりする",1]]},
 {who:"しちみ🐾",item:"🏘️",name:"大きな村",img:"sannai",
+look:`👀 しゃしんを みてね。ひだりの たかい たてものと、みぎの おおきな おうちを くらべてみて。`,
 text:`ここは <b>${R("三内丸山遺跡","さんないまるやまいせき")}</b>。たてあなの おうちが たくさん あって、おおきな はしらの たてものも あった、とても おおきな むらだよ。`,
 memo:`たくさんの ひとが、なんびゃくねんも ここに すみつづけたよ。${R("縄文","じょうもん")}の むらは おおきく そだっていたんだね。`,
 choices:[["🏘️ むらを たんけん！",1]]},
 {who:"しちみ🐾",img:"pottery",small:true,
+look:`👀 しゃしんは どきだよ。ほのおみたいな かたちを おもいだしてね。`,
 text:`<ul>
 <li>🏺 ${R("土器","どき")}で にて、たべられる ものが ふえた</li>
 <li>🐚 ${R("貝塚","かいづか")}で、むかしの ごはんが わかる</li>
@@ -92,17 +104,21 @@ text:`<ul>
 memo:`これが ${R("縄文","じょうもん")}の くらしの だいじな ポイントだよ。クイズで たしかめよう！`,
 choices:[["⭐ クイズに ちょうせん！",1]]},
 {who:"クイズ⭐",quiz:true,img:"pottery",
+look:`👀 しゃしんの どきを みて、こたえを えらんでね。`,
 text:`クイズ！ ${R("縄文","じょうもん")}の ひとは、ごはんを なにで にたかな？`,
 choices:[["🏺 土器（どき）",1],["🍳 フライパン",0],["🍚 すいはんき",0]]},
 {who:"クイズ⭐",quiz:true,img:"kaizuka",
+look:`👀 しゃしんの しろい かいの そうを みて、こたえを えらんでね。`,
 text:`クイズ！ かいの からや ほねを すてた ばしょは？`,
 choices:[["🐚 貝塚（かいづか）",1],["🏰 おしろ",0],["🚉 えき",0]]},
 {who:"クイズ⭐",quiz:true,img:"house",
+look:`👀 しゃしんの おうちの いりぐちを みて、こたえを えらんでね。`,
 text:`クイズ！ ${R("縄文","じょうもん")}の ひとの おうちは どれかな？`,
 choices:[["🛖 竪穴住居（たてあなじゅうきょ）",1],["🏢 マンション",0],["🏯 おしろ",0]]},
 {who:"しちみ🐾",end:true,img:"sannai",
+look:`👀 しゃしんの むらを もういちど みてね。じょうもんの くらし、おぼえたかな？`,
 text:`すごい！ たからものを ぜんぶ あつめて、クイズも クリアだね🎉 ${R("縄文","じょうもん")}の ひとは、${R("土器","どき")}と ${R("竪穴住居","たてあなじゅうきょ")}で、${R("自然","しぜん")}と なかよく くらしていたんだよ。`,
-memo:`おぼえたこと：${R("土器","どき")}・${R("貝塚","かいづか")}・${R("竪穴住居","たてあなじゅうきょ")}・${R("弓矢","ゆみや")}・${R("土偶","どぐう")}。また あそぼうね！`,
+memo:`おぼえた こと：${R("土器","どき")}・${R("貝塚","かいづか")}・${R("竪穴住居","たてあなじゅうきょ")}・${R("弓矢","ゆみや")}・${R("土偶","どぐう")}。また あそぼうね！`,
 choices:[["🔁 もういちど",2],["🏠 単元いちらんへ",3]]}
 ];
 let i=0,got=[];
@@ -111,12 +127,13 @@ function bag(){const items=SCENES.filter(s=>s.item);$("bag").innerHTML=items.map
 function show(){
  const s=SCENES[i];$("who").textContent=s.who;$("text").innerHTML=s.text;
  $("prog").textContent=`${i+1} / ${SCENES.length}`;
- const ph=$("photo");ph.src=IMG[s.img];ph.alt=ALT[s.img];ph.className=(s.small?"small ":"")+((s.img==="pottery"||s.img==="dogu")?"posTop":"");
+ const ph=$("photo");ph.src=IMG[s.img];ph.alt=ALT[s.img];ph.className=((s.small||s.quiz||s.end)?"small ":"")+((s.img==="pottery"||s.img==="dogu")?"posTop":"");
  $("cap").textContent=CAP[s.img];
+ const lk=$("look");if(s.look){lk.style.display="";lk.textContent=s.look;}else lk.style.display="none";
  const memo=$("memo");
  if(s.memo){memo.style.display="";memo.innerHTML=`<span class="tag">⭐ おぼえること：</span>${s.memo}`;}
  else memo.style.display="none";
- const c=$("choices");c.innerHTML="";
+ const c=$("choices");c.innerHTML="";c.className=s.end?"row":"";
  s.choices.forEach(([label,ok])=>{
   const b=document.createElement("button");b.className="choice";b.innerHTML=label;
   b.onclick=()=>{
@@ -131,7 +148,7 @@ function show(){
  });
 }
 $("readBtn").onclick=()=>{
- try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance($("text").textContent+" "+$("memo").textContent);u.lang="ja-JP";u.rate=.92;speechSynthesis.speak(u);}catch(e){}
+ try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance($("text").textContent+" "+$("look").textContent+" "+$("memo").textContent);u.lang="ja-JP";u.rate=.92;speechSynthesis.speak(u);}catch(e){}
 };
 bag();show();
 </script></body></html>
