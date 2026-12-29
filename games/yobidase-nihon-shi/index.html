@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>よびだせ！日本の歴史 β1.2</title>
+<title>よびだせ！日本の歴史 β1.3</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%}
@@ -35,15 +35,15 @@ h1.title{margin:2px 14px 0;font-size:30px;letter-spacing:.02em;color:#8c2f1b;tex
 .screen{flex:1;display:flex;flex-direction:column;min-height:0}
 .hidden{display:none!important}
 .unit-head{padding:2px 16px 6px}
-.unit-head .uname{font-size:27px;font-weight:900}
-.unit-head .uyears{font-size:13px;font-weight:800;color:#8a7452}
+.unit-head .uname{font-size:27px;font-weight:900;line-height:1.9;word-break:keep-all}
+.unit-head .uyears{display:block;font-size:13px;font-weight:800;color:#8a7452;white-space:nowrap}
 .photo-wrap{margin:0 14px;border-radius:18px;overflow:hidden;border:3px solid #fff;box-shadow:0 4px 14px #0003;background:#ddd;flex:none}
 .photo-wrap img{display:block;width:100%;height:27dvh;min-height:140px;object-fit:cover}
 .caption{margin:5px 16px 0;font-size:12px;color:#6b5636;font-weight:700;line-height:1.45}
 .credit{margin:1px 16px 0;font-size:9.5px;color:#a08a63}
 #pagebox{flex:1;overflow-y:auto;margin:8px 14px 0;background:#fff;border:2px solid #ecdcba;border-radius:18px;padding:14px 16px;min-height:0}
 #pagebox h2{margin:0 0 8px;font-size:19px;color:#8c2f1b}
-#pagebox p{margin:0 0 10px;font-size:17px;line-height:1.9}
+#pagebox p{margin:0 0 10px;font-size:17px;line-height:2.35}
 .person{background:#fdf1d7;border-radius:14px;padding:10px 12px;margin-top:6px}
 .person b{color:#8c2f1b}
 .person p{font-size:15.5px!important;line-height:1.7!important}
@@ -66,7 +66,7 @@ h1.title{margin:2px 14px 0;font-size:30px;letter-spacing:.02em;color:#8c2f1b;tex
 .qscore{font-size:14px;color:#b5542d;white-space:nowrap}
 .qbox{margin:12px 14px 0;background:#fff;border:2px solid #ecdcba;border-radius:18px;padding:16px}
 .qmeta{font-size:13px;font-weight:800;color:#8a7452;margin-bottom:6px}
-.qtext{font-size:20px;font-weight:900;line-height:1.55}
+.qtext{font-size:20px;font-weight:900;line-height:1.9;padding-top:6px}
 .choices{padding:12px 14px 0;display:flex;flex-direction:column;gap:10px}
 .choice{background:#fff;border:3px solid #e3d3ae;border-radius:16px;padding:15px 16px;font-size:18px;font-weight:800;text-align:left;color:#2b2118;box-shadow:0 3px 0 #e7d6ae;line-height:1.4}
 .choice:active{transform:translateY(2px)}
@@ -133,8 +133,8 @@ function showHome(){
   <div class="hero"><img src="${UNITS[5].img}" alt="東大寺"><div class="shade"></div><div class="htext">
   <h1 class="title">よびだせ！日本の歴史</h1>
   <div class="subtitle">縄文から令和まで30単元。高校レベルまで深く学ぼう！</div>
-  <button class="verToggle" id="verBtn">β1.2 ▾</button>
-  <div class="verBody" id="verBody">β1.2（2026-12-29）更新メモ：15単元→30単元に細分化し、高校「日本史探究」と同等以上の深さに拡充。各単元カード5枚（政治・経済・社会・文化・外交を因果で）＋テスト8問（因果・比較・史料読み取り、重要度★配点）。全問正解で「マスター」。</div>
+  <button class="verToggle" id="verBtn">β1.3 ▾</button>
+  <div class="verBody" id="verBody">β1.3（2026-12-29）ふりがなの行間を広げて重なりを修正、単元名・年号の改行位置を修正、テスト問題数の表示を8問に統一。<br>β1.2（2026-12-29）更新メモ：15単元→30単元に細分化し、高校「日本史探究」と同等以上の深さに拡充。各単元カード5枚（政治・経済・社会・文化・外交を因果で）＋テスト8問（因果・比較・史料読み取り、重要度★配点）。全問正解で「マスター」。</div>
   </div></div>
   <div class="progress"><span>🏆 ${mc} / ${UNITS.length}</span><div class="bar"><div class="fill" style="width:${mc/UNITS.length*100}%"></div></div><span class="streak">🔥連続${save.streak}問</span></div>
   <div id="list"><div class="timeline">
@@ -165,7 +165,7 @@ function showUnit(id,page){
   <div id="pagebox"><h2>${p.h}</h2>${p.body}</div>
   <div class="pager"><button id="prevBtn" ${curPage===0?"disabled":""}>← まえ</button><span class="dots">${pages.map((_,i)=>i===curPage?"●":"○").join("")}</span><button id="nextBtn" ${curPage===pages.length-1?"disabled":""}>つぎ →</button></div>
   <div class="statusline">${s.master?"🏆 "+u.short+"マスター取得ずみ！":""} ${s.best!==undefined?"自己ベスト "+s.best+"点":""}</div>
-  <div class="bottom"><button class="bigbtn" id="quizBtn">✏️ テストにちょうせん（5問）</button></div>
+  <div class="bottom"><button class="bigbtn" id="quizBtn">✏️ テストにちょうせん（8問）</button></div>
   </div>`;
   bindSound();
   document.getElementById("backBtn").onclick=()=>{sClick();showHome()};
