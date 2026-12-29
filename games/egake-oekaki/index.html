@@ -115,8 +115,8 @@ input[type=file]{display:none}
 <section class="screen on" id="scr-home">
   <h1><span class="lead">えがけ！</span><span class="main">おえかきのぼうけん</span></h1>
   <p class="sub"><ruby>見<rt>み</rt></ruby>て、まねして、じぶんの<ruby>絵<rt>え</rt></ruby>にしよう！<br>レベルは すきな ところから えらべるよ</p>
-  <button class="ver" id="verBtn">β1.8 ▾</button>
-  <div class="ver-notes" id="verNotes">β1.8（2026-12-29）遠近法・構図クイズは問題中は文字なしの絵、答えた後に文字入り解説画像を表示。β1.7（2026-12-29）色まぜのお題を、重ね塗りで実際に作れる色だけに変更（オレンジ=黄+赤、緑=黄+青、紫=赤+青、ピンク=赤+白、水色=青+白、茶色=赤+緑）。判定はその組み合わせ基準。色まぜ画面をスクロールなし1画面に収容。β1.6（2026-12-29）解説・正解イメージ画像のキャッシュ対策（読み込み失敗時の案内追加）。β1.5 果物写真タップで拡大できるよう修正（選択と分離）。β1.4 色混ぜの「まぜた色」サークルの位置を固定し、お題の色サークルの見切れを修正。β1.3 箱・遠近法・部屋・構図・物語・名画構図に解説／正解イメージ画像を追加（タップで拡大）。スタンプゲット画面に戻るボタンを追加。β1.2 レベル1〜4を自由に選べるように。影さがしクイズ、果物モチーフ写真、ぬりえ見本、色混ぜ判定、レベル2〜4のお題を追加。β1.1 横はみ出し修正。β1.0 新規公開。</div>
+  <button class="ver" id="verBtn">β1.9 ▾</button>
+  <div class="ver-notes" id="verNotes">β1.9（2026-12-29）人体バランス・顔の比率クイズに解説画像を追加（問題中は文字なしの絵、回答後に解説画像）。描くお題の解説・正解イメージは「できた！」を押すまで表示しないように。学習記録（スタンプ）とアルバム写真のクリア機能を追加。β1.8（2026-12-29）遠近法・構図クイズは問題中は文字なしの絵、答えた後に文字入り解説画像を表示。β1.7（2026-12-29）色まぜのお題を、重ね塗りで実際に作れる色だけに変更（オレンジ=黄+赤、緑=黄+青、紫=赤+青、ピンク=赤+白、水色=青+白、茶色=赤+緑）。判定はその組み合わせ基準。色まぜ画面をスクロールなし1画面に収容。β1.6（2026-12-29）解説・正解イメージ画像のキャッシュ対策（読み込み失敗時の案内追加）。β1.5 果物写真タップで拡大できるよう修正（選択と分離）。β1.4 色混ぜの「まぜた色」サークルの位置を固定し、お題の色サークルの見切れを修正。β1.3 箱・遠近法・部屋・構図・物語・名画構図に解説／正解イメージ画像を追加（タップで拡大）。スタンプゲット画面に戻るボタンを追加。β1.2 レベル1〜4を自由に選べるように。影さがしクイズ、果物モチーフ写真、ぬりえ見本、色混ぜ判定、レベル2〜4のお題を追加。β1.1 横はみ出し修正。β1.0 新規公開。</div>
   <div class="stages">
     <button class="stage" onclick="openLevel(1)"><b>🌱 レベル1<br>（5〜7歳）</b><span><ruby>見<rt>み</rt></ruby>る・まねする<br><ruby>影<rt>かげ</rt></ruby>・<ruby>色<rt>いろ</rt></ruby>まぜ</span></button>
     <button class="stage" onclick="openLevel(2)"><b>🔦 レベル2<br>（7〜10歳）</b><span><ruby>立体<rt>りったい</rt></ruby>の<ruby>仕組<rt>しく</rt></ruby>み<br><ruby>光<rt>ひかり</rt></ruby>と<ruby>影<rt>かげ</rt></ruby></span></button>
@@ -130,6 +130,7 @@ input[type=file]{display:none}
     <button class="bigbtn b-green" onclick="show('muse')">💬 Museにみせる</button>
   </div>
   <p class="sub" id="stampInfo"></p>
+  <button class="back" style="align-self:center;font-size:13px;padding:5px 16px" onclick="clearRecords()">🗑️ <ruby>学習記録<rt>がくしゅうきろく</rt></ruby>をクリア</button>
 </section>
 
 <!-- お題一覧 -->
@@ -220,6 +221,7 @@ input[type=file]{display:none}
   <h2>🖼️ さくひんアルバム</h2>
   <div class="scroll"><div class="albumGrid" id="albumGrid"></div>
   <p class="sub" id="albumEmpty">まだ さくひんが ないよ。セルフチェックから いれてね</p></div>
+  <button class="back" style="align-self:center;font-size:13px;padding:5px 16px" onclick="clearAlbum()">🗑️ アルバムの しゃしんを ぜんぶ けす</button>
 </section>
 
 <!-- Muse案内 -->
@@ -238,7 +240,7 @@ input[type=file]{display:none}
 
 </div>
 <div id="zoom" onclick="this.classList.remove('on')"><img id="zoomImg" alt=""><div class="credit" id="zoomCredit"></div><p>タップで とじる</p></div>
-<script src="images.js?v=1.6"></script>
+<script src="images.js?v=1.9"></script>
 <script>
 const $=id=>document.getElementById(id);
 function show(n){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));$('scr-'+n).classList.add('on');if(n==='check')requestAnimationFrame(drawGuide);}
@@ -291,6 +293,22 @@ function proportionScene(){
   let lines='';for(let i=0;i<=8;i++)lines+=`<line x1="90" y1="${14+i*20}" x2="210" y2="${14+i*20}" stroke="#f5c26b" stroke-dasharray="4 4"/>`;
   return `<svg viewBox="0 0 300 190"><rect width="300" height="190" fill="#fff7ed"/>${lines}
   <circle cx="150" cy="24" r="10" fill="#fbbf24"/><path d="M150 34 L150 105 M150 55 L118 82 M150 55 L182 82 M150 105 L128 172 M150 105 L172 172" stroke="#334155" stroke-width="7" stroke-linecap="round" fill="none"/></svg>`;
+}
+
+function faceScene(){
+  return `<svg viewBox="0 0 300 210"><rect width="300" height="210" fill="#fff7ed"/>
+  <line x1="150" y1="8" x2="150" y2="202" stroke="#f5c26b" stroke-dasharray="5 5"/>
+  <line x1="55" y1="105" x2="245" y2="105" stroke="#f5c26b" stroke-dasharray="5 5"/>
+  <ellipse cx="92" cy="112" rx="13" ry="20" fill="#fde2c4" stroke="#b45309" stroke-width="2.5"/>
+  <ellipse cx="208" cy="112" rx="13" ry="20" fill="#fde2c4" stroke="#b45309" stroke-width="2.5"/>
+  <path d="M150 14 C196 14 210 58 206 105 C202 152 182 196 150 196 C118 196 98 152 94 105 C90 58 104 14 150 14 Z" fill="#fde2c4" stroke="#b45309" stroke-width="3"/>
+  <path d="M94 92 C88 34 118 12 150 12 C182 12 212 34 206 92 C196 52 178 40 150 40 C122 40 104 52 94 92 Z" fill="#8a5a33"/>
+  <path d="M108 88 q14 -8 28 -1 M164 87 q14 -7 28 1" stroke="#7c4a21" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <ellipse cx="122" cy="105" rx="13" ry="8" fill="#fff" stroke="#334155" stroke-width="2"/><circle cx="122" cy="105" r="5" fill="#5b3a1e"/>
+  <ellipse cx="178" cy="105" rx="13" ry="8" fill="#fff" stroke="#334155" stroke-width="2"/><circle cx="178" cy="105" r="5" fill="#5b3a1e"/>
+  <path d="M150 112 q5 16 -3 24 q4 4 10 1" stroke="#b45309" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M128 158 q22 12 44 0" stroke="#c2607a" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <circle cx="112" cy="140" r="9" fill="#fda4af" opacity=".55"/><circle cx="188" cy="140" r="9" fill="#fda4af" opacity=".55"/></svg>`;
 }
 function compositionScene(){return `<svg viewBox="0 0 300 190"><rect width="300" height="190" fill="#bae6fd"/><rect y="140" width="300" height="50" fill="#86efac"/>
 <circle cx="238" cy="42" r="22" fill="#facc15" stroke="#f59e0b" stroke-width="3"/>
@@ -354,8 +372,16 @@ const ODAI=[
  {scene:()=>perspScene(),explain:['persp','一点透視図法の解説'],q:`${R('同','おな')}じ${R('高','たか')}さの${R('家','いえ')}でも、${R('遠','とお')}くの${R('家','いえ')}はどう${R('描','か')}く？`,choices:[`${R('小','ちい')}さく${R('描','か')}く`,`${R('大','おお')}きく${R('描','か')}く`],ans:0,ex:`${R('遠','とお')}いものは${R('小','ちい')}さく、${R('近','ちか')}いものは${R('大','おお')}きく。これで${R('距離','きょり')}が${R('伝','つた')}わるよ。`}
 ]},
 {id:'proportion',lv:3,kind:'quiz',t:`🧍 ${R('人体','じんたい')}のバランス`,d:`${R('頭','あたま')}の${R('大','おお')}きさをものさしにしよう`,quiz:[
- {scene:()=>proportionScene(),q:`${R('大人','おとな')}の${R('背','せ')}は、${R('頭','あたま')}の${R('何個分','なんこぶん')}くらい？`,choices:['7〜8こぶん','3こぶん'],ans:0,ex:`${R('大人','おとな')}は7〜8${R('頭身','とうしん')}、${R('小','ちい')}さな${R('子','こ')}どもは4〜5${R('頭身','とうしん')}くらいだよ。`},
- {scene:()=>proportionScene(),q:`${R('腕','うで')}を${R('下','さ')}ろしたとき、${R('手','て')}はどこまで${R('来','く')}る？`,choices:[`ももの${R('真','ま')}ん${R('中','なか')}くらい`,`ひざより${R('下','した')}`],ans:0,ex:`${R('手首','てくび')}はだいたいまたの${R('高','たか')}さ、${R('指先','ゆびさき')}はももの${R('真','ま')}ん${R('中','なか')}くらいまで${R('来','く')}るよ。`}
+ {scene:()=>proportionScene(),explain:['body','人体のバランス（大人の頭身）'],q:`${R('大人','おとな')}の${R('背','せ')}は、${R('頭','あたま')}の${R('何個分','なんこぶん')}くらい？`,choices:['7〜8こぶん','3こぶん'],ans:0,ex:`${R('大人','おとな')}は7〜8${R('頭身','とうしん')}、${R('小','ちい')}さな${R('子','こ')}どもは4〜5${R('頭身','とうしん')}くらいだよ。`},
+ {scene:()=>proportionScene(),explain:['body','人体のバランス（大人の頭身）'],q:`${R('腕','うで')}を${R('下','さ')}ろしたとき、${R('手','て')}はどこまで${R('来','く')}る？`,choices:[`ももの${R('真','ま')}ん${R('中','なか')}くらい`,`ひざより${R('下','した')}`],ans:0,ex:`${R('手首','てくび')}はだいたいまたの${R('高','たか')}さ、${R('指先','ゆびさき')}はももの${R('真','ま')}ん${R('中','なか')}くらいまで${R('来','く')}るよ。`},
+ {scene:()=>proportionScene(),explain:['body','人体のバランス（大人の頭身）'],q:`${R('体','からだ')}のちょうど${R('半分','はんぶん')}の${R('高','たか')}さにあるのはどこ？`,choices:[`${R('股下','またした')}（${R('足','あし')}のつけ${R('根','ね')}）`,`おへそ`],ans:0,ex:`${R('股下','またした')}がちょうど${R('半分','はんぶん')}。おへそはそれより少し${R('上','うえ')}だよ。${R('足','あし')}を${R('長','なが')}く${R('描','か')}くと、かっこよく${R('見','み')}えるね。`}
+]},
+{id:'face',lv:3,kind:'quiz',t:`😊 ${R('顔','かお')}の${R('比率','ひりつ')}クイズ`,d:`${R('目','め')}や${R('耳','みみ')}の${R('置','お')}く${R('場所','ばしょ')}の${R('秘密','ひみつ')}を${R('見','み')}つけよう`,quiz:[
+ {scene:()=>faceScene(),explain:['face','顔の比率と描き方の注意点（正面顔のきほん）'],q:`${R('目','め')}は、${R('頭','あたま')}のてっぺんからあごまでのどこにある？`,choices:[`ちょうど${R('真','ま')}ん${R('中','なか')}`,`かなり${R('上','うえ')}のほう`],ans:0,ex:`${R('目','め')}は${R('頭全体','あたまぜんたい')}の${R('真','ま')}ん${R('中','なか')}（1/2）だよ。${R('上','うえ')}に${R('描','か')}きすぎるのがよくある${R('失敗','しっぱい')}。${R('髪','かみ')}のぶんも${R('入','い')}れて${R('考','かんが')}えてね。`},
+ {scene:()=>faceScene(),explain:['face','顔の比率と描き方の注意点（正面顔のきほん）'],q:`${R('目','め')}と${R('目','め')}のあいだは、どれくらいあける？`,choices:[`${R('目','め')}1こぶん`,`${R('目','め')}3こぶん`],ans:0,ex:`${R('目','め')}と${R('目','め')}の${R('間隔','かんかく')}は、じぶんの${R('目','め')}1こぶんと${R('同','おな')}じ${R('幅','はば')}にするとバランスが${R('整','ととの')}うよ。`},
+ {scene:()=>faceScene(),explain:['face','顔の比率と描き方の注意点（正面顔のきほん）'],q:`${R('顔','かお')}の${R('横幅','よこはば')}は、${R('目','め')}が${R('何個分','なんこぶん')}くらい？`,choices:['5こぶん','3こぶん'],ans:0,ex:`${R('顔','かお')}の${R('横幅','よこはば')}＝${R('目','め')}が5こぶん。${R('両側','りょうがわ')}にも${R('目','め')}1こぶんずつのスペースがあるよ。`},
+ {scene:()=>faceScene(),explain:['face','顔の比率と描き方の注意点（正面顔のきほん）'],q:`${R('耳','みみ')}の${R('高','たか')}さは、どこからどこまで？`,choices:[`${R('眉','まゆ')}から${R('鼻','はな')}の${R('下','した')}まで`,`${R('目','め')}から${R('口','くち')}まで`],ans:0,ex:`${R('耳','みみ')}は${R('眉毛','まゆげ')}の${R('高','たか')}さから${R('鼻','はな')}の${R('下','した')}（${R('鼻','はな')}の${R('底','そこ')}）までのあいだにあるよ。`},
+ {scene:()=>faceScene(),explain:['face','顔の比率と描き方の注意点（正面顔のきほん）'],q:`${R('顔','かお')}の${R('縦','たて')}は、どう${R('分','わ')}けるとバランスがいい？`,choices:[`${R('生','は')}え${R('際','ぎわ')}〜${R('眉','まゆ')}、${R('眉','まゆ')}〜${R('鼻','はな')}の${R('下','した')}、${R('鼻','はな')}の${R('下','した')}〜あごの3${R('等分','とうぶん')}`,`ぜんぶ${R('目','め')}の${R('下','した')}に${R('集','あつ')}める`],ans:0,ex:`1：1：1の${R('三等分','さんとうぶん')}がきほん。${R('口','くち')}は${R('鼻','はな')}の${R('下','した')}とあごのあいだの、${R('上','うえ')}から約1/3のところだよ。まず${R('卵型','たまごがた')}を${R('描','か')}いてガイド${R('線','せん')}を${R('引','ひ')}いてみよう。`}
 ]},
 {id:'colorTheory',lv:3,kind:'quiz',t:`🌈 ${R('色彩','しきさい')}クイズ`,d:`${R('反対','はんたい')}の${R('色','いろ')}と${R('明','あか')}るさの${R('秘密','ひみつ')}`,quiz:[
  {scene:()=>complementScene(),q:`${R('色','いろ')}の${R('輪','わ')}で、${R('赤','あか')}の${R('反対','はんたい')}にある${R('色','いろ')}は？`,choices:[`${R('緑','みどり')}`,`${R('黄','き')}いろ`],ans:0,ex:`${R('赤','あか')}と${R('緑','みどり')}は${R('補色','ほしょく')}。となり合うと、おたがいの${R('色','いろ')}が${R('強','つよ')}く${R('見','み')}えるよ。`},
@@ -402,8 +428,7 @@ function openOdai(id){
   if(curOdai.img)body+=imgTag(curOdai.img,curOdai.credit);
   body+=`<p style="margin:6px 0">${curOdai.d}</p>`;
   const ex=EXPLAIN[curOdai.id];
-  if(ex&&!ex.after)body+=explainImg(curOdai.id==='masterComp'?'hokusai':curOdai.id,ex.cap)+`<div class="explainBox">💡 ${ex.text}</div>`;
-  if(ex&&ex.after)body+=`<button class="choice" style="width:100%" id="showAnswer" onclick="document.getElementById('answerBox').style.display='block';this.style.display='none'">👀 ${R('描','か')}き${R('終','お')}わったら ${R('正解','せいかい')}イメージと くらべよう</button><div id="answerBox" style="display:none">${explainImg('box',ex.cap)}<div class="explainBox">💡 ${ex.text}</div></div>`;
+  if(ex)body+=`<p class="sub" id="answerHint">🌸 「できた！」を${R('押','お')}すと、${R('解説','かいせつ')}イメージが${R('出','で')}てくるよ</p><div id="answerBox" style="display:none">${explainImg(curOdai.id==='masterComp'?'hokusai':curOdai.id,ex.cap)}<div class="explainBox">💡 ${ex.text}</div></div>`;
   if(curOdai.kind==='motif'){
     body+=`<div class="motifGrid">${FRUITS.map((f,i)=>`<button class="motif" onclick="pickFruit(${i},this)"><img src="${FP(f.file)}" alt="" style="cursor:zoom-in" onclick="event.stopPropagation();zoomImg('${FP(f.file)}','${f.credit}')" onerror="this.outerHTML='<div class=imgFallback>しゃしん</div>'">${f.name} 🔍</button>`).join('')}</div><div id="fruitLook">${R('果物','くだもの')}をタップしてえらんでね。しゃしんをタップすると${R('大','おお')}きくなるよ。${R('名前','なまえ')}をタップしてえらんでね。</div>`;
   }
@@ -420,8 +445,19 @@ function pickFruit(i,el){
   const f=FRUITS[i];
   $('fruitLook').innerHTML=`<b>${f.name}</b>：${f.look}<br><button class="choice" style="margin-top:6px" onclick="zoomImg('${FP(f.file)}','${f.credit}')">🔍 しゃしんを${R('大','おお')}きく${R('見','み')}る</button><div class="credit">${f.credit}</div>`;
 }
-$('odaiDone').onclick=()=>{if(curOdai){markDone(curOdai.id);$('odaiDone').textContent='🌸 スタンプ ゲット！';$('stampBanner').classList.add('on');const ab=document.getElementById('answerBox');if(ab){ab.style.display='block';const sb=document.getElementById('showAnswer');if(sb)sb.style.display='none';}$('stampBanner').scrollIntoView({block:'end'});}};
+$('odaiDone').onclick=()=>{if(curOdai){markDone(curOdai.id);$('odaiDone').textContent='🌸 スタンプ ゲット！';$('stampBanner').classList.add('on');const ab=document.getElementById('answerBox');if(ab){ab.style.display='block';const sb=document.getElementById('answerHint');if(sb)sb.style.display='none';}$('stampBanner').scrollIntoView({block:'end'});}};
 stampInfo();
+
+function clearRecords(){
+  if(!confirm('スタンプの記録を全部消しますか？\n（アルバムの写真は消えません）'))return;
+  done={};localStorage.removeItem('oekaki_done');stampInfo();
+  alert('学習記録をクリアしました🌸');
+}
+async function clearAlbum(){
+  if(!confirm('アルバムの写真を全部消しますか？\n（スタンプの記録は消えません）'))return;
+  try{const db=await idb();db.transaction('works','readwrite').objectStore('works').clear();}catch(e){}
+  renderAlbum();alert('アルバムの写真を消しました🖼️');
+}
 
 /* ===== クイズ ===== */
 let quiz=null,quizIdx=0,quizScore=0,quizAnswered=false;
