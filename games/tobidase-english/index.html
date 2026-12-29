@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>とびだせ！えいごのぼうけん β1.2</title>
+<title>とびだせ！えいごのぼうけん β1.4</title>
 <style>
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;
     -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
@@ -151,7 +151,11 @@
     #diceBtn{padding:6px 20px 8px}#diceLabel{font-size:18px}
     #listenBtn{width:78px;height:78px;font-size:38px}
     .choice{min-height:88px}.choice .pic{font-size:46px}
-    #titleChar{font-size:64px}
+    #titleChar{font-size:44px;line-height:1}
+    #gameTitle{font-size:30px;line-height:1.15}
+    #howto{margin:2px 0 6px}#howto .how{padding:5px 6px;font-size:11px}
+    .stageBtn{padding:6px 4px 5px}.stageBtn .big{font-size:20px}
+    #titleMeta{margin-top:6px}
   }
 
   #stageBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -208,8 +212,7 @@
     </div>
     <div id="stageBtns"></div>
     <div id="titleMeta">
-      β1.3 ・ 2026-12-29<br>
-      たんご・はつおん・かいわ・ぶんぽう 8つの たんげん！ クリアで「◯◯マスター」<br>
+      <details style="display:inline-block;text-align:center"><summary style="cursor:pointer;list-style:none;font-weight:900">β1.4 ▾</summary><div>β1.4（2026-12-29）バージョン表示を最小化、タイトルを1画面に収まるよう調整。<br>β1.3：たんご・はつおん・かいわ・ぶんぽう 8つの たんげん！ クリアで「◯◯マスター」</div></details><br>
       <button id="resetBtn">さいしょから やりなおす</button>
     </div>
   </div>

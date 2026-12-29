@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>ひこう！ピアノのぼうけん β1.1</title>
+<title>ひこう！ピアノのぼうけん β1.2</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0;height:100%;overscroll-behavior:none}
@@ -443,8 +443,7 @@ function renderHome(){
         <div style="font-size:20px;${masters.includes(u.id)?"":"filter:grayscale(1);opacity:.45"}">${u.icon}</div>
         <div style="font-size:15px">${masters.includes(u.id)?"🏆":"☆"}</div></div>`).join("")}</div>
     <div style="font-weight:900;color:#0d5c8c;margin-top:8px">👇 したの けんばんは いつでも ひけるよ 👇</div>
-    <div class="memo" style="margin-top:6px"><span class="ver">β1.1</span> はじめての こうかい！<br>
-    レッスン6たんげん・たんげんテスト・リズムゲーム4きょく</div>
+    <div class="memo" style="margin-top:6px"><details style="display:inline-block;text-align:center"><summary style="cursor:pointer;list-style:none;font-weight:900"><span class="ver">β1.2 ▾</span></summary><div>β1.2（2026-12-29）バージョン表示を最小化。<br>β1.1：はじめての こうかい！レッスン6たんげん・たんげんテスト・リズムゲーム4きょく</div></details></div>
   </div>`;
  document.getElementById("goLessons").onclick=renderLessons;
  document.getElementById("goRhythm").onclick=()=>renderSongs();
