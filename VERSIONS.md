@@ -28,7 +28,7 @@
 | つめろ！詰め将棋道場 | β1.3 | games/tsume-shogi-dojo/ |
 | ひこう！ピアノのぼうけん | β1.2 | games/hikou-piano/ |
 | えがけ！おえかきのぼうけん | β1.9 | games/egake-oekaki/ |
-| みつけよう！しぜんのふしぎ | β1.3 | nature-quiz.html |
+| みつけよう！しぜんのふしぎ | β1.4 | nature-quiz.html |
 | あつまれ！かぶのぼうけん | β2.0 | kabu.html |
 | サイト全体 | Ver 3.14.6 | index.html |
 
