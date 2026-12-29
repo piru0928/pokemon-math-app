@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>さかのぼれ！世界の歴史 β1.3</title>
+<title>さかのぼれ！世界の歴史 β1.4</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;height:100%;overscroll-behavior:none}
@@ -28,6 +28,8 @@ h1.logo .big{font-size:42px;color:#c2541e}
 .masterLine{background:#fff7e0;border:2px solid #f0c75e;border-radius:14px;padding:8px 16px;font-weight:900;font-size:16px;color:#8a5a00;margin-bottom:12px}
 .startBtn{background:linear-gradient(180deg,#ffb03a,#f07f13);color:#fff;font-size:21px;font-weight:900;border-radius:999px;padding:15px 38px;box-shadow:0 5px 0 #c45f08;letter-spacing:.04em}
 .startBtn:active{transform:translateY(4px);box-shadow:0 1px 0 #c45f08}
+.kidsBtn{display:inline-block;margin-top:10px;background:linear-gradient(180deg,#69db7c,#2f9e44);color:#fff;font-size:18px;font-weight:900;border-radius:999px;padding:12px 30px;box-shadow:0 4px 0 #1e6b2e;text-decoration:none}
+.kidsBtn:active{transform:translateY(3px);box-shadow:0 1px 0 #1e6b2e}
 .howto{background:#fff;border:2px solid #f0dcb0;border-radius:16px;padding:10px 14px;text-align:left;font-size:13.5px;line-height:1.75;margin-top:14px;width:100%}
 .howto b{color:#c2541e}
 details.verNotes{margin-top:10px;font-size:12px;color:#8a6a3b;text-align:left;width:100%}
@@ -150,9 +152,10 @@ button{word-break:keep-all;overflow-wrap:normal}
   <div class="hero"><img id="heroImg" alt="ギザのピラミッド"><div class="shade"></div><div class="htext">
   <h1 class="logo">さかのぼれ！<br><span class="big">世界の歴史</span></h1>
   <p class="subCatch">ピラミッドからベルリンの壁まで、<br>26単元を旅してマスターになろう！</p>
-  <button class="verToggle" id="verBtn">β1.3 ▾</button></div></div>
+  <button class="verToggle" id="verBtn">β1.4 ▾</button></div></div>
   <div class="masterLine" id="masterLine"></div>
-  <button class="startBtn" onclick="goList()">▶ 単元をえらぶ</button>
+  <button class="startBtn" onclick="goList()">▶ 単元をえらぶ</button><br>
+   <a class="kidsBtn" href="kids.html">🐾 こどもモード（写真とお話）</a>
   <div class="howto">
    <b>あそび方</b><br>
    ① 単元をえらんで、写真と解説を4ページ読む<br>
@@ -160,8 +163,8 @@ button{word-break:keep-all;overflow-wrap:normal}
    ③ <b>全問正解で「◯◯マスター」🏆</b>の称号ゲット<br>
    ★の数が多い問題ほど大事で、配点も高いよ（★3は必ず出る！）
   </div>
-  <details class="verNotes" id="verNotes"><summary>β1.3 ▾ 更新メモ／写真クレジット</summary>
-   <div>β1.3（2026-12-29）：単元ページの写真が表示されない不具合を修正、ふりがなの行間を広げて重なりを修正。<br>β1.2：26単元に細分化し高校「世界史探究」同等以上に拡充。各単元4ページ＋テスト8問（因果・比較・史料、重要度★配点100点満点）。<br><br>
+  <details class="verNotes" id="verNotes"><summary>β1.4 ▾ 更新メモ／写真クレジット</summary>
+   <div>β1.4（2026-12-29）：こどもモードを新設。しちみと写真で旅する9テーマ（エジプト・ギリシャ・ローマ・中国・中世ヨーロッパ・大航海時代・産業革命・世界大戦・ベルリンの壁）、漢字＋ふりがな・読み上げ・クイズ付き。<br>β1.3（2026-12-29）：単元ページの写真が表示されない不具合を修正、ふりがなの行間を広げて重なりを修正。<br>β1.2：26単元に細分化し高校「世界史探究」同等以上に拡充。各単元4ページ＋テスト8問（因果・比較・史料、重要度★配点100点満点）。<br><br>
    写真はすべて Wikimedia Commons の自由ライセンス画像を埋め込み表示しています。<br><span id="creditList"></span></div>
   </details>
   <button class="soundBtn" style="margin:12px auto 0" onclick="toggleSound()" id="soundBtnTitle" aria-label="音のオンオフ">🔊</button>
