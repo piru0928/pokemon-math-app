@@ -39,7 +39,7 @@ ruby rt{font-size:.5em;color:#868e96;font-weight:700}
 #zoomHint{color:#ffd43b;font-weight:900;font-size:13px;margin-top:6px}
 @media (max-height:640px){#photo{height:min(22.5dvh,150px)}#photo.small{height:min(16dvh,118px)}h1{font-size:15.5px;margin:3px 0 2px}#text{font-size:16px;line-height:1.74}#text ul{font-size:14px;line-height:1.75}#look{font-size:12.5px;line-height:1.6;padding:3px 8px}#memo{font-size:13px;line-height:1.65;padding:4px 9px;margin-top:5px}.choice{padding:6px 6px;font-size:15.5px}#cap{font-size:9px}}
 </style></head><body><div id="app">
-<div class="top"><a href="./">← もどる</a><div id="bag"></div><div id="prog"></div></div>
+<div class="top"><a href="kids.html?v=1.8">← 時代をえらぶ</a><div id="bag"></div><div id="prog"></div></div>
 <h1>🐾 しちみと <ruby>縄文<rt>じょうもん</rt></ruby>タイムスリップ</h1>
 <img id="photo" alt="" title="タップで大きくなるよ">
 <div id="cap"></div>
@@ -136,7 +136,7 @@ function show(){
  $("cap").textContent=CAP[s.img];
  const lk=$("look");if(s.look){lk.style.display="";lk.innerHTML=s.look;}else lk.style.display="none";
  const memo=$("memo");
- if(s.memo){memo.style.display="";memo.innerHTML=`<span class="tag">⭐ 覚えること：</span>${s.memo}`;}
+ if(s.memo){memo.style.display="";memo.innerHTML=`<span class="tag">⭐ <ruby>覚<rt>おぼ</rt></ruby>えること：</span>${s.memo}`;}
  else memo.style.display="none";
  const c=$("choices");c.innerHTML="";c.className=s.end?"row":"";
  s.choices.forEach(([label,ok])=>{
