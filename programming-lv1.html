@@ -16,9 +16,9 @@ ruby rt{font-size:.42em;font-weight:800}
 .iconbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #9fd0f5}
 .spacer{flex:1}
 .pill{background:#fff;border:3px solid #ffd23f;border-radius:999px;padding:4px 13px;font-weight:900;font-size:15px;color:#8a5a00;box-shadow:0 2px 0 #e8b800;white-space:nowrap}
-#sound-panel{position:absolute;top:58px;right:10px;z-index:20;background:#fff;border:3px solid #bfe3ff;border-radius:16px;padding:10px 12px;box-shadow:0 6px 18px rgba(0,0,0,.25);width:230px}
+#sound-panel{position:absolute;top:58px;right:10px;left:auto;z-index:20;background:#fff;border:3px solid #bfe3ff;border-radius:16px;padding:10px 12px;box-shadow:0 6px 18px rgba(0,0,0,.25);width:min(230px,calc(100vw - 20px));box-sizing:border-box}
 #sound-panel .row{display:flex;align-items:center;gap:8px;margin:6px 0;font-weight:900;font-size:15px;white-space:nowrap}
-#sound-panel input[type=range]{flex:1;min-width:0;height:28px}
+#sound-panel input[type=range]{flex:1;min-width:0;width:100%;height:28px}
 .tgl{min-width:58px;height:34px;border-radius:999px;background:#cfd8dc;color:#fff;font-weight:900;font-size:14px;padding:0 10px}
 .tgl.on{background:#43a047}
 /* title */
@@ -99,7 +99,10 @@ ruby rt{font-size:.42em;font-weight:800}
 .lamp.red.on{background:#ff1744;box-shadow:0 0 26px #ff1744}
 .lamp.yellow.on{background:#ffea00;box-shadow:0 0 26px #ffea00}
 .lamp.green.on{background:#00e676;box-shadow:0 0 26px #00e676}
-.road{position:relative;width:92%;max-width:360px;height:64px;background:#607d8b;border-radius:14px;overflow:hidden}
+.road{position:relative;width:94%;max-width:380px;height:72px;background:#607d8b;border-radius:14px;overflow:hidden}
+.crosswalk{position:absolute;right:52px;top:0;bottom:0;width:34px;background:repeating-linear-gradient(180deg,#fff 0 8px,transparent 8px 16px);opacity:.9}
+.goal-flag{position:absolute;right:4px;top:2px;font-size:26px;z-index:2}
+#car.shake{animation:bump .4s}
 .road::after{content:"";position:absolute;left:0;right:0;top:50%;border-top:5px dashed #fff}
 #car{position:absolute;bottom:5px;left:8px;font-size:42px;transition:left 1.1s ease;z-index:2}
 @media (max-height:620px){
@@ -134,8 +137,8 @@ ruby rt{font-size:.42em;font-weight:800}
   <div id="progress-line"></div>
   <div class="unit-grid" id="unit-grid"></div>
   <div class="title-foot">
-    <button class="ver-btn" id="ver-btn">β1.0 ▾</button>
-    <div id="ver-note" class="hidden">β1.0：<ruby>最初<rt>さいしょ</rt></ruby>の バージョン（6<ruby>単元<rt>たんげん</rt></ruby>）</div>
+    <button class="ver-btn" id="ver-btn">β1.1 ▾</button>
+    <div id="ver-note" class="hidden">β1.1：<ruby>信号機<rt>しんごうき</rt></ruby>を <ruby>本物<rt>ほんもの</rt></ruby>の じゅんばんに <ruby>直<rt>なお</rt></ruby>し、<ruby>車<rt>くるま</rt></ruby>を <ruby>安全<rt>あんぜん</rt></ruby>に <ruby>通<rt>とお</rt></ruby>す しくみにした</div>
   </div>
 </div>
 
@@ -552,15 +555,15 @@ function renderShape(){
 
 /* ---------- 6 signal ---------- */
 function renderSignal(){
-  $("mission").innerHTML="<ruby>信号<rt>しんごう</rt></ruby>の いろを じゅんばんに ならべよう：あか → あお → きいろ";
+  $("mission").innerHTML="<ruby>信号<rt>しんごう</rt></ruby>を <ruby>正<rt>ただ</rt></ruby>しい じゅんばんで ひからせて、<ruby>車<rt>くるま</rt></ruby>を <ruby>安全<rt>あんぜん</rt></ruby>に <ruby>通<rt>とお</rt></ruby>そう！<br>あお＝すすむ、きいろ＝ゆっくり、あか＝とまる";
   const stage=$("stage");
   stage.innerHTML='<div class="signal-wrap"><div class="signal-box">'+
     '<div class="lamp red" id="lamp-red"></div><div class="lamp yellow" id="lamp-yellow"></div><div class="lamp green" id="lamp-green"></div>'+
-    '</div><div class="road"><div id="car">🚗</div></div></div>';
-  const COLORS={red:{ic:"🔴",label:"あか",color:"#e53935"},green:{ic:"🟢",label:"あお",color:"#43a047"},yellow:{ic:"🟡",label:"きいろ",color:"#f9a825"}};
+    '</div><div class="road"><div class="crosswalk"></div><div class="goal-flag">🏁</div><div id="car">🚗</div></div></div>';
+  const COLORS={green:{ic:"🟢",label:"あお・すすむ",color:"#43a047"},yellow:{ic:"🟡",label:"きいろ・ゆっくり",color:"#f9a825"},red:{ic:"🔴",label:"あか・とまる",color:"#e53935"}};
   let prog=[],running=false;
   const ctl=$("controls");
-  ctl.innerHTML='<div class="prog-label">📋 ひからせる じゅんばん（タップで けせるよ）</div>';
+  ctl.innerHTML='<div class="prog-label">📋 <ruby>命令<rt>めいれい</rt></ruby>を 3こ ならべよう（タップで けせるよ）</div>';
   const progEl=document.createElement("div");progEl.className="prog";ctl.appendChild(progEl);
   const pal=document.createElement("div");pal.className="palette";ctl.appendChild(pal);
   const act=actions(run,reset,"▶ ひからせる");ctl.appendChild(act.el);
@@ -568,34 +571,48 @@ function renderSignal(){
     progEl.innerHTML=prog.length?"":'<span class="empty">したの いろを タップして ならべよう</span>';
     prog.forEach((c,i)=>{const ch=mkBtn("chip",COLORS[c].ic+" "+COLORS[c].label,()=>{
       if(running)return;prog.splice(i,1);se("tap");draw();});
-      ch.style.background=COLORS[c].color;ch.style.fontSize="16px";progEl.appendChild(ch);});
+      ch.style.background=COLORS[c].color;ch.style.fontSize="15px";progEl.appendChild(ch);});
   }
-  ["red","green","yellow"].forEach(c=>{
+  ["green","yellow","red"].forEach(c=>{
     const b=mkBtn("pal-btn",COLORS[c].ic+"<small>"+COLORS[c].label+"</small>",()=>{
       if(running)return;if(prog.length>=3){msg("3こ ならべたら ▶を おしてね");return;}
       prog.push(c);se("add");draw();});
-    b.style.background=COLORS[c].color;pal.appendChild(b);
+    b.style.background=COLORS[c].color;b.style.minWidth="104px";pal.appendChild(b);
   });
   function lampsOff(){["red","yellow","green"].forEach(c=>$("lamp-"+c).classList.remove("on"));}
-  function reset(){if(running)return;clearTimers();lampsOff();$("car").style.left="8px";msg("");se("tap");}
+  function carTo(pct,slow){const car=$("car");car.style.transition="left "+(slow?1.4:.85)+"s ease";car.style.left=pct;}
+  function reset(){if(running)return;clearTimers();lampsOff();$("car").classList.remove("shake");carTo("8px");msg("");se("tap");}
   function run(){
     if(running)return;
     if(prog.length<3){msg("いろを 3こ ならべてね");se("miss");return;}
-    running=true;act.run.disabled=true;lampsOff();$("car").style.left="8px";
-    const chips=Array.from(progEl.children);let i=0;
+    running=true;act.run.disabled=true;lampsOff();$("car").classList.remove("shake");carTo("8px");
+    const correct=prog.join()==="green,yellow,red";
+    const seq=correct?prog.concat(prog):prog.slice(); /* 正しい命令は2回くりかえして交差点を渡る */
+    const chips=Array.from(progEl.children);let i=0,pos=4,moving=false;
     (function step(){
-      if(i>0)chips[i-1].classList.remove("run-now");
-      if(i>=prog.length){running=false;act.run.disabled=false;
-        if(prog.join()==="red,green,yellow")clearUnit("signal");
-        else{msg("じゅんばんが ちがうみたい。あか→あお→きいろだよ");se("miss");}
+      chips.forEach(ch=>ch.classList.remove("run-now"));
+      if(i>=seq.length){running=false;act.run.disabled=false;lampsOff();
+        if(correct){msg("🎉 くりかえして <ruby>安全<rt>あんぜん</rt></ruby>に わたれた！");clearUnit("signal");}
+        else se("miss");
         return;}
-      lampsOff();$("lamp-"+prog[i]).classList.add("on");chips[i].classList.add("run-now");
-      if(save.se)tone(prog[i]==="green"?880:prog[i]==="yellow"?660:440,.3,"triangle",.18);
-      if(prog[i]==="green")$("car").style.left="calc(100% - 58px)";
-      if(prog[i]==="red")$("car").style.left="8px";
-      msg(prog[i]==="red"?"🔴 あか：とまれ！":prog[i]==="green"?"🟢 あお：すすめ！":"🟡 きいろ：きをつけて！");
-      i++;later(step,1150);
+      const c=seq[i];lampsOff();$("lamp-"+c).classList.add("on");chips[i%3].classList.add("run-now");
+      if(save.se)tone(c==="green"?880:c==="yellow"?660:440,.3,"triangle",.18);
+      if(c==="green"){moving=true;pos=Math.min(pos+34,82);carTo(pos+"%");msg("🟢 あお：すすむ！");}
+      else if(c==="yellow"){
+        if(moving){pos=Math.min(pos+12,88);carTo(pos+"%",true);msg("🟡 きいろ：ゆっくり…");moving="slow";}
+        else{pos=Math.min(pos+5,88);carTo(pos+"%",true);msg("🟡 きいろ：まだ すすんでないのに ゆっくり？");}
+      }else{ /* red */
+        if(moving===true){pos=Math.min(pos+16,90);carTo(pos+"%");$("car").classList.add("shake");msg("🔴 あか：きいろで ゆっくりしないと、きゅうに とまれない！");}
+        else if(moving==="slow"){msg("🔴 あか：<ruby>安全<rt>あんぜん</rt></ruby>に とまれた！");}
+        else msg("🔴 あか：とまったまま。まず すすむ いろは どれかな？");
+        moving=false;
+      }
+      i++;later(step,1250);
     })();
+    if(!correct){
+      /* 実行結果を見せたあと、直し方を一言だけ */
+      later(()=>{if(!running)msg(prog[0]!=="green"?"まず あおで すすんでみよう":"あおの つぎは、きいろで ゆっくりだよ");},1250*3+250);
+    }
   }
   draw();
 }
