@@ -6,7 +6,7 @@
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{font-family:"Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;background:linear-gradient(180deg,#a5d8ff,#d3f9d8);color:#3b2f2f;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-#app{max-width:520px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;padding:5px 10px calc(6px + env(safe-area-inset-bottom))}
+#app{max-width:520px;margin:0 auto;height:100%;display:flex;flex-direction:column;padding:5px 10px calc(6px + env(safe-area-inset-bottom))}
 .top{display:flex;align-items:center;gap:6px;flex:none}
 .top a{background:#fff;border-radius:999px;padding:4px 11px;font-weight:900;color:#1971c2;text-decoration:none;font-size:13px;white-space:nowrap}
 #bag{flex:1;text-align:center;font-size:15px;letter-spacing:2px;background:rgba(255,255,255,.78);border-radius:999px;padding:2px;min-height:26px;white-space:nowrap;overflow:hidden}
@@ -24,8 +24,8 @@ ruby rt{font-size:.5em;color:#868e96;font-weight:700}
 .era .nm{font-size:17px;font-weight:900;line-height:1.65;white-space:nowrap}
 .era .yr{font-size:10.5px;font-weight:800;color:#868e96;line-height:1.25;white-space:nowrap}
 /* era page */
-#photo{flex:none;display:block;margin:0 auto;width:100%;height:min(23dvh,168px);object-fit:contain;background:#e7f5ff;border-radius:16px;border:3px solid #fff;box-shadow:0 3px 12px rgba(0,0,0,.2);cursor:zoom-in}
-#photo.small{height:min(17dvh,128px)}
+#photo{flex:none;display:block;margin:0 auto;width:100%;height:168px;object-fit:contain;background:#e7f5ff;border-radius:16px;border:3px solid #fff;box-shadow:0 3px 12px rgba(0,0,0,.2);cursor:zoom-in}
+#photo.small{height:128px}
 #cap{flex:none;font-size:9.5px;text-align:center;color:#555;margin:2px 2px 0;line-height:1.3;overflow-wrap:anywhere}
 .card{flex:1;min-height:0;background:#fffdf6;border-radius:18px;padding:7px 12px 9px;margin-top:4px;box-shadow:0 4px 14px rgba(0,0,0,.15);display:flex;flex-direction:column;overflow:hidden}
 .row{display:flex;align-items:center;justify-content:space-between;flex:none}
@@ -45,10 +45,10 @@ ruby rt{font-size:.5em;color:#868e96;font-weight:700}
 .choice:disabled{cursor:default}
 #zoom{position:fixed;inset:0;background:rgba(0,0,0,.93);display:none;flex-direction:column;align-items:center;justify-content:center;z-index:50;padding:14px;cursor:zoom-out}
 #zoom.on{display:flex}
-#zoom img{max-width:100%;max-height:calc(100dvh - 90px);object-fit:contain;border-radius:12px}
+#zoom img{max-width:100%;max-height:calc(100% - 90px);object-fit:contain;border-radius:12px}
 #zoomCap{color:#fff;font-size:12px;text-align:center;margin-top:10px;line-height:1.5;overflow-wrap:anywhere}
 #zoomHint{color:#ffd43b;font-weight:900;font-size:13px;margin-top:6px}
-@media (max-height:640px){#photo{height:min(22dvh,150px)}#photo.small{height:min(16dvh,118px)}h1{margin:3px 0 2px}#text{font-size:16px;line-height:1.72}#text ul{font-size:14.5px;line-height:1.8}#look{font-size:12.5px;line-height:1.58;padding:3px 8px}#memo{font-size:13px;line-height:1.62;padding:4px 9px;margin-top:5px}.choice{padding:6px;font-size:15.5px}#cap{font-size:9px}.era .ic{font-size:20px}.era .nm{font-size:15.5px}}
+@media (max-height:640px){#photo{height:150px}#photo.small{height:118px}h1{margin:3px 0 2px}#text{font-size:16px;line-height:1.72}#text ul{font-size:14.5px;line-height:1.8}#look{font-size:12.5px;line-height:1.58;padding:3px 8px}#memo{font-size:13px;line-height:1.62;padding:4px 9px;margin-top:5px}.choice{padding:6px;font-size:15.5px}#cap{font-size:9px}.era .ic{font-size:20px}.era .nm{font-size:15.5px}}
 </style></head><body><div id="app"></div>
 <div id="zoom"><img id="zoomImg" alt=""><div id="zoomCap"></div><div id="zoomHint">タップで とじる</div></div>
 <script>
@@ -62,11 +62,11 @@ if(!era){showSelect();}else{showEra(era);}
 
 function showSelect(){
  document.title="こどもモード じだいをえらぼう";
- const jomon=`<a class="era" style="border-color:#8d6e63" href="kids-jomon.html?v=1.8"><span class="ic">🏺</span><span><span class="nm">${R("縄文","じょうもん")}</span><br><span class="yr">やく1${R("万年","まんねん")}まえ〜</span></span></a>`;
+ const jomon=`<a class="era" style="border-color:#8d6e63" href="kids-jomon.html?v=1.9"><span class="ic">🏺</span><span><span class="nm">${R("縄文","じょうもん")}</span><br><span class="yr">やく1${R("万年","まんねん")}まえ〜</span></span></a>`;
  app.innerHTML=`
  <div class="top"><a href="./">← もどる</a><div id="bag">🐾 しちみと タイムスリップ</div><div id="prog">こどもモード</div></div>
  <div id="selHead"><h1>🐾 どの${R("時代","じだい")}へ ${R("行","い")}く？</h1><div class="sub">${R("時代","じだい")}を タップしてね！</div></div>
- <div id="grid">${jomon}${DATA.eras.map(e=>`<a class="era" style="border-color:${e.color}" href="kids.html?era=${e.id}&v=1.8"><span class="ic">${e.icon}</span><span><span class="nm">${e.name}</span><br><span class="yr">${e.years}</span></span></a>`).join("")}</div>`;
+ <div id="grid">${jomon}${DATA.eras.map(e=>`<a class="era" style="border-color:${e.color}" href="kids.html?era=${e.id}&v=1.9"><span class="ic">${e.icon}</span><span><span class="nm">${e.name}</span><br><span class="yr">${e.years}</span></span></a>`).join("")}</div>`;
 }
 
 function showEra(era){
@@ -95,7 +95,7 @@ function showEra(era){
    choices:[[`🔁 もう${R("一度","いちど")}`,"retry"],[`🐾 ${R("時代","じだい")}をえらぶ`,"select"],[`🏠 ${R("単元一覧","たんげんいちらん")}`,"home"]]});
 
  app.innerHTML=`
- <div class="top"><a href="kids.html?v=1.8">← ${R("時代","じだい")}をえらぶ</a><div id="bag"></div><div id="prog"></div></div>
+ <div class="top"><a href="kids.html?v=1.9">← ${R("時代","じだい")}をえらぶ</a><div id="bag"></div><div id="prog"></div></div>
  <h1>🐾 しちみと ${era.name}タイムスリップ</h1>
  <img id="photo" alt="" title="タップで大きくなるよ">
  <div id="cap"></div>
@@ -135,7 +135,7 @@ function showEra(era){
         n.onclick=()=>{i++;show();};c.appendChild(n);},650);
       return;}
     if(act==="retry"){i=0;got=[];bag();show();return;}
-    if(act==="select"){location.href="kids.html?v=1.8";return;}
+    if(act==="select"){location.href="kids.html?v=1.9";return;}
     if(act==="home"){location.href="./";return;}
     b.classList.add("right");
     if(s.item&&!got.includes(s.item))got.push(s.item);
@@ -156,4 +156,20 @@ function showEra(era){
  bag();show();
 }
 $("zoom").onclick=()=>$("zoom").classList.remove("on");
-</script></body></html>
+</script>
+<script>
+/* 初回表示で100dvhが小さい値になり文章カードが潰れる対策:
+   高さは%基準にし、表示直後と画面サイズ変化時に実高さへ合わせ直す */
+(function(){
+  var app=document.getElementById("app");
+  function fit(){ if(app) app.style.height=window.innerHeight+"px"; }
+  fit();
+  requestAnimationFrame(fit);
+  setTimeout(fit,60); setTimeout(fit,300);
+  window.addEventListener("resize",fit);
+  window.addEventListener("orientationchange",function(){setTimeout(fit,60);});
+  window.addEventListener("pageshow",fit);
+  if(window.visualViewport) window.visualViewport.addEventListener("resize",fit);
+})();
+</script>
+</body></html>
