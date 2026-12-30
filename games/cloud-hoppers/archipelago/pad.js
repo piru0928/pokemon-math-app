@@ -5,7 +5,7 @@ import {bomberButton,bomberCounter,bomberHud,bomberResult,bomberSound,bomberStat
 import {playEffect,soundEnabled,toggleSound,unlockSound} from './sound.js?v=34'
 import {joinRoom,validRoom} from './room.js?v=59'
 import {setupAirRide} from './air-ride.js?v=59'
-import {setupMikawaGuest} from './mikawa-rail.js?v=63'
+import {setupMikawaGuest} from './mikawa-rail.js?v=64'
 import {readScene} from './room-scene.js?v=33'
 import {makeView} from './view.js?v=33'
 import {currentZone} from './world.js?v=33'
@@ -27,7 +27,7 @@ const airGuest=setupAirRide({guest:true,sendInput:input=>{
 const mikawaGuest=setupMikawaGuest({
   panel:$('guest-mikawa'),canvas:$('guest-mikawa-canvas'),when:$('guest-mikawa-when'),
   dest:$('guest-mikawa-dest'),players:$('guest-mikawa-players'),log:$('guest-mikawa-log'),
-  action:$('guest-mikawa-action'),zoom:$('guest-mikawa-zoom'),sound:$('guest-mikawa-sound')
+  action:$('guest-mikawa-action'),zoom:$('guest-mikawa-zoom'),home:$('guest-mikawa-home'),sound:$('guest-mikawa-sound')
 },choice=>{mkChoice=choice;transmit()})
 const room=new URL(location.href).searchParams.get('room')
 const state={x:0,z:0,holdJump:false,jump:false,tap:false}

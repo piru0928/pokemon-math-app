@@ -375,7 +375,48 @@ function celebrate(p,stId=p.pos){setMood(p,'happy',2200);burst(stId,['#ff7fa5','
 
 // ---- 描画（Ver.59: 一画面に約4駅の大きな拡大＋斜め上から見下ろす3D俯瞰） ----
 let cv,ctx2,rafId=null
-let mkView={x:50,y:50,s:1,overview:false}
+let mkView={x:50,y:50,s:1,overview:false,free:false,panX:50,panY:50,panS:6.5}
+// Ver.64: 地図ドラッグで自由に見回す（free）。現在地へはボタン／サイコロ／目的地発表で戻る
+function mkSyncTools(){document.querySelectorAll('.mk-home').forEach(b=>{b.hidden=!mkView.free;b.classList.toggle('mk-home-on',mkView.free)})
+  document.querySelectorAll('.mk-panhint').forEach(el=>{el.hidden=!!mkView.pannedOnce})}
+function mkGoHome(){mkView.free=false;mkView.overview=false;mkSyncTools()
+  document.querySelectorAll('#mk-zoom,#guest-mikawa-zoom').forEach(b=>b.textContent='🗺 全体')}
+function mkStartFree(){if(!mkView.free){mkView.free=true;mkView.overview=false
+  mkView.panX=mkView.x;mkView.panY=mkView.y;mkView.panS=Math.max(1,mkView.s)}
+  mkView.pannedOnce=true;mkSyncTools()}
+function attachMapGestures(canvas,onTap){
+  const pts=new Map();let start=null,pinch=null
+  const clampPan=()=>{mkView.panX=Math.max(-6,Math.min(106,mkView.panX));mkView.panY=Math.max(-6,Math.min(106,mkView.panY))
+    mkView.panS=Math.max(.9,Math.min(10.4,mkView.panS));mkView.x=mkView.panX;mkView.y=mkView.panY;mkView.s=mkView.panS}
+  const unitsPerPx=()=>{const r=canvas.getBoundingClientRect()
+    const spread=1+(MK_SPREAD-1)*Math.max(0,Math.min(1,(mkView.panS-1)/2))
+    return {x:100/(r.width*mkView.panS*spread*.95),y:100/(r.height*mkView.panS*spread*MK_TILT)}}
+  canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture?.(e.pointerId)
+    pts.set(e.pointerId,{x:e.clientX,y:e.clientY})
+    if(pts.size===1)start={x:e.clientX,y:e.clientY,t:performance.now(),moved:false}
+    if(pts.size===2){const [a,b]=[...pts.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),s:mkView.free?mkView.panS:mkView.s,
+      mx:(a.x+b.x)/2,my:(a.y+b.y)/2};mkStartFree();mkView.panS=pinch.s;clampPan()}
+  })
+  canvas.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return
+    const prev=pts.get(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY})
+    if(pts.size===2&&pinch){const [a,b]=[...pts.values()];const d=Math.hypot(a.x-b.x,a.y-b.y)
+      const mx=(a.x+b.x)/2,my=(a.y+b.y)/2,u=unitsPerPx()
+      mkView.panX-=(mx-pinch.mx)*u.x;mkView.panY-=(my-pinch.my)*u.y
+      if(pinch.d>0)mkView.panS=pinch.s*d/pinch.d
+      pinch.mx=mx;pinch.my=my;clampPan();if(start)start.moved=true;return}
+    if(pts.size!==1||!start)return
+    const dx=e.clientX-prev.x,dy=e.clientY-prev.y
+    if(!start.moved&&Math.hypot(e.clientX-start.x,e.clientY-start.y)<7)return
+    if(!start.moved){start.moved=true;mkStartFree()}
+    const u=unitsPerPx();mkView.panX-=dx*u.x;mkView.panY-=dy*u.y;clampPan()
+  })
+  const end=e=>{const wasTap=start&&!start.moved&&pts.size===1&&performance.now()-start.t<450
+    pts.delete(e.pointerId);if(pts.size<2)pinch=null
+    if(pts.size===0){if(wasTap&&e.type==='pointerup')onTap?.(e);start=null}}
+  canvas.addEventListener('pointerup',end);canvas.addEventListener('pointercancel',end)
+  canvas.addEventListener('wheel',e=>{e.preventDefault();mkStartFree()
+    mkView.panS*=e.deltaY<0?1.12:1/1.12;clampPan()},{passive:false})
+}
 let mkVisibleStations=0,mkLastDraw=0
 const MK_TILT=.72 // 地面の奥行きを圧縮して、斜め上から見下ろす感じにする
 const MK_ZOOM=6.5 // Ver.62 通常カメラ倍率（少し引いて余白を作る）
@@ -525,7 +566,8 @@ function drawMap(highlight,time=performance.now()){
   if(W<10||H<10)return
   // カメラ: 今の番の子を大きく拡大して追う（一画面に約4駅。全体表示も切替可）
   let tx=50,ty=50,ts=1
-  if(G&&!mkView.overview){const cur=G.players[G.turn]
+  if(mkView.free&&!mkView.overview&&!mkCameraFocus){tx=mkView.panX;ty=mkView.panY;ts=mkView.panS}
+  else if(G&&!mkView.overview){const cur=G.players[G.turn]
     if(cur?.anim){const a=ST[cur.anim.from],b=ST[cur.anim.to],k=Math.min(1,(time-cur.anim.start)/cur.anim.dur)
       tx=a.x+(b.x-a.x)*k;ty=a.y+(b.y-a.y)*k}
     else if(cur){tx=ST[cur.pos].x;ty=ST[cur.pos].y}
@@ -1068,7 +1110,7 @@ async function destinationReveal(token,first=false){
   const dest=ST[G.dest]
   const candidates=STATIONS.filter(q=>q.type==='prop'&&!q.minor)
   mkScene={type:'dest',start:performance.now(),candidate:dest.name,final:false,first}
-  mkCameraFocus={x:dest.x,y:dest.y,s:6.6}
+  mkView.free=false;mkSyncTools();mkCameraFocus={x:dest.x,y:dest.y,s:6.6}
   Snd.se('whistle')
   const cycles=reduced?1:14
   for(let i=0;i<cycles;i++){
@@ -1223,6 +1265,7 @@ async function takeTurn(p,token){
       setAction(`<div class="mk-card mk-scene-card"><h3>${CARDS[c].icon} ${CARDS[c].name}</h3><p>${p.name}がカードを使った！ ${CARDS[c].desc}</p></div>`)
       drawMap();await sleep(reduced?250:850);mkScene=null;if(token!==runToken)return}
   }
+  mkGoHome() // サイコロを振ったら現在地へ戻して動きを見せる
   // サイコロ（転がるアニメーション＋音）
   Snd.se('dice');Snd.se('pop')
   const diceVals=forced?[forced]:Array.from({length:diceCount},()=>1+rnd(6))
@@ -1462,7 +1505,7 @@ export function setupMikawa(opts={}){
   panel.addEventListener('focusin',e=>{
     const b=e.target.closest?.('[data-go]');if(b&&mkPreview){mkPreviewFocus=b.dataset.go;drawMap()}
   })
-  cv.addEventListener('pointerdown',e=>{
+  attachMapGestures(cv,e=>{
     if(!G||!choiceResolve||!document.querySelector('#mk-action [data-go]'))return
     const r=cv.getBoundingClientRect()
     const sx=e.clientX-r.left,sy=e.clientY-r.top
@@ -1498,8 +1541,10 @@ export function setupMikawa(opts={}){
     $('mk-sound').textContent=Snd.muted?'🔇':'🔊'}
   window.addEventListener('resize',()=>{if(!panel.hidden)drawMap()})
   const zoomBtn=$('mk-zoom')
-  if(zoomBtn)zoomBtn.onclick=()=>{mkView.overview=!mkView.overview
+  if(zoomBtn)zoomBtn.onclick=()=>{mkView.free=false;mkSyncTools();mkView.overview=!mkView.overview
     zoomBtn.textContent=mkView.overview?'🔍 拡大':'🗺 全体';Snd.se('click')}
+  const homeBtn=$('mk-home');if(homeBtn)homeBtn.onclick=()=>{mkGoHome();Snd.se('click')}
+  mkSyncTools()
   // 検証用フック
   window.__mikawa={get state(){return G},stations:STATIONS,lines:LINES,get view(){return mkView},
     debugPoverty(){if(G){attachPoverty(G.players[0]);renderStatus()}},
@@ -1511,6 +1556,7 @@ export function setupMikawa(opts={}){
     mids:MIDS,stationCount:STATION_COUNT,dist,pathTo,
     debugArrive(type){if(G){const m=MIDS.find(m=>m.type===type);if(m){G.players[0].pos=m.id;G.turn=0;renderStatus();arrive(G.players[0],runToken)}}},
     debugZoom(){mkView.s=MK_ZOOM;mkView.overview=false;drawMap()},
+    debugPan(x,y,s){mkStartFree();mkView.panX=x;mkView.panY=y;if(s)mkView.panS=s;mkView.x=x;mkView.y=y;mkView.s=mkView.panS;drawMap()},
     get visibleStations(){return mkVisibleStations},decor:DECOR,
     landmarks:LANDMARKS,get preview(){return mkPreview},previewPath,
     debugMove(n){if(G){G.turn=0;moveSteps(G.players[0],n,runToken)}},
@@ -1557,7 +1603,7 @@ export function setupMikawaGuest(els,sendChoice){
         anim:p.anim?{from:p.anim.from,to:p.anim.to,start:now-p.anim.k*p.anim.dur,dur:p.anim.dur}:null})),
       years:2,year:next.year,month:next.month,turn:next.turn,dest:next.dest,
       poverty:next.poverty,log:[],over:next.over,owners:{}}
-    if(next.turn!==lastTurn&&!mkView.overview){lastTurn=next.turn;const cur=G.players[G.turn]
+    if(next.turn!==lastTurn&&!mkView.overview){lastTurn=next.turn;mkView.free=false;mkSyncTools();const cur=G.players[G.turn]
       if(cur&&ST[cur.pos]){mkView.x=ST[cur.pos].x;mkView.y=ST[cur.pos].y;mkView.s=MK_ZOOM}}
     mkScene=next.scene?{...next.scene,start:now-next.scene.age}:null
     mkPreview=next.preview;mkPreviewFocus=next.preview?.focus??null
@@ -1580,7 +1626,7 @@ export function setupMikawaGuest(els,sendChoice){
     Snd.ensure();sendChoice({id:frame.choice.id,value:choiceValue(b)})
     els.action.querySelectorAll('button').forEach(x=>{x.disabled=true})
   })
-  els.canvas.addEventListener('pointerdown',e=>{
+  attachMapGestures(els.canvas,e=>{
     Snd.ensure();Snd.startBgm()
     if(!frame?.choice||frame.choice.seat!==seat||!mkHighlight.length)return
     const r=els.canvas.getBoundingClientRect()
@@ -1593,8 +1639,10 @@ export function setupMikawaGuest(els,sendChoice){
     for(const id of mkHighlight){const s=ST[id];const d=Math.hypot(s.x-mx,(s.y-my)*1.4);if(d<bd){bd=d;best=s}}
     if(best)sendChoice({id:frame.choice.id,value:best.id})
   })
-  if(els.zoom)els.zoom.onclick=()=>{mkView.overview=!mkView.overview
+  if(els.zoom)els.zoom.onclick=()=>{mkView.free=false;mkSyncTools();mkView.overview=!mkView.overview
     els.zoom.textContent=mkView.overview?'🔍 拡大':'🗺 全体'}
+  if(els.home)els.home.onclick=()=>mkGoHome()
+  mkSyncTools()
   if(els.sound)els.sound.onclick=()=>{Snd.muted=!Snd.muted
     if(Snd.master)Snd.master.gain.value=Snd.muted?0:.9
     els.sound.textContent=Snd.muted?'🔇':'🔊'}

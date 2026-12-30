@@ -8,7 +8,7 @@
 <script type="module" src="app.js?v=59"></script>
 <link rel="stylesheet" href="quick.css?v=56">
 <link rel="stylesheet" href="air-ride.css?v=59">
-<link rel="stylesheet" href="mikawa-rail.css?v=63">
+<link rel="stylesheet" href="mikawa-rail.css?v=64">
 </head>
 <body>
 <main id="shell">
@@ -48,7 +48,8 @@
       </div>
     </div>
     <details class="release-notes">
-      <summary>Ver. 63 ▾</summary>
+      <summary>Ver. 64 ▾</summary>
+      <p>Ver.64：ポポVer.64、みかわすごろくの地図を画面全体に表示し、ボタン・表示類は必要最低限で小さく上に重ねました。地図をドラッグ／ピンチで見回せるようにし、「⌂ 現在地」ボタンとサイコロ・目的地発表での自動復帰で迷子にならないようにしました。目的地決定などのボタンがもどるバー＋ブラウザUI込みで見切れないよう高さとカードも圧縮しました。</p>
       <p>「ぽぽっと みかわすごろく」の画面を、イメージ画像のような見た目に大きく作り直しました。赤いタイトルバー、1年目4月の吊り下げサイン、赤い目的地バナー、1P〜4Pで色分けした所持金カード、車掌さんのメッセージ枠、大きな「サイコロを振る／しゅっぱつ！」ボタンになりました。目的地が決まる演出は「目的地決定！ 目指せ！○○駅」の赤いリボンと紙吹雪つきで、地図の目的地には金色の矢印が出ます。地図は一画面に4〜5駅くらいの拡大のままです。</p>
       <p>Ver.63：「ぽぽっと みかわすごろく」にアセット素材集のパーツ（マスタイル・列車コマ・駅舎・ランドマーク・車掌さん等）を切り取って使いました。描画レイヤーを背景→線路→マス→駅名バッジ→列車→進路ハイライトに分離し、駅名ラベルは重なる場合に優先度順で間引き、ルート数字はマスの右上に出します。地図の余白も増やしました。</p>
       <p>Ver.62：「ぽぽっと みかわすごろく」の地図を見やすくしました。マスの間隔を1.5倍に広げてカメラを少し引き、地図の縦幅も広げました。背景の草木や建物は淡い色にして、太く明るい線路と丸いマスが浮き出るようにし、描画の重なり順も整理しました。サイコロ後の移動候補は光る帯と矢印・番号で示し、同じマスのキャラは色の輪と番号バッジでずらして表示します。</p>
@@ -181,11 +182,14 @@
       <div class="mk-head"><button id="mk-leave" type="button">‹ もどる</button><strong class="mk-title"><span aria-hidden="true">🍑</span><span><em>ぽぽっと</em> みかわすごろく</span><span aria-hidden="true">🚂</span></strong><button id="mk-sound" type="button" aria-label="音のオンオフ">🔊</button></div>
       <div id="mk-setup"></div>
       <div id="mk-game" hidden>
+        <div class="mk-field"><canvas id="mk-canvas" aria-label="三河地方の鉄道路線図"></canvas>
+          <div class="mk-panhint" aria-hidden="true">👆 ドラッグで地図を見回せるよ</div>
+          <div class="mk-maptools"><button id="mk-zoom" type="button">🗺 全体</button><button id="mk-home" class="mk-home" type="button" hidden>⌂ 現在地</button></div>
+        </div>
         <div id="mk-status"><span id="mk-when"></span><span id="mk-dest"></span></div>
         <div id="mk-players"></div>
-        <div class="mk-field"><canvas id="mk-canvas" aria-label="三河地方の鉄道路線図"></canvas><button id="mk-zoom" type="button">🗺 全体</button></div>
-        <div id="mk-log" aria-live="polite"></div>
-        <div id="mk-action"></div>
+        <div class="mk-bottom"><div id="mk-log" aria-live="polite"></div>
+        <div id="mk-action"></div></div>
       </div>
     </section>
   </section>

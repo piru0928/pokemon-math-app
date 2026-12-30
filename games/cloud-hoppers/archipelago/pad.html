@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="pad.css?v=59">
 <script type="module" src="pad.js?v=59"></script>
 <link rel="stylesheet" href="air-ride.css?v=59">
-<link rel="stylesheet" href="mikawa-rail.css?v=63">
+<link rel="stylesheet" href="mikawa-rail.css?v=64">
 <link rel="stylesheet" href="quick.css?v=45">
 </head>
 <body>
@@ -55,11 +55,16 @@
   </section>
   <section id="guest-mikawa" aria-label="ぽぽっと みかわすごろく" hidden>
     <div class="mk-head"><strong class="mk-title"><span aria-hidden="true">🍑</span><span><em>ぽぽっと</em> みかわすごろく</span><span aria-hidden="true">🚂</span></strong><button id="guest-mikawa-sound" type="button" aria-label="音のオンオフ">🔊</button></div>
-    <div id="guest-mikawa-status"><span id="guest-mikawa-when"></span><span id="guest-mikawa-dest"></span></div>
-    <div id="guest-mikawa-players"></div>
-    <div class="mk-field"><canvas id="guest-mikawa-canvas" aria-label="三河地方の鉄道路線図"></canvas><button id="guest-mikawa-zoom" type="button">🗺 全体</button></div>
-    <div id="guest-mikawa-log" aria-live="polite"></div>
-    <div id="guest-mikawa-action"></div>
+    <div id="guest-mikawa-game">
+      <div class="mk-field"><canvas id="guest-mikawa-canvas" aria-label="三河地方の鉄道路線図"></canvas>
+        <div class="mk-panhint" aria-hidden="true">👆 ドラッグで地図を見回せるよ</div>
+        <div class="mk-maptools"><button id="guest-mikawa-zoom" type="button">🗺 全体</button><button id="guest-mikawa-home" class="mk-home" type="button" hidden>⌂ 現在地</button></div>
+      </div>
+      <div id="guest-mikawa-status"><span id="guest-mikawa-when"></span><span id="guest-mikawa-dest"></span></div>
+      <div id="guest-mikawa-players"></div>
+      <div class="mk-bottom"><div id="guest-mikawa-log" aria-live="polite"></div>
+      <div id="guest-mikawa-action"></div></div>
+    </div>
   </section>
   <section id="air-race" aria-label="きらりん エアライド" hidden>
     <div class="air-field"><canvas id="air-canvas" aria-label="レース画面"></canvas>

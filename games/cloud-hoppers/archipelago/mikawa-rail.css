@@ -307,3 +307,96 @@
 }
 /* Ver.63: 車掌さんアセット */
 .mk-conductor img{width:34px;height:34px;object-fit:contain}
+
+/* Ver.64: 地図を画面全体に敷き、ボタン・表示は最小限で上に重ねる。ドラッグ/ピンチで見回せる */
+#mikawa-race{padding:0;border-radius:0}
+#guest-mikawa{padding:0;border-radius:0;display:flex;flex-direction:column;height:calc(100dvh - 118px);min-height:420px}
+#guest-mikawa[hidden]{display:none}
+.mk-head{margin:0;padding:4px 6px;border-radius:0}
+.mk-head .mk-title{font-size:clamp(.88rem,4.1vw,1.15rem)}
+.mk-head button{min-height:30px;padding:2px 9px;font-size:.8rem}
+#mk-sound,#guest-mikawa-sound{width:32px}
+#mk-game,#guest-mikawa-game{position:relative;flex:1;min-height:0;overflow:hidden}
+#mk-game[hidden]{display:none}
+.mk-field{position:absolute;inset:0;min-height:0;border:0;border-radius:0;box-shadow:none}
+#mk-canvas,#guest-mikawa-canvas{display:block;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}
+#mk-canvas:active,#guest-mikawa-canvas:active{cursor:grabbing}
+#mk-status,#guest-mikawa-status{position:absolute;top:6px;left:6px;right:6px;z-index:3;margin:0;pointer-events:none}
+#mk-when,#guest-mikawa-when{min-width:50px;padding:2px 6px 3px;border-width:2.5px}
+#mk-when small,#guest-mikawa-when small{font-size:.64rem}
+#mk-when b,#guest-mikawa-when b{font-size:1rem}
+#mk-dest,#guest-mikawa-dest{padding:3px 8px;border-width:2.5px;font-size:clamp(.78rem,3.9vw,.98rem);opacity:.96}
+#mk-players,#guest-mikawa-players{position:absolute;top:52px;left:6px;right:6px;z-index:3;margin:0;gap:5px;pointer-events:none}
+.mk-chip{padding:7px 5px 3px;border-width:2px;opacity:.95}
+.mk-chip b{font-size:.68rem}
+.mk-chip .mk-money{font-size:clamp(.72rem,3.7vw,.9rem)}
+.mk-chip small{font-size:.5rem}
+.mk-maptools{position:absolute;right:6px;top:112px;z-index:4;display:grid;gap:6px;justify-items:end}
+.mk-maptools button{background:linear-gradient(180deg,#ffe9a3,#f5c542);color:#6b3410;border:2px solid #fff3c4;
+ border-radius:999px;padding:5px 10px;font-weight:900;font-size:.74rem;box-shadow:0 2px 0 #a86a08;touch-action:manipulation;min-height:34px}
+.mk-maptools button:active{transform:translateY(1px);box-shadow:0 1px 0 #a86a08}
+.mk-maptools .mk-home[hidden]{display:none}
+.mk-maptools .mk-home-on{background:linear-gradient(180deg,#ffd93d,#ff9f43);outline:2.5px solid #fff;animation:mk-turnbob .7s ease-in-out infinite}
+.mk-panhint{position:absolute;left:6px;top:112px;z-index:3;pointer-events:none;
+ background:rgba(14,42,61,.72);color:#fff8df;border:1.5px solid rgba(255,207,61,.8);border-radius:999px;
+ padding:3px 9px;font-size:.68rem;font-weight:800}
+.mk-panhint[hidden]{display:none}
+.mk-bottom{position:absolute;left:6px;right:6px;bottom:6px;z-index:4;display:grid;gap:4px;pointer-events:none}
+#mk-log,#guest-mikawa-log{margin:0;min-height:44px;max-height:52px;padding:4px 8px;font-size:.72rem;opacity:.96;pointer-events:none}
+.mk-conductor span{width:34px;height:34px;font-size:1.3rem}
+.mk-conductor img{width:28px;height:28px}
+#mk-action,#guest-mikawa-action{max-height:36dvh;overflow-y:auto;scrollbar-width:none;padding:0;pointer-events:auto}
+.mk-turn{padding:4px 9px;margin-bottom:4px;font-size:.8rem;opacity:.96}
+.mk-btn.mk-depart{min-height:50px;margin-top:4px}
+.mk-depart-main{font-size:1.22rem}
+.mk-depart-sub{font-size:.74rem}
+.mk-card{opacity:.97}
+.mk-cards{max-height:62px}
+@media(max-height:700px){
+ #mk-players,#guest-mikawa-players{top:48px}
+ .mk-maptools,.mk-panhint{top:102px}
+ #mk-log,#guest-mikawa-log{min-height:40px;max-height:46px}
+ .mk-btn.mk-depart{min-height:46px}
+ .mk-depart-main{font-size:1.1rem}
+}
+@media(prefers-reduced-motion:reduce){.mk-maptools .mk-home-on{animation:none}}
+/* Ver.64 調整: 上部オーバーレイの重なりと地図ボタンの文字折れを直す */
+#mk-players,#guest-mikawa-players{top:74px}
+.mk-maptools,.mk-panhint{top:136px}
+.mk-maptools button{white-space:nowrap;width:auto}
+#mk-zoom,#guest-mikawa-zoom{position:static}
+#mk-when,#guest-mikawa-when{line-height:1.05}
+@media(max-height:700px){
+ #mk-players,#guest-mikawa-players{top:70px}
+ .mk-maptools,.mk-panhint{top:128px}
+}
+/* Ver.64 調整2: もどるバー＋ブラウザUI込みで見切れない高さ／演出カード圧縮（共通注意点） */
+#mikawa-race{height:calc(100dvh - 118px);height:calc(100svh - 96px)}
+#guest-mikawa{height:calc(100dvh - 150px);height:calc(100svh - 128px)}
+#mk-action,#guest-mikawa-action{max-height:48dvh}
+.mk-ribbon{font-size:1.08rem;padding:2px 14px;margin-bottom:4px}
+.mk-aim{font-size:1.02rem}
+.mk-distances{gap:4px;margin:4px 0}
+.mk-distances span{font-size:.68rem;padding:2px 7px}
+.mk-card{padding:7px 9px}
+.mk-card p{font-size:.8rem}
+.mk-row{padding:3px 6px;font-size:.78rem}
+.mk-choices .mk-route{min-height:38px;padding:5px 9px}
+@media(max-height:700px){
+ .mk-ribbon{font-size:.98rem}
+ .mk-aim{font-size:.94rem}
+ #mk-log,#guest-mikawa-log{min-height:38px;max-height:44px}
+ .mk-btn{min-height:34px}
+ .mk-btn.big{min-height:42px}
+}
+@media(max-height:700px){
+ #mk-setup .mk-card{padding:7px 10px}
+ #mk-setup .mk-cast{margin:0 0 2px;gap:10px}
+ #mk-setup .mk-cast i{width:26px;height:26px;font-size:.95rem}
+ #mk-setup .mk-cast span{font-size:.62rem}
+ .mk-setup-copy{font-size:.72rem;line-height:1.38;margin:2px 0}
+ #mk-setup .mk-opt{margin:3px 0}
+ #mk-setup .mk-opt small{display:none}
+ #mk-setup .mk-btn.small{min-height:30px;padding:3px 9px;font-size:.8rem}
+ #mk-setup .mk-btn.mk-depart{min-height:44px;margin-top:3px}
+}
