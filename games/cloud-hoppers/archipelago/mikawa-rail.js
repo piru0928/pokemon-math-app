@@ -1025,10 +1025,23 @@ function drawMap(highlight,time=performance.now()){
         const ang=Math.atan2(dq.y-H/2,dq.x-W/2)
         const ex0=W/2+Math.cos(ang)*(W/2-52*dpr)
         const eyTop=Math.min(184*dpr,H*.38),eyBot=Math.max(eyTop+20*dpr,H-(mkPreview?178:70)*dpr)
-        const ey=Math.max(eyTop,Math.min(eyBot,H/2+Math.sin(ang)*(H/2-30*dpr)))
+        let ey=Math.max(eyTop,Math.min(eyBot,H/2+Math.sin(ang)*(H/2-30*dpr)))
         const label='🚩 '+ST[G.dest].name+' あと'+dist(cur.pos,G.dest)+'マス'
         x.font=`900 ${12*dpr}px system-ui`;const lw=x.measureText(label).width+34*dpr
-        const ex=Math.max(lw/2+4*dpr,Math.min(W-lw/2-4*dpr,ex0))
+        let ex=Math.max(lw/2+4*dpr,Math.min(W-lw/2-4*dpr,ex0))
+        // Ver.67: 右上の「全体/現在地」ボタン（top:136px付近、高さ約74px）と重ならないよう、
+        // マーカーがその領域にかかる場合はボタンの下へずらす（入らない場合は左へ）
+        const tools={x:W-112*dpr,y:128*dpr,w:112*dpr,h:92*dpr}
+        if(ex+lw/2>tools.x&&ey+15*dpr>tools.y&&ey-15*dpr<tools.y+tools.h){
+          const below=tools.y+tools.h+19*dpr
+          if(below<=eyBot)ey=below
+          else ex=Math.max(lw/2+4*dpr,tools.x-lw/2-6*dpr)
+        }
+        // 左上の見回しヒントとも重ならないようにする
+        if(ex-lw/2<180*dpr&&ey-15*dpr<164*dpr&&ey+15*dpr>128*dpr){
+          const below=164*dpr+19*dpr
+          if(below<=eyBot)ey=Math.max(ey,below)
+        }
         x.beginPath();x.roundRect(ex-lw/2,ey-15*dpr,lw,30*dpr,15*dpr)
         x.fillStyle='rgba(122,46,46,.94)';x.fill();x.strokeStyle='#ffb3b3';x.lineWidth=1.8*dpr;x.stroke()
         x.save();x.translate(ex-lw/2+16*dpr,ey);x.rotate(ang);x.fillStyle='#ffe565'
@@ -1038,7 +1051,8 @@ function drawMap(highlight,time=performance.now()){
   if(G&&!mkView.overview)for(const o of charOrder){
     if(o.i===G.turn)continue
     if(o.cx>18*dpr&&o.cx<W-18*dpr&&o.cy>18*dpr&&o.cy<H-18*dpr)continue
-    const ex=Math.max(34*dpr,Math.min(W-34*dpr,o.cx)),ey=Math.max(24*dpr,Math.min(H-24*dpr,o.cy))
+    const ex=Math.max(34*dpr,Math.min(W-34*dpr,o.cx));let ey=Math.max(24*dpr,Math.min(H-24*dpr,o.cy))
+    if(ex+31*dpr>W-112*dpr&&ey+13*dpr>128*dpr&&ey-13*dpr<220*dpr)ey=Math.min(H-24*dpr,239*dpr) // Ver.67: 全体/現在地ボタンと重ねない
     const ang=Math.atan2(o.cy-H/2,o.cx-W/2)
     x.beginPath();x.roundRect(ex-31*dpr,ey-13*dpr,62*dpr,26*dpr,13*dpr)
     x.fillStyle='rgba(23,57,77,.9)';x.fill();x.strokeStyle=o.p.color;x.lineWidth=2.2*dpr;x.stroke()
