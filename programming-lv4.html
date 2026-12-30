@@ -247,16 +247,43 @@
     .data-row input[type=range]{height:24px}
     #ml-canvas{height:150px}
   }
+
+  /* guide edit + keyboard-safe layout */
+  body{height:var(--vvh,100dvh)}
+  textarea.code{font-size:16px}
+  .guide{background:#fff3e0;border:3px solid #ffb74d;border-radius:14px;padding:7px 10px;margin-bottom:8px;flex:0 0 auto}
+  .guide-t{font-size:13.5px;font-weight:900;color:#e65100;line-height:1.45;margin-bottom:5px}
+  .guide-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:4px 0}
+  .guide-row label{font-size:13.5px;font-weight:900;color:#5d4037;min-width:86px;line-height:1.35}
+  .stepper{display:inline-flex;align-items:center;gap:6px}
+  .stepper button{width:40px;height:40px;border-radius:12px;background:#ef6c00;color:#fff;font-size:20px;font-weight:900;box-shadow:0 3px 0 #bf360c}
+  .stepper b{min-width:44px;text-align:center;font-size:17px;color:#bf360c;background:#fff;border:2px solid #ffcc80;border-radius:10px;padding:5px 4px}
+  .guide input[type=text]{flex:1;min-width:110px;min-height:42px;border:3px solid #ffcc80;border-radius:11px;font-size:16px;font-weight:800;padding:5px 10px;font-family:inherit;color:#4e342e;background:#fff}
+  .guide input[type=range]{flex:1;min-width:110px;height:36px}
+  .guide .sw{width:38px;height:38px}
+  .changed-line{display:none;background:#10222e;color:#ffe082;border-radius:11px;padding:7px 11px;margin-bottom:8px;
+    font-family:ui-monospace,Menlo,monospace;font-size:14.5px;font-weight:700;line-height:1.45;flex:0 0 auto;word-break:break-all}
+  .changed-line.show{display:block}
+  .changed-line .cl-t{color:#80cbc4;font-family:inherit;font-size:12.5px;font-weight:900;display:block}
+  body.kb-open .purpose,body.kb-open .mchips,body.kb-open .unit-head,body.kb-open .hint,body.kb-open .clear-banner{display:none!important}
+  body.kb-open .topbar{padding:3px 10px 1px}
+  body.kb-open .pill{min-height:34px}body.kb-open .iconbtn{height:36px;min-height:36px}
+  body.kb-open .utabs{margin-bottom:5px}body.kb-open .utab{min-height:36px;font-size:14px}
+  body.kb-open .guide{padding:5px 9px;margin-bottom:6px}
+  body.kb-open .card{padding:8px 10px}
+  body.kb-open .bigbtn{min-height:44px}
+  @media (max-height:700px){.guide-t{font-size:12.5px}.guide-row label{min-width:76px;font-size:12.5px}
+    .stepper button{width:36px;height:36px}.guide .sw{width:34px;height:34px}}
 </style>
 </head>
 <body>
 <div class="topbar">
   <a class="pill" id="back-btn" href="index.html">◀ もどる</a>
   <div class="spacer"></div>
-  <button class="iconbtn" id="ver-btn" aria-label="バージョン">β1.1▾</button>
+  <button class="iconbtn" id="ver-btn" aria-label="バージョン">β1.2▾</button>
   <button class="iconbtn" id="sound-btn" aria-label="おと">🔊</button>
 </div>
-<div id="ver-note" class="hidden">β1.1（2026-12-30）<br>・<ruby>全単元<rt>ぜんたんげん</rt></ruby>をスクロールなし1<ruby>画面<rt>がめん</rt></ruby>に（タブ<ruby>切替<rt>きりかえ</rt></ruby>）<br>β1.0（2026-12-29）<br>・<ruby>新<rt>あたら</rt></ruby>しく<ruby>公開<rt>こうかい</rt></ruby>！JavaScript・データ・<ruby>機械学習<rt>きかいがくしゅう</rt></ruby>・セキュリティの4<ruby>単元<rt>たんげん</rt></ruby></div>
+<div id="ver-note" class="hidden">β1.2（2026-12-30）<br>・コードの書き換え場所をガイド表示（タップ・スライダーで変更でき、変わった行を表示）。入力中もキーボードの上に収まるレイアウトに<br>β1.1（2026-12-30）<br>・<ruby>全単元<rt>ぜんたんげん</rt></ruby>をスクロールなし1<ruby>画面<rt>がめん</rt></ruby>に（タブ<ruby>切替<rt>きりかえ</rt></ruby>）<br>β1.0（2026-12-29）<br>・<ruby>新<rt>あたら</rt></ruby>しく<ruby>公開<rt>こうかい</rt></ruby>！JavaScript・データ・<ruby>機械学習<rt>きかいがくしゅう</rt></ruby>・セキュリティの4<ruby>単元<rt>たんげん</rt></ruby></div>
 <div id="sound-panel" class="hidden">
   <div class="row"><span>BGM</span><button class="tgl" id="bgm-tgl">ON</button><input type="range" id="bgm-vol" min="0" max="100" value="40"></div>
   <div class="row"><span>SE</span><button class="tgl" id="se-tgl">ON</button><input type="range" id="se-vol" min="0" max="100" value="70"></div>
@@ -270,7 +297,7 @@
   <p class="sub">Webアプリ・データ・AI・セキュリティ（13<ruby>歳<rt>さい</rt></ruby>〜）</p>
   <div class="unit-grid" id="unit-grid"></div>
   <div id="master-banner" class="hidden">🏆 プログラミングLv4 マスター！<br><span style="font-size:14px"><ruby>全<rt>ぜん</rt></ruby><ruby>単元<rt>たんげん</rt></ruby>クリアおめでとう！</span></div>
-  <div class="title-foot">β1.1 ・ <ruby>進<rt>すす</rt></ruby>み<ruby>具合<rt>ぐあい</rt></ruby>はこの<ruby>端末<rt>たんまつ</rt></ruby>に<ruby>保存<rt>ほぞん</rt></ruby>されます</div>
+  <div class="title-foot">β1.2 ・ <ruby>進<rt>すす</rt></ruby>み<ruby>具合<rt>ぐあい</rt></ruby>はこの<ruby>端末<rt>たんまつ</rt></ruby>に<ruby>保存<rt>ほぞん</rt></ruby>されます</div>
 </section>
 
 <section id="screen-unit" class="hidden">
@@ -358,6 +385,74 @@ function wireTabs(){
 }
 function showPane(id){const b=document.querySelector(`.utab[data-pane="${id}"]`);if(b)b.click()}
 
+/* ---- keyboard-safe viewport + guide edit helpers ---- */
+(function(){
+  function fit(){var vv=window.visualViewport;
+    var h=vv?vv.height:window.innerHeight;
+    document.documentElement.style.setProperty("--vvh",h+"px");
+    var kb=window.innerHeight-h>120;
+    document.body.classList.toggle("kb-open",kb||!!document.querySelector("textarea.code:focus,.guide input[type=text]:focus,.ctl-row input[type=text]:focus"));
+    if(kb)window.scrollTo(0,0);}
+  if(window.visualViewport){visualViewport.addEventListener("resize",fit);visualViewport.addEventListener("scroll",fit)}
+  window.addEventListener("resize",fit);
+  document.addEventListener("focusin",e=>{setTimeout(fit,60);setTimeout(fit,350);
+    var t=e.target;
+    if(t&&t.tagName==="TEXTAREA"){setTimeout(()=>{try{
+      var before=t.value.slice(0,t.selectionStart||0);
+      var line=before.split("\n").length-1;
+      var lh=parseFloat(getComputedStyle(t).lineHeight)||24;
+      t.scrollTop=Math.max(0,line*lh-lh*1.5);}catch(_){}},380)}});
+  document.addEventListener("focusout",()=>setTimeout(fit,80));
+  fit();
+})();
+function guideChanged(ta,lineText){
+  var bar=ta.closest(".card").querySelector(".changed-line");
+  if(bar){bar.innerHTML='<span class="cl-t">✏️ ここが変わったよ（下のコードの中）</span>'+lineText.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+    bar.classList.add("show")}
+  var idx=ta.value.indexOf(lineText.trim());
+  if(idx>=0){try{ta.setSelectionRange(idx,idx+lineText.trim().length)}catch(e){}}
+}
+function stepperRow(label,val,min,max,step,onchange){
+  var row=document.createElement("div");row.className="guide-row";
+  row.innerHTML="<label>"+label+"</label>";
+  var sp=document.createElement("span");sp.className="stepper";
+  var minus=document.createElement("button");minus.textContent="−";minus.setAttribute("aria-label","へらす");
+  var b=document.createElement("b");b.textContent=val;
+  var plus=document.createElement("button");plus.textContent="＋";plus.setAttribute("aria-label","ふやす");
+  sp.append(minus,b,plus);row.appendChild(sp);
+  function set(v){v=Math.max(min,Math.min(max,v));b.textContent=v;onchange(v)}
+  minus.onclick=()=>{se("tap");set((+b.textContent)-step)};
+  plus.onclick=()=>{se("tap");set((+b.textContent)+step)};
+  return row;
+}
+function swatchRow(label,colors,cur,onchange){
+  var row=document.createElement("div");row.className="guide-row";
+  row.innerHTML="<label>"+label+"</label>";
+  var wrap=document.createElement("div");wrap.className="swatches";
+  colors.forEach(function(c){var btn=document.createElement("button");
+    btn.className="sw"+(c.v===cur?" on":"");btn.style.background=c.css;btn.setAttribute("aria-label",c.n||c.v);
+    btn.onclick=()=>{wrap.querySelectorAll(".sw").forEach(x=>x.classList.remove("on"));btn.classList.add("on");se("tap");onchange(c)};
+    wrap.appendChild(btn)});
+  row.appendChild(wrap);return row;
+}
+function textRow(label,val,maxlen,onchange){
+  var row=document.createElement("div");row.className="guide-row";
+  row.innerHTML="<label>"+label+"</label>";
+  var inp=document.createElement("input");inp.type="text";inp.value=val;inp.maxLength=maxlen||20;
+  inp.setAttribute("autocomplete","off");
+  inp.oninput=()=>onchange(inp.value);
+  row.appendChild(inp);return row;
+}
+function rangeRow(label,val,min,max,onchange){
+  var row=document.createElement("div");row.className="guide-row";
+  row.innerHTML="<label>"+label+"</label>";
+  var inp=document.createElement("input");inp.type="range";inp.min=min;inp.max=max;inp.value=val;
+  var b=document.createElement("b");b.textContent=val;b.style.cssText="min-width:34px;text-align:right;color:#bf360c;font-size:16px";
+  inp.oninput=()=>{b.textContent=inp.value;onchange(+inp.value)};
+  row.append(inp,b);return row;
+}
+
+
 </script>
 <script>
 /* ================= JavaScript Webアプリ ================= */
@@ -426,8 +521,10 @@ function buildJs(){
    <button class="utab" data-pane="js-preview-pane">📱 プレビュー</button></div>
   <div class="pane" id="js-code-pane"><div class="card">
    <div class="preset-row" id="js-presets"></div>
-   <textarea class="code" id="js-code" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
-   <p class="hint">ヒント: <code>count + 1</code> を <code>count + 10</code> に。<code>strokeStyle</code> の<ruby>色<rt>いろ</rt></ruby>や <code>lineWidth</code>（<ruby>太<rt>ふと</rt></ruby>さ）も<ruby>変<rt>か</rt></ruby>えてみよう。</p>
+   <div class="guide" id="js-guide"></div>
+   <div class="changed-line"></div>
+   <textarea class="code" id="js-code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="コード入力欄"></textarea>
+   <p class="hint">コードを直接書き換えてもOK。</p>
    <div class="btn-row"><button class="bigbtn b-run" id="js-run">▶ <ruby>実行<rt>じっこう</rt></ruby>する</button></div>
   </div></div>
   <div class="pane hidden" id="js-preview-pane"><div class="card">
@@ -436,9 +533,37 @@ function buildJs(){
   wireTabs();
   const ta=$("#js-code");let cur=0;ta.value=JS_PRESETS[0].code;
   const pr=$("#js-presets");
+  function buildGuide(){
+    const g=$("#js-guide");g.innerHTML='<div class="guide-t">✏️ ここを変えてみよう（タップやスライダーでOK）</div>';
+    const bar=document.querySelector("#js-code-pane .changed-line");bar.classList.remove("show");
+    if(cur===0){
+      g.appendChild(stepperRow("ふえる数",1,1,100,1,v=>{
+        ta.value=ta.value.replace(/count = count \+ \d+;/,"count = count + "+v+";");
+        guideChanged(ta,"count = count + "+v+";")}));
+      g.appendChild(textRow("ボタンの文字","おしてね！",14,v=>{
+        ta.value=ta.value.replace(/<button id="btn">[^<]*<\/button>/,'<button id="btn">'+v.replace(/</g,"")+"</button>");
+        guideChanged(ta,'<button id="btn">'+v.replace(/</g,"")+"</button>")}));
+    }else if(cur===1){
+      g.appendChild(swatchRow("ペンの色",
+        [{v:"#e91e63",css:"#e91e63",n:"ピンク"},{v:"#1565c0",css:"#1565c0",n:"あお"},{v:"#2e7d32",css:"#2e7d32",n:"みどり"},{v:"#ef6c00",css:"#ef6c00",n:"オレンジ"},{v:"#8e24aa",css:"#8e24aa",n:"むらさき"},{v:"#222222",css:"#222222",n:"くろ"}],
+        "#e91e63",c=>{ta.value=ta.value.replace(/ctx\.strokeStyle = "[^"]*";/,'ctx.strokeStyle = "'+c.v+'";');
+          guideChanged(ta,'ctx.strokeStyle = "'+c.v+'";')}));
+      g.appendChild(rangeRow("ペンの太さ",6,1,30,v=>{
+        ta.value=ta.value.replace(/ctx\.lineWidth = \d+;/,"ctx.lineWidth = "+v+";");
+        guideChanged(ta,"ctx.lineWidth = "+v+";")}));
+    }else{
+      const names={red:"あかい",blue:"あおい",green:"みどりの",orange:"オレンジの"};
+      g.appendChild(swatchRow("正解の色",
+        [{v:"red",css:"#e53935",n:"あか"},{v:"blue",css:"#1e88e5",n:"あお"},{v:"green",css:"#43a047",n:"みどり"},{v:"orange",css:"#fb8c00",n:"オレンジ"}],
+        "red",c=>{ta.value=ta.value.replace(/c === "\w+" \?/, 'c === "'+c.v+'" ?')
+            .replace(/<h2>[^<]*ボタンは どれ？<\/h2>/,"<h2>"+names[c.v]+" ボタンは どれ？</h2>");
+          guideChanged(ta,'c === "'+c.v+'" ? "せいかい！🎉" : "ざんねん"')}));
+    }
+  }
   JS_PRESETS.forEach((p,i)=>{const b=document.createElement("button");b.className="preset"+(i===0?" on":"");b.textContent=p.name;
-    b.onclick=()=>{cur=i;ta.value=p.code;pr.querySelectorAll(".preset").forEach(x=>x.classList.remove("on"));b.classList.add("on");se("tap")};
+    b.onclick=()=>{cur=i;ta.value=p.code;pr.querySelectorAll(".preset").forEach(x=>x.classList.remove("on"));b.classList.add("on");buildGuide();se("tap")};
     pr.appendChild(b)});
+  buildGuide();
   $("#js-run").onclick=()=>{
     const code=ta.value;
     const doc=`<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
