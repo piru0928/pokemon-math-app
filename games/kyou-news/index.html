@@ -13,9 +13,10 @@ h1{font-size:25px;margin:0;letter-spacing:.02em}
 .nav button{font:inherit;font-size:14px;font-weight:700;border:2px solid #ffb84d;background:#fff;color:#b35c00;border-radius:999px;padding:7px 10px;cursor:pointer;white-space:nowrap;line-height:1.5}
 .nav button:disabled{opacity:1;background:#f3e9d7;border-color:#e5d3ae;color:#8a7a5c}
 select{font:inherit;font-size:15px;font-weight:700;padding:7px 6px;border-radius:999px;border:2px solid #ffb84d;background:#fff;color:#333;min-width:0;flex:1;text-align:center}
-.card{background:#fff;border-radius:18px;padding:14px 16px;margin:0 auto 12px;max-width:560px;box-shadow:0 3px 10px rgba(0,0,0,.08);font-size:17px;line-height:1.95;word-break:keep-all;overflow-wrap:break-word;line-break:strict}
+.card{background:#fff;border-radius:18px;padding:14px 16px;margin:0 auto 12px;max-width:560px;box-shadow:0 3px 10px rgba(0,0,0,.08);font-size:17px;line-height:1.95;word-break:normal;overflow-wrap:break-word;line-break:strict;overflow:hidden}
 .card h2{font-size:19px;line-height:1.75;margin:4px 0 6px}
-.card p{margin:0}
+.card p{margin:0;overflow-wrap:break-word}
+.card h2,.card p{max-width:100%}
 .tag{display:inline-block;background:#ffb84d;color:#fff;border-radius:999px;padding:1px 12px;font-size:13px;line-height:1.7;font-weight:700}
 ruby{ruby-align:center}
 rt{font-size:10px;color:#e07b00;letter-spacing:0}
@@ -30,7 +31,7 @@ details.ver summary{cursor:pointer;font-weight:700}
 <button id="next">つぎの<ruby>日<rt>ひ</rt></ruby> →</button>
 </div>
 <main id="list"></main>
-<details class="ver"><summary>β1.1 ▾</summary><p>β1.1 デザイン修正：ルビの字間・文字サイズ・行間、日付ナビを1行に整理、ルビの読みを修正。</p><p>β1.0 きょうのニュース開始。全国3本＋岡崎の地方枠1本、バックナンバー対応。</p></details>
+<details class="ver"><summary>β1.2 ▾</summary><p>β1.2 本文が右にはみ出す問題を修正（改行を通常に戻し、390px幅で全記事が収まるよう確認）。</p><p>β1.1 デザイン修正：ルビの字間・文字サイズ・行間、日付ナビを1行に整理、ルビの読みを修正。</p><p>β1.0 きょうのニュース開始。全国3本＋岡崎の地方枠1本、バックナンバー対応。</p></details>
 <script>
 let DATA=[],idx=0;
 const $=id=>document.getElementById(id);
