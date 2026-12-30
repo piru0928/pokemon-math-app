@@ -305,3 +305,5 @@
  #mk-log,#guest-mikawa-log{min-height:44px}
  .mk-chip{padding:7px 5px 3px}
 }
+/* Ver.63: 車掌さんアセット */
+.mk-conductor img{width:34px;height:34px;object-fit:contain}
