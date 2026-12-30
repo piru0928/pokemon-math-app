@@ -4,6 +4,7 @@
 
 | ゲーム | バージョン | 場所 |
 |---|---|---|
+| よもう！きょうのニュース | β1.0 | games/kyou-news/ |
 | そよかぜポポ | Ver.70 | games/cloud-hoppers/archipelago/ |
 | それゆけ、スカンプーのぼうけん | β1.4.1 | games/skunkpoo/ |
 | とびだせ しんじゅのうみ | β1.10 | games/pearl-sea-sim/ |
