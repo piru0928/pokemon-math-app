@@ -295,3 +295,13 @@
 #mk-setup .mk-cast i{width:34px;height:34px;font-size:1.2rem}
 .mk-setup-copy{margin:4px 0}
 @media(max-height:700px){.mk-setup-copy{font-size:.79rem;line-height:1.48}#mk-setup .mk-card{padding:9px 12px}}
+
+/* Ver.62: 地図エリアの縦幅を広げて余白を作る（他UIを少し圧縮） */
+.mk-field{min-height:196px}
+#mk-players,#guest-mikawa-players{margin:5px 0 4px}
+#mk-log,#guest-mikawa-log{min-height:50px;margin:5px 0}
+@media(max-height:700px){
+ .mk-field{min-height:136px}
+ #mk-log,#guest-mikawa-log{min-height:44px}
+ .mk-chip{padding:7px 5px 3px}
+}
