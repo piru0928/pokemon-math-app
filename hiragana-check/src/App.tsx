@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
+import jsQR from "jsqr";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { OneScreen, SafeAreaTopScrim } from "./shim";
 import { api, type ApiResponse } from "./api";
@@ -49,7 +50,13 @@ const PIECE_BY_KANJI = new Map(
 
 type Row = ApiResponse<typeof api, "getState">["rows"][number];
 type Attempt = ApiResponse<typeof api, "getState">["attempts"][number];
-type Grade = "A" | "B" | "C" | "none";
+type Grade = "AA" | "A" | "B" | "C" | "none";
+// AA = 一度Aになって、期間をあけてもう一度書けた字（ぬりえが塗れる）。
+// 保存は従来どおり grade:"A" + reviewedAt。表示・選択のときだけAAとして扱う。
+function displayGrade(row: Row | undefined): Grade {
+  if (!row) return "none";
+  return row.grade === "A" && row.reviewedAt ? "AA" : row.grade;
+}
 type Result = "good" | "shaky" | "bad";
 
 const STROKES = strokesJson as unknown as Record<
@@ -58,12 +65,14 @@ const STROKES = strokesJson as unknown as Record<
 >;
 
 const GRADE_LABEL: Record<Grade, string> = {
+  AA: "AA 期間をあけても書けた（ぬりえが塗れる）",
   A: "A すぐ書ける",
   B: "B あやしい",
   C: "C 思い出せない",
   none: "未診断",
 };
 const GRADE_COLOR: Record<Grade, string> = {
+  AA: "#1f7a4d",
   A: "var(--grade-a)",
   B: "var(--grade-b)",
   C: "var(--grade-c)",
@@ -914,14 +923,16 @@ function GradeButtons({
   onPick: (g: Grade) => void;
   size?: "md" | "sm";
 }) {
-  const grades: Grade[] = ["A", "B", "C", "none"];
+  const grades: Grade[] = ["AA", "A", "B", "C", "none"];
   return (
-    <div className="grid grid-cols-4 gap-1.5" role="group" aria-label="判定">
+    <div className="grid grid-cols-5 gap-1.5" role="group" aria-label="判定（AAは期間をあけても書けた・ぬりえが塗れる）">
       {grades.map((g) => (
         <button
           key={g}
           type="button"
           aria-pressed={value === g}
+          aria-label={GRADE_LABEL[g]}
+          title={GRADE_LABEL[g]}
           onClick={() => onPick(g)}
           className={`rounded-xl font-bold transition ${
             size === "sm" ? "py-1.5 text-sm" : "py-2.5 text-base"
@@ -976,9 +987,9 @@ function ReviewedToggle({
         />
       )}
       {reviewed ? (
-        <span>🎨 復習ずみ（{fmtDate(row.reviewedAt)}）</span>
+        <span>🎨 AA・ぬりえが塗れる（{fmtDate(row.reviewedAt)}）</span>
       ) : (
-        <span>✏️ 復習まだ → 復習したらタップ</span>
+        <span>✏️ A・まだ塗れない → 期間をあけて書けたらAA</span>
       )}
     </button>
   );
@@ -1117,7 +1128,7 @@ function DetailSheet({
           <p className="text-[var(--dim)]">{STROKES[kanji]?.strokes.length ?? 0}画</p>
         </div>
         <div className="min-w-0 flex-1">
-          <GradeButtons size="sm" value={row?.grade ?? "none"} onPick={(g) => onGrade(kanji, g)} />
+          <GradeButtons size="sm" value={displayGrade(row)} onPick={(g) => onGrade(kanji, g)} />
         </div>
         <button
           type="button"
@@ -1130,7 +1141,7 @@ function DetailSheet({
       </div>
       <p className="mx-auto flex w-full max-w-lg shrink-0 flex-wrap justify-between gap-x-3 px-3 pt-1 text-xs text-[var(--dim)] landscape:hidden">
         <span>
-          A=すぐ書ける / B=あやしい / C=思い出せない / 未=未診断
+          AA=期間をあけても書けた（塗れる）/ A=すぐ書ける / B=あやしい / C=思い出せない / 未=未診断
           <span className="block">
             最終確認 {fmtDate(row?.lastChecked ?? null)} ・ 次回 {fmtDate(row?.nextDue ?? null)}
             {row && row.streak > 0 ? ` ・ 連続正解 ${row.streak}回` : ""}
@@ -1269,7 +1280,9 @@ function buildTodayPractice(
     )
     .map((r) => r.kanji);
   const aTodo = rows
-    .filter((r) => r.grade === "A" && !r.reviewedAt)
+    // AA（ぬりえが塗れる）になるのは期間をあけて書けたときだけなので、
+    // Aになった当日は出さず、翌日以降の練習で出す
+    .filter((r) => r.grade === "A" && !r.reviewedAt && (!r.lastChecked || r.lastChecked < today))
     .sort((a, b) => (a.nextDue ?? "9999").localeCompare(b.nextDue ?? "9999"))
     .map((r) => r.kanji);
   // 期限B/Cを最大9字＋A・復習まだを最大3字を基本に、余りは期限B/C→Aの順で合計12字まで補う
@@ -1530,9 +1543,9 @@ function ProgressSummary({ rowsByKanji }: { rowsByKanji: Map<string, Row> }) {
     { label: "合計", filter: "both" as GradeFilter, total: 71 },
   ];
   const countsFor = (filter: GradeFilter) => {
-    const c: Record<Grade, number> = { A: 0, B: 0, C: 0, none: 0 };
+    const c: Record<Grade, number> = { AA: 0, A: 0, B: 0, C: 0, none: 0 };
     for (const k of kanjiListFor(filter))
-      c[rowsByKanji.get(k.kanji)?.grade ?? "none"] += 1;
+      c[displayGrade(rowsByKanji.get(k.kanji))] += 1;
     return c;
   };
   const reviewed = [...rowsByKanji.values()].filter(
@@ -1552,15 +1565,15 @@ function ProgressSummary({ rowsByKanji }: { rowsByKanji: Map<string, Row> }) {
               <div className="flex items-baseline justify-between text-sm">
                 <span className="font-bold">{gr.label}</span>
                 <span className="text-[var(--dim)]">
-                  A {c.A}・B {c.B}・C {c.C}・未診断 {c.none} / {gr.total}字
+                  AA {c.AA}・A {c.A}・B {c.B}・C {c.C}・未診断 {c.none} / {gr.total}字
                 </span>
               </div>
               <div
                 className="mt-1 flex h-3 overflow-hidden rounded-full bg-[var(--surface-alt)]"
                 role="img"
-                aria-label={`${gr.label} A ${c.A}字、B ${c.B}字、C ${c.C}字、未診断 ${c.none}字`}
+                aria-label={`${gr.label} AA ${c.AA}字、A ${c.A}字、B ${c.B}字、C ${c.C}字、未診断 ${c.none}字`}
               >
-                {(["A", "B", "C", "none"] as Grade[]).map((g) => (
+                {(["AA", "A", "B", "C", "none"] as Grade[]).map((g) => (
                   <div
                     key={g}
                     style={{
@@ -1575,7 +1588,7 @@ function ProgressSummary({ rowsByKanji }: { rowsByKanji: Map<string, Row> }) {
         })}
       </div>
       <p className="mt-2 text-sm">
-        🎨 A・復習ずみ <b>{reviewed}</b>　✏️ A・復習まだ <b>{aTodo}</b>
+        🎨 AA（ぬれる） <b>{reviewed}</b>　✏️ A（まだ塗れない） <b>{aTodo}</b>
       </p>
     </section>
   );
@@ -1650,7 +1663,7 @@ function CheckTab({
   useEffect(() => {
     const d: Record<string, Grade> = {};
     for (const k of sheetKanjis) {
-      d[k.kanji] = rowsByKanji.get(k.kanji)?.grade ?? "none";
+      d[k.kanji] = displayGrade(rowsByKanji.get(k.kanji));
     }
     setDraft(d);
     // rowsByKanji の変化では下書きを上書きしない（入力中の保護）
@@ -1668,7 +1681,7 @@ function CheckTab({
     const g = row?.grade ?? "none";
     if (filter === "a-todo" && !(g === "A" && !row?.reviewedAt)) return false;
     if (filter === "a-done" && !(g === "A" && row?.reviewedAt)) return false;
-    if (filter !== "all" && filter !== "a-todo" && filter !== "a-done" && g !== filter)
+    if (filter !== "all" && filter !== "a-todo" && filter !== "a-done" && displayGrade(row) !== filter)
       return false;
     if (search.trim()) {
       const q = search.trim();
@@ -1689,10 +1702,10 @@ function CheckTab({
   };
 
   const draftChanged = sheetKanjis.filter(
-    (k) => (draft[k.kanji] ?? "none") !== (rowsByKanji.get(k.kanji)?.grade ?? "none"),
+    (k) => (draft[k.kanji] ?? "none") !== displayGrade(rowsByKanji.get(k.kanji)),
   );
   const draftCounts = useMemo(() => {
-    const c: Record<Grade, number> = { A: 0, B: 0, C: 0, none: 0 };
+    const c: Record<Grade, number> = { AA: 0, A: 0, B: 0, C: 0, none: 0 };
     for (const k of sheetKanjis) c[draft[k.kanji] ?? "none"] += 1;
     return c;
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1726,7 +1739,7 @@ function CheckTab({
     },
     { label: "A", kanjis: list.filter((k) => gradeOf(k.kanji) === "A").map((k) => k.kanji) },
     {
-      label: "A・復習まだ",
+      label: "A（AAチャンス）",
       kanjis: list.filter((k) => {
         const r = rowsByKanji.get(k.kanji);
         return r?.grade === "A" && !r.reviewedAt;
@@ -1837,9 +1850,9 @@ function CheckTab({
                   : f === "none"
                     ? "未診断"
                     : f === "a-todo"
-                      ? `✏️ A・復習まだ（${aTodoCount}）`
+                      ? `✏️ A（${aTodoCount}）`
                       : f === "a-done"
-                        ? `🎨 A・復習ずみ（${aDoneCount}）`
+                        ? `🎨 AA（${aDoneCount}）`
                         : f}
               </button>
             ))}
@@ -1912,9 +1925,9 @@ function CheckTab({
                   <span className="font-round text-2xl leading-none font-bold">{k.kanji}</span>
                   <span
                     className="mt-0.5 rounded-full px-1.5 text-[10px] leading-4 font-bold text-white"
-                    style={{ backgroundColor: GRADE_COLOR[g] }}
+                    style={{ backgroundColor: GRADE_COLOR[displayGrade(row)] }}
                   >
-                    {g === "none" ? "未" : g}
+                    {g === "none" ? "未" : displayGrade(row)}
                   </span>
                   {selectMode && picked && (
                     <span
@@ -2042,7 +2055,7 @@ function CheckTab({
                 </span>
                 <div className="min-w-0 flex-1">
                   <GradeButtons
-                    value={rowsByKanji.get(selected)?.grade ?? "none"}
+                    value={displayGrade(rowsByKanji.get(selected))}
                     onPick={pickGrade}
                   />
                 </div>
@@ -2127,7 +2140,7 @@ function CheckTab({
           </div>
           <p className="text-sm text-[var(--dim)]">
             シート{sheetDef.mark} {sheetDef.label}（{sheetKanjis[0]?.kanji}〜{sheetKanjis[sheetKanjis.length - 1]?.kanji}・{sheetKanjis.length}字）・
-            A{draftCounts.A} / B{draftCounts.B} / C{draftCounts.C} / 未{draftCounts.none}
+            AA{draftCounts.AA} / A{draftCounts.A} / B{draftCounts.B} / C{draftCounts.C} / 未{draftCounts.none}
           </p>
           <ul className="space-y-1.5">
             {sheetKanjis.map((k, i) => (
@@ -2313,7 +2326,7 @@ function RetestTab({
     const pool = src === "due" ? duePool : bcPool;
     let picked = shuffle(pool).slice(0, count);
     if (includeA && aPool.length > 0) {
-      // A・復習まだを優先して混ぜる（書けたら復習ずみマークが付く）
+      // A（まだ塗れない）を優先して混ぜる（期間をあけて書けたらAAになる）
       const todo = aPool.filter((k) => !rowsByKanji.get(k)?.reviewedAt);
       const rest = aPool.filter((k) => rowsByKanji.get(k)?.reviewedAt);
       const aPicked = [...shuffle(todo), ...shuffle(rest)].slice(0, 2);
@@ -2720,8 +2733,7 @@ function RetestTab({
               {results.length}字中 {good}字「書けた」でした。書けなかった字は明日、また会いましょう。
               {results.some((r) => r.wasA && r.result === "good" && r.reviewedAt) && (
                 <span className="mt-1 block font-bold text-[var(--accent)]">
-                  🎨 Aの<FuriganaText text="復習" />ができた字は
-                  <FuriganaText text="復習ずみ" />マークが付いて、
+                  🎨 Aの字を<FuriganaText text="期間" />をあけて書けた字はAAになって、
                   <FuriganaText text="ぬりえ" />が<FuriganaText text="塗" />れます！
                 </span>
               )}
@@ -2743,12 +2755,12 @@ function RetestTab({
               </span>
               {r.wasA && r.result === "good" && r.reviewedAt && (
                 <span className="rounded-full bg-[var(--accent)] px-2 py-0.5 text-xs font-bold text-[var(--on-accent)]">
-                  🎨 <FuriganaText text="復習" />できた！
+                  🎨 AAになった！
                 </span>
               )}
               {r.wasA && r.result !== "good" && (
                 <span className="rounded-full bg-[var(--surface-alt)] px-2 py-0.5 text-xs font-bold text-[var(--dim)]">
-                  <FuriganaText text="復習" />マークは外れました
+                  AAではなくなりました
                 </span>
               )}
               <span className="ml-auto text-sm text-[var(--dim)]">次回 {fmtDate(r.nextDue)}</span>
@@ -3205,7 +3217,7 @@ function RetestTab({
           className="h-6 w-6"
         />
         <span className="font-bold">
-          Aを2字だけ混ぜる（復習まだ {aTodoCount}字を優先）
+          Aを2字だけ混ぜる（AAチャンス {aTodoCount}字を優先）
         </span>
       </label>
         </div>
@@ -3692,11 +3704,11 @@ function LearnSheet({
               {row?.grade === "A" &&
                 (row.reviewedAt ? (
                   <span className="rounded-full bg-[var(--accent)] px-2 py-0.5 text-[var(--on-accent)]">
-                    🎨 A・<FuriganaText text="復習ずみ" />（{fmtDate(row.reviewedAt)}）
+                    🎨 AA・<FuriganaText text="ぬりえが塗れる" />（{fmtDate(row.reviewedAt)}）
                   </span>
                 ) : (
                   <span className="rounded-full border border-dashed border-[var(--accent)] px-2 py-0.5 text-[var(--accent)]">
-                    ✏️ A・<FuriganaText text="復習まだ" />
+                    ✏️ A・<FuriganaText text="まだ塗れない" />
                   </span>
                 ))}
             </p>
@@ -3704,7 +3716,7 @@ function LearnSheet({
         </div>
         <div className="mt-2 flex items-stretch gap-2">
           <div className="min-w-0 flex-1">
-            <GradeButtons size="sm" value={row?.grade ?? "none"} onPick={(g) => onGrade(kanji, g)} />
+            <GradeButtons size="sm" value={displayGrade(row)} onPick={(g) => onGrade(kanji, g)} />
           </div>
           <button
             type="button"
@@ -4191,9 +4203,10 @@ function SettingsTab({
     setPasteCode("");
     setSyncMsg("取り込みました。判定が合わさっています。");
   };
-  const startScan = async () => {
-    setSyncError("");
-    setSyncMsg("");
+  // QRの読み取り: iOS SafariにはBarcodeDetectorが無いため、それだけに頼ると
+  // カメラ許可があっても「使えない」になってしまう。BarcodeDetectorがあれば使い、
+  // 無ければjsQRでカメラ映像（canvas）から読む。
+  const decodeQrFromCanvas = async (canvas: HTMLCanvasElement): Promise<string | null> => {
     const Detector = (
       window as unknown as {
         BarcodeDetector?: new (o: { formats: string[] }) => {
@@ -4201,42 +4214,113 @@ function SettingsTab({
         };
       }
     ).BarcodeDetector;
-    if (!Detector || !navigator.mediaDevices?.getUserMedia) {
+    if (Detector) {
+      try {
+        const codes = await new Detector({ formats: ["qr_code"] }).detect(canvas);
+        if (codes.length > 0 && codes[0].rawValue) return codes[0].rawValue;
+      } catch {
+        /* jsQRにフォールバック */
+      }
+    }
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    if (!ctx || canvas.width === 0 || canvas.height === 0) return null;
+    const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const found = jsQR(img.data, img.width, img.height, { inversionAttempts: "attemptBoth" });
+    return found?.data || null;
+  };
+
+  const startScan = async () => {
+    setSyncError("");
+    setSyncMsg("");
+    if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
       setSyncError(
-        "このブラウザではアプリ内QR読み取りが使えません。スマホのカメラでQRを読むか、コードを貼り付けてください。",
+        "この開き方ではカメラを使えません。下の「画像からQRを読み取る」か、コードの貼り付けを使ってください。",
       );
       return;
     }
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: "environment" },
+        video: { facingMode: { ideal: "environment" } },
+        audio: false,
       });
       scanStreamRef.current = stream;
       setScanning(true);
-      // video要素が描画されてから映像をつなぐ
-      window.setTimeout(() => {
-        if (scanVideoRef.current) {
-          scanVideoRef.current.srcObject = stream;
-          void scanVideoRef.current.play().catch(() => undefined);
+      // video要素が描画されるまで待って映像をつなぐ（固定の待ち時間にしない）
+      const attach = () => {
+        const video = scanVideoRef.current;
+        if (!video) {
+          if (scanStreamRef.current === stream) window.requestAnimationFrame(attach);
+          return;
         }
-      }, 50);
-      const detector = new Detector({ formats: ["qr_code"] });
+        video.srcObject = stream;
+        void video.play().catch(() => undefined);
+      };
+      window.requestAnimationFrame(attach);
+      const canvas = document.createElement("canvas");
+      let decoding = false;
       scanTimerRef.current = window.setInterval(() => {
         const video = scanVideoRef.current;
-        if (!video || video.readyState < 2) return;
-        void detector
-          .detect(video)
-          .then((codes) => {
-            if (codes.length > 0) {
+        if (!video || video.readyState < 2 || decoding) return;
+        const scale = Math.min(1, 720 / Math.max(video.videoWidth, video.videoHeight, 1));
+        canvas.width = Math.max(1, Math.round(video.videoWidth * scale));
+        canvas.height = Math.max(1, Math.round(video.videoHeight * scale));
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+        if (!ctx) return;
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        decoding = true;
+        void decodeQrFromCanvas(canvas)
+          .then((text) => {
+            if (text) {
               stopScan();
-              void prepareSync(codes[0].rawValue);
+              void prepareSync(text);
             }
           })
-          .catch(() => undefined);
-      }, 300);
-    } catch {
-      setSyncError("カメラを使えませんでした。コードを貼り付けてください。");
+          .catch(() => undefined)
+          .finally(() => {
+            decoding = false;
+          });
+      }, 250);
+    } catch (e) {
       stopScan();
+      const name = e instanceof DOMException ? e.name : "";
+      setSyncError(
+        name === "NotAllowedError" || name === "SecurityError"
+          ? "カメラの許可が確認できませんでした。Safariのアドレスバーの「ぁあ」→Webサイトの設定でカメラを許可するか、下の「画像からQRを読み取る」／コード貼り付けを使ってください。"
+          : "カメラを起動できませんでした。下の「画像からQRを読み取る」か、コードの貼り付けを使ってください。",
+      );
+    }
+  };
+
+  // カメラが使えないときの代替: QRの写真・スクリーンショット画像から読み取る
+  const scanQrImage = async (file: File | undefined) => {
+    if (!file) return;
+    setSyncError("");
+    setSyncMsg("");
+    try {
+      const bitmap = await createImageBitmap(file).catch(() => null);
+      const img = bitmap ?? (await new Promise<HTMLImageElement>((resolve, reject) => {
+        const el = new Image();
+        el.onload = () => resolve(el);
+        el.onerror = reject;
+        el.src = URL.createObjectURL(file);
+      }));
+      const w = "width" in img ? img.width : 0;
+      const h = "height" in img ? img.height : 0;
+      const scale = Math.min(1, 1600 / Math.max(w, h, 1));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(w * scale));
+      canvas.height = Math.max(1, Math.round(h * scale));
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      if (!ctx) throw new Error("canvas");
+      ctx.drawImage(img as CanvasImageSource, 0, 0, canvas.width, canvas.height);
+      const text = await decodeQrFromCanvas(canvas);
+      if (!text) {
+        setSyncError("画像からQRを読み取れませんでした。QR全体が大きく写った画像を選ぶか、コードを貼り付けてください。");
+        return;
+      }
+      await prepareSync(text);
+    } catch {
+      setSyncError("画像を読み込めませんでした。別の画像を選ぶか、コードを貼り付けてください。");
     }
   };
 
@@ -4289,7 +4373,7 @@ function SettingsTab({
       <section aria-label="同期コード" className="rounded-3xl bg-[var(--surface)] p-4">
         <h2 className="font-round text-lg font-bold">📱 同期コード（別のスマホへ引き継ぎ）</h2>
         <p className="mt-1 text-sm text-[var(--dim)]">
-          判定・復習ずみ・履歴・設定をコードにして、別のスマホへ渡せます。サーバーは使いません。
+          判定（AA含む）・履歴・設定をコードにして、別のスマホへ渡せます。サーバーは使いません。
           取り込むときは字ごとに新しい判定を優先して合わせるので、今の判定が消えることはありません。
         </p>
         <button
@@ -4375,10 +4459,25 @@ function SettingsTab({
               {scanning ? "読み取りをやめる" : "📷 QRを読み取る"}
             </button>
           </div>
+          <label className="mt-2 block cursor-pointer rounded-2xl border-2 border-dashed border-[var(--accent)] py-2.5 text-center font-bold text-[var(--accent)]">
+            🖼️ 画像からQRを読み取る
+            <span className="block text-xs font-normal opacity-80">QRの写真・スクリーンショットでもOK</span>
+            <input
+              type="file"
+              accept="image/*"
+              aria-label="QRコードの画像を選ぶ"
+              className="sr-only"
+              onChange={(e) => {
+                void scanQrImage(e.target.files?.[0]);
+                e.target.value = "";
+              }}
+            />
+          </label>
           {scanning && (
             <video
               ref={scanVideoRef}
               playsInline
+              autoPlay
               muted
               aria-label="QR読み取りカメラ"
               className="mt-2 aspect-square w-full rounded-2xl bg-black object-cover"
@@ -4533,7 +4632,7 @@ function SettingsTab({
         <h2 className="font-round text-xl font-bold">使い方</h2>
         <ol className="mt-2 list-decimal space-y-2 pl-5">
           <li>
-            <b>子どもモードと保護者モード</b>：アプリを開くと子どもモード（ホームとぬりえだけ）から始まります。ホームの大きな「きょうの れんしゅう」ボタンで、その日にやる分（期限が来たB/C＋A・復習まだ、最大12字）が自動で出ます。保護者モードのタブは「チェック／まなぶ／再テスト／印刷／設定」の5つで、画面右上の「おうちの人」ボタン（かけ算チェックあり）から入ります。子どもモードの「書けた！」は、答えを見る前に判定補助で◎が付いたときだけ記録されます。B/Cは、答えを見たあと「けす」で消して正しくなぞる練習（判定補助◎か△）が終わるまで選べません。保護者モードの判定入力はいつでも記録できます。日ごとの学習量は設定タブの学習グラフで見られます。保護者モードからも右上のボタンで子どもモードに戻れます。
+            <b>子どもモードと保護者モード</b>：アプリを開くと子どもモード（ホームとぬりえだけ）から始まります。ホームの大きな「きょうの れんしゅう」ボタンで、その日にやる分（期限が来たB/C＋AAチャンスのA、最大12字）が自動で出ます。保護者モードのタブは「チェック／まなぶ／再テスト／印刷／設定」の5つで、画面右上の「おうちの人」ボタン（かけ算チェックあり）から入ります。子どもモードの「書けた！」は、答えを見る前に判定補助で◎が付いたときだけ記録されます。B/Cは、答えを見たあと「けす」で消して正しくなぞる練習（判定補助◎か△）が終わるまで選べません。保護者モードの判定入力はいつでも記録できます。日ごとの学習量は設定タブの学習グラフで見られます。保護者モードからも右上のボタンで子どもモードに戻れます。
           </li>
           <li>
             <b>シートを切り替える</b>：ひらがなは①あ行・か行・さ行（15字）②た行・な行・は行（15字）③ま行・や行・ら行・わ行（16字）④濁音・半濁音（25字）の4シートに分かれています。子どもホーム・チェック・まなぶ・再テストの各画面上部でシートを切り替えられます。進み具合は設定タブに出ます。<br /><b>診断を記録する</b>：子どもホーム・チェックタブ・印刷タブの「🎲 ランダム診断」で、未診断の字からランダムに10問出ます。答えを見てA（すぐ書ける）/B（あやしい）/C（思い出せない）を押すと、そのまま判定に反映されます。未診断がなくなると、B/Cの字からランダムに出ます。チェックタブの「診断シート」で、シートごとの結果をまとめて入力することもできます。
@@ -4578,7 +4677,7 @@ function SettingsTab({
             <b>結果を記録する</b>：「書けた／あやしい／書けなかった」を押すと、判定と次回再会日が自動更新されます。答えを見たときに出る◎△×とアドバイスは、書き順データと照合した判定補助です（画数の過不足・順番・向き・止めはねはらい等）。子どもの字の揺れで外れることもあるので、最終判定は保護者が押してください。
           </li>
           <li>
-            <b>チェック画面の見方</b>：ひらがなをタップすると下の細いバーで判定できます（判定したら次の字へ進む設定は⏭ボタン）。Aの字は🎨ボタンで復習マークを付けられます（🎨＝復習ずみ・ぬりえが塗れる／赤い点＝復習の期限）。フィルターは横スクロール、検索は🔍、追加テスト用の選択は「📄 選ぶ」から。まなぶ画面も同じ操作です。成り立ちは、もとの漢字をくずしてできたことを子ども向けに短くしたものです。
+            <b>チェック画面の見方</b>：ひらがなをタップすると下の細いバーで判定できます（判定したら次の字へ進む設定は⏭ボタン）。判定はAA／A／B／C／未から選べます（AA＝期間をあけても書けた・ぬりえが塗れる／赤い点＝復習の期限）。フィルターは横スクロール、検索は🔍、追加テスト用の選択は「📄 選ぶ」から。まなぶ画面も同じ操作です。成り立ちは、もとの漢字をくずしてできたことを子ども向けに短くしたものです。
           </li>
           <li>
             <b>間隔を空けて再会</b>：子どもホームの「きょうの れんしゅう」に再会日が来たB/Cが出ます。書けるようになるほど間隔が広がります。
@@ -4592,7 +4691,7 @@ function SettingsTab({
           <li>書けなかった → <b>C</b>、明日再会（連続正解はリセット）</li>
           <li>あやしい → <b>B</b>、2日後に再会（リセット）</li>
           <li>書けた → 連続正解+1。1回目はBのまま3日後、<b>2回連続でAに昇格</b>して7日後、3回目は14日後、4回目以降は30日後</li>
-          <li>手動チェック：Aは14日後、Bは2日後、Cは翌日に再会日を設定します（詳細画面で日付の変更もできます）</li>
+          <li>手動チェック：AAは30日後、Aは14日後、Bは2日後、Cは翌日に再会日を設定します（詳細画面で日付の変更もできます）</li>
         </ul>
         <p className="mt-2 text-sm text-[var(--dim)]">
           同じ日に何度も繰り返すより、思い出そうと頑張る → ダメなら確認してなぞる → その日は終えて翌日以降に再挑戦、が記憶に効きます。
@@ -4745,8 +4844,8 @@ export function App() {
     onSuccess: (data, args) =>
       setNotice(
         args.reviewed
-          ? `「${args.kanji}」を復習ずみにしました。ぬりえが塗れるよ🎨`
-          : `「${args.kanji}」の復習マークを外しました。`,
+          ? `「${args.kanji}」をAAにしました。ぬりえが塗れるよ🎨`
+          : `「${args.kanji}」をAに戻しました。`,
       ),
     onError,
     onSettled: invalidate,
@@ -5027,7 +5126,17 @@ export function App() {
             }
             onDiagnose={(kanji, grade, done) =>
               setGrade.mutate(
-                { kanji, grade },
+                {
+                  kanji,
+                  grade:
+                    grade === "A" &&
+                    rowsByKanji.get(kanji)?.grade === "A" &&
+                    (rowsByKanji.get(kanji)?.reviewedAt ||
+                      !rowsByKanji.get(kanji)?.lastChecked ||
+                      (rowsByKanji.get(kanji)?.lastChecked ?? "") < today)
+                      ? "AA"
+                      : grade,
+                },
                 {
                   onSuccess: (data) => {
                     if (data.row) done(data.row);

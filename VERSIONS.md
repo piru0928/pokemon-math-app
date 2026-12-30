@@ -10,9 +10,9 @@
 | はためけ！世界のこっき | β1.22 | games/hatameke-kokki/ |
 | めぐれ！にほんの都道府県 | β1.6 | games/megure-nippon/ |
 | でんき設計ラボ | β1.1 | simulator/ |
-| かんじチェック | β1.7 | kanji-check/ |
-| ひらがなチェック | β1.7 | hiragana-check/ |
-| カタカナチェック | β1.3 | katakana-check/ |
+| かんじチェック | β1.9 | kanji-check/ |
+| ひらがなチェック | β1.9 | hiragana-check/ |
+| カタカナチェック | β1.5 | katakana-check/ |
 | はばたけ！しゅうきゅーぶ | β2.2 | games/habatake-shukyubu/ |
 | あつまれ！クラフトの森 | β0.1.29 | games/craft/preview/29/ |
 | つめろ！わくわく将棋 | β1.2 | games/tsumero-shogi/ |

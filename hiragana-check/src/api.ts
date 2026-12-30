@@ -51,20 +51,25 @@ function addDays(date: string, days: number): string {
   d.setUTCDate(d.getUTCDate() + days);
   return d.toISOString().slice(0, 10);
 }
-const MANUAL_DUE: Record<"A"|"B"|"C", number> = { A: 14, B: 2, C: 1 };
-type GradeArg = "A" | "B" | "C" | "none";
+const MANUAL_DUE: Record<"A"|"AA"|"B"|"C", number> = { AA: 30, A: 14, B: 2, C: 1 };
+// AA = 一度Aになって、期間をあけてもう一度書けた（ぬりえが塗れる）。
+// 保存形式は従来どおり grade:"A" + reviewedAt で表し、既存データと互換を保つ。
+type GradeArg = "AA" | "A" | "B" | "C" | "none";
 
 function applyGrade(s: Store, kanji: string, grade: GradeArg, today: string): Row | null {
   if (grade === "none") { delete s.rows[kanji]; return null; }
   const existing = s.rows[kanji];
+  const storedGrade = grade === "AA" ? "A" : grade;
+  const newlyReviewed = grade === "AA" && !existing?.reviewedAt;
   const row: Row = {
-    kanji, grade, lastChecked: today, nextDue: addDays(today, MANUAL_DUE[grade]),
-    streak: grade === "A" ? Math.max(existing?.streak ?? 0, 2) : 0,
-    reviewedAt: grade === "A" ? (existing?.reviewedAt ?? null) : null,
+    kanji, grade: storedGrade, lastChecked: today, nextDue: addDays(today, MANUAL_DUE[grade]),
+    streak: grade === "AA" ? Math.max(existing?.streak ?? 0, 3) : grade === "A" ? Math.max(existing?.streak ?? 0, 2) : 0,
+    // AAで塗れるようにし、Aを選んだらAAではなくAに戻す（塗りは外れる）
+    reviewedAt: grade === "AA" ? (existing?.reviewedAt ?? today) : null,
     memo: existing?.memo ?? "",
   };
   s.rows[kanji] = row;
-  s.attempts.unshift({ id: s.nextAttemptId++, kanji, result: "manual", gradeAfter: grade, date: today });
+  s.attempts.unshift({ id: s.nextAttemptId++, kanji, result: "manual", gradeAfter: storedGrade, date: today, reviewed: newlyReviewed || undefined });
   return row;
 }
 
@@ -99,9 +104,16 @@ export const api = {
     if (args.result === "bad") { grade="C"; streak=0; dueIn=1; }
     else if (args.result === "shaky") { grade="B"; streak=0; dueIn=2; }
     else { streak=(ex?.streak??0)+1; if (streak>=2){grade="A"; dueIn=streak===2?7:streak===3?14:30;} else {grade="B"; dueIn=3;} }
+    // AA（ぬりえが塗れる）になるのは、Aだった字を期間をあけて（前回と別の日に）
+    // もう一度書けたときだけ。同じ日に繰り返してもAAにはならない。
+    const becomesAA = grade === "A" && ex?.grade === "A" && !ex.reviewedAt && args.result === "good"
+      && !!ex.lastChecked && ex.lastChecked < args.today;
+    if (becomesAA) dueIn = Math.max(dueIn, 14);
+    // Aのまま同じ日に書けた場合は、明日また出してAAに挑戦できるようにする
+    if (grade === "A" && ex?.grade === "A" && !ex.reviewedAt && args.result === "good" && !becomesAA) dueIn = 1;
     const row: Row = {
       kanji: args.kanji, grade, lastChecked: args.today, nextDue: addDays(args.today, dueIn), streak,
-      reviewedAt: grade!=="A" ? null : (ex?.grade==="A" && args.result==="good" ? args.today : (ex?.reviewedAt ?? null)),
+      reviewedAt: grade !== "A" ? null : becomesAA ? args.today : (ex?.reviewedAt ?? null),
       memo: ex?.memo ?? "",
     };
     s.rows[args.kanji]=row;
