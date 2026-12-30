@@ -22,6 +22,10 @@ ruby{ruby-align:center}
 rt{font-size:10px;color:#e07b00;letter-spacing:0}
 details.ver{text-align:right;max-width:560px;margin:4px auto;font-size:12px;color:#999}
 details.ver summary{cursor:pointer;font-weight:700}
+.card img.news-img{display:block;width:100%;height:auto;border-radius:12px;margin:2px 0 8px;cursor:zoom-in}
+#lightbox{display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:50;align-items:center;justify-content:center;padding:12px}
+#lightbox.open{display:flex}
+#lightbox img{max-width:100%;max-height:100%;border-radius:12px}
 </style></head><body>
 <header class="head"><h1>きょうのニュース</h1>
 <p class="shichimi">しちみが、きょうの<ruby>出来事<rt>できごと</rt></ruby>をやさしくおしえるよ</p></header>
@@ -31,7 +35,8 @@ details.ver summary{cursor:pointer;font-weight:700}
 <button id="next">つぎの<ruby>日<rt>ひ</rt></ruby> →</button>
 </div>
 <main id="list"></main>
-<details class="ver"><summary>β1.2 ▾</summary><p>β1.2 本文が右にはみ出す問題を修正（改行を通常に戻し、390px幅で全記事が収まるよう確認）。</p><p>β1.1 デザイン修正：ルビの字間・文字サイズ・行間、日付ナビを1行に整理、ルビの読みを修正。</p><p>β1.0 きょうのニュース開始。全国3本＋岡崎の地方枠1本、バックナンバー対応。</p></details>
+<div id="lightbox" role="dialog" aria-label="画像を大きく表示"><img id="lightbox-img" alt=""></div>
+<details class="ver"><summary>β1.3 ▾</summary><p>β1.3 各記事に内容に合ったイラスト画像を追加（タップで拡大）。</p><p>β1.2 本文が右にはみ出す問題を修正（改行を通常に戻し、390px幅で全記事が収まるよう確認）。</p><p>β1.1 デザイン修正：ルビの字間・文字サイズ・行間、日付ナビを1行に整理、ルビの読みを修正。</p><p>β1.0 きょうのニュース開始。全国3本＋岡崎の地方枠1本、バックナンバー対応。</p></details>
 <script>
 let DATA=[],idx=0;
 const $=id=>document.getElementById(id);
@@ -40,7 +45,8 @@ function render(){
  $('dates').value=String(idx);
  $('prev').disabled=idx>=DATA.length-1;
  $('next').disabled=idx<=0;
- $('list').innerHTML=d.articles.map(a=>'<article class="card"><span class="tag">'+a.tag+'</span><h2>'+a.title+'</h2><p>'+a.body+'</p></article>').join('');
+ $('list').innerHTML=d.articles.map(a=>'<article class="card"><span class="tag">'+a.tag+'</span><h2>'+a.title+'</h2>'+(a.image?'<img class="news-img" src="'+a.image+'" alt="'+(a.imageAlt||'')+'">':'')+'<p>'+a.body+'</p></article>').join('');
+ document.querySelectorAll('.news-img').forEach(im=>im.onclick=()=>{$('lightbox-img').src=im.src;$('lightbox-img').alt=im.alt;$('lightbox').classList.add('open')});
  window.scrollTo(0,0);
 }
 fetch('data.json?v='+Date.now()).then(r=>r.json()).then(j=>{
@@ -52,5 +58,6 @@ fetch('data.json?v='+Date.now()).then(r=>r.json()).then(j=>{
 }).catch(()=>{$('list').innerHTML='<div class="card">ニュースを読み込めませんでした。</div>'});
 $('prev').onclick=()=>{if(idx<DATA.length-1){idx++;render()}};
 $('next').onclick=()=>{if(idx>0){idx--;render()}};
+$('lightbox').onclick=()=>$('lightbox').classList.remove('open');
 $('dates').onchange=e=>{idx=+e.target.value;render()};
 </script></body></html>
