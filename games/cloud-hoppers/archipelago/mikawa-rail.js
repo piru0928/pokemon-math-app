@@ -12,7 +12,9 @@ const MK_ASSETS={"plus": "data:image/webp;base64,UklGRt4HAABXRUJQVlA4WAoAAAAQAAA
 const mkAssetImgs={};for(const k in MK_ASSETS){const im=new Image();im.src=MK_ASSETS[k];mkAssetImgs[k]=im}
 function drawAsset(x,name,cx,cy,w,flip=1){const im=mkAssetImgs[name];if(!im||!im.complete||!im.naturalWidth)return false
  const h=w*im.naturalHeight/im.naturalWidth;x.save();x.translate(cx,cy);x.scale(flip,1);x.drawImage(im,-w/2,-h/2,w,h);x.restore();return true}
-const fmt=n=>(n<0?'−':'')+Math.abs(Math.round(n)).toLocaleString()+'万円'
+const fmt=n=>{const v=Math.round(n),a=Math.abs(v),sign=v<0?'−':''
+  if(a>=10000){const oku=Math.floor(a/10000),man=a%10000;return sign+oku+'億'+(man?man.toLocaleString()+'万':'')+'円'}
+  return sign+a.toLocaleString()+'万円'}
 
 // ---- 駅データ: 三河地方の実際の鉄道路線の駅をマスにする（x,y は概ねの位置関係） ----
 const STATIONS=[
@@ -154,40 +156,47 @@ for(const line of LINES)for(let i=0;i+1<line.stations.length;i++)EDGES.push([lin
 for(const t of TRANSFERS)EDGES.push(t)
 const LINE_OF={}
 for(const line of LINES)for(const id of line.stations)(LINE_OF[id]??=[]).push(line.name)
-// ---- Ver.57 桃鉄式マス構成: 駅マス＝物件、駅と駅の間＝プラス／マイナス／カード／イベント ----
+// ---- Ver.70 駅の間引き: 急行・快速が停まる駅や乗換・主要駅だけを物件駅にし、
+// 各駅停車しか停まらない駅は通常マス（プラス/マイナス/カード/イベント）として数える。
+// 駅と駅の間の中間マスは廃止し、目的地まで約24マス＝約半年で誰かが着く距離感にした。
 const STATION_COUNT=STATIONS.length
+const PROP_STATIONS=new Set("kariya mikawaanjo anjo okazaki gamagori toyohashi chiryu shinanjo higashiokazaki ko sanage umetsubo toyotashi wakabayashi hekinan sakurai nishio kirayoshida nishiura katahara toyokawainari kitaokazaki mikawatoyota shintoyota toyokawa mikawaichinomiya shinshiro honnagashino toei shintoyohashi mikawatahara miyoshigaoka josui kota aichimito yahagibashi motojuku kamigomo yoshihama horinaikoen kodomonokuni inariguchi nakaokazaki suenohara yuyaonsen oshimizu".split(' '))
+// 目的地到着ボーナスは駅の大きさで3億〜5億円
+const DEST_BONUS_BIG=new Set("toyohashi toyotashi okazaki higashiokazaki kariya anjo chiryu shinanjo gamagori nishio hekinan shinshiro mikawatahara toyokawainari".split(' '))
+const DEST_BONUS_MID=new Set("mikawaanjo umetsubo ko shintoyota shintoyohashi toyokawa mikawaichinomiya honnagashino josui kitaokazaki mikawatoyota aichimito yahagibashi motojuku kamigomo inariguchi nakaokazaki suenohara oshimizu sakurai".split(' '))
+const destBonus=s=>DEST_BONUS_BIG.has(s.id)?50000:DEST_BONUS_MID.has(s.id)?40000:30000
 // Ver.69 全駅3件以上の物件名: 駅周辺の具体的な名物・名所・実在の店名（汎用名は廃止）
 const PROP_NAMES={"kariya": ["亀城公園", "刈谷市交通児童遊園", "芋川うどん"], "nodashinmachi": ["野田八幡宮", "ウォーターパレスKC", "加藤与五郎生家跡"], "higashikariya": ["依佐美送信所記念館", "豚骨大岩亭", "時ケ堀公園"], "mikawaanjo": ["北京本店", "天然温泉三州の湯", "ららぽーと安城"], "anjo": ["安城七夕まつり", "安城公園", "料亭すず岡"], "nishiokazaki": ["石工団地神社", "ブルーブルーカフェ", "栄屋乳業本社工場"], "okazaki": ["針崎の勝鬘寺", "大正庵釜春本店", "ZARAME CLASSIC"], "aimi": ["ハッピネス・ヒル・幸田", "焼鳥GUDAYA", "カメリアガーデン幸田"], "kota": ["筆柿の里・幸田", "Cafe OPEN", "メタセコイア並木"], "sangane": ["本光寺のあじさい", "古民家Cafe茶蔵", "三ヶ根山スカイライン"], "mikawashiotsu": ["ボートレース蒲郡", "モーヴィ蒲郡", "焼肉きんぐ蒲郡店"], "gamagori": ["竹島水族館", "手打うどんやをよし", "海辺の文学記念館"], "mikawamiya": ["三谷温泉", "生魚料理辰巳", "弘法山金剛寺"], "mikawaotsuka": ["ラグーナテンボス", "隠れの宮あさごろも", "ラグーナベイコート倶楽部"], "aichimito": ["御津山展望台", "御津山大恩寺", "めんくい亭"], "nishikozakai": ["五社稲荷古墳", "喫茶マルシュ", "カゴメ小坂井工場"], "toyohashi": ["ヤマサちくわ本店", "玉川うどん広小路本店", "水上ビル"], "chiryu": ["藤田屋の大あんまき", "知立神社", "肉玉そばおとど"], "shinanjo": ["アンディショッピングセンター", "八橋かきつばた園", "お肉家てらもと"], "uto": ["宇頭観音", "ダイワスーパー", "和志山古墳"], "yahagibashi": ["日吉丸出会いの像", "近江屋本舗", "岡崎市やはぎかん"], "higashiokazaki": ["まんぷく家東岡崎駅前店", "備前屋本店", "六所神社"], "okazakikoenmae": ["カクキュー八丁味噌", "五万石ふじ", "龍城温泉"], "miai": ["一畑山薬師寺", "ウイングタウン岡崎", "彩京のみそまん"], "motojuku": ["法蔵寺", "三井アウトレットパーク岡崎", "ユギーノ・ユーゴ"], "ko": ["三河国分尼寺跡", "三河国分寺跡", "安兵衛"], "ina": ["伊奈城趾公園", "井上商店の豆せん", "フロイデンホール"], "odabuchi": ["イオンモール豊川", "わたなべ珈琲店", "小田渕公園"], "sanage": ["猿投神社", "猿投温泉金泉の湯", "猿投の桃"], "hiratobashi": ["豊田市民芸館", "平戸橋公園", "食事処三水湖"], "koshido": ["勘八峡", "越戸ダムの桜", "越戸発電所"], "umetsubo": ["平芝梅林", "やおだい梅坪店", "篭川の桜並木"], "toyotashi": ["豊田スタジアム", "挙母祭り", "豊田大橋"], "kamigomo": ["豊田市美術館", "挙母神社", "豊田市博物館"], "tsuchihashi": ["大三元", "居酒屋吾平", "魁力屋豊田インター店"], "wakabayashi": ["66DINER", "ココネカフェ", "珈琲家暖香若林店"], "shigehara": ["重原陣屋跡", "刈谷万燈祭", "亀城公園"], "kariyashi": ["アイリス通り", "刈谷市美術館", "元祖かりやサブレー"], "ogakie": ["依佐美送信所跡", "ヨサミスペース", "めん処田吉"], "yoshihama": ["吉浜人形", "魚松のとりめし", "おとうふ市場大まめ蔵"], "mikawatakahama": ["八百甚", "安兵衛のとりめし", "松鶴園"], "takahamaminato": ["かわら美術館", "三州高浜鬼みち", "歳一六の十割そば"], "hekinanchuo": ["松風苑", "明石公園", "藤井達吉美術館"], "hekinan": ["九重味淋", "杉浦味淋愛櫻", "碧南海浜水族館"], "minamianjo": ["安祥城址", "安城七夕まつり", "北京本店の北京飯"], "hekaifurui": ["古井城跡", "パンのトラ安城店", "二子古墳"], "horinaikoen": ["堀内公園", "堀内公園観覧車", "樹神亭本店"], "sakurai": ["アピタ安城南店", "桜井凧", "日本料理やっかん"], "minamisakurai": ["デンパーク安城", "さじこよみ", "安城産いちじく"], "yonetsu": ["米津の川まつり", "米津羊羹本舗", "五郎安のうなぎ"], "nishio": ["西尾市歴史公園", "西条園和く和く", "イカフライのレモン煮"], "nishioguchi": ["西尾市岩瀬文庫", "たま川西尾店", "ヴェルサウォーク西尾"], "kamiyokosuka": ["華蔵寺", "御菓子所東角園", "黄金堤の桜並木"], "fukuchi": ["刈宿の大仏", "炭火職人うなみ", "三淡うなぎ店"], "kirayoshida": ["吉良温泉", "大吉屋菓子舗", "盛華堂きら山"], "mikawatoriha": ["鳥羽の火祭り", "吉良ワイキキビーチ", "幡豆地方卸売市場"], "nishihazu": ["寺部海水浴場", "見影山二体弘法", "鳥羽海岸潮干狩り"], "higashihazu": ["トンボロ干潟", "ハズ観音妙善寺", "中新本舗蛸の姿焼"], "kodomonokuni": ["愛知こどもの国", "すずみそ煮込みうどん", "三ヶ根山スカイライン"], "nishiura": ["西浦温泉", "銀波荘", "食楽飲笑喜多"], "katahara": ["形原あじさいの里", "補陀ヶ池", "形原漁港メヒカリ"], "mikawakashima": ["和食処山女魚", "蒲郡オレンジパーク", "蒲郡みかん"], "gamagorikyoteijomae": ["ボートレース蒲郡", "蒲郡海鮮市場", "メヒカリ唐揚げ"], "yawata": ["縄のれん", "イオンモール豊川", "三河国分寺跡"], "suwacho": ["菓子屋クロフネ", "豊川市ジオスペース館", "佐奈川堤の桜並木"], "inariguchi": ["葵春堂", "香月堂アウトレット", "麺吉の担々麺"], "toyokawainari": ["門前そば山彦", "おきつねバーガー", "霊狐塚"], "rokuna": ["ぎんごんちゃん", "岡崎城", "蛇の目鮨"], "nakaokazaki": ["カクキュー八丁味噌", "大正庵釜春本店", "まるや八丁味噌"], "kitaokazaki": ["味くりげ", "伊賀八幡宮", "大樹寺"], "daimon": ["喫茶キキ", "平太郎のたいやき", "早川の桜並木"], "kitanomasuzuka": ["盛龍北野店", "蔵元桝塚味噌", "司寿司"], "suenohara": ["糟目春日神社", "食処恵乃喜", "洋食屋あしぇっと"], "mikawatoyota": ["松橋", "トヨタ会館", "メグリア本店"], "shinkamigomo": ["ビッグスマイル", "キッチンnascita", "丸山公園"], "shintoyota": ["挙母神社", "豊田スタジアム", "豊田市美術館"], "funamachi": ["キッチンクボタ", "居酒屋福島屋", "吉田城鉄櫓"], "shimoji": ["キッチン山田農園", "極楽湯豊橋店", "カフェマンダリン"], "kozakai": ["菟足神社", "五社稲荷社", "伊奈城趾公園"], "ushikubo": ["御食事一休", "牛久保八幡社", "めん処さぬき路"], "toyokawa": ["喜楽本店", "三明寺三重塔", "桜ヶ丘ミュージアム"], "mikawaichinomiya": ["砥鹿神社里宮", "大きな銀杏の木", "砥鹿神社奥宮"], "nagayama": ["本宮の湯", "手取山公園", "本宮山ウォーキングセンター"], "ejima": ["炭焼古墳群", "旗頭山尾根古墳群", "江島神社のクスノキ"], "tojo": ["牛の滝", "本宮山", "はなのき堂"], "nodajo": ["野田城跡", "信玄砲", "笛聞場"], "shinshiro": ["桜淵公園", "旭屋", "大地のりんご"], "higashishinmachi": ["長生うどん", "手作りの店ぱんやさん", "里味"], "chausu": ["ヘブンズアイスクリーム", "グリーンヒル", "喫茶ウーマン"], "mikawatogo": ["もっくる新城", "奥三河製麺", "設楽原歴史資料館"], "omi": ["セントトーマス", "医王寺の片葉の葦", "寿恵広食堂"], "torii": ["保木平珈琲", "鳥居強右衛門磔死の碑", "中央構造線長篠露頭"], "nagashinojo": ["長篠城跡", "長篠城址史跡保存館", "こんたく長篠"], "honnagashino": ["鳳来寺山", "鳳来山東照宮", "かさすぎ"], "mikawaono": ["阿寺の七滝", "大野宿鳳来館", "旧料亭菊水"], "yuyaonsen": ["田舎茶屋まつや", "はづ別館", "板敷川"], "mikawamakihara": ["愛知県民の森", "モリトピア愛知", "鳶ノ巣山"], "kakidaira": ["ソロキャンフィールド鳳来", "百間滝", "朝霧湖"], "mikawakawai": ["乳岩峡", "カフェあかとんぼ", "障子岩岩脈"], "ikeba": ["池場のけやき", "明神山", "池之神社"], "toei": ["とうえい温泉", "蔦の渕", "東栄チキン"], "shintoyohashi": ["スパゲッ亭チャオ本店", "広小路でんでん", "マッターホーン"], "yagyubashi": ["黒田屋柳生橋店", "メルシーズカフェ", "れすとらん川上"], "koike": ["古民家CAFEお亀堂", "炉ばた焼日吉丸", "カフェコップコピン"], "aichidaigakumae": ["Ciel Cafe", "中国旬菜荷楓杏", "喫茶カチカチ山"], "nansakae": ["ろばた焼き海賊", "ぎょうざ中川", "虎楽本店"], "takashi": ["GARDENSガーデンズ", "すずめ食堂", "アンプレシオン"], "ashihara": ["コウヨウ館浜道店", "慶華楼本店", "あつ美寿司芦原店"], "ueta": ["ビュッフェ和の膳", "磯兵衛", "ふくぷくカフェ"], "mukaigaoka": ["コナクジラ", "Bakeshop Paco", "信州戸隠そばそば源"], "oshimizu": ["三河まる九鮨", "串カツ家ちゃん", "TN cafe"], "roji": ["シャンデリア", "カフェ陽だまりの家", "お気楽カフェ"], "sugiyama": ["カフェBEGIN", "真田神社", "阿蘭陀屋"], "yagumadai": ["もぐもぐ庵", "いろは茶屋", "ぎょうざ社龍"], "toyoshima": ["だるま食堂", "サクラカフェ", "汐川干潟"], "kande": ["来た佐", "うどんそばみつまる", "珈琲茶館珈瑠満"], "mikawatahara": ["菓子蔵関", "グリル華", "ORCAオルカ"], "josui": ["ヒッコリー浄水店", "ペンギンベーカリー浄水店", "Coffee Likes"], "miyoshigaoka": ["カリカフェ", "カリヨンハウス", "三好丘緑地"]}
+const NORMAL_TYPES=['plus','plus','minus','card','plus','event','minus','plus','card','plus']
 for(const st of STATIONS){
   let h=0;for(const c of st.id)h=(h*31+c.charCodeAt(0))>>>0
   const names=PROP_NAMES[st.id]||[]
-  if(st.type!=='prop'){ // 主要駅以外も物件駅にする（全駅3件以上・具体的な名物・店名）
-    st.type='prop';st.minor=true
-    st.props=names.slice(0,3).map((name,i)=>[name,300+((h>>>(i*4))%7)*100,8+((h>>>(3+i*3))%7)])
-  }else{ // 主要駅も3件未満なら具体名で補う
-    for(const name of names){if(st.props.length>=3)break
-      if(!st.props.some(pr=>pr[0]===name))st.props.push([name,500+(h%5)*100,9+(h>>>3)%5])}
+  if(PROP_STATIONS.has(st.id)){
+    st.type='prop';st.minor=!DEST_BONUS_BIG.has(st.id)
+    const base=(st.props||[]).map(pr=>pr[0])
+    for(const name of names){if(base.length>=3)break;if(!base.includes(name))base.push(name)}
+    // 物件価格は500万円〜1億円。大きな駅ほど高めの物件が混ざり、安い物件も必ずある。
+    // 収益率は安いほど高く、500万円で100%・1億円で約22%（価格だけで決まる）
+    const tier=DEST_BONUS_BIG.has(st.id)?1:DEST_BONUS_MID.has(st.id)?.65:.4
+    st.props=base.slice(0,Math.max(3,base.length)).map((name,i)=>{
+      const frac=((h>>>(i*5))%100)/100
+      const price=Math.max(500,Math.min(10000,Math.round((500+frac*frac*9500*tier)/100)*100))
+      const rate=Math.max(15,Math.min(100,Math.round(100*Math.sqrt(500/price))))
+      return [name,price,rate]})
+  }else{
+    // 各駅停車のみの駅は通常マス。駅名は残すが物件・目的地にはならない
+    st.type=NORMAL_TYPES[h%NORMAL_TYPES.length];st.normal=true;st.minor=true;delete st.props
   }
 }
-const MID_TYPES=['plus','minus','card','plus','event','plus','minus','card','plus','minus']
-const MIDS=[];const MID_EDGES=[];const seenEdge=new Set()
-for(const [a,b] of EDGES){
-  const key=[a,b].sort().join('|');if(seenEdge.has(key))continue;seenEdge.add(key)
-  const A=STATIONS.find(s=>s.id===a),B=STATIONS.find(s=>s.id===b)
-  let h=0;for(const c of key)h=(h*33+c.charCodeAt(0))>>>0
-  const type=MID_TYPES[h%MID_TYPES.length]
-  const amt=type==='plus'?100+(h>>>4)%3*100:type==='minus'?50+(h>>>4)%4*50:0
-  const mid={id:'mid:'+key,name:type==='plus'?'プラス マス':type==='minus'?'マイナス マス':type==='card'?'カード マス':'イベント マス',
-    yomi:'',x:(A.x+B.x)/2,y:(A.y+B.y)/2,type,amt,mid:true,from:a,to:b}
-  MIDS.push(mid);STATIONS.push(mid);MID_EDGES.push([a,mid.id],[mid.id,b])
-}
+const MIDS=[];const MID_EDGES=[]
+{const seenEdge=new Set()
+for(const [a,b] of EDGES){const key=[a,b].sort().join('|');if(seenEdge.has(key))continue;seenEdge.add(key);MID_EDGES.push([a,b])}}
 const ST=Object.fromEntries(STATIONS.map(s=>[s.id,s]))
 const ADJ={};STATIONS.forEach(s=>ADJ[s.id]=[])
 MID_EDGES.forEach(([a,b])=>{ADJ[a].push(b);ADJ[b].push(a)})
 function midIcon(s){return s.type==='plus'?'＋':s.type==='minus'?'−':s.type==='card'?'🃏':'✨'}
-function nodeLabel(id,fromId){const s=ST[id];if(!s.mid)return s.name+'（'+(s.yomi||'')+'）'+(G&&id===G.dest?' 🚩目的地':'')
-  const other=s.from===fromId?s.to:s.from
-  return midIcon(s)+(s.amt?s.amt+'万':'')+' → '+ST[other].name}
+function nodeLabel(id,fromId){const s=ST[id]
+  return s.name+'（'+(s.yomi||'')+'）'+(s.normal?' '+midIcon(s):'')+(G&&id===G.dest?' 🚩目的地':'')}
 function pathTo(from,to){if(from===to)return[from];const prev={[from]:null},q=[from]
   while(q.length){const c=q.shift();for(const n of ADJ[c])if(!(n in prev)){prev[n]=c
     if(n===to){const path=[to];let cur=to;while(prev[cur]){cur=prev[cur];path.unshift(cur)}return path}q.push(n)}}
@@ -213,9 +222,9 @@ function previewPath(from,first,steps){
   return path
 }
 function previewSummary(path){
-  const names=path.slice(1).map(id=>ST[id].mid?midIcon(ST[id])+(ST[id].amt?ST[id].amt+'万':''):ST[id].name)
+  const names=path.slice(1).map(id=>ST[id].normal?midIcon(ST[id])+ST[id].name:ST[id].name)
   const end=path[path.length-1]
-  return {route:names.join(' → '),end,endName:ST[end].mid?ST[end].name:ST[end].name+'駅',destDist:dist(end,G.dest)}
+  return {route:names.join(' → '),end,endName:ST[end].name+'駅',destDist:dist(end,G.dest)}
 }
 const CHARS=[
  {name:'ポポ',color:'#f781aa',wing:'#ffb4cc',dark:'#c94f78',kind:'popo',mark:'羽',icon:'🐥',card:'#1f6fd6',cardDark:'#14509e'},
@@ -283,7 +292,7 @@ const CARDS={
  limited:{name:'特急カード',icon:'🚄',desc:'サイコロ3個で進む'},
  warp:{name:'ぶっとびカード',icon:'🌀',desc:'どこかの駅へワープ'},
  dest:{name:'目的地へんこう',icon:'🎯',desc:'目的地を近くの駅に変える'},
- steal:{name:'おすそわけカード',icon:'💸',desc:'いちばんお金持ちから100万円もらう'},
+ steal:{name:'おすそわけカード',icon:'💸',desc:'いちばんお金持ちから3000万円もらう'},
  barrier:{name:'バリアカード',icon:'🛡️',desc:'びんぼうオバケを1回はね返す（自動）'},
  six:{name:'6の目カード',icon:'🎲',desc:'サイコロが必ず6になる'},
 }
@@ -347,15 +356,18 @@ function choiceValue(b){
 }
 function newGame(humans,years,remoteSeats=[]){
   const players=CHARS.map((c,i)=>({i,name:c.name,color:c.color,dark:c.dark,icon:c.icon,card:c.card,cardDark:c.cardDark,human:i<humans,remote:remoteSeats.includes(i),
-    pos:'okazaki',prev:null,money:1000,props:[],cards:[pick(CARD_KEYS),pick(CARD_KEYS)],barrier:false,mood:null,moodUntil:0,anim:null,faceX:1}))
+    pos:'okazaki',prev:null,money:15000,lastDice:3,props:[],cards:[pick(CARD_KEYS),pick(CARD_KEYS)],barrier:false,mood:null,moodUntil:0,anim:null,faceX:1}))
   G={players,years,year:1,month:4,turn:0,dest:null,poverty:-1,log:[],over:false,history:[],
      owners:{}} // owners: "stationId:index" -> player i
   setDest(true)
 }
 function setDest(first){
-  const dests=STATIONS.filter(s=>s.type==='prop'&&!s.minor)
-  const far=dests.filter(s=>G.players.every(p=>dist(p.pos,s.id)>=18))
-  G.dest=pick(far.length?far:dests).id
+  const dests=STATIONS.filter(s=>s.type==='prop')
+  // 約半年（6か月）で誰かが着けるよう、最寄りの人から約24マスの駅を優先する
+  const scored=dests.map(s=>{const ds=G.players.map(p=>dist(p.pos,s.id))
+    return {s,score:Math.abs(Math.min(...ds)-24)+Math.abs(ds.reduce((a,b)=>a+b,0)/ds.length-30)*.25+(Math.min(...ds)<12?100:0)}})
+    .sort((a,b)=>a.score-b.score)
+  const near=scored.filter(x=>x.score<=3);G.dest=pick(near.length?near:scored.slice(0,Math.min(5,scored.length))).s.id
   if(!first)log('🎯 つぎの目的地は '+ST[G.dest].name+'（'+(ST[G.dest].yomi||ST[G.dest].name)+'）！')
 }
 function assets(p){return p.money+p.props.reduce((a,pr)=>a+pr.price,0)}
@@ -367,7 +379,7 @@ function incomeDetail(p){ // 物件ごとの年間収益（独占で1.5倍）
     return{...pr,full,amount:Math.round(pr.price*pr.rate/100*(full?1.5:1))}})}
 function income(p){return incomeDetail(p).reduce((a,d)=>a+d.amount,0)}
 // 駅の全物件をそろえたら「制覇ボーナス」（その場で現金＋決算収益1.5倍）
-function conquestBonus(s){const total=s.props.reduce((a,pr)=>a+pr[1],0);return Math.max(200,Math.round(total*.15/50)*50)}
+function conquestBonus(s){const total=s.props.reduce((a,pr)=>a+pr[1],0);return Math.max(1000,Math.round(total*.15/100)*100)}
 function checkConquest(p,s){
   if(!s.props.every((pr,idx)=>G.owners[s.id+':'+idx]===p.i))return 0
   const bonus=conquestBonus(s);p.money+=bonus
@@ -822,7 +834,7 @@ function drawMap(highlight,time=performance.now()){
     const q=proj(s.x,s.y),cx=q.x,cy=q.y
     const onScr=cx>-60*dpr&&cx<W+60*dpr&&cy>-70*dpr&&cy<H+60*dpr
     if(!onScr)continue
-    if(!s.mid&&cx>0&&cx<W&&cy>0&&cy<H)mkVisibleStations++
+    if(cx>0&&cx<W&&cy>0&&cy<H)mkVisibleStations++
     const isDest=G&&G.dest===s.id,hi=mkHighlight.includes(s.id),major=s.type==='prop'&&!s.minor
     drawables.push({layer:1,y:s.y,fn:()=>{
       const k=zk*q.mul*dpr
@@ -838,7 +850,7 @@ function drawMap(highlight,time=performance.now()){
         x.fillStyle=ag;x.fill();x.strokeStyle='#a86a08';x.lineWidth=1.6*k;x.stroke()}
       if(hi){x.beginPath();x.ellipse(cx,cy+5*k,21*k+(reduced?0:Math.sin(time/160)*2*k),(21*k)*.45,0,0,7)
         x.fillStyle='rgba(255,214,64,.5)';x.fill();x.strokeStyle='#f5a623';x.lineWidth=2.6*k;x.stroke()}
-      if(s.mid){
+      if(s.normal){
         // 間のマスは厚みのある円柱。色と記号でプラス／マイナスが一目で分かる
         const rx=15*k,ry=10.5*k,th=6*k
         const col=s.type==='plus'?'#1d9e75':s.type==='minus'?'#e05252':s.type==='card'?'#f5b921':'#9b6dd6'
@@ -854,13 +866,10 @@ function drawMap(highlight,time=performance.now()){
           x.fillStyle='#fff';x.font=`900 ${(s.type==='card'||s.type==='event'?15:19)*k}px system-ui`;x.textAlign='center'
           x.fillText(midIcon(s),0,6*k);x.restore();x.textAlign='left'}
         labelObstacles.push({x:cx-rx,y:cy-ry,w:rx*2,h:ry*2+th})
-        // 金額ラベルは近くのマス・候補マスだけ（密集を避ける）
-        if(!mkPreview&&s.amt&&(hi||nearCenter(s.x,s.y,6.4))&&mkView.s>3){
-          queueLabel({text:(s.type==='plus'?'＋':'−')+s.amt+'万円',cx,cy:cy+th,priority:hi?92:70,
-            font:900,size:10.5,fg:'#fff',
-            bg:s.type==='minus'?'rgba(160,40,40,.95)':'rgba(16,110,80,.95)',
-            border:'rgba(255,253,242,.92)',gap:ry+3*dpr,prefer:'below'})
-        }
+        // 通常マスも駅名を表示する（金額はサイコロの目で決まるので出さない）
+        if(hi||mkView.s>2.2)queueLabel({text:s.name,cx,cy,priority:hi?94:74,
+          font:800,size:10.5,fg:'#274435',bg:'rgba(255,253,242,.92)',
+          border:'rgba(90,130,90,.45)',gap:ry+5*dpr,prefer:'below'})
         return
       }
       // 駅舎（正面＋側面＋屋根の立体）とホーム
@@ -1224,7 +1233,7 @@ function renderStatus(){
     `<div class="mk-chip${G.turn===i&&!G.over?' turn':''}" style="--c:${p.card||p.color};--cd:${p.cardDark||p.dark}">
       <i class="mk-pno">${i+1}P</i>
       <b>${p.name}${G.poverty===i?' 👻':''}<span class="mk-picon" aria-hidden="true">${p.icon||'🚃'}</span></b>
-      <span class="mk-money">${fmt(p.money)}</span><small title="資産${Math.round(assets(p))}万円">${ST[p.pos].mid?'線路上':ST[p.pos].name} → あと${dist(p.pos,G.dest)}マス</small></div>`).join('')
+      <span class="mk-money">${fmt(p.money)}</span><small title="資産${Math.round(assets(p))}万円">${ST[p.pos].name} → あと${dist(p.pos,G.dest)}マス</small></div>`).join('')
   drawMap()
 }
 function setAction(html){$('mk-action').innerHTML=html}
@@ -1289,7 +1298,7 @@ function settleGraphSvg(){
   const hist=(G.history||[]).filter(h=>h.year===G.year)
   const series=G.players.map(p=>({p,pts:order.map(m=>hist.find(h=>h.month===m&&h.playerId===p.i)).filter(Boolean)}))
   const vals=series.flatMap(x=>x.pts.map(h=>h.totalAssets))
-  let lo=Math.min(0,...vals),hi=Math.max(1000,...vals)
+  let lo=Math.min(0,...vals),hi=Math.max(20000,...vals)
   const step=Math.pow(10,Math.max(2,Math.floor(Math.log10(Math.max(100,hi-lo)))-1))*5
   lo=Math.floor(lo/step)*step;hi=Math.ceil(hi/step)*step;if(hi<=lo)hi=lo+step
   const W=360,H=248,L=52,R=16,T=14,B=30,iw=W-L-R,ih=H-T-B
@@ -1378,7 +1387,7 @@ async function takeTurn(p,token){
   if(humanActive(p)){
     while(true){
       const usable=p.cards.filter(c=>c!=='barrier')
-      setAction(`<div class="mk-turn" style="--c:${p.card||p.color};--cd:${p.cardDark||p.dark}"><b>${p.icon||''} ${p.name}の番</b><span>${ST[p.pos].mid?ST[p.pos].name:ST[p.pos].name+'駅'}・${fmt(p.money)}・🚩あと${dist(p.pos,G.dest)}マス</span></div>
+      setAction(`<div class="mk-turn" style="--c:${p.card||p.color};--cd:${p.cardDark||p.dark}"><b>${p.icon||''} ${p.name}の番</b><span>${ST[p.pos].name+'駅'}・${fmt(p.money)}・🚩あと${dist(p.pos,G.dest)}マス</span></div>
         ${usable.length?`<div class="mk-cards">${usable.map((c,i)=>`<button class="mk-cardbtn" data-card="${c}">${CARDS[c].icon} ${CARDS[c].name}<small>${CARDS[c].desc}</small></button>`).join('')}</div>`:''}
         <button class="mk-btn primary big mk-depart" data-act="dice"><span class="mk-depart-sub">＼ サイコロを${rb('振','ふ')}る！ ／</span><span class="mk-depart-main">🎲 しゅっぱつ！ 🚂</span></button>`)
       const v=await waitChoiceFor(p);if(token!==runToken)return
@@ -1391,7 +1400,7 @@ async function takeTurn(p,token){
       if(used==='moved')return // ワープ等で移動完了扱い→到着処理済み
     }
   }else{
-    setAction(`<div class="mk-turn" style="--c:${p.card||p.color};--cd:${p.cardDark||p.dark}"><b>${p.icon||''} ${p.name}（COM）の番</b><span>${ST[p.pos].mid?ST[p.pos].name:ST[p.pos].name+'駅'}・${fmt(p.money)}・🚩あと${dist(p.pos,G.dest)}マス</span></div>`)
+    setAction(`<div class="mk-turn" style="--c:${p.card||p.color};--cd:${p.cardDark||p.dark}"><b>${p.icon||''} ${p.name}（COM）の番</b><span>${ST[p.pos].name+'駅'}・${fmt(p.money)}・🚩あと${dist(p.pos,G.dest)}マス</span></div>`)
     await sleep(650);if(token!==runToken)return
     const d=dist(p.pos,G.dest)
     const ci=p.cards.findIndex(c=>(c==='limited'&&d>=24)||(c==='express'&&d>=18)||(c==='six'&&d===6))
@@ -1405,7 +1414,7 @@ async function takeTurn(p,token){
   // サイコロ（転がるアニメーション＋音）
   Snd.se('dice');Snd.se('pop')
   const diceVals=forced?[forced]:Array.from({length:diceCount},()=>1+rnd(6))
-  const steps=diceVals.reduce((a,b)=>a+b,0)
+  const steps=diceVals.reduce((a,b)=>a+b,0);p.lastDice=steps
   diceFx={values:diceVals,start:performance.now()}
   setMood(p,'happy',1200)
   log(`🎲 ${p.name}は ${steps} 出た！`)
@@ -1424,17 +1433,17 @@ async function useCard(p,key,token){
   if(key==='limited')return 'dice3'
   if(key==='six')return 'six'
   if(key==='warp'){
-    const dests=STATIONS.filter(s=>!s.mid&&s.id!==p.pos)
+    const dests=STATIONS.filter(s=>s.type==='prop'&&s.id!==p.pos)
     burst(p.pos,['#b79ced','#8fd8ff','#fff'],30,1.1);p.prev=null;p.pos=pick(dests).id;renderStatus();burst(p.pos,['#b79ced','#8fd8ff','#fff'],30,1.1);Snd.se('sparkle')
     log(`🌀 ${p.name}は ${ST[p.pos].name} にワープした！`);await sleep(700)
     await arrive(p,token);return 'moved'}
   if(key==='dest'){
-    const near=STATIONS.filter(s=>s.type==='prop'&&dist(p.pos,s.id)>=10&&dist(p.pos,s.id)<=22)
+    const near=STATIONS.filter(s=>s.type==='prop'&&dist(p.pos,s.id)>=12&&dist(p.pos,s.id)<=28)
     if(near.length)G.dest=pick(near).id
     log(`🎯 目的地が ${ST[G.dest].name} に変わった！`);renderStatus();await sleep(600);return null}
   if(key==='steal'){
     const others=G.players.filter(q=>q!==p).sort((a,b)=>b.money-a.money)
-    const amt=Math.min(100,Math.max(0,others[0].money));others[0].money-=amt;p.money+=amt;Snd.se('cash');floater(p.pos,'+'+fmt(amt),'#ffe565');setMood(others[0],'sad',1600)
+    const amt=Math.min(3000,Math.max(0,others[0].money));others[0].money-=amt;p.money+=amt;Snd.se('cash');floater(p.pos,'+'+fmt(amt),'#ffe565');setMood(others[0],'sad',1600)
     log(`💸 ${others[0].name}から ${fmt(amt)} おすそわけしてもらった！`);renderStatus();await sleep(600);return null}
   return null
 }
@@ -1479,7 +1488,7 @@ async function moveSteps(p,steps,token){
   await arrive(p,token)
 }
 async function arriveDest(p,token){
-  const reward=600+rnd(5)*100
+  const reward=destBonus(ST[p.pos])
   p.money+=reward;Snd.se('arrive');Snd.se('whistle');celebrate(p);floater(p.pos,'賞金 +'+fmt(reward),'#ffe565')
   mkScene={type:'goal',start:performance.now(),winner:p.i}
   mkCameraFocus={x:ST[p.pos].x,y:ST[p.pos].y,s:7.0}
@@ -1515,12 +1524,12 @@ function attachPoverty(p){
 async function povertyMischief(p,token){
   Snd.se('ghost');ghostFx=performance.now();setMood(p,'scared',2400);burst(p.pos,['#b9a7e8','#6d57a8'],20,.8)
   const kind=rnd(4);let msg=''
-  if(kind===0){const amt=Math.min(p.money,50+rnd(10)*10);p.money-=amt;msg=`👻 すっからが ${p.name} のお金を ${fmt(amt)} へらした…`}
+  if(kind===0){const amt=Math.min(p.money,500+rnd(16)*100);p.money-=amt;msg=`👻 すっからが ${p.name} のお金を ${fmt(amt)} へらした…`}
   else if(kind===1&&p.cards.length){const c=p.cards.splice(rnd(p.cards.length),1)[0];msg=`👻 すっからが ${p.name} の ${CARDS[c].name} を捨てた…`}
   else if(kind===2&&p.props.length){const pr=p.props.splice(rnd(p.props.length),1)[0]
     delete G.owners[pr.st+':'+pr.idx];const back=Math.round(pr.price/2);p.money+=back
     msg=`👻 すっからが ${ST[pr.st].name}の「${pr.name}」を勝手に売った…（${fmt(back)}）`}
-  else{const amt=Math.min(p.money,30+rnd(8)*10);p.money-=amt;msg=`👻 すっからが ${p.name} のおやつ代 ${fmt(amt)} を使った…`}
+  else{const amt=Math.min(p.money,300+rnd(8)*100);p.money-=amt;msg=`👻 すっからが ${p.name} のおやつ代 ${fmt(amt)} を使った…`}
   log(msg);setMood(p,'sad',2000);renderStatus()
   setAction(`<div class="mk-card ghost"><h3>👻 びんぼうオバケ「すっから」</h3><p>${msg}</p>
     ${humanActive(p)?'<button class="mk-btn primary" data-act="ok">しかたない…</button>':''}</div>`)
@@ -1534,11 +1543,13 @@ async function arrive(p,token,fromDest=false){
     const holder=G.players[G.poverty]
     if(holder.pos===p.pos){log(`👻 すっからが ${holder.name} から ${p.name} に乗り移った！`);G.poverty=-1;attachPoverty(p);renderStatus()}}
   if(s.type==='plus'||s.type==='minus'){
-    const plus=s.type==='plus',amt=plus?s.amt:Math.min(p.money,s.amt)
+    const plus=s.type==='plus',dice=Math.max(1,Math.min(6,p.lastDice||3))
+    const table=plus?[1000,2000,3500,5500,7500,10000]:[100,200,350,550,750,1000]
+    const amt=plus?table[dice-1]:Math.min(p.money,table[dice-1])
     p.money+=plus?amt:-amt
     Snd.se(plus?'cash':'bad');if(plus){burst(p.pos,['#ffd93d','#7fe0c3','#fff3a6'],30,1.1);setMood(p,'happy',1600)}else setMood(p,'sad',1800)
     floater(p.pos,(plus?'＋':'−')+fmt(amt),plus?'#8ff5c8':'#ff9d9d')
-    const msg=plus?`💰 プラスマス！ ${p.name}は ${fmt(amt)} もらった！`:`💸 マイナスマス… ${p.name}は ${fmt(amt)} はらった…`
+    const msg=plus?`💰 ${s.name}はプラスマス！ サイコロ${dice}マスだったので ${p.name}は ${fmt(amt)} もらった！`:`💸 ${s.name}はマイナスマス… サイコロ${dice}マスだったので ${p.name}は ${fmt(amt)} はらった…`
     log(msg);renderStatus()
     setAction(`<div class="mk-card"><h3>${plus?'💰 プラス マス':'💸 マイナス マス'}</h3><p>${msg}</p>
       ${humanActive(p)?'<button class="mk-btn primary" data-act="ok">OK</button>':''}</div>`)
@@ -1553,10 +1564,10 @@ async function arrive(p,token,fromDest=false){
     return}
   if(s.type==='event'){
     const evs=[
-      ()=>{const a=100+rnd(20)*10;p.money+=a;return `🎉 ${s.name}のお祭りで ${fmt(a)} もらった！`},
-      ()=>{const a=Math.min(p.money,50+rnd(15)*10);p.money-=a;return `💦 ${s.name}で落とし物をして ${fmt(a)} なくした…`},
+      ()=>{const a=1000+rnd(41)*100;p.money+=a;return `🎉 ${s.name}のお祭りで ${fmt(a)} もらった！`},
+      ()=>{const a=Math.min(p.money,500+rnd(16)*100);p.money-=a;return `💦 ${s.name}で落とし物をして ${fmt(a)} なくした…`},
       ()=>{const c=pick(CARD_KEYS);p.cards.push(c);return `🃏 ${s.name}の人から ${CARDS[c].name} をもらった！`},
-      ()=>{const a=50+rnd(10)*10;p.money+=a;return `🍡 ${s.name}の名物を売って ${fmt(a)} もうけた！`},
+      ()=>{const a=500+rnd(21)*100;p.money+=a;return `🍡 ${s.name}の名物を売って ${fmt(a)} もうけた！`},
     ]
     const msg=pick(evs)();log(msg);const bad=msg.includes('なくした');Snd.se(bad?'bad':'card');if(bad)setMood(p,'sad',1800);else{burst(p.pos,['#ffd93d','#7fe0c3','#ffb7d5'],24,1);setMood(p,'happy',1500)}renderStatus()
     setAction(`<div class="mk-card"><h3>✨ イベント マス</h3><p>${msg}</p>
@@ -1592,13 +1603,19 @@ async function arrive(p,token,fromDest=false){
         Snd.se('cash');celebrate(p);floater(p.pos,'🏠 '+pr.name+' GET!','#ffe565',-16);log(`🏠 ${p.name}は ${s.name}の「${pr.name}」を ${fmt(pr.price)} で買った！`);checkConquest(p,s);renderStatus();await sleep(reduced?60:520);if(token!==runToken)return}
     }
   }else{
-    const buyable=list.filter(pr=>pr.owner===undefined&&p.money>=pr.price+200)
-      .sort((a,b)=>b.rate-a.rate)
-    if(buyable.length&&Math.random()<.85){
+    const bought=[]
+    while(true){
+      const buyable=list.filter(pr=>pr.owner===undefined&&G.owners[s.id+':'+pr.idx]===undefined&&p.money>=pr.price+1000)
+        .sort((a,b)=>b.rate-a.rate)
+      if(!buyable.length||Math.random()>=.9)break
       const pr=buyable[0];p.money-=pr.price;G.owners[s.id+':'+pr.idx]=p.i
-      p.props.push({st:s.id,idx:pr.idx,name:pr.name,price:pr.price,rate:pr.rate})
-      Snd.se('cash');celebrate(p);floater(p.pos,'🏠 '+pr.name+' GET!','#ffe565',-16);log(`🏠 ${p.name}は ${s.name}の「${pr.name}」を ${fmt(pr.price)} で買った！`);const bonus=checkConquest(p,s);renderStatus()
-      setAction(`<div class="mk-turn"><b>${p.name}が物件を買った！</b><span>${s.name}「${pr.name}」${fmt(pr.price)}${bonus?` 👑${s.name}制覇ボーナス +${fmt(bonus)}！`:''}</span></div>`)
+      p.props.push({st:s.id,idx:pr.idx,name:pr.name,price:pr.price,rate:pr.rate});bought.push(pr)
+    }
+    if(bought.length){
+      Snd.se('cash');celebrate(p);floater(p.pos,'🏠 '+bought.map(pr=>pr.name).join('・')+' GET!','#ffe565',-16)
+      log(`🏠 ${p.name}は ${s.name}の物件を${bought.length}件買った！（${bought.map(pr=>pr.name).join('・')}）`)
+      const bonus=checkConquest(p,s);renderStatus()
+      setAction(`<div class="mk-turn"><b>${p.name}が物件を${bought.length}件買った！</b><span>${s.name}「${bought.map(pr=>pr.name).join('・')}」${bonus?` 👑${s.name}制覇ボーナス +${fmt(bonus)}！`:''}</span></div>`)
       await sleep(700)
     }
   }
@@ -1615,9 +1632,9 @@ export function setupMikawa(opts={}){
     setupEl.hidden=false;gameEl.hidden=true
     setupEl.innerHTML=`<div class="mk-card setup">
       <div class="mk-cast">${CHARS.map((c,i)=>`<span style="--c:${c.card}"><i>${c.icon}</i>${i+1}P ${c.name}</span>`).join('')}</div>
-      <p class="mk-setup-copy">🚃 ${rb('電車','でんしゃ')}に乗ってサイコロの目だけ進み、<span class="mk-nw">${rb('目的地','もくてきち')}を${rb('目指','めざ')}そう！</span><br>🏠 ${rb('駅','えき')}では${rb('物件','ぶっけん')}を買えて、3月の${rb('決算','けっさん')}で${rb('収益','しゅうえき')}がもらえるよ。<br>🟢＋はお金ゲット、🔴−はお支払い、🃏はカード、<span class="mk-nw">✨はイベント。</span>🎲サイコロのあとは、戻る方向も含めて進む方向を自分で選べるよ。<br>👻びんぼうオバケ「すっから」に気をつけて！</p>
+      <p class="mk-setup-copy">🚃 ${rb('電車','でんしゃ')}に乗ってサイコロの目だけ進み、<span class="mk-nw">${rb('目的地','もくてきち')}を${rb('目指','めざ')}そう！</span><br>🏠 大きな${rb('駅','えき')}では${rb('物件','ぶっけん')}（500万円〜1億円）を買えて、3月の${rb('決算','けっさん')}で${rb('収益','しゅうえき')}がもらえるよ。安い物件ほど収益率が高いよ。<br>🟢＋はサイコロの目で最大1億円ゲット、🔴−は最大1000万円のお支払い、🃏はカード、<span class="mk-nw">✨はイベント。</span>🎲サイコロのあとは、戻る方向も含めて進む方向を自分で選べるよ。<br>👻びんぼうオバケ「すっから」に気をつけて！</p>
       <div class="mk-opt"><span>${rb('人間','にんげん')}の${rb('人数','にんずう')}</span><div>${[1,2,3,4].map(n=>`<button class="mk-btn small${humans===n?' sel':''}" data-humans="${n}">${n}人${n>1?'（交代）':''}</button>`).join('')}</div>
-      <small>残りはCOMが担当。最大4人対戦（全119駅・10路線）</small></div>
+      <small>残りはCOMが担当。最大4人対戦（物件駅46駅・通常マス73・10路線、目的地まで約24マス）</small></div>
       <div class="mk-opt"><button class="mk-btn" data-act="qr">📷 QRで なかまを呼ぶ</button>
       <small id="mk-attendance">QRを読み取った なかまは、自分の端末で操作できるよ（2P〜4P）</small></div>
       <div class="mk-opt"><span>${rb('対戦年数','たいせんねんすう')}</span><div>${[1,2,3].map(n=>`<button class="mk-btn small${years===n?' sel':''}" data-years="${n}">${n}年</button>`).join('')}</div>
@@ -1628,7 +1645,7 @@ export function setupMikawa(opts={}){
     pauseMusic();Snd.ensure();Snd.startBgm()
     newGame(humans,years,mkRoom?mkRoom.seats():[])
     setupEl.hidden=true;gameEl.hidden=false;mkHighlight=[];mkPreview=null;mkPreviewFocus=null;diceFx=null;particles=[];floaters=[]
-    log('みんな岡崎（おかざき）からスタート！所持金は1000万円ですぞ！')
+    log('みんな岡崎（おかざき）からスタート！所持金は1億5000万円ですぞ！')
     renderStatus()
     const token=++runToken
     ;(async()=>{await destinationReveal(token,true);if(token===runToken)playGame(token)})()
@@ -1700,11 +1717,11 @@ export function setupMikawa(opts={}){
     debugPoverty(){if(G){attachPoverty(G.players[0]);renderStatus()}},
     debugDest(){if(G){G.dest=ADJ[G.players[0].pos][0];renderStatus()}},
     debugSettle(){if(G){G.month=3;G.turn=3}},
-    debugBuy(){if(G){const p=G.players[0];p.pos='toyotashi';p.money=5000;G.turn=0;renderStatus();arrive(p,runToken)}},
+    debugBuy(){if(G){const p=G.players[0];p.pos='toyotashi';p.money=50000;G.turn=0;renderStatus();arrive(p,runToken)}},
     debugDice(){diceFx={values:[6,4],start:performance.now()}},
     debugCelebrate(){if(G)celebrate(G.players[0])},
     mids:MIDS,stationCount:STATION_COUNT,dist,pathTo,
-    debugArrive(type){if(G){const m=MIDS.find(m=>m.type===type);if(m){G.players[0].pos=m.id;G.turn=0;renderStatus();arrive(G.players[0],runToken)}}},
+    debugArrive(type){if(G){const m=STATIONS.find(m=>m.normal&&m.type===type);if(m){G.players[0].pos=m.id;G.turn=0;renderStatus();arrive(G.players[0],runToken)}}},
     debugZoom(){mkView.s=MK_ZOOM;mkView.overview=false;drawMap()},
     debugPan(x,y,s){mkStartFree();mkView.panX=x;mkView.panY=y;if(s)mkView.panS=s;mkView.x=x;mkView.y=y;mkView.s=mkView.panS;drawMap()},
     get visibleStations(){return mkVisibleStations},decor:DECOR,
