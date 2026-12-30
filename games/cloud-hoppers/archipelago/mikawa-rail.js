@@ -873,10 +873,11 @@ function drawMap(highlight,time=performance.now()){
       labelObstacles.push({x:bx,y:by-peak,w:bw+dx,h:bh+peak+16*k})
       const labelOn=cx>6*dpr&&cx<W-6*dpr&&cy>-10*dpr&&cy<H+10*dpr
       if(labelOn&&(major||hi||isDest||mkView.s>2)){
-        queueLabel({text:s.name,sub:(major||hi||isDest)?s.yomi:'',cx,cy,
-          priority:isDest?100:hi?94:major?88:82,font:800,size:major?12.5:11,
-          fg:'#274435',subFg:'#6d8a76',bg:'rgba(255,253,242,.95)',border:'rgba(90,130,90,.5)',
-          gap:(bh+peak+10*k),prefer:'above'})
+        queueLabel({text:isDest?'🚩 '+s.name:s.name,sub:(major||hi||isDest)?s.yomi:'',cx,cy,
+          priority:isDest?110:hi?94:major?88:82,font:isDest?900:800,size:isDest?13:major?12.5:11,
+          fg:isDest?'#a81f24':'#274435',subFg:isDest?'#c25555':'#6d8a76',
+          bg:isDest?'rgba(255,240,238,.98)':'rgba(255,253,242,.95)',border:isDest?'#e63b3b':'rgba(90,130,90,.5)',
+          gap:(bh+peak+10*k),prefer:'above',force:isDest})
       }
     }})
   }
@@ -946,6 +947,10 @@ function drawMap(highlight,time=performance.now()){
         x.strokeStyle='#17394d';x.lineWidth=1.6*dpr;x.stroke()
         x.fillStyle='#17394d';x.font=`900 ${12.5*zk*dpr}px system-ui`;x.textAlign='center'
         x.fillText(String(i+1),q.x,q.y+4.3*zk*dpr);x.textAlign='left'})
+      const firstId=o.path[1]??o.path[0],fq=proj(ST[firstId].x,ST[firstId].y)
+      x.beginPath();x.ellipse(fq.x,fq.y+5*zk*dpr,21*zk*dpr+(reduced?0:Math.sin(time/170+oi*1.3)*2.4*dpr),10*zk*dpr,0,0,7)
+      x.strokeStyle=previewColors[oi%previewColors.length];x.lineWidth=4*dpr;x.stroke()
+      x.strokeStyle='rgba(255,253,242,.95)';x.lineWidth=1.6*dpr;x.stroke()
       const endId=o.path[o.path.length-1],eq=proj(ST[endId].x,ST[endId].y)
       x.beginPath();x.ellipse(eq.x,eq.y+5*zk*dpr,17*zk*dpr+(reduced?0:Math.sin(time/180+oi)*1.6*dpr),8*zk*dpr,0,0,7)
       x.strokeStyle=previewColors[oi%previewColors.length];x.lineWidth=3.2*dpr;x.stroke()
@@ -986,8 +991,13 @@ function drawMap(highlight,time=performance.now()){
         if(score<bestScore){bestScore=score;best=rect}
         if(hits===0)break
       }
-      if(!best)continue
-      if(bestScore>=100&&j.priority<96)continue // 衝突するラベルは優先度順に間引く（全体表示で確認可）
+      if(!best){
+        if(!j.force)continue
+        const lx=Math.max(2*dpr,Math.min(W-j.pw-2*dpr,j.cx-j.pw/2))
+        const ly=Math.max(2*dpr,Math.min(H-j.ph-2*dpr,j.cy-(j.gap||12*dpr)-j.ph))
+        best={x:lx,y:ly,w:j.pw,h:j.ph}
+      }
+      if(bestScore>=100&&j.priority<96&&!j.force)continue // 衝突するラベルは優先度順に間引く（目的地は例外で必ず表示）
       placed.push(best)
       x.beginPath();x.roundRect(best.x,best.y,j.pw,j.ph,7*dpr);x.fillStyle=j.bg;x.fill()
       x.strokeStyle=j.border;x.lineWidth=1.1*dpr;x.stroke()
@@ -1004,12 +1014,13 @@ function drawMap(highlight,time=performance.now()){
   drawRouteHighlight()
   previewMarkers.forEach(fn=>fn())
   // 目的地が画面外なら、端に方向と残りマス数を出す
-  if(G&&!G.over&&!mkPreview&&!mkScene){const cur=G.players[G.turn]
+  if(G&&!G.over&&!mkScene){const cur=G.players[G.turn]
     if(cur&&!cur.anim){const dq=proj(ST[G.dest].x,ST[G.dest].y)
       if(dq.x<24*dpr||dq.x>W-24*dpr||dq.y<24*dpr||dq.y>H-24*dpr){
         const ang=Math.atan2(dq.y-H/2,dq.x-W/2)
         const ex0=W/2+Math.cos(ang)*(W/2-52*dpr)
-        const ey=Math.max(30*dpr,Math.min(H-58*dpr,H/2+Math.sin(ang)*(H/2-30*dpr)))
+        const eyTop=Math.min(184*dpr,H*.38),eyBot=Math.max(eyTop+20*dpr,H-(mkPreview?178:70)*dpr)
+        const ey=Math.max(eyTop,Math.min(eyBot,H/2+Math.sin(ang)*(H/2-30*dpr)))
         const label='🚩 '+ST[G.dest].name+' あと'+dist(cur.pos,G.dest)+'マス'
         x.font=`900 ${12*dpr}px system-ui`;const lw=x.measureText(label).width+34*dpr
         const ex=Math.max(lw/2+4*dpr,Math.min(W-lw/2-4*dpr,ex0))
@@ -1181,7 +1192,9 @@ function waitChoiceFor(p){
       if(!remoteConnected(p)){
         const btns=[...document.querySelectorAll('#mk-action button:not(:disabled)')]
         const btn=btns.find(b=>b.dataset.act==='ok')||btns.find(b=>b.dataset.act==='dice')||btns[0]
-        finish(btn?choiceValue(btn):'ok')
+        if(btn)finish(choiceValue(btn))
+        else if(mkPreview){const best=[...mkPreview.paths].sort((a,b)=>previewSummary(a.path).destDist-previewSummary(b.path).destDist)[0];finish(best?best.option:'ok')}
+        else finish('ok')
       }
     },130)
   })
@@ -1311,9 +1324,7 @@ async function moveSteps(p,steps,token){
       mkPreview={from:p.pos,steps:s,paths:opts.map(o=>({option:o,path:previewPath(p.pos,o,s)}))}
       mkPreviewFocus=null
       drawMap(opts)
-      setAction(`<div class="mk-turn"><b>あと ${s} マス進む</b><span>🚩目的地まであと${dist(p.pos,G.dest)}マス。色の点線が進路だよ</span></div>
-        <div class="mk-choices">${mkPreview.paths.map(({option:o,path})=>{const sm=previewSummary(path)
-          return `<button class="mk-btn mk-route" data-go="${o}"><b>${nodeLabel(o,p.pos)}</b><small>🏁 ${sm.endName}・🚩あと${sm.destDist}マス</small></button>`}).join('')}</div>`)
+      setAction(`<div class="mk-turn mk-taphint"><b>あと ${s} マス進む</b><span>👆 地図の光る道（1のマス）をタップして進もう！ 🚩目的地まであと${dist(p.pos,G.dest)}マス</span></div>`)
       next=await waitChoiceFor(p);mkHighlight=[];mkPreview=null;mkPreviewFocus=null;if(token!==runToken)return
     }else{
       next=opts.includes(G.dest)?G.dest:nextToward(p.pos,G.dest,p.prev)
@@ -1506,16 +1517,17 @@ export function setupMikawa(opts={}){
     const b=e.target.closest?.('[data-go]');if(b&&mkPreview){mkPreviewFocus=b.dataset.go;drawMap()}
   })
   attachMapGestures(cv,e=>{
-    if(!G||!choiceResolve||!document.querySelector('#mk-action [data-go]'))return
+    if(!G||!choiceResolve||!mkPreview)return
     const r=cv.getBoundingClientRect()
     const sx=e.clientX-r.left,sy=e.clientY-r.top
     const mul=Math.max(.72,Math.min(1.18,.78+.4*(sy/r.height)))
     const spread=1+(MK_SPREAD-1)*Math.max(0,Math.min(1,(mkView.s-1)/2))
     const mx=mkView.x+(sx/r.width-.5)*100/(mkView.s*spread*mul)
     const my=mkView.y+(sy/r.height-.54)*100/(mkView.s*spread*MK_TILT)
-    let best=null,bd=14/mkView.s
-    for(const id of mkHighlight){const s=ST[id];const d=Math.hypot(s.x-mx,(s.y-my)*1.4);if(d<bd){bd=d;best=s}}
-    if(best)choose(best.id)
+    let best=null,bd=20/mkView.s
+    for(const o of mkPreview.paths)for(const id of o.path.slice(1)){const s=ST[id]
+      const d=Math.hypot(s.x-mx,(s.y-my)*1.4);if(d<bd){bd=d;best=o.option}}
+    if(best)choose(best)
   })
   const loop=time=>{if(panel.hidden){rafId=null;return}
     if(!setupEl.hidden){const el=$('mk-attendance')
@@ -1635,9 +1647,10 @@ export function setupMikawaGuest(els,sendChoice){
     const spread=1+(MK_SPREAD-1)*Math.max(0,Math.min(1,(mkView.s-1)/2))
     const mx=mkView.x+(sx/r.width-.5)*100/(mkView.s*spread*mul)
     const my=mkView.y+(sy/r.height-.54)*100/(mkView.s*spread*MK_TILT)
-    let best=null,bd=14/mkView.s
-    for(const id of mkHighlight){const s=ST[id];const d=Math.hypot(s.x-mx,(s.y-my)*1.4);if(d<bd){bd=d;best=s}}
-    if(best)sendChoice({id:frame.choice.id,value:best.id})
+    let best=null,bd=20/mkView.s
+    for(const o of (mkPreview?.paths||[]))for(const id of o.path.slice(1)){const s=ST[id]
+      const d=Math.hypot(s.x-mx,(s.y-my)*1.4);if(d<bd){bd=d;best=o.option}}
+    if(best)sendChoice({id:frame.choice.id,value:best})
   })
   if(els.zoom)els.zoom.onclick=()=>{mkView.free=false;mkSyncTools();mkView.overview=!mkView.overview
     els.zoom.textContent=mkView.overview?'🔍 拡大':'🗺 全体'}

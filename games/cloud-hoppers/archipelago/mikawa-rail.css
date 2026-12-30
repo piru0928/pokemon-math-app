@@ -400,3 +400,10 @@
  #mk-setup .mk-btn.small{min-height:30px;padding:3px 9px;font-size:.8rem}
  #mk-setup .mk-btn.mk-depart{min-height:44px;margin-top:3px}
 }
+
+/* Ver.65: 地図を下端まで拡大（下の余白を使い切る）＋分岐は地図タップで選ぶ */
+.quick-page:has(#mikawa-race:not([hidden])){padding:0}
+#mikawa-race{height:100dvh;height:100svh;max-width:none}
+#guest-mikawa{height:calc(100dvh - 84px);height:calc(100svh - 84px)}
+.mk-turn.mk-taphint{justify-content:center;text-align:center;flex-wrap:wrap;row-gap:1px}
+.mk-turn.mk-taphint span{white-space:normal;font-size:.86em}
