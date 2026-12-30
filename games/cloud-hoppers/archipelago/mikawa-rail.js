@@ -16,39 +16,39 @@ const fmt=n=>(n<0?'−':'')+Math.abs(Math.round(n)).toLocaleString()+'万円'
 
 // ---- 駅データ: 三河地方の実際の鉄道路線の駅をマスにする（x,y は概ねの位置関係） ----
 const STATIONS=[
- {id:"kariya",name:"刈谷",yomi:"かりや",x:10,y:44,type:"prop",props:[["高速オアシス", 1000, 8], ["交通公園", 600, 9]]},
+ {id:"kariya",name:"刈谷",yomi:"かりや",x:10,y:44,type:"prop",props:[["刈谷ハイウェイオアシス", 1000, 8], ["刈谷市交通児童遊園", 600, 9]]},
  {id:"nodashinmachi",name:"野田新町",yomi:"のだしんまち",x:13,y:47,type:"pass"},
  {id:"higashikariya",name:"東刈谷",yomi:"ひがしかりや",x:16,y:49,type:"pass"},
  {id:"mikawaanjo",name:"三河安城",yomi:"みかわあんじょう",x:20,y:51,type:"event"},
- {id:"anjo",name:"安城",yomi:"あんじょう",x:24,y:53,type:"prop",props:[["農業公園", 800, 9], ["そうめん工場", 500, 11]]},
+ {id:"anjo",name:"安城",yomi:"あんじょう",x:24,y:53,type:"prop",props:[["デンパーク", 800, 9], ["和泉そうめんの製麺所", 500, 11]]},
  {id:"nishiokazaki",name:"西岡崎",yomi:"にしおかざき",x:33,y:52,type:"pass"},
- {id:"okazaki",name:"岡崎",yomi:"おかざき",x:39,y:50,type:"prop",props:[["お城", 1200, 7], ["花火工場", 900, 10], ["八丁みそ蔵", 700, 12]]},
+ {id:"okazaki",name:"岡崎",yomi:"おかざき",x:39,y:50,type:"prop",props:[["岡崎城", 1200, 7], ["三河花火の工場", 900, 10], ["まるや八丁味噌の蔵", 700, 12]]},
  {id:"aimi",name:"相見",yomi:"あいみ",x:44,y:54,type:"pass"},
  {id:"kota",name:"幸田",yomi:"こうた",x:48,y:57,type:"card"},
  {id:"sangane",name:"三ケ根",yomi:"さんがね",x:52,y:60,type:"pass"},
  {id:"mikawashiotsu",name:"三河塩津",yomi:"みかわしおつ",x:55,y:63,type:"event"},
- {id:"gamagori",name:"蒲郡",yomi:"がまごおり",x:58,y:66,type:"prop",props:[["みかん畑", 700, 11], ["水族館", 900, 8], ["温泉旅館", 1400, 7]]},
+ {id:"gamagori",name:"蒲郡",yomi:"がまごおり",x:58,y:66,type:"prop",props:[["蒲郡みかんの畑", 700, 11], ["竹島水族館", 900, 8], ["三谷温泉の旅館", 1400, 7]]},
  {id:"mikawamiya",name:"三河三谷",yomi:"みかわみや",x:62,y:67,type:"pass"},
  {id:"mikawaotsuka",name:"三河大塚",yomi:"みかわおおつか",x:66,y:67,type:"pass"},
  {id:"aichimito",name:"愛知御津",yomi:"あいちみと",x:70,y:66,type:"card"},
  {id:"nishikozakai",name:"西小坂井",yomi:"にしこざかい",x:74,y:65,type:"pass"},
- {id:"toyohashi",name:"豊橋",yomi:"とよはし",x:79,y:63,type:"prop",props:[["路面電車", 1100, 7], ["ちくわ工場", 600, 11], ["動物園", 1000, 8]]},
- {id:"chiryu",name:"知立",yomi:"ちりゅう",x:17,y:40,type:"prop",props:[["花しょうぶ園", 500, 10], ["知立神社", 600, 9]]},
+ {id:"toyohashi",name:"豊橋",yomi:"とよはし",x:79,y:63,type:"prop",props:[["豊橋鉄道市内線", 1100, 7], ["ヤマサちくわの工場", 600, 11], ["のんほいパーク", 1000, 8]]},
+ {id:"chiryu",name:"知立",yomi:"ちりゅう",x:17,y:40,type:"prop",props:[["知立公園の花しょうぶ園", 500, 10], ["知立神社", 600, 9]]},
  {id:"shinanjo",name:"新安城",yomi:"しんあんじょう",x:22,y:45,type:"card"},
  {id:"uto",name:"宇頭",yomi:"うとう",x:27,y:46,type:"pass"},
  {id:"yahagibashi",name:"矢作橋",yomi:"やはぎばし",x:32,y:46,type:"pass"},
- {id:"higashiokazaki",name:"東岡崎",yomi:"ひがしおかざき",x:37,y:45,type:"prop",props:[["駅前商店街", 900, 9], ["乙川の船着場", 600, 10]]},
+ {id:"higashiokazaki",name:"東岡崎",yomi:"ひがしおかざき",x:37,y:45,type:"prop",props:[["東岡崎駅前の商店街", 900, 9], ["乙川の花見船", 600, 10]]},
  {id:"okazakikoenmae",name:"岡崎公園前",yomi:"おかざきこうえんまえ",x:41,y:44,type:"event"},
  {id:"miai",name:"美合",yomi:"みあい",x:46,y:44,type:"pass"},
  {id:"motojuku",name:"本宿",yomi:"もとじゅく",x:51,y:45,type:"pass"},
- {id:"ko",name:"国府",yomi:"こう",x:62,y:52,type:"prop",props:[["国府の宿場", 700, 10], ["みかん園", 600, 11]]},
+ {id:"ko",name:"国府",yomi:"こう",x:62,y:52,type:"prop",props:[["国府宿の本陣跡", 700, 10], ["御油のみかん園", 600, 11]]},
  {id:"ina",name:"伊奈",yomi:"いな",x:68,y:57,type:"pass"},
  {id:"odabuchi",name:"小田渕",yomi:"おだぶち",x:73,y:60,type:"pass"},
  {id:"sanage",name:"猿投",yomi:"さなげ",x:34,y:8,type:"event"},
  {id:"hiratobashi",name:"平戸橋",yomi:"ひらとばし",x:33,y:12,type:"pass"},
  {id:"koshido",name:"越戸",yomi:"こしど",x:32,y:16,type:"pass"},
  {id:"umetsubo",name:"梅坪",yomi:"うめつぼ",x:31,y:20,type:"card"},
- {id:"toyotashi",name:"豊田市",yomi:"とよたし",x:30,y:24,type:"prop",props:[["クルマ工場", 3000, 8], ["スタジアム", 1500, 6], ["お茶畑", 600, 10]]},
+ {id:"toyotashi",name:"豊田市",yomi:"とよたし",x:30,y:24,type:"prop",props:[["トヨタ自動車の工場", 3000, 8], ["豊田スタジアム", 1500, 6], ["猿投のお茶畑", 600, 10]]},
  {id:"kamigomo",name:"上挙母",yomi:"かみごろも",x:29,y:28,type:"pass"},
  {id:"tsuchihashi",name:"土橋",yomi:"つちはし",x:26,y:32,type:"pass"},
  {id:"wakabayashi",name:"若林",yomi:"わかばやし",x:22,y:36,type:"pass"},
@@ -59,14 +59,14 @@ const STATIONS=[
  {id:"mikawatakahama",name:"三河高浜",yomi:"みかわたかはま",x:12,y:62,type:"pass"},
  {id:"takahamaminato",name:"高浜港",yomi:"たかはまみなと",x:11,y:66,type:"pass"},
  {id:"hekinanchuo",name:"碧南中央",yomi:"へきなんちゅうおう",x:10,y:70,type:"card"},
- {id:"hekinan",name:"碧南",yomi:"へきなん",x:10,y:74,type:"prop",props:[["みりん蔵", 700, 11], ["水族館", 800, 8]]},
+ {id:"hekinan",name:"碧南",yomi:"へきなん",x:10,y:74,type:"prop",props:[["九重みりんの蔵", 700, 11], ["碧南海浜水族館", 800, 8]]},
  {id:"minamianjo",name:"南安城",yomi:"みなみあんじょう",x:22,y:52,type:"pass"},
  {id:"hekaifurui",name:"碧海古井",yomi:"へきかいふるい",x:21,y:57,type:"pass"},
  {id:"horinaikoen",name:"堀内公園",yomi:"ほりないこうえん",x:20,y:61,type:"event"},
  {id:"sakurai",name:"桜井",yomi:"さくらい",x:20,y:65,type:"pass"},
  {id:"minamisakurai",name:"南桜井",yomi:"みなみさくらい",x:19,y:69,type:"pass"},
  {id:"yonetsu",name:"米津",yomi:"よねづ",x:21,y:73,type:"pass"},
- {id:"nishio",name:"西尾",yomi:"にしお",x:24,y:76,type:"prop",props:[["抹茶畑", 900, 12], ["うなぎ養殖場", 800, 10]]},
+ {id:"nishio",name:"西尾",yomi:"にしお",x:24,y:76,type:"prop",props:[["西尾の抹茶畑", 900, 12], ["一色うなぎの養殖場", 800, 10]]},
  {id:"nishioguchi",name:"西尾口",yomi:"にしおぐち",x:26,y:80,type:"pass"},
  {id:"kamiyokosuka",name:"上横須賀",yomi:"かみよこすか",x:28,y:83,type:"pass"},
  {id:"fukuchi",name:"福地",yomi:"ふくち",x:30,y:86,type:"pass"},
@@ -82,7 +82,7 @@ const STATIONS=[
  {id:"yawata",name:"八幡",yomi:"やわた",x:64,y:49,type:"pass"},
  {id:"suwacho",name:"諏訪町",yomi:"すわちょう",x:66,y:47,type:"pass"},
  {id:"inariguchi",name:"稲荷口",yomi:"いなりぐち",x:67,y:45,type:"pass"},
- {id:"toyokawainari",name:"豊川稲荷",yomi:"とよかわいなり",x:68,y:43,type:"prop",props:[["いなり寿司屋", 600, 12], ["門前商店街", 1000, 8]]},
+ {id:"toyokawainari",name:"豊川稲荷",yomi:"とよかわいなり",x:68,y:43,type:"prop",props:[["豊川いなり寿司の店", 600, 12], ["豊川稲荷の門前商店街", 1000, 8]]},
  {id:"rokuna",name:"六名",yomi:"ろくな",x:40,y:46,type:"pass"},
  {id:"nakaokazaki",name:"中岡崎",yomi:"なかおかざき",x:41,y:42,type:"card"},
  {id:"kitaokazaki",name:"北岡崎",yomi:"きたおかざき",x:42,y:38,type:"pass"},
@@ -96,13 +96,13 @@ const STATIONS=[
  {id:"shimoji",name:"下地",yomi:"しもじ",x:76,y:55,type:"pass"},
  {id:"kozakai",name:"小坂井",yomi:"こざかい",x:73,y:52,type:"event"},
  {id:"ushikubo",name:"牛久保",yomi:"うしくぼ",x:71,y:49,type:"pass"},
- {id:"toyokawa",name:"豊川",yomi:"とよかわ",x:69,y:46,type:"prop",props:[["いなり寿司屋", 700, 11], ["自衛隊グッズ店", 500, 10]]},
+ {id:"toyokawa",name:"豊川",yomi:"とよかわ",x:69,y:46,type:"prop",props:[["豊川いなり寿司の本舗", 700, 11], ["豊川駐屯地グッズ店", 500, 10]]},
  {id:"mikawaichinomiya",name:"三河一宮",yomi:"みかわいちのみや",x:68,y:42,type:"card"},
  {id:"nagayama",name:"長山",yomi:"ながやま",x:69,y:38,type:"pass"},
  {id:"ejima",name:"江島",yomi:"えじま",x:70,y:35,type:"pass"},
  {id:"tojo",name:"東上",yomi:"とうじょう",x:72,y:32,type:"pass"},
  {id:"nodajo",name:"野田城",yomi:"のだじょう",x:74,y:29,type:"event"},
- {id:"shinshiro",name:"新城",yomi:"しんしろ",x:76,y:26,type:"prop",props:[["滝の茶屋", 500, 10], ["桜並木公園", 600, 9]]},
+ {id:"shinshiro",name:"新城",yomi:"しんしろ",x:76,y:26,type:"prop",props:[["阿寺の七滝の茶屋", 500, 10], ["新城桜淵公園", 600, 9]]},
  {id:"higashishinmachi",name:"東新町",yomi:"ひがししんまち",x:78,y:22,type:"pass"},
  {id:"chausu",name:"茶臼山",yomi:"ちゃうすやま",x:80,y:19,type:"pass"},
  {id:"mikawatogo",name:"三河東郷",yomi:"みかわとうごう",x:82,y:16,type:"pass"},
@@ -132,7 +132,7 @@ const STATIONS=[
  {id:"yagumadai",name:"やぐま台",yomi:"やぐまだい",x:70,y:92,type:"pass"},
  {id:"toyoshima",name:"豊島",yomi:"とよしま",x:69,y:93,type:"event"},
  {id:"kande",name:"神戸",yomi:"かんべ",x:68,y:94,type:"pass"},
- {id:"mikawatahara",name:"三河田原",yomi:"みかわたはら",x:66,y:95,type:"prop",props:[["メロン畑", 900, 12], ["菜の花畑", 700, 11]]},
+ {id:"mikawatahara",name:"三河田原",yomi:"みかわたはら",x:66,y:95,type:"prop",props:[["渥美のメロン畑", 900, 12], ["伊良湖菜の花畑", 700, 11]]},
  {id:"josui",name:"浄水",yomi:"じょうすい",x:28,y:16,type:"pass"},
  {id:"miyoshigaoka",name:"三好ケ丘",yomi:"みよしがおか",x:24,y:12,type:"event"},
 ]
@@ -156,11 +156,17 @@ const LINE_OF={}
 for(const line of LINES)for(const id of line.stations)(LINE_OF[id]??=[]).push(line.name)
 // ---- Ver.57 桃鉄式マス構成: 駅マス＝物件、駅と駅の間＝プラス／マイナス／カード／イベント ----
 const STATION_COUNT=STATIONS.length
+// Ver.69 全駅3件以上の物件名: 駅周辺の具体的な名物・名所・実在の店名（汎用名は廃止）
+const PROP_NAMES={"kariya": ["亀城公園", "刈谷市交通児童遊園", "芋川うどん"], "nodashinmachi": ["野田八幡宮", "ウォーターパレスKC", "加藤与五郎生家跡"], "higashikariya": ["依佐美送信所記念館", "豚骨大岩亭", "時ケ堀公園"], "mikawaanjo": ["北京本店", "天然温泉三州の湯", "ららぽーと安城"], "anjo": ["安城七夕まつり", "安城公園", "料亭すず岡"], "nishiokazaki": ["石工団地神社", "ブルーブルーカフェ", "栄屋乳業本社工場"], "okazaki": ["針崎の勝鬘寺", "大正庵釜春本店", "ZARAME CLASSIC"], "aimi": ["ハッピネス・ヒル・幸田", "焼鳥GUDAYA", "カメリアガーデン幸田"], "kota": ["筆柿の里・幸田", "Cafe OPEN", "メタセコイア並木"], "sangane": ["本光寺のあじさい", "古民家Cafe茶蔵", "三ヶ根山スカイライン"], "mikawashiotsu": ["ボートレース蒲郡", "モーヴィ蒲郡", "焼肉きんぐ蒲郡店"], "gamagori": ["竹島水族館", "手打うどんやをよし", "海辺の文学記念館"], "mikawamiya": ["三谷温泉", "生魚料理辰巳", "弘法山金剛寺"], "mikawaotsuka": ["ラグーナテンボス", "隠れの宮あさごろも", "ラグーナベイコート倶楽部"], "aichimito": ["御津山展望台", "御津山大恩寺", "めんくい亭"], "nishikozakai": ["五社稲荷古墳", "喫茶マルシュ", "カゴメ小坂井工場"], "toyohashi": ["ヤマサちくわ本店", "玉川うどん広小路本店", "水上ビル"], "chiryu": ["藤田屋の大あんまき", "知立神社", "肉玉そばおとど"], "shinanjo": ["アンディショッピングセンター", "八橋かきつばた園", "お肉家てらもと"], "uto": ["宇頭観音", "ダイワスーパー", "和志山古墳"], "yahagibashi": ["日吉丸出会いの像", "近江屋本舗", "岡崎市やはぎかん"], "higashiokazaki": ["まんぷく家東岡崎駅前店", "備前屋本店", "六所神社"], "okazakikoenmae": ["カクキュー八丁味噌", "五万石ふじ", "龍城温泉"], "miai": ["一畑山薬師寺", "ウイングタウン岡崎", "彩京のみそまん"], "motojuku": ["法蔵寺", "三井アウトレットパーク岡崎", "ユギーノ・ユーゴ"], "ko": ["三河国分尼寺跡", "三河国分寺跡", "安兵衛"], "ina": ["伊奈城趾公園", "井上商店の豆せん", "フロイデンホール"], "odabuchi": ["イオンモール豊川", "わたなべ珈琲店", "小田渕公園"], "sanage": ["猿投神社", "猿投温泉金泉の湯", "猿投の桃"], "hiratobashi": ["豊田市民芸館", "平戸橋公園", "食事処三水湖"], "koshido": ["勘八峡", "越戸ダムの桜", "越戸発電所"], "umetsubo": ["平芝梅林", "やおだい梅坪店", "篭川の桜並木"], "toyotashi": ["豊田スタジアム", "挙母祭り", "豊田大橋"], "kamigomo": ["豊田市美術館", "挙母神社", "豊田市博物館"], "tsuchihashi": ["大三元", "居酒屋吾平", "魁力屋豊田インター店"], "wakabayashi": ["66DINER", "ココネカフェ", "珈琲家暖香若林店"], "shigehara": ["重原陣屋跡", "刈谷万燈祭", "亀城公園"], "kariyashi": ["アイリス通り", "刈谷市美術館", "元祖かりやサブレー"], "ogakie": ["依佐美送信所跡", "ヨサミスペース", "めん処田吉"], "yoshihama": ["吉浜人形", "魚松のとりめし", "おとうふ市場大まめ蔵"], "mikawatakahama": ["八百甚", "安兵衛のとりめし", "松鶴園"], "takahamaminato": ["かわら美術館", "三州高浜鬼みち", "歳一六の十割そば"], "hekinanchuo": ["松風苑", "明石公園", "藤井達吉美術館"], "hekinan": ["九重味淋", "杉浦味淋愛櫻", "碧南海浜水族館"], "minamianjo": ["安祥城址", "安城七夕まつり", "北京本店の北京飯"], "hekaifurui": ["古井城跡", "パンのトラ安城店", "二子古墳"], "horinaikoen": ["堀内公園", "堀内公園観覧車", "樹神亭本店"], "sakurai": ["アピタ安城南店", "桜井凧", "日本料理やっかん"], "minamisakurai": ["デンパーク安城", "さじこよみ", "安城産いちじく"], "yonetsu": ["米津の川まつり", "米津羊羹本舗", "五郎安のうなぎ"], "nishio": ["西尾市歴史公園", "西条園和く和く", "イカフライのレモン煮"], "nishioguchi": ["西尾市岩瀬文庫", "たま川西尾店", "ヴェルサウォーク西尾"], "kamiyokosuka": ["華蔵寺", "御菓子所東角園", "黄金堤の桜並木"], "fukuchi": ["刈宿の大仏", "炭火職人うなみ", "三淡うなぎ店"], "kirayoshida": ["吉良温泉", "大吉屋菓子舗", "盛華堂きら山"], "mikawatoriha": ["鳥羽の火祭り", "吉良ワイキキビーチ", "幡豆地方卸売市場"], "nishihazu": ["寺部海水浴場", "見影山二体弘法", "鳥羽海岸潮干狩り"], "higashihazu": ["トンボロ干潟", "ハズ観音妙善寺", "中新本舗蛸の姿焼"], "kodomonokuni": ["愛知こどもの国", "すずみそ煮込みうどん", "三ヶ根山スカイライン"], "nishiura": ["西浦温泉", "銀波荘", "食楽飲笑喜多"], "katahara": ["形原あじさいの里", "補陀ヶ池", "形原漁港メヒカリ"], "mikawakashima": ["和食処山女魚", "蒲郡オレンジパーク", "蒲郡みかん"], "gamagorikyoteijomae": ["ボートレース蒲郡", "蒲郡海鮮市場", "メヒカリ唐揚げ"], "yawata": ["縄のれん", "イオンモール豊川", "三河国分寺跡"], "suwacho": ["菓子屋クロフネ", "豊川市ジオスペース館", "佐奈川堤の桜並木"], "inariguchi": ["葵春堂", "香月堂アウトレット", "麺吉の担々麺"], "toyokawainari": ["門前そば山彦", "おきつねバーガー", "霊狐塚"], "rokuna": ["ぎんごんちゃん", "岡崎城", "蛇の目鮨"], "nakaokazaki": ["カクキュー八丁味噌", "大正庵釜春本店", "まるや八丁味噌"], "kitaokazaki": ["味くりげ", "伊賀八幡宮", "大樹寺"], "daimon": ["喫茶キキ", "平太郎のたいやき", "早川の桜並木"], "kitanomasuzuka": ["盛龍北野店", "蔵元桝塚味噌", "司寿司"], "suenohara": ["糟目春日神社", "食処恵乃喜", "洋食屋あしぇっと"], "mikawatoyota": ["松橋", "トヨタ会館", "メグリア本店"], "shinkamigomo": ["ビッグスマイル", "キッチンnascita", "丸山公園"], "shintoyota": ["挙母神社", "豊田スタジアム", "豊田市美術館"], "funamachi": ["キッチンクボタ", "居酒屋福島屋", "吉田城鉄櫓"], "shimoji": ["キッチン山田農園", "極楽湯豊橋店", "カフェマンダリン"], "kozakai": ["菟足神社", "五社稲荷社", "伊奈城趾公園"], "ushikubo": ["御食事一休", "牛久保八幡社", "めん処さぬき路"], "toyokawa": ["喜楽本店", "三明寺三重塔", "桜ヶ丘ミュージアム"], "mikawaichinomiya": ["砥鹿神社里宮", "大きな銀杏の木", "砥鹿神社奥宮"], "nagayama": ["本宮の湯", "手取山公園", "本宮山ウォーキングセンター"], "ejima": ["炭焼古墳群", "旗頭山尾根古墳群", "江島神社のクスノキ"], "tojo": ["牛の滝", "本宮山", "はなのき堂"], "nodajo": ["野田城跡", "信玄砲", "笛聞場"], "shinshiro": ["桜淵公園", "旭屋", "大地のりんご"], "higashishinmachi": ["長生うどん", "手作りの店ぱんやさん", "里味"], "chausu": ["ヘブンズアイスクリーム", "グリーンヒル", "喫茶ウーマン"], "mikawatogo": ["もっくる新城", "奥三河製麺", "設楽原歴史資料館"], "omi": ["セントトーマス", "医王寺の片葉の葦", "寿恵広食堂"], "torii": ["保木平珈琲", "鳥居強右衛門磔死の碑", "中央構造線長篠露頭"], "nagashinojo": ["長篠城跡", "長篠城址史跡保存館", "こんたく長篠"], "honnagashino": ["鳳来寺山", "鳳来山東照宮", "かさすぎ"], "mikawaono": ["阿寺の七滝", "大野宿鳳来館", "旧料亭菊水"], "yuyaonsen": ["田舎茶屋まつや", "はづ別館", "板敷川"], "mikawamakihara": ["愛知県民の森", "モリトピア愛知", "鳶ノ巣山"], "kakidaira": ["ソロキャンフィールド鳳来", "百間滝", "朝霧湖"], "mikawakawai": ["乳岩峡", "カフェあかとんぼ", "障子岩岩脈"], "ikeba": ["池場のけやき", "明神山", "池之神社"], "toei": ["とうえい温泉", "蔦の渕", "東栄チキン"], "shintoyohashi": ["スパゲッ亭チャオ本店", "広小路でんでん", "マッターホーン"], "yagyubashi": ["黒田屋柳生橋店", "メルシーズカフェ", "れすとらん川上"], "koike": ["古民家CAFEお亀堂", "炉ばた焼日吉丸", "カフェコップコピン"], "aichidaigakumae": ["Ciel Cafe", "中国旬菜荷楓杏", "喫茶カチカチ山"], "nansakae": ["ろばた焼き海賊", "ぎょうざ中川", "虎楽本店"], "takashi": ["GARDENSガーデンズ", "すずめ食堂", "アンプレシオン"], "ashihara": ["コウヨウ館浜道店", "慶華楼本店", "あつ美寿司芦原店"], "ueta": ["ビュッフェ和の膳", "磯兵衛", "ふくぷくカフェ"], "mukaigaoka": ["コナクジラ", "Bakeshop Paco", "信州戸隠そばそば源"], "oshimizu": ["三河まる九鮨", "串カツ家ちゃん", "TN cafe"], "roji": ["シャンデリア", "カフェ陽だまりの家", "お気楽カフェ"], "sugiyama": ["カフェBEGIN", "真田神社", "阿蘭陀屋"], "yagumadai": ["もぐもぐ庵", "いろは茶屋", "ぎょうざ社龍"], "toyoshima": ["だるま食堂", "サクラカフェ", "汐川干潟"], "kande": ["来た佐", "うどんそばみつまる", "珈琲茶館珈瑠満"], "mikawatahara": ["菓子蔵関", "グリル華", "ORCAオルカ"], "josui": ["ヒッコリー浄水店", "ペンギンベーカリー浄水店", "Coffee Likes"], "miyoshigaoka": ["カリカフェ", "カリヨンハウス", "三好丘緑地"]}
 for(const st of STATIONS){
-  if(st.type!=='prop'){ // 主要駅以外も物件駅にする（名産品1件）
-    let h=0;for(const c of st.id)h=(h*31+c.charCodeAt(0))>>>0
+  let h=0;for(const c of st.id)h=(h*31+c.charCodeAt(0))>>>0
+  const names=PROP_NAMES[st.id]||[]
+  if(st.type!=='prop'){ // 主要駅以外も物件駅にする（全駅3件以上・具体的な名物・店名）
     st.type='prop';st.minor=true
-    st.props=[[st.name+'の名産品屋',300+(h%7)*100,8+(h>>>3)%7]]
+    st.props=names.slice(0,3).map((name,i)=>[name,300+((h>>>(i*4))%7)*100,8+((h>>>(3+i*3))%7)])
+  }else{ // 主要駅も3件未満なら具体名で補う
+    for(const name of names){if(st.props.length>=3)break
+      if(!st.props.some(pr=>pr[0]===name))st.props.push([name,500+(h%5)*100,9+(h>>>3)%5])}
   }
 }
 const MID_TYPES=['plus','minus','card','plus','event','plus','minus','card','plus','minus']
@@ -360,6 +366,15 @@ function incomeDetail(p){ // 物件ごとの年間収益（独占で1.5倍）
     const full=!!(ST[pr.st].props&&bySt[pr.st].length===ST[pr.st].props.length)
     return{...pr,full,amount:Math.round(pr.price*pr.rate/100*(full?1.5:1))}})}
 function income(p){return incomeDetail(p).reduce((a,d)=>a+d.amount,0)}
+// 駅の全物件をそろえたら「制覇ボーナス」（その場で現金＋決算収益1.5倍）
+function conquestBonus(s){const total=s.props.reduce((a,pr)=>a+pr[1],0);return Math.max(200,Math.round(total*.15/50)*50)}
+function checkConquest(p,s){
+  if(!s.props.every((pr,idx)=>G.owners[s.id+':'+idx]===p.i))return 0
+  const bonus=conquestBonus(s);p.money+=bonus
+  Snd.se('arrive');celebrate(p);burst(p.pos,['#ffd93d','#ff7fa5','#7fe0c3','#fff3a6'],36,1.2)
+  floater(p.pos,'👑 '+s.name+'制覇！ +'+fmt(bonus),'#ffe565',-30)
+  log(`👑 ${p.name}は ${s.name}駅の物件を全部そろえて制覇！ ボーナス ${fmt(bonus)} ゲット（決算収益も1.5倍）`)
+  return bonus}
 // 毎月、全プレイヤーの行動終了時に資産履歴を記録する（決算グラフの実データ）
 function recordMonth(){
   if(!G)return
@@ -1309,7 +1324,7 @@ async function settlement(token){
   const act1=rows.map(({p,detail,inc,before,after},i)=>{
     const shown=detail.slice(0,3),rest=detail.slice(3)
     const lines=detail.length
-      ? shown.map(d=>`<span class="mk-settle-prop">${ST[d.st].name}「${d.name}」${d.full?'<em>独占1.5倍</em>':''} <b>+${fmt(d.amount)}</b></span>`).join('')
+      ? shown.map(d=>`<span class="mk-settle-prop">${ST[d.st].name}「${d.name}」${d.full?'<em>👑制覇1.5倍</em>':''} <b>+${fmt(d.amount)}</b></span>`).join('')
         +(rest.length?`<span class="mk-settle-prop">ほか${rest.length}件 <b>+${fmt(rest.reduce((a,d)=>a+d.amount,0))}</b></span>`:'')
       : `<span class="mk-settle-prop mk-settle-none">物件がないので収益は0円…😢</span>`
     return `<div class="mk-settle-player${inc?'':' zero'}" style="--c:${p.card||p.color};--cd:${p.cardDark||p.dark};animation-delay:${i*.55}s">
@@ -1426,15 +1441,29 @@ async function useCard(p,key,token){
 async function moveSteps(p,steps,token){
   for(let s=steps;s>0;s--){
     if(token!==runToken)return
-    const opts=ADJ[p.pos].filter(n=>n!==p.prev||ADJ[p.pos].length===1)
+    // 一方通行にしない：サイコロ直後は必ず、来た道を戻る方向も含む全方向から選ぶ。
+    // 移動中の分岐でも全方向から選び直せる（直線はそのまま進む）。
+    const allOpts=ADJ[p.pos]
+    const forwardOpts=allOpts.filter(n=>n!==p.prev)
+    const firstStep=s===steps
+    const needChoice=allOpts.length>1&&(firstStep||forwardOpts.length>1)
     let next
-    if(humanActive(p)&&opts.length>1){
-      mkPreview={from:p.pos,steps:s,paths:opts.map(o=>({option:o,path:previewPath(p.pos,o,s)}))}
+    if(humanActive(p)&&needChoice){
+      mkPreview={from:p.pos,steps:s,paths:allOpts.map(o=>({option:o,path:previewPath(p.pos,o,s)}))}
       mkPreviewFocus=null
-      drawMap(opts)
-      setAction(`<div class="mk-turn mk-taphint"><b>あと ${s} マス進む</b><span>👆 地図の🏁到着駅をタップして進もう！ 🚩目的地まであと${dist(p.pos,G.dest)}マス</span></div>`)
+      drawMap(allOpts)
+      setAction(`<div class="mk-turn mk-taphint"><b>${firstStep?'どっちへ進む？':'分岐だよ、どっちへ進む？'} あと ${s} マス</b><span>👆 地図の🏁到着駅をタップして方向を選ぼう（戻るのもOK）！ 🚩目的地まであと${dist(p.pos,G.dest)}マス</span></div>`)
       next=await waitChoiceFor(p);mkHighlight=[];mkPreview=null;mkPreviewFocus=null;if(token!==runToken)return
+      if(!allOpts.includes(next))next=allOpts[0]
+    }else if(needChoice){
+      // COMも全方向から選ぶ：目的地に近づく方向を優先し、戻る方向は少し不利に見る
+      next=allOpts.map(o=>{
+        const end=previewPath(p.pos,o,s).slice(-1)[0]
+        return {o,score:dist(end,G.dest)+(o===p.prev?2:0)+(end===G.dest?-100:0)}
+      }).sort((a,b)=>a.score-b.score)[0].o
+      await sleep(380)
     }else{
+      const opts=forwardOpts.length?forwardOpts:allOpts
       next=opts.includes(G.dest)?G.dest:nextToward(p.pos,G.dest,p.prev)
       if(!opts.includes(next))next=opts[0]
       await sleep(humanActive(p)?260:380)
@@ -1549,7 +1578,7 @@ async function arrive(p,token,fromDest=false){
     while(true){
       const cur=s.props.map((pr,idx)=>({name:pr[0],price:pr[1],rate:pr[2],idx,owner:G.owners[s.id+':'+idx]}))
       setAction(`<div class="mk-card"><h3>🏠 ${s.name}（${s.yomi||''}）の物件</h3>
-        <p class="mk-note">所持金 ${fmt(p.money)}・決算で収益率ぶん入るよ。全部そろえると収益1.5倍！</p>
+        <p class="mk-note">所持金 ${fmt(p.money)}・決算で収益率ぶん入るよ。👑全部${s.props.length}件そろえると制覇ボーナス${fmt(conquestBonus(s))}＋決算収益1.5倍！${cur.every(pr=>pr.owner===p.i)?' 制覇ずみ👑':`（あと${cur.filter(pr=>pr.owner!==p.i).length}件）`}</p>
         ${cur.map(pr=>`<div class="mk-row"><span>${pr.name}<small> 収益率${pr.rate}%</small></span>
           ${pr.owner!==undefined?`<span style="color:${G.players[pr.owner].dark}">● ${G.players[pr.owner].name}のもの</span>`
             :`<button class="mk-btn small" data-buy="${pr.idx}" ${p.money<pr.price?'disabled':''}>${fmt(pr.price)}で買う</button>`}</div>`).join('')}
@@ -1560,7 +1589,7 @@ async function arrive(p,token,fromDest=false){
       if(pr&&pr.owner===undefined&&p.money>=pr.price){
         p.money-=pr.price;G.owners[s.id+':'+pr.idx]=p.i
         p.props.push({st:s.id,idx:pr.idx,name:pr.name,price:pr.price,rate:pr.rate})
-        Snd.se('cash');celebrate(p);floater(p.pos,'🏠 '+pr.name+' GET!','#ffe565',-16);log(`🏠 ${p.name}は ${s.name}の「${pr.name}」を ${fmt(pr.price)} で買った！`);renderStatus();await sleep(reduced?60:520);if(token!==runToken)return}
+        Snd.se('cash');celebrate(p);floater(p.pos,'🏠 '+pr.name+' GET!','#ffe565',-16);log(`🏠 ${p.name}は ${s.name}の「${pr.name}」を ${fmt(pr.price)} で買った！`);checkConquest(p,s);renderStatus();await sleep(reduced?60:520);if(token!==runToken)return}
     }
   }else{
     const buyable=list.filter(pr=>pr.owner===undefined&&p.money>=pr.price+200)
@@ -1568,8 +1597,8 @@ async function arrive(p,token,fromDest=false){
     if(buyable.length&&Math.random()<.85){
       const pr=buyable[0];p.money-=pr.price;G.owners[s.id+':'+pr.idx]=p.i
       p.props.push({st:s.id,idx:pr.idx,name:pr.name,price:pr.price,rate:pr.rate})
-      Snd.se('cash');celebrate(p);floater(p.pos,'🏠 '+pr.name+' GET!','#ffe565',-16);log(`🏠 ${p.name}は ${s.name}の「${pr.name}」を ${fmt(pr.price)} で買った！`);renderStatus()
-      setAction(`<div class="mk-turn"><b>${p.name}が物件を買った！</b><span>${s.name}「${pr.name}」${fmt(pr.price)}</span></div>`)
+      Snd.se('cash');celebrate(p);floater(p.pos,'🏠 '+pr.name+' GET!','#ffe565',-16);log(`🏠 ${p.name}は ${s.name}の「${pr.name}」を ${fmt(pr.price)} で買った！`);const bonus=checkConquest(p,s);renderStatus()
+      setAction(`<div class="mk-turn"><b>${p.name}が物件を買った！</b><span>${s.name}「${pr.name}」${fmt(pr.price)}${bonus?` 👑${s.name}制覇ボーナス +${fmt(bonus)}！`:''}</span></div>`)
       await sleep(700)
     }
   }
@@ -1586,7 +1615,7 @@ export function setupMikawa(opts={}){
     setupEl.hidden=false;gameEl.hidden=true
     setupEl.innerHTML=`<div class="mk-card setup">
       <div class="mk-cast">${CHARS.map((c,i)=>`<span style="--c:${c.card}"><i>${c.icon}</i>${i+1}P ${c.name}</span>`).join('')}</div>
-      <p class="mk-setup-copy">🚃 ${rb('電車','でんしゃ')}に乗ってサイコロの目だけ進み、<span class="mk-nw">${rb('目的地','もくてきち')}を${rb('目指','めざ')}そう！</span><br>🏠 ${rb('駅','えき')}では${rb('物件','ぶっけん')}を買えて、3月の${rb('決算','けっさん')}で${rb('収益','しゅうえき')}がもらえるよ。<br>🟢＋はお金ゲット、🔴−はお支払い、🃏はカード、<span class="mk-nw">✨はイベント。</span>👻びんぼうオバケ「すっから」に気をつけて！</p>
+      <p class="mk-setup-copy">🚃 ${rb('電車','でんしゃ')}に乗ってサイコロの目だけ進み、<span class="mk-nw">${rb('目的地','もくてきち')}を${rb('目指','めざ')}そう！</span><br>🏠 ${rb('駅','えき')}では${rb('物件','ぶっけん')}を買えて、3月の${rb('決算','けっさん')}で${rb('収益','しゅうえき')}がもらえるよ。<br>🟢＋はお金ゲット、🔴−はお支払い、🃏はカード、<span class="mk-nw">✨はイベント。</span>🎲サイコロのあとは、戻る方向も含めて進む方向を自分で選べるよ。<br>👻びんぼうオバケ「すっから」に気をつけて！</p>
       <div class="mk-opt"><span>${rb('人間','にんげん')}の${rb('人数','にんずう')}</span><div>${[1,2,3,4].map(n=>`<button class="mk-btn small${humans===n?' sel':''}" data-humans="${n}">${n}人${n>1?'（交代）':''}</button>`).join('')}</div>
       <small>残りはCOMが担当。最大4人対戦（全119駅・10路線）</small></div>
       <div class="mk-opt"><button class="mk-btn" data-act="qr">📷 QRで なかまを呼ぶ</button>
