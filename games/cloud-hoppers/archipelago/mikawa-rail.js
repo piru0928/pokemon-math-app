@@ -342,7 +342,7 @@ function choiceValue(b){
 function newGame(humans,years,remoteSeats=[]){
   const players=CHARS.map((c,i)=>({i,name:c.name,color:c.color,dark:c.dark,icon:c.icon,card:c.card,cardDark:c.cardDark,human:i<humans,remote:remoteSeats.includes(i),
     pos:'okazaki',prev:null,money:1000,props:[],cards:[pick(CARD_KEYS),pick(CARD_KEYS)],barrier:false,mood:null,moodUntil:0,anim:null,faceX:1}))
-  G={players,years,year:1,month:4,turn:0,dest:null,poverty:-1,log:[],over:false,
+  G={players,years,year:1,month:4,turn:0,dest:null,poverty:-1,log:[],over:false,history:[],
      owners:{}} // owners: "stationId:index" -> player i
   setDest(true)
 }
@@ -353,13 +353,35 @@ function setDest(first){
   if(!first)log('🎯 つぎの目的地は '+ST[G.dest].name+'（'+(ST[G.dest].yomi||ST[G.dest].name)+'）！')
 }
 function assets(p){return p.money+p.props.reduce((a,pr)=>a+pr.price,0)}
-function income(p){ // 年間収益（独占で1.5倍）
-  let total=0;const bySt={}
+function incomeDetail(p){ // 物件ごとの年間収益（独占で1.5倍）
+  const bySt={}
   p.props.forEach(pr=>{(bySt[pr.st]=bySt[pr.st]||[]).push(pr)})
-  for(const [st,list] of Object.entries(bySt)){
-    const full=ST[st].props&&list.length===ST[st].props.length
-    list.forEach(pr=>total+=pr.price*pr.rate/100*(full?1.5:1))}
-  return Math.round(total)}
+  return p.props.map(pr=>{
+    const full=!!(ST[pr.st].props&&bySt[pr.st].length===ST[pr.st].props.length)
+    return{...pr,full,amount:Math.round(pr.price*pr.rate/100*(full?1.5:1))}})}
+function income(p){return incomeDetail(p).reduce((a,d)=>a+d.amount,0)}
+// 毎月、全プレイヤーの行動終了時に資産履歴を記録する（決算グラフの実データ）
+function recordMonth(){
+  if(!G)return
+  G.history=G.history||[]
+  for(const p of G.players){
+    const propertyValue=p.props.reduce((a,pr)=>a+pr.price,0)
+    const rec={year:G.year,month:G.month,playerId:p.i,cash:p.money,propertyValue,totalAssets:p.money+propertyValue}
+    const i=G.history.findIndex(h=>h.year===rec.year&&h.month===rec.month&&h.playerId===rec.playerId)
+    if(i>=0)G.history[i]=rec;else G.history.push(rec)}}
+function runCountups(root){
+  if(!root)return
+  root.querySelectorAll('[data-count-to]').forEach(el=>{
+    const from=Number(el.dataset.countFrom||0),to=Number(el.dataset.countTo),delay=Number(el.dataset.countDelay||0)
+    const prefix=el.dataset.countPrefix||''
+    if(reduced){el.textContent=prefix+fmt(to);return}
+    el.textContent=prefix+fmt(from)
+    const t0=performance.now()+delay
+    const tick=now=>{if(!el.isConnected)return
+      const k=Math.max(0,Math.min(1,(now-t0)/900)),e=1-Math.pow(1-k,3)
+      el.textContent=prefix+fmt(from+(to-from)*e)
+      if(k<1)requestAnimationFrame(tick)}
+    requestAnimationFrame(tick)})}
 function log(msg){G.log.unshift(msg);G.log=G.log.slice(0,30);renderLog()}
 // ---- 演出（粒子・浮き文字・表情・サイコロ・オバケ） ----
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -1228,27 +1250,94 @@ async function playGame(token){
       await takeTurn(G.players[i],token)
       if(G.over||token!==runToken)return
     }
-    // 月が進む
-    G.month++
-    if(G.month>12){G.month=3;await settlement(token);if(G.over||token!==runToken)return}
+    // 月が進む（4月〜翌3月の12か月）。毎月の終わりに資産履歴を記録
+    recordMonth()
+    if(G.month===3){await settlement(token);if(G.over||token!==runToken)return}
+    else G.month=G.month===12?1:G.month+1
   }
 }
+function settleConfetti(n=36){
+  const cols=['#ff7fa5','#ffd93d','#7fe0c3','#8fd8ff','#c9b8f5','#ff9f43']
+  return `<div class="mk-settle-confetti" aria-hidden="true">${Array.from({length:n},(_,i)=>
+    `<i style="left:${(i*37)%100}%;background:${cols[i%cols.length]};animation-delay:${(i%12)*.28}s;animation-duration:${2.6+(i%5)*.5}s;transform:rotate(${i*47%180}deg)"></i>`).join('')}</div>`}
+function settleShell(actTitle,body,hint){
+  return `<div class="mk-settle" ${hint?'data-tap="1"':''} role="dialog" aria-label="3月決算">
+    ${settleConfetti()}
+    <button class="mk-settle-back" data-act="settle-leave" type="button">‹ もどる</button>
+    <div class="mk-settle-stage">
+      <div class="mk-settle-ribbon"><small>${G.year}${rb('年目','ねんめ')} 3${rb('月','がつ')}${rb('決算','けっさん')}！</small><b>${actTitle}</b></div>
+      <div class="mk-settle-body">${body}</div>
+      ${hint?`<div class="mk-settle-hint">${hint}</div>`:''}
+    </div></div>`}
+function settleGraphSvg(){
+  const order=[4,5,6,7,8,9,10,11,12,1,2,3]
+  const hist=(G.history||[]).filter(h=>h.year===G.year)
+  const series=G.players.map(p=>({p,pts:order.map(m=>hist.find(h=>h.month===m&&h.playerId===p.i)).filter(Boolean)}))
+  const vals=series.flatMap(x=>x.pts.map(h=>h.totalAssets))
+  let lo=Math.min(0,...vals),hi=Math.max(1000,...vals)
+  const step=Math.pow(10,Math.max(2,Math.floor(Math.log10(Math.max(100,hi-lo)))-1))*5
+  lo=Math.floor(lo/step)*step;hi=Math.ceil(hi/step)*step;if(hi<=lo)hi=lo+step
+  const W=360,H=248,L=52,R=16,T=14,B=30,iw=W-L-R,ih=H-T-B
+  const X=m=>L+iw*order.indexOf(m)/(order.length-1),Y=v=>T+ih*(1-(v-lo)/(hi-lo))
+  let g=''
+  for(let i=0;i<=4;i++){const v=lo+(hi-lo)*i/4,y=Y(v)
+    g+=`<line x1="${L}" y1="${y}" x2="${W-R}" y2="${y}" class="mk-graph-grid"/><text x="${L-4}" y="${y+3}" class="mk-graph-ylabel">${Math.round(v).toLocaleString()}</text>`}
+  g+=order.map(m=>`<text x="${X(m)}" y="${H-8}" class="mk-graph-xlabel">${m}月</text>`).join('')
+  for(const {p,pts} of series){
+    if(!pts.length)continue
+    const d=pts.map((h,i)=>(i?'L':'M')+X(h.month).toFixed(1)+' '+Y(h.totalAssets).toFixed(1)).join(' ')
+    const last=pts[pts.length-1],lx=X(last.month),ly=Y(last.totalAssets)
+    g+=`<path d="${d}" fill="none" stroke="${p.card||p.color}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" pathLength="1" class="mk-graph-line"/>`
+    g+=pts.map(h=>`<circle cx="${X(h.month)}" cy="${Y(h.totalAssets)}" r="3.4" fill="#fffdf4" stroke="${p.card||p.color}" stroke-width="2.2"/>`).join('')
+    const pnoX=lx>W-44?-13:13,pnoAnchor=lx>W-44?'end':'start'
+    g+=`<g ${reduced?`transform="translate(${lx},${ly})"`:''}><circle r="10" fill="#fffdf4" stroke="${p.card||p.color}" stroke-width="2.4"/><text y="4.5" class="mk-graph-icon">${p.icon||''}</text><text x="${pnoX}" y="-6" text-anchor="${pnoAnchor}" class="mk-graph-pno" fill="${p.cardDark||p.dark}">${p.i+1}P</text>${reduced?'':`<animateMotion dur="1.5s" fill="freeze" path="${d}"/>`}</g>`}
+  return `<div class="mk-graph-card"><div class="mk-graph-head">${rb('年度','ねんど')}${rb('総資産','そうしさん')}${rb('推移','すいい')}（4${rb('月','がつ')}〜3${rb('月','がつ')}）<small>${rb('縦軸','たてじく')}：${rb('総資産','そうしさん')}（万円）</small></div>
+    <svg viewBox="0 0 ${W} ${H}" class="mk-graph" role="img" aria-label="毎月の総資産推移グラフ">${g}</svg>
+    <div class="mk-graph-legend">${G.players.map(p=>`<span style="--c:${p.card||p.color}"><i></i>${p.i+1}P ${p.name}</span>`).join('')}</div></div>`}
 async function settlement(token){
   mkScene={type:'settle',start:performance.now()};mkCameraFocus=null
   Snd.se('settle');Snd.se('sparkle')
-  G.players.forEach((p,i)=>setTimeout(()=>{burst(p.pos,['#ffd93d','#ffe9a3','#ffb347'],22,1);Snd.se('coin')},i*160))
-  const rows=G.players.map(p=>{const inc=income(p);p.money+=inc;return{p,inc}})
+  const rows=G.players.map(p=>{
+    const detail=incomeDetail(p),inc=detail.reduce((a,d)=>a+d.amount,0),before=assets(p)
+    p.money+=inc
+    return{p,detail,inc,before,after:assets(p)}})
+  recordMonth() // 3月の履歴を収益受け取り後の実データに更新（グラフ終点＝順位の総資産）
   const last=G.year>=G.years
   log(`🧾 ${G.year}年目の決算！ 物件の収益が入ったよ`)
   renderStatus()
-  setAction(`<div class="mk-card mk-scene-card"><h3>🧾 3月決算！ ${G.year}年目の物件収益</h3><p class="mk-note">持っている物件から、収益率ぶんのお金が入るよ。同じ駅を全部そろえると1.5倍！</p>`+
-    rows.map(({p,inc})=>`<div class="mk-row"><span style="color:${p.dark}">● ${p.name}<small> 物件${p.props.length}件</small></span><span>収益 <b data-count="${inc}">+0万円</b></span><b>資産 ${fmt(assets(p))}</b></div>`).join('')+
-    `<button class="mk-btn primary" data-act="ok">${last?'最終結果へ':'つぎの年へ'}</button></div>`)
-  document.querySelectorAll('#mk-action [data-count]').forEach(el=>{
-    const target=Number(el.dataset.count),t0=performance.now()
-    const tick=now=>{const k=Math.min(1,(now-t0)/950),e=1-Math.pow(1-k,3)
-      el.textContent='+'+fmt(target*e);if(k<1&&token===runToken)requestAnimationFrame(tick)}
-    requestAnimationFrame(tick)})
+  // 第1幕：物件収益発表（プレイヤーごとに順番に）
+  const act1=rows.map(({p,detail,inc,before,after},i)=>{
+    const shown=detail.slice(0,3),rest=detail.slice(3)
+    const lines=detail.length
+      ? shown.map(d=>`<span class="mk-settle-prop">${ST[d.st].name}「${d.name}」${d.full?'<em>独占1.5倍</em>':''} <b>+${fmt(d.amount)}</b></span>`).join('')
+        +(rest.length?`<span class="mk-settle-prop">ほか${rest.length}件 <b>+${fmt(rest.reduce((a,d)=>a+d.amount,0))}</b></span>`:'')
+      : `<span class="mk-settle-prop mk-settle-none">物件がないので収益は0円…😢</span>`
+    return `<div class="mk-settle-player${inc?'':' zero'}" style="--c:${p.card||p.color};--cd:${p.cardDark||p.dark};animation-delay:${i*.55}s">
+      <div class="mk-settle-phead"><span class="mk-settle-icon">${p.icon||''}</span><b>${i+1}P ${p.name}</b><small>物件${p.props.length}件</small>
+      <span class="mk-settle-inc" data-count-from="0" data-count-to="${inc}" data-count-prefix="+" data-count-delay="${i*550}">+0万円</span></div>
+      <div class="mk-settle-props">${lines}</div>
+      <div class="mk-settle-total">${rb('総資産','そうしさん')} <b data-count-from="${before}" data-count-to="${after}" data-count-delay="${i*550}">${fmt(before)}</b></div></div>`}).join('')
+  setAction(settleShell(`${rb('物件','ぶっけん')}${rb('収益','しゅうえき')}${rb('発表','はっぴょう')}！`,
+    `<div class="mk-settle-players">${act1}</div>`,'タップで つぎへ ▶'))
+  runCountups($('mk-action'))
+  rows.forEach(({p,inc},i)=>setTimeout(()=>{if(token!==runToken)return
+    if(inc){burst(p.pos,['#ffd93d','#ffe9a3','#ffb347'],22,1);Snd.se('coin')}else Snd.se('bad')},i*550))
+  await waitChoice();if(token!==runToken){mkScene=null;return}
+  // 第2幕：総資産推移グラフ
+  Snd.se('sparkle')
+  setAction(settleShell(`${rb('今年度','こんねんど')}の${rb('総資産','そうしさん')}${rb('推移','すいい')}グラフ`,settleGraphSvg(),'タップで つぎへ ▶'))
+  await waitChoice();if(token!==runToken){mkScene=null;return}
+  // 第3幕：総合順位発表（4位から順にフリップ）
+  const rank=[...rows].sort((a,b)=>b.after-a.after),top=rank[0].after
+  Snd.se('arrive');Snd.se('sparkle');celebrate(rank[0].p)
+  const act3=rank.map(({p,inc,after},i)=>`<div class="mk-settle-rank rank${i+1}" style="--c:${p.card||p.color};--cd:${p.cardDark||p.dark};animation-delay:${(rank.length-1-i)*.6}s">
+      <span class="mk-settle-badge">${i===0?'👑':''}${i+1}${rb('位','い')}</span>
+      <span class="mk-settle-icon">${p.icon||''}</span>
+      <span class="mk-settle-rname"><b>${p.name}</b><small>物件${p.props.length}件・収益+${fmt(inc)}</small></span>
+      <span class="mk-settle-rassets"><b>${fmt(after)}</b><small>${i===0?'トップ！':'1位と −'+fmt(top-after)}</small></span></div>`).join('')
+  setAction(settleShell(`${rb('年度末','ねんどまつ')} ${rb('総合','そうごう')}${rb('順位','じゅんい')}${rb('発表','はっぴょう')}！`,
+    `<div class="mk-settle-ranks">${act3}</div>
+     <button class="mk-btn primary big mk-settle-next" data-act="ok" type="button">${last?'最終結果へ ▶':`つぎの年へ（${G.year+1}年目 4月へ）▶`}</button>`,null))
   await waitChoice();mkScene=null;if(token!==runToken)return
   if(last){G.over=true;renderStatus();showResult();return}
   G.year++;G.month=4
@@ -1516,7 +1605,11 @@ export function setupMikawa(opts={}){
     ;(async()=>{await destinationReveal(token,true);if(token===runToken)playGame(token)})()
   }
   panel.addEventListener('click',e=>{
-    const b=e.target.closest('button');if(!b||b.disabled)return
+    const b=e.target.closest('button')
+    if(b?.dataset.act==='settle-leave'){$('mk-leave').click();return}
+    if(!b||b.disabled){
+      if(e.target.closest('.mk-settle[data-tap]')){Snd.ensure();Snd.se('click');choose('next')}
+      return}
     Snd.ensure()
     if(b.dataset.humans){humans=Number(b.dataset.humans);Snd.se('click');showSetup();return}
     if(b.dataset.years){years=Number(b.dataset.years);Snd.se('click');showSetup();return}
@@ -1577,7 +1670,7 @@ export function setupMikawa(opts={}){
   window.__mikawa={get state(){return G},stations:STATIONS,lines:LINES,get view(){return mkView},
     debugPoverty(){if(G){attachPoverty(G.players[0]);renderStatus()}},
     debugDest(){if(G){G.dest=ADJ[G.players[0].pos][0];renderStatus()}},
-    debugSettle(){if(G){G.month=12;G.turn=3}},
+    debugSettle(){if(G){G.month=3;G.turn=3}},
     debugBuy(){if(G){const p=G.players[0];p.pos='toyotashi';p.money=5000;G.turn=0;renderStatus();arrive(p,runToken)}},
     debugDice(){diceFx={values:[6,4],start:performance.now()}},
     debugCelebrate(){if(G)celebrate(G.players[0])},
@@ -1644,7 +1737,7 @@ export function setupMikawaGuest(els,sendChoice){
     const myTurn=!!next.choice&&next.choice.seat===seat
     const actionKey=(next.choice?.id??'-')+'|'+myTurn+'|'+next.actionHtml
     if(actionKey!==lastActionKey){lastActionKey=actionKey
-      els.action.innerHTML=next.actionHtml
+      els.action.innerHTML=next.actionHtml;runCountups(els.action)
       els.action.querySelectorAll('button').forEach(b=>{b.disabled=!myTurn})
       els.action.classList.toggle('mk-my-turn',myTurn)}
     if(!raf)raf=requestAnimationFrame(loop)
