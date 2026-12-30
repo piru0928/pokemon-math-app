@@ -5,7 +5,7 @@ import {bomberButton,bomberCounter,bomberHud,bomberResult,bomberSound,bomberStat
 import {playEffect,soundEnabled,toggleSound,unlockSound} from './sound.js?v=34'
 import {joinRoom,validRoom} from './room.js?v=59'
 import {setupAirRide} from './air-ride.js?v=59'
-import {setupMikawaGuest} from './mikawa-rail.js?v=65'
+import {setupMikawaGuest} from './mikawa-rail.js?v=66'
 import {readScene} from './room-scene.js?v=33'
 import {makeView} from './view.js?v=33'
 import {currentZone} from './world.js?v=33'

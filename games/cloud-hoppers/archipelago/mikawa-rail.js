@@ -336,7 +336,6 @@ const remoteConnected=p=>!!mkRoom&&mkRoom.seats().includes(p.i)
 const humanActive=p=>p.human&&(!p.remote||remoteConnected(p))
 function choiceValue(b){
   if(b.dataset.card)return b.dataset.card
-  if(b.dataset.go)return b.dataset.go
   if(b.dataset.buy!==undefined&&b.dataset.buy!=='')return b.dataset.buy
   return b.dataset.act
 }
@@ -577,7 +576,7 @@ function drawMap(highlight,time=performance.now()){
       const pts=[ST[cur.pos],...mkPreview.paths.flatMap(o=>o.path.map(id=>ST[id]))]
       const xs=pts.map(q=>q.x),ys=pts.map(q=>q.y)
       const spanX=Math.max(...xs)-Math.min(...xs),spanY=Math.max(...ys)-Math.min(...ys)
-      ts=Math.max(3.1,Math.min(MK_ZOOM,92/(MK_SPREAD*(spanX+7)),92/(MK_SPREAD*MK_TILT*(spanY+7))))
+      ts=Math.max(1.9,Math.min(MK_ZOOM,88/(MK_SPREAD*(spanX+9)),88/(MK_SPREAD*MK_TILT*(spanY+9)))) // 到着駅が全部画面に入るまで引く（タップで選ぶため）
       tx=tx*.35+(Math.min(...xs)+Math.max(...xs))/2*.65
       ty=ty*.35+(Math.min(...ys)+Math.max(...ys))/2*.65
     }}
@@ -952,8 +951,14 @@ function drawMap(highlight,time=performance.now()){
       x.strokeStyle=previewColors[oi%previewColors.length];x.lineWidth=4*dpr;x.stroke()
       x.strokeStyle='rgba(255,253,242,.95)';x.lineWidth=1.6*dpr;x.stroke()
       const endId=o.path[o.path.length-1],eq=proj(ST[endId].x,ST[endId].y)
-      x.beginPath();x.ellipse(eq.x,eq.y+5*zk*dpr,17*zk*dpr+(reduced?0:Math.sin(time/180+oi)*1.6*dpr),8*zk*dpr,0,0,7)
-      x.strokeStyle=previewColors[oi%previewColors.length];x.lineWidth=3.2*dpr;x.stroke()
+      const ep=reduced?0:Math.sin(time/170+oi*1.3)*3.2*dpr // 到着駅は大きく脈打つ二重の輪で「ここをタップ」と分かるように
+      x.beginPath();x.ellipse(eq.x,eq.y+5*zk*dpr,26*zk*dpr+ep,(26*zk*dpr+ep)*.45,0,0,7)
+      x.fillStyle=previewColors[oi%previewColors.length]+'55';x.fill()
+      x.strokeStyle=previewColors[oi%previewColors.length];x.lineWidth=4.6*dpr;x.stroke()
+      x.beginPath();x.ellipse(eq.x,eq.y+5*zk*dpr,34*zk*dpr+ep*1.7,(34*zk*dpr+ep*1.7)*.45,0,0,7)
+      x.strokeStyle='rgba(255,253,242,.95)';x.lineWidth=2.2*dpr;x.stroke()
+      x.font=`${19*zk*dpr}px system-ui`;x.textAlign='center'
+      x.fillText('🏁',eq.x,eq.y-(26+(reduced?0:Math.abs(Math.sin(time/260+oi))*4))*zk*dpr);x.textAlign='left'
       x.globalAlpha=1})
       const endId2=o.path[o.path.length-1],eq2=proj(ST[endId2].x,ST[endId2].y)
       if(focused&&eq2.x>-20*dpr&&eq2.x<W+20*dpr&&eq2.y>-20*dpr&&eq2.y<H+20*dpr)
@@ -1324,7 +1329,7 @@ async function moveSteps(p,steps,token){
       mkPreview={from:p.pos,steps:s,paths:opts.map(o=>({option:o,path:previewPath(p.pos,o,s)}))}
       mkPreviewFocus=null
       drawMap(opts)
-      setAction(`<div class="mk-turn mk-taphint"><b>あと ${s} マス進む</b><span>👆 地図の光る道（1のマス）をタップして進もう！ 🚩目的地まであと${dist(p.pos,G.dest)}マス</span></div>`)
+      setAction(`<div class="mk-turn mk-taphint"><b>あと ${s} マス進む</b><span>👆 地図の🏁到着駅をタップして進もう！ 🚩目的地まであと${dist(p.pos,G.dest)}マス</span></div>`)
       next=await waitChoiceFor(p);mkHighlight=[];mkPreview=null;mkPreviewFocus=null;if(token!==runToken)return
     }else{
       next=opts.includes(G.dest)?G.dest:nextToward(p.pos,G.dest,p.prev)
@@ -1506,15 +1511,8 @@ export function setupMikawa(opts={}){
     if(b.dataset.act==='again'){showSetup();return}
     if(b.dataset.act==='menu'){$('mk-leave').click();return}
     if(b.dataset.card){choose(b.dataset.card);return}
-    if(b.dataset.go){choose(b.dataset.go);return}
     if(b.dataset.buy!==undefined&&b.dataset.buy!==''){choose(b.dataset.buy);return}
     if(b.dataset.act)choose(b.dataset.act)
-  })
-  panel.addEventListener('pointerover',e=>{
-    const b=e.target.closest?.('[data-go]');if(b&&mkPreview){mkPreviewFocus=b.dataset.go;drawMap()}
-  })
-  panel.addEventListener('focusin',e=>{
-    const b=e.target.closest?.('[data-go]');if(b&&mkPreview){mkPreviewFocus=b.dataset.go;drawMap()}
   })
   attachMapGestures(cv,e=>{
     if(!G||!choiceResolve||!mkPreview)return
@@ -1524,9 +1522,13 @@ export function setupMikawa(opts={}){
     const spread=1+(MK_SPREAD-1)*Math.max(0,Math.min(1,(mkView.s-1)/2))
     const mx=mkView.x+(sx/r.width-.5)*100/(mkView.s*spread*mul)
     const my=mkView.y+(sy/r.height-.54)*100/(mkView.s*spread*MK_TILT)
-    let best=null,bd=20/mkView.s
-    for(const o of mkPreview.paths)for(const id of o.path.slice(1)){const s=ST[id]
+    // 到着駅（候補の終点）を最優先で判定し、判定半径も広げる。道の途中タップは補助
+    let best=null,bd=30/mkView.s
+    for(const o of mkPreview.paths){const s=ST[o.path[o.path.length-1]]
       const d=Math.hypot(s.x-mx,(s.y-my)*1.4);if(d<bd){bd=d;best=o.option}}
+    if(!best){bd=20/mkView.s
+      for(const o of mkPreview.paths)for(const id of o.path.slice(1)){const s=ST[id]
+        const d=Math.hypot(s.x-mx,(s.y-my)*1.4);if(d<bd){bd=d;best=o.option}}}
     if(best)choose(best)
   })
   const loop=time=>{if(panel.hidden){rafId=null;return}
@@ -1640,16 +1642,19 @@ export function setupMikawaGuest(els,sendChoice){
   })
   attachMapGestures(els.canvas,e=>{
     Snd.ensure();Snd.startBgm()
-    if(!frame?.choice||frame.choice.seat!==seat||!mkHighlight.length)return
+    if(!frame?.choice||frame.choice.seat!==seat||!mkPreview?.paths?.length)return
     const r=els.canvas.getBoundingClientRect()
     const sx=e.clientX-r.left,sy=e.clientY-r.top
     const mul=Math.max(.72,Math.min(1.18,.78+.4*(sy/r.height)))
     const spread=1+(MK_SPREAD-1)*Math.max(0,Math.min(1,(mkView.s-1)/2))
     const mx=mkView.x+(sx/r.width-.5)*100/(mkView.s*spread*mul)
     const my=mkView.y+(sy/r.height-.54)*100/(mkView.s*spread*MK_TILT)
-    let best=null,bd=20/mkView.s
-    for(const o of (mkPreview?.paths||[]))for(const id of o.path.slice(1)){const s=ST[id]
+    let best=null,bd=30/mkView.s
+    for(const o of (mkPreview?.paths||[])){const s=ST[o.path[o.path.length-1]]
       const d=Math.hypot(s.x-mx,(s.y-my)*1.4);if(d<bd){bd=d;best=o.option}}
+    if(!best){bd=20/mkView.s
+      for(const o of (mkPreview?.paths||[]))for(const id of o.path.slice(1)){const s=ST[id]
+        const d=Math.hypot(s.x-mx,(s.y-my)*1.4);if(d<bd){bd=d;best=o.option}}}
     if(best)sendChoice({id:frame.choice.id,value:best})
   })
   if(els.zoom)els.zoom.onclick=()=>{mkView.free=false;mkSyncTools();mkView.overview=!mkView.overview
