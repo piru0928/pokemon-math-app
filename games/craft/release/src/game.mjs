@@ -561,7 +561,7 @@ function startGame({scene,draw,project,portrait}) {
     function run(){
       if(running||!value.length)return
       const result=studyCodeTrace(trial,value)
-      running=true;trace={path:[trial.start],index:0,stuck:false};render()
+      running=true;answerFeedback='';trace={path:[trial.start],index:0,stuck:false};render()
       const valid=()=>dialog.open&&track.isConnected
       let elapsed=0
       result.steps.forEach(({index,cells})=>{
@@ -577,9 +577,12 @@ function startGame({scene,draw,project,portrait}) {
       })
       setTimeout(()=>{
         if(!valid())return
-        running=false;trace.stuck=result.stuck;render()
-        if(puzzleSolved(trial,value))check()
-        else toast(result.stuck?'岩か マップの はしで とまったよ。':'灯台まで あと すこし。')
+        running=false;trace.stuck=result.stuck
+        if(puzzleSolved(trial,value)){check();return}
+        answerFeedback=result.stuck?(trace.index+1)+'ばんめの 命令で とまったよ。岩と 地図の はしを たしかめよう。':
+          result.path.at(-1)===trial.goal?'灯台に ついたよ。「右が 岩なら よける」を 使って もう一度 ためそう。':
+          'さいごに とまった マスから、灯台までの 道を たしかめよう。'
+        render()
       },elapsed)
     }
     function render(){
@@ -621,8 +624,14 @@ function startGame({scene,draw,project,portrait}) {
           if(active)chip.className=trace.stuck?'stopped':'current'
           return chip
         }),'study-program'):text('まだ 命令は ないよ。'),
-          group(trial.commands.map((label,i)=>button(label,()=>{value.push(i);trace=null;render()},{disabled:running||value.length>=trial.limit}))),
-          group([button('1つ もどす',()=>{value.pop();trace=null;render()},{disabled:running||!value.length}),button('▶ はしらせる',run,{disabled:running||!value.length})]))
+          group(trial.commands.map((label,i)=>button(label,()=>{value.push(i);trace=null;answerFeedback='';render()},{disabled:running||value.length>=trial.limit}))),
+          group([button('1つ もどす',()=>{value.pop();trace=null;answerFeedback='';render()},{disabled:running||!value.length}),button('▶ はしらせる',run,{disabled:running||!value.length})]))
+        if(trial.type==='studyCode'&&answerFeedback){
+          const feedback=text(answerFeedback)
+          feedback.className='flag-feedback flag-retry'
+          feedback.setAttribute('role','status')
+          widgets.push(feedback)
+        }
       }else if(trial.type==='studyEnglish'){
         const phrase=text(trial.phrase);phrase.className='study-phrase';phrase.setAttribute('lang','en')
         const words=trial.phrase.split(' ')
