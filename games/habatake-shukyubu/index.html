@@ -2,7 +2,7 @@
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta http-equiv="Cache-Control" content="no-cache">
-<title>はばたけ！しゅうきゅーぶ β3.3</title>
+<title>はばたけ！しゅうきゅーぶ β3.4</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{margin:0;padding:0;background:#0b3d2e;font-family:"Hiragino Maru Gothic ProN","M PLUS Rounded 1c",sans-serif;color:#17324a}
@@ -110,6 +110,23 @@ h1.logo{margin:10px 0 2px;text-align:center;font-size:34px;line-height:1.25;colo
 .rrow .rtotal{font-weight:900;font-size:12px;color:#e05a00;white-space:nowrap}
 .vsrow{display:flex;align-items:center;justify-content:space-around;text-align:center}
 .vsrow img{width:92px;height:92px;object-fit:contain}
+#gachaFx{position:fixed;inset:0;z-index:75;display:none;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle,#274b63,#0b2233 75%);padding:14px}
+#gachaFx.on{display:flex}
+#gachaFx .fxball{width:120px;height:120px;object-fit:contain;animation:fxball .8s ease-out both}
+@keyframes fxball{0%{transform:translateY(120px) scale(.4) rotate(0)}55%{transform:translateY(-16px) scale(1.15) rotate(300deg)}100%{transform:translateY(0) scale(1) rotate(360deg)}}
+#gachaFx .fxglow{width:190px;height:190px;border-radius:50%;margin:-150px auto 0;filter:blur(6px);opacity:.85;animation:fxglow .8s ease-out both;pointer-events:none}
+@keyframes fxglow{from{transform:scale(.3);opacity:0}to{transform:scale(1.25);opacity:.9}}
+#gachaFx.flashbg{animation:fxflash .5s}
+@keyframes fxflash{0%{background:#fff}100%{background:radial-gradient(circle,#274b63,#0b2233 75%)}}
+.fxzoom{text-align:center;animation:pop .35s}
+.fxzoom img{width:170px;height:170px;object-fit:contain}
+.fxzoom .fxname{font-size:26px;font-weight:900;color:#fff;text-shadow:2px 2px 0 #17324a}
+.fxgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;width:100%;max-width:400px}
+.fxgrid .gcell{opacity:0}
+.fxgrid .gcell.flip{animation:flipIn .45s both}
+@keyframes flipIn{from{opacity:0;transform:rotateY(90deg) scale(.6)}to{opacity:1;transform:rotateY(0) scale(1)}}
+.confetti{position:absolute;top:-16px;width:8px;height:13px;border-radius:2px;pointer-events:none;animation:cfall linear both}
+@keyframes cfall{to{transform:translateY(105svh) rotate(720deg)}}
 #cutin{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;background:radial-gradient(circle,#fff3c4,#ff9f1a 70%)}
 #cutin.on{display:flex}
 #cutin .inner{text-align:center;animation:pop .35s}
@@ -124,7 +141,7 @@ h1.logo{margin:10px 0 2px;text-align:center;font-size:34px;line-height:1.25;colo
 @media (max-height:700px){h1.logo{font-size:27px;margin:4px 0 0}#titleImg{width:118px!important;height:118px!important}.btn{padding:8px 6px;margin:5px 0}.sub{font-size:13px}#scr-home .card{padding:4px 6px;margin:3px 0}#scr-home .hero img.main{width:36px;height:36px}#scr-home .deckslot img{width:19px;height:19px}#scr-home .pbtn img{width:22px;height:22px}#scr-home .btn{padding:7px 6px;margin:4px 0}#scr-home .stat{padding:2px 1px}#scr-home .topbar{padding:3px 8px 2px}#scr-home .pbtn .pl{font-size:12px}#scr-home .rankbig{font-size:24px}#scr-home .screen,section#scr-home{padding-bottom:6px}}
 </style></head><body>
 <div id="app">
-<div class="ver" id="verBtn">β3.3 ▾</div>
+<div class="ver" id="verBtn">β3.4 ▾</div>
 
 <!-- TITLE -->
 <section class="screen on" id="scr-title">
@@ -233,6 +250,7 @@ h1.logo{margin:10px 0 2px;text-align:center;font-size:34px;line-height:1.25;colo
 </div>
 
 <div class="modal" id="modal"><div class="mbox" id="mbox"></div></div>
+<div id="gachaFx"></div>
 <div id="cutin"><div class="inner"><img id="cutinImg"><div class="sp" id="cutinText"></div></div></div>
 
 <script>
@@ -484,8 +502,40 @@ function doGacha(n){const cost=n===1?30:270;
   else{S.coins+=20;note="コイン+20"}
   results.push([i,note])}
  save();renderGacha();beep(1040,.2,"square");
- $("gachaResult").innerHTML=results.map(([i,note])=>{const c=CHARS[i];
-  return `<div class="gcell"><span class="rar r${c.rar}">${c.rar}</span><img src="${ASSETS[c.img]}"><div class="nm">${c.name}</div><div class="nm" style="color:#e05a00">${note}</div></div>`}).join("");
+ gachaFx(results);
+}
+function gcellHTML(i,note){const c=CHARS[i];
+ return `<div class="gcell"><span class="rar r${c.rar}">${c.rar}</span><img src="${ASSETS[c.img]}"><div class="nm">${c.name}</div><div class="nm" style="color:#e05a00">${note}</div></div>`}
+function renderGachaResults(results){$("gachaResult").innerHTML=results.map(([i,note])=>gcellHTML(i,note)).join("")}
+function gachaFx(results){
+ const order={N:0,R:1,SR:2,PSR:3};
+ const best=results.reduce((a,b)=>order[CHARS[b[0]].rar]>order[CHARS[a[0]].rar]?b:a,results[0]);
+ const rar=CHARS[best[0]].rar, hi=order[rar]>=2;
+ const glowBg=rar==="PSR"?"conic-gradient(#ff5f6d,#ffc371,#f9f871,#6dff8a,#6dc8ff,#c86dff,#ff5f6d)":rar==="SR"?"radial-gradient(circle,#ffe98a,#ff9f1a)":rar==="R"?"radial-gradient(circle,#bfe3ff,#4db2ff)":"radial-gradient(circle,#ffffff,#9aa7b1)";
+ const fx=$("gachaFx");let timers=[],done=false;
+ const later=(fn,ms)=>timers.push(setTimeout(fn,ms));
+ function finish(){if(done)return;done=true;timers.forEach(clearTimeout);fx.classList.remove("on");fx.innerHTML="";renderGachaResults(results)}
+ fx.onclick=finish;
+ // phase 1: ball + light
+ fx.innerHTML=`<div style="text-align:center;position:relative"><img class="fxball" src="${ASSETS.ball}"><div class="fxglow" style="background:${glowBg}"></div>
+ <div style="color:#fff;font-weight:900;font-size:20px;text-shadow:2px 2px 0 #17324a;margin-top:26px">${rar==="PSR"?"すごいのが でそう…！":rar==="SR"?"きんの ひかり…！":"ボールが とんできた！"}</div>
+ <div class="small-note" style="color:#cfe8ff">タップで スキップ</div></div>`;
+ fx.classList.add("on");beep(660,.15,"square");later(()=>beep(990,.18,"square"),160);
+ // phase 2: SR+ zoom + flash + confetti
+ if(hi){later(()=>{fx.classList.remove("flashbg");void fx.offsetWidth;fx.classList.add("flashbg");
+  [523,659,784,1046].forEach((f,k)=>later(()=>beep(f,.16,"square"),k*95));
+  const confetti=Array.from({length:26},(_,k)=>`<i class="confetti" style="left:${(k*37)%100}%;background:${["#ff5f6d","#ffc371","#6dff8a","#6dc8ff","#ffd23e"][k%5]};animation-duration:${1.1+(k%5)*0.22}s;animation-delay:${(k%7)*0.07}s"></i>`).join("");
+  fx.innerHTML=`${confetti}<div class="fxzoom"><span class="rar r${rar}" style="position:static;font-size:15px">${rar}</span><br><img src="${ASSETS[CHARS[best[0]].img]}"><div class="fxname">${CHARS[best[0]].name}</div>
+  <div style="color:#ffe98a;font-weight:900;text-shadow:1px 1px 0 #17324a">${best[1]||"とうじょう！"}</div>
+  <div class="small-note" style="color:#cfe8ff">タップで スキップ</div></div>`},850)}
+ // phase 3: flip cards one by one
+ const flipAt=hi?2100:950;
+ later(()=>{fx.innerHTML=`<div style="color:#fff;font-weight:900;font-size:19px;text-shadow:2px 2px 0 #17324a;margin-bottom:8px">ガチャ けっか</div>
+  <div class="fxgrid" ${results.length===1?'style="grid-template-columns:1fr;width:96px"':""}>${results.map(([i,note],k)=>{const h=gcellHTML(i,note);return h.replace('class="gcell"',`class="gcell flipcell" style="opacity:0" data-fx="${k}"`)}).join("")}</div>
+  <div class="small-note" style="color:#cfe8ff;margin-top:10px">タップで とじる</div>`;
+  results.forEach((_,k)=>later(()=>{const el=fx.querySelector(`[data-fx="${k}"]`);if(el){el.style.opacity="";el.classList.add("flip")}beep(760+k*40,.07)},k*140));
+ },flipAt);
+ later(()=>{if(!done)finish()},flipAt+results.length*140+1400);
 }
 /* ===== ability ===== */
 function expText(cost){return Object.entries(cost).map(([k,v])=>STATS.find(s=>s[0]===k)[1]+" "+v).join("・")}
@@ -755,13 +805,13 @@ $("btnAbility").onclick=()=>show("ability");
 $("gacha1").onclick=()=>doGacha(1);
 $("gacha10").onclick=()=>doGacha(10);
 $("ctaBtn").onclick=()=>startPractice(S.selPractice||"shoot");
-$("verBtn").onclick=()=>modal(`<h2>はばたけ！しゅうきゅーぶ β3.3</h2><div class="bubble">
+$("verBtn").onclick=()=>modal(`<h2>はばたけ！しゅうきゅーぶ β3.4</h2><div class="bubble">
  パワサカ<ruby>風<rt>ふう</rt></ruby>に リデザイン！<br>
  ・イベキャラ デッキ＆ガチャ<br>・タッグ<ruby>練習<rt>れんしゅう</rt></ruby>と コツ<br>
  ・けいけんちで <ruby>能力<rt>のうりょく</rt></ruby>アップ<br>
  ・<ruby>地区予選<rt>ちくよせん</rt></ruby>→<ruby>県大会<rt>けんたいかい</rt></ruby>→<ruby>全国大会<rt>ぜんこくたいかい</rt></ruby><br>
- ・タイミングは <ruby>試合<rt>しあい</rt></ruby>の まもり／パス／シュートの <ruby>瞬間<rt>しゅんかん</rt></ruby>だけ（おまかせ／ながおし <ruby>切替<rt>きりかえ</rt></ruby>OK）<br>・<ruby>練習<rt>れんしゅう</rt></ruby>の おまかせ<ruby>成功率<rt>せいこうりつ</rt></ruby>は たいりょく<ruby>連動<rt>れんどう</rt></ruby>（50%<ruby>以上<rt>いじょう</rt></ruby>で 90%<ruby>以上<rt>いじょう</rt></ruby>、30%で <ruby>約<rt>やく</rt></ruby>50%、<ruby>失敗<rt>しっぱい</rt></ruby>でも けいけんち はんぶん）、<ruby>練習前<rt>れんしゅうまえ</rt></ruby>に <ruby>表示<rt>ひょうじ</rt></ruby><br>・β3.3：<ruby>試合前<rt>しあいまえ</rt></ruby>メニューで りょうチームの メンバー・ポジション・<ruby>能力<rt>のうりょく</rt></ruby>を <ruby>確認<rt>かくにん</rt></ruby>、<ruby>試合前<rt>しあいまえ</rt></ruby>の <ruby>能力<rt>のうりょく</rt></ruby>アップと チーム<ruby>編成<rt>へんせい</rt></ruby>も できるように<br>・β3.2：タッグ<ruby>表示<rt>ひょうじ</rt></ruby>を <ruby>名前<rt>なまえ</rt></ruby>と かさならないように、ホームを スクロールなしに <ruby>圧縮<rt>あっしゅく</rt></ruby>、<ruby>練習<rt>れんしゅう</rt></ruby>は タイミングなしで すぐ <ruby>結果<rt>けっか</rt></ruby></div>
+ ・タイミングは <ruby>試合<rt>しあい</rt></ruby>の まもり／パス／シュートの <ruby>瞬間<rt>しゅんかん</rt></ruby>だけ（おまかせ／ながおし <ruby>切替<rt>きりかえ</rt></ruby>OK）<br>・β3.4：ガチャ<ruby>演出<rt>えんしゅつ</rt></ruby>が ごうかに（ボールの <ruby>光<rt>ひかり</rt></ruby>、レアリティ<ruby>色<rt>いろ</rt></ruby>、カードが 1<ruby>枚<rt>まい</rt></ruby>ずつ めくれる、SR<ruby>以上<rt>いじょう</rt></ruby>で フラッシュと <ruby>紙吹雪<rt>かみふぶき</rt></ruby>、タップで スキップ）<br>・<ruby>練習<rt>れんしゅう</rt></ruby>の おまかせ<ruby>成功率<rt>せいこうりつ</rt></ruby>は たいりょく<ruby>連動<rt>れんどう</rt></ruby>（50%<ruby>以上<rt>いじょう</rt></ruby>で 90%<ruby>以上<rt>いじょう</rt></ruby>、30%で <ruby>約<rt>やく</rt></ruby>50%、<ruby>失敗<rt>しっぱい</rt></ruby>でも けいけんち はんぶん）、<ruby>練習前<rt>れんしゅうまえ</rt></ruby>に <ruby>表示<rt>ひょうじ</rt></ruby><br>・β3.3：<ruby>試合前<rt>しあいまえ</rt></ruby>メニューで りょうチームの メンバー・ポジション・<ruby>能力<rt>のうりょく</rt></ruby>を <ruby>確認<rt>かくにん</rt></ruby>、<ruby>試合前<rt>しあいまえ</rt></ruby>の <ruby>能力<rt>のうりょく</rt></ruby>アップと チーム<ruby>編成<rt>へんせい</rt></ruby>も できるように<br>・β3.2：タッグ<ruby>表示<rt>ひょうじ</rt></ruby>を <ruby>名前<rt>なまえ</rt></ruby>と かさならないように、ホームを スクロールなしに <ruby>圧縮<rt>あっしゅく</rt></ruby>、<ruby>練習<rt>れんしゅう</rt></ruby>は タイミングなしで すぐ <ruby>結果<rt>けっか</rt></ruby></div>
  <button class="btn" id="mOk">とじる</button>`)||($("mOk").onclick=closeModal);
 load();show("title");
-window.__shukyubu={getSave:()=>S,startPractice,startMatch,timingGame,totalPow,renderTeam,renderSlots,teamPow,showRoster,renderPreMatch,myRoster,rivalRoster,getM:()=>M};
+window.__shukyubu={getSave:()=>S,startPractice,startMatch,timingGame,totalPow,renderTeam,renderSlots,teamPow,showRoster,renderPreMatch,myRoster,rivalRoster,getM:()=>M,doGacha,gachaFx};
 </script></body></html>
