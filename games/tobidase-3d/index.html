@@ -22,8 +22,8 @@
   #stick-knob { position:absolute; left:50%; top:50%; width:54px; height:54px; border-radius:50%; background:rgba(255,255,255,.75); border:3px solid #ff9800; transform:translate(-50%,-50%); }
   .tbtn { position:fixed; z-index:12; display:none; align-items:center; justify-content:center; border-radius:50%; border:3px solid #fff; color:#fff; font-weight:900; box-shadow:0 4px 0 rgba(0,0,0,.25); }
   #btn-jump { right:22px; bottom:calc(30px + env(safe-area-inset-bottom)); width:92px; height:92px; background:#e5484d; font-size:17px; }
-  #btn-pound { right:128px; bottom:calc(20px + env(safe-area-inset-bottom)); width:64px; height:64px; background:#3b82f6; font-size:12px; }
-  @media (pointer:coarse) { #stick, .tbtn { display:flex; } #stick { display:block; } }
+  #btn-pound { right:126px; bottom:calc(24px + env(safe-area-inset-bottom)); width:72px; height:72px; background:#3b82f6; font-size:13px; }
+  @media (pointer:coarse) { .tbtn { display:flex; } }
   /* オーバーレイ */
   .overlay { position:fixed; inset:0; z-index:20; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; background:linear-gradient(160deg,rgba(56,150,255,.88),rgba(80,200,120,.88)); color:#fff; text-align:center; padding:20px; }
   .overlay h1 { font-size:clamp(28px,7vw,46px); text-shadow:0 3px 0 rgba(0,0,0,.25); letter-spacing:1px; }
@@ -31,29 +31,57 @@
   .big-btn { background:#ffb300; color:#5d3500; border:4px solid #fff; border-radius:999px; padding:14px 44px; font-size:22px; font-weight:900; box-shadow:0 5px 0 rgba(0,0,0,.25); cursor:pointer; font-family:inherit; }
   .big-btn:active { transform:translateY(3px); box-shadow:0 2px 0 rgba(0,0,0,.25); }
   [hidden] { display:none !important; }
+  .topbtn { position:fixed; z-index:13; background:rgba(255,255,255,.88); border:3px solid #ff9800; color:#333; font-weight:900; border-radius:999px; padding:6px 14px; font-size:14px; font-family:inherit; cursor:pointer; }
+  #btn-pause { top:calc(44px + env(safe-area-inset-top)); right:10px; }
+  #btn-camreset { top:calc(44px + env(safe-area-inset-top)); right:118px; }
+  #bubble { position:fixed; top:calc(96px + env(safe-area-inset-top)); left:50%; transform:translateX(-50%); z-index:14; background:#fff; color:#333; font-weight:900; font-size:16px; border:3px solid #ff9800; border-radius:16px; padding:10px 18px; pointer-events:none; max-width:86vw; text-align:center; box-shadow:0 4px 0 rgba(0,0,0,.18); }
+  #bubble::after { content:""; position:absolute; left:50%; bottom:-12px; transform:translateX(-50%); border:6px solid transparent; border-top:8px solid #ff9800; }
+  #stick { display:none; }
+  #stick.active { display:block; }
+  .menu-btn { background:#fff; color:#333; border:3px solid #ff9800; border-radius:999px; padding:12px 34px; font-size:19px; font-weight:900; cursor:pointer; font-family:inherit; min-width:240px; }
+  #hint-list { background:rgba(255,255,255,.92); color:#333; border-radius:16px; padding:14px 20px; font-size:15px; font-weight:700; line-height:2; text-align:left; max-width:88vw; }
   #toast { position:fixed; top:18%; left:50%; transform:translateX(-50%); z-index:15; font-size:clamp(20px,6vw,34px); font-weight:900; color:#fff; text-shadow:0 2px 0 #b8860b,0 0 14px #facc15; pointer-events:none; opacity:0; transition:opacity .3s; white-space:nowrap; }
 </style>
 </head>
 <body>
 <canvas id="game-canvas"></canvas>
+<div id="load-error" hidden style="position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#87ceeb;color:#333;font-weight:900;text-align:center;padding:20px">
+  <div style="font-size:26px">よみこめませんでした</div>
+  <div style="font-size:15px;line-height:1.8">3Dの ぶひん（Three.js）を よみこめなかったよ。<br>ネットに つながっているか たしかめて、もういちど ひらいてね。</div>
+</div>
+<script>
+window.__bootTimer=setTimeout(function(){ if(!window.__gameBooted){ var d=document.getElementById('load-error'); if(d) d.hidden=false; } },8000);
+</script>
 
 <div class="hud" id="hud" hidden>
   <div>ライフ <span class="life" id="hud-life">★★★</span></div>
   <div><span class="coin">● コイン</span> <span id="hud-coin">0</span>　<span class="star">★ スター</span> <span id="hud-star">0 / 5</span></div>
 </div>
-<details id="ver"><summary>β1.0 ▾</summary><div>β1.0：3D箱庭アクションを公開。<br>スター5個・コイン20枚・敵5体。</div></details>
-<div id="guide">スティック/WASD：いどう<br>ボタン/Space：ジャンプ（3回で さんだんとび）<br>ドラッグ：カメラ　空中ボタン：ヒップドロップ</div>
+<details id="ver"><summary>β1.2 ▾</summary><div>β1.2：キャラと敵をオリジナルに作り直し（主人公そら／敵ぷにまる）。加速・減速、スティックの倒し具合で歩き・走り、長押しジャンプ、コヨーテタイムと先行入力、壁キック、着地の土ぼこりと伸び縮み、足音を追加。スマホはフローティングスティック＋ジャンプ／アクションの2ボタン、右ドラッグでカメラ。カメラ追従と「カメラをもどす」、丸い影、チュートリアル吹き出し、スターの名前とヒント、ポーズ画面（音ON/OFF・ヒント一覧）を追加。<br>β1.1：横の当たり判定（壁で止まる・段差0.3まで自動・浮島の下を通れる・塔は円柱判定）、カメラ基準移動とマルチタッチ修正、坂の下り吸着、ノックバック0.3秒、操作整理（ヒップドロップはShift・幅跳びはCキー・押した瞬間だけ反応）、三段受付0.4秒、踏み判定を甘く、敵コインはボーナス別カウント、Three.js読込失敗時の表示。<br>β1.0：3D箱庭アクションを公開。スター5個・コイン20枚・敵5体。</div></details>
+<div id="guide">スティック/WASD：いどう（たおし具合で あるき/はしり）<br>Space：ジャンプ（長おしで 高く）/ 3回で さんだんとび<br>Shift：空中で ヒップドロップ　C+Space：幅跳び　かべで ジャンプ：壁キック</div>
 <div id="toast"></div>
+<button class="topbtn" id="btn-camreset">カメラを<br>もどす</button>
+<button class="topbtn" id="btn-pause">ポーズ</button>
+<div id="bubble" hidden></div>
+
+<div class="overlay" id="pause-screen" hidden>
+  <h1>ポーズ</h1>
+  <button class="menu-btn" id="btn-resume">▶ つづける</button>
+  <button class="menu-btn" id="btn-sound">おと ON</button>
+  <button class="menu-btn" id="btn-hints">スターの ヒント</button>
+  <div id="hint-list" hidden></div>
+  <button class="menu-btn" id="btn-restart">↻ さいしょから</button>
+</div>
 
 <div id="stick"><div id="stick-knob"></div></div>
-<button class="tbtn" id="btn-pound">ヒップ<br>ドロップ</button>
+<button class="tbtn" id="btn-pound">アクション</button>
 <button class="tbtn" id="btn-jump">ジャンプ</button>
 
 <div class="overlay" id="start-screen">
   <h1>とびだせ！<br>3Dぼうけん</h1>
-  <p>⭐ パワースターを 5つ あつめよう ⭐<br>コインは 20まい あるよ。茶色い きのこに 横から ぶつかると ダメージ！<br>上から ふむと たおせるよ。</p>
+  <p>⭐ パワースターを 5つ あつめよう ⭐<br>コインは 20まい あるよ。むらさきの ぷにまるを たおすと ボーナスコインも でるよ。ぷにまるに 横から ぶつかると ダメージ！<br>上から ふむと たおせるよ。</p>
   <button class="big-btn" id="btn-start">▶ スタート</button>
-  <p style="font-size:13px">キーボード：WASD いどう / Space ジャンプ / 空中で Shift ヒップドロップ<br>タッチ：左スティック いどう / 右ボタン ジャンプ / 画面スワイプで カメラ</p>
+  <p style="font-size:13px">キーボード：WASD いどう / Space ジャンプ / 空中で Shift ヒップドロップ / C+Space 幅跳び<br>タッチ：左がわを さわると スティック / 右ボタン ジャンプ・アクション / 右がわ ドラッグで カメラ</p>
 </div>
 
 <div class="overlay" id="clear-screen" hidden>
@@ -104,51 +132,57 @@ function createTexture(type='grass'){
 function buildPlayerModel(){
   const root=new THREE.Group(); const parts={};
   const M=(col,r=0.5,m=0)=>new THREE.MeshStandardMaterial({color:col,roughness:r,metalness:m});
-  const matRed=M(0xe11d48,0.4), matBlue=M(0x2563eb), matSkin=M(0xfdba74,0.45), matWhite=M(0xffffff,0.3), matBrown=M(0x78350f,0.6), matYellow=M(0xfacc15,0.3,0.4), matBlack=M(0x1e293b);
+  const matCap=M(0xf97316,0.6), matHair=M(0x5b3a1e,0.7), matSkin=M(0xffcf9e,0.45), matShirt=M(0x22a06b,0.55), matPants=M(0xe7d8b7,0.6), matShoe=M(0xff7a1a,0.5), matWhite=M(0xffffff,0.35), matPack=M(0xffc93c,0.55), matBlack=M(0x1e293b);
   const bodyPivot=new THREE.Group(); root.add(bodyPivot); parts.bodyPivot=bodyPivot;
-  const torso=new THREE.Mesh(new THREE.CylinderGeometry(0.32,0.36,0.6,16),matBlue); torso.position.y=0.75; torso.castShadow=true; bodyPivot.add(torso);
-  const chest=new THREE.Mesh(new THREE.SphereGeometry(0.31,16,12),matRed); chest.position.set(0,0.92,0); bodyPivot.add(chest);
-  const btnGeo=new THREE.SphereGeometry(0.045,8,8);
-  const bL=new THREE.Mesh(btnGeo,matYellow); bL.position.set(-0.12,0.86,0.31);
-  const bR=new THREE.Mesh(btnGeo,matYellow); bR.position.set(0.12,0.86,0.31); bodyPivot.add(bL,bR);
-  const headGroup=new THREE.Group(); headGroup.position.set(0,1.32,0); bodyPivot.add(headGroup); parts.head=headGroup;
-  const head=new THREE.Mesh(new THREE.SphereGeometry(0.32,20,20),matSkin); head.castShadow=true; headGroup.add(head);
-  const nose=new THREE.Mesh(new THREE.SphereGeometry(0.09,12,12),matSkin); nose.position.set(0,-0.02,0.33); headGroup.add(nose);
-  const mustache=new THREE.Mesh(new THREE.BoxGeometry(0.24,0.06,0.08),matBrown); mustache.position.set(0,-0.1,0.29); headGroup.add(mustache);
-  const eyeGeo=new THREE.SphereGeometry(0.04,8,8);
-  const eL=new THREE.Mesh(eyeGeo,matBlack); eL.position.set(-0.1,0.06,0.29);
-  const eR=new THREE.Mesh(eyeGeo,matBlack); eR.position.set(0.1,0.06,0.29); headGroup.add(eL,eR);
-  const cap=new THREE.Mesh(new THREE.SphereGeometry(0.33,20,16,0,Math.PI*2,0,Math.PI*0.55),matRed); cap.position.y=0.05; headGroup.add(cap);
-  const brim=new THREE.Mesh(new THREE.CylinderGeometry(0.32,0.34,0.05,16),matRed); brim.position.set(0,0.14,0.14); brim.rotation.x=0.15; headGroup.add(brim);
-  function makeArm(side){ const p=new THREE.Group(); p.position.set(side*0.42,0.98,0);
-    const arm=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.08,0.38,12),matRed); arm.position.y=-0.16; arm.castShadow=true;
-    const glove=new THREE.Mesh(new THREE.SphereGeometry(0.12,12,12),matWhite); glove.position.y=-0.36;
-    p.add(arm,glove); bodyPivot.add(p); return p; }
+  const torso=new THREE.Mesh(new THREE.CylinderGeometry(0.30,0.34,0.58,16),matShirt); torso.position.y=0.76; torso.castShadow=true; bodyPivot.add(torso);
+  const pack=new THREE.Mesh(new THREE.BoxGeometry(0.42,0.5,0.2),matPack); pack.position.set(0,0.82,-0.33); pack.castShadow=true; bodyPivot.add(pack);
+  const packTop=new THREE.Mesh(new THREE.BoxGeometry(0.44,0.14,0.22),matCap); packTop.position.set(0,1.1,-0.33); bodyPivot.add(packTop);
+  const headGroup=new THREE.Group(); headGroup.position.set(0,1.3,0); bodyPivot.add(headGroup); parts.head=headGroup;
+  const head=new THREE.Mesh(new THREE.SphereGeometry(0.31,20,20),matSkin); head.castShadow=true; headGroup.add(head);
+  const hair=new THREE.Mesh(new THREE.SphereGeometry(0.325,20,16,0,Math.PI*2,0,Math.PI*0.5),matHair); hair.position.set(0,0.03,-0.03); headGroup.add(hair);
+  const capTop=new THREE.Mesh(new THREE.CylinderGeometry(0.30,0.335,0.17,16),matCap); capTop.position.y=0.26; headGroup.add(capTop);
+  const pom=new THREE.Mesh(new THREE.SphereGeometry(0.09,10,10),matWhite); pom.position.y=0.38; headGroup.add(pom);
+  const nose=new THREE.Mesh(new THREE.SphereGeometry(0.05,8,8),matSkin); nose.position.set(0,-0.03,0.30); headGroup.add(nose);
+  const eyeGeo=new THREE.SphereGeometry(0.045,8,8);
+  const eL=new THREE.Mesh(eyeGeo,matBlack); eL.position.set(-0.11,0.05,0.27);
+  const eR=new THREE.Mesh(eyeGeo,matBlack); eR.position.set(0.11,0.05,0.27); headGroup.add(eL,eR);
+  const cheekGeo=new THREE.SphereGeometry(0.05,8,8); const matCheek=new THREE.MeshStandardMaterial({color:0xffa08a,roughness:0.6});
+  const cL=new THREE.Mesh(cheekGeo,matCheek); cL.scale.set(1,0.6,0.4); cL.position.set(-0.2,-0.06,0.24);
+  const cR=cL.clone(); cR.position.x=0.2; headGroup.add(cL,cR);
+  function makeArm(side){ const p=new THREE.Group(); p.position.set(side*0.40,0.98,0);
+    const arm=new THREE.Mesh(new THREE.CylinderGeometry(0.085,0.075,0.36,12),matShirt); arm.position.y=-0.15; arm.castShadow=true;
+    const hand=new THREE.Mesh(new THREE.SphereGeometry(0.10,12,12),matSkin); hand.position.y=-0.35;
+    p.add(arm,hand); bodyPivot.add(p); return p; }
   parts.armL=makeArm(-1); parts.armR=makeArm(1);
-  function makeLeg(side){ const p=new THREE.Group(); p.position.set(side*0.16,0.48,0);
-    const leg=new THREE.Mesh(new THREE.CylinderGeometry(0.11,0.1,0.32,12),matBlue); leg.position.y=-0.16; leg.castShadow=true;
-    const shoe=new THREE.Mesh(new THREE.BoxGeometry(0.22,0.14,0.34),matBrown); shoe.position.set(0,-0.36,0.06); shoe.castShadow=true;
-    p.add(leg,shoe); bodyPivot.add(p); return p; }
+  function makeLeg(side){ const p=new THREE.Group(); p.position.set(side*0.15,0.48,0);
+    const leg=new THREE.Mesh(new THREE.CylinderGeometry(0.105,0.095,0.32,12),matPants); leg.position.y=-0.16; leg.castShadow=true;
+    const shoe=new THREE.Mesh(new THREE.BoxGeometry(0.21,0.13,0.33),matShoe); shoe.position.set(0,-0.36,0.05); shoe.castShadow=true;
+    const sole=new THREE.Mesh(new THREE.BoxGeometry(0.22,0.05,0.34),matWhite); sole.position.set(0,-0.43,0.05);
+    p.add(leg,shoe,sole); bodyPivot.add(p); return p; }
   parts.legL=makeLeg(-1); parts.legR=makeLeg(1);
   return {group:root, parts};
 }
 function buildEnemyModel(){
   const root=new THREE.Group(); const parts={};
   const M=(col,r=0.5)=>new THREE.MeshStandardMaterial({color:col,roughness:r});
-  const matCap=M(0x92400e), matStem=M(0xfde68a,0.6), matShoe=M(0x451a03,0.7);
+  const matBody=M(0x8b5cf6,0.45), matBelly=M(0xd8b4fe,0.5), matLeaf=M(0x2f9e44,0.6), matFoot=M(0xff7a1a,0.6);
   const matEye=new THREE.MeshStandardMaterial({color:0xffffff}), matPupil=new THREE.MeshStandardMaterial({color:0x0f172a});
   const body=new THREE.Group(); root.add(body); parts.body=body;
-  const stem=new THREE.Mesh(new THREE.CylinderGeometry(0.24,0.28,0.4,16),matStem); stem.position.y=0.32; stem.castShadow=true; body.add(stem);
-  const cap=new THREE.Mesh(new THREE.SphereGeometry(0.52,20,16),matCap); cap.scale.set(1.1,0.85,1.05); cap.position.y=0.72; cap.castShadow=true; body.add(cap);
-  [-0.14,0.14].forEach((xx,idx)=>{
-    const eye=new THREE.Mesh(new THREE.SphereGeometry(0.08,10,10),matEye); eye.scale.set(0.8,1.3,0.6); eye.position.set(xx,0.72,0.48);
-    const pupil=new THREE.Mesh(new THREE.SphereGeometry(0.04,8,8),matPupil); pupil.position.set(xx,0.71,0.52);
-    const brow=new THREE.Mesh(new THREE.BoxGeometry(0.18,0.04,0.06),matPupil); brow.position.set(xx,0.82,0.5); brow.rotation.z=idx===0?-0.35:0.35;
-    body.add(eye,pupil,brow);
+  const main=new THREE.Mesh(new THREE.SphereGeometry(0.5,20,16),matBody); main.scale.set(1.05,0.88,1.0); main.position.y=0.52; main.castShadow=true; body.add(main);
+  const belly=new THREE.Mesh(new THREE.SphereGeometry(0.34,14,12),matBelly); belly.scale.set(1,0.8,0.55); belly.position.set(0,0.42,0.30); body.add(belly);
+  const stem=new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.06,0.22,8),matLeaf); stem.position.y=0.98; body.add(stem);
+  const leaf=new THREE.Mesh(new THREE.SphereGeometry(0.17,10,8),matLeaf); leaf.scale.set(1.4,0.35,0.8); leaf.position.set(0.08,1.1,0); leaf.rotation.z=-0.35; body.add(leaf);
+  [-0.15,0.15].forEach((xx)=>{
+    const eye=new THREE.Mesh(new THREE.SphereGeometry(0.085,10,10),matEye); eye.scale.set(0.85,1.25,0.6); eye.position.set(xx,0.62,0.44);
+    const pupil=new THREE.Mesh(new THREE.SphereGeometry(0.042,8,8),matPupil); pupil.position.set(xx,0.60,0.50);
+    body.add(eye,pupil);
   });
-  const footGeo=new THREE.SphereGeometry(0.18,12,12);
-  const fL=new THREE.Mesh(footGeo,matShoe); fL.scale.set(0.9,0.6,1.3); fL.position.set(-0.22,0.11,0.05);
-  const fR=new THREE.Mesh(footGeo,matShoe); fR.scale.set(0.9,0.6,1.3); fR.position.set(0.22,0.11,0.05);
+  const cheekGeo=new THREE.SphereGeometry(0.055,8,8); const matCheek=new THREE.MeshStandardMaterial({color:0xf9a8d4,roughness:0.6});
+  const chL=new THREE.Mesh(cheekGeo,matCheek); chL.scale.set(1,0.6,0.4); chL.position.set(-0.3,0.48,0.38);
+  const chR=chL.clone(); chR.position.x=0.3; body.add(chL,chR);
+  const footGeo=new THREE.SphereGeometry(0.17,12,12);
+  const fL=new THREE.Mesh(footGeo,matFoot); fL.scale.set(0.95,0.55,1.35); fL.position.set(-0.24,0.09,0.05);
+  const fR=new THREE.Mesh(footGeo,matFoot); fR.scale.set(0.95,0.55,1.35); fR.position.set(0.24,0.09,0.05);
   root.add(fL,fR); parts.footL=fL; parts.footR=fR;
   return {group:root, parts};
 }
@@ -175,7 +209,7 @@ function buildPowerStarModel(){
 }
 
 /* ===== Web Audio 効果音（共有コンテキストで合成） ===== */
-let AC=null;
+let AC=null, SOUND_ON=true;
 function ac(){ if(!AC) AC=new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended') AC.resume(); return AC; }
 function tone(freq0,freq1,dur,type='square',vol=0.22,delay=0){
   try{ const ctx=ac(), t=ctx.currentTime+delay;
@@ -187,7 +221,9 @@ function tone(freq0,freq1,dur,type='square',vol=0.22,delay=0){
   }catch(e){}
 }
 function playSE(type){
-  if(type==='jump') tone(220,620,0.22,'square',0.2);
+  if(!SOUND_ON) return;
+  if(type==='step'){ tone(150+Math.random()*40,80,0.06,'triangle',0.07); }
+  else if(type==='jump') tone(220,620,0.22,'square',0.2);
   else if(type==='jump2') tone(300,760,0.24,'square',0.22);
   else if(type==='jump3'){ tone(340,980,0.3,'square',0.24); tone(680,1320,0.3,'triangle',0.18,0.05); }
   else if(type==='coin'){ tone(987.77,null,0.07,'sine',0.28); tone(1318.51,null,0.3,'sine',0.28,0.07); }
@@ -223,7 +259,7 @@ const solids=[];
 function addBox(w,h,d,mat,x,y,z,ry=0){
   const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
   m.position.set(x,y,z); m.rotation.y=ry; m.castShadow=true; m.receiveShadow=true; scene.add(m);
-  if(ry===0) solids.push({x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2,top:y+h/2});
+  if(ry===0) solids.push({x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2,top:y+h/2,bottom:y-h/2});
   return m;
 }
 const matGrass=new THREE.MeshStandardMaterial({map:texGrass,roughness:0.9});
@@ -247,7 +283,7 @@ function tree(x,z,s=1){
   const leaf=new THREE.Mesh(new THREE.SphereGeometry(1.5*s,12,10),matLeaf); leaf.position.y=2.9*s; leaf.castShadow=true; g.add(leaf);
   const leaf2=new THREE.Mesh(new THREE.SphereGeometry(1.0*s,12,10),matLeaf); leaf2.position.set(0.8*s,2.2*s,0.3*s); g.add(leaf2);
   g.position.set(x,0,z); scene.add(g);
-  solids.push({x0:x-0.4*s,x1:x+0.4*s,z0:z-0.4*s,z1:z+0.4*s,top:1.8*s});
+  solids.push({x0:x-0.4*s,x1:x+0.4*s,z0:z-0.4*s,z1:z+0.4*s,top:1.8*s,bottom:0});
 }
 tree(-6,-6); tree(8,4,1.2); tree(-24,-20); tree(26,24,1.1); tree(4,26,0.9); tree(-30,6);
 
@@ -260,12 +296,11 @@ addBox(7,0.4,7,matCheck,-14,3.2,-17.5);
 const ramps=[];
 function addRamp(x,z0,z1,w,h0,h1){
   const len=Math.abs(z1-z0), mid=(z0+z1)/2;
-  const geo=new THREE.BoxGeometry(w,0.6,len);
+  const slopeLen=Math.hypot(len,h1-h0); // 見た目の長さは斜面の長さに合わせる
+  const geo=new THREE.BoxGeometry(w,0.6,slopeLen);
   const m=new THREE.Mesh(geo,matGrass);
-  const slope=Math.atan2(h1-h0,len);
-  m.position.set(x,(h0+h1)/2-0.3,mid); m.rotation.x=(z1>z0? slope : -slope) * (h1>h0?1:-1);
-  // 視覚は近似：回転方向は z1 側が高くなるよう調整
-  m.rotation.x = Math.atan2(h0-h1, z1-z0) + (z1>z0?0:0);
+  m.position.set(x,(h0+h1)/2-0.28,mid);
+  m.rotation.x=Math.atan2(h1-h0,-(z1-z0));
   m.castShadow=true; m.receiveShadow=true; scene.add(m);
   ramps.push({x0:x-w/2,x1:x+w/2,z0:Math.min(z0,z1),z1:Math.max(z0,z1),za:z0,zb:z1,h0,h1});
   return m;
@@ -293,7 +328,7 @@ const tower=new THREE.Mesh(new THREE.CylinderGeometry(3,3.4,8,18),matBrick);
 tower.position.set(-22,4,20); tower.castShadow=true; tower.receiveShadow=true; scene.add(tower);
 const roof=new THREE.Mesh(new THREE.CylinderGeometry(3.6,3.6,0.5,18),matCheck);
 roof.position.set(-22,8.25,20); roof.castShadow=true; scene.add(roof);
-solids.push({x0:-25.6,x1:-18.4,z0:16.4,z1:23.6,top:8.5});
+solids.push({cyl:true,cx:-22,cz:20,r:3.5,top:8.5,bottom:0});
 for(let i=0;i<8;i++){
   const a=i/8*Math.PI*2, r=4.6, h=1.1*(i+1);
   addBox(2,0.45,2,matWood,-22+Math.cos(a)*r, h-0.22, 20+Math.sin(a)*r);
@@ -314,20 +349,82 @@ for(let i=0;i<8;i++){
   g.position.set(-40+i*11,16+Math.random()*5,-30+Math.random()*55); scene.add(g);
 }
 
-function groundHeight(x,z){
+const STEP=0.3;          // 自動で乗れる段差
+const P_HEIGHT=1.65;     // プレイヤーの高さ（頭ぶつけ判定用）
+const P_R=0.42;          // プレイヤーの半径
+function rampHeightAt(r,x,z){ const t=(z-r.za)/(r.zb-r.za); return r.h0+(r.h1-r.h0)*t; }
+function inRamp(r,x,z){ return x>=r.x0&&x<=r.x1&&z>=r.z0&&z<=r.z1; }
+function groundHeight(x,z,maxTop=Infinity){
+  // maxTop より高い上面は「足場」として数えない（横から触れて上にワープしない）
   let h=0;
-  for(const s of solids){ if(x>=s.x0&&x<=s.x1&&z>=s.z0&&z<=s.z1) h=Math.max(h,s.top); }
-  for(const r of ramps){ if(x>=r.x0&&x<=r.x1&&z>=r.z0&&z<=r.z1){ const t=(z-r.za)/(r.zb-r.za); h=Math.max(h, r.h0+(r.h1-r.h0)*t); } }
+  for(const s of solids){
+    if(s.cyl){ const dx=x-s.cx,dz=z-s.cz; if(dx*dx+dz*dz<=s.r*s.r && s.top<=maxTop) h=Math.max(h,s.top); continue; }
+    if(x>=s.x0&&x<=s.x1&&z>=s.z0&&z<=s.z1 && s.top<=maxTop) h=Math.max(h,s.top);
+  }
+  for(const r of ramps){ if(inRamp(r,x,z)){ const hh=rampHeightAt(r,x,z); if(hh<=maxTop) h=Math.max(h,hh); } }
   return h;
+}
+function rampBlocks(x,z,feetY){
+  for(const r of ramps){ if(inRamp(r,x,z) && rampHeightAt(r,x,z)>feetY+STEP) return true; }
+  return false;
+}
+/* 横方向の当たり判定: 円（半径r）×足場AABB/円柱。最小のめり込み方向へ押し出すので壁沿いに滑れる */
+function collideHorizontal(pos,r,feetY){
+  const headY=feetY+P_HEIGHT;
+  for(const s of solids){
+    if(s.cyl){
+      const dx=pos.x-s.cx, dz=pos.z-s.cz, rr=s.r+r, d2=dx*dx+dz*dz;
+      if(d2<rr*rr && feetY<s.top-STEP && headY>s.bottom+0.01){
+        const d=Math.sqrt(d2)||0.001; pos.x=s.cx+dx/d*rr; pos.z=s.cz+dz/d*rr;
+      }
+      continue;
+    }
+    if(pos.x>s.x0-r&&pos.x<s.x1+r&&pos.z>s.z0-r&&pos.z<s.z1+r){
+      if(feetY<s.top-STEP && headY>s.bottom+0.01){
+        const pl=pos.x-(s.x0-r), pr=(s.x1+r)-pos.x, pb=pos.z-(s.z0-r), pf=(s.z1+r)-pos.z;
+        const m=Math.min(pl,pr,pb,pf);
+        if(m===pl) pos.x=s.x0-r; else if(m===pr) pos.x=s.x1+r; else if(m===pb) pos.z=s.z0-r; else pos.z=s.z1+r;
+      }
+    }
+  }
+}
+/* XとZを別々に動かす。坂の高い側へは横から入れない */
+function moveEntity(pos,dx,dz,r,feetY){
+  if(dx){ const px=pos.x; pos.x+=dx; if(rampBlocks(pos.x,pos.z,feetY)) pos.x=px; else collideHorizontal(pos,r,feetY); }
+  if(dz){ const pz=pos.z; pos.z+=dz; if(rampBlocks(pos.x,pos.z,feetY)) pos.z=pz; else collideHorizontal(pos,r,feetY); }
+}
+/* 頭ぶつけ: 上昇中に浮き足場の下面へ当たったら止まる */
+function headBump(pos,prevFeet){
+  const prevHead=prevFeet+P_HEIGHT, newHead=pos.y+P_HEIGHT;
+  let ceil=null;
+  for(const s of solids){
+    if(!(s.bottom>0)) continue;
+    let inside;
+    if(s.cyl){ const dx=pos.x-s.cx,dz=pos.z-s.cz; inside=dx*dx+dz*dz<=s.r*s.r; }
+    else inside=pos.x>=s.x0&&pos.x<=s.x1&&pos.z>=s.z0&&pos.z<=s.z1;
+    if(inside && prevFeet<s.bottom && prevHead<=s.bottom+0.001 && newHead>=s.bottom){
+      ceil=ceil===null? s.bottom : Math.min(ceil,s.bottom);
+    }
+  }
+  if(ceil!==null){ pos.y=ceil-P_HEIGHT; return true; }
+  return false;
+}
+/* カメラ用: 点が足場の中にあるか */
+function pointInSolid(x,y,z){
+  for(const s of solids){
+    if(s.cyl){ const dx=x-s.cx,dz=z-s.cz; if(dx*dx+dz*dz<(s.r+0.2)*(s.r+0.2) && y<s.top && y>s.bottom-0.2) return true; continue; }
+    if(x>=s.x0&&x<=s.x1&&z>=s.z0&&z<=s.z1 && y<s.top+0.05 && y>s.bottom-0.2) return true;
+  }
+  return false;
 }
 
 /* ===== コイン ===== */
 const coins=[];
 const coinGeo=new THREE.CylinderGeometry(0.42,0.42,0.1,20);
 const coinMat=new THREE.MeshStandardMaterial({color:0xffd21f,metalness:0.7,roughness:0.25,emissive:0x8a6d00,emissiveIntensity:0.35});
-function addCoin(x,y,z){
+function addCoin(x,y,z,bonus=false){
   const m=new THREE.Mesh(coinGeo,coinMat); m.rotation.x=Math.PI/2; m.position.set(x,y,z); m.castShadow=true; scene.add(m);
-  coins.push({mesh:m,taken:false,baseY:y});
+  coins.push({mesh:m,taken:false,baseY:y,bonus});
 }
 const coinSpots=[
   [0,0.7,-4],[3,0.7,2],[-3,0.7,6],[10,0.7,-4],[-14,3.9,-17.5],[6,4.7,-28],[28,7.2,-20],[16,1.8,16],
@@ -338,15 +435,15 @@ coinSpots.forEach(p=>addCoin(p[0],p[1],p[2]));
 
 /* ===== スター ===== */
 const stars=[];
-function addStar(x,y,z){
+function addStar(x,y,z,name,hint){
   const s=buildPowerStarModel(); s.group.position.set(x,y,z); scene.add(s.group);
-  stars.push({group:s.group,parts:s.parts,taken:false,baseY:y});
+  stars.push({group:s.group,parts:s.parts,taken:false,baseY:y,name,hint});
 }
-addStar(-14,3.4,-17.5);   // 高台
-addStar(28,6.5,-20);      // 浮島
-addStar(6,4,-28);         // 坂道の丘
-addStar(16,1.1,16);       // 水場の小島
-addStar(-22,8.5,20);      // 塔の屋上
+addStar(-14,3.4,-17.5,'たかだいの スター','かいだんを のぼった さきに あるよ');
+addStar(28,6.5,-20,'うきじまの スター','木の あしばを ジャンプで わたって いこう');
+addStar(6,4,-28,'おかの スター','さかを かけのぼった てっぺんに あるよ');
+addStar(16,1.1,16,'みずべの スター','池の まんなかの 小島に あるよ');
+addStar(-22,8.5,20,'塔の スター','塔の まわりの あしばを ぐるっと のぼろう');
 
 /* ===== 敵 ===== */
 const enemies=[];
@@ -371,59 +468,123 @@ function burst(pos,color,n=18){
   }
 }
 
+/* 丸い影 */
+const shadowMat=new THREE.MeshBasicMaterial({color:0x14532d,transparent:true,opacity:0.35,depthWrite:false});
+const shadowGeo=new THREE.CircleGeometry(0.5,20);
+function makeShadow(){ const m=new THREE.Mesh(shadowGeo,shadowMat); m.rotation.x=-Math.PI/2; scene.add(m); return m; }
+const playerShadow=makeShadow();
+for(const e of enemies) e.shadow=makeShadow();
+
 /* ===== プレイヤー ===== */
 const player=buildPlayerModel(); scene.add(player.group);
 const P={ pos:new THREE.Vector3(0,0,10), vel:new THREE.Vector3(), face:0, grounded:false,
-  jumpChain:0, lastLand:-9, poundState:0, poundTimer:0, invincible:0, spin:0, walkPhase:0 };
+  jumpChain:0, lastLand:-9, poundState:0, poundTimer:0, invincible:0, spin:0, walkPhase:0, kbTimer:0, lastGroundT:-9, squashT:0, stepDist:0, jumpCut:false };
 const SPAWN=new THREE.Vector3(0,0,10);
-let life=3, coinCount=0, starCount=0, started=false, cleared=false;
+let life=3, coinCount=0, bonusCoins=0, starCount=0, started=false, cleared=false;
 
 const hudLife=document.getElementById('hud-life'), hudCoin=document.getElementById('hud-coin'), hudStar=document.getElementById('hud-star');
 function updateHUD(){
   hudLife.textContent='★★★'.slice(0,life)+'☆☆☆'.slice(0,3-life);
-  hudCoin.textContent=coinCount; hudStar.textContent=starCount+' / 5';
+  hudCoin.textContent=coinCount+(bonusCoins>0?'（ボーナス+'+bonusCoins+'）':''); hudStar.textContent=starCount+' / 5';
 }
 const toast=document.getElementById('toast');
+const tutFlags={moved:false,jumped:false,longed:false};
+let tutStep=0, tutShownAt=-1, tutMoveDist=0;
+const TUT=[
+  {text:'ひだりがわを さわって、スティックで うごいてみよう！', done:()=>tutFlags.moved},
+  {text:'ジャンプボタンで ジャンプ！ ながおしで たかく とべるよ', done:()=>tutFlags.jumped},
+  {text:'はしりながら アクションで 幅跳び！ 空中では ヒップドロップに なるよ', done:()=>tutFlags.longed},
+  {text:'スターを 5つ あつめよう！ こまったら ポーズの ヒントを みてね', done:()=>starCount>=1}
+];
+/* 壁キック用: 近くの壁の法線を返す */
+function wallNormal(pos){
+  const headY=pos.y+P_HEIGHT;
+  for(const sl of solids){
+    if(pos.y>=sl.top-0.05 || headY<=sl.bottom+0.05) continue;
+    if(sl.cyl){ const dx=pos.x-sl.cx,dz=pos.z-sl.cz; const d=Math.hypot(dx,dz);
+      if(d>0.01 && d<sl.r+P_R+0.3) return {x:dx/d,z:dz/d}; continue; }
+    const cxp=Math.max(sl.x0,Math.min(sl.x1,pos.x)), czp=Math.max(sl.z0,Math.min(sl.z1,pos.z));
+    const nx=pos.x-cxp, nz=pos.z-czp, nl=Math.hypot(nx,nz);
+    if(nl>0.001 && nl<P_R+0.3) return {x:nx/nl,z:nz/nl};
+  }
+  return null;
+}
 let toastTimer=null;
 function showToast(txt){ toast.textContent=txt; toast.style.opacity=1; clearTimeout(toastTimer); toastTimer=setTimeout(()=>toast.style.opacity=0,1600); }
 
 /* ===== 入力 ===== */
 const keys={};
-addEventListener('keydown',e=>{ keys[e.code]=true; if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)) e.preventDefault(); });
-addEventListener('keyup',e=>{ keys[e.code]=false; });
-/* カメラ */
-let camYaw=0, camPitch=0.32;
-let dragging=false,lastPX=0,lastPY=0;
-canvas.addEventListener('pointerdown',e=>{ dragging=true; lastPX=e.clientX; lastPY=e.clientY; });
-addEventListener('pointerup',()=>dragging=false);
-addEventListener('pointermove',e=>{
-  if(!dragging) return;
-  camYaw-=(e.clientX-lastPX)*0.005; camPitch+=(e.clientY-lastPY)*0.004;
-  camPitch=Math.max(0.05,Math.min(1.2,camPitch)); lastPX=e.clientX; lastPY=e.clientY;
+let jumpQueued=false, jumpQueuedAt=-9, poundQueued=false, actionQueued=false, jumpHeld=false;
+addEventListener('keydown',e=>{
+  keys[e.code]=true;
+  if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)) e.preventDefault();
+  if(e.code==='Space') jumpHeld=true;
+  if(e.repeat) return; // 長押しの連続発動を防ぐ（押した瞬間だけ）
+  if(e.code==='Space'){ jumpQueued=true; jumpQueuedAt=performance.now()/1000; }
+  if(e.code==='ShiftLeft'||e.code==='ShiftRight') poundQueued=true;
+  if(e.code==='KeyC') actionQueued=true;
 });
-/* 仮想スティック */
+addEventListener('keyup',e=>{ keys[e.code]=false; if(e.code==='Space') jumpHeld=false; });
+/* カメラ（canvasで始まった指のpointerIdだけを追う） */
+let camYaw=0, camPitch=0.32;
+let camPointerId=null,lastPX=0,lastPY=0,lastManualCam=-99,camResetTarget=null;
+/* フローティングスティック（左がわに触れた場所へ出す） */
 const stickVec={x:0,y:0};
 const stickEl=document.getElementById('stick'), knob=document.getElementById('stick-knob');
-let stickId=null;
-function stickHandle(e){
-  const r=stickEl.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2;
-  let dx=e.clientX-cx, dy=e.clientY-cy; const len=Math.hypot(dx,dy), max=42;
+let stickId=null, stickBase={x:0,y:0};
+function stickHandle(cx,cy){
+  let dx=cx-stickBase.x, dy=cy-stickBase.y; const len=Math.hypot(dx,dy), max=42;
   if(len>max){ dx*=max/len; dy*=max/len; }
   knob.style.transform=`translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
   stickVec.x=dx/max; stickVec.y=dy/max;
 }
-stickEl.addEventListener('pointerdown',e=>{ stickId=e.pointerId; stickEl.setPointerCapture(e.pointerId); stickHandle(e); e.preventDefault(); });
-stickEl.addEventListener('pointermove',e=>{ if(e.pointerId===stickId) stickHandle(e); });
-const stickEnd=e=>{ if(e.pointerId===stickId){ stickId=null; stickVec.x=stickVec.y=0; knob.style.transform='translate(-50%,-50%)'; } };
-stickEl.addEventListener('pointerup',stickEnd); stickEl.addEventListener('pointercancel',stickEnd);
-/* タッチボタン */
-let jumpQueued=false, poundQueued=false;
-const press=(el,fn)=>{ el.addEventListener('pointerdown',e=>{ e.preventDefault(); fn(); }); };
-press(document.getElementById('btn-jump'),()=>{ jumpQueued=true; });
-press(document.getElementById('btn-pound'),()=>{ poundQueued=true; });
+canvas.addEventListener('pointerdown',e=>{
+  if(e.clientX<innerWidth*0.5 && stickId===null){
+    stickId=e.pointerId; stickBase={x:e.clientX,y:e.clientY};
+    stickEl.style.left=(e.clientX-62)+'px'; stickEl.style.top=(e.clientY-62)+'px';
+    stickEl.style.right='auto'; stickEl.style.bottom='auto';
+    stickEl.classList.add('active'); stickHandle(e.clientX,e.clientY);
+  } else if(camPointerId===null){
+    camPointerId=e.pointerId; lastPX=e.clientX; lastPY=e.clientY;
+  }
+  e.preventDefault();
+});
+addEventListener('pointermove',e=>{
+  if(stickId!==null&&e.pointerId===stickId){ stickHandle(e.clientX,e.clientY); return; }
+  if(camPointerId===null||e.pointerId!==camPointerId) return;
+  camYaw-=(e.clientX-lastPX)*0.005; camPitch+=(e.clientY-lastPY)*0.004;
+  camPitch=Math.max(0.05,Math.min(1.2,camPitch)); lastPX=e.clientX; lastPY=e.clientY;
+  lastManualCam=performance.now()/1000; camResetTarget=null;
+});
+const ptrEnd=e=>{
+  if(e.pointerId===camPointerId) camPointerId=null;
+  if(e.pointerId===stickId){ stickId=null; stickVec.x=stickVec.y=0; knob.style.transform='translate(-50%,-50%)'; stickEl.classList.remove('active'); }
+};
+addEventListener('pointerup',ptrEnd);
+addEventListener('pointercancel',ptrEnd);
+/* タッチボタン（ジャンプ／アクション） */
+const btnJump=document.getElementById('btn-jump'), btnAction=document.getElementById('btn-pound');
+btnJump.addEventListener('pointerdown',e=>{ e.preventDefault(); jumpQueued=true; jumpQueuedAt=performance.now()/1000; jumpHeld=true; });
+const jumpBtnEnd=e=>{ jumpHeld=false; };
+btnJump.addEventListener('pointerup',jumpBtnEnd); btnJump.addEventListener('pointercancel',jumpBtnEnd);
+btnAction.addEventListener('pointerdown',e=>{ e.preventDefault(); actionQueued=true; });
+/* ポーズとカメラリセット */
+let paused=false;
+const pauseScreen=document.getElementById('pause-screen');
+document.getElementById('btn-pause').addEventListener('click',()=>{ if(!started||cleared) return; paused=true; pauseScreen.hidden=false; document.getElementById('bubble').hidden=true; });
+document.getElementById('btn-resume').addEventListener('click',()=>{ paused=false; pauseScreen.hidden=true; });
+document.getElementById('btn-sound').addEventListener('click',e=>{ SOUND_ON=!SOUND_ON; e.currentTarget.textContent=SOUND_ON?'おと ON':'おと OFF'; if(SOUND_ON) playSE('coin'); });
+document.getElementById('btn-restart').addEventListener('click',()=>location.reload());
+document.getElementById('btn-hints').addEventListener('click',()=>{
+  const hl=document.getElementById('hint-list');
+  if(!hl.hidden){ hl.hidden=true; return; }
+  hl.innerHTML=stars.map(st=>(st.taken?'★ ':'☆ ')+'<b>'+st.name+'</b>：'+st.hint).join('<br>');
+  hl.hidden=false;
+});
+document.getElementById('btn-camreset').addEventListener('click',()=>{ camResetTarget=null; camYaw=P.face+Math.PI; camPitch=0.32; lastManualCam=performance.now()/1000; });
 
 function startGame(){
-  ac(); started=true;
+  ac(); started=true; lastManualCam=performance.now()/1000;
   document.getElementById('start-screen').hidden=true;
   document.getElementById('hud').hidden=false;
 }
@@ -431,11 +592,17 @@ document.getElementById('btn-start').addEventListener('click',startGame);
 document.getElementById('btn-retry').addEventListener('click',()=>location.reload());
 document.getElementById('btn-retry2').addEventListener('click',()=>location.reload());
 
+function killEnemy(e,bounce){
+  if(!e.alive) return;
+  e.alive=false; const ep=e.group.position; scene.remove(e.group); playSE('stomp'); burst(ep.clone().setY(ep.y+0.8),0x8b5cf6,14);
+  if(bounce){ P.vel.y=10; P.poundState=0; }
+  addCoin(ep.x,ep.y+0.8,ep.z,true); showToast('たおした！ ボーナスコインが でたよ');
+}
 function damage(fromPos){
   if(P.invincible>0||cleared) return;
   life--; updateHUD(); playSE('damage'); showToast('いたい！');
   const dir=P.pos.clone().sub(fromPos); dir.y=0; dir.normalize();
-  P.vel.x=dir.x*9; P.vel.z=dir.z*9; P.vel.y=6; P.invincible=1.2;
+  P.vel.x=dir.x*9; P.vel.z=dir.z*9; P.vel.y=6; P.invincible=1.2; P.kbTimer=0.3;
   if(life<=0){ document.getElementById('over-screen').hidden=false; started=false; }
 }
 function respawn(){
@@ -457,7 +624,7 @@ function animate(){
   for(let i=particles.length-1;i>=0;i--){ const p=particles[i]; p.life-=dt; p.v.y-=12*dt; p.mesh.position.addScaledVector(p.v,dt); p.mesh.rotation.x+=dt*5;
     if(p.life<=0){ scene.remove(p.mesh); particles.splice(i,1); } }
 
-  if(started && !cleared){
+  if(started && !cleared && !paused){
     /* 入力ベクトル（カメラ基準） */
     let ix=0, iz=0;
     if(keys.KeyW||keys.ArrowUp) iz-=1;
@@ -465,58 +632,124 @@ function animate(){
     if(keys.KeyA||keys.ArrowLeft) ix-=1;
     if(keys.KeyD||keys.ArrowRight) ix+=1;
     ix+=stickVec.x; iz+=stickVec.y;
-    const il=Math.hypot(ix,iz); if(il>1){ ix/=il; iz/=il; }
-    if(keys.KeyQ) camYaw+=dt*1.8;
-    if(keys.KeyE) camYaw-=dt*1.8;
+    const il=Math.hypot(ix,iz), mag=Math.min(1,il);
+    if(keys.KeyQ){ camYaw+=dt*1.8; lastManualCam=performance.now()/1000; }
+    if(keys.KeyE){ camYaw-=dt*1.8; lastManualCam=performance.now()/1000; }
     const sin=Math.sin(camYaw), cos=Math.cos(camYaw);
-    const mx=ix*cos - iz*sin, mz=ix*sin + iz*cos;
-    const dash=(keys.ShiftLeft&&P.grounded)||false;
-    const speed=keys.ControlLeft||keys.KeyC ? 6 : (dash?9.5:6.5);
-    const moving=Math.hypot(mx,mz)>0.12;
+    let dirx=0,dirz=0;
+    if(il>0.01){ dirx=ix/il; dirz=iz/il; }
+    const wx=dirx*cos + dirz*sin, wz=-dirx*sin + dirz*cos;
+    const movingNow=mag>0.12;
+    const dash=((keys.ShiftLeft||keys.ShiftRight)&&P.grounded)||false;
+    let targetSpeed=0;
+    if(mag>0.05){ targetSpeed= mag<0.55 ? 6.0*mag : 3.3+(mag-0.55)/0.45*3.9; if(dash) targetSpeed*=1.3; }
+    const txv=wx*targetSpeed, tzv=wz*targetSpeed;
 
+    if(P.kbTimer>0) P.kbTimer-=dt;
     if(P.poundState===1){ /* 空中で停止 */
       P.poundTimer-=dt; P.vel.set(0,0,0);
       if(P.poundTimer<=0){ P.poundState=2; P.vel.y=-38; playSE('pound'); }
     } else if(P.poundState!==2){
-      P.vel.x=mx*speed*(moving?1:0); P.vel.z=mz*speed*(moving?1:0);
-      if(moving){ const target=Math.atan2(P.vel.x,P.vel.z); let d=target-P.face; while(d>Math.PI)d-=Math.PI*2; while(d<-Math.PI)d+=Math.PI*2; P.face+=d*Math.min(1,dt*12); }
+      if(P.kbTimer<=0){ /* 加速・減速（急な切り返しはターンの動きになる） */
+        const rate=P.grounded?42:20;
+        const dvx=txv-P.vel.x, dvz=tzv-P.vel.z, dl=Math.hypot(dvx,dvz), maxD=rate*dt;
+        if(dl>maxD){ P.vel.x+=dvx/dl*maxD; P.vel.z+=dvz/dl*maxD; } else { P.vel.x=txv; P.vel.z=tzv; }
+      }
+      if(movingNow){ const target=Math.atan2(wx,wz); let d=target-P.face; while(d>Math.PI)d-=Math.PI*2; while(d<-Math.PI)d+=Math.PI*2; P.face+=d*Math.min(1,dt*12); }
     }
-    /* ジャンプ */
-    const jumpPressed=keys.Space||jumpQueued; jumpQueued=false;
-    if(jumpPressed){
-      if(P.grounded){
+    /* ジャンプ系 */
+    function doLongJump(){ P.vel.y=8.5; const fx=Math.sin(P.face), fz=Math.cos(P.face); P.vel.x=fx*16; P.vel.z=fz*16; playSE('jump2'); P.jumpChain=0; P.grounded=false; P.jumpCut=false; tutFlags.longed=true; }
+    function tryJump(){
+      const canGround=P.grounded || (t-P.lastGroundT<=0.1); /* コヨーテタイム0.1秒 */
+      if(canGround){
         const sinceLand=t-P.lastLand;
-        P.jumpChain=(sinceLand<=0.25&&moving)? Math.min(P.jumpChain+1,3):1;
-        if((keys.ControlLeft||keys.KeyC)&&moving){ /* 幅跳び */
-          P.vel.y=8.5; const fx=Math.sin(P.face), fz=Math.cos(P.face); P.vel.x=fx*17; P.vel.z=fz*17; playSE('jump2'); P.jumpChain=0;
-        } else if(P.jumpChain===3){ P.vel.y=15.5; P.spin=Math.PI*2; playSE('jump3'); }
+        P.jumpChain=(sinceLand<=0.4&&movingNow)? Math.min(P.jumpChain+1,3):1;
+        if(keys.KeyC&&movingNow){ doLongJump(); }
+        else if(P.jumpChain===3){ P.vel.y=15.5; P.spin=Math.PI*2; playSE('jump3'); }
         else if(P.jumpChain===2){ P.vel.y=13; playSE('jump2'); }
         else { P.vel.y=11; playSE('jump'); }
-        P.grounded=false;
+        P.grounded=false; P.jumpCut=false; tutFlags.jumped=true;
+        return true;
       }
-      keys.Space=false;
+      const n=wallNormal(P.pos); /* 壁キック */
+      if(n && P.poundState===0){ P.vel.y=12.5; P.vel.x=n.x*7.5; P.vel.z=n.z*7.5; P.face=Math.atan2(n.x,n.z); P.jumpChain=0; P.jumpCut=false; playSE('jump2'); tutFlags.jumped=true; return true; }
+      return false;
     }
-    /* ヒップドロップ */
-    const poundPressed=keys.ShiftLeft||keys.ShiftRight||keys.KeyE||poundQueued; poundQueued=false;
-    if(poundPressed && !P.grounded && P.poundState===0){ P.poundState=1; P.poundTimer=0.28; }
+    if(actionQueued){ actionQueued=false;
+      if(!P.grounded && P.poundState===0){ P.poundState=1; P.poundTimer=0.28; }
+      else if(P.grounded && Math.hypot(P.vel.x,P.vel.z)>4){ doLongJump(); }
+      else if(P.grounded){ jumpQueued=true; jumpQueuedAt=performance.now()/1000; }
+    }
+    if(poundQueued){ poundQueued=false; if(!P.grounded && P.poundState===0){ P.poundState=1; P.poundTimer=0.28; } }
+    if(jumpQueued){ /* 先行入力0.15秒 */
+      if(tryJump()) jumpQueued=false;
+      else if(performance.now()/1000-jumpQueuedAt>0.15) jumpQueued=false;
+    }
 
-    /* 物理 */
-    P.vel.y-=30*dt;
-    if(P.poundState===2) P.vel.y=-38;
-    P.pos.addScaledVector(P.vel,dt);
-    const gh=groundHeight(P.pos.x,P.pos.z);
-    if(P.pos.y<=gh){
-      if(!P.grounded){ P.lastLand=t; if(P.poundState===2){ burst(P.pos.clone().setY(gh+0.3),0xd6c48a,10); playSE('pound'); } P.poundState=0; }
-      P.pos.y=gh; P.vel.y=0; P.grounded=true;
-    } else if(P.pos.y>gh+0.02){ P.grounded=false; }
+    /* 物理: 横はX/Z別々に動かして壁で止まる */
+    moveEntity(P.pos, P.vel.x*dt, P.vel.z*dt, P_R, P.pos.y);
+    /* 接地中: 坂を下る時は少し下の地面へ吸着させる */
+    if(P.grounded && P.vel.y<=0){
+      const gh0=groundHeight(P.pos.x,P.pos.z,P.pos.y+STEP);
+      if(P.pos.y-gh0<=0.55){ P.pos.y=gh0; P.vel.y=0; }
+      else P.grounded=false;
+    }
+    if(!P.grounded){
+      if(!jumpHeld && !P.jumpCut && P.vel.y>5.5){ P.vel.y=5.5; P.jumpCut=true; } /* 短押しは低く */
+      const prevFeet=P.pos.y;
+      P.vel.y-=30*dt;
+      if(P.poundState===2) P.vel.y=-38;
+      P.pos.y+=P.vel.y*dt;
+      if(P.vel.y>0 && headBump(P.pos,prevFeet)) P.vel.y=0;
+      if(P.vel.y<=0){
+        const gh=groundHeight(P.pos.x,P.pos.z,prevFeet+STEP);
+        if(P.pos.y<=gh){
+          const fallV=P.vel.y;
+          P.pos.y=gh; P.vel.y=0; P.grounded=true; P.lastLand=t;
+          if(fallV<-9){ burst(P.pos.clone().setY(gh+0.15),0xd6c48a,8); P.squashT=1; }
+          else if(fallV<-5){ P.squashT=0.7; }
+          if(P.poundState===2){ /* ヒップドロップ着地の衝撃でも敵を倒せる */
+            burst(P.pos.clone().setY(gh+0.3),0xd6c48a,10); playSE('pound');
+            for(const e of enemies){ if(!e.alive) continue; const ep=e.group.position;
+              if(Math.hypot(P.pos.x-ep.x,P.pos.z-ep.z)<1.3 && Math.abs(ep.y-gh)<1.2) killEnemy(e,false); }
+          }
+          P.poundState=0;
+        }
+      }
+    }
+    if(P.grounded) P.lastGroundT=t;
     /* 落下 */
     if(P.pos.y<-12){ life--; updateHUD(); playSE('damage'); if(life<=0){ document.getElementById('over-screen').hidden=false; started=false; } else respawn(); }
     /* 世界の端 */
     P.pos.x=Math.max(-43,Math.min(43,P.pos.x)); P.pos.z=Math.max(-43,Math.min(43,P.pos.z));
     if(P.invincible>0) P.invincible-=dt;
 
+    /* 足音と移動距離（チュートリアル用） */
+    { const hd=Math.hypot(P.vel.x,P.vel.z)*dt; tutMoveDist+=hd; if(tutMoveDist>3) tutFlags.moved=true;
+      if(P.grounded && Math.hypot(P.vel.x,P.vel.z)>1){ P.stepDist+=hd; if(P.stepDist>2.3){ P.stepDist=0; playSE('step'); } } }
+    /* チュートリアル吹き出し */
+    { const bubble=document.getElementById('bubble');
+      if(tutStep<TUT.length){ if(tutShownAt<0) tutShownAt=t; bubble.hidden=false; bubble.textContent=TUT[tutStep].text;
+        if(TUT[tutStep].done()||t-tutShownAt>16){ tutStep++; tutShownAt=t; } }
+      else bubble.hidden=true; }
+    /* カメラ追従（走る方向へゆっくり。手で動かした直後は追従しない） */
+    { const spdF=Math.hypot(P.vel.x,P.vel.z);
+      if(spdF>4.5 && camPointerId===null && performance.now()/1000-lastManualCam>4){
+        let d=(P.face+Math.PI)-camYaw; while(d>Math.PI)d-=Math.PI*2; while(d<-Math.PI)d+=Math.PI*2;
+        if(Math.abs(d)<2.2) camYaw+=d*Math.min(1,dt*0.45);
+      } }
     /* モデル反映 */
     player.group.position.copy(P.pos);
+    /* スカッシュ＆ストレッチ */
+    { let sqY=1;
+      if(P.squashT>0){ P.squashT=Math.max(0,P.squashT-dt*5); sqY=1-0.25*P.squashT; }
+      else if(!P.grounded&&P.vel.y>6) sqY=1.12;
+      player.parts.bodyPivot.scale.set(1+(1-sqY)*0.6, sqY, 1+(1-sqY)*0.6); }
+    /* 丸い影 */
+    { const pgh=groundHeight(P.pos.x,P.pos.z);
+      playerShadow.position.set(P.pos.x,pgh+0.03,P.pos.z);
+      const sc=Math.max(0.45,1.1-Math.max(0,P.pos.y-pgh)*0.09); playerShadow.scale.set(sc,sc,sc);
+      for(const e of enemies){ if(e.shadow){ const ep2=e.group.position; e.shadow.visible=e.alive; e.shadow.position.set(ep2.x,ep2.y+0.03,ep2.z); } } }
     player.group.rotation.y=P.face;
     const spd=Math.hypot(P.vel.x,P.vel.z);
     if(P.grounded&&spd>0.5){ P.walkPhase+=dt*spd*1.6; } 
@@ -528,13 +761,13 @@ function animate(){
 
     /* コイン取得 */
     for(const c of coins){ if(c.taken) continue;
-      if(P.pos.distanceTo(c.mesh.position)<1.0){ c.taken=true; scene.remove(c.mesh); coinCount++; updateHUD(); playSE('coin'); burst(c.mesh.position,0xffd21f,6); } }
+      if(P.pos.distanceTo(c.mesh.position)<1.0){ c.taken=true; scene.remove(c.mesh); if(c.bonus){ bonusCoins++; showToast('ボーナスコイン！'); } else coinCount++; updateHUD(); playSE('coin'); burst(c.mesh.position,0xffd21f,6); } }
     /* スター取得 */
     for(const s of stars){ if(s.taken) continue;
       const sp=s.group.position.clone(); sp.y+=1.1;
-      if(P.pos.distanceTo(sp)<1.5){ s.taken=true; scene.remove(s.group); starCount++; updateHUD(); playSE('star'); burst(sp,0xfacc15,26); showToast('⭐ スター ゲット！ '+starCount+' / 5');
-        if(starCount>=5){ cleared=true; playSE('clear'); document.getElementById('clear-text').textContent='スターを 5つ あつめたよ！コインは '+coinCount+' まい ゲット！'; setTimeout(()=>{ document.getElementById('clear-screen').hidden=false; },600); } } }
-    /* 敵 */
+      if(P.pos.distanceTo(sp)<1.5){ s.taken=true; scene.remove(s.group); starCount++; updateHUD(); playSE('star'); burst(sp,0xfacc15,26); showToast('⭐ '+s.name+' ゲット！ '+starCount+' / 5'); P.spin=Math.PI*2; if(P.grounded){ P.vel.y=8.5; P.grounded=false; }
+        if(starCount>=5){ cleared=true; playSE('clear'); document.getElementById('clear-text').textContent='スターを 5つ あつめたよ！コインは '+coinCount+' まい'+(bonusCoins>0?'、ボーナス '+bonusCoins+' まい':'')+' ゲット！'; setTimeout(()=>{ document.getElementById('clear-screen').hidden=false; },600); } } }
+    /* 敵（移動も壁をすり抜けない） */
     for(const e of enemies){ if(!e.alive) continue;
       const ep=e.group.position;
       const dist=P.pos.distanceTo(ep);
@@ -545,28 +778,32 @@ function animate(){
         tx=e.a.x+(e.b.x-e.a.x)*e.t; tz=e.a.z+(e.b.z-e.a.z)*e.t; }
       const dx=tx-ep.x, dz=tz-ep.z, dl=Math.hypot(dx,dz);
       const es=e.chase?3.4:1.8;
-      if(dl>0.05){ ep.x+=dx/dl*es*dt; ep.z+=dz/dl*es*dt; e.group.rotation.y=Math.atan2(dx,dz); }
-      ep.y=groundHeight(ep.x,ep.z);
+      if(dl>0.05){ moveEntity(ep, dx/dl*es*dt, dz/dl*es*dt, 0.45, ep.y); e.group.rotation.y=Math.atan2(dx,dz); }
+      ep.y=groundHeight(ep.x,ep.z,ep.y+STEP);
       e.walkPhase+=dt*(e.chase?9:6);
       e.parts.footL.position.z=0.05+Math.sin(e.walkPhase)*0.12; e.parts.footR.position.z=0.05-Math.sin(e.walkPhase)*0.12;
-      /* 接触判定 */
-      if(dist<0.95 && Math.abs(P.pos.y-ep.y)<1.6){
-        if(P.vel.y<0 && P.pos.y>ep.y+0.75 || P.poundState===2){
-          e.alive=false; scene.remove(e.group); playSE('stomp'); burst(ep.clone().setY(ep.y+0.8),0x92400e,14);
-          P.vel.y=10; P.poundState=0;
-          addCoin(ep.x,ep.y+0.8,ep.z); showToast('たおした！ コインが でたよ');
-        } else damage(ep);
+      /* 接触判定（踏む判定は少し甘く） */
+      const hdist=Math.hypot(P.pos.x-ep.x,P.pos.z-ep.z);
+      if(hdist<1.05 && P.pos.y<ep.y+1.5 && P.pos.y+P_HEIGHT>ep.y){
+        if((P.vel.y<0 && P.pos.y>ep.y+0.55) || P.poundState===2){
+          killEnemy(e,true);
+        } else if(P.pos.y<ep.y+1.1) damage(ep);
       }
     }
   }
 
-  /* カメラ */
+  /* カメラ（塔などの足場にめり込む手前で止めて手前に寄せる） */
   camTarget.copy(P.pos); camTarget.y+=1.6;
   const cd=10.5;
   const cx=camTarget.x+Math.sin(camYaw)*Math.cos(camPitch)*cd;
   const cz=camTarget.z+Math.cos(camYaw)*Math.cos(camPitch)*cd;
   const cy=Math.max(camTarget.y+Math.sin(camPitch)*cd, groundHeight(camTarget.x,camTarget.z)+2.2, 1.6);
-  camera.position.set(cx,cy,cz);
+  let camT=1;
+  for(let tt=0.12; tt<=1.0001; tt+=0.04){
+    const px=camTarget.x+(cx-camTarget.x)*tt, py=camTarget.y+(cy-camTarget.y)*tt, pz=camTarget.z+(cz-camTarget.z)*tt;
+    if(pointInSolid(px,py,pz)){ camT=Math.max(0.12,tt-0.04); break; }
+  }
+  camera.position.set(camTarget.x+(cx-camTarget.x)*camT, camTarget.y+(cy-camTarget.y)*camT, camTarget.z+(cz-camTarget.z)*camT);
   camera.lookAt(camTarget);
   renderer.render(scene,camera);
 }
@@ -574,7 +811,8 @@ updateHUD();
 animate();
 
 addEventListener('resize',()=>{ camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth,innerHeight); });
-window.__gameDebug={ scene, stars, coins, enemies, player:P, get started(){return started;} };
+window.__gameBooted=true; { const le=document.getElementById('load-error'); if(le) le.hidden=true; }
+window.__gameDebug={ scene, stars, coins, enemies, player:P, groundHeight, solids, ramps, keys, get started(){return started;}, get cleared(){return cleared;}, get camYaw(){return camYaw;} };
 </script>
 </body>
 </html>
