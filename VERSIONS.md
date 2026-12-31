@@ -14,7 +14,7 @@
 | かんじチェック | β1.9 | kanji-check/ |
 | ひらがなチェック | β1.9 | hiragana-check/ |
 | カタカナチェック | β1.5 | katakana-check/ |
-| はばたけ！しゅうきゅーぶ | β3.0 | games/habatake-shukyubu/ |
+| はばたけ！しゅうきゅーぶ | β3.1 | games/habatake-shukyubu/ |
 | あつまれ！クラフトの森 | β0.1.29 | games/craft/preview/29/ |
 | つめろ！わくわく将棋 | β1.2 | games/tsumero-shogi/ |
 | たたけ！ドラム | β1.12 | drum-test.html |

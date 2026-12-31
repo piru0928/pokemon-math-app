@@ -2,39 +2,42 @@
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta http-equiv="Cache-Control" content="no-cache">
-<title>はばたけ！しゅうきゅーぶ β3.0</title>
+<title>はばたけ！しゅうきゅーぶ β3.1</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{margin:0;padding:0;background:#0b3d2e;font-family:"Hiragino Maru Gothic ProN","M PLUS Rounded 1c",sans-serif;color:#17324a}
 #app{max-width:430px;margin:0 auto;min-height:100svh;background:linear-gradient(180deg,#7ed6ff 0,#b8ecff 34%,#8fe388 34.2%,#57b84e 100%);position:relative;overflow:hidden}
-.screen{display:none;padding:8px 10px 18px;min-height:100svh;flex-direction:column}
+.screen{display:none;padding:6px 10px 18px;min-height:calc(100svh - 34px);flex-direction:column}
 .screen.on{display:flex}
 rt{font-size:.52em;color:#e05a00;font-weight:700}
-.topbar{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.92);border:3px solid #17324a;border-radius:999px;padding:4px 8px;font-weight:900;font-size:14px;white-space:nowrap}
+.topbar{display:flex;align-items:center;gap:4px;max-width:100%;overflow:hidden;background:rgba(255,255,255,.92);border:3px solid #17324a;border-radius:999px;padding:7px 8px 4px;line-height:1.9;font-weight:900;font-size:13px;white-space:nowrap}
 .topbar .sp{flex:1}
-.chip{background:#fff3c4;border:2px solid #17324a;border-radius:999px;padding:1px 8px;font-size:13px;white-space:nowrap}
-.iconbtn{background:#fff;border:2px solid #17324a;border-radius:999px;font-weight:900;padding:2px 10px;font-size:13px;cursor:pointer;white-space:nowrap;color:#17324a;text-decoration:none}
+.chip{background:#fff3c4;border:2px solid #17324a;border-radius:999px;padding:1px 6px;font-size:12px;flex:none;white-space:nowrap}
+.iconbtn{background:#fff;border:2px solid #17324a;border-radius:999px;font-weight:900;padding:2px 7px;font-size:12px;flex:none;cursor:pointer;white-space:nowrap;color:#17324a;text-decoration:none}
 h1.logo{margin:10px 0 2px;text-align:center;font-size:34px;line-height:1.25;color:#fff;text-shadow:2px 2px 0 #17324a,-1px -1px 0 #17324a,1px -1px 0 #17324a,-1px 1px 0 #17324a}
 .sub{text-align:center;font-weight:900;color:#17324a;background:rgba(255,255,255,.85);border-radius:999px;padding:3px 10px;margin:4px auto;font-size:14px}
-.card{background:rgba(255,255,255,.96);border:3px solid #17324a;border-radius:18px;padding:8px;margin:6px 0;box-shadow:0 4px 0 rgba(23,50,74,.35)}
-.btn{display:block;width:100%;border:3px solid #17324a;border-radius:16px;padding:12px 8px;font-size:18px;font-weight:900;cursor:pointer;margin:7px 0;background:#ffd23e;color:#17324a;box-shadow:0 4px 0 #17324a;white-space:nowrap;overflow:hidden}
+.card{background:rgba(255,255,255,.96);border:3px solid #17324a;border-radius:18px;padding:7px;margin:5px 0;line-height:1.7;box-shadow:0 4px 0 rgba(23,50,74,.35)}
+.btn{line-height:1.9;display:block;width:100%;border:3px solid #17324a;border-radius:16px;padding:12px 8px;font-size:18px;font-weight:900;cursor:pointer;margin:7px 0;background:#ffd23e;color:#17324a;box-shadow:0 4px 0 #17324a;white-space:nowrap;overflow:hidden}
 .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #17324a}
 .btn.blue{background:#4db2ff;color:#fff}.btn.pink{background:#ff7eb6;color:#fff}.btn.green{background:#5ed45e}.btn.white{background:#fff}.btn.small{font-size:15px;padding:9px 6px}
 .btn:disabled{opacity:.45}
 .row{display:flex;gap:8px}.row>*{flex:1}
 .hero{display:flex;gap:10px;align-items:center}
-.hero img.main{width:82px;height:82px;object-fit:contain}
+.hero img.main{width:60px;height:60px;object-fit:contain}
 .deckrow{display:flex;gap:5px;justify-content:space-between}
-.deckslot{flex:1;background:#eaf6ff;border:2px solid #17324a;border-radius:12px;text-align:center;padding:3px 1px;position:relative}
-.deckslot img{width:38px;height:38px;object-fit:contain;display:block;margin:0 auto}
+.deckslot{flex:1;min-width:0;background:#eaf6ff;border:2px solid #17324a;border-radius:12px;text-align:center;padding:3px 1px;position:relative}
+.deckslot img{width:29px;height:29px;object-fit:contain;display:block;margin:0 auto}
 .deckslot .nm{font-size:10px;font-weight:900;white-space:nowrap;overflow:hidden}
 .rar{position:absolute;top:-7px;left:-3px;font-size:10px;font-weight:900;color:#fff;border:2px solid #17324a;border-radius:999px;padding:0 5px}
 .rN{background:#9aa7b1}.rR{background:#4db2ff}.rSR{background:#b06ee8}.rPSR{background:#ff9f1a}
-.tagbadge{position:absolute;bottom:-7px;right:-3px;background:#ff4757;color:#fff;font-size:10px;font-weight:900;border:2px solid #17324a;border-radius:999px;padding:0 5px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.tagbadge{position:absolute;bottom:2px;right:2px;background:#ff4757;color:#fff;font-size:9px;line-height:1.5;font-weight:900;border:2px solid #17324a;border-radius:999px;padding:0 4px;white-space:nowrap}
+.stats{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.stats .stat .lb{font-size:10px}
+.stats .stat .rk{font-size:16px}
+.stats .stat .vl{font-size:11px}
 .stat{background:#fff8e1;border:2px solid #17324a;border-radius:12px;text-align:center;padding:4px 2px}
 .stat .lb{font-size:12px;font-weight:900;white-space:nowrap}
-.stat .rk{font-size:19px;font-weight:900;line-height:1.1}
+.stat .rk{font-size:17px;font-weight:900;line-height:1.1}
 .stat .vl{font-size:13px;font-weight:700;color:#555}
 .bar{height:12px;background:#dfe9f2;border:2px solid #17324a;border-radius:999px;overflow:hidden}
 .bar>i{display:block;height:100%;background:linear-gradient(90deg,#5ed45e,#b6e34d)}
@@ -42,12 +45,19 @@ h1.logo{margin:10px 0 2px;text-align:center;font-size:34px;line-height:1.25;colo
 .pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .pbtn{background:#fff;border:3px solid #17324a;border-radius:16px;padding:6px 2px 4px;text-align:center;cursor:pointer;position:relative;box-shadow:0 3px 0 #17324a}
 .pbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #17324a}
-.pbtn img{width:50px;height:50px;object-fit:contain;display:block;margin:0 auto}
-.pbtn .pl{font-weight:900;font-size:15px;white-space:nowrap}
+.pbtn img{width:36px;height:36px;object-fit:contain;display:block;margin:0 auto}
+.pbtn .pl{font-weight:900;font-size:14px;line-height:1.4;white-space:nowrap}
 .pbtn .pe{font-size:11px;font-weight:700;color:#666;white-space:nowrap}
 .pbtn.tagging{background:#fff0b3;animation:glow .7s infinite alternate}
 @keyframes glow{from{box-shadow:0 3px 0 #17324a,0 0 4px #ffd23e}to{box-shadow:0 3px 0 #17324a,0 0 18px #ff9f1a}}
-.cta{font-size:20px;padding:11px 6px}
+.cta{font-size:19px;padding:11px 6px}
+.pbtn.sel{outline:4px solid #ff9f1a;background:#fff0b3}
+.pbtn .selbadge{position:absolute;top:-8px;right:-4px;background:#ff9f1a;color:#fff;font-size:10px;font-weight:900;border:2px solid #17324a;border-radius:999px;padding:0 6px;white-space:nowrap}
+.slotrow{display:flex;gap:6px;align-items:center;background:#fff;border:3px solid #17324a;border-radius:14px;padding:6px 8px;margin:6px 0}
+.slotrow .grow{flex:1;min-width:0;font-weight:900;font-size:13px;white-space:nowrap;overflow:hidden}
+.slotrow button{border:2px solid #17324a;border-radius:999px;font-weight:900;padding:4px 10px;cursor:pointer;white-space:nowrap;background:#ffd23e}
+.slotrow button.white{background:#fff}
+.teamgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
 .cta.glow{animation:glow .6s infinite alternate}
 .modal{position:fixed;inset:0;background:rgba(10,30,50,.62);display:none;align-items:center;justify-content:center;z-index:50;padding:14px}
 .modal.on{display:flex}
@@ -92,14 +102,15 @@ h1.logo{margin:10px 0 2px;text-align:center;font-size:34px;line-height:1.25;colo
 #cutin img{width:190px;height:190px;object-fit:contain}
 #cutin .sp{font-size:32px;font-weight:900;color:#fff;text-shadow:2px 2px 0 #17324a}
 @keyframes pop{from{transform:scale(.5) rotate(-6deg)}to{transform:scale(1) rotate(0)}}
-.ver{position:fixed;bottom:8px;right:8px;font-size:12px;font-weight:900;color:#17324a;background:rgba(255,255,255,.85);border-radius:999px;padding:2px 8px;cursor:pointer;z-index:5}
-.small-note{font-size:12px;font-weight:700;color:#445;text-align:center;line-height:1.6}
+.ver{display:inline-block;margin:6px 0 0 10px;font-size:12px;font-weight:900;color:#17324a;background:rgba(255,255,255,.85);border-radius:999px;padding:2px 8px;cursor:pointer}
+.small-note{font-size:12px;font-weight:700;color:#445;text-align:center;line-height:1.95}
 .player-card{background:linear-gradient(160deg,#fff3c4,#ffe08a);border:4px solid #17324a;border-radius:20px;padding:12px;text-align:center}
 .player-card img{width:130px;height:130px;object-fit:contain}
 .rankbig{font-size:44px;font-weight:900;color:#e05a00}
+@media (max-height:700px){h1.logo{font-size:27px;margin:4px 0 0}#titleImg{width:118px!important;height:118px!important}.btn{padding:8px 6px;margin:5px 0}.sub{font-size:13px}}
 </style></head><body>
 <div id="app">
-<div class="ver" id="verBtn">β3.0 ▾</div>
+<div class="ver" id="verBtn">β3.1 ▾</div>
 
 <!-- TITLE -->
 <section class="screen on" id="scr-title">
@@ -109,12 +120,13 @@ h1.logo{margin:10px 0 2px;text-align:center;font-size:34px;line-height:1.25;colo
  <button class="btn" id="btnContinue">つづきから</button>
  <button class="btn green" id="btnNew">あたらしく はじめる</button>
  <div class="row"><button class="btn blue small" id="btnGachaT">ガチャ</button><button class="btn pink small" id="btnPlayersT"><ruby>選手<rt>せんしゅ</rt></ruby>いちらん</button></div>
+ <div class="row"><button class="btn green small" id="btnTeamT">チームへんせい</button><button class="btn white small" id="btnSlotsT">セーブデータ</button></div>
  <div class="small-note">デッキを くんで、<ruby>練習<rt>れんしゅう</rt></ruby>して、<ruby>大会<rt>たいかい</rt></ruby>で <ruby>優勝<rt>ゆうしょう</rt></ruby>を めざそう！</div>
 </section>
 
 <!-- HOME -->
 <section class="screen" id="scr-home">
- <div class="topbar"><button class="iconbtn" data-go="title">← タイトル</button><span id="dateLabel">6<ruby>年生<rt>ねんせい</rt></ruby> 4<ruby>月<rt>がつ</rt></ruby></span><span class="sp"></span><span class="chip" id="coinChip"></span><button class="iconbtn" id="soundBtn">おと ON</button></div>
+ <div class="topbar"><button class="iconbtn" data-go="title">← タイトル</button><span id="dateLabel">6<ruby>年生<rt>ねんせい</rt></ruby> 4<ruby>月<rt>がつ</rt></ruby></span><span class="sp"></span><span class="chip" id="coinChip"></span><button class="iconbtn" id="soundBtn">おとON</button></div>
  <div class="card" style="padding:7px 10px">
   <div style="display:flex;gap:8px;align-items:center;font-weight:900;font-size:14px;white-space:nowrap">
    <span id="moodLabel"></span><span style="flex:1">たいりょく</span><span id="hpNum"></span></div>
@@ -135,8 +147,9 @@ h1.logo{margin:10px 0 2px;text-align:center;font-size:34px;line-height:1.25;colo
   <div style="font-weight:900;margin-bottom:8px">イベキャラ・デッキ <span class="small-note">タッグが でたら チャンス！</span></div>
   <div class="deckrow" id="deckRow"></div>
  </div>
- <button class="btn cta" id="ctaBtn">つぎの れんしゅう</button>
+ <div style="font-weight:900;margin:2px 2px 6px">れんしゅうを えらんでね</div>
  <div class="pgrid" id="practiceGrid"></div>
+ <button class="btn cta" id="ctaBtn">つぎの れんしゅう</button>
  <div class="row">
   <button class="btn blue small" id="btnAbility"><ruby>能力<rt>のうりょく</rt></ruby>アップ</button>
   <button class="btn pink small" id="btnDeck">デッキ・ガチャ</button>
@@ -167,9 +180,27 @@ h1.logo{margin:10px 0 2px;text-align:center;font-size:34px;line-height:1.25;colo
  <div id="playerList"></div>
 </section>
 
+<!-- TEAM -->
+<section class="screen" id="scr-team">
+ <div class="topbar"><button class="iconbtn" data-go="back">← もどる</button><span>チームへんせい</span><span class="sp"></span><span class="chip" id="teamPowChip"></span></div>
+ <div class="card"><div style="font-weight:900">スタメン 5にんを えらんでね <span id="teamCount"></span></div>
+ <div class="small-note" style="text-align:left">そつぎょうした <ruby>選手<rt>せんしゅ</rt></ruby>と、ガチャで あつめた なかまから えらべるよ。</div>
+ <div class="teamgrid" id="teamGrid"></div></div>
+ <button class="btn cta" id="btnTeamMatch">このチームで れんしゅう<ruby>試合<rt>しあい</rt></ruby>！</button>
+</section>
+
+<!-- SLOTS -->
+<section class="screen" id="scr-slots">
+ <div class="topbar"><button class="iconbtn" data-go="back">← もどる</button><span>セーブデータ</span><span class="sp"></span></div>
+ <div class="card"><div style="font-weight:900">じどうセーブ中</div>
+ <div class="small-note" style="text-align:left" id="autoSaveNote"></div></div>
+ <div id="slotList"></div>
+ <button class="btn white small" id="btnClearSave">きろくを ぜんぶ けす</button>
+</section>
+
 <!-- MATCH -->
 <section class="screen" id="scr-match">
- <div class="topbar"><button class="iconbtn" data-go="title">← タイトル</button><span id="matchTitle"></span><span class="sp"></span><button class="iconbtn" id="soundBtn2">おと ON</button></div>
+ <div class="topbar"><button class="iconbtn" data-go="title">← タイトル</button><span id="matchTitle"></span><span class="sp"></span><button class="iconbtn" id="soundBtn2">おとON</button></div>
  <div class="card vsrow">
   <div><img id="vsHero"><div style="font-weight:900" id="vsHeroName"></div><div class="small-note" id="vsHeroPow"></div></div>
   <div class="score" id="vsScore">VS</div>
@@ -241,9 +272,11 @@ let S=null, screen="title", prevScreen="title", soundOn=true, audioCtx=null;
 function defaultSave(){return{started:false,coins:300,owned:{0:1,1:1,3:1,5:1,9:1,15:1},deck:[0,1,3,5,9,15],
  hero:{name:"しゅう",img:"char14",stats:{shoot:22,dribble:24,pass:23,defense:20,dash:26,mental:25},
  exp:{shoot:0,dribble:0,pass:0,defense:0,dash:0,mental:0},specials:[],kotsu:{}},
- turn:0,hp:80,mood:2,tagChars:[],players:[],titles:[],mode:"timing",done:false};}
+ turn:0,hp:80,mood:2,tagChars:[],players:[],titles:[],mode:"timing",done:false,selPractice:"shoot",team:[]};}
 function load(){try{S=JSON.parse(localStorage.getItem("shukyubu_v3"))||defaultSave()}catch(e){S=defaultSave()}}
-function save(){localStorage.setItem("shukyubu_v3",JSON.stringify(S))}
+function save(){try{S.savedAt=new Date().toISOString();localStorage.setItem("shukyubu_v3",JSON.stringify(S))}catch(e){}}
+function loadSlots(){try{return JSON.parse(localStorage.getItem("shukyubu_slots"))||[null,null,null]}catch(e){return[null,null,null]}}
+function saveSlots(a){localStorage.setItem("shukyubu_slots",JSON.stringify(a))}
 function dateOf(turn){const months=[4,5,6,7,8,9,10,11,12,1,2,3];const mi=clamp(Math.floor(turn/4),0,11);return{month:months[mi]||4,week:(turn%4)+1}}
 function dateLabel(){const d=dateOf(S.turn);return `6<ruby>年生<rt>ねんせい</rt></ruby> ${d.month}<ruby>月<rt>がつ</rt></ruby> ${d.week}<ruby>週目<rt>しゅうめ</rt></ruby>`}
 function tourneyInfo(){const d=dateOf(S.turn);const t=TOURNEYS.find(t=>t.month===d.month&&d.week===4);
@@ -264,7 +297,7 @@ function beep(f,d=.12,type="sine"){if(!soundOn)return;try{audioCtx=audioCtx||new
 function show(name){prevScreen=screen;screen=name;document.querySelectorAll(".screen").forEach(e=>e.classList.remove("on"));
  $("scr-"+name).classList.add("on");window.scrollTo(0,0);
  if(name==="home")renderHome();if(name==="gacha")renderGacha();if(name==="ability")renderAbility();
- if(name==="players")renderPlayers();if(name==="title")renderTitle();}
+ if(name==="players")renderPlayers();if(name==="title")renderTitle();if(name==="team")renderTeam();if(name==="slots")renderSlots();}
 function modal(html){$("mbox").innerHTML=html;$("modal").classList.add("on")}
 function closeModal(){$("modal").classList.remove("on")}
 function cutin(img,text,cb){$("cutinImg").src=ASSETS[img];$("cutinText").textContent=text;$("cutin").classList.add("on");
@@ -289,13 +322,17 @@ function renderHome(){
   return `<div class="stat"><div class="lb">${l}</div><div class="rk">${rankOf(v)}</div><div class="vl">${v}</div></div>`}).join("");
  $("deckRow").innerHTML=S.deck.map(i=>{const c=CHARS[i];const tag=S.tagChars.includes(i);
   return `<div class="deckslot"><span class="rar r${c.rar}">${c.rar}</span><img src="${ASSETS[c.img]}"><div class="nm">${c.name}</div>${tag?'<span class="tagbadge">タッグ！</span>':""}</div>`}).join("");
- const anyTag=S.tagChars.length>0;
- $("ctaBtn").className="btn cta"+(anyTag?" glow":"");
- $("ctaBtn").innerHTML=anyTag?"タッグ<ruby>発生中<rt>はっせいちゅう</rt></ruby>！ れんしゅう":"つぎの れんしゅう";
+ if(!PRACTICE.some(p=>p.id===S.selPractice))S.selPractice="shoot";
+ const selP=PRACTICE.find(p=>p.id===S.selPractice);
+ const selTag=S.tagChars.some(i=>CHARS[i].spec===selP.id);
+ $("ctaBtn").className="btn cta"+(selTag?" glow":"");
+ $("ctaBtn").innerHTML=selP.label+" れんしゅう"+(selTag?"（タッグ<ruby>発生中<rt>はっせいちゅう</rt></ruby>！）":"");
  $("practiceGrid").innerHTML=PRACTICE.map(p=>{const tag=S.tagChars.some(i=>CHARS[i].spec===p.id);
   const who=S.tagChars.filter(i=>CHARS[i].spec===p.id).map(i=>CHARS[i].name).join("・");
-  return `<button class="pbtn ${tag?"tagging":""}" data-practice="${p.id}"><img src="${ASSETS[p.icon]}"><div class="pl">${p.label}</div><div class="pe">${tag?who+"と タッグ！":p.id==="home"?"かいふく":"けいけんち"}</div></button>`}).join("");
- document.querySelectorAll("[data-practice]").forEach(b=>b.onclick=()=>startPractice(b.dataset.practice));
+  const sel=p.id===S.selPractice;
+  return `<button class="pbtn ${tag?"tagging":""} ${sel?"sel":""}" data-practice="${p.id}">${sel?'<span class="selbadge">えらんだ</span>':""}<img src="${ASSETS[p.icon]}"><div class="pl">${p.label}</div><div class="pe">${tag?who+"と タッグ！":p.id==="home"?"かいふく":"けいけんち"}</div></button>`}).join("");
+ document.querySelectorAll("[data-practice]").forEach(b=>b.onclick=()=>{S.selPractice=b.dataset.practice;beep(760,.08);save();renderHome()});
+ save();
 }
 function gainExp(kind,amount){S.hero.exp[kind]+=amount}
 function startPractice(pid){
@@ -314,7 +351,7 @@ function startPractice(pid){
     base+=bonus;msg+=`<br>タッグ<ruby>練習<rt>れんしゅう</rt></ruby> ボーナス +${bonus}！`;
     tagIdx.forEach(i=>{if(Math.random()<0.45&&!S.hero.kotsu[CHARS[i].kotsu]){S.hero.kotsu[CHARS[i].kotsu]=1;
      msg+=`<br>${CHARS[i].name}から「${CHARS[i].kotsu}」の コツを つかんだ！`}})}
-   gainExp(p.exp,base);gainExp("mental",irnd(3,7));
+   gainExp(p.exp,base);gainExp("mental",irnd(3,7));save();
    S.hp=clamp(S.hp-irnd(12,18),0,100);
    if(Math.random()<0.25)S.mood=clamp(S.mood+(Math.random()<0.6?1:-1),1,3);
    const finish=()=>modal(`<h2>${p.label} れんしゅう</h2><div class="talk"><img src="${ASSETS[tagIdx.length?CHARS[tagIdx[0]].img:p.icon]}"><div class="bubble">${msg}</div></div><button class="btn" id="mOk">つぎへ</button>`)||($("mOk").onclick=()=>{closeModal();maybeEvent(endTurn)});
@@ -553,11 +590,69 @@ function renderPlayers(){
  <div class="small-note">${c.titles&&c.titles.length?"優勝："+c.titles.join("・"):""}</div></div>`).join("")
  :`<div class="card"><div class="bubble">まだ そつぎょうした <ruby>選手<rt>せんしゅ</rt></ruby>は いないよ。サクセスを クリアすると カードが のこるよ。</div></div>`;
 }
+/* ===== team ===== */
+function teamCandidates(){
+ const list=[];
+ if(S.started)list.push({key:"hero",name:S.hero.name,img:S.hero.img,pow:totalPow(),meta:"いまの 選手"});
+ S.players.forEach((c,i)=>list.push({key:"player"+i,name:c.name,img:c.img,pow:c.pow,meta:"そつぎょう "+c.rank}));
+ CHARS.forEach((c,i)=>{if(S.owned[i])list.push({key:"char"+i,name:c.name,img:c.img,pow:Math.round(c.eval*2.2+((S.owned[i])-1)*15),meta:c.rar+" Lv"+S.owned[i]})});
+ return list}
+function teamPow(){const cand=teamCandidates();const sel=(S.team||[]).map(k=>cand.find(c=>c.key===k)).filter(Boolean);
+ return sel.length?Math.round(sel.reduce((a,c)=>a+c.pow,0)/sel.length*2.2):0}
+function renderTeam(){
+ if(!Array.isArray(S.team))S.team=[];
+ const cand=teamCandidates();
+ $("teamCount").textContent="（"+S.team.length+"/5）";
+ $("teamPowChip").textContent="チーム "+teamPow();
+ $("teamGrid").innerHTML=cand.map(c=>{const sel=S.team.includes(c.key);
+  return `<div class="ccell ${sel?"sel":""}" data-team="${c.key}"><img src="${ASSETS[c.img]}"><div class="nm">${c.name}</div><div class="meta">${c.meta}</div><div class="meta">そうごう ${c.pow}</div></div>`}).join("");
+ document.querySelectorAll("[data-team]").forEach(el=>el.onclick=()=>{const k=el.dataset.team;
+  if(S.team.includes(k))S.team=S.team.filter(x=>x!==k);
+  else{if(S.team.length>=5){modal(`<h2>スタメンは 5にんまで</h2><button class="btn" id="mOk">わかった</button>`);$("mOk").onclick=closeModal;return}S.team.push(k)}
+  beep(760,.08);save();renderTeam()});
+ $("btnTeamMatch").disabled=S.team.length===0;
+ $("btnTeamMatch").innerHTML=S.team.length?"このチームで れんしゅう<ruby>試合<rt>しあい</rt></ruby>！":"メンバーを えらんでね";
+}
+function teamMatch(){
+ const pow=teamPow();const rivalPow=Math.round(pow*rnd(0.85,1.1))+40;
+ let score=0,rival=0,scene=0;
+ const step=()=>{
+  if(scene>=3){const win=score>rival||(score===rival&&Math.random()<0.5);
+   const coins=win?80:30;S.coins+=coins;save();
+   modal(`<h2>れんしゅう<ruby>試合<rt>しあい</rt></ruby> けっか</h2><div class="score">${score} - ${rival}</div>
+   <div class="bubble">${win?"かったー！！ チームワーク ばっちり！":"まけた… つぎは かとう！"}<br>コイン +${coins}</div>
+   <button class="btn" id="mOk">とじる</button>`);
+   $("mOk").onclick=()=>{closeModal();renderTeam()};return}
+  scene++;
+  timingGame({title:"れんしゅう試合 "+scene+"ばめん",img:"icon_shoot",ability:clamp(pow/6,20,95),
+   onDone:judge=>{const rate=clamp(50+(pow-rivalPow)*0.12,10,92)/100;
+    const goalChance=judge==="PERFECT"?0.95:judge==="GOOD"?0.5+rate*0.35:0.15+rate*0.3;
+    if(Math.random()<goalChance)score++;
+    if(Math.random()<(1-rate)*0.5)rival++;
+    step()}})};
+ step();
+}
+/* ===== save slots ===== */
+function slotLabel(d){if(!d)return"からっぽ";
+ const dt=d.savedAt?new Date(d.savedAt):null;
+ const when=dt?(dt.getMonth()+1)+"/"+dt.getDate()+" "+dt.getHours()+":"+String(dt.getMinutes()).padStart(2,"0"):"";
+ const dd=dateOf(d.turn||0);
+ return (d.done?"そつぎょう済み":dd.month+"月"+dd.week+"週目")+" "+when}
+function renderSlots(){
+ $("autoSaveNote").textContent=S.started?("いまの きろく："+slotLabel(S)+"（うごくと じどうで セーブされるよ）"):"まだ はじまっていないよ";
+ const slots=loadSlots();
+ $("slotList").innerHTML=slots.map((d,i)=>`<div class="slotrow"><div class="grow">セーブ${i+1}：${slotLabel(d)}</div>
+  <button data-slot-save="${i}">セーブ</button><button class="white" data-slot-load="${i}" ${d?"":"disabled style=\"opacity:.4\""}>ロード</button></div>`).join("");
+ document.querySelectorAll("[data-slot-save]").forEach(b=>b.onclick=()=>{const a=loadSlots();
+  a[+b.dataset.slotSave]=JSON.parse(JSON.stringify(S));saveSlots(a);beep(990,.12);renderSlots()});
+ document.querySelectorAll("[data-slot-load]").forEach(b=>b.onclick=()=>{const a=loadSlots();const d=a[+b.dataset.slotLoad];
+  if(!d)return;S=Object.assign(defaultSave(),d);save();beep(880,.12);show(S.started&&!S.done?"home":"title")});
+}
 /* ===== wiring ===== */
 document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{
  const g=b.dataset.go;show(g==="back"?(S.started&&!S.done?"home":"title"):g)});
-function toggleSound(){soundOn=!soundOn;$("soundBtn").textContent="おと "+(soundOn?"ON":"OFF");
- $("soundBtn2").textContent="おと "+(soundOn?"ON":"OFF");if(soundOn)beep(880,.1)}
+function toggleSound(){soundOn=!soundOn;$("soundBtn").textContent="おと"+(soundOn?"ON":"OFF");
+ $("soundBtn2").textContent="おと"+(soundOn?"ON":"OFF");if(soundOn)beep(880,.1)}
 $("soundBtn").onclick=toggleSound;$("soundBtn2").onclick=toggleSound;
 $("btnNew").onclick=()=>{const players=S.players,coins=S.coins,owned=S.owned;
  S=defaultSave();S.players=players;S.coins=Math.max(coins,300);S.owned={...S.owned,...owned};
@@ -567,18 +662,25 @@ $("btnGachaT").onclick=()=>show("gacha");
 $("btnPlayersT").onclick=()=>show("players");
 $("btnPlayersE").onclick=()=>show("players");
 $("btnDeck").onclick=()=>show("gacha");
+$("btnTeamT").onclick=()=>show("team");
+$("btnSlotsT").onclick=()=>show("slots");
+$("btnTeamMatch").onclick=teamMatch;
+$("btnClearSave").onclick=()=>{modal(`<h2>きろくを けす？</h2><div class="bubble">セーブデータと 選手カードが ぜんぶ きえるよ。</div>
+ <button class="btn pink" id="mClear">けす</button><button class="btn white" id="mOk">やめる</button>`);
+ $("mOk").onclick=closeModal;
+ $("mClear").onclick=()=>{localStorage.removeItem("shukyubu_v3");localStorage.removeItem("shukyubu_slots");
+  S=defaultSave();closeModal();show("title")}};
 $("btnAbility").onclick=()=>show("ability");
 $("gacha1").onclick=()=>doGacha(1);
 $("gacha10").onclick=()=>doGacha(10);
-$("ctaBtn").onclick=()=>{const tagP=PRACTICE.find(p=>S.tagChars.some(i=>CHARS[i].spec===p.id));
- startPractice(tagP?tagP.id:pick(PRACTICE.filter(p=>p.id!=="home")).id)};
-$("verBtn").onclick=()=>modal(`<h2>はばたけ！しゅうきゅーぶ β3.0</h2><div class="bubble">
+$("ctaBtn").onclick=()=>startPractice(S.selPractice||"shoot");
+$("verBtn").onclick=()=>modal(`<h2>はばたけ！しゅうきゅーぶ β3.1</h2><div class="bubble">
  パワサカ<ruby>風<rt>ふう</rt></ruby>に リデザイン！<br>
  ・イベキャラ デッキ＆ガチャ<br>・タッグ<ruby>練習<rt>れんしゅう</rt></ruby>と コツ<br>
  ・けいけんちで <ruby>能力<rt>のうりょく</rt></ruby>アップ<br>
  ・<ruby>地区予選<rt>ちくよせん</rt></ruby>→<ruby>県大会<rt>けんたいかい</rt></ruby>→<ruby>全国大会<rt>ぜんこくたいかい</rt></ruby><br>
- ・タイミングは おまかせ／ながおしにも <ruby>切替<rt>きりかえ</rt></ruby>OK</div>
+ ・タイミングは おまかせ／ながおしにも <ruby>切替<rt>きりかえ</rt></ruby>OK<br>・β3.1：れんしゅうを えらべる、セーブデータ3つ、チームへんせい＆れんしゅう試合</div>
  <button class="btn" id="mOk">とじる</button>`)||($("mOk").onclick=closeModal);
 load();show("title");
-window.__shukyubu={getSave:()=>S,startPractice,startMatch,timingGame,totalPow};
+window.__shukyubu={getSave:()=>S,startPractice,startMatch,timingGame,totalPow,renderTeam,renderSlots,teamPow};
 </script></body></html>
