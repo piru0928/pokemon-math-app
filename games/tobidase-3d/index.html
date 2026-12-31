@@ -40,6 +40,14 @@
   #stick.active { display:block; }
   .menu-btn { background:#fff; color:#333; border:3px solid #ff9800; border-radius:999px; padding:12px 34px; font-size:19px; font-weight:900; cursor:pointer; font-family:inherit; min-width:240px; }
   #hint-list { background:rgba(255,255,255,.92); color:#333; border-radius:16px; padding:14px 20px; font-size:15px; font-weight:700; line-height:2; text-align:left; max-width:88vw; }
+  .gp-focus { outline:4px solid #ff9800 !important; outline-offset:2px; }
+  @media (orientation:portrait) and (max-width:600px) {
+    .hud { font-size:13px; padding:6px 10px; max-width:60vw; line-height:1.45; }
+    #ver { font-size:11px; }
+    #btn-pause { top:calc(104px + env(safe-area-inset-top)); }
+    #btn-camreset { top:calc(104px + env(safe-area-inset-top)); right:104px; }
+    #bubble { top:calc(158px + env(safe-area-inset-top)); font-size:14px; }
+  }
   #toast { position:fixed; top:18%; left:50%; transform:translateX(-50%); z-index:15; font-size:clamp(20px,6vw,34px); font-weight:900; color:#fff; text-shadow:0 2px 0 #b8860b,0 0 14px #facc15; pointer-events:none; opacity:0; transition:opacity .3s; white-space:nowrap; }
 </style>
 </head>
@@ -55,9 +63,9 @@ window.__bootTimer=setTimeout(function(){ if(!window.__gameBooted){ var d=docume
 
 <div class="hud" id="hud" hidden>
   <div>ライフ <span class="life" id="hud-life">★★★</span></div>
-  <div><span class="coin">● コイン</span> <span id="hud-coin">0</span>　<span class="star">★ スター</span> <span id="hud-star">0 / 5</span></div>
+  <div><span class="coin">● コイン</span> <span id="hud-coin">0</span>　<span class="star">★ スター</span> <span id="hud-star">0 / 6</span></div>
 </div>
-<details id="ver"><summary>β1.2 ▾</summary><div>β1.2：キャラと敵をオリジナルに作り直し（主人公そら／敵ぷにまる）。加速・減速、スティックの倒し具合で歩き・走り、長押しジャンプ、コヨーテタイムと先行入力、壁キック、着地の土ぼこりと伸び縮み、足音を追加。スマホはフローティングスティック＋ジャンプ／アクションの2ボタン、右ドラッグでカメラ。カメラ追従と「カメラをもどす」、丸い影、チュートリアル吹き出し、スターの名前とヒント、ポーズ画面（音ON/OFF・ヒント一覧）を追加。<br>β1.1：横の当たり判定（壁で止まる・段差0.3まで自動・浮島の下を通れる・塔は円柱判定）、カメラ基準移動とマルチタッチ修正、坂の下り吸着、ノックバック0.3秒、操作整理（ヒップドロップはShift・幅跳びはCキー・押した瞬間だけ反応）、三段受付0.4秒、踏み判定を甘く、敵コインはボーナス別カウント、Three.js読込失敗時の表示。<br>β1.0：3D箱庭アクションを公開。スター5個・コイン20枚・敵5体。</div></details>
+<details id="ver"><summary>β1.3 ▾</summary><div>β1.3：しかけを追加（うごく/まわる/おちる あしば、ばね、スイッチとはし、ヒップドロップで こわせる はこ、泳げる池、コイン8まいで ボーナススター）。カメラの上下と寄り引きを なめらかに、走りは前傾と ジャンプ/落下ポーズ、落下は少し速く、ふちつかみ、コントローラー対応（スティック/ボタン/ポーズ、メニュー操作）、チェックポイントから再開（スターは残る）、縦持ちの上のUIの重なり修正、主人公を2.5頭身で少し大きく表情をはっきり。<br>β1.2：キャラと敵をオリジナルに作り直し（主人公そら／敵ぷにまる）。加速・減速、スティックの倒し具合で歩き・走り、長押しジャンプ、コヨーテタイムと先行入力、壁キック、着地の土ぼこりと伸び縮み、足音を追加。スマホはフローティングスティック＋ジャンプ／アクションの2ボタン、右ドラッグでカメラ。カメラ追従と「カメラをもどす」、丸い影、チュートリアル吹き出し、スターの名前とヒント、ポーズ画面（音ON/OFF・ヒント一覧）を追加。<br>β1.1：横の当たり判定（壁で止まる・段差0.3まで自動・浮島の下を通れる・塔は円柱判定）、カメラ基準移動とマルチタッチ修正、坂の下り吸着、ノックバック0.3秒、操作整理（ヒップドロップはShift・幅跳びはCキー・押した瞬間だけ反応）、三段受付0.4秒、踏み判定を甘く、敵コインはボーナス別カウント、Three.js読込失敗時の表示。<br>β1.0：3D箱庭アクションを公開。スター5個・コイン20枚・敵5体。</div></details>
 <div id="guide">スティック/WASD：いどう（たおし具合で あるき/はしり）<br>Space：ジャンプ（長おしで 高く）/ 3回で さんだんとび<br>Shift：空中で ヒップドロップ　C+Space：幅跳び　かべで ジャンプ：壁キック</div>
 <div id="toast"></div>
 <button class="topbtn" id="btn-camreset">カメラを<br>もどす</button>
@@ -79,14 +87,14 @@ window.__bootTimer=setTimeout(function(){ if(!window.__gameBooted){ var d=docume
 
 <div class="overlay" id="start-screen">
   <h1>とびだせ！<br>3Dぼうけん</h1>
-  <p>⭐ パワースターを 5つ あつめよう ⭐<br>コインは 20まい あるよ。むらさきの ぷにまるを たおすと ボーナスコインも でるよ。ぷにまるに 横から ぶつかると ダメージ！<br>上から ふむと たおせるよ。</p>
+  <p>⭐ パワースターを 6つ あつめよう ⭐<br>コインを 8まい あつめると ボーナススターが あらわれるよ。コインは 20まい あるよ。むらさきの ぷにまるを たおすと ボーナスコインも でるよ。ぷにまるに 横から ぶつかると ダメージ！<br>上から ふむと たおせるよ。</p>
   <button class="big-btn" id="btn-start">▶ スタート</button>
   <p style="font-size:13px">キーボード：WASD いどう / Space ジャンプ / 空中で Shift ヒップドロップ / C+Space 幅跳び<br>タッチ：左がわを さわると スティック / 右ボタン ジャンプ・アクション / 右がわ ドラッグで カメラ</p>
 </div>
 
 <div class="overlay" id="clear-screen" hidden>
   <h1>🎉 STAGE CLEAR! 🎉</h1>
-  <p id="clear-text">スターを 5つ あつめたよ！すごい！</p>
+  <p id="clear-text">スターを 6つ あつめたよ！すごい！</p>
   <button class="big-btn" id="btn-retry">↻ もういちど あそぶ</button>
 </div>
 
@@ -134,27 +142,35 @@ function buildPlayerModel(){
   const M=(col,r=0.5,m=0)=>new THREE.MeshStandardMaterial({color:col,roughness:r,metalness:m});
   const matCap=M(0xf97316,0.6), matHair=M(0x5b3a1e,0.7), matSkin=M(0xffcf9e,0.45), matShirt=M(0x22a06b,0.55), matPants=M(0xe7d8b7,0.6), matShoe=M(0xff7a1a,0.5), matWhite=M(0xffffff,0.35), matPack=M(0xffc93c,0.55), matBlack=M(0x1e293b);
   const bodyPivot=new THREE.Group(); root.add(bodyPivot); parts.bodyPivot=bodyPivot;
-  const torso=new THREE.Mesh(new THREE.CylinderGeometry(0.30,0.34,0.58,16),matShirt); torso.position.y=0.76; torso.castShadow=true; bodyPivot.add(torso);
-  const pack=new THREE.Mesh(new THREE.BoxGeometry(0.42,0.5,0.2),matPack); pack.position.set(0,0.82,-0.33); pack.castShadow=true; bodyPivot.add(pack);
-  const packTop=new THREE.Mesh(new THREE.BoxGeometry(0.44,0.14,0.22),matCap); packTop.position.set(0,1.1,-0.33); bodyPivot.add(packTop);
-  const headGroup=new THREE.Group(); headGroup.position.set(0,1.3,0); bodyPivot.add(headGroup); parts.head=headGroup;
-  const head=new THREE.Mesh(new THREE.SphereGeometry(0.31,20,20),matSkin); head.castShadow=true; headGroup.add(head);
-  const hair=new THREE.Mesh(new THREE.SphereGeometry(0.325,20,16,0,Math.PI*2,0,Math.PI*0.5),matHair); hair.position.set(0,0.03,-0.03); headGroup.add(hair);
-  const capTop=new THREE.Mesh(new THREE.CylinderGeometry(0.30,0.335,0.17,16),matCap); capTop.position.y=0.26; headGroup.add(capTop);
-  const pom=new THREE.Mesh(new THREE.SphereGeometry(0.09,10,10),matWhite); pom.position.y=0.38; headGroup.add(pom);
-  const nose=new THREE.Mesh(new THREE.SphereGeometry(0.05,8,8),matSkin); nose.position.set(0,-0.03,0.30); headGroup.add(nose);
-  const eyeGeo=new THREE.SphereGeometry(0.045,8,8);
-  const eL=new THREE.Mesh(eyeGeo,matBlack); eL.position.set(-0.11,0.05,0.27);
-  const eR=new THREE.Mesh(eyeGeo,matBlack); eR.position.set(0.11,0.05,0.27); headGroup.add(eL,eR);
+  const torso=new THREE.Mesh(new THREE.CylinderGeometry(0.33,0.37,0.50,16),matShirt); torso.position.y=0.82; torso.castShadow=true; bodyPivot.add(torso);
+  const pack=new THREE.Mesh(new THREE.BoxGeometry(0.44,0.48,0.2),matPack); pack.position.set(0,0.86,-0.35); pack.castShadow=true; bodyPivot.add(pack);
+  const packTop=new THREE.Mesh(new THREE.BoxGeometry(0.44,0.14,0.22),matCap); packTop.position.set(0,1.12,-0.35); bodyPivot.add(packTop);
+  const headGroup=new THREE.Group(); headGroup.position.set(0,1.42,0); bodyPivot.add(headGroup); parts.head=headGroup;
+  const head=new THREE.Mesh(new THREE.SphereGeometry(0.38,22,20),matSkin); head.castShadow=true; headGroup.add(head);
+  const hair=new THREE.Mesh(new THREE.SphereGeometry(0.395,20,16,0,Math.PI*2,0,Math.PI*0.5),matHair); hair.position.set(0,0.03,-0.03); headGroup.add(hair);
+  const capTop=new THREE.Mesh(new THREE.CylinderGeometry(0.36,0.40,0.18,16),matCap); capTop.position.y=0.30; headGroup.add(capTop);
+  const pom=new THREE.Mesh(new THREE.SphereGeometry(0.10,10,10),matWhite); pom.position.y=0.44; headGroup.add(pom);
+  const nose=new THREE.Mesh(new THREE.SphereGeometry(0.06,8,8),matSkin); nose.position.set(0,-0.04,0.365); headGroup.add(nose);
+  const eyeGeo=new THREE.SphereGeometry(0.062,10,10);
+  const eL=new THREE.Mesh(eyeGeo,matBlack); eL.scale.set(0.8,1.25,0.55); eL.position.set(-0.13,0.06,0.325);
+  const eR=new THREE.Mesh(eyeGeo,matBlack); eR.scale.set(0.8,1.25,0.55); eR.position.set(0.13,0.06,0.325); headGroup.add(eL,eR);
+  const hlGeo=new THREE.SphereGeometry(0.022,6,6);
+  const hL=new THREE.Mesh(hlGeo,matWhite); hL.position.set(-0.155,0.115,0.375);
+  const hR=new THREE.Mesh(hlGeo,matWhite); hR.position.set(0.105,0.115,0.375); headGroup.add(hL,hR);
+  const browGeo=new THREE.BoxGeometry(0.13,0.028,0.02);
+  const bL=new THREE.Mesh(browGeo,matHair); bL.position.set(-0.13,0.20,0.345); bL.rotation.z=0.18;
+  const bR=new THREE.Mesh(browGeo,matHair); bR.position.set(0.13,0.20,0.345); bR.rotation.z=-0.18; headGroup.add(bL,bR);
+  const mouth=new THREE.Mesh(new THREE.TorusGeometry(0.075,0.016,8,18,Math.PI),matBlack);
+  mouth.position.set(0,-0.10,0.345); mouth.rotation.z=Math.PI; headGroup.add(mouth);
   const cheekGeo=new THREE.SphereGeometry(0.05,8,8); const matCheek=new THREE.MeshStandardMaterial({color:0xffa08a,roughness:0.6});
-  const cL=new THREE.Mesh(cheekGeo,matCheek); cL.scale.set(1,0.6,0.4); cL.position.set(-0.2,-0.06,0.24);
-  const cR=cL.clone(); cR.position.x=0.2; headGroup.add(cL,cR);
-  function makeArm(side){ const p=new THREE.Group(); p.position.set(side*0.40,0.98,0);
+  const cL=new THREE.Mesh(cheekGeo,matCheek); cL.scale.set(1.2,0.7,0.4); cL.position.set(-0.25,-0.07,0.28);
+  const cR=cL.clone(); cR.position.x=0.25; headGroup.add(cL,cR);
+  function makeArm(side){ const p=new THREE.Group(); p.position.set(side*0.43,1.02,0);
     const arm=new THREE.Mesh(new THREE.CylinderGeometry(0.085,0.075,0.36,12),matShirt); arm.position.y=-0.15; arm.castShadow=true;
     const hand=new THREE.Mesh(new THREE.SphereGeometry(0.10,12,12),matSkin); hand.position.y=-0.35;
     p.add(arm,hand); bodyPivot.add(p); return p; }
   parts.armL=makeArm(-1); parts.armR=makeArm(1);
-  function makeLeg(side){ const p=new THREE.Group(); p.position.set(side*0.15,0.48,0);
+  function makeLeg(side){ const p=new THREE.Group(); p.position.set(side*0.16,0.56,0);
     const leg=new THREE.Mesh(new THREE.CylinderGeometry(0.105,0.095,0.32,12),matPants); leg.position.y=-0.16; leg.castShadow=true;
     const shoe=new THREE.Mesh(new THREE.BoxGeometry(0.21,0.13,0.33),matShoe); shoe.position.set(0,-0.36,0.05); shoe.castShadow=true;
     const sole=new THREE.Mesh(new THREE.BoxGeometry(0.22,0.05,0.34),matWhite); sole.position.set(0,-0.43,0.05);
@@ -230,6 +246,11 @@ function playSE(type){
   else if(type==='stomp') tone(400,80,0.18,'square',0.25);
   else if(type==='damage') tone(300,90,0.35,'sawtooth',0.22);
   else if(type==='pound') tone(160,40,0.25,'square',0.3);
+  else if(type==='spring'){ tone(180,980,0.28,'square',0.22); }
+  else if(type==='switch'){ tone(660,null,0.09,'square',0.22); tone(880,null,0.14,'square',0.22,0.09); }
+  else if(type==='break'){ tone(220,60,0.2,'sawtooth',0.26); tone(140,50,0.25,'square',0.2,0.03); }
+  else if(type==='checkpoint'){ tone(784,null,0.12,'triangle',0.24); tone(1175,null,0.2,'triangle',0.24,0.1); }
+  else if(type==='splash'){ tone(300,140,0.12,'sine',0.10); }
   else if(type==='star'){ [523,659,784,1046,1318].forEach((f,i)=>tone(f,null,0.22,'triangle',0.25,i*0.09)); }
   else if(type==='clear'){ [523,659,784,1046,784,1046,1318,1568].forEach((f,i)=>tone(f,null,0.3,'triangle',0.25,i*0.13)); }
 }
@@ -350,7 +371,7 @@ for(let i=0;i<8;i++){
 }
 
 const STEP=0.3;          // 自動で乗れる段差
-const P_HEIGHT=1.65;     // プレイヤーの高さ（頭ぶつけ判定用）
+const P_HEIGHT=1.82;     // プレイヤーの高さ（頭ぶつけ判定用）
 const P_R=0.42;          // プレイヤーの半径
 function rampHeightAt(r,x,z){ const t=(z-r.za)/(r.zb-r.za); return r.h0+(r.h1-r.h0)*t; }
 function inRamp(r,x,z){ return x>=r.x0&&x<=r.x1&&z>=r.z0&&z<=r.z1; }
@@ -358,11 +379,21 @@ function groundHeight(x,z,maxTop=Infinity){
   // maxTop より高い上面は「足場」として数えない（横から触れて上にワープしない）
   let h=0;
   for(const s of solids){
+    if(s.off) continue;
     if(s.cyl){ const dx=x-s.cx,dz=z-s.cz; if(dx*dx+dz*dz<=s.r*s.r && s.top<=maxTop) h=Math.max(h,s.top); continue; }
     if(x>=s.x0&&x<=s.x1&&z>=s.z0&&z<=s.z1 && s.top<=maxTop) h=Math.max(h,s.top);
   }
   for(const r of ramps){ if(inRamp(r,x,z)){ const hh=rampHeightAt(r,x,z); if(hh<=maxTop) h=Math.max(h,hh); } }
   return h;
+}
+function groundSolidAt(x,z,maxTop=Infinity){
+  let best=null,bh=-Infinity;
+  for(const s of solids){
+    if(s.off) continue;
+    if(s.cyl){ const dx=x-s.cx,dz=z-s.cz; if(dx*dx+dz*dz<=s.r*s.r && s.top<=maxTop && s.top>bh){ bh=s.top; best=s; } continue; }
+    if(x>=s.x0&&x<=s.x1&&z>=s.z0&&z<=s.z1 && s.top<=maxTop && s.top>bh){ bh=s.top; best=s; }
+  }
+  return best;
 }
 function rampBlocks(x,z,feetY){
   for(const r of ramps){ if(inRamp(r,x,z) && rampHeightAt(r,x,z)>feetY+STEP) return true; }
@@ -372,6 +403,7 @@ function rampBlocks(x,z,feetY){
 function collideHorizontal(pos,r,feetY){
   const headY=feetY+P_HEIGHT;
   for(const s of solids){
+    if(s.off) continue;
     if(s.cyl){
       const dx=pos.x-s.cx, dz=pos.z-s.cz, rr=s.r+r, d2=dx*dx+dz*dz;
       if(d2<rr*rr && feetY<s.top-STEP && headY>s.bottom+0.01){
@@ -398,7 +430,7 @@ function headBump(pos,prevFeet){
   const prevHead=prevFeet+P_HEIGHT, newHead=pos.y+P_HEIGHT;
   let ceil=null;
   for(const s of solids){
-    if(!(s.bottom>0)) continue;
+    if(s.off||!(s.bottom>0)) continue;
     let inside;
     if(s.cyl){ const dx=pos.x-s.cx,dz=pos.z-s.cz; inside=dx*dx+dz*dz<=s.r*s.r; }
     else inside=pos.x>=s.x0&&pos.x<=s.x1&&pos.z>=s.z0&&pos.z<=s.z1;
@@ -412,11 +444,109 @@ function headBump(pos,prevFeet){
 /* カメラ用: 点が足場の中にあるか */
 function pointInSolid(x,y,z){
   for(const s of solids){
+    if(s.off) continue;
     if(s.cyl){ const dx=x-s.cx,dz=z-s.cz; if(dx*dx+dz*dz<(s.r+0.2)*(s.r+0.2) && y<s.top && y>s.bottom-0.2) return true; continue; }
     if(x>=s.x0&&x<=s.x1&&z>=s.z0&&z<=s.z1 && y<s.top+0.05 && y>s.bottom-0.2) return true;
   }
   return false;
 }
+
+
+/* ===== しかけ（れんしゅう→本番の順に配置） ===== */
+const dynPlatforms=[], spinPlatforms=[], fallPlatforms=[], springs=[], switchBridges=[], breakBoxes=[];
+const matSpring=new THREE.MeshStandardMaterial({color:0xe5484d,roughness:0.5});
+const matSpringBase=new THREE.MeshStandardMaterial({color:0xfacc15,roughness:0.5});
+function dynSolid(mesh,w,h,d){
+  const sd={x0:0,x1:0,z0:0,z1:0,top:0,bottom:0,dyn:true};
+  sd.sync=()=>{ sd.x0=mesh.position.x-w/2; sd.x1=mesh.position.x+w/2; sd.z0=mesh.position.z-d/2; sd.z1=mesh.position.z+d/2; sd.top=mesh.position.y+h/2; sd.bottom=mesh.position.y-h/2; };
+  sd.sync(); solids.push(sd); return sd;
+}
+/* うごく あしば */
+function addMovingPlatform(x,y,z,axis,range,speed,w=2.8,d=2.8){
+  const m=new THREE.Mesh(new THREE.BoxGeometry(w,0.4,d),matWood);
+  m.position.set(x,y-0.2,z); m.castShadow=true; m.receiveShadow=true; scene.add(m);
+  const sd=dynSolid(m,w,0.4,d);
+  dynPlatforms.push({mesh:m,solid:sd,cx:x,cy:y,cz:z,axis,range,speed,phase:Math.random()*6,prev:new THREE.Vector3(x,y,z),delta:new THREE.Vector3()});
+}
+addMovingPlatform(0,0.3,22,'x',5,0.5);            /* れんしゅう: スポーン南の低い足場 */
+addMovingPlatform(-8,2.0,-12,'x',3,0.4);          /* 本番: 階段わきを横にうごく */
+/* まわる あしば */
+function addSpinPlatform(x,y,z,r=1.9){
+  const g=new THREE.Group(); g.position.set(x,y-0.15,z);
+  const disc=new THREE.Mesh(new THREE.CylinderGeometry(r,r,0.3,20),matCheck); disc.castShadow=true; disc.receiveShadow=true; g.add(disc);
+  const spoke=new THREE.Mesh(new THREE.BoxGeometry(r*1.7,0.34,0.5),matWood); g.add(spoke);
+  const spoke2=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.34,r*1.7),matWood); g.add(spoke2);
+  scene.add(g);
+  const sd={cyl:true,cx:x,cz:z,r:r,top:y,bottom:y-0.3,spin:true};
+  solids.push(sd);
+  spinPlatforms.push({group:g,solid:sd,cx:x,cz:z,angVel:0.7});
+}
+addSpinPlatform(-8,0.3,20); addSpinPlatform(24,0.3,22);
+/* のると おちる あしば */
+function addFallPlatform(x,y,z,w=2.2,d=2.2){
+  const m=new THREE.Mesh(new THREE.BoxGeometry(w,0.35,d),matCheck);
+  m.position.set(x,y-0.175,z); m.castShadow=true; m.receiveShadow=true; scene.add(m);
+  const sd=dynSolid(m,w,0.35,d);
+  fallPlatforms.push({mesh:m,solid:sd,homeY:y-0.175,state:'idle',timer:0});
+}
+addBox(2.2,0.3,2.2,matStone,-3,0.15,24);
+addFallPlatform(-3,0.6,26.5); addFallPlatform(-3,0.9,29);
+addBox(2.4,1.2,2.4,matStone,-3,0.6,31.5);
+addFallPlatform(26.3,5.9,-18.6);                  /* 本番: 浮島への近道 */
+/* ばね */
+function addSpring(x,z){
+  const gy=groundHeight(x,z);
+  const g=new THREE.Group(); g.position.set(x,gy,z);
+  const base=new THREE.Mesh(new THREE.CylinderGeometry(0.55,0.65,0.25,14),matSpringBase); base.position.y=0.12; base.castShadow=true; g.add(base);
+  const top=new THREE.Mesh(new THREE.CylinderGeometry(0.5,0.5,0.18,14),matSpring); top.position.y=0.36; top.castShadow=true; g.add(top);
+  scene.add(g);
+  springs.push({group:g,top,x,z,y:gy,anim:0});
+}
+addSpring(5,18); addSpring(25,-12);
+/* スイッチと はし */
+function addSwitchBridge(sx,sz,segs,plat){
+  const gy=groundHeight(sx,sz);
+  const g=new THREE.Group(); g.position.set(sx,gy,sz);
+  const base=new THREE.Mesh(new THREE.CylinderGeometry(0.62,0.72,0.3,14),matStone); base.position.y=0.15; base.castShadow=true; g.add(base);
+  const btn=new THREE.Mesh(new THREE.CylinderGeometry(0.45,0.45,0.22,14),matSpring); btn.position.y=0.4; btn.castShadow=true; g.add(btn);
+  scene.add(g);
+  const sd={x0:sx-0.72,x1:sx+0.72,z0:sz-0.72,z1:sz+0.72,top:gy+0.3,bottom:gy,dyn:true}; solids.push(sd);
+  const meshes=[], sds=[];
+  for(const sg of segs){
+    const m=new THREE.Mesh(new THREE.BoxGeometry(sg.w,0.3,sg.d),matWood);
+    m.position.set(sg.x,sg.top-0.15,sg.z); m.castShadow=true; m.receiveShadow=true; m.visible=false; scene.add(m); meshes.push(m);
+    const bsd={x0:sg.x-sg.w/2,x1:sg.x+sg.w/2,z0:sg.z-sg.d/2,z1:sg.z+sg.d/2,top:sg.top,bottom:sg.top-0.3,off:true,dyn:true};
+    solids.push(bsd); sds.push(bsd);
+  }
+  switchBridges.push({btnMesh:btn,switchSolid:sd,sx,sz,sTop:gy+0.3,meshes,solids:sds,timer:0,lastBeep:99,plat});
+}
+addSwitchBridge(7,24,[{x:7,z:26.6,w:2.2,d:3.6,top:0.3}],{x:7,z:29});
+addBox(2.4,0.3,2.4,matStone,7,0.15,29);
+addBox(2,0.35,1.6,matStone,16,0.175,23.9);
+addBox(2,0.7,1.4,matStone,16,0.35,23.0);
+addSwitchBridge(13.2,25.5,[{x:16,z:20.3,w:2.2,d:5.0,top:1.05}],{x:16,z:16});
+/* ヒップドロップで こわせる はこ */
+function addBreakBox(x,z){
+  const gy=groundHeight(x,z);
+  const m=new THREE.Mesh(new THREE.BoxGeometry(1.3,1.3,1.3),matWood);
+  m.position.set(x,gy+0.65,z); m.castShadow=true; m.receiveShadow=true; scene.add(m);
+  const sd={x0:x-0.65,x1:x+0.65,z0:z-0.65,z1:z+0.65,top:gy+1.3,bottom:gy,dyn:true}; solids.push(sd);
+  breakBoxes.push({mesh:m,solid:sd,broken:false,x,z,top:gy+1.3});
+}
+addBreakBox(2,27); addBreakBox(0,-16); addBreakBox(-17,25);
+/* チェックポイント（旗） */
+const checkpoints=[]; let respawnPoint=new THREE.Vector3(0,0,10);
+function addCheckpoint(x,z){
+  const y=groundHeight(x,z);
+  const g=new THREE.Group(); g.position.set(x,y,z);
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.06,2.2,8),matStone); pole.position.y=1.1; g.add(pole);
+  const flagMat=new THREE.MeshStandardMaterial({color:0x94a3b8,roughness:0.6,side:THREE.DoubleSide});
+  const flag=new THREE.Mesh(new THREE.PlaneGeometry(0.95,0.6),flagMat); flag.position.set(0.5,1.85,0); g.add(flag);
+  scene.add(g);
+  checkpoints.push({x,z,y,flagMat,active:false});
+}
+addCheckpoint(0,10); addCheckpoint(-13,-3); addCheckpoint(6,-26); addCheckpoint(15,-5); addCheckpoint(11,19); addCheckpoint(-22,14);
+checkpoints[0].active=true; checkpoints[0].flagMat.color.set(0x22c55e);
 
 /* ===== コイン ===== */
 const coins=[];
@@ -432,6 +562,8 @@ const coinSpots=[
   [-28,0.7,26],[0,0.7,20],[12,0.7,26],[-12,0.7,-24]
 ];
 coinSpots.forEach(p=>addCoin(p[0],p[1],p[2]));
+/* しかけ用の おまけコイン */
+addCoin(-8,1.3,20); addCoin(-8,3.1,-12); addCoin(-3,1.9,31.5); addCoin(7,1.2,29); addCoin(5,5.6,18);
 
 /* ===== スター ===== */
 const stars=[];
@@ -476,16 +608,17 @@ const playerShadow=makeShadow();
 for(const e of enemies) e.shadow=makeShadow();
 
 /* ===== プレイヤー ===== */
-const player=buildPlayerModel(); scene.add(player.group);
+const player=buildPlayerModel(); player.group.scale.setScalar(1.12); scene.add(player.group);
 const P={ pos:new THREE.Vector3(0,0,10), vel:new THREE.Vector3(), face:0, grounded:false,
-  jumpChain:0, lastLand:-9, poundState:0, poundTimer:0, invincible:0, spin:0, walkPhase:0, kbTimer:0, lastGroundT:-9, squashT:0, stepDist:0, jumpCut:false };
+  jumpChain:0, lastLand:-9, poundState:0, poundTimer:0, invincible:0, spin:0, walkPhase:0, kbTimer:0, lastGroundT:-9, squashT:0, stepDist:0, jumpCut:false, ledgeCD:0, swimming:false };
 const SPAWN=new THREE.Vector3(0,0,10);
 let life=3, coinCount=0, bonusCoins=0, starCount=0, started=false, cleared=false;
+const TOTAL_STARS=6; let bonusStarSpawned=false;
 
 const hudLife=document.getElementById('hud-life'), hudCoin=document.getElementById('hud-coin'), hudStar=document.getElementById('hud-star');
 function updateHUD(){
   hudLife.textContent='★★★'.slice(0,life)+'☆☆☆'.slice(0,3-life);
-  hudCoin.textContent=coinCount+(bonusCoins>0?'（ボーナス+'+bonusCoins+'）':''); hudStar.textContent=starCount+' / 5';
+  hudCoin.textContent=coinCount+(bonusCoins>0?'（ボーナス+'+bonusCoins+'）':''); hudStar.textContent=starCount+' / '+TOTAL_STARS;
 }
 const toast=document.getElementById('toast');
 const tutFlags={moved:false,jumped:false,longed:false};
@@ -514,7 +647,7 @@ function showToast(txt){ toast.textContent=txt; toast.style.opacity=1; clearTime
 
 /* ===== 入力 ===== */
 const keys={};
-let jumpQueued=false, jumpQueuedAt=-9, poundQueued=false, actionQueued=false, jumpHeld=false;
+let jumpQueued=false, jumpQueuedAt=-9, poundQueued=false, actionQueued=false, jumpHeld=false, padHeld=false;
 addEventListener('keydown',e=>{
   keys[e.code]=true;
   if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)) e.preventDefault();
@@ -603,19 +736,124 @@ function damage(fromPos){
   life--; updateHUD(); playSE('damage'); showToast('いたい！');
   const dir=P.pos.clone().sub(fromPos); dir.y=0; dir.normalize();
   P.vel.x=dir.x*9; P.vel.z=dir.z*9; P.vel.y=6; P.invincible=1.2; P.kbTimer=0.3;
-  if(life<=0){ document.getElementById('over-screen').hidden=false; started=false; }
+  if(life<=0) checkpointRestart();
 }
 function respawn(){
-  P.pos.copy(SPAWN); P.vel.set(0,0,0);
+  P.pos.copy(respawnPoint); P.pos.y=groundHeight(P.pos.x,P.pos.z)+0.05; P.vel.set(0,0,0);
+  P.poundState=0; P.grounded=false; P.invincible=1.0;
+}
+function checkpointRestart(){
+  life=3; updateHUD(); respawn(); showToast('チェックポイントから さいかい！');
+}
+
+
+/* ===== しかけの更新と「乗っている時の運び」 ===== */
+function updateGimmicks(dt,t){
+  for(const dp of dynPlatforms){
+    const off=Math.sin(t*dp.speed+dp.phase)*dp.range;
+    const nx=dp.cx+(dp.axis==='x'?off:0), ny=dp.cy, nz=dp.cz+(dp.axis==='z'?off:0);
+    dp.delta.set(nx-dp.mesh.position.x, 0, nz-dp.mesh.position.z);
+    dp.mesh.position.set(nx,ny-0.2,nz); dp.solid.sync();
+    dp.prev.set(nx,ny,nz);
+  }
+  for(const sp of spinPlatforms){ sp.group.rotation.y+=sp.angVel*dt; sp.angDelta=sp.angVel*dt; }
+  for(const fp of fallPlatforms){
+    if(fp.state==='idle'){
+      const standing=P.grounded && groundSolidAt(P.pos.x,P.pos.z,P.pos.y+STEP)===fp.solid;
+      if(standing && started){ fp.timer+=dt; fp.mesh.position.x=fp.solid.x0+ (fp.solid.x1-fp.solid.x0)/2 + (fp.timer>0.5?(Math.random()-0.5)*0.05:0);
+        if(fp.timer>=0.8){ fp.state='falling'; fp.solid.off=true; fp.timer=0; playSE('break'); } }
+      else fp.timer=Math.max(0,fp.timer-dt*2);
+    } else if(fp.state==='falling'){
+      fp.mesh.position.y-=6*dt; fp.timer+=dt;
+      if(fp.timer>1.0){ fp.state='wait'; fp.timer=0; fp.mesh.visible=false; }
+    } else { fp.timer+=dt; if(fp.timer>2.5){ fp.state='idle'; fp.timer=0; fp.mesh.visible=true; fp.mesh.position.y=fp.homeY; fp.mesh.position.x=(fp.solid.x0+fp.solid.x1)/2; fp.solid.off=false; fp.solid.sync(); } }
+  }
+  for(const sb of switchBridges){
+    const onTop=P.grounded && Math.abs(P.pos.y-sb.sTop)<0.2 && Math.hypot(P.pos.x-sb.sx,P.pos.z-sb.sz)<0.85;
+    if(onTop && sb.timer<=0 && started){ sb.timer=9; sb.lastBeep=99; for(const m of sb.meshes) m.visible=true; for(const sd of sb.solids) sd.off=false; playSE('switch'); showToast('スイッチ！ はしが でたよ'); }
+    if(sb.timer>0){ sb.timer-=dt; const whole=Math.ceil(sb.timer);
+      if(whole<=3 && whole<sb.lastBeep){ sb.lastBeep=whole; playSE('switch'); }
+      if(sb.timer<=0){ for(const m of sb.meshes) m.visible=false; for(const sd of sb.solids) sd.off=true; } }
+    sb.btnMesh.position.y=sb.timer>0?0.28:0.4;
+  }
+  for(const sp of springs){ if(sp.anim>0){ sp.anim=Math.max(0,sp.anim-dt*5); sp.top.scale.y=1-sp.anim*0.55; sp.top.position.y=0.36-sp.anim*0.14; } }
+  /* チェックポイント */
+  if(started){
+    for(const cp of checkpoints){
+      if(cp.active) continue;
+      if(Math.hypot(P.pos.x-cp.x,P.pos.z-cp.z)<3 && Math.abs(P.pos.y-cp.y)<3.5){
+        cp.active=true; cp.flagMat.color.set(0x22c55e); respawnPoint.set(cp.x,cp.y,cp.z); playSE('checkpoint'); showToast('チェックポイント！');
+      }
+    }
+  }
+}
+/* 乗っている足場の動きをプレイヤーへ伝える */
+function carryPlayer(dt){
+  if(!P.grounded) return;
+  const sd=groundSolidAt(P.pos.x,P.pos.z,P.pos.y+STEP);
+  if(!sd) return;
+  for(const dp of dynPlatforms){ if(dp.solid===sd){ P.pos.add(dp.delta); return; } }
+  if(sd.spin){ for(const sp of spinPlatforms){ if(sp.solid===sd){ const a=sp.angDelta||0; const dx=P.pos.x-sp.cx, dz=P.pos.z-sp.cz; const ca=Math.cos(a), sa=Math.sin(a); P.pos.x=sp.cx+dx*ca-dz*sa; P.pos.z=sp.cz+dx*sa+dz*ca; P.face+=a; return; } } }
+}
+
+
+/* ===== Gamepad API（左スティック移動/右スティックカメラ/下ボタン ジャンプ/左ボタン アクション/＋ ポーズ、メニュー操作） ===== */
+const padStick={x:0,y:0};
+let padPrev={j:false,a:false,p:false,nav:0}, padFocusList=[], padFocusIdx=0, padMenuKey='';
+function visibleMenuButtons(){
+  for(const sel of ['#start-screen','#pause-screen','#clear-screen','#over-screen']){
+    const el=document.querySelector(sel);
+    if(el && !el.hidden) return [...el.querySelectorAll('button')];
+  }
+  return [];
+}
+function menuIsOpen(){ return !started || paused || cleared || !document.getElementById('over-screen').hidden; }
+function setPadFocus(list,idx){
+  padFocusList.forEach(b=>b.classList.remove('gp-focus'));
+  padFocusList=list;
+  if(list.length){ padFocusIdx=((idx%list.length)+list.length)%list.length; list[padFocusIdx].classList.add('gp-focus'); }
+}
+function pollGamepad(dt){
+  padHeld=false; padStick.x=0; padStick.y=0;
+  const gps=navigator.getGamepads?navigator.getGamepads():[];
+  let gp=null; for(const g of gps){ if(g){ gp=g; break; } }
+  if(!gp) return;
+  const dz=v=>Math.abs(v)<0.16?0:v;
+  const btn=i=>!!(gp.buttons[i]&&gp.buttons[i].pressed);
+  const j=btn(0), a=btn(2), plus=btn(9);
+  padHeld=j;
+  if(menuIsOpen()){
+    const list=visibleMenuButtons();
+    const key=list.length? (list[0].closest('.overlay')||{}).id||'':'';
+    if(key!==padMenuKey){ padMenuKey=key; setPadFocus(list,0); }
+    const navY=dz(gp.axes[1]||0);
+    const nav=btn(12)?-1:btn(13)?1:btn(14)?-1:btn(15)?1:(navY<-0.5?-1:navY>0.5?1:0);
+    if(nav!==0 && padPrev.nav===0 && padFocusList.length) setPadFocus(padFocusList,padFocusIdx+nav);
+    padPrev.nav=nav;
+    if(j && !padPrev.j){ const f=padFocusList[padFocusIdx]; if(f) f.click(); }
+  } else if(started && !paused){
+    padStick.x=dz(gp.axes[0]||0); padStick.y=dz(gp.axes[1]||0);
+    const cx=dz(gp.axes[2]||0), cy=dz(gp.axes[3]||0);
+    if(cx||cy){ camYaw-=cx*dt*2.4; camPitch=Math.max(0.05,Math.min(1.2,camPitch+cy*dt*1.8)); lastManualCam=performance.now()/1000; camResetTarget=null; }
+    if(j && !padPrev.j){ jumpQueued=true; jumpQueuedAt=performance.now()/1000; }
+    if(a && !padPrev.a){ actionQueued=true; }
+  }
+  if(plus && !padPrev.p && started && !cleared){
+    if(paused){ paused=false; pauseScreen.hidden=true; } else { paused=true; pauseScreen.hidden=false; document.getElementById('bubble').hidden=true; }
+    padMenuKey='__reset';
+  }
+  padPrev.j=j; padPrev.a=a; padPrev.p=plus;
 }
 
 /* ===== メインループ ===== */
 const clock=new THREE.Clock();
 const camTarget=new THREE.Vector3();
+const camTargetSmooth=new THREE.Vector3(0,1.6,10); const camDesired=new THREE.Vector3(); let camDistT=1, camInit=false;
 function animate(){
   requestAnimationFrame(animate);
   const dt=Math.min(clock.getDelta(),0.05);
   const t=clock.elapsedTime;
+  pollGamepad(dt);
 
   /* スター/コインのアニメーション */
   for(const s of stars){ if(s.taken) continue; s.group.position.y=s.baseY+Math.sin(t*2+s.baseY)*0.18; s.parts.star.rotation.y+=dt*1.6; s.parts.sparkles.rotation.y-=dt*2.2; }
@@ -625,13 +863,15 @@ function animate(){
     if(p.life<=0){ scene.remove(p.mesh); particles.splice(i,1); } }
 
   if(started && !cleared && !paused){
+    updateGimmicks(dt,t);
+    carryPlayer(dt);
     /* 入力ベクトル（カメラ基準） */
     let ix=0, iz=0;
     if(keys.KeyW||keys.ArrowUp) iz-=1;
     if(keys.KeyS||keys.ArrowDown) iz+=1;
     if(keys.KeyA||keys.ArrowLeft) ix-=1;
     if(keys.KeyD||keys.ArrowRight) ix+=1;
-    ix+=stickVec.x; iz+=stickVec.y;
+    ix+=stickVec.x+padStick.x; iz+=stickVec.y+padStick.y;
     const il=Math.hypot(ix,iz), mag=Math.min(1,il);
     if(keys.KeyQ){ camYaw+=dt*1.8; lastManualCam=performance.now()/1000; }
     if(keys.KeyE){ camYaw-=dt*1.8; lastManualCam=performance.now()/1000; }
@@ -643,6 +883,8 @@ function animate(){
     const dash=((keys.ShiftLeft||keys.ShiftRight)&&P.grounded)||false;
     let targetSpeed=0;
     if(mag>0.05){ targetSpeed= mag<0.55 ? 6.0*mag : 3.3+(mag-0.55)/0.45*3.9; if(dash) targetSpeed*=1.3; }
+    P.swimming = Math.hypot(P.pos.x-16,P.pos.z-16)<6.6 && groundHeight(P.pos.x,P.pos.z,P.pos.y+STEP)<0.45 && P.pos.y<0.6 && P.poundState===0;
+    if(P.swimming) targetSpeed*=0.55;
     const txv=wx*targetSpeed, tzv=wz*targetSpeed;
 
     if(P.kbTimer>0) P.kbTimer-=dt;
@@ -660,7 +902,7 @@ function animate(){
     /* ジャンプ系 */
     function doLongJump(){ P.vel.y=8.5; const fx=Math.sin(P.face), fz=Math.cos(P.face); P.vel.x=fx*16; P.vel.z=fz*16; playSE('jump2'); P.jumpChain=0; P.grounded=false; P.jumpCut=false; tutFlags.longed=true; }
     function tryJump(){
-      const canGround=P.grounded || (t-P.lastGroundT<=0.1); /* コヨーテタイム0.1秒 */
+      const canGround=P.grounded || (t-P.lastGroundT<=0.1) || P.swimming; /* コヨーテタイム0.1秒／水面からも跳べる */
       if(canGround){
         const sinceLand=t-P.lastLand;
         P.jumpChain=(sinceLand<=0.4&&movingNow)? Math.min(P.jumpChain+1,3):1;
@@ -695,11 +937,37 @@ function animate(){
       else P.grounded=false;
     }
     if(!P.grounded){
-      if(!jumpHeld && !P.jumpCut && P.vel.y>5.5){ P.vel.y=5.5; P.jumpCut=true; } /* 短押しは低く */
+      if(!jumpHeld && !padHeld && !P.jumpCut && P.vel.y>5.5){ P.vel.y=5.5; P.jumpCut=true; } /* 短押しは低く */
+      /* ふちつかみ: 落下中、手が届く高さのふちが前にあれば つかまって登る */
+      if(P.ledgeCD>0) P.ledgeCD-=dt;
+      if(P.vel.y<=1.5 && P.ledgeCD<=0 && P.poundState===0){
+        const hs=Math.hypot(P.vel.x,P.vel.z);
+        const fdx=hs>0.5? P.vel.x/hs : Math.sin(P.face), fdz=hs>0.5? P.vel.z/hs : Math.cos(P.face);
+        const ax=P.pos.x+fdx*(P_R+0.30), az=P.pos.z+fdz*(P_R+0.30);
+        const ghA=groundHeight(ax,az,P.pos.y+1.95);
+        const rel=ghA-P.pos.y, minRel=P.swimming?0.65:0.95;
+        const sdA=groundSolidAt(ax,az,P.pos.y+1.95);
+        let underSame=false;
+        if(sdA && Math.abs(sdA.top-ghA)<0.01){
+          if(sdA.cyl){ const ddx=P.pos.x-sdA.cx, ddz=P.pos.z-sdA.cz; underSame=ddx*ddx+ddz*ddz<sdA.r*sdA.r; }
+          else underSame=P.pos.x>=sdA.x0&&P.pos.x<=sdA.x1&&P.pos.z>=sdA.z0&&P.pos.z<=sdA.z1;
+        }
+        if(!underSame && rel>minRel && rel<1.62 && ghA>groundHeight(P.pos.x,P.pos.z,P.pos.y+STEP)+0.4){
+          P.pos.x+=fdx*0.22; P.pos.z+=fdz*0.22; P.pos.y=ghA; P.vel.set(0,0,0);
+          P.grounded=true; P.lastLand=t; P.squashT=0.9; P.ledgeCD=0.45; playSE('jump');
+          burst(P.pos.clone().setY(ghA+0.2),0xffffff,6);
+        }
+      }
       const prevFeet=P.pos.y;
-      P.vel.y-=30*dt;
+      if(P.swimming){
+        P.vel.y-=4*dt; P.vel.y*=Math.max(0,1-5*dt);
+        if(P.pos.y>0.42) P.vel.y-=30*dt;
+      } else {
+        P.vel.y-=(P.vel.y<0?40:30)*dt; /* 落下は上昇より少し速く */
+      }
       if(P.poundState===2) P.vel.y=-38;
       P.pos.y+=P.vel.y*dt;
+      if(P.swimming && P.poundState===0){ if(P.pos.y>0.45){ P.pos.y=0.45; if(P.vel.y>0) P.vel.y=0; } if(P.pos.y<0.05){ P.pos.y=0.05; if(P.vel.y<0) P.vel.y=0; } if(Math.random()<dt*3) burst(P.pos.clone().setY(0.5),0x7dd3fc,1); }
       if(P.vel.y>0 && headBump(P.pos,prevFeet)) P.vel.y=0;
       if(P.vel.y<=0){
         const gh=groundHeight(P.pos.x,P.pos.z,prevFeet+STEP);
@@ -712,14 +980,28 @@ function animate(){
             burst(P.pos.clone().setY(gh+0.3),0xd6c48a,10); playSE('pound');
             for(const e of enemies){ if(!e.alive) continue; const ep=e.group.position;
               if(Math.hypot(P.pos.x-ep.x,P.pos.z-ep.z)<1.3 && Math.abs(ep.y-gh)<1.2) killEnemy(e,false); }
+            for(const bb of breakBoxes){ if(bb.broken) continue;
+              if(Math.hypot(P.pos.x-bb.x,P.pos.z-bb.z)<1.35 && Math.abs(bb.top-gh)<0.7){
+                bb.broken=true; scene.remove(bb.mesh); bb.solid.off=true; playSE('break');
+                burst(new THREE.Vector3(bb.x,bb.top,bb.z),0xb07d4f,16); addCoin(bb.x,bb.top+0.7,bb.z); showToast('はこが こわれた！ コインが でたよ');
+              } }
           }
           P.poundState=0;
         }
       }
     }
     if(P.grounded) P.lastGroundT=t;
+    /* ばね */
+    if(P.poundState===0){
+      for(const sp of springs){
+        if(Math.hypot(P.pos.x-sp.x,P.pos.z-sp.z)<0.75 && Math.abs(P.pos.y-sp.y)<0.45 && P.vel.y<=0.5){
+          P.vel.y=21; P.grounded=false; P.jumpChain=0; P.jumpCut=true; sp.anim=1; playSE('spring'); showToast('ばねで たかーく ジャンプ！');
+          burst(P.pos.clone().setY(sp.y+0.5),0xe5484d,8); break;
+        }
+      }
+    }
     /* 落下 */
-    if(P.pos.y<-12){ life--; updateHUD(); playSE('damage'); if(life<=0){ document.getElementById('over-screen').hidden=false; started=false; } else respawn(); }
+    if(P.pos.y<-12){ life--; updateHUD(); playSE('damage'); showToast('おっこちた！'); if(life<=0) checkpointRestart(); else respawn(); }
     /* 世界の端 */
     P.pos.x=Math.max(-43,Math.min(43,P.pos.x)); P.pos.z=Math.max(-43,Math.min(43,P.pos.z));
     if(P.invincible>0) P.invincible-=dt;
@@ -754,19 +1036,34 @@ function animate(){
     const spd=Math.hypot(P.vel.x,P.vel.z);
     if(P.grounded&&spd>0.5){ P.walkPhase+=dt*spd*1.6; } 
     const sw=P.grounded? Math.sin(P.walkPhase)*Math.min(0.75,spd*0.09):0.25;
-    player.parts.armL.rotation.x=sw; player.parts.armR.rotation.x=-sw;
-    player.parts.legL.rotation.x=-sw; player.parts.legR.rotation.x=sw;
-    if(P.spin>0){ P.spin-=dt*7; player.parts.bodyPivot.rotation.x=-P.spin; } else player.parts.bodyPivot.rotation.x=0;
+    if(!P.grounded){
+      if(P.vel.y>2){ /* ジャンプ中: うでを上げて のびる */
+        player.parts.armL.rotation.x=-2.3; player.parts.armR.rotation.x=-2.3;
+        player.parts.armL.rotation.z=0.25; player.parts.armR.rotation.z=-0.25;
+        player.parts.legL.rotation.x=0.15; player.parts.legR.rotation.x=-0.3;
+      } else { /* 落下中: うでを横に広げて バランス */
+        player.parts.armL.rotation.x=-0.5; player.parts.armR.rotation.x=-0.5;
+        player.parts.armL.rotation.z=0.95; player.parts.armR.rotation.z=-0.95;
+        player.parts.legL.rotation.x=0.4; player.parts.legR.rotation.x=0.25;
+      }
+    } else {
+      player.parts.armL.rotation.z=0; player.parts.armR.rotation.z=0;
+      player.parts.armL.rotation.x=sw; player.parts.armR.rotation.x=-sw;
+      player.parts.legL.rotation.x=-sw; player.parts.legR.rotation.x=sw;
+    }
+    if(P.spin>0){ P.spin-=dt*7; player.parts.bodyPivot.rotation.x=-P.spin; }
+    else player.parts.bodyPivot.rotation.x = P.grounded? Math.min(0.18,spd*0.022) : (P.vel.y>2? 0.12 : -0.08); /* 走りは前傾 */
     player.group.visible=!(P.invincible>0 && Math.floor(t*14)%2===0);
 
     /* コイン取得 */
     for(const c of coins){ if(c.taken) continue;
-      if(P.pos.distanceTo(c.mesh.position)<1.0){ c.taken=true; scene.remove(c.mesh); if(c.bonus){ bonusCoins++; showToast('ボーナスコイン！'); } else coinCount++; updateHUD(); playSE('coin'); burst(c.mesh.position,0xffd21f,6); } }
+      if(P.pos.distanceTo(c.mesh.position)<1.0){ c.taken=true; scene.remove(c.mesh); if(c.bonus){ bonusCoins++; showToast('ボーナスコイン！'); } else coinCount++; updateHUD(); playSE('coin'); burst(c.mesh.position,0xffd21f,6);
+        if(!c.bonus && coinCount>=8 && !bonusStarSpawned){ bonusStarSpawned=true; addStar(0,0,17,'ボーナススター','コインを 8まい あつめると あらわれるよ'); playSE('star'); showToast('ボーナススターが あらわれた！'); } } }
     /* スター取得 */
     for(const s of stars){ if(s.taken) continue;
       const sp=s.group.position.clone(); sp.y+=1.1;
-      if(P.pos.distanceTo(sp)<1.5){ s.taken=true; scene.remove(s.group); starCount++; updateHUD(); playSE('star'); burst(sp,0xfacc15,26); showToast('⭐ '+s.name+' ゲット！ '+starCount+' / 5'); P.spin=Math.PI*2; if(P.grounded){ P.vel.y=8.5; P.grounded=false; }
-        if(starCount>=5){ cleared=true; playSE('clear'); document.getElementById('clear-text').textContent='スターを 5つ あつめたよ！コインは '+coinCount+' まい'+(bonusCoins>0?'、ボーナス '+bonusCoins+' まい':'')+' ゲット！'; setTimeout(()=>{ document.getElementById('clear-screen').hidden=false; },600); } } }
+      if(P.pos.distanceTo(sp)<1.5){ s.taken=true; scene.remove(s.group); starCount++; updateHUD(); playSE('star'); burst(sp,0xfacc15,26); showToast('⭐ '+s.name+' ゲット！ '+starCount+' / '+TOTAL_STARS); P.spin=Math.PI*2; if(P.grounded){ P.vel.y=8.5; P.grounded=false; }
+        if(starCount>=TOTAL_STARS){ cleared=true; playSE('clear'); document.getElementById('clear-text').textContent='スターを '+TOTAL_STARS+'つ あつめたよ！コインは '+coinCount+' まい'+(bonusCoins>0?'、ボーナス '+bonusCoins+' まい':'')+' ゲット！'; setTimeout(()=>{ document.getElementById('clear-screen').hidden=false; },600); } } }
     /* 敵（移動も壁をすり抜けない） */
     for(const e of enemies){ if(!e.alive) continue;
       const ep=e.group.position;
@@ -792,19 +1089,25 @@ function animate(){
     }
   }
 
-  /* カメラ（塔などの足場にめり込む手前で止めて手前に寄せる） */
-  camTarget.copy(P.pos); camTarget.y+=1.6;
+  /* カメラ: 高さはなめらかに追い（小さいジャンプでは揺らさない）、壁での寄り引きも徐々に */
+  camTarget.copy(P.pos); camTarget.y+=1.7;
+  camTargetSmooth.x=camTarget.x; camTargetSmooth.z=camTarget.z;
+  { const dy=camTarget.y-camTargetSmooth.y;
+    if(Math.abs(dy)>0.55) camTargetSmooth.y+=dy*Math.min(1,dt*3.2); }
   const cd=10.5;
-  const cx=camTarget.x+Math.sin(camYaw)*Math.cos(camPitch)*cd;
-  const cz=camTarget.z+Math.cos(camYaw)*Math.cos(camPitch)*cd;
-  const cy=Math.max(camTarget.y+Math.sin(camPitch)*cd, groundHeight(camTarget.x,camTarget.z)+2.2, 1.6);
+  const cx=camTargetSmooth.x+Math.sin(camYaw)*Math.cos(camPitch)*cd;
+  const cz=camTargetSmooth.z+Math.cos(camYaw)*Math.cos(camPitch)*cd;
+  const cy=Math.max(camTargetSmooth.y+Math.sin(camPitch)*cd, groundHeight(camTargetSmooth.x,camTargetSmooth.z)+2.2, 1.7);
   let camT=1;
   for(let tt=0.12; tt<=1.0001; tt+=0.04){
-    const px=camTarget.x+(cx-camTarget.x)*tt, py=camTarget.y+(cy-camTarget.y)*tt, pz=camTarget.z+(cz-camTarget.z)*tt;
+    const px=camTargetSmooth.x+(cx-camTargetSmooth.x)*tt, py=camTargetSmooth.y+(cy-camTargetSmooth.y)*tt, pz=camTargetSmooth.z+(cz-camTargetSmooth.z)*tt;
     if(pointInSolid(px,py,pz)){ camT=Math.max(0.12,tt-0.04); break; }
   }
-  camera.position.set(camTarget.x+(cx-camTarget.x)*camT, camTarget.y+(cy-camTarget.y)*camT, camTarget.z+(cz-camTarget.z)*camT);
-  camera.lookAt(camTarget);
+  camDistT+=THREE.MathUtils.clamp(camT-camDistT,-dt*1.6,dt*1.6);
+  camDesired.set(camTargetSmooth.x+(cx-camTargetSmooth.x)*camDistT, camTargetSmooth.y+(cy-camTargetSmooth.y)*camDistT, camTargetSmooth.z+(cz-camTargetSmooth.z)*camDistT);
+  if(!camInit){ camera.position.copy(camDesired); camInit=true; }
+  else camera.position.lerp(camDesired, 1-Math.exp(-dt*13));
+  camera.lookAt(camTargetSmooth);
   renderer.render(scene,camera);
 }
 updateHUD();
@@ -812,7 +1115,7 @@ animate();
 
 addEventListener('resize',()=>{ camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth,innerHeight); });
 window.__gameBooted=true; { const le=document.getElementById('load-error'); if(le) le.hidden=true; }
-window.__gameDebug={ scene, stars, coins, enemies, player:P, groundHeight, solids, ramps, keys, get started(){return started;}, get cleared(){return cleared;}, get camYaw(){return camYaw;} };
+window.__gameDebug={ scene, stars, coins, enemies, player:P, groundHeight, groundSolidAt, solids, ramps, keys, checkpoints, switchBridges, breakBoxes, springs, fallPlatforms, dynPlatforms, spinPlatforms, startGame, TOTAL_STARS, get started(){return started;}, get cleared(){return cleared;}, get camYaw(){return camYaw;}, get starCount(){return starCount;}, get coinCount(){return coinCount;}, get life(){return life;}, get respawnPoint(){return respawnPoint;}, get paused(){return paused;} };
 </script>
 </body>
 </html>
