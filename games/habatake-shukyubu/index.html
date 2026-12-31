@@ -2,55 +2,56 @@
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta http-equiv="Cache-Control" content="no-cache">
-<title>はばたけ！しゅうきゅーぶ β3.1</title>
+<title>はばたけ！しゅうきゅーぶ β3.2</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{margin:0;padding:0;background:#0b3d2e;font-family:"Hiragino Maru Gothic ProN","M PLUS Rounded 1c",sans-serif;color:#17324a}
 #app{max-width:430px;margin:0 auto;min-height:100svh;background:linear-gradient(180deg,#7ed6ff 0,#b8ecff 34%,#8fe388 34.2%,#57b84e 100%);position:relative;overflow:hidden}
-.screen{display:none;padding:6px 10px 18px;min-height:calc(100svh - 34px);flex-direction:column}
+.screen{display:none;padding:5px 10px 10px;min-height:calc(100svh - 34px);flex-direction:column}
 .screen.on{display:flex}
 rt{font-size:.52em;color:#e05a00;font-weight:700}
-.topbar{display:flex;align-items:center;gap:4px;max-width:100%;overflow:hidden;background:rgba(255,255,255,.92);border:3px solid #17324a;border-radius:999px;padding:7px 8px 4px;line-height:1.9;font-weight:900;font-size:13px;white-space:nowrap}
+.topbar{display:flex;align-items:center;gap:4px;max-width:100%;overflow:hidden;background:rgba(255,255,255,.92);border:3px solid #17324a;border-radius:999px;padding:5px 8px 3px;line-height:1.8;font-weight:900;font-size:13px;white-space:nowrap}
 .topbar .sp{flex:1}
 .chip{background:#fff3c4;border:2px solid #17324a;border-radius:999px;padding:1px 6px;font-size:12px;flex:none;white-space:nowrap}
 .iconbtn{background:#fff;border:2px solid #17324a;border-radius:999px;font-weight:900;padding:2px 7px;font-size:12px;flex:none;cursor:pointer;white-space:nowrap;color:#17324a;text-decoration:none}
 h1.logo{margin:10px 0 2px;text-align:center;font-size:34px;line-height:1.25;color:#fff;text-shadow:2px 2px 0 #17324a,-1px -1px 0 #17324a,1px -1px 0 #17324a,-1px 1px 0 #17324a}
 .sub{text-align:center;font-weight:900;color:#17324a;background:rgba(255,255,255,.85);border-radius:999px;padding:3px 10px;margin:4px auto;font-size:14px}
-.card{background:rgba(255,255,255,.96);border:3px solid #17324a;border-radius:18px;padding:7px;margin:5px 0;line-height:1.7;box-shadow:0 4px 0 rgba(23,50,74,.35)}
-.btn{line-height:1.9;display:block;width:100%;border:3px solid #17324a;border-radius:16px;padding:12px 8px;font-size:18px;font-weight:900;cursor:pointer;margin:7px 0;background:#ffd23e;color:#17324a;box-shadow:0 4px 0 #17324a;white-space:nowrap;overflow:hidden}
+.card{background:rgba(255,255,255,.96);border:3px solid #17324a;border-radius:18px;padding:6px;margin:4px 0;line-height:1.62;box-shadow:0 4px 0 rgba(23,50,74,.35)}
+.btn{line-height:1.9;display:block;width:100%;border:3px solid #17324a;border-radius:16px;padding:10px 8px;font-size:18px;font-weight:900;cursor:pointer;margin:6px 0;background:#ffd23e;color:#17324a;box-shadow:0 4px 0 #17324a;white-space:nowrap;overflow:hidden}
 .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #17324a}
-.btn.blue{background:#4db2ff;color:#fff}.btn.pink{background:#ff7eb6;color:#fff}.btn.green{background:#5ed45e}.btn.white{background:#fff}.btn.small{font-size:15px;padding:9px 6px}
+.btn.blue{background:#4db2ff;color:#fff}.btn.pink{background:#ff7eb6;color:#fff}.btn.green{background:#5ed45e}.btn.white{background:#fff}.btn.small{font-size:15px;padding:7px 6px}
 .btn:disabled{opacity:.45}
 .row{display:flex;gap:8px}.row>*{flex:1}
 .hero{display:flex;gap:10px;align-items:center}
-.hero img.main{width:60px;height:60px;object-fit:contain}
+.hero img.main{width:46px;height:46px;object-fit:contain}
 .deckrow{display:flex;gap:5px;justify-content:space-between}
 .deckslot{flex:1;min-width:0;background:#eaf6ff;border:2px solid #17324a;border-radius:12px;text-align:center;padding:3px 1px;position:relative}
-.deckslot img{width:29px;height:29px;object-fit:contain;display:block;margin:0 auto}
+.deckslot img{width:24px;height:24px;object-fit:contain;display:block;margin:0 auto}
 .deckslot .nm{font-size:10px;font-weight:900;white-space:nowrap;overflow:hidden}
 .rar{position:absolute;top:-7px;left:-3px;font-size:10px;font-weight:900;color:#fff;border:2px solid #17324a;border-radius:999px;padding:0 5px}
 .rN{background:#9aa7b1}.rR{background:#4db2ff}.rSR{background:#b06ee8}.rPSR{background:#ff9f1a}
-.tagbadge{position:absolute;bottom:2px;right:2px;background:#ff4757;color:#fff;font-size:9px;line-height:1.5;font-weight:900;border:2px solid #17324a;border-radius:999px;padding:0 4px;white-space:nowrap}
+.tagbadge{position:absolute;top:-8px;right:-4px;background:#ff4757;color:#fff;font-size:8px;line-height:1.4;font-weight:900;border:2px solid #17324a;border-radius:999px;padding:0 4px;white-space:nowrap;z-index:2}
+.deckslot.tagging{border-color:#ff4757;background:#fff0f2;box-shadow:0 0 9px #ffd23e,0 0 3px #ff9f1a;animation:glow .7s infinite alternate}
 .stats{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
 .stats .stat .lb{font-size:10px}
-.stats .stat .rk{font-size:16px}
+.stats .stat .rk{font-size:15px}
 .stats .stat .vl{font-size:11px}
-.stat{background:#fff8e1;border:2px solid #17324a;border-radius:12px;text-align:center;padding:4px 2px}
+.stat{background:#fff8e1;border:2px solid #17324a;border-radius:12px;text-align:center;padding:3px 2px;line-height:1.55}
 .stat .lb{font-size:12px;font-weight:900;white-space:nowrap}
 .stat .rk{font-size:17px;font-weight:900;line-height:1.1}
 .stat .vl{font-size:13px;font-weight:700;color:#555}
-.bar{height:12px;background:#dfe9f2;border:2px solid #17324a;border-radius:999px;overflow:hidden}
+.bar{height:10px;background:#dfe9f2;border:2px solid #17324a;border-radius:999px;overflow:hidden}
 .bar>i{display:block;height:100%;background:linear-gradient(90deg,#5ed45e,#b6e34d)}
 .bar.hp>i{background:linear-gradient(90deg,#ff7e47,#ffd23e)}
-.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.pbtn{background:#fff;border:3px solid #17324a;border-radius:16px;padding:6px 2px 4px;text-align:center;cursor:pointer;position:relative;box-shadow:0 3px 0 #17324a}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.pbtn{background:#fff;border:3px solid #17324a;border-radius:16px;padding:4px 2px 3px;text-align:center;cursor:pointer;position:relative;box-shadow:0 3px 0 #17324a}
 .pbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #17324a}
-.pbtn img{width:36px;height:36px;object-fit:contain;display:block;margin:0 auto}
+.pbtn img{width:29px;height:29px;object-fit:contain;display:block;margin:0 auto}
 .pbtn .pl{font-weight:900;font-size:14px;line-height:1.4;white-space:nowrap}
 .pbtn .pe{font-size:11px;font-weight:700;color:#666;white-space:nowrap}
 .pbtn.tagging{background:#fff0b3;animation:glow .7s infinite alternate}
 @keyframes glow{from{box-shadow:0 3px 0 #17324a,0 0 4px #ffd23e}to{box-shadow:0 3px 0 #17324a,0 0 18px #ff9f1a}}
-.cta{font-size:19px;padding:11px 6px}
+.cta{font-size:18px;padding:8px 6px}
 .pbtn.sel{outline:4px solid #ff9f1a;background:#fff0b3}
 .pbtn .selbadge{position:absolute;top:-8px;right:-4px;background:#ff9f1a;color:#fff;font-size:10px;font-weight:900;border:2px solid #17324a;border-radius:999px;padding:0 6px;white-space:nowrap}
 .slotrow{display:flex;gap:6px;align-items:center;background:#fff;border:3px solid #17324a;border-radius:14px;padding:6px 8px;margin:6px 0}
@@ -106,11 +107,11 @@ h1.logo{margin:10px 0 2px;text-align:center;font-size:34px;line-height:1.25;colo
 .small-note{font-size:12px;font-weight:700;color:#445;text-align:center;line-height:1.95}
 .player-card{background:linear-gradient(160deg,#fff3c4,#ffe08a);border:4px solid #17324a;border-radius:20px;padding:12px;text-align:center}
 .player-card img{width:130px;height:130px;object-fit:contain}
-.rankbig{font-size:44px;font-weight:900;color:#e05a00}
-@media (max-height:700px){h1.logo{font-size:27px;margin:4px 0 0}#titleImg{width:118px!important;height:118px!important}.btn{padding:8px 6px;margin:5px 0}.sub{font-size:13px}}
+.rankbig{font-size:30px;font-weight:900;color:#e05a00;line-height:1.2}
+@media (max-height:700px){h1.logo{font-size:27px;margin:4px 0 0}#titleImg{width:118px!important;height:118px!important}.btn{padding:8px 6px;margin:5px 0}.sub{font-size:13px}#scr-home .card{padding:4px 6px;margin:3px 0}#scr-home .hero img.main{width:36px;height:36px}#scr-home .deckslot img{width:19px;height:19px}#scr-home .pbtn img{width:22px;height:22px}#scr-home .btn{padding:7px 6px;margin:4px 0}#scr-home .stat{padding:2px 1px}#scr-home .topbar{padding:3px 8px 2px}#scr-home .pbtn .pl{font-size:12px}#scr-home .rankbig{font-size:24px}#scr-home .screen,section#scr-home{padding-bottom:6px}}
 </style></head><body>
 <div id="app">
-<div class="ver" id="verBtn">β3.1 ▾</div>
+<div class="ver" id="verBtn">β3.2 ▾</div>
 
 <!-- TITLE -->
 <section class="screen on" id="scr-title">
@@ -136,7 +137,7 @@ h1.logo{margin:10px 0 2px;text-align:center;font-size:34px;line-height:1.25;colo
  <div class="card hero">
   <img class="main" id="heroImg">
   <div style="flex:1;min-width:0">
-   <div style="font-size:20px;font-weight:900;white-space:nowrap" id="heroName"></div>
+   <div style="font-size:17px;font-weight:900;white-space:nowrap;line-height:1.5" id="heroName"></div>
    <div class="small-note" style="text-align:left" id="heroMeta"></div>
    <div class="small-note" style="text-align:left" id="expLabel"></div>
   </div>
@@ -144,10 +145,10 @@ h1.logo{margin:10px 0 2px;text-align:center;font-size:34px;line-height:1.25;colo
  </div>
  <div class="stats" id="statGrid"></div>
  <div class="card" style="padding:8px">
-  <div style="font-weight:900;margin-bottom:8px">イベキャラ・デッキ <span class="small-note">タッグが でたら チャンス！</span></div>
+  <div style="font-weight:900;margin-bottom:5px">イベキャラ・デッキ <span class="small-note">タッグが でたら チャンス！</span></div>
   <div class="deckrow" id="deckRow"></div>
  </div>
- <div style="font-weight:900;margin:2px 2px 6px">れんしゅうを えらんでね</div>
+ <div style="font-weight:900;margin:1px 2px 4px">れんしゅうを えらんでね</div>
  <div class="pgrid" id="practiceGrid"></div>
  <button class="btn cta" id="ctaBtn">つぎの れんしゅう</button>
  <div class="row">
@@ -296,6 +297,7 @@ function beep(f,d=.12,type="sine"){if(!soundOn)return;try{audioCtx=audioCtx||new
  o.connect(g).connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+d)}catch(e){}}
 function show(name){prevScreen=screen;screen=name;document.querySelectorAll(".screen").forEach(e=>e.classList.remove("on"));
  $("scr-"+name).classList.add("on");window.scrollTo(0,0);
+ $("verBtn").style.display=name==="title"?"":"none";
  if(name==="home")renderHome();if(name==="gacha")renderGacha();if(name==="ability")renderAbility();
  if(name==="players")renderPlayers();if(name==="title")renderTitle();if(name==="team")renderTeam();if(name==="slots")renderSlots();}
 function modal(html){$("mbox").innerHTML=html;$("modal").classList.add("on")}
@@ -321,7 +323,7 @@ function renderHome(){
  $("statGrid").innerHTML=STATS.map(([k,l])=>{const v=S.hero.stats[k];
   return `<div class="stat"><div class="lb">${l}</div><div class="rk">${rankOf(v)}</div><div class="vl">${v}</div></div>`}).join("");
  $("deckRow").innerHTML=S.deck.map(i=>{const c=CHARS[i];const tag=S.tagChars.includes(i);
-  return `<div class="deckslot"><span class="rar r${c.rar}">${c.rar}</span><img src="${ASSETS[c.img]}"><div class="nm">${c.name}</div>${tag?'<span class="tagbadge">タッグ！</span>':""}</div>`}).join("");
+  return `<div class="deckslot ${tag?"tagging":""}"><span class="rar r${c.rar}">${c.rar}</span><img src="${ASSETS[c.img]}"><div class="nm">${c.name}</div>${tag?'<span class="tagbadge">タッグ</span>':""}</div>`}).join("");
  if(!PRACTICE.some(p=>p.id===S.selPractice))S.selPractice="shoot";
  const selP=PRACTICE.find(p=>p.id===S.selPractice);
  const selTag=S.tagChars.some(i=>CHARS[i].spec===selP.id);
@@ -343,20 +345,20 @@ function startPractice(pid){
  if(S.hp<12){modal(`<h2>つかれているよ</h2><div class="bubble">たいりょくが すくない！「おうち」で やすもう。</div><button class="btn" id="mOk">わかった</button>`);
   $("mOk").onclick=closeModal;return}
  const tagIdx=S.tagChars.filter(i=>CHARS[i].spec===pid);
- timingGame({title:p.label+" れんしゅう",img:p.icon,ability:S.hero.stats[pid]||30,
-  onDone:(judge)=>{const mult=judge==="PERFECT"?1.6:judge==="GOOD"?1.2:0.7;
-   let base=Math.round(rnd(16,24)*mult*(0.8+S.mood*0.15));
-   let msg=`${p.label}の けいけんち +${base}`;
-   if(tagIdx.length){const bonus=Math.round(base*0.5*(1+tagIdx.reduce((a,i)=>a+((S.owned[i]||1)-1)*0.1,0)));
-    base+=bonus;msg+=`<br>タッグ<ruby>練習<rt>れんしゅう</rt></ruby> ボーナス +${bonus}！`;
-    tagIdx.forEach(i=>{if(Math.random()<0.45&&!S.hero.kotsu[CHARS[i].kotsu]){S.hero.kotsu[CHARS[i].kotsu]=1;
-     msg+=`<br>${CHARS[i].name}から「${CHARS[i].kotsu}」の コツを つかんだ！`}})}
-   gainExp(p.exp,base);gainExp("mental",irnd(3,7));save();
-   S.hp=clamp(S.hp-irnd(12,18),0,100);
-   if(Math.random()<0.25)S.mood=clamp(S.mood+(Math.random()<0.6?1:-1),1,3);
-   const finish=()=>modal(`<h2>${p.label} れんしゅう</h2><div class="talk"><img src="${ASSETS[tagIdx.length?CHARS[tagIdx[0]].img:p.icon]}"><div class="bubble">${msg}</div></div><button class="btn" id="mOk">つぎへ</button>`)||($("mOk").onclick=()=>{closeModal();maybeEvent(endTurn)});
-   if(tagIdx.length)cutin(CHARS[tagIdx[0]].img,"タッグ練習！",finish);else finish();
-  }});
+ // 練習はタイミングなしで即結果（タイミング判定は試合だけ）
+ let base=Math.round(rnd(16,24)*(0.8+S.mood*0.15));
+ let msg=`${p.label}の けいけんち +${base}`;
+ if(tagIdx.length){const bonus=Math.round(base*0.5*(1+tagIdx.reduce((a,i)=>a+((S.owned[i]||1)-1)*0.1,0)));
+  base+=bonus;msg+=`<br>タッグ<ruby>練習<rt>れんしゅう</rt></ruby> ボーナス +${bonus}！`;
+  tagIdx.forEach(i=>{if(Math.random()<0.45&&!S.hero.kotsu[CHARS[i].kotsu]){S.hero.kotsu[CHARS[i].kotsu]=1;
+   msg+=`<br>${CHARS[i].name}から「${CHARS[i].kotsu}」の コツを つかんだ！`}})}
+ gainExp(p.exp,base);gainExp("mental",irnd(3,7));
+ S.hp=clamp(S.hp-irnd(12,18),0,100);
+ if(Math.random()<0.25)S.mood=clamp(S.mood+(Math.random()<0.6?1:-1),1,3);
+ save();beep(tagIdx.length?1040:880,.15);
+ const finish=()=>{modal(`<h2>${p.label} れんしゅう</h2><div class="talk"><img src="${ASSETS[tagIdx.length?CHARS[tagIdx[0]].img:p.icon]}"><div class="bubble">${msg}</div></div><button class="btn" id="mOk">つぎへ</button>`);
+  $("mOk").onclick=()=>{closeModal();maybeEvent(endTurn)}};
+ if(tagIdx.length)cutin(CHARS[tagIdx[0]].img,"タッグ練習！",finish);else finish();
 }
 function maybeEvent(next){
  if(Math.random()>0.4){next();return}
@@ -523,7 +525,7 @@ function winRate(){const diff=totalPow()-M.t.power;
  return clamp(50+diff*0.09+ins+compat,8,94)}
 function matchScene(){
  if(M.scene>=M.scenes){matchResult();return}
- const kinds=[["shoot","シュートの チャンス！","icon_shoot"],["dribble","ドリブルで ぬけだせ！","icon_dribble"],["pass","パスを つなげ！","icon_pass"]];
+ const kinds=[["defense","あいての こうげき！ まもりきれ！","icon_defense"],["pass","パスを つなげ！","icon_pass"],["shoot","シュートの チャンス！","icon_shoot"]];
  const [stat,label,icon]=kinds[M.scene%3];
  M.scene++;
  $("matchBody").innerHTML=`<div style="font-weight:900;text-align:center">${label}</div>
@@ -533,14 +535,24 @@ function matchScene(){
   onDone:judge=>{
    M.gauge=clamp(M.gauge+(judge==="PERFECT"?45:judge==="GOOD"?30:15),0,100);
    const rate=winRate()/100;
-   const goalChance=judge==="PERFECT"?0.95:judge==="GOOD"?0.55+rate*0.3:0.18+rate*0.25;
-   const goal=Math.random()<goalChance;
-   const rivalGoal=Math.random()<(1-rate)*0.45;
+   let goal=false,rivalGoal=false,defended=false;
+   if(stat==="defense"){ // ディフェンスの瞬間：止めれば失点なし
+    const stopChance=judge==="PERFECT"?0.97:judge==="GOOD"?0.72:0.35+rate*0.25;
+    defended=Math.random()<stopChance;rivalGoal=!defended;
+   }else{ // パス／シュートの瞬間
+    const goalChance=stat==="pass"
+     ?(judge==="PERFECT"?0.6:judge==="GOOD"?0.32+rate*0.25:0.1+rate*0.2)
+     :(judge==="PERFECT"?0.95:judge==="GOOD"?0.55+rate*0.3:0.18+rate*0.25);
+    goal=Math.random()<goalChance;
+   }
    if(goal)M.score++;if(rivalGoal)M.rivalScore++;
    $("vsScore").textContent=M.score+" - "+M.rivalScore;
    const after=()=>{
-    $("matchBody").innerHTML=`<div class="talk"><img src="${ASSETS[goal?"burst":CHARS[M.t.rival].img]}">
-    <div class="bubble">${goal?"ゴール！！ みんなで よろこんだ！":"おしい！ つぎは きめるぞ"}${rivalGoal?"<br>あいてにも てんを とられた…":""}</div></div>
+    const sceneMsg=stat==="defense"
+     ?(defended?"まもりきった！ あいての こうげきを とめた！":"あいてに ゴールを ゆるしてしまった…")
+     :(goal?"ゴール！！ みんなで よろこんだ！":stat==="pass"?"パスは つながった！ つぎは シュートだ":"おしい！ つぎは きめるぞ");
+    $("matchBody").innerHTML=`<div class="talk"><img src="${ASSETS[goal||defended?"burst":CHARS[M.t.rival].img]}">
+    <div class="bubble">${sceneMsg}</div></div>
     <div class="score">${M.score} - ${M.rivalScore}</div>
     <button class="btn" id="nextScene">${M.scene>=M.scenes?"けっかへ":"つぎの ばめんへ"}</button>`;
     $("nextScene").onclick=matchScene};
@@ -624,11 +636,15 @@ function teamMatch(){
    <button class="btn" id="mOk">とじる</button>`);
    $("mOk").onclick=()=>{closeModal();renderTeam()};return}
   scene++;
-  timingGame({title:"れんしゅう試合 "+scene+"ばめん",img:"icon_shoot",ability:clamp(pow/6,20,95),
+  const tk=[["defense","まもりの ばめん","icon_defense"],["pass","パスの ばめん","icon_pass"],["shoot","シュートの ばめん","icon_shoot"]][(scene-1)%3];
+  timingGame({title:"れんしゅう試合 "+tk[1],img:tk[2],ability:clamp(pow/6,20,95),
    onDone:judge=>{const rate=clamp(50+(pow-rivalPow)*0.12,10,92)/100;
-    const goalChance=judge==="PERFECT"?0.95:judge==="GOOD"?0.5+rate*0.35:0.15+rate*0.3;
-    if(Math.random()<goalChance)score++;
-    if(Math.random()<(1-rate)*0.5)rival++;
+    if(tk[0]==="defense"){const stop=judge==="PERFECT"?0.95:judge==="GOOD"?0.7:0.3+rate*0.3;
+     if(Math.random()>=stop)rival++;}
+    else{const goalChance=tk[0]==="pass"
+      ?(judge==="PERFECT"?0.55:judge==="GOOD"?0.3+rate*0.25:0.1+rate*0.2)
+      :(judge==="PERFECT"?0.95:judge==="GOOD"?0.5+rate*0.35:0.15+rate*0.3);
+     if(Math.random()<goalChance)score++;}
     step()}})};
  step();
 }
@@ -674,12 +690,12 @@ $("btnAbility").onclick=()=>show("ability");
 $("gacha1").onclick=()=>doGacha(1);
 $("gacha10").onclick=()=>doGacha(10);
 $("ctaBtn").onclick=()=>startPractice(S.selPractice||"shoot");
-$("verBtn").onclick=()=>modal(`<h2>はばたけ！しゅうきゅーぶ β3.1</h2><div class="bubble">
+$("verBtn").onclick=()=>modal(`<h2>はばたけ！しゅうきゅーぶ β3.2</h2><div class="bubble">
  パワサカ<ruby>風<rt>ふう</rt></ruby>に リデザイン！<br>
  ・イベキャラ デッキ＆ガチャ<br>・タッグ<ruby>練習<rt>れんしゅう</rt></ruby>と コツ<br>
  ・けいけんちで <ruby>能力<rt>のうりょく</rt></ruby>アップ<br>
  ・<ruby>地区予選<rt>ちくよせん</rt></ruby>→<ruby>県大会<rt>けんたいかい</rt></ruby>→<ruby>全国大会<rt>ぜんこくたいかい</rt></ruby><br>
- ・タイミングは おまかせ／ながおしにも <ruby>切替<rt>きりかえ</rt></ruby>OK<br>・β3.1：れんしゅうを えらべる、セーブデータ3つ、チームへんせい＆れんしゅう試合</div>
+ ・タイミングは <ruby>試合<rt>しあい</rt></ruby>の まもり／パス／シュートの <ruby>瞬間<rt>しゅんかん</rt></ruby>だけ（おまかせ／ながおし <ruby>切替<rt>きりかえ</rt></ruby>OK）<br>・β3.2：タッグ<ruby>表示<rt>ひょうじ</rt></ruby>を <ruby>名前<rt>なまえ</rt></ruby>と かさならないように、ホームを スクロールなしに <ruby>圧縮<rt>あっしゅく</rt></ruby>、<ruby>練習<rt>れんしゅう</rt></ruby>は タイミングなしで すぐ <ruby>結果<rt>けっか</rt></ruby></div>
  <button class="btn" id="mOk">とじる</button>`)||($("mOk").onclick=closeModal);
 load();show("title");
 window.__shukyubu={getSave:()=>S,startPractice,startMatch,timingGame,totalPow,renderTeam,renderSlots,teamPow};
