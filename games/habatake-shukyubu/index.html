@@ -2,7 +2,7 @@
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta http-equiv="Cache-Control" content="no-cache">
-<title>はばたけ！しゅうきゅーぶ β3.2</title>
+<title>はばたけ！しゅうきゅーぶ β3.3</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{margin:0;padding:0;background:#0b3d2e;font-family:"Hiragino Maru Gothic ProN","M PLUS Rounded 1c",sans-serif;color:#17324a}
@@ -95,6 +95,19 @@ h1.logo{margin:10px 0 2px;text-align:center;font-size:34px;line-height:1.25;colo
 .abil button{border:2px solid #17324a;border-radius:999px;background:#5ed45e;font-weight:900;padding:4px 12px;cursor:pointer;white-space:nowrap}
 .abil button:disabled{opacity:.4}
 .score{font-size:30px;font-weight:900;text-align:center}
+.pmgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.pmgrid .btn{margin:0;font-size:14px;padding:8px 4px}
+.roster{max-height:54svh;overflow-y:auto;-webkit-overflow-scrolling:touch;margin-top:6px}
+.rrow{display:flex;gap:8px;align-items:center;background:#eaf6ff;border:2px solid #17324a;border-radius:12px;padding:5px 7px;margin:5px 0}
+.rrow.ace{background:#fff3c4;border-color:#e05a00}
+.rrow img{width:44px;height:44px;object-fit:contain;flex:none}
+.rrow .rinfo{flex:1;min-width:0}
+.rrow .rname{font-weight:900;font-size:14px;line-height:1.5}
+.posbadge{display:inline-block;background:#17324a;color:#fff;border-radius:999px;font-size:10px;font-weight:900;padding:0 7px;vertical-align:2px;white-space:nowrap}
+.acebadge{display:inline-block;background:#e05a00;color:#fff;border-radius:999px;font-size:10px;font-weight:900;padding:0 7px;vertical-align:2px;white-space:nowrap}
+.rrow .rstats{font-size:11px;font-weight:700;color:#445;line-height:1.7}
+.rrow .rstats span{white-space:nowrap}
+.rrow .rtotal{font-weight:900;font-size:12px;color:#e05a00;white-space:nowrap}
 .vsrow{display:flex;align-items:center;justify-content:space-around;text-align:center}
 .vsrow img{width:92px;height:92px;object-fit:contain}
 #cutin{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;background:radial-gradient(circle,#fff3c4,#ff9f1a 70%)}
@@ -111,7 +124,7 @@ h1.logo{margin:10px 0 2px;text-align:center;font-size:34px;line-height:1.25;colo
 @media (max-height:700px){h1.logo{font-size:27px;margin:4px 0 0}#titleImg{width:118px!important;height:118px!important}.btn{padding:8px 6px;margin:5px 0}.sub{font-size:13px}#scr-home .card{padding:4px 6px;margin:3px 0}#scr-home .hero img.main{width:36px;height:36px}#scr-home .deckslot img{width:19px;height:19px}#scr-home .pbtn img{width:22px;height:22px}#scr-home .btn{padding:7px 6px;margin:4px 0}#scr-home .stat{padding:2px 1px}#scr-home .topbar{padding:3px 8px 2px}#scr-home .pbtn .pl{font-size:12px}#scr-home .rankbig{font-size:24px}#scr-home .screen,section#scr-home{padding-bottom:6px}}
 </style></head><body>
 <div id="app">
-<div class="ver" id="verBtn">β3.2 ▾</div>
+<div class="ver" id="verBtn">β3.3 ▾</div>
 
 <!-- TITLE -->
 <section class="screen on" id="scr-title">
@@ -148,7 +161,7 @@ h1.logo{margin:10px 0 2px;text-align:center;font-size:34px;line-height:1.25;colo
   <div style="font-weight:900;margin-bottom:5px">イベキャラ・デッキ <span class="small-note">タッグが でたら チャンス！</span></div>
   <div class="deckrow" id="deckRow"></div>
  </div>
- <div style="font-weight:900;margin:1px 2px 4px">れんしゅうを えらんでね</div>
+ <div style="font-weight:900;margin:1px 2px 4px">れんしゅうを えらんでね <span class="small-note" id="rateLabel"></span></div>
  <div class="pgrid" id="practiceGrid"></div>
  <button class="btn cta" id="ctaBtn">つぎの れんしゅう</button>
  <div class="row">
@@ -171,7 +184,7 @@ h1.logo{margin:10px 0 2px;text-align:center;font-size:34px;line-height:1.25;colo
 <!-- ABILITY -->
 <section class="screen" id="scr-ability">
  <div class="topbar"><button class="iconbtn" data-go="back">← もどる</button><span><ruby>能力<rt>のうりょく</rt></ruby>アップ</span><span class="sp"></span><span class="chip" id="expChip"></span></div>
- <div class="card"><div style="font-weight:900"><ruby>基礎能力<rt>きそ のうりょく</rt></ruby></div><div id="abilStats"></div></div>
+ <div class="card"><div style="font-weight:900"><ruby>基礎能力<rt>きそ のうりょく</rt></ruby></div><div class="small-note" style="text-align:left">けいけんちが たりない <ruby>能力<rt>のうりょく</rt></ruby>は ボタンが おせないよ。<ruby>練習<rt>れんしゅう</rt></ruby>で けいけんちを あつめよう。</div><div id="abilStats"></div></div>
  <div class="card"><div style="font-weight:900"><ruby>特殊能力<rt>とくしゅ のうりょく</rt></ruby></div><div id="abilSpecials"></div></div>
 </section>
 
@@ -327,6 +340,7 @@ function renderHome(){
  if(!PRACTICE.some(p=>p.id===S.selPractice))S.selPractice="shoot";
  const selP=PRACTICE.find(p=>p.id===S.selPractice);
  const selTag=S.tagChars.some(i=>CHARS[i].spec===selP.id);
+ $("rateLabel").textContent="おまかせ成功率 "+practiceRate()+"%";
  $("ctaBtn").className="btn cta"+(selTag?" glow":"");
  $("ctaBtn").innerHTML=selP.label+" れんしゅう"+(selTag?"（タッグ<ruby>発生中<rt>はっせいちゅう</rt></ruby>！）":"");
  $("practiceGrid").innerHTML=PRACTICE.map(p=>{const tag=S.tagChars.some(i=>CHARS[i].spec===p.id);
@@ -337,6 +351,9 @@ function renderHome(){
  save();
 }
 function gainExp(kind,amount){S.hero.exp[kind]+=amount}
+function practiceRate(){const hp=S.hp;let r;
+ if(hp>=50)r=90+(hp-50)*0.2;else if(hp>=30)r=50+(hp-30)*2;else r=50-(30-hp)*(35/30);
+ return Math.round(clamp(r,15,99))}
 function startPractice(pid){
  const p=PRACTICE.find(x=>x.id===pid);
  if(pid==="home"){S.hp=clamp(S.hp+35,0,100);S.mood=clamp(S.mood+1,1,3);gainExp("mental",14);
@@ -345,12 +362,14 @@ function startPractice(pid){
  if(S.hp<12){modal(`<h2>つかれているよ</h2><div class="bubble">たいりょくが すくない！「おうち」で やすもう。</div><button class="btn" id="mOk">わかった</button>`);
   $("mOk").onclick=closeModal;return}
  const tagIdx=S.tagChars.filter(i=>CHARS[i].spec===pid);
- // 練習はタイミングなしで即結果（タイミング判定は試合だけ）
+ // 練習はタイミングなしで即結果（タイミング判定は試合だけ）。おまかせ成功率は たいりょく連動
+ const rate=practiceRate();const success=Math.random()*100<rate;
  let base=Math.round(rnd(16,24)*(0.8+S.mood*0.15));
- let msg=`${p.label}の けいけんち +${base}`;
+ if(!success)base=Math.max(4,Math.round(base/2));
+ let msg=(success?`せいこう！（<ruby>成功率<rt>せいこうりつ</rt></ruby> ${rate}%）`:`ちょっと しっぱい…（<ruby>成功率<rt>せいこうりつ</rt></ruby> ${rate}%）でも はんぶん もらえた`)+`<br>${p.label}の けいけんち +${base}`;
  if(tagIdx.length){const bonus=Math.round(base*0.5*(1+tagIdx.reduce((a,i)=>a+((S.owned[i]||1)-1)*0.1,0)));
   base+=bonus;msg+=`<br>タッグ<ruby>練習<rt>れんしゅう</rt></ruby> ボーナス +${bonus}！`;
-  tagIdx.forEach(i=>{if(Math.random()<0.45&&!S.hero.kotsu[CHARS[i].kotsu]){S.hero.kotsu[CHARS[i].kotsu]=1;
+  tagIdx.forEach(i=>{if(success&&Math.random()<0.45&&!S.hero.kotsu[CHARS[i].kotsu]){S.hero.kotsu[CHARS[i].kotsu]=1;
    msg+=`<br>${CHARS[i].name}から「${CHARS[i].kotsu}」の コツを つかんだ！`}})}
  gainExp(p.exp,base);gainExp("mental",irnd(3,7));
  S.hp=clamp(S.hp-irnd(12,18),0,100);
@@ -491,8 +510,37 @@ function renderAbility(){
   pay(cost);S.hero.specials.push(sp.id);save();
   cutin(S.hero.img,sp.name+"！",()=>renderAbility())});
 }
+/* ===== positions / rosters ===== */
+const POS=["FW","MF","MF","DF","DF","FW","MF","GK","FW","MF","FW","DF","GK","MF","MF","DF"];
+function charStats(ci){const c=CHARS[ci];const st={};
+ STATS.forEach(([k],si)=>{let v=Math.round(c.eval-16+((ci*7+si*13)%17));st[k]=clamp(v,15,97)});
+ st[c.spec]=clamp(c.eval+4,20,99);return st}
+function statsPow(st){return Object.values(st).reduce((x,y)=>x+y,0)}
+function scaleStats(st,target){const cur=statsPow(st)||1;const f=target/cur;const o={};
+ STATS.forEach(([k])=>{o[k]=clamp(Math.round(st[k]*f),10,99)});return o}
+function myRoster(){const list=[{name:S.hero.name,img:S.hero.img,pos:"MF",stats:{...S.hero.stats},pow:totalPow(),tag:"hero"}];
+ S.deck.forEach(ci=>{const c=CHARS[ci];const st=scaleStats(charStats(ci),Math.round(c.eval*2.2));const bonus=((S.owned[ci]||1)-1)*6;
+  list.push({name:c.name,img:c.img,pos:POS[ci],stats:st,pow:statsPow(st)+bonus,tag:c.rar+" Lv"+(S.owned[ci]||1)})});
+ return list}
+function rivalRoster(){const t=M.t;const targets=[1,0.9,0.82,0.74,0.66,0.58];
+ const idxs=[t.rival];for(let k=1;idxs.length<6;k++){const j=(t.rival+k*3)%CHARS.length;if(!idxs.includes(j))idxs.push(j)}
+ return idxs.map((ci,n)=>{const c=CHARS[ci];const st=scaleStats(charStats(ci),Math.round(t.power*targets[n]));
+  return{name:c.name,img:c.img,pos:POS[ci],stats:st,pow:statsPow(st),tag:n===0?"ace":""}})}
+function rosterHTML(list){return '<div class="roster">'+list.map(m=>'<div class="rrow '+(m.tag==="ace"?"ace":"")+'">'
+ +'<img src="'+ASSETS[m.img]+'"><div class="rinfo"><div class="rname">'+m.name+' <span class="posbadge">'+m.pos+'</span>'
+ +(m.tag==="ace"?'<span class="acebadge">エース</span>':"")+'</div>'
+ +'<div class="rstats">'+STATS.map(([k,l])=>'<span>'+l+' <b style="color:#e05a00">'+rankOf(m.stats[k])+'</b> '+m.stats[k]+'</span>').join("　")+'</div></div>'
+ +'<div class="rtotal">そうごう<br>'+m.pow+'</div></div>').join("")+'</div>'}
+function showRoster(which){const mine=which==="mine";const list=mine?myRoster():rivalRoster();
+ $("matchBody").innerHTML='<div style="font-weight:900">'+(mine?"じぶんの チーム":CHARS[M.t.rival].name+"の チーム")+'（'+list.length+'にん）</div>'
+ +'<div class="small-note" style="text-align:left">'+(mine?'ポジションと <ruby>能力<rt>のうりょく</rt></ruby>を かくにんして、<ruby>作戦<rt>さくせん</rt></ruby>を たてよう':'あいての <span style="color:#e05a00;font-weight:900">エース</span>に ちゅうい！ ポジションと <ruby>能力<rt>のうりょく</rt></ruby>を 見よう')+'</div>'
+ +rosterHTML(list)
+ +'<button class="btn white" id="pmBack"><ruby>試合前<rt>しあいまえ</rt></ruby>メニューへ もどる</button>';
+ $("pmBack").onclick=renderPreMatch;window.scrollTo(0,0)}
+
 /* ===== match ===== */
 let M=null;
+let navReturn=null;
 function startMatch(t){
  const rival=CHARS[t.rival];
  M={t,scene:0,scenes:3,score:0,rivalScore:0,gauge:0,instruction:"balance"};
@@ -503,21 +551,36 @@ function startMatch(t){
  $("vsRival").src=ASSETS[rival.img];$("vsRivalName").textContent=rival.name+"の チーム";
  $("vsRivalPow").textContent="そうごう "+t.power;
  $("vsScore").textContent="VS";
+ renderPreMatch();
+}
+function renderPreMatch(){
+ const t=M.t;
  const talk={7:"「<ruby>地区予選<rt>ちくよせん</rt></ruby>、ぜったい <ruby>勝<rt>か</rt></ruby>とう！」",
   10:"「<ruby>県大会<rt>けんたいかい</rt></ruby>だ。あいては つよいけど、やってきた ことを しんじよう」",
   1:"「<ruby>全国大会<rt>ぜんこくたいかい</rt></ruby>の ぶたい！ みんなの ゆめを のせて はしろう！」"}[t.month];
  $("matchBody").innerHTML=`<div class="talk"><img src="${ASSETS[CHARS[S.deck[0]].img]}"><div class="bubble">${talk}</div></div>
  <div style="font-weight:900;margin-top:8px">かんとくの しじを えらんでね</div>
- <div class="seg">${[["attack","せめる"],["balance","バランス"],["defense","まもる"]].map(([v,l])=>`<button data-ins="${v}" class="${v==="balance"?"on":""}">${l}</button>`).join("")}</div>
+ <div class="seg">${[["attack","せめる"],["balance","バランス"],["defense","まもる"]].map(([v,l])=>`<button data-ins="${v}" class="${v===M.instruction?"on":""}">${l}</button>`).join("")}</div>
  <div class="small-note" id="winRate"></div>
  <button class="btn cta" id="kickoff">キックオフ！</button>
- <button class="btn white small" id="skipTalk">かいわを スキップ</button>`;
+ <button class="btn white small" id="skipTalk">かいわを スキップ</button>
+ <div style="font-weight:900;margin-top:10px"><ruby>試合前<rt>しあいまえ</rt></ruby>メニュー（見なくても すぐ <ruby>試合<rt>しあい</rt></ruby>できるよ）</div>
+ <div class="pmgrid">
+  <button class="btn blue small" id="pmMine">じぶんの チーム</button>
+  <button class="btn pink small" id="pmRival">あいての チーム</button>
+  <button class="btn green small" id="pmAbility"><ruby>能力<rt>のうりょく</rt></ruby>アップ</button>
+  <button class="btn white small" id="pmTeam">チーム<ruby>編成<rt>へんせい</rt></ruby></button>
+ </div>`;
  const upd=()=>{const rate=winRate();$("winRate").innerHTML=`<ruby>勝率<rt>しょうりつ</rt></ruby>の めやす <b>${Math.round(rate)}%</b>（そうごうりょく＋あいしょう＋しじ）`};
  document.querySelectorAll("[data-ins]").forEach(b=>b.onclick=()=>{M.instruction=b.dataset.ins;
   document.querySelectorAll("[data-ins]").forEach(x=>x.classList.toggle("on",x===b));upd()});
  upd();
  $("kickoff").onclick=()=>matchScene();
  $("skipTalk").onclick=()=>matchScene();
+ $("pmMine").onclick=()=>showRoster("mine");
+ $("pmRival").onclick=()=>showRoster("rival");
+ $("pmAbility").onclick=()=>{navReturn="match";show("ability")};
+ $("pmTeam").onclick=()=>{navReturn="match";show("team")};
 }
 function winRate(){const diff=totalPow()-M.t.power;
  const ins=M.instruction==="attack"?4:M.instruction==="defense"?2:3;
@@ -666,7 +729,9 @@ function renderSlots(){
 }
 /* ===== wiring ===== */
 document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{
- const g=b.dataset.go;show(g==="back"?(S.started&&!S.done?"home":"title"):g)});
+ const g=b.dataset.go;
+ if(g==="back"&&navReturn==="match"&&M){navReturn=null;show("match");renderPreMatch();return}
+ show(g==="back"?(S.started&&!S.done?"home":"title"):g)});
 function toggleSound(){soundOn=!soundOn;$("soundBtn").textContent="おと"+(soundOn?"ON":"OFF");
  $("soundBtn2").textContent="おと"+(soundOn?"ON":"OFF");if(soundOn)beep(880,.1)}
 $("soundBtn").onclick=toggleSound;$("soundBtn2").onclick=toggleSound;
@@ -690,13 +755,13 @@ $("btnAbility").onclick=()=>show("ability");
 $("gacha1").onclick=()=>doGacha(1);
 $("gacha10").onclick=()=>doGacha(10);
 $("ctaBtn").onclick=()=>startPractice(S.selPractice||"shoot");
-$("verBtn").onclick=()=>modal(`<h2>はばたけ！しゅうきゅーぶ β3.2</h2><div class="bubble">
+$("verBtn").onclick=()=>modal(`<h2>はばたけ！しゅうきゅーぶ β3.3</h2><div class="bubble">
  パワサカ<ruby>風<rt>ふう</rt></ruby>に リデザイン！<br>
  ・イベキャラ デッキ＆ガチャ<br>・タッグ<ruby>練習<rt>れんしゅう</rt></ruby>と コツ<br>
  ・けいけんちで <ruby>能力<rt>のうりょく</rt></ruby>アップ<br>
  ・<ruby>地区予選<rt>ちくよせん</rt></ruby>→<ruby>県大会<rt>けんたいかい</rt></ruby>→<ruby>全国大会<rt>ぜんこくたいかい</rt></ruby><br>
- ・タイミングは <ruby>試合<rt>しあい</rt></ruby>の まもり／パス／シュートの <ruby>瞬間<rt>しゅんかん</rt></ruby>だけ（おまかせ／ながおし <ruby>切替<rt>きりかえ</rt></ruby>OK）<br>・β3.2：タッグ<ruby>表示<rt>ひょうじ</rt></ruby>を <ruby>名前<rt>なまえ</rt></ruby>と かさならないように、ホームを スクロールなしに <ruby>圧縮<rt>あっしゅく</rt></ruby>、<ruby>練習<rt>れんしゅう</rt></ruby>は タイミングなしで すぐ <ruby>結果<rt>けっか</rt></ruby></div>
+ ・タイミングは <ruby>試合<rt>しあい</rt></ruby>の まもり／パス／シュートの <ruby>瞬間<rt>しゅんかん</rt></ruby>だけ（おまかせ／ながおし <ruby>切替<rt>きりかえ</rt></ruby>OK）<br>・<ruby>練習<rt>れんしゅう</rt></ruby>の おまかせ<ruby>成功率<rt>せいこうりつ</rt></ruby>は たいりょく<ruby>連動<rt>れんどう</rt></ruby>（50%<ruby>以上<rt>いじょう</rt></ruby>で 90%<ruby>以上<rt>いじょう</rt></ruby>、30%で <ruby>約<rt>やく</rt></ruby>50%、<ruby>失敗<rt>しっぱい</rt></ruby>でも けいけんち はんぶん）、<ruby>練習前<rt>れんしゅうまえ</rt></ruby>に <ruby>表示<rt>ひょうじ</rt></ruby><br>・β3.3：<ruby>試合前<rt>しあいまえ</rt></ruby>メニューで りょうチームの メンバー・ポジション・<ruby>能力<rt>のうりょく</rt></ruby>を <ruby>確認<rt>かくにん</rt></ruby>、<ruby>試合前<rt>しあいまえ</rt></ruby>の <ruby>能力<rt>のうりょく</rt></ruby>アップと チーム<ruby>編成<rt>へんせい</rt></ruby>も できるように<br>・β3.2：タッグ<ruby>表示<rt>ひょうじ</rt></ruby>を <ruby>名前<rt>なまえ</rt></ruby>と かさならないように、ホームを スクロールなしに <ruby>圧縮<rt>あっしゅく</rt></ruby>、<ruby>練習<rt>れんしゅう</rt></ruby>は タイミングなしで すぐ <ruby>結果<rt>けっか</rt></ruby></div>
  <button class="btn" id="mOk">とじる</button>`)||($("mOk").onclick=closeModal);
 load();show("title");
-window.__shukyubu={getSave:()=>S,startPractice,startMatch,timingGame,totalPow,renderTeam,renderSlots,teamPow};
+window.__shukyubu={getSave:()=>S,startPractice,startMatch,timingGame,totalPow,renderTeam,renderSlots,teamPow,showRoster,renderPreMatch,myRoster,rivalRoster,getM:()=>M};
 </script></body></html>
