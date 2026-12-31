@@ -856,7 +856,7 @@ document.querySelectorAll(".ctabs button").forEach(b=>b.onclick=()=>{beep(560,.0
 function show(name){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on"));$("#scr-"+name).classList.add("on");
  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.scr===name||(name==="country"&&b.dataset.scr==="map")));
  if(name==="book")renderBook();if(name==="map")drawMap();if(name!=="country")playTravelMusic();window.scrollTo(0,0)}
-document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{beep(520,.07);show(b.dataset.scr);if(b.dataset.scr==="quiz")newQuiz()});
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{beep(520,.07);show(b.dataset.scr);if(b.dataset.scr==="quiz"&&!quizAns)newQuiz()});
 // ===== globe (orthographic projection) =====
 const map=$("#map"),mx=map.getContext("2d");
 let rotLon=125,rotLat=28,zoom=1,velLon=0,velLat=0,plane=null,spinTo=null;
