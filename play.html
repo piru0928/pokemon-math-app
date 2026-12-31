@@ -45,7 +45,7 @@
       }, true);
     });
     // ゲームは 保護者の許可がある時間だけ
-    const isGame = /^(games\/(?!hatameke-kokki|kyou-news|megure-nippon|tsunore-shogi|yobidase-nihon-shi|sakanobore-sekai-shi|tobidase-english|atsumare-kotoba|susume-keisan|tsume-shogi-dojo|hikou-piano|egake-oekaki))/.test(path);
+    const isGame = /^(games\/(?!hatameke-kokki|kyou-news|tobidase-3d|megure-nippon|tsunore-shogi|yobidase-nihon-shi|sakanobore-sekai-shi|tobidase-english|atsumare-kotoba|susume-keisan|tsume-shogi-dojo|hikou-piano|egake-oekaki))/.test(path);
     if (!ok || (isGame && !Lock.open())) location.replace("index.html?v=3110");
     else {
       frame.src = "./" + path;
