@@ -5,6 +5,8 @@
 <title>みつけよう！しぜんのふしぎ</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <link rel="icon" href="favicon.png" type="image/png">
+<link rel="stylesheet" href="common.css?v=1">
+<script src="common.js?v=1"></script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -93,7 +95,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:6px;min
         <button class="pillbtn" id="bgm-btn" aria-label="BGMのオン・オフ">♪ BGM ON</button>
         <input id="vol" type="range" min="0" max="100" value="50" aria-label="おとの おおきさ">
       </div>
-      <div style="display:flex;gap:4px"><button class="pillbtn" id="beta-btn">β1.4 ▾</button><button class="pillbtn" id="reset-btn" aria-label="きろくを けす">↺</button></div>
+      <div style="display:flex;gap:4px"><button class="pillbtn" id="beta-btn" data-version-for="nature">β1.4 ▾</button><button class="pillbtn" id="reset-btn" aria-label="きろくを けす">↺</button></div>
     </div>
   </header>
   <div id="status">よみこみちゅう…</div>
@@ -476,7 +478,7 @@ const Sound={ctx:null,master:null,bgmOn:true,vol:.5,timer:null,step:0,
   g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||.12,t+.03);
   g.gain.exponentialRampToValueAtTime(.0001,t+dur);
   o.connect(g);g.connect(this.master);o.start(t);o.stop(t+dur+.05);},
- se(kind){if(kind==='correct'){this.note(880,0,.16,'sine',.16);this.note(1318,.11,.28,'sine',.16);}
+ se(kind){if(window.CommonAudio&&!CommonAudio.seOn())return;if(kind==='correct'){this.note(880,0,.16,'sine',.16);this.note(1318,.11,.28,'sine',.16);}
   else if(kind==='special'){[523,659,784,1046,1318].forEach((f,i)=>this.note(f,i*.1,.34,'triangle',.16));}
   else if(kind==='wrong'){this.note(220,0,.28,'triangle',.13);this.note(185,.16,.34,'triangle',.13);}
   else{this.note(660,0,.09,'sine',.07);}},
@@ -495,6 +497,8 @@ const bgmBtn=document.getElementById('bgm-btn');
 bgmBtn.addEventListener('click',()=>{Sound.bgmOn=!Sound.bgmOn;
  bgmBtn.textContent=Sound.bgmOn?'♪ BGM ON':'♪ BGM OFF';
  if(Sound.bgmOn)Sound.startBgm();else Sound.stopBgm();});
+// 共通の音設定（トップで決めたBGMオン/オフ）を初期状態に反映する
+if(window.CommonAudio&&!CommonAudio.bgmOn()){Sound.bgmOn=false;bgmBtn.textContent='♪ BGM OFF';Sound.stopBgm();}
 document.getElementById('vol').addEventListener('input',e=>{Sound.vol=e.target.value/100;
  if(Sound.master)Sound.master.gain.value=Sound.vol;});
 document.addEventListener('pointerdown',()=>{if(Sound.bgmOn)Sound.startBgm();},{once:true});

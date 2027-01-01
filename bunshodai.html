@@ -9,10 +9,10 @@
   * { box-sizing: border-box; }
   body { font-family: sans-serif; background: #fff8e1; color: #333; text-align: center; margin: 0; padding: 10px; touch-action: manipulation; }
   [hidden] { display: none !important; }
-  header { display: flex; align-items: center; justify-content: space-between; gap: 8px; max-width: 420px; margin: 0 auto; }
-  h1 { font-size: 17px; color: #ef6c00; margin: 0; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 8px; max-width: 420px; margin: 0 auto; padding: 0 4px; box-sizing: border-box; }
+  h1 { flex: 1 1 auto; min-width: 0; text-align: center; font-size: clamp(13px, 4.2vw, 17px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #ef6c00; margin: 0; }
   button, a.btn { font: bold 16px sans-serif; color: #444; background: #fff; border: 2px solid #ffb74d; border-radius: 14px; padding: 8px 12px; cursor: pointer; text-decoration: none; }
-  .side { width: 68px; font-size: 12px; padding: 8px 0; white-space: nowrap; }
+  .side { flex: 0 0 auto; width: 68px; font-size: 12px; padding: 8px 0; white-space: nowrap; text-align: center; box-sizing: border-box; }
   .ver { font-size: 9px; color: #999; margin: 2px 0 6px; }
   #units { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 420px; margin: 0 auto; }
   #units button { min-height: 76px; padding: 4px; font-size: 13px; }

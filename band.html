@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>みんなでバンド</title>
 <link rel="icon" href="favicon.png" type="image/png">
+<link rel="stylesheet" href="common.css?v=1">
+<script src="common.js?v=1"></script>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; }
@@ -212,7 +214,7 @@
 
 <!-- タイトル -->
 <section class="screen on" id="title">
-  <div class="topbar"><a class="backbtn" href="index.html" style="text-decoration:none">← もどる</a></div>
+  <div class="topbar"><a class="backbtn" href="index.html" data-topback style="text-decoration:none">← もどる</a></div>
   <h1 class="logo">みんなでバンド<span class="sub">パートを えらんで、きょくに あわせて えんそうしよう！</span></h1>
   <div class="menu">
     <button class="bigbtn" id="toSongs">▶ あそぶ</button>
@@ -221,7 +223,7 @@
     <button class="subbtn" id="toTest">おためし（ドラムの せつぞく・<ruby>設<rt>せっ</rt></ruby><ruby>定<rt>てい</rt></ruby>）</button>
   </div>
   <div class="credit">音楽：魔王魂<br>クラシックは このゲームの <ruby>編<rt>へん</rt></ruby><ruby>曲<rt>きょく</rt></ruby>です</div>
-  <div class="verWrap"><button class="verToggle" id="verBtn">β1.2 ▾</button><div class="verBody" id="verBody">β1.2（2027-01-01）ボーカルが カラオケ方式に なりました（マイクで 音程を 判定）。譜面は「実際の 楽器の アクション数＝ノーツ数」で 作り直し、ギター・ベースの 音は 弦を はじく 音に。判定は 4段階＋「はやい／おそい」、空打ちで コンボが 切れるように。タイミング調整画面も 追加。選曲画面は 曲名と 星だけに しました。<br>β1.1（2027-01-01）曲が 23曲に ふえました（魔王魂の歌もの・BGMが 5曲、クラシック 7曲、どうよう・わふう 8曲を 追加）。「たたけ！ドラム」は このゲームに 合体して、単独アプリは 終わりました。⚙せっていで パートごとの 音の おおきさ・判定の きびしさ・ノーツの はやさを 変えられます。むずかしさは 選曲画面で まとめて えらぶ方式に なり、曲ごとに 星で むずかしさが 見られます（げきむず＝extremeも 追加）。</div></div>
+  <div class="verWrap"><button class="verToggle" id="verBtn" data-version-for="band">β1.2 ▾</button><div class="verBody" id="verBody">β1.2（2027-01-01）ボーカルが カラオケ方式に なりました（マイクで 音程を 判定）。譜面は「実際の 楽器の アクション数＝ノーツ数」で 作り直し、ギター・ベースの 音は 弦を はじく 音に。判定は 4段階＋「はやい／おそい」、空打ちで コンボが 切れるように。タイミング調整画面も 追加。選曲画面は 曲名と 星だけに しました。<br>β1.1（2027-01-01）曲が 23曲に ふえました（魔王魂の歌もの・BGMが 5曲、クラシック 7曲、どうよう・わふう 8曲を 追加）。「たたけ！ドラム」は このゲームに 合体して、単独アプリは 終わりました。⚙せっていで パートごとの 音の おおきさ・判定の きびしさ・ノーツの はやさを 変えられます。むずかしさは 選曲画面で まとめて えらぶ方式に なり、曲ごとに 星で むずかしさが 見られます（げきむず＝extremeも 追加）。</div></div>
 </section>
 
 <!-- 選曲 -->
@@ -475,7 +477,8 @@ function effGood() { return curDiff.good * STRICT_STAGES[settings.strict].mul; }
 /* ══════════ 音（Web Audio 生成・たたけ！ドラムから移植） ══════════ */
 let audio, noiseBuf, master, musicGain;
 const PG = {}; // パート別ゲイン（設定の音量）
-function applyVolumes() { if (!audio) return; for (const p in PG) PG[p].gain.value = (settings.vol[p] != null ? settings.vol[p] : 80) / 100; }
+function applyVolumes() { if (!audio) return; const seF = window.CommonAudio && !CommonAudio.seOn() ? 0 : 1; for (const p in PG) PG[p].gain.value = (settings.vol[p] != null ? settings.vol[p] : 80) / 100 * seF; }
+document.addEventListener("common-audio-change", () => { applyVolumes(); updateMusicGain(); });
 function ensureAudio() {
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) return null;
@@ -1652,8 +1655,9 @@ function thresholdToSens(t) {
 function micGainValue() { return Math.min(10, Math.max(1, 0.30 / mic.threshold)); }
 function updateMicGain() { if (mic.gainNode) mic.gainNode.gain.value = micGainValue(); }
 function updateMusicGain() {
-  if (musicGain) musicGain.gain.value = mic.mode === "mic" ? mic.bgmVol : 1;
-  if (game.playing && game.mode === "mp3") songAudio.volume = mic.mode === "mic" ? mic.bgmVol : 1;
+  const bgmF = window.CommonAudio && !CommonAudio.bgmOn() ? 0 : 1;
+  if (musicGain) musicGain.gain.value = (mic.mode === "mic" ? mic.bgmVol : 1) * bgmF;
+  if (game.playing && game.mode === "mp3") songAudio.volume = (mic.mode === "mic" ? mic.bgmVol : 1) * bgmF;
 }
 function noteBgmOnset(at) {
   const a = mic.bgmOnsets;

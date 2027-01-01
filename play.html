@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>ポケモンおべんきょう</title>
   <link rel="icon" href="favicon.png" type="image/png">
+  <link rel="stylesheet" href="common.css?v=1">
   <style>
     html, body { margin: 0; height: 100%; overflow: hidden; background: #fff8ee; }
     body { display: flex; flex-direction: column; height: 100dvh; }
@@ -19,11 +20,12 @@
   </style>
 </head>
 <body>
-  <header><a href="index.html?v=3110">← もどる</a></header>
+  <header><a href="index.html?v=3110" data-common-home>← もどる</a></header>
   <iframe id="frame" title="ゲーム" allow="fullscreen; autoplay; camera; microphone; gyroscope; accelerometer; clipboard-write; web-share"></iframe>
   <div id="warn" hidden>もうすぐ おしまい</div>
-  <div id="end" hidden>⏰ おしまいの 時間です<br>また あそぼうね<a href="index.html?v=3110">トップへ もどる</a></div>
+  <div id="end" hidden>⏰ おしまいの 時間です<br>また あそぼうね<a href="index.html?v=3110" data-common-home>トップへ もどる</a></div>
   <script src="lock.js?v=3110"></script>
+  <script src="common.js?v=1"></script>
   <script>
     const path = new URLSearchParams(location.search).get("p") || "";
     const ok = /^(games|simulator|hiragana-check|katakana-check|kanji-check)\/[\w\-.\/]*(\?[\w=&.\-]*)?$|^[\w\-]+\.html(\?[\w=&.\-]*)?$/.test(path) && !path.includes("..");

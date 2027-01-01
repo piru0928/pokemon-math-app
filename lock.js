@@ -6,7 +6,7 @@ const Lock = (() => {
   const left = () => Math.max(0, until() - Date.now());
   const MINUTES = [1, 15, 30, 60];
 
-  function ask(done) {
+  function ask(done, unlockOnly = false) {
     if (document.getElementById("lock-modal")) return;
     const box = document.createElement("div");
     box.id = "lock-modal";
@@ -55,6 +55,7 @@ const Lock = (() => {
         pad("もう一度 入力してください", second => {
           if (first !== second) return setup("番号が合いません。やり直してください");
           write("parent_pin", first);
+          if (unlockOnly) { close(); return done(); }
           times();
         }), note);
     }
@@ -62,7 +63,7 @@ const Lock = (() => {
       pad("🔒 おうちの人の暗証番号", v => {
         const wait = Math.ceil((Number(read("parent_block")) - Date.now()) / 1000);
         if (wait > 0) return enter(`あと ${wait}秒 まってください`);
-        if (v === read("parent_pin")) { write("parent_miss", null); return times(); }
+        if (v === read("parent_pin")) { write("parent_miss", null); if (unlockOnly) { close(); return done(); } return times(); }
         const miss = Number(read("parent_miss") || 0) + 1;
         write("parent_miss", miss >= 3 ? null : miss);
         if (miss >= 3) write("parent_block", Date.now() + 60000);
@@ -86,5 +87,5 @@ const Lock = (() => {
     read("parent_pin") ? enter() : setup();
   }
 
-  return { ask, left, open: () => left() > 0, stop: () => write("parent_until", null), warnAt: () => Number(read("parent_warn")) || 60000 };
+  return { ask, askUnlock: done => ask(done, true), left, open: () => left() > 0, stop: () => write("parent_until", null), warnAt: () => Number(read("parent_warn")) || 60000 };
 })();

@@ -42,12 +42,16 @@ try{
   const saved=JSON.parse(localStorage.getItem('popo-archipelago-volumes')??'{}')
   for(const channel of Object.keys(volumes))if(Number.isFinite(saved?.[channel]))volumes[channel]=Math.max(0,Math.min(1,saved[channel]))
 }catch{}
+// 共通の音設定（トップで決めたBGM・効果音オン/オフ）。このゲームの音量に重ねて効かせる
+const commonGate={bgm:true,se:true}
+try{const c=JSON.parse(localStorage.getItem('common_audio_v1')??'null');if(c){commonGate.bgm=c.bgm!==false;commonGate.se=c.se!==false}}catch{}
+const effVolume=channel=>volumes[channel]*((channel==='music'?commonGate.bgm:commonGate.se)?1:0)
 export const getVolume=channel=>volumes[channel]
 export function setVolume(channel,level){
   if(!Object.hasOwn(volumes,channel)||!Number.isFinite(level))return
   volumes[channel]=Math.max(0,Math.min(1,level))
   const gain=channel==='music'?music:sfx
-  if(gain)gain.gain.setTargetAtTime(volumes[channel],ctx.currentTime,.035)
+  if(gain)gain.gain.setTargetAtTime(effVolume(channel),ctx.currentTime,.035)
   try{localStorage.setItem('popo-archipelago-volumes',JSON.stringify(volumes))}catch{}
   if(!enabled&&volumes[channel]>0)toggleSound()
   else unlockSound()
@@ -186,7 +190,7 @@ export async function unlockSound(){
       comp.attack.value=.004;comp.release.value=.18
       music.connect(bus);sfx.connect(bus);bus.connect(comp).connect(ctx.destination)
       bus.gain.value=.8
-      music.gain.value=volumes.music;sfx.gain.value=volumes.effects
+      music.gain.value=effVolume('music');sfx.gain.value=effVolume('effects')
       noiseBuf=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate)
       const data=noiseBuf.getChannelData(0)
       for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1
@@ -209,7 +213,7 @@ function playTrack(index){
   area=index;step=0;started=true
   if(ctx){next=ctx.currentTime+.035
     if(music){music.gain.cancelScheduledValues(ctx.currentTime)
-      music.gain.setTargetAtTime(volumes.music,ctx.currentTime,.03)}}
+      music.gain.setTargetAtTime(effVolume('music'),ctx.currentTime,.03)}}
   unlockSound()
   schedule()
 }

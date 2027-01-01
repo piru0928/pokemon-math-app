@@ -1,0 +1,64 @@
+/* ポケモンおべんきょう 共通スタイル（試作: バンド／ポポ／しぜん の3タイトル＋トップ＋play.html で読み込み） */
+
+/* 連打しても拡大しない（ダブルタップズーム防止）。地図などピンチ操作が要る要素は
+   data-pinch 属性か .pinch クラスで個別に戻す */
+button, a, input, select, textarea, summary, [role="button"] {
+  touch-action: manipulation;
+}
+[data-pinch], .pinch {
+  touch-action: auto !important;
+}
+
+/* play.html 経由（iframe内）では、ゲーム側の「トップへ戻る」ボタンを隠して
+   戻るボタンを play.html のバー1つだけにする。直接開いた時は今まで通り出す */
+html.in-play [data-topback] {
+  display: none !important;
+}
+
+/* トップページの共通設定バー */
+#common-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 8px auto 4px;
+  padding: 0 8px;
+  max-width: 520px;
+}
+#common-bar .ca-btn {
+  border: 2px solid #ffb74d;
+  border-radius: 16px;
+  background: #fff;
+  color: #444;
+  font: bold 13px 'M PLUS Rounded 1c', sans-serif;
+  padding: 8px 14px;
+  min-height: 40px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+#common-bar .ca-btn[aria-pressed="false"] {
+  background: #eee;
+  color: #999;
+  border-color: #ccc;
+}
+
+/* 記録の書き出し・読み込みパネル（保護者ロックの先） */
+#common-records-modal {
+  position: fixed; inset: 0; z-index: 21000;
+  background: rgba(40,30,10,.75);
+  display: flex; align-items: center; justify-content: center;
+  font-family: sans-serif;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+#common-records-modal .panel {
+  background: #fff; border-radius: 20px; padding: 18px 16px;
+  width: min(320px, 92vw); text-align: center; color: #444;
+}
+#common-records-modal h2 { font-size: 16px; margin: 4px 0 8px; }
+#common-records-modal p { font-size: 12px; line-height: 1.6; margin: 6px 0; }
+#common-records-modal button {
+  display: block; width: 100%; min-height: 48px; margin: 8px 0;
+  border: 2px solid #ffb74d; border-radius: 12px; background: #fff8ee;
+  font-size: 15px; font-weight: bold; color: #444; cursor: pointer;
+}
+#common-records-modal .msg { font-size: 12px; min-height: 18px; color: #2e7d32; }
