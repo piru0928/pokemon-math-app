@@ -1,1 +1,53 @@
-{"credit":"音楽：魔王魂","note":"ステップ1: 歌もの2曲＋クラシック1曲。曲は選んだときだけ読み込む。","songs":[{"artist":"歌：詩歩／作詞・作曲：森田交一（魔王魂）","b64":"maou_14_shining_star.mp3.b64","bpm":158,"category":"utamono","categoryName":"うたもの","chart":"chart_shining_star.js","duration":277,"file":"maou_14_shining_star.mp3","id":"shining_star","source":"https://maou.audio/14_shining_star/","title":"シャイニングスター"},{"artist":"歌：Mary／作詞・作曲：森田交一（魔王魂）","b64":"maou_19_12345.mp3.b64","bpm":195,"category":"utamono","categoryName":"うたもの","chart":"chart_song12345.js","duration":240,"file":"maou_19_12345.mp3","id":"song12345","source":"https://maou.audio/19_12345/","title":"12345"},{"artist":"パッヘルベル（著作権の切れたクラシック／このゲームで編曲）","b64":"","bpm":66,"category":"classic","categoryName":"クラシック","chart":"","duration":95,"file":"","id":"canon","source":"","title":"カノン"}]}
+{
+ "credit": "音楽：魔王魂",
+ "note": "ステップ1: 歌もの2曲＋クラシック1曲。曲は選んだときだけ読み込む。",
+ "songs": [
+  {
+   "artist": "歌：詩歩／作詞・作曲：森田交一（魔王魂）",
+   "b64": [
+    "maou_14_shining_star.mp3.b64.part00",
+    "maou_14_shining_star.mp3.b64.part01",
+    "maou_14_shining_star.mp3.b64.part02"
+   ],
+   "bpm": 158,
+   "category": "utamono",
+   "categoryName": "うたもの",
+   "chart": "chart_shining_star.js",
+   "duration": 277,
+   "file": "maou_14_shining_star.mp3",
+   "id": "shining_star",
+   "source": "https://maou.audio/14_shining_star/",
+   "title": "シャイニングスター"
+  },
+  {
+   "artist": "歌：Mary／作詞・作曲：森田交一（魔王魂）",
+   "b64": [
+    "maou_19_12345.mp3.b64.part00",
+    "maou_19_12345.mp3.b64.part01",
+    "maou_19_12345.mp3.b64.part02"
+   ],
+   "bpm": 195,
+   "category": "utamono",
+   "categoryName": "うたもの",
+   "chart": "chart_song12345.js",
+   "duration": 240,
+   "file": "maou_19_12345.mp3",
+   "id": "song12345",
+   "source": "https://maou.audio/19_12345/",
+   "title": "12345"
+  },
+  {
+   "artist": "パッヘルベル（著作権の切れたクラシック／このゲームで編曲）",
+   "b64": "",
+   "bpm": 66,
+   "category": "classic",
+   "categoryName": "クラシック",
+   "chart": "",
+   "duration": 95,
+   "file": "",
+   "id": "canon",
+   "source": "",
+   "title": "カノン"
+  }
+ ]
+}

@@ -347,8 +347,8 @@ const $ = id => document.getElementById(id);
 
 /* ══════════ 曲データ（songs/songs.json が正本。読めない時の予備を内蔵） ══════════ */
 const FALLBACK = { credit: "音楽：魔王魂", songs: [
-  { id: "shining_star", title: "シャイニングスター", artist: "歌：詩歩／作詞・作曲：森田交一（魔王魂）", category: "utamono", categoryName: "うたもの", source: "https://maou.audio/14_shining_star/", file: "maou_14_shining_star.mp3", b64: "maou_14_shining_star.mp3.b64", chart: "chart_shining_star.js", bpm: 158, duration: 277 },
-  { id: "song12345", title: "12345", artist: "歌：Mary／作詞・作曲：森田交一（魔王魂）", category: "utamono", categoryName: "うたもの", source: "https://maou.audio/19_12345/", file: "maou_19_12345.mp3", b64: "maou_19_12345.mp3.b64", chart: "chart_song12345.js", bpm: 195, duration: 240 },
+  { id: "shining_star", title: "シャイニングスター", artist: "歌：詩歩／作詞・作曲：森田交一（魔王魂）", category: "utamono", categoryName: "うたもの", source: "https://maou.audio/14_shining_star/", file: "maou_14_shining_star.mp3", b64: ["maou_14_shining_star.mp3.b64.part00", "maou_14_shining_star.mp3.b64.part01", "maou_14_shining_star.mp3.b64.part02"], chart: "chart_shining_star.js", bpm: 158, duration: 277 },
+  { id: "song12345", title: "12345", artist: "歌：Mary／作詞・作曲：森田交一（魔王魂）", category: "utamono", categoryName: "うたもの", source: "https://maou.audio/19_12345/", file: "maou_19_12345.mp3", b64: ["maou_19_12345.mp3.b64.part00", "maou_19_12345.mp3.b64.part01", "maou_19_12345.mp3.b64.part02"], chart: "chart_song12345.js", bpm: 195, duration: 240 },
   { id: "canon", title: "カノン", artist: "パッヘルベル（著作権の切れたクラシック／このゲームで編曲）", category: "classic", categoryName: "クラシック", source: "", file: "", b64: "", chart: "", bpm: 66, duration: 95 },
 ]};
 const CATS = [
@@ -578,10 +578,14 @@ async function loadSongAssets(song) {
   if (song.category === "classic") { songCache[song.id] = entry; return entry; }
   await loadChartJs(song);
   entry.chart = (window.BAND_CHARTS || {})[song.id] || null;
-  // mp3本体は Base64テキストで置いてあるので、元のmp3バイト列に復元して再生する（音源は無加工）
-  const r = await fetch("songs/" + song.b64);
-  if (!r.ok) throw new Error("audio fetch " + r.status);
-  const b64 = (await r.text()).replace(/\s+/g, "");
+  // mp3本体は Base64テキスト（分割ファイル）で置いてあるので、つなげて元のmp3バイト列に復元して再生する（音源は無加工）
+  const b64files = Array.isArray(song.b64) ? song.b64 : [song.b64];
+  let b64 = "";
+  for (const bf of b64files) {
+    const r = await fetch("songs/" + bf);
+    if (!r.ok) throw new Error("audio fetch " + r.status);
+    b64 += (await r.text()).replace(/\s+/g, "");
+  }
   const bin = atob(b64);
   const bytes = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
