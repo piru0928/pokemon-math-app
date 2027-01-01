@@ -49,8 +49,9 @@ ruby{ruby-align:center}rt{color:#7a8a99;font-size:.5em;font-weight:700;line-heig
 .big-btn.green{background:var(--green)}.big-btn.blue{background:var(--blue)}.big-btn.orange{background:var(--orange)}.big-btn.purple{background:var(--purple)}.big-btn.gray{background:#78909c}.big-btn.red{background:var(--red)}
 .big-btn:disabled{opacity:.45;box-shadow:none}
 .btn-row{display:flex;gap:8px;flex:0 0 auto}.btn-row>*{flex:1;min-width:0}
-.chips{display:flex;gap:6px;flex-wrap:wrap}
-.chip{border:2px solid var(--line);background:#fff;color:var(--navy);font-weight:900;font-size:12px;border-radius:999px;padding:6px 12px;box-shadow:0 3px 0 rgba(18,58,95,.12)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:2px solid var(--line);background:#fff;color:var(--navy);font-weight:900;font-size:14px;border-radius:999px;padding:10px 15px;min-height:44px;box-shadow:0 3px 0 rgba(18,58,95,.12)}
+#alloc-panel-title{font-size:16.5px}
 .chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
 .steps{display:flex;gap:4px;flex:0 0 auto}
 .step{flex:1;text-align:center;font-size:10px;font-weight:900;color:var(--gray);background:rgba(255,255,255,.7);border-radius:10px;padding:5px 1px;line-height:1.3}
@@ -58,31 +59,32 @@ ruby{ruby-align:center}rt{color:#7a8a99;font-size:.5em;font-weight:700;line-heig
 .step.done{background:#c9f2da;color:#14663c}
 .scroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:7px;padding-bottom:2px}
 /* 銘柄・配分 */
-.stock-row{display:flex;align-items:center;gap:7px;background:#fff;border:3px solid var(--line);border-radius:16px;padding:7px 9px}
+.stock-row{display:flex;align-items:center;gap:10px;background:#fff;border:3px solid var(--line);border-radius:18px;padding:11px 12px}
 .stock-row.sel{border-color:var(--green);background:#f2fff7}
-.stock-dot{width:34px;height:34px;flex:0 0 auto;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff}
+.stock-dot{width:46px;height:46px;flex:0 0 auto;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;color:#fff}
 .stock-main{flex:1;min-width:0}
-.stock-name{font-size:13.5px;font-weight:1000;color:var(--navy);line-height:1.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.stock-sub{font-size:10px;color:var(--gray);font-weight:800;line-height:1.75}
-.alloc-ctl{display:none;align-items:center;gap:5px;flex:0 0 auto}
+.stock-name{font-size:16.5px;font-weight:1000;color:var(--navy);line-height:1.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stock-sub{font-size:12px;color:var(--gray);font-weight:800;line-height:1.75}
+.alloc-ctl{display:none;align-items:center;gap:7px;flex:0 0 auto}
 .stock-row.sel .alloc-ctl{display:flex}
-.step-btn{width:32px;height:32px;border:0;border-radius:50%;background:var(--navy);color:#fff;font-size:18px;font-weight:900;line-height:1}
-.alloc-pct{min-width:44px;text-align:center;font-size:15px;font-weight:1000;color:var(--navy)}
-.add-btn{flex:0 0 auto;border:0;border-radius:12px;background:var(--sky);color:var(--navy);font-weight:1000;font-size:12px;padding:9px 10px}
+.step-btn{width:40px;height:40px;border:0;border-radius:50%;background:var(--navy);color:#fff;font-size:21px;font-weight:900;line-height:1}
+.alloc-pct{min-width:52px;text-align:center;font-size:18px;font-weight:1000;color:var(--navy)}
+.add-btn{flex:0 0 auto;border:0;border-radius:14px;background:var(--sky);color:var(--navy);font-weight:1000;font-size:14.5px;padding:13px 16px;min-height:48px}
 .stock-row.sel .add-btn{display:none}
-.market-row{display:flex;gap:6px;margin-bottom:6px}
-.market-btn{flex:1;border:3px solid var(--line);background:#fff;color:var(--navy);font-weight:1000;font-size:13px;border-radius:14px;padding:8px 4px}
+#stock-list{gap:10px}
+.market-row{display:flex;gap:8px;margin-bottom:8px}
+.market-btn{flex:1;border:3px solid var(--line);background:#fff;color:var(--navy);font-weight:1000;font-size:15.5px;border-radius:16px;padding:12px 6px;min-height:50px}
 .market-btn.on{background:var(--navy);color:#fff;border-color:var(--navy)}
-.custom-row{display:flex;gap:6px;margin-top:6px}
-.custom-row input,.custom-row select{min-width:0;border:2px solid var(--line);border-radius:12px;padding:8px 7px;font-size:12px;font-weight:700;color:var(--ink);background:#fff}
-#custom-code{flex:0 0 84px;text-transform:uppercase}
+.custom-row{display:flex;gap:7px;margin-top:8px}
+.custom-row input,.custom-row select{min-width:0;border:2px solid var(--line);border-radius:12px;padding:11px 9px;font-size:13.5px;font-weight:700;color:var(--ink);background:#fff}
+#custom-code{flex:0 0 92px;text-transform:uppercase}
 #custom-name{flex:1}
-#custom-kind{flex:0 0 98px}
-.custom-add{flex:0 0 auto;border:0;border-radius:12px;background:var(--green);color:#fff;font-weight:1000;font-size:13px;padding:8px 12px}
-.custom-hint{margin-top:5px;font-size:10.5px;line-height:1.7;color:var(--gray);font-weight:700}
-.del-btn{flex:0 0 auto;border:0;border-radius:10px;background:#ffe3e3;color:var(--red);font-weight:1000;font-size:11px;padding:7px 8px}
+#custom-kind{flex:0 0 104px}
+.custom-add{flex:0 0 auto;border:0;border-radius:12px;background:var(--green);color:#fff;font-weight:1000;font-size:15px;padding:11px 16px;min-height:48px}
+.custom-hint{margin-top:6px;font-size:11.5px;line-height:1.7;color:var(--gray);font-weight:700}
+.del-btn{flex:0 0 auto;border:0;border-radius:10px;background:#ffe3e3;color:var(--red);font-weight:1000;font-size:12px;padding:10px 11px;min-height:44px}
 .total-bar{flex:0 0 auto;background:#fff;border:3px solid var(--gold);border-radius:16px;padding:8px 10px}
-.total-line{display:flex;justify-content:space-between;align-items:center;font-weight:1000;color:var(--navy);font-size:13px}
+.total-line{display:flex;justify-content:space-between;align-items:center;font-weight:1000;color:var(--navy);font-size:14.5px}
 .meter{height:12px;border-radius:999px;background:#edf2f6;overflow:hidden;margin-top:6px;display:flex}
 .meter>div{height:100%}
 canvas.chart{width:100%;display:block;background:linear-gradient(180deg,#f4fbff,#fff);border:2px solid var(--line);border-radius:14px}
@@ -136,6 +138,21 @@ input[type=range]{width:100%;accent-color:var(--purple);height:34px}
   .logo-card{padding:9px 10px 8px}
   .menu-card .emoji{font-size:27px}
   .unit-card{min-height:92px}
+  .market-btn{padding:9px 6px;min-height:44px}
+  .chip{padding:7px 13px;min-height:40px}
+  .custom-row input,.custom-row select{padding:8px 7px}
+  .custom-add{min-height:42px;padding:8px 14px}
+  .stock-row{padding:8px 10px}
+  .stock-dot{width:40px;height:40px;font-size:21px}
+  .add-btn{min-height:44px;padding:10px 14px}
+  .step-btn{width:36px;height:36px}
+  #alloc-panel-title{font-size:15px;line-height:1.6}
+  .custom-hint{font-size:10.5px;line-height:1.55;margin-top:4px}
+  .total-bar{padding:6px 10px}
+  .meter{height:10px;margin-top:4px}
+  .big-btn{min-height:44px;padding:8px 10px}
+  .back-btn,.icon-btn{min-height:34px}
+  .step{padding:3px 1px}
 }
 </style>
 </head>
@@ -145,7 +162,7 @@ input[type=range]{width:100%;accent-color:var(--purple);height:34px}
 
 <!-- タイトル -->
 <section id="screen-home" class="screen active">
-  <div class="beta-row"><button class="beta-btn" onclick="toggleBeta()">β2.2 ▾</button></div>
+  <div class="beta-row"><button class="beta-btn" onclick="toggleBeta()">β2.3 ▾</button></div>
   <div class="beta-note" id="beta-note"></div>
   <div class="logo-card">
     <canvas id="logo-chart" width="700" height="128"></canvas>
@@ -562,7 +579,7 @@ function rubyize(text){
 function setRuby(id,text){const el=document.getElementById(id);if(el)el.innerHTML=rubyize(text)}
 document.querySelectorAll('[data-ruby]').forEach(el=>{el.innerHTML=rubyize(el.dataset.ruby)});
 setRuby('logo-tag','会社を選んで、配分を決めて、未来を1000通り試そう！');
-setRuby('beta-note','β2.2：証券コード・ティッカーを入れて任意の会社を選択肢に追加できるようにし、日本株／米国株（ドル表示）モードを付けました。価格・値動き・予測はすべてゲーム用の架空の計算です。');
+setRuby('beta-note','β2.3：銘柄を選ぶ画面のカードとボタンを大きくし、文字も読みやすく、押しやすくしました。価格・値動き・予測はすべてゲーム用の架空の計算です。');
 
 /* ===== データ（実在の会社名・コード／価格と値動きは架空パラメーター） =====
    drift=1年の平均的な増え方(架空), vol=波の大きさ(架空), price=架空コイン */
