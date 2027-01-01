@@ -45,7 +45,7 @@ function startGame({scene,draw,project,portrait}) {
   }
   function toast(message) {
     const target=dialog.open?get('menu-note'):get('toast')
-    target.textContent=message
+    storyText(target,message)
     clearTimeout(toastId)
     toastId=setTimeout(()=>target.textContent='',4000)
   }
@@ -58,7 +58,7 @@ function startGame({scene,draw,project,portrait}) {
   function mark(id) {record(state,id)}
   function button(text,click,{disabled=false}={}) {
     const item=document.createElement('button')
-    item.type='button'; item.textContent=text; item.disabled=disabled; item.onclick=click
+    item.type='button'; storyText(item,text); item.disabled=disabled; item.onclick=click
     return item
   }
   function showChapter(kind,kicker,heading,detail,choices,rewards=[],illustration=null,position=null) {
@@ -142,19 +142,34 @@ function startGame({scene,draw,project,portrait}) {
     return node
   }
   function storyText(node,value) {
-    if(!value.includes('{')){
-      node.textContent=value
-      return node
-    }
-    const parts=value.split(/\{([^{}|]+)\|([^{}|]+)\}/g)
+    // 文節（スペース区切り）を .nb 単位で包み、単語・文節の途中改行を防ぐ。
+    // 長すぎる塊（13字超）は包まず、従来どおり折り返せるままにする（はみ出し防止）。
     node.replaceChildren()
-    for(let i=0;i<parts.length;i+=3){
-      node.append(parts[i])
-      if(i+1<parts.length){
-        const ruby=document.createElement('ruby'),rt=document.createElement('rt')
-        rt.textContent=parts[i+2]
-        ruby.append(parts[i+1],rt)
-        node.append(ruby)
+    const parse=(parent,chunk)=>{
+      const parts=chunk.split(/\{([^{}|]+)\|([^{}|]+)\}/g)
+      for(let i=0;i<parts.length;i+=3){
+        if(parts[i])parent.append(parts[i])
+        if(i+1<parts.length){
+          const ruby=document.createElement('ruby'),rt=document.createElement('rt')
+          rt.textContent=parts[i+2]
+          ruby.append(parts[i+1],rt)
+          parent.append(ruby)
+        }
+      }
+    }
+    for(const segment of String(value).split(/(\s+)/)){
+      if(!segment)continue
+      if(/^\s+$/.test(segment)){node.append(segment);continue}
+      for(const piece of segment.split(/(\n+)/)){
+        if(!piece)continue
+        if(/^\n+$/.test(piece)){node.append(piece);continue}
+        const plain=piece.replace(/\{([^{}|]+)\|[^{}|]+\}/g,'$1')
+        if(plain.length<=13){
+          const unit=document.createElement('span')
+          unit.className='nb'
+          parse(unit,piece)
+          node.append(unit)
+        }else parse(node,piece)
       }
     }
     return node
@@ -998,7 +1013,7 @@ function startGame({scene,draw,project,portrait}) {
     board.style.gridTemplateColumns='repeat('+cols+',1fr)'
     board.style.gridTemplateRows='repeat('+rows+',1fr)'
     board.replaceChildren(...tiles)
-    function message(value){note.textContent=value}
+    function message(value){storyText(note,value)}
     function place(i){
       if(!canPlaceAt(i))return false
       draft.push({name:picked,...gardenPosition(mode,i),rotation:0,zone})
