@@ -152,6 +152,20 @@
   .testPad { border: 0; border-radius: 14px; min-height: 72px; font: inherit; font-size: 12px; padding: 6px 2px; line-height: 1.5; font-weight: bold; color: #fff; touch-action: none; cursor: pointer; }
   .testPad.hit { transform: scale(.92); filter: brightness(1.5); }
   #log { font: 12px monospace; color: #666; min-height: 4.5em; white-space: pre-line; }
+  .stageRow{display:flex;gap:6px;flex-wrap:wrap}
+  .stagebtn{font:inherit;font-weight:bold;cursor:pointer;border-radius:999px;padding:8px 13px;font-size:14px;border:3px solid #cfd8dc;background:#fff;color:#78909c;box-shadow:0 2px 0 #b0bec5;line-height:1.4}
+  .stagebtn.on{background:#fff3e0;color:#e64a19;border-color:#ff6b35;box-shadow:0 2px 0 #ff6b35}
+  .diffRow{width:100%;max-width:560px;display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+  .diffLbl{font-weight:900;color:#1565c0;font-size:14px;white-space:nowrap}
+  .starRow{font-size:13.5px;color:#f57c00;font-weight:800;margin-top:3px;line-height:1.5}
+  #settings{overflow-y:auto;touch-action:pan-y}
+  .setBox{width:100%;max-width:520px;background:#fff;border:3px solid #ffe082;border-radius:22px;padding:16px 18px;margin-top:12px;box-shadow:0 5px 0 #f2c94c}
+  .setBox h3{color:#1565c0;font-size:17px;margin:16px 0 8px;line-height:1.5}
+  .setBox h3:first-child{margin-top:0}
+  .volRow{display:flex;align-items:center;gap:10px;margin:4px 0}
+  .volRow .vlbl{width:92px;font-weight:800;font-size:15px;white-space:nowrap}
+  .volRow input{flex:1;min-width:0}
+  .volRow .vval{width:46px;text-align:right;font-weight:800;color:#e65100}
   .verWrap{text-align:center}
   .verToggle{background:rgba(255,255,255,.92);border:none;border-radius:999px;padding:4px 16px;font-weight:900;font-size:13px;color:#8a5a00;cursor:pointer;white-space:nowrap}
   .verBody{display:none;background:rgba(255,255,255,.95);border-radius:14px;padding:9px 14px;font-size:13px;line-height:1.85;margin:7px auto 0;max-width:340px;text-align:left}
@@ -190,20 +204,23 @@
   <div class="menu">
     <button class="bigbtn" id="toSongs">▶ あそぶ</button>
     <button class="subbtn" id="toHow">あそびかた</button>
+    <button class="subbtn" id="toSettings">⚙ せってい</button>
     <button class="subbtn" id="toTest">おためし（ドラムの せつぞく・<ruby>設<rt>せっ</rt></ruby><ruby>定<rt>てい</rt></ruby>）</button>
   </div>
   <div class="credit">音楽：魔王魂<br>クラシックは このゲームの <ruby>編<rt>へん</rt></ruby><ruby>曲<rt>きょく</rt></ruby>です</div>
-  <div class="verWrap"><button class="verToggle" id="verBtn">β1.0 ▾</button><div class="verBody" id="verBody">β1.0（2027-01-01）新作。たたけ！ドラムを 土台に、ドラム／ギター／ベース／ボーカルを えらべる バンド音ゲーに。まずは 歌もの2曲（シャイニングスター・12345／音楽：魔王魂）と クラシック「カノン」の 3曲。曲は これから 少しずつ 増えます。</div></div>
+  <div class="verWrap"><button class="verToggle" id="verBtn">β1.1 ▾</button><div class="verBody" id="verBody">β1.1（2027-01-01）曲が 23曲に ふえました（魔王魂の歌もの・BGMが 5曲、クラシック 7曲、どうよう・わふう 8曲を 追加）。「たたけ！ドラム」は このゲームに 合体して、単独アプリは 終わりました。⚙せっていで パートごとの 音の おおきさ・判定の きびしさ・ノーツの はやさを 変えられます。むずかしさは 選曲画面で まとめて えらぶ方式に なり、曲ごとに 星で むずかしさが 見られます（げきむず＝extremeも 追加）。</div></div>
 </section>
 
 <!-- 選曲 -->
 <section class="screen" id="songs">
-  <div class="topbar"><button class="backbtn" data-back="title">← もどる</button><h2 class="ptitle" style="margin:0">きょくを えらぼう</h2></div>
+  <div class="topbar"><button class="backbtn" data-back="title">← もどる</button><h2 class="ptitle" style="margin:0">きょくを えらぼう</h2><button class="backbtn" id="toSettings2" style="margin-left:auto">⚙ せってい</button></div>
   <div class="tabs" id="catTabs"></div>
   <div class="searchRow">
     <input id="songSearch" type="search" placeholder="きょくの 名前で さがす">
     <button id="favFilter">★ おきにいり</button>
   </div>
+  <div class="diffRow"><span class="diffLbl">むずかしさ（まとめて）</span><div class="stageRow" id="diffRow"></div></div>
+  <div class="diffRow"><span class="diffLbl">星は このパートで 表示</span><div class="stageRow" id="partRow"></div></div>
   <div id="songList"></div>
   <div class="loadMsg" id="loadMsg"></div>
   <div class="credit">音楽：魔王魂</div>
@@ -218,13 +235,6 @@
     <button class="modebtn" id="modeMic">🎤 マイク<small>ほんものの ドラムの音</small></button>
   </div>
   <button class="subbtn" id="micAdjustBtn">🎤 マイクの ちょうせい</button>
-</section>
-
-<!-- 難易度 -->
-<section class="screen" id="diffs">
-  <div class="topbar"><button class="backbtn" data-back="parts">← もどる</button><h2 class="ptitle" style="margin:0">むずかしさ</h2></div>
-  <h2 class="ptitle" id="diffTitle">曲</h2>
-  <div class="cards" id="diffCards"></div>
 </section>
 
 <!-- プレイ -->
@@ -261,6 +271,22 @@
   </div>
 </section>
 
+<!-- せってい -->
+<section class="screen" id="settings">
+  <div class="topbar"><button class="backbtn" id="settingsBack">← もどる</button><h2 class="ptitle" style="margin:0">せってい</h2></div>
+  <div class="setBox">
+    <h3>パートごとの おとの おおきさ</h3>
+    <div id="volRows"></div>
+    <h3><ruby>判<rt>はん</rt></ruby><ruby>定<rt>てい</rt></ruby>の きびしさ</h3>
+    <div class="stageRow" id="setStrictRow"></div>
+    <h3>ノーツの はやさ</h3>
+    <div class="stageRow" id="setSpeedRow"></div>
+    <h3>むずかしさ（ぜんぶの曲に まとめて）</h3>
+    <div class="stageRow" id="setDiffRow"></div>
+    <p class="micNote">魔王魂の曲は、曲そのものが 1つの 音の かたまりで できているため、パートごとの おおきさは「たたいたときの音」に 効きます。クラシック・どうようでは、伴奏の パートごとの 音も 変わります。せっていは 自動で 保存されます。</p>
+  </div>
+</section>
+
 <!-- おためし（接続テスト） -->
 <section class="screen" id="test">
   <div class="wrap">
@@ -294,12 +320,13 @@
 <div class="overlay" id="howOverlay">
   <div class="sheet">
     <h3>あそびかた</h3>
-    <p>① きょくを えらぶ（カテゴリ・さがす・おきにいり）<br>
+    <p>① きょくを えらぶ（カテゴリ・さがす・おきにいり）。むずかしさは 選曲画面で まとめて えらびます（やさしい／ふつう／むずかしい／げきむず）。曲の 星は、えらんだ パートと むずかしさでの むずかしさです<br>
     ② パートを えらぶ：ドラム（5レーン）／ギター・ベース（4レーン）／ボーカル（2レーン＋長押し）<br>
-    ③ むずかしさを えらぶと えんそう スタート！</p>
+    ③ パートを えらぶと えんそう スタート！</p>
     <p>ノーツが 下の まるに 重なったら、同じ 色の パッドを タップ。ボーカルの 長い ノーツは、終わるまで パッドを 押しつづけてね。</p>
     <p>ドラムは MIDIコントローラーでも たたけます。マイクモードでは ほんものの ドラムの 音で 判定します（レーンは いちばん 近い ノーツに 甘く 判定）。</p>
-    <p>カノンは、えらんだ パートの 音が「当たったときだけ」鳴ります。ほかの パートは 自動で えんそうされます。</p>
+    <p>クラシック・どうようは、えらんだ パートの 音が「当たったときだけ」鳴ります。ほかの パートは 自動で えんそうされます。</p>
+    <p>⚙ せっていでは、パートごとの 音の おおきさ・判定の きびしさ・ノーツの はやさを 変えられます。</p>
     <div class="rowbtns"><button class="bigbtn" id="howClose">わかった！</button></div>
   </div>
 </div>
@@ -346,11 +373,7 @@
 const $ = id => document.getElementById(id);
 
 /* ══════════ 曲データ（songs/songs.json が正本。読めない時の予備を内蔵） ══════════ */
-const FALLBACK = { credit: "音楽：魔王魂", songs: [
-  { id: "shining_star", title: "シャイニングスター", artist: "歌：詩歩／作詞・作曲：森田交一（魔王魂）", category: "utamono", categoryName: "うたもの", source: "https://maou.audio/14_shining_star/", file: "maou_14_shining_star.mp3", b64: ["maou_14_shining_star.mp3.b64.part00", "maou_14_shining_star.mp3.b64.part01", "maou_14_shining_star.mp3.b64.part02"], chart: "chart_shining_star.js", bpm: 158, duration: 277 },
-  { id: "song12345", title: "12345", artist: "歌：Mary／作詞・作曲：森田交一（魔王魂）", category: "utamono", categoryName: "うたもの", source: "https://maou.audio/19_12345/", file: "maou_19_12345.mp3", b64: ["maou_19_12345.mp3.b64.part00", "maou_19_12345.mp3.b64.part01", "maou_19_12345.mp3.b64.part02"], chart: "chart_song12345.js", bpm: 195, duration: 240 },
-  { id: "canon", title: "カノン", artist: "パッヘルベル（著作権の切れたクラシック／このゲームで編曲）", category: "classic", categoryName: "クラシック", source: "", file: "", b64: "", chart: "", bpm: 66, duration: 95 },
-]};
+const FALLBACK = { credit: "音楽：魔王魂", songs: [{"id": "shining_star", "title": "シャイニングスター", "artist": "歌：詩歩／作詞・作曲：森田交一（魔王魂）", "category": "utamono", "categoryName": "うたもの", "source": "https://maou.audio/14_shining_star/", "file": "maou_14_shining_star.mp3", "b64": ["maou_14_shining_star.mp3.b64.part00", "maou_14_shining_star.mp3.b64.part01", "maou_14_shining_star.mp3.b64.part02"], "chart": "chart_shining_star.js", "bpm": 158, "duration": 277}, {"id": "song12345", "title": "12345", "artist": "歌：Mary／作詞・作曲：森田交一（魔王魂）", "category": "utamono", "categoryName": "うたもの", "source": "https://maou.audio/19_12345/", "file": "maou_19_12345.mp3", "b64": ["maou_19_12345.mp3.b64.part00", "maou_19_12345.mp3.b64.part01", "maou_19_12345.mp3.b64.part02"], "chart": "chart_song12345.js", "bpm": 195, "duration": 240}, {"id": "burning_heart", "title": "Burning Heart", "artist": "歌：KEI／作詞・作曲：森田交一（魔王魂）", "category": "utamono", "categoryName": "うたもの", "source": "https://maou.audio/08_burning_heart/", "file": "maou_08_burning_heart.mp3", "b64": ["maou_08_burning_heart.mp3.b64.part00", "maou_08_burning_heart.mp3.b64.part01", "maou_08_burning_heart.mp3.b64.part02"], "chart": "chart_burning_heart.js", "bpm": 142, "duration": 313}, {"id": "sunshine_smile", "title": "サンシャインスマイル", "artist": "歌：宇佐木そら／作詞：火ノ岡レイ／作曲：森田交一（魔王魂）", "category": "utamono", "categoryName": "うたもの", "source": "https://maou.audio/43_sunshine_smile/", "file": "maou_43_sunshine_smile.mp3", "b64": ["maou_43_sunshine_smile.mp3.b64.part00", "maou_43_sunshine_smile.mp3.b64.part01"], "chart": "chart_sunshine_smile.js", "bpm": 195, "duration": 190}, {"id": "neorock83", "title": "厳戒態勢", "artist": "作曲：森田交一（魔王魂）", "category": "maoubgm", "categoryName": "魔王魂BGM", "source": "https://maou.audio/bgm_neorock83/", "file": "maou_bgm_neorock83.mp3", "b64": ["maou_bgm_neorock83.mp3.b64.part00"], "chart": "chart_neorock83.js", "bpm": 160, "duration": 87}, {"id": "cookie_shop", "title": "子猫のもんたのクッキー屋さん", "artist": "作曲：森田交一（魔王魂）", "category": "maoubgm", "categoryName": "魔王魂BGM", "source": "https://maou.audio/bgm_8bit29/", "file": "maou_bgm_8bit29.mp3", "b64": ["maou_bgm_8bit29.mp3.b64.part00"], "chart": "chart_cookie_shop.js", "bpm": 180, "duration": 43}, {"id": "hatsumode", "title": "初詣", "artist": "作曲：森田交一（魔王魂）", "category": "maoubgm", "categoryName": "魔王魂BGM", "source": "https://maou.audio/bgm_ethnic32/", "file": "maou_bgm_ethnic32.mp3", "b64": ["maou_bgm_ethnic32.mp3.b64.part00"], "chart": "chart_hatsumode.js", "bpm": 96, "duration": 77}, {"id": "canon", "title": "カノン", "artist": "パッヘルベル（著作権の切れた曲／このゲームで編曲）", "category": "classic", "categoryName": "クラシック", "source": "", "file": "", "b64": "", "chart": "", "wa": true, "bpm": 66, "duration": 95}, {"id": "ode", "title": "歓喜の歌", "artist": "ベートーヴェン（著作権の切れた曲／このゲームで編曲）", "category": "classic", "categoryName": "クラシック", "source": "", "file": "", "b64": "", "chart": "", "wa": true, "bpm": 104, "duration": 77}, {"id": "elise", "title": "エリーゼのために", "artist": "ベートーヴェン（著作権の切れた曲／このゲームで編曲）", "category": "classic", "categoryName": "クラシック", "source": "", "file": "", "b64": "", "chart": "", "wa": true, "bpm": 112, "duration": 52}, {"id": "eine", "title": "アイネ・クライネ・ナハトムジーク", "artist": "モーツァルト（著作権の切れた曲／このゲームで編曲）", "category": "classic", "categoryName": "クラシック", "source": "", "file": "", "b64": "", "chart": "", "wa": true, "bpm": 120, "duration": 50}, {"id": "turkish", "title": "トルコ行進曲", "artist": "モーツァルト（著作権の切れた曲／このゲームで編曲）", "category": "classic", "categoryName": "クラシック", "source": "", "file": "", "b64": "", "chart": "", "wa": true, "bpm": 132, "duration": 57}, {"id": "unmei", "title": "運命（交響曲第5番）", "artist": "ベートーヴェン（著作権の切れた曲／このゲームで編曲）", "category": "classic", "categoryName": "クラシック", "source": "", "file": "", "b64": "", "chart": "", "wa": true, "bpm": 100, "duration": 59}, {"id": "k545", "title": "ピアノソナタ K.545", "artist": "モーツァルト（著作権の切れた曲／このゲームで編曲）", "category": "classic", "categoryName": "クラシック", "source": "", "file": "", "b64": "", "chart": "", "wa": true, "bpm": 116, "duration": 52}, {"id": "mountain", "title": "山の魔王の宮殿にて", "artist": "グリーグ（著作権の切れた曲／このゲームで編曲）", "category": "classic", "categoryName": "クラシック", "source": "", "file": "", "b64": "", "chart": "", "wa": true, "bpm": 132, "duration": 46}, {"id": "sakura", "title": "さくらさくら", "artist": "日本の古謡（著作権の切れた曲／このゲームで編曲）", "category": "douyou", "categoryName": "どうよう・わふう", "source": "", "file": "", "b64": "", "chart": "", "wa": true, "bpm": 76, "duration": 59}, {"id": "toryanse", "title": "通りゃんせ", "artist": "日本のわらべうた（著作権の切れた曲／このゲームで編曲）", "category": "douyou", "categoryName": "どうよう・わふう", "source": "", "file": "", "b64": "", "chart": "", "wa": true, "bpm": 92, "duration": 59}, {"id": "furusato", "title": "ふるさと", "artist": "高野辰之・岡野貞一（著作権の切れた曲／このゲームで編曲）", "category": "douyou", "categoryName": "どうよう・わふう", "source": "", "file": "", "b64": "", "chart": "", "wa": true, "bpm": 84, "duration": 61}, {"id": "harunoogawa", "title": "春の小川", "artist": "高野辰之・岡野貞一（著作権の切れた曲／このゲームで編曲）", "category": "douyou", "categoryName": "どうよう・わふう", "source": "", "file": "", "b64": "", "chart": "", "wa": true, "bpm": 100, "duration": 60}, {"id": "yuyake", "title": "夕焼け小焼け", "artist": "中村雨紅・草川信（著作権の切れた曲／このゲームで編曲）", "category": "douyou", "categoryName": "どうよう・わふう", "source": "", "file": "", "b64": "", "chart": "", "wa": true, "bpm": 80, "duration": 50}, {"id": "kojo", "title": "荒城の月", "artist": "土井晩翠・瀧廉太郎（著作権の切れた曲／このゲームで編曲）", "category": "douyou", "categoryName": "どうよう・わふう", "source": "", "file": "", "b64": "", "chart": "", "wa": true, "bpm": 76, "duration": 59}, {"id": "kagome", "title": "かごめかごめ", "artist": "日本のわらべうた（著作権の切れた曲／このゲームで編曲）", "category": "douyou", "categoryName": "どうよう・わふう", "source": "", "file": "", "b64": "", "chart": "", "wa": true, "bpm": 96, "duration": 64}, {"id": "zuizui", "title": "ずいずいずっころばし", "artist": "日本のわらべうた（著作権の切れた曲／このゲームで編曲）", "category": "douyou", "categoryName": "どうよう・わふう", "source": "", "file": "", "b64": "", "chart": "", "wa": true, "bpm": 112, "duration": 53}] };
 const CATS = [
   { id: "all", name: "すべて", icon: "🎵" },
   { id: "utamono", name: "うたもの", icon: "🎤" },
@@ -369,6 +392,7 @@ async function loadSongList() {
     if (r.ok) { const j = await r.json(); if (j && Array.isArray(j.songs) && j.songs.length) SONGS = j.songs; }
   } catch (e) { /* 予備データで続行 */ }
   renderSongs();
+  preloadCharts();
 }
 
 /* ══════════ パート定義 ══════════ */
@@ -389,14 +413,38 @@ const PART_INFO = {
             lanes: [ { id: "vlo", name: "ひくい", emo: "🎵", color: "#1e88e5" }, { id: "vhi", name: "たかい", emo: "🎶", color: "#ec407a" } ] },
 };
 const DIFFS = [
-  { id: "easy",   name: "やさしい",   stars: "★☆☆", desc: "ゆっくり・ノーツ すくなめ", fall: 2.8, perfect: .20, good: .38 },
-  { id: "normal", name: "ふつう",     stars: "★★☆", desc: "ちょうどいい スピード",       fall: 2.1, perfect: .14, good: .28 },
-  { id: "hard",   name: "むずかしい", stars: "★★★", desc: "はやい・ノーツ たっぷり",     fall: 1.6, perfect: .11, good: .22 },
+  { id: "easy",    name: "やさしい",   fall: 2.8,  perfect: .20, good: .38 },
+  { id: "normal",  name: "ふつう",     fall: 2.1,  perfect: .14, good: .28 },
+  { id: "hard",    name: "むずかしい", fall: 1.6,  perfect: .11, good: .22 },
+  { id: "extreme", name: "げきむず",   fall: 1.35, perfect: .09, good: .18 },
 ];
 let curSong = null, curPart = "drum", curDiff = DIFFS[1], curCat = "all", favOnly = false;
 
+/* ══════════ 設定（localStorageに保存）: パート別音量・判定の厳しさ・ノーツ速度・難易度一括 ══════════ */
+const STRICT_STAGES = [
+  { name: "ゆるい", mul: 1.35 }, { name: "ふつう", mul: 1.0 },
+  { name: "きびしい", mul: .7 }, { name: "げきから", mul: .5 },
+];
+const SPEED_STAGES = [
+  { name: "ゆっくり", mul: .8 }, { name: "ふつう", mul: 1.0 }, { name: "はやい", mul: 1.25 },
+  { name: "すごくはやい", mul: 1.5 }, { name: "ちょうはやい", mul: 1.85 },
+];
+let settings = { vol: { drum: 80, guitar: 80, bass: 80, vocal: 80 }, strict: 1, speed: 1, diff: "normal" };
+try {
+  const s = JSON.parse(localStorage.getItem("band-settings") || "null");
+  if (s) settings = { ...settings, ...s, vol: { ...settings.vol, ...(s.vol || {}) } };
+} catch (e) {}
+function saveSettings() { try { localStorage.setItem("band-settings", JSON.stringify(settings)); } catch (e) {} }
+curDiff = DIFFS.find(d => d.id === settings.diff) || DIFFS[1];
+let settingsFrom = "title";
+function effFall() { return curDiff.fall / SPEED_STAGES[settings.speed].mul; }
+function effPerfect() { return curDiff.perfect * STRICT_STAGES[settings.strict].mul; }
+function effGood() { return curDiff.good * STRICT_STAGES[settings.strict].mul; }
+
 /* ══════════ 音（Web Audio 生成・たたけ！ドラムから移植） ══════════ */
 let audio, noiseBuf, master, musicGain;
+const PG = {}; // パート別ゲイン（設定の音量）
+function applyVolumes() { if (!audio) return; for (const p in PG) PG[p].gain.value = (settings.vol[p] != null ? settings.vol[p] : 80) / 100; }
 function ensureAudio() {
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) return null;
@@ -404,6 +452,8 @@ function ensureAudio() {
     audio = new AC();
     master = audio.createGain(); master.gain.value = .9; master.connect(audio.destination);
     musicGain = audio.createGain(); musicGain.connect(master);
+    ["drum", "guitar", "bass", "vocal"].forEach(p => { PG[p] = audio.createGain(); PG[p].connect(master); });
+    applyVolumes();
     updateMusicGain();
     noiseBuf = audio.createBuffer(1, audio.sampleRate, audio.sampleRate);
     const d = noiseBuf.getChannelData(0);
@@ -417,7 +467,7 @@ function playDrum(kind, power = 1, when = 0) {
   if (!ensureAudio()) return;
   const t = when || audio.currentTime;
   const len = { kick: .25, snare: .18, hat: .07, tom: .35, ride: .8 }[kind] || .15;
-  const gain = audio.createGain(); gain.connect(master);
+  const gain = audio.createGain(); gain.connect(PG.drum || master);
   gain.gain.setValueAtTime(.55 * power + .05, t);
   gain.gain.exponentialRampToValueAtTime(.001, t + len);
   let src;
@@ -431,7 +481,7 @@ function playDrum(kind, power = 1, when = 0) {
       const nf = audio.createBiquadFilter(); nf.type = "bandpass"; nf.frequency.value = 900;
       const ng = audio.createGain(); ng.gain.setValueAtTime(.18 * power, t);
       ng.gain.exponentialRampToValueAtTime(.001, t + .08);
-      n.connect(nf); nf.connect(ng); ng.connect(master); n.start(t); n.stop(t + .09);
+      n.connect(nf); nf.connect(ng); ng.connect(PG.drum || master); n.start(t); n.stop(t + .09);
     }
   } else {
     src = audio.createBufferSource(); src.buffer = noiseBuf;
@@ -442,14 +492,14 @@ function playDrum(kind, power = 1, when = 0) {
       const o = audio.createOscillator(); o.frequency.value = 190;
       const og = audio.createGain(); og.gain.setValueAtTime(.25 * power, t);
       og.gain.exponentialRampToValueAtTime(.001, t + .09);
-      o.connect(og); og.connect(master); o.start(t); o.stop(t + .1);
+      o.connect(og); og.connect(PG.drum || master); o.start(t); o.stop(t + .1);
     }
     if (kind === "ride") {
       [5230, 7410, 9860].forEach(fr => {
         const o = audio.createOscillator(); o.type = "square"; o.frequency.value = fr;
         const og = audio.createGain(); og.gain.setValueAtTime(.035 * power, t);
         og.gain.exponentialRampToValueAtTime(.001, t + len);
-        o.connect(og); og.connect(master); o.start(t); o.stop(t + len);
+        o.connect(og); og.connect(PG.drum || master); o.start(t); o.stop(t + len);
       });
     }
   }
@@ -462,7 +512,7 @@ function playTone(midi, when, dur, vol, type = "triangle", dest) {
   g.gain.linearRampToValueAtTime(vol, when + .02);
   g.gain.setValueAtTime(vol, when + Math.max(.02, dur - .06));
   g.gain.linearRampToValueAtTime(0, when + dur);
-  o.connect(g); g.connect(dest || musicGain || master); o.start(when); o.stop(when + dur + .02);
+  o.connect(g); g.connect(dest || PG.vocal || musicGain || master); o.start(when); o.stop(when + dur + .02);
 }
 let distCurve;
 function playGuitar(midis, when, dur, vol, dest) {
@@ -473,7 +523,7 @@ function playGuitar(midis, when, dur, vol, dest) {
   const g = audio.createGain();
   g.gain.setValueAtTime(vol, when);
   g.gain.exponentialRampToValueAtTime(.001, when + dur);
-  shaper.connect(lp); lp.connect(g); g.connect(dest || musicGain || master);
+  shaper.connect(lp); lp.connect(g); g.connect(dest || PG.guitar || musicGain || master);
   midis.forEach(m => {
     const o = audio.createOscillator(); o.type = "sawtooth";
     o.frequency.value = 440 * Math.pow(2, (m - 69) / 12);
@@ -487,7 +537,7 @@ function playBass(midi, when, dur, vol, dest) {
   lp.type = "lowpass"; lp.frequency.value = 900;
   g.gain.setValueAtTime(vol, when);
   g.gain.exponentialRampToValueAtTime(.001, when + dur);
-  o.connect(lp); o2.connect(lp); lp.connect(g); g.connect(dest || musicGain || master);
+  o.connect(lp); o2.connect(lp); lp.connect(g); g.connect(dest || PG.bass || musicGain || master);
   o.start(when); o.stop(when + dur + .02); o2.start(when); o2.stop(when + dur + .02);
 }
 function playLead(midi, when, dur, vol, dest) {
@@ -499,7 +549,7 @@ function playLead(midi, when, dur, vol, dest) {
   g.gain.linearRampToValueAtTime(vol, when + .03);
   g.gain.setValueAtTime(vol, when + Math.max(.03, dur - .05));
   g.gain.linearRampToValueAtTime(0, when + dur);
-  o.connect(lp); lp.connect(g); g.connect(dest || musicGain || master);
+  o.connect(lp); lp.connect(g); g.connect(dest || PG.guitar || musicGain || master);
   o.start(when); o.stop(when + dur + .02); vib.start(when); vib.stop(when + dur + .02);
 }
 
@@ -509,6 +559,9 @@ function show(id) {
 }
 document.querySelectorAll("[data-back]").forEach(b => b.onclick = () => { ensureAudio(); show(b.dataset.back); });
 $("toSongs").onclick = () => { ensureAudio(); show("songs"); };
+$("toSettings").onclick = () => { settingsFrom = "title"; ensureAudio(); show("settings"); };
+$("toSettings2").onclick = () => { settingsFrom = "songs"; ensureAudio(); show("settings"); };
+$("settingsBack").onclick = () => show(settingsFrom);
 $("toHow").onclick = () => $("howOverlay").classList.add("on");
 $("howClose").onclick = () => $("howOverlay").classList.remove("on");
 $("toTest").onclick = () => { ensureAudio(); show("test"); connectMidi(); };
@@ -549,7 +602,8 @@ function renderSongs() {
     fav.onclick = e => { e.stopPropagation(); favs.has(song.id) ? favs.delete(song.id) : favs.add(song.id); saveFavs(); renderSongs(); };
     card.innerHTML = `<span class="icon">${CAT_ICON[song.category] || "🎵"}</span><span class="main">
       <span class="name"></span><div class="artist"></div>
-      <div class="meta">${song.categoryName}・${fmtTime(song.duration)}・BPM ${song.bpm}</div></span>`;
+      <div class="meta">${song.categoryName}・${fmtTime(song.duration)}・BPM ${song.bpm}</div><div class="starRow"></div></span>`;
+    card.querySelector(".starRow").textContent = starHtml(song);
     card.querySelector(".name").textContent = song.title;
     card.querySelector(".artist").textContent = song.artist;
     card.append(fav);
@@ -575,7 +629,7 @@ function loadChartJs(song) {
 async function loadSongAssets(song) {
   if (songCache[song.id]) return songCache[song.id];
   const entry = { chart: null, url: "" };
-  if (song.category === "classic") { songCache[song.id] = entry; return entry; }
+  if (song.wa) { songCache[song.id] = entry; return entry; }
   await loadChartJs(song);
   entry.chart = (window.BAND_CHARTS || {})[song.id] || null;
   // mp3本体は Base64テキスト（分割ファイル）で置いてあるので、つなげて元のmp3バイト列に復元して再生する（音源は無加工）
@@ -617,17 +671,90 @@ Object.keys(PART_INFO).forEach(pid => {
     curPart = pid;
     $("modeBar").classList.toggle("on", pid === "drum");
     if (pid === "drum") connectMidi(); else { stopTestBgm(); if (mic.mode === "mic") setMode("touch"); }
-    $("diffTitle").textContent = curSong.title + "（" + p.name + "）";
-    show("diffs");
+    startGame();
   };
   $("partCards").append(b);
 });
-DIFFS.forEach(diff => {
-  const b = document.createElement("button"); b.className = "card diffbtn";
-  b.innerHTML = `<span><span class="name">${diff.name}</span><div class="desc">${diff.desc}</div></span><span class="stars">${diff.stars}</span>`;
-  b.onclick = () => { curDiff = diff; startGame(); };
-  $("diffCards").append(b);
-});
+/* ══════════ 星表示（曲×選択中パート×一括難易度のノーツ密度から算出） ══════════ */
+function starCount(song, part, diffId) {
+  let n = 0;
+  const wa = window.WA_SONGS && window.WA_SONGS[song.id];
+  if (wa) n = wa.buildChart(part, diffId).length;
+  else {
+    const c = (window.BAND_CHARTS || {})[song.id];
+    if (!c) return 0;
+    n = ((((c.parts || {})[part]) || {})[diffId] || []).length;
+  }
+  const d = n / Math.max(30, song.duration || 1);
+  return d < .7 ? 1 : d < 1.3 ? 2 : d < 2.1 ? 3 : d < 3.0 ? 4 : 5;
+}
+function starHtml(song) {
+  const s = starCount(song, curPart, settings.diff);
+  const dn = (DIFFS.find(d => d.id === settings.diff) || DIFFS[1]).name;
+  return PART_INFO[curPart].name + "・" + dn + "： " + (s ? "★".repeat(s) + "☆".repeat(5 - s) : "よみこみ中…");
+}
+let preloadDone = false;
+async function preloadCharts() {
+  if (preloadDone) return; preloadDone = true;
+  for (const s of SONGS) { if (!s.wa) { try { await loadChartJs(s); } catch (e) {} } }
+  renderSongs();
+}
+/* ══════════ 設定UI・難易度一括・パートチップ ══════════ */
+function renderDiffRows() {
+  ["diffRow", "setDiffRow"].forEach(id => {
+    const el = $(id); if (!el) return; el.innerHTML = "";
+    DIFFS.forEach(d => {
+      const b = document.createElement("button");
+      b.className = "stagebtn" + (settings.diff === d.id ? " on" : "");
+      b.textContent = d.name;
+      b.onclick = () => { settings.diff = d.id; curDiff = d; saveSettings(); renderDiffRows(); renderSongs(); };
+      el.append(b);
+    });
+  });
+}
+function renderStageRow(id, stages, idx, cb) {
+  const el = $(id); if (!el) return; el.innerHTML = "";
+  stages.forEach((st, i) => {
+    const b = document.createElement("button");
+    b.className = "stagebtn" + (idx === i ? " on" : "");
+    b.textContent = st.name;
+    b.onclick = () => cb(i);
+    el.append(b);
+  });
+}
+function renderSettingsRows() {
+  renderStageRow("setStrictRow", STRICT_STAGES, settings.strict, i => { settings.strict = i; saveSettings(); renderSettingsRows(); });
+  renderStageRow("setSpeedRow", SPEED_STAGES, settings.speed, i => { settings.speed = i; saveSettings(); renderSettingsRows(); });
+  renderDiffRows();
+}
+function renderPartRow() {
+  const el = $("partRow"); if (!el) return; el.innerHTML = "";
+  Object.keys(PART_INFO).forEach(pid => {
+    const b = document.createElement("button");
+    b.className = "stagebtn" + (curPart === pid ? " on" : "");
+    b.textContent = PART_INFO[pid].emo + PART_INFO[pid].name;
+    b.onclick = () => { curPart = pid; renderPartRow(); renderSongs(); };
+    el.append(b);
+  });
+}
+function buildVolRows() {
+  const wrap = $("volRows"); if (!wrap) return;
+  Object.keys(PART_INFO).forEach(pid => {
+    const row = document.createElement("div"); row.className = "volRow";
+    const lbl = document.createElement("span"); lbl.className = "vlbl";
+    lbl.textContent = PART_INFO[pid].emo + " " + PART_INFO[pid].name;
+    const inp = document.createElement("input");
+    inp.type = "range"; inp.min = 0; inp.max = 100; inp.value = settings.vol[pid];
+    inp.setAttribute("aria-label", PART_INFO[pid].name + "の音量");
+    const val = document.createElement("span"); val.className = "vval"; val.textContent = settings.vol[pid] + "%";
+    inp.oninput = () => { settings.vol[pid] = +inp.value; val.textContent = inp.value + "%"; saveSettings(); applyVolumes(); };
+    row.append(lbl, inp, val); wrap.append(row);
+  });
+}
+renderDiffRows();
+renderSettingsRows();
+renderPartRow();
+buildVolRows();
 loadSongList();
 renderSongs();
 </script>
@@ -732,6 +859,142 @@ const CANON = (() => {
   return { bpm, spb, duration: totalBeats * spb + 2, buildBacking, buildChart };
 })();
 
+/* ══════════ Web Audio 編曲（クラシック／童謡） ══════════
+   有名な主旋律をもとにした このゲームの独自編曲。選んだパートは当たった時だけ鳴り、
+   他のパートは自動で伴奏する（カノンと同じ方式）。melody: [midi, 拍数]（null=休符）／
+   chords: [ベースmidi, コード音, 拍数] をループして全体を覆う。 */
+function makeWaSong(def) {
+  const spb = 60 / def.bpm;
+  const seq = [];
+  for (let r = 0; r < (def.repeat || 1); r++) for (const pair of def.melody) seq.push(pair);
+  const totalBeats = seq.reduce((a, p) => a + p[1], 0);
+  const mel = []; { let t = 0; for (const p of seq) { mel.push({ beat: t, midi: p[0], beats: p[1] }); t += p[1]; } }
+  const segs = []; { let t = 0, i = 0; while (t < totalBeats - .01) { const c = def.chords[i % def.chords.length]; const beats = Math.min(c[2], totalBeats - t); segs.push({ beat: t, bass: c[0], tones: c[1], beats }); t += beats; i++; } }
+  const B = beat => beat * spb;
+  const segAt = b => segs.find(x => b >= x.beat && b < x.beat + x.beats) || segs[segs.length - 1];
+  function buildBacking(sel) {
+    const ev = [];
+    if (sel !== "bass") for (const s of segs) {
+      ev.push({ time: B(s.beat), fn: t => playBass(s.bass, t, spb * Math.min(s.beats, 2) * .92, .30) });
+      if (s.beats >= 4) ev.push({ time: B(s.beat + s.beats / 2), fn: t => playBass(s.bass + 7, t, spb * .9, .20) });
+    }
+    if (sel !== "guitar") { let i = 0; for (let b = 0; b < totalBeats - .01; b += 1, i++) { const s = segAt(b); const tone = s.tones[i % s.tones.length]; ev.push({ time: B(b), fn: t => playGuitar([tone], t, spb * .85, .10) }); } }
+    if (sel !== "drum") for (let b = 4; b < totalBeats - .01; b += .5) {
+      const beat = b;
+      if (beat % 2 === 0) ev.push({ time: B(beat), fn: t => playDrum("kick", .7, t) });
+      if (beat % 2 === 1) ev.push({ time: B(beat), fn: t => playDrum("snare", .6, t) });
+      ev.push({ time: B(beat), fn: t => playDrum("hat", .22, t) });
+    }
+    if (sel !== "vocal") for (const n of mel) { if (n.midi == null) continue; ev.push({ time: B(n.beat), fn: t => playTone(n.midi, t, spb * n.beats * .92, .24, "triangle") }); }
+    return ev.sort((a, b) => a.time - b.time);
+  }
+  function buildChart(part, diffId) {
+    const notes = [];
+    if (part === "vocal") {
+      const ms = mel.filter(n => n.midi != null).map(n => n.midi).sort((a, b) => a - b);
+      const split = ms[Math.floor(ms.length / 2)] || 69;
+      for (const n of mel) { if (n.midi == null) continue; notes.push({ t: B(n.beat), lane: n.midi >= split ? 1 : 0, len: diffId !== "easy" && n.beats >= 1.5 ? n.beats * spb * .8 : 0, midi: n.midi }); }
+    } else if (part === "bass") {
+      const roots = [...new Set(segs.map(s => s.bass))].sort((a, b) => a - b);
+      const laneOf = r => roots.length <= 1 ? 0 : Math.round(roots.indexOf(r) * 3 / (roots.length - 1));
+      segs.forEach((s, i) => {
+        if (diffId === "easy" && i % 2 === 1) return;
+        notes.push({ t: B(s.beat), lane: laneOf(s.bass), len: 0, midi: s.bass });
+        if ((diffId === "hard" || diffId === "extreme") && s.beats >= 4) notes.push({ t: B(s.beat + s.beats / 2), lane: laneOf(s.bass), len: 0, midi: s.bass + 7 });
+      });
+    } else if (part === "guitar") {
+      const step = diffId === "easy" ? 2 : diffId === "normal" ? 1 : .5;
+      const pat = [0, 1, 2, 1];
+      let i = 0;
+      for (let b = 0; b < totalBeats - .01; b += step, i++) {
+        const s = segAt(b);
+        const tone = s.tones[pat[i % 4] % s.tones.length];
+        notes.push({ t: B(b), lane: i % 4, len: 0, midi: tone });
+        if (diffId === "extreme" && i % 4 === 2) notes.push({ t: B(b), lane: (i + 2) % 4, len: 0, midi: s.tones[(pat[i % 4] + 1) % s.tones.length] + 12 });
+      }
+    } else if (part === "drum") {
+      const laneOf = id => DRUM_LANES.findIndex(l => l.id === id);
+      const push = (beat, id) => notes.push({ t: B(beat), lane: laneOf(id), len: 0, drumPart: id });
+      for (let h = 8; h < (totalBeats - 2) * 2; h++) {
+        const beat = h / 2;
+        if (diffId === "easy") { if (h % 4 === 0) push(beat, "kick"); if (h % 4 === 2) push(beat, "snare"); continue; }
+        if (h % 4 === 0) push(beat, "kick");
+        if (h % 4 === 2) push(beat, "snare");
+        push(beat, "hat");
+        if (diffId === "hard" || diffId === "extreme") {
+          if (beat % 8 === 7) push(beat, "tom");
+          if (beat % 16 === 0) push(beat, "ride");
+          if (diffId === "extreme" && beat % 2 === 1.5) push(beat, "kick");
+        }
+      }
+    }
+    return notes.sort((a, b) => a.t - b.t);
+  }
+  return { bpm: def.bpm, spb, duration: totalBeats * spb + 2, buildBacking, buildChart };
+}
+const WA_SONGS = {
+  canon: CANON,
+  ode: makeWaSong({ bpm: 104, repeat: 2, chords: [[36,[60,64,67],4],[36,[60,64,67],4],[43,[59,62,67],4],[36,[60,64,67],4],[41,[60,65,69],4],[43,[59,62,67],4]], melody: [
+    [64,1],[64,1],[65,1],[67,1],[67,1],[65,1],[64,1],[62,1],[60,1],[60,1],[62,1],[64,1],[64,1.5],[62,.5],[62,2],
+    [64,1],[64,1],[65,1],[67,1],[67,1],[65,1],[64,1],[62,1],[60,1],[60,1],[62,1],[64,1],[62,1.5],[60,.5],[60,2],
+    [62,1],[62,1],[64,1],[60,1],[62,1],[64,.5],[65,.5],[64,1],[60,1],[62,1],[64,.5],[65,.5],[64,1],[62,1],[60,1],[62,1],[55,2],
+    [64,1],[64,1],[65,1],[67,1],[67,1],[65,1],[64,1],[62,1],[60,1],[60,1],[62,1],[64,1],[62,1.5],[60,.5],[60,2]] }),
+  elise: makeWaSong({ bpm: 112, repeat: 4, chords: [[33,[57,60,64],6],[40,[56,59,64],4]], melody: [
+    [76,.5],[75,.5],[76,.5],[75,.5],[76,.5],[71,.5],[74,.5],[72,.5],[69,1],[null,.5],[60,.5],[64,.5],[69,.5],[71,1],[null,.5],[64,.5],[68,.5],[71,.5],[72,1],[null,.5],[64,.5],
+    [76,.5],[75,.5],[76,.5],[75,.5],[76,.5],[71,.5],[74,.5],[72,.5],[69,1],[null,.5],[60,.5],[64,.5],[69,.5],[71,1],[null,.5],[64,.5],[72,.5],[71,.5],[69,1.5]] }),
+  eine: makeWaSong({ bpm: 120, repeat: 5, chords: [[31,[59,62,67],4],[38,[57,62,66],4],[36,[60,64,67],4],[31,[59,62,67],4]], melody: [
+    [67,1],[62,.5],[67,.5],[62,.5],[71,1.5],[74,1],[67,.5],[62,.5],[71,2],
+    [72,1],[71,.5],[69,.5],[71,.5],[72,.5],[74,1],[74,1],[71,.5],[69,.5],[67,.5],[69,.5],[71,1],[67,1],[62,2]] }),
+  turkish: makeWaSong({ bpm: 132, repeat: 6, chords: [[33,[57,60,64],4],[40,[56,59,64],4]], melody: [
+    [71,.5],[69,.5],[68,.5],[69,.5],[72,1],[null,.5],[74,.5],[72,.5],[71,.5],[69,.5],[68,.5],[69,.5],[71,1],[null,.5],
+    [71,.5],[69,.5],[68,.5],[69,.5],[72,1],[null,.5],[74,.5],[72,.5],[71,.5],[69,.5],[68,.5],[69,.5],[71,1],[null,.5],
+    [72,.5],[71,.5],[69,.5],[68,.5],[69,2]] }),
+  unmei: makeWaSong({ bpm: 100, repeat: 3, chords: [[36,[60,63,67],5.25],[41,[60,65,68],5.25]], melody: [
+    [67,.75],[67,.75],[67,.75],[63,3],[65,.75],[65,.75],[65,.75],[62,3],
+    [67,.75],[67,.75],[67,.75],[63,3],[65,.75],[65,.75],[65,.75],[62,3],
+    [67,.75],[67,.75],[67,.75],[63,3],[65,.75],[65,.75],[65,.75],[62,1.5],[60,1.5]] }),
+  k545: makeWaSong({ bpm: 116, repeat: 3, chords: [[36,[60,64,67],4],[41,[60,65,69],4],[36,[60,64,67],4],[43,[59,62,67],4]], melody: [
+    [72,1],[76,1],[79,1],[76,1],[72,1],[76,1],[79,1],[76,1],[81,1],[77,1],[74,1],[71,1],[72,3],[null,1],
+    [72,1],[76,1],[79,1],[76,1],[72,1],[76,1],[79,1],[76,1],[81,1],[77,1],[74,1],[71,1],[72,3],[null,1]] }),
+  mountain: makeWaSong({ bpm: 132, repeat: 5, chords: [[35,[59,62,66],4],[40,[59,64,67],4],[35,[59,62,66],4]], melody: [
+    [59,.5],[61,.5],[62,.5],[64,.5],[66,.5],[62,.5],[66,1.5],
+    [65,.5],[63,.5],[66,.5],[63,.5],[66,1.5],
+    [64,.5],[61,.5],[64,.5],[61,.5],[64,1.5],
+    [63,.5],[59,.5],[63,.5],[59,.5],[63,1.5],
+    [59,.5],[61,.5],[62,.5],[64,.5],[66,.5],[62,.5],[66,1.5]] }),
+  sakura: makeWaSong({ bpm: 76, repeat: 3, chords: [[33,[57,60,64],6],[38,[57,62,65],6]], melody: [
+    [69,1],[71,1],[72,2],[71,1],[69,2],[65,1],[64,1],[65,1],[69,2],
+    [69,1],[71,1],[72,2],[71,1],[69,2],[65,1],[64,1],[65,1],[64,1],[69,3]] }),
+  toryanse: makeWaSong({ bpm: 92, repeat: 3, chords: [[33,[57,60,64],4],[40,[56,59,64],4]], melody: [
+    [69,1],[72,1],[74,1],[76,1],[74,1],[72,1],[69,2],
+    [69,1],[72,1],[74,1],[76,1],[79,1],[76,1],[74,1],[72,1],[74,1],[76,2],
+    [69,1],[72,1],[74,1],[76,1],[74,1],[72,1],[74,1],[71,1],[69,3]] }),
+  furusato: makeWaSong({ bpm: 84, repeat: 2, chords: [[36,[60,64,67],4],[41,[60,65,69],4],[36,[60,64,67],4],[43,[59,62,67],4]], melody: [
+    [67,1],[72,1],[76,1],[76,1],[77,1],[76,1],[74,1],[72,2],
+    [67,1],[72,1],[76,1],[76,1],[77,1],[76,1],[74,1],[72,1],[74,2],
+    [69,1],[72,1],[74,1],[76,1],[74,1],[72,1],[69,1],[67,1],[69,1],[72,3],
+    [69,1],[72,1],[74,1],[76,1],[76,1],[74,1],[72,3]] }),
+  harunoogawa: makeWaSong({ bpm: 100, repeat: 3, chords: [[36,[60,64,67],4],[41,[60,65,69],4],[43,[59,62,67],4],[36,[60,64,67],4]], melody: [
+    [60,1],[64,1],[67,1],[64,1],[60,1],[64,1],[67,1],[64,1],[65,1],[64,1],[62,1],[60,1],[62,1],[64,1],[65,1],[64,1],[62,2],
+    [67,1],[64,1],[67,1],[69,1],[67,1],[64,1],[62,1],[60,1],[62,1],[64,1],[62,1],[60,3]] }),
+  yuyake: makeWaSong({ bpm: 80, repeat: 2, chords: [[41,[57,60,65],4],[46,[58,62,65],4],[41,[57,60,65],4],[36,[60,64,67],4]], melody: [
+    [69,1],[72,1],[69,1],[65,2],[65,1],[67,1],[69,1],[69,2],
+    [65,1],[69,1],[72,1],[74,1],[72,1],[69,1],[67,1],[65,2],
+    [69,1],[72,1],[74,1],[72,1],[69,1],[67,1],[65,1],[67,1],[69,3]] }),
+  kojo: makeWaSong({ bpm: 76, repeat: 3, chords: [[40,[59,64,67],4],[33,[57,60,64],4]], melody: [
+    [64,1],[67,1],[71,1],[71,1],[69,1],[67,1],[64,2],
+    [66,1],[67,1],[69,1],[71,1],[71,2],
+    [71,1],[69,1],[67,1],[66,1],[64,1],[62,1],[59,1],[64,3]] }),
+  kagome: makeWaSong({ bpm: 96, repeat: 3, chords: [[33,[57,60,64],4],[40,[56,59,64],4]], melody: [
+    [69,1],[76,1],[76,1],[74,1],[72,1],[74,1],[76,2],
+    [69,1],[76,1],[76,1],[74,1],[72,1],[71,1],[69,1],[71,1],[72,2],
+    [69,1],[76,1],[76,1],[74,1],[72,1],[74,1],[76,1],[79,1],[76,1],[74,1],[72,1],[74,1],[71,1],[69,3]] }),
+  zuizui: makeWaSong({ bpm: 112, repeat: 4, chords: [[36,[60,64,67],4],[43,[59,62,67],4]], melody: [
+    [60,1],[62,1],[64,1],[64,1],[62,1],[64,1],[67,1],[64,1],[62,1],[60,1],[62,1],[64,2],
+    [69,1],[67,1],[64,1],[62,1],[64,1],[62,1],[60,1],[62,1],[64,1],[62,1],[60,2]] }),
+};
+window.WA_SONGS = WA_SONGS;
+
 /* ══════════ ゲーム本体 ══════════ */
 const game = {
   playing: false, paused: false, mode: "mp3", notes: [], events: [], schedIdx: 0,
@@ -748,11 +1011,12 @@ function songPos() {
   return audio.currentTime - game.startStamp;
 }
 function buildNotes() {
-  if (curSong.category === "classic") {
+  const wa = WA_SONGS[curSong.id];
+  if (wa) {
     game.mode = "canon";
-    game.duration = CANON.duration;
-    game.events = CANON.buildBacking(curPart);
-    return CANON.buildChart(curPart, curDiff.id);
+    game.duration = wa.duration;
+    game.events = wa.buildBacking(curPart);
+    return wa.buildChart(curPart, curDiff.id);
   }
   game.mode = "mp3";
   const entry = songCache[curSong.id];
@@ -781,7 +1045,7 @@ function startGame() {
   $("nowPart").textContent = PART_INFO[curPart].emo + " " + PART_INFO[curPart].name;
   updateHud();
   const spb = 60 / curSong.bpm;
-  const lead = Math.max(4 * spb, curDiff.fall + .6);
+  const lead = Math.max(4 * spb, effFall() + .6);
   game.startStamp = audio.currentTime + lead;
   game.playing = true;
   if (game.mode === "mp3") {
@@ -845,18 +1109,18 @@ function flashPad(laneIdx) {
 function playCanonNote(note) {
   const now = audio.currentTime;
   if (curPart === "drum") playDrum(note.drumPart || "snare", .9);
-  else if (curPart === "bass") playBass(note.midi, now, .5, .34, master);
-  else if (curPart === "guitar") playGuitar([note.midi], now, .4, .2, master);
-  else if (curPart === "vocal") playTone(note.midi, now, Math.max(.3, (note.len || 0) * .9), .26, "triangle", master);
+  else if (curPart === "bass") playBass(note.midi, now, .5, .34, PG.bass || master);
+  else if (curPart === "guitar") playGuitar([note.midi], now, .4, .2, PG.guitar || master);
+  else if (curPart === "vocal") playTone(note.midi, now, Math.max(.3, (note.len || 0) * .9), .26, "triangle", PG.vocal || master);
 }
 function hitSound(laneIdx, note) {
   if (!ensureAudio()) return;
   if (game.mode === "canon" && note && (note.midi !== undefined || note.drumPart)) { playCanonNote(note); return; }
   const now = audio.currentTime;
   if (curPart === "drum") playDrum(DRUM_LANES[laneIdx].id, .9);
-  else if (curPart === "guitar") playLead([64, 67, 71, 76][laneIdx], now, .18, .2, master);
-  else if (curPart === "bass") playBass([36, 38, 40, 43][laneIdx], now, .25, .36, master);
-  else if (curPart === "vocal") playTone([69, 76][laneIdx], now, .22, .25, "triangle", master);
+  else if (curPart === "guitar") playLead([64, 67, 71, 76][laneIdx], now, .18, .2, PG.guitar || master);
+  else if (curPart === "bass") playBass([36, 38, 40, 43][laneIdx], now, .25, .36, PG.bass || master);
+  else if (curPart === "vocal") playTone([69, 76][laneIdx], now, .22, .25, "triangle", PG.vocal || master);
 }
 function tapLane(laneIdx, power = .9) {
   flashPad(laneIdx);
@@ -867,9 +1131,9 @@ function tapLane(laneIdx, power = .9) {
     if (n.lane !== laneIdx || n.judged) continue;
     const dt = Math.abs(n.t - now);
     if (dt < bestDt) { bestDt = dt; best = n; }
-    if (n.t - now > curDiff.good) break;
+    if (n.t - now > effGood()) break;
   }
-  if (best && bestDt <= curDiff.good) {
+  if (best && bestDt <= effGood()) {
     if (best.len > 0) { // 長押しノーツ: 開始だけでは確定せず、保持で判定
       best.holdStarted = true;
       hitSound(laneIdx, best);
@@ -877,7 +1141,7 @@ function tapLane(laneIdx, power = .9) {
     }
     best.judged = true; best.hit = true;
     hitSound(laneIdx, best);
-    judge(bestDt <= curDiff.perfect ? "perfect" : "good", laneIdx);
+    judge(bestDt <= effPerfect() ? "perfect" : "good", laneIdx);
   } else {
     hitSound(laneIdx, null);
   }
@@ -943,7 +1207,7 @@ function frame(ts) {
     const remain = note.t - now;
     if (!note.judged && note.len > 0) {
       // 長押し: 保持時間を積算し、終わったらカバー率で判定
-      if (note.holdStarted && now >= note.t - curDiff.good && now <= note.t + note.len) {
+      if (note.holdStarted && now >= note.t - effGood() && now <= note.t + note.len) {
         if (heldLanes.has(note.lane)) note.heldTime += dt;
       }
       if (now > note.t + note.len + .05) {
@@ -952,16 +1216,16 @@ function frame(ts) {
         note.hit = cov >= .55;
         judge(cov >= .8 ? "perfect" : cov >= .55 ? "good" : "miss", note.lane);
       }
-    } else if (!note.judged && remain < -curDiff.good) {
+    } else if (!note.judged && remain < -effGood()) {
       note.judged = true; judge("miss", note.lane);
     }
     if (note.hit && note.len <= 0) continue;
-    if (remain > curDiff.fall || remain < -.5 - (note.len || 0)) continue;
+    if (remain > effFall() || remain < -.5 - (note.len || 0)) continue;
     const x = note.lane * lw + lw / 2;
-    const y = jy - (remain / curDiff.fall) * (jy + 40);
+    const y = jy - (remain / effFall()) * (jy + 40);
     const r = Math.min(32, lw * .32);
     if (note.len > 0) {
-      const y2 = jy - ((remain + note.len) / curDiff.fall) * (jy + 40);
+      const y2 = jy - ((remain + note.len) / effFall()) * (jy + 40);
       ctx2d.beginPath();
       ctx2d.moveTo(x, y); ctx2d.lineTo(x, y2);
       ctx2d.lineWidth = r * 1.1; ctx2d.strokeStyle = note.judged ? "rgba(160,160,160,.5)" : lanes[note.lane].color + "aa";
@@ -1380,7 +1644,7 @@ function onMicHit(part, confident) {
   if (part && mic.mode === "mic" && (!game.playing || game.paused)) flashPad(DRUM_LANES.findIndex(l => l.id === part));
   if (mic.mode !== "mic" || !game.playing || game.paused || curPart !== "drum") return;
   const now = songPos();
-  const inWindow = game.notes.filter(n => !n.judged && Math.abs(n.t - now) <= curDiff.good);
+  const inWindow = game.notes.filter(n => !n.judged && Math.abs(n.t - now) <= effGood());
   let best = null, bestDt = 1e9;
   const laneIdx = part ? DRUM_LANES.findIndex(l => l.id === part) : -1;
   const pool = (part && confident) ? inWindow.filter(n => n.lane === laneIdx) : [];
@@ -1392,7 +1656,7 @@ function onMicHit(part, confident) {
   if (best) {
     const sameTime = game.notes.filter(n => !n.judged && Math.abs(n.t - best.t) < 0.04);
     sameTime.forEach(n => { n.judged = true; n.hit = true; flashPad(n.lane);
-      judge(bestDt <= curDiff.perfect ? "perfect" : "good", n.lane); });
+      judge(bestDt <= effPerfect() ? "perfect" : "good", n.lane); });
   } else if (part) {
     flashPad(laneIdx);
   }
