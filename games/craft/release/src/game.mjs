@@ -596,7 +596,12 @@ function startGame({scene,draw,project,portrait}) {
             if(value.includes(i)||trial.blocked?.includes(i)||last!==undefined&&Math.abs(last%3-i%3)+Math.abs(Math.floor(last/3)-Math.floor(i/3))!==1){toast('となりの 通れる マスを えらぼう');return}
             value.push(i);answerFeedback='';render()
           },{disabled:Boolean(trial.blocked?.includes(i))})
-          tile.prepend(ornament(trace?.path.at(-1)===i?'🚋':parts[0]))
+          if(trial.type==='studyCode'){
+            const position=trace?.path.at(-1)??trial.start
+            if(i===position)tile.prepend(ornament('🚋'))
+            else if(i===trial.start)tile.prepend(ornament('🚩'))
+            else if(parts.length>1)tile.prepend(ornament(parts[0]))
+          }else tile.prepend(ornament(parts[0]))
           tile.className='study-tile'+(visited?' painted':'')
           if(trial.type==='studyCode'){tile.disabled=true;tile.classList.add('code-tile')}
           else{
