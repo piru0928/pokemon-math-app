@@ -4,7 +4,7 @@
 // 2) 音の共通オン/オフ（BGM・効果音を一括、localStorage: common_audio_v1）を window.CommonAudio で提供
 // 3) 全ゲーム記録の書き出し・読み込み（保護者ロックの先、読み込み前に確認＋今の記録を自動で控える）
 // 4) versions.json からサイト版番号・カードの ?v= ・ゲーム内版表示を決める
-// 5) トップページ: プルリフレッシュ後に画面が上にずれて固定される端末側の表示ずれへの復帰処理
+// 5) トップページ: プルリフレッシュ（引っ張って更新）自体の無効化と、表示ずれへの復帰処理
 (() => {
   const scriptSrc = (document.currentScript && document.currentScript.src) || location.href;
   const root = new URL("./", scriptSrc).href;
@@ -181,14 +181,30 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wireTop);
   else wireTop();
 
-  // ── 5) トップページの表示ずれ復帰（プルリフレッシュ後対策）
+  // ── 5) トップページのプルリフレッシュ対策
   // トップページは1画面に収まる作りで通常のスクロール量がほぼ0のため、下に引っ張って
   // 更新した直後の再読み込みで、ブラウザ（iOS Brave 等）が引っ張った分のずれを残すと、
   // ページ最上部のボタンが画面外にはみ出して押せなくなることがある。
-  // 読み込み直後だけ先頭へのそろえ直しを行い、利用者が自分でスクロールした後は触らない。
+  // そろえ直しだけでは実機で解消しなかったため、引っ張る操作自体を止める。
+  // あわせて読み込み直後の先頭へのそろえ直しも残す（利用者が自分でスクロールした後は触らない）。
   // #top-row のあるページ（トップ）だけで動く。
   if (document.getElementById("top-row")) {
     try { history.scrollRestoration = "manual"; } catch {}
+    // 先頭で下へ引く動きだけを無効化する（プルリフレッシュ／ラバーバンド防止）。
+    // 中でスクロールする要素（バージョン履歴・記録パネル・隠しゲーム）と入力欄は対象外にし、
+    // 通常のタップや、スクロールできる状態での操作は妨げない。
+    let pullStartY = null;
+    document.addEventListener("touchstart", e => {
+      pullStartY = e.touches.length === 1 ? e.touches[0].clientY : null;
+    }, { passive: true });
+    document.addEventListener("touchmove", e => {
+      if (pullStartY === null || e.touches.length !== 1) return;
+      const t = e.target;
+      if (t && t.closest && t.closest("#version-info, #common-records-modal, #game-overlay, input, textarea, select")) return;
+      if (window.scrollY <= 0 && e.touches[0].clientY - pullStartY > 8) e.preventDefault();
+    }, { passive: false });
+    document.addEventListener("touchend", () => { pullStartY = null; }, { passive: true });
+    document.addEventListener("touchcancel", () => { pullStartY = null; }, { passive: true });
     const snapTop = () => {
       if (window.scrollY !== 0) window.scrollTo(0, 0);
       // スクロール量が0でも表示だけずれている場合は、1px動かして戻し、再配置を促す

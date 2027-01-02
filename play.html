@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>ポケモンおべんきょう</title>
   <link rel="icon" href="favicon.png" type="image/png">
-  <link rel="stylesheet" href="common.css?v=2">
+  <link rel="stylesheet" href="common.css?v=3">
   <style>
     html, body { margin: 0; height: 100%; overflow: hidden; background: #fff8ee; }
     body { display: flex; flex-direction: column; height: 100dvh; }
@@ -25,7 +25,7 @@
   <div id="warn" hidden>もうすぐ おしまい</div>
   <div id="end" hidden>⏰ おしまいの 時間です<br>また あそぼうね<a href="index.html?v=3110" data-common-home>トップへ もどる</a></div>
   <script src="lock.js?v=3110"></script>
-  <script src="common.js?v=3"></script>
+  <script src="common.js?v=4"></script>
   <script>
     const path = new URLSearchParams(location.search).get("p") || "";
     const ok = /^(games|simulator|hiragana-check|katakana-check|kanji-check)\/[\w\-.\/]*(\?[\w=&.\-]*)?$|^[\w\-]+\.html(\?[\w=&.\-]*)?$/.test(path) && !path.includes("..");

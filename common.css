@@ -1,5 +1,12 @@
 /* ポケモンおべんきょう 共通スタイル（試作: バンド／ポポ／しぜん の3タイトル＋トップ＋play.html で読み込み） */
 
+/* 引っ張って更新（プルリフレッシュ）とラバーバンドを無効化する。
+   通常のスクロール自体は妨げない（スクロール可能な画面では今まで通りスクロールできる） */
+html, body {
+  overscroll-behavior: none;
+  overscroll-behavior-y: none;
+}
+
 /* 連打しても拡大しない（ダブルタップズーム防止）。地図などピンチ操作が要る要素は
    data-pinch 属性か .pinch クラスで個別に戻す */
 button, a, input, select, textarea, summary, [role="button"] {
