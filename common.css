@@ -15,31 +15,43 @@ html.in-play [data-topback] {
   display: none !important;
 }
 
-/* トップページの共通設定バー */
-#common-bar {
+/* トップページ右上の小さいボタン集まり（音オン/オフ 🎵 と データ 💾）
+   バージョン表示と横並びの1行に収め、タイトルやカードと重ならない */
+#top-row {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+  align-items: flex-start;
   gap: 8px;
-  margin: 8px auto 4px;
-  padding: 0 8px;
-  max-width: 520px;
 }
-#common-bar .ca-btn {
+#top-row #version-info {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+#common-corner {
+  display: flex;
+  flex: none;
+  gap: 6px;
+}
+#common-corner .ca-btn {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   border: 2px solid #ffb74d;
-  border-radius: 16px;
+  border-radius: 50%;
   background: #fff;
-  color: #444;
-  font: bold 13px 'M PLUS Rounded 1c', sans-serif;
-  padding: 8px 14px;
-  min-height: 40px;
+  font-size: 20px;
+  line-height: 1;
   white-space: nowrap;
   cursor: pointer;
 }
-#common-bar .ca-btn[aria-pressed="false"] {
+#common-corner .ca-btn[aria-pressed="false"] {
   background: #eee;
-  color: #999;
   border-color: #ccc;
+  filter: grayscale(1);
+  opacity: .55;
 }
 
 /* 記録の書き出し・読み込みパネル（保護者ロックの先） */

@@ -1,7 +1,7 @@
 // ポケモンおべんきょう 共通の仕組み（試作）
 // 対象: トップ(index.html) / play.html / みんなでバンド / そよかぜポポ / しぜんのふしぎ
 // 1) play.html 経由（iframe内）判定 → html.in-play を付け、ゲーム側のトップ戻りボタンを隠す
-// 2) BGM・効果音の共通オン/オフ（localStorage: common_audio_v1）を window.CommonAudio で提供
+// 2) 音の共通オン/オフ（BGM・効果音を一括、localStorage: common_audio_v1）を window.CommonAudio で提供
 // 3) 全ゲーム記録の書き出し・読み込み（保護者ロックの先、読み込み前に確認＋今の記録を自動で控える）
 // 4) versions.json からサイト版番号・カードの ?v= ・ゲーム内版表示を決める
 (() => {
@@ -19,24 +19,38 @@
   const loadAudio = () => {
     try {
       const a = JSON.parse(localStorage.getItem(AKEY) || "null");
-      if (a) return { bgm: a.bgm !== false, se: a.se !== false };
+      if (a) {
+        if (typeof a.on === "boolean") return { on: a.on };
+        // 旧形式 {bgm, se} からの読み替え: どちらか一方でもオフにしていたら、オフを引き継ぐ
+        return { on: a.bgm !== false && a.se !== false };
+      }
     } catch {}
-    return { bgm: true, se: true };
+    return { on: true };
   };
   let audio = loadAudio();
   function paintToggles() {
-    const b = document.getElementById("ca-bgm"), s = document.getElementById("ca-se");
-    if (b) { b.textContent = audio.bgm ? "♪ BGM オン" : "♪ BGM オフ"; b.setAttribute("aria-pressed", String(audio.bgm)); }
-    if (s) { s.textContent = audio.se ? "🔔 こうかおん オン" : "🔕 こうかおん オフ"; s.setAttribute("aria-pressed", String(audio.se)); }
+    const b = document.getElementById("ca-audio");
+    if (b) {
+      b.setAttribute("aria-pressed", String(audio.on));
+      b.title = audio.on ? "音 オン（タップで オフ）" : "音 オフ（タップで オン）";
+    }
   }
   window.CommonAudio = {
-    get: () => ({ ...audio }),
-    bgmOn: () => audio.bgm,
-    seOn: () => audio.se,
+    // bgm / se は旧呼び出し互換（どちらも一括設定 on を返す）
+    get: () => ({ on: audio.on, bgm: audio.on, se: audio.on }),
+    on: () => audio.on,
+    bgmOn: () => audio.on,
+    seOn: () => audio.on,
     set(patch) {
-      audio = { ...audio, ...patch };
+      let on = audio.on;
+      if (patch) {
+        if (typeof patch.on === "boolean") on = patch.on;
+        else if (patch.bgm === false || patch.se === false) on = false;
+        else if (patch.bgm === true || patch.se === true) on = true;
+      }
+      audio = { on };
       try { localStorage.setItem(AKEY, JSON.stringify(audio)); } catch {}
-      document.dispatchEvent(new CustomEvent("common-audio-change", { detail: { ...audio } }));
+      document.dispatchEvent(new CustomEvent("common-audio-change", { detail: { on: audio.on, bgm: audio.on, se: audio.on } }));
       paintToggles();
     },
   };
@@ -159,9 +173,8 @@
   // ── トップの共通設定バーの配線
   function wireTop() {
     paintToggles();
-    const b = document.getElementById("ca-bgm"), s = document.getElementById("ca-se"), r = document.getElementById("ca-records");
-    if (b) b.onclick = () => CommonAudio.set({ bgm: !audio.bgm });
-    if (s) s.onclick = () => CommonAudio.set({ se: !audio.se });
+    const b = document.getElementById("ca-audio"), r = document.getElementById("ca-records");
+    if (b) b.onclick = () => CommonAudio.set({ on: !audio.on });
     if (r) r.onclick = () => CommonRecords.open();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wireTop);

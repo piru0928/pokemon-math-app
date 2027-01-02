@@ -42,9 +42,10 @@ try{
   const saved=JSON.parse(localStorage.getItem('popo-archipelago-volumes')??'{}')
   for(const channel of Object.keys(volumes))if(Number.isFinite(saved?.[channel]))volumes[channel]=Math.max(0,Math.min(1,saved[channel]))
 }catch{}
-// 共通の音設定（トップで決めたBGM・効果音オン/オフ）。このゲームの音量に重ねて効かせる
+// 共通の音設定（トップで決めた一括の音オン/オフ。旧形式 {bgm, se} も読み替える）。
+// このゲームの音量に重ねて効かせる
 const commonGate={bgm:true,se:true}
-try{const c=JSON.parse(localStorage.getItem('common_audio_v1')??'null');if(c){commonGate.bgm=c.bgm!==false;commonGate.se=c.se!==false}}catch{}
+try{const c=JSON.parse(localStorage.getItem('common_audio_v1')??'null');if(c){if(typeof c.on==='boolean'){commonGate.bgm=c.on;commonGate.se=c.on}else{commonGate.bgm=c.bgm!==false;commonGate.se=c.se!==false}}}catch{}
 const effVolume=channel=>volumes[channel]*((channel==='music'?commonGate.bgm:commonGate.se)?1:0)
 export const getVolume=channel=>volumes[channel]
 export function setVolume(channel,level){
