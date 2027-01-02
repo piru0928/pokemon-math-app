@@ -1196,5 +1196,16 @@ window.__S={initialState,parseSFEN,legalMoves,applyMove,inCheck,isMate,aiChoose,
   moveNotation,TSUME,get G(){return G;},startRival,startTsume,startFree};
 
 </script>
+
+<script>
+// 「しょうぎ」ハブから来た時は、タイトルの「トップへ」をハブへ戻す（直接開いた時は今まで通りトップへ）
+try {
+  const ret = new URLSearchParams(window.parent.location.search).get("ret");
+  if (ret === "shogi-hub.html") {
+    const a = document.querySelector('a.smallbtn[href="../../"]');
+    if (a) { a.href = "../../shogi-hub.html?v=31542"; a.textContent = "← しょうぎへ"; }
+  }
+} catch (e) {}
+</script>
 </body>
 </html>

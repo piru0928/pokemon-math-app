@@ -28,6 +28,13 @@
   <script src="common.js?v=4"></script>
   <script>
     const path = new URLSearchParams(location.search).get("p") || "";
+    const ret = new URLSearchParams(location.search).get("ret") || "";
+    const retOk = ["music-hub.html", "shogi-hub.html"].includes(ret);
+    if (retOk) {
+      const back = document.querySelector("header a");
+      back.removeAttribute("data-common-home");
+      back.setAttribute("href", ret + "?v=31542");
+    }
     const ok = /^(games|simulator|hiragana-check|katakana-check|kanji-check)\/[\w\-.\/]*(\?[\w=&.\-]*)?$|^[\w\-]+\.html(\?[\w=&.\-]*)?$/.test(path) && !path.includes("..");
     const frame = document.getElementById("frame");
     const root = new URL("./", location.href).pathname;
