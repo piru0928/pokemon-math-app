@@ -4,6 +4,7 @@
 // 2) 音の共通オン/オフ（BGM・効果音を一括、localStorage: common_audio_v1）を window.CommonAudio で提供
 // 3) 全ゲーム記録の書き出し・読み込み（保護者ロックの先、読み込み前に確認＋今の記録を自動で控える）
 // 4) versions.json からサイト版番号・カードの ?v= ・ゲーム内版表示を決める
+// 5) トップページ: プルリフレッシュ後に画面が上にずれて固定される端末側の表示ずれへの復帰処理
 (() => {
   const scriptSrc = (document.currentScript && document.currentScript.src) || location.href;
   const root = new URL("./", scriptSrc).href;
@@ -179,4 +180,33 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wireTop);
   else wireTop();
+
+  // ── 5) トップページの表示ずれ復帰（プルリフレッシュ後対策）
+  // トップページは1画面に収まる作りで通常のスクロール量がほぼ0のため、下に引っ張って
+  // 更新した直後の再読み込みで、ブラウザ（iOS Brave 等）が引っ張った分のずれを残すと、
+  // ページ最上部のボタンが画面外にはみ出して押せなくなることがある。
+  // 読み込み直後だけ先頭へのそろえ直しを行い、利用者が自分でスクロールした後は触らない。
+  // #top-row のあるページ（トップ）だけで動く。
+  if (document.getElementById("top-row")) {
+    try { history.scrollRestoration = "manual"; } catch {}
+    const snapTop = () => {
+      if (window.scrollY !== 0) window.scrollTo(0, 0);
+      // スクロール量が0でも表示だけずれている場合は、1px動かして戻し、再配置を促す
+      const vv = window.visualViewport;
+      if (window.scrollY === 0 && vv && vv.offsetTop > 0) {
+        window.scrollTo(0, 1);
+        window.scrollTo(0, 0);
+      }
+    };
+    window.addEventListener("pageshow", snapTop);
+    window.addEventListener("load", snapTop);
+    // ブラウザUIの開閉が落ち着くまでの短い間だけ、ビューポート変化にも追随する
+    if (window.visualViewport) {
+      const until = Date.now() + 2000;
+      const onResize = () => { if (Date.now() <= until) snapTop(); };
+      window.visualViewport.addEventListener("resize", onResize);
+      setTimeout(() => window.visualViewport.removeEventListener("resize", onResize), 2200);
+    }
+    setTimeout(snapTop, 400);
+  }
 })();
