@@ -622,15 +622,20 @@ function startGame({scene,draw,project,portrait}) {
           widgets.push(guide,button('1マス もどす',()=>{value.pop();answerFeedback='';render()},{disabled:!value.length}),
             button('道を たしかめる',check,{disabled:!value.length}))
         }
-        else widgets.push(value.length?group(value.map((command,index)=>{
-          const active=trace?.index===index
-          const label=active?(running?'うごいている':trace.stuck?'ここで とまった':'ここまで'):''
-          const chip=text((index+1)+'. '+trial.commands[command]+(label?' · '+label:''))
-          if(active)chip.className=trace.stuck?'stopped':'current'
-          return chip
-        }),'study-program'):text('まだ 命令は ないよ。'),
-          group(trial.commands.map((label,i)=>button(label,()=>{value.push(i);trace=null;answerFeedback='';render()},{disabled:running||value.length>=trial.limit}))),
-          group([button('1つ もどす',()=>{value.pop();trace=null;answerFeedback='';render()},{disabled:running||!value.length}),button('▶ はしらせる',run,{disabled:running||!value.length})]))
+        else {
+          const programCount=text('命令 '+value.length+' / '+trial.limit+' つ'+
+            (value.length===trial.limit?' · 入れかえるには「1つ もどす」':''))
+          programCount.className='route-guide'
+          widgets.push(programCount,value.length?group(value.map((command,index)=>{
+            const active=trace?.index===index
+            const label=active?(running?'うごいている':trace.stuck?'ここで とまった':'ここまで'):''
+            const chip=text((index+1)+'. '+trial.commands[command]+(label?' · '+label:''))
+            if(active)chip.className=trace.stuck?'stopped':'current'
+            return chip
+          }),'study-program'):text('まだ 命令は ないよ。'),
+            group(trial.commands.map((label,i)=>button(label,()=>{value.push(i);trace=null;answerFeedback='';render()},{disabled:running||value.length>=trial.limit}))),
+            group([button('1つ もどす',()=>{value.pop();trace=null;answerFeedback='';render()},{disabled:running||!value.length}),button('▶ はしらせる',run,{disabled:running||!value.length})]))
+        }
         if(trial.type==='studyCode'&&answerFeedback){
           const feedback=text(answerFeedback)
           feedback.className='flag-feedback flag-retry'
